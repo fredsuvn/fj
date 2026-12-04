@@ -6,12 +6,12 @@ import internal.utils.ReadOps;
 import internal.utils.TestReader;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fs.base.chars.CharsKit;
-import space.sunqian.fs.io.BufferKit;
-import space.sunqian.fs.io.CharReader;
-import space.sunqian.fs.io.CharSegment;
-import space.sunqian.fs.io.IOKit;
-import space.sunqian.fs.io.IORuntimeException;
+import space.sunqian.fj.base.chars.CharsKit;
+import space.sunqian.fj.io.BufferKit;
+import space.sunqian.fj.io.CharReader;
+import space.sunqian.fj.io.CharSegment;
+import space.sunqian.fj.io.IOKit;
+import space.sunqian.fj.io.IORuntimeException;
 
 import java.io.CharArrayReader;
 import java.io.CharArrayWriter;

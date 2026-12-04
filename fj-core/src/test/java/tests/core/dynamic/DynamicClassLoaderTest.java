@@ -2,8 +2,8 @@ package tests.core.dynamic;
 
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fs.dynamic.DynamicClassLoader;
-import space.sunqian.fs.io.IOKit;
+import space.sunqian.fj.dynamic.DynamicClassLoader;
+import space.sunqian.fj.io.IOKit;
 
 import java.io.InputStream;
 import java.nio.ByteBuffer;

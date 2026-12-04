@@ -1,7 +1,7 @@
 package tests.core.utils.sql;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.utils.sql.SqlRuntimeException;
+import space.sunqian.fj.utils.sql.SqlRuntimeException;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 

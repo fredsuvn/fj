@@ -7,7 +7,7 @@ import org.openjdk.jmh.annotations.Level;
 import org.openjdk.jmh.annotations.Param;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.infra.Blackhole;
-import space.sunqian.fs.collect.ListKit;
+import space.sunqian.fj.collect.ListKit;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;

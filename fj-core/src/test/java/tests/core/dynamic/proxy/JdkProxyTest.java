@@ -4,14 +4,14 @@ import internal.annotations.J17Also;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.base.value.BooleanVar;
-import space.sunqian.fs.base.value.IntVar;
-import space.sunqian.fs.dynamic.proxy.ProxyHandler;
-import space.sunqian.fs.dynamic.proxy.ProxyInvoker;
-import space.sunqian.fs.dynamic.proxy.ProxyMaker;
-import space.sunqian.fs.dynamic.proxy.ProxySpec;
-import space.sunqian.fs.dynamic.proxy.jdk.JdkProxyMaker;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.base.value.BooleanVar;
+import space.sunqian.fj.base.value.IntVar;
+import space.sunqian.fj.dynamic.proxy.ProxyHandler;
+import space.sunqian.fj.dynamic.proxy.ProxyInvoker;
+import space.sunqian.fj.dynamic.proxy.ProxyMaker;
+import space.sunqian.fj.dynamic.proxy.ProxySpec;
+import space.sunqian.fj.dynamic.proxy.jdk.JdkProxyMaker;
 
 import java.lang.reflect.Method;
 
@@ -37,10 +37,10 @@ public class JdkProxyTest {
     private void testBasicProxy(ProxyMaker proxyMaker, IntVar counter, String result) {
         ProxyHandler proxyHandler = createBasicProxyHandler(counter, result);
         ProxySpec spec = proxyMaker.make(
-            null, Fs.list(InterA.class, InterB.class, InterC.class), proxyHandler
+            null, Fj.list(InterA.class, InterB.class, InterC.class), proxyHandler
         );
         assertEquals(Object.class, spec.proxiedClass());
-        assertEquals(spec.proxiedInterfaces(), Fs.list(InterA.class, InterB.class, InterC.class));
+        assertEquals(spec.proxiedInterfaces(), Fj.list(InterA.class, InterB.class, InterC.class));
         assertEquals(spec.proxyHandler(), proxyHandler);
         assertNotNull(spec.proxyClass());
         InterA a = spec.newInstance();
@@ -85,7 +85,7 @@ public class JdkProxyTest {
         Cls cls = new Cls();
         ProxyHandler proxyHandler = createInvokeWithTargetHandler(counter, cls);
         ProxySpec spec = proxyMaker.make(
-            null, Fs.list(InterA.class, InterB.class, InterC.class), proxyHandler
+            null, Fj.list(InterA.class, InterB.class, InterC.class), proxyHandler
         );
         InterA pa2 = spec.newInstance();
         assertEquals(pa2.aa("11", 11), cls.aa("11", 11));
@@ -122,7 +122,7 @@ public class JdkProxyTest {
         Cls cls = new Cls();
         ProxyHandler proxyHandler = createFilteredMethodsHandler(counter);
         ProxySpec spec = proxyMaker.make(
-            null, Fs.list(InterA.class, InterB.class, InterC.class), proxyHandler
+            null, Fj.list(InterA.class, InterB.class, InterC.class), proxyHandler
         );
         InterA paA = spec.newInstance();
         InterB paB = spec.newInstance();
@@ -164,7 +164,7 @@ public class JdkProxyTest {
     private void testOverpassInterfaces(ProxyMaker proxyMaker, IntVar counter) {
         ProxyHandler proxyHandler = createOverpassInterfacesHandler(counter);
         ProxySpec spec = proxyMaker.make(
-            null, Fs.list(InterOverpass1.class, InterOverpass2.class, InterOverpass3.class), proxyHandler
+            null, Fj.list(InterOverpass1.class, InterOverpass2.class, InterOverpass3.class), proxyHandler
         );
         InterOverpass1 po = spec.newInstance();
         assertNull(po.ooi("11", 11));
@@ -204,7 +204,7 @@ public class JdkProxyTest {
             }
         };
         ProxySpec pc = proxyMaker.make(
-            null, Fs.list(SuperInter.class),
+            null, Fj.list(SuperInter.class),
             new ProxyHandler() {
 
                 @Override
@@ -238,7 +238,7 @@ public class JdkProxyTest {
         IntVar counter = IntVar.of(0);
         BooleanVar isA = BooleanVar.of(false);
         ProxySpec pc = proxyMaker.make(
-            null, Fs.list(SameMethodA.class, SameMethodB.class),
+            null, Fj.list(SameMethodA.class, SameMethodB.class),
             new ProxyHandler() {
 
                 private boolean encounter = false;

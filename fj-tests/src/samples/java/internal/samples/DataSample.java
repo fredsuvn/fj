@@ -1,9 +1,9 @@
 package internal.samples;
 
-import space.sunqian.fs.data.DataList;
-import space.sunqian.fs.data.DataMap;
-import space.sunqian.fs.data.json.JsonKit;
-import space.sunqian.fs.data.properties.PropertiesKit;
+import space.sunqian.fj.data.DataList;
+import space.sunqian.fj.data.DataMap;
+import space.sunqian.fj.data.json.JsonKit;
+import space.sunqian.fj.data.properties.PropertiesKit;
 
 import java.util.Properties;
 

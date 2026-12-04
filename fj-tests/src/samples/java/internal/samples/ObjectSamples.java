@@ -1,9 +1,9 @@
 package internal.samples;
 
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.object.convert.ObjectConverter;
-import space.sunqian.fs.object.convert.ObjectCopier;
-import space.sunqian.fs.object.meta.ObjectMeta;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.object.convert.ObjectConverter;
+import space.sunqian.fj.object.convert.ObjectCopier;
+import space.sunqian.fj.object.meta.ObjectMeta;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -45,7 +45,7 @@ import java.util.Map;
  *     {@link ObjectMeta}: Object meta for type information
  *   </li>
  *   <li>
- *     {@link Fs}: Core utility class with object-related methods
+ *     {@link Fj}: Core utility class with object-related methods
  *   </li>
  * </ul>
  */
@@ -114,8 +114,8 @@ public class ObjectSamples {
         System.out.println("Object: " + data);
 
         // Access properties
-        Object idValue = Fs.getValue(data, "id");
-        Object codeValue = Fs.getValue(data, "code");
+        Object idValue = Fj.getValue(data, "id");
+        Object codeValue = Fj.getValue(data, "code");
         System.out.println("Accessed id: " + idValue);
         System.out.println("Accessed code: " + codeValue);
     }

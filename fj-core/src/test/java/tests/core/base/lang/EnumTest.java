@@ -1,8 +1,8 @@
 package tests.core.base.lang;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.base.lang.EnumKit;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.base.lang.EnumKit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -20,7 +20,7 @@ public class EnumTest {
         assertNull(EnumKit.findEnum(X.class, "D"));
 
         // Test with non-enum class
-        assertNull(EnumKit.findEnum(Fs.as(String.class), "D"));
+        assertNull(EnumKit.findEnum(Fj.as(String.class), "D"));
     }
 
     @Test
@@ -35,7 +35,7 @@ public class EnumTest {
         assertNull(EnumKit.findEnum(X.class, -1));
 
         // Test with non-enum class
-        assertNull(EnumKit.findEnum(Fs.as(String.class), 3));
+        assertNull(EnumKit.findEnum(Fj.as(String.class), 3));
     }
 
     enum X {

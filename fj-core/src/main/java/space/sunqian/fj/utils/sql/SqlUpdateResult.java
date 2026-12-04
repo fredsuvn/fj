@@ -1,0 +1,31 @@
+package space.sunqian.fj.utils.sql;
+
+import space.sunqian.fj.Fj;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+
+/**
+ * This interface represents the update operation of a SQL statement.
+ *
+ * @author sunqian
+ */
+public interface SqlUpdateResult extends SqlExecutionResult {
+
+    /**
+     * Executes this update operation and returns the number of rows affected by this operation.
+     *
+     * @return the number of rows affected by this operation
+     * @throws SqlRuntimeException if any error occurs
+     * @implNote The default implementation commits the connection by {@link Connection#commit()}.
+     */
+    @SuppressWarnings("resource")
+    default long execute() throws SqlRuntimeException {
+        return Fj.uncheck(() -> {
+            PreparedStatement statement = preparedStatement();
+            long count = statement.executeLargeUpdate();
+            statement.getConnection().commit();
+            return count;
+        }, SqlRuntimeException::new);
+    }
+}

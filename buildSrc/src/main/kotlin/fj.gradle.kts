@@ -1,4 +1,4 @@
-import space.sunqian.fs.build.gradle.FjBuildLogger
+import space.sunqian.fj.build.gradle.FjBuildLogger
 
 apply(plugin = "fj.build.fjLogger")
 

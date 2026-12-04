@@ -5,9 +5,9 @@ import internal.utils.DataGen;
 import internal.utils.ErrorNumber;
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.number.NumberException;
-import space.sunqian.fs.base.number.NumberFormatter;
-import space.sunqian.fs.base.number.NumberKit;
+import space.sunqian.fj.base.number.NumberException;
+import space.sunqian.fj.base.number.NumberFormatter;
+import space.sunqian.fj.base.number.NumberKit;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;

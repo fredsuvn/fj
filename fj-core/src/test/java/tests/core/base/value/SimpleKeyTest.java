@@ -1,10 +1,10 @@
 package tests.core.base.value;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.value.SimpleKey;
-import space.sunqian.fs.base.value.SimpleKey2;
-import space.sunqian.fs.base.value.SimpleKey3;
-import space.sunqian.fs.base.value.SimpleKeyN;
+import space.sunqian.fj.base.value.SimpleKey;
+import space.sunqian.fj.base.value.SimpleKey2;
+import space.sunqian.fj.base.value.SimpleKey3;
+import space.sunqian.fj.base.value.SimpleKeyN;
 
 import java.util.Objects;
 

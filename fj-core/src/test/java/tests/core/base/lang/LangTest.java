@@ -1,7 +1,7 @@
 package tests.core.base.lang;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.lang.CloneException;
+import space.sunqian.fj.base.lang.CloneException;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 

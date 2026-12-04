@@ -4,7 +4,7 @@ plugins {
   id("fj")
 }
 
-description = "Tests and benchmarks for fs."
+description = "Tests and benchmarks for fj."
 
 dependencies {
   annotationProcessor(platform(project(":fj-dependencies")))

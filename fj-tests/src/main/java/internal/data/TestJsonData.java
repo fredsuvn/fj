@@ -3,7 +3,7 @@ package internal.data;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import space.sunqian.fs.object.annotation.DatePattern;
+import space.sunqian.fj.object.annotation.DatePattern;
 
 import java.math.BigDecimal;
 import java.util.Date;

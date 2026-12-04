@@ -1,7 +1,7 @@
 package internal.api;
 
-import space.sunqian.fs.invoke.Invocable;
-import space.sunqian.fs.invoke.InvocationMode;
+import space.sunqian.fj.invoke.Invocable;
+import space.sunqian.fj.invoke.InvocationMode;
 
 import java.lang.reflect.Method;
 import java.util.Random;

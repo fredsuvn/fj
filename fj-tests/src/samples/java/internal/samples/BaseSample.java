@@ -1,19 +1,19 @@
 package internal.samples;
 
-import space.sunqian.fs.base.bytes.BytesKit;
-import space.sunqian.fs.base.chars.CharsKit;
-import space.sunqian.fs.base.date.DateKit;
-import space.sunqian.fs.base.function.IndexedConsumer;
-import space.sunqian.fs.base.logging.LogKit;
-import space.sunqian.fs.base.logging.ToLog;
-import space.sunqian.fs.base.math.MathKit;
-import space.sunqian.fs.base.number.NumberKit;
-import space.sunqian.fs.base.option.Option;
-import space.sunqian.fs.base.random.Rng;
-import space.sunqian.fs.base.random.Rog;
-import space.sunqian.fs.base.string.StringKit;
-import space.sunqian.fs.base.system.SystemKit;
-import space.sunqian.fs.base.thread.ThreadKit;
+import space.sunqian.fj.base.bytes.BytesKit;
+import space.sunqian.fj.base.chars.CharsKit;
+import space.sunqian.fj.base.date.DateKit;
+import space.sunqian.fj.base.function.IndexedConsumer;
+import space.sunqian.fj.base.logging.LogKit;
+import space.sunqian.fj.base.logging.ToLog;
+import space.sunqian.fj.base.math.MathKit;
+import space.sunqian.fj.base.number.NumberKit;
+import space.sunqian.fj.base.option.Option;
+import space.sunqian.fj.base.random.Rng;
+import space.sunqian.fj.base.random.Rog;
+import space.sunqian.fj.base.string.StringKit;
+import space.sunqian.fj.base.system.SystemKit;
+import space.sunqian.fj.base.thread.ThreadKit;
 
 import java.time.LocalDateTime;
 

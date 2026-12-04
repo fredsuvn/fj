@@ -1,7 +1,7 @@
 package tests.core.base.string;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.string.StringSlice;
+import space.sunqian.fj.base.string.StringSlice;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;

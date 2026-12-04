@@ -2,7 +2,7 @@ package tests.core.third.asm;
 
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.third.asm.AsmKit;
+import space.sunqian.fj.third.asm.AsmKit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

@@ -1,6 +1,6 @@
 package internal.samples;
 
-import space.sunqian.fs.object.convert.ObjectCopier;
+import space.sunqian.fj.object.convert.ObjectCopier;
 
 /**
  * Sample: Object Copier Usage

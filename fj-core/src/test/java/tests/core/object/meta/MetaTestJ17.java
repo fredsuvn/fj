@@ -9,12 +9,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.collect.ListKit;
-import space.sunqian.fs.object.meta.DataMetaException;
-import space.sunqian.fs.object.meta.ObjectMeta;
-import space.sunqian.fs.object.meta.PropertyMeta;
-import space.sunqian.fs.reflect.TypeRef;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.collect.ListKit;
+import space.sunqian.fj.object.meta.DataMetaException;
+import space.sunqian.fj.object.meta.ObjectMeta;
+import space.sunqian.fj.object.meta.PropertyMeta;
+import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Method;
 import java.util.Collections;
@@ -74,7 +74,7 @@ public class MetaTestJ17 {
     @Test
     public void testRecordMetaCopyProperties() {
         InfoObject<Long> infoObject = new InfoObject<>();
-        Fs.copyProperties(
+        Fj.copyProperties(
             infoRecord,
             new TypeRef<InfoRecord<Integer>>() {}.type(),
             infoObject,

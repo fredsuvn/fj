@@ -1,8 +1,8 @@
 package tests.core.base.res;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.system.ResKit;
-import space.sunqian.fs.io.IOKit;
+import space.sunqian.fj.base.system.ResKit;
+import space.sunqian.fj.io.IOKit;
 
 import java.io.InputStream;
 import java.net.URL;

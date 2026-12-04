@@ -1,8 +1,8 @@
 package tests.core.base;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.Checker;
-import space.sunqian.fs.base.exception.UnreachablePointException;
+import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.exception.UnreachablePointException;
 
 import java.util.NoSuchElementException;
 

@@ -7,11 +7,11 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.collect.ListKit;
-import space.sunqian.fs.collect.MapKit;
-import space.sunqian.fs.data.DataException;
-import space.sunqian.fs.data.DataList;
-import space.sunqian.fs.reflect.TypeRef;
+import space.sunqian.fj.collect.ListKit;
+import space.sunqian.fj.collect.MapKit;
+import space.sunqian.fj.data.DataException;
+import space.sunqian.fj.data.DataList;
+import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Method;
 import java.math.BigDecimal;

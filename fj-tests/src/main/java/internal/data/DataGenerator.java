@@ -1,6 +1,6 @@
 package internal.data;
 
-import space.sunqian.fs.collect.ListKit;
+import space.sunqian.fj.collect.ListKit;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;

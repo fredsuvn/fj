@@ -3,17 +3,17 @@ package tests.core.base.system;
 import internal.utils.Asserter;
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.asm.ClassReader;
-import space.sunqian.fs.asm.ClassVisitor;
-import space.sunqian.fs.asm.FieldVisitor;
-import space.sunqian.fs.asm.MethodVisitor;
-import space.sunqian.fs.asm.Opcodes;
-import space.sunqian.fs.asm.Type;
-import space.sunqian.fs.base.exception.UnknownPrimitiveTypeException;
-import space.sunqian.fs.base.system.JvmException;
-import space.sunqian.fs.base.system.JvmKit;
-import space.sunqian.fs.reflect.TypeKit;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.asm.ClassReader;
+import space.sunqian.fj.asm.ClassVisitor;
+import space.sunqian.fj.asm.FieldVisitor;
+import space.sunqian.fj.asm.MethodVisitor;
+import space.sunqian.fj.asm.Opcodes;
+import space.sunqian.fj.asm.Type;
+import space.sunqian.fj.base.exception.UnknownPrimitiveTypeException;
+import space.sunqian.fj.base.system.JvmException;
+import space.sunqian.fj.base.system.JvmKit;
+import space.sunqian.fj.reflect.TypeKit;
 import tests.core.reflect.TypeTest;
 
 import java.io.Serializable;
@@ -120,7 +120,7 @@ public class JvmTest implements Asserter, TestPrint {
 
     private void testMethodDescriptor() throws Exception {
         // method:
-        List<Method> methods = Fs.list(DS.class.getDeclaredMethods());
+        List<Method> methods = Fj.list(DS.class.getDeclaredMethods());
         for (int i = 1; i <= DS.methodNum; i++) {
             String methodName = "m" + i;
             Method method = methods.stream().filter(m -> m.getName().equals(methodName)).findFirst().get();
@@ -162,7 +162,7 @@ public class JvmTest implements Asserter, TestPrint {
             assertEquals(testDesc, asmDesc);
         }
         // method:
-        List<Method> methods = Fs.list(ODS.class.getDeclaredMethods());
+        List<Method> methods = Fj.list(ODS.class.getDeclaredMethods());
         for (int i = 1; i <= ODS.methodNum; i++) {
             String methodName = "m" + i;
             Method method = methods.stream().filter(m -> m.getName().equals(methodName)).findFirst().get();
@@ -284,7 +284,7 @@ public class JvmTest implements Asserter, TestPrint {
 
     private void testMethodSignature() throws Exception {
         // for DS: method
-        List<Method> methods = Fs.list(DS.class.getDeclaredMethods());
+        List<Method> methods = Fj.list(DS.class.getDeclaredMethods());
         for (int i = 1; i <= DS.methodNum; i++) {
             String methodName = "m" + i;
             Method method = methods.stream().filter(m -> m.getName().equals(methodName)).findFirst().get();
@@ -339,7 +339,7 @@ public class JvmTest implements Asserter, TestPrint {
             assertEquals(testSig, asmSig);
         }
         // method:
-        List<Method> methods = Fs.list(ODS.class.getDeclaredMethods());
+        List<Method> methods = Fj.list(ODS.class.getDeclaredMethods());
         for (int i = 1; i <= ODS.methodNum; i++) {
             String methodName = "m" + i;
             Method method = methods.stream().filter(m -> m.getName().equals(methodName)).findFirst().get();

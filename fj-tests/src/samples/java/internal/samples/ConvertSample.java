@@ -1,6 +1,6 @@
 package internal.samples;
 
-import space.sunqian.fs.object.convert.ObjectConverter;
+import space.sunqian.fj.object.convert.ObjectConverter;
 
 /**
  * Sample: Object Conversion Usage

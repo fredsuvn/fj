@@ -1,7 +1,7 @@
 package tests.core.collect;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.collect.StreamKit;
+import space.sunqian.fj.collect.StreamKit;
 
 import java.util.Arrays;
 import java.util.Collections;

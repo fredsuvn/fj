@@ -2,9 +2,9 @@ package tests.core.base.logging;
 
 import internal.utils.ErrorAppender;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.logging.SimpleLogger;
-import space.sunqian.fs.base.logging.ToLog;
-import space.sunqian.fs.base.thread.TraceKit;
+import space.sunqian.fj.base.logging.SimpleLogger;
+import space.sunqian.fj.base.logging.ToLog;
+import space.sunqian.fj.base.thread.TraceKit;
 
 import java.lang.reflect.Method;
 import java.util.function.Supplier;

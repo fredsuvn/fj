@@ -1,7 +1,7 @@
 package tests.core.utils.sql;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.utils.sql.SqlParameter;
+import space.sunqian.fj.utils.sql.SqlParameter;
 
 import java.sql.JDBCType;
 import java.sql.ParameterMetaData;

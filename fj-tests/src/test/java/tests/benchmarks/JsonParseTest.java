@@ -4,8 +4,8 @@ import internal.api.JsonParseApi;
 import internal.data.DataGenerator;
 import internal.data.TestJsonData;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.data.json.JsonKit;
-import space.sunqian.fs.io.IOKit;
+import space.sunqian.fj.data.json.JsonKit;
+import space.sunqian.fj.io.IOKit;
 
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;

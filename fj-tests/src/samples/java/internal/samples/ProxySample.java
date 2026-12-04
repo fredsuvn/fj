@@ -1,9 +1,9 @@
 package internal.samples;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fs.dynamic.proxy.ProxyHandler;
-import space.sunqian.fs.dynamic.proxy.ProxyInvoker;
-import space.sunqian.fs.dynamic.proxy.ProxyMaker;
+import space.sunqian.fj.dynamic.proxy.ProxyHandler;
+import space.sunqian.fj.dynamic.proxy.ProxyInvoker;
+import space.sunqian.fj.dynamic.proxy.ProxyMaker;
 
 import java.lang.reflect.Method;
 import java.util.Collections;

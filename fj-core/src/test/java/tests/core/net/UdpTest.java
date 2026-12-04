@@ -4,12 +4,12 @@ import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fs.base.chars.CharsKit;
-import space.sunqian.fs.base.function.VoidCallable;
-import space.sunqian.fs.net.NetException;
-import space.sunqian.fs.net.udp.UdpSender;
-import space.sunqian.fs.net.udp.UdpServer;
-import space.sunqian.fs.net.udp.UdpServerHandler;
+import space.sunqian.fj.base.chars.CharsKit;
+import space.sunqian.fj.base.function.VoidCallable;
+import space.sunqian.fj.net.NetException;
+import space.sunqian.fj.net.udp.UdpSender;
+import space.sunqian.fj.net.udp.UdpServer;
+import space.sunqian.fj.net.udp.UdpServerHandler;
 
 import java.lang.reflect.Method;
 import java.net.DatagramPacket;

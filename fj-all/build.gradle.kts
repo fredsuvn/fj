@@ -6,7 +6,7 @@ plugins {
   id("fj-publish")
 }
 
-description = "Aggregation of fs, including fj-jsr305, fj-annotation and fj-core, without dependencies."
+description = "Aggregation of fj, including fj-jsr305, fj-annotation and fj-core, without dependencies."
 val publishType by extra { "jar" }
 
 val jsr305Project: Project = project(":fj-jsr305")
@@ -34,7 +34,7 @@ tasks.named<Jar>("jar") {
     coreProject.sourceSets.main.get().output,
   )
   duplicatesStrategy = DuplicatesStrategy.INCLUDE
-  //archiveFileName.set("fs.jar")
+  //archiveFileName.set("fj.jar")
 
   manifest {
     attributes("Implementation-Version" to rootProject.version)

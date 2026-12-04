@@ -3,13 +3,13 @@ package tests.core.dynamic.aspect;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fs.base.value.BooleanVar;
-import space.sunqian.fs.base.value.IntVar;
-import space.sunqian.fs.base.value.Var;
-import space.sunqian.fs.dynamic.aspect.AspectException;
-import space.sunqian.fs.dynamic.aspect.AspectHandler;
-import space.sunqian.fs.dynamic.aspect.AspectMaker;
-import space.sunqian.fs.dynamic.aspect.AspectSpec;
+import space.sunqian.fj.base.value.BooleanVar;
+import space.sunqian.fj.base.value.IntVar;
+import space.sunqian.fj.base.value.Var;
+import space.sunqian.fj.dynamic.aspect.AspectException;
+import space.sunqian.fj.dynamic.aspect.AspectHandler;
+import space.sunqian.fj.dynamic.aspect.AspectMaker;
+import space.sunqian.fj.dynamic.aspect.AspectSpec;
 
 import java.lang.reflect.Method;
 

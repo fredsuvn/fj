@@ -1,8 +1,8 @@
 package tests.core.collect;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.collect.MapKit;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.collect.MapKit;
 
 import java.util.AbstractMap;
 import java.util.ArrayList;
@@ -112,7 +112,7 @@ public class MapTest {
         assertEquals(strMap1, MapKit.toMap(Arrays.asList("1", "2", "3", "4", "5", "6")));
         Map<String, String> strMap2 = MapKit.toMap(
             intMap,
-            k -> Fs.equals(k, 5) ? "3" : k.toString(),
+            k -> Fj.equals(k, 5) ? "3" : k.toString(),
             Object::toString
         );
         assertEquals(strMap2, MapKit.toMap(Arrays.asList("1", "2", "3", "6")));

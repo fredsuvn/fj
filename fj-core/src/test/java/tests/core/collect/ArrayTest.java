@@ -1,8 +1,8 @@
 package tests.core.collect;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.collect.ArrayKit;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.collect.ArrayKit;
 
 import java.util.List;
 
@@ -152,12 +152,12 @@ public class ArrayTest {
         assertEquals(5, ArrayKit.lastIndexOf(objArray, 3));
         assertEquals(-1, ArrayKit.lastIndexOf(objArray, 6));
         assertEquals(7, ArrayKit.lastIndexOf(objArray, 1));
-        assertEquals(2, ArrayKit.indexOf(objArray, (i, t) -> Fs.equals(t, 3)));
-        assertEquals(-1, ArrayKit.indexOf(objArray, (i, t) -> Fs.equals(t, 6)));
-        assertEquals(0, ArrayKit.indexOf(objArray, (i, t) -> Fs.equals(t, 1)));
-        assertEquals(5, ArrayKit.lastIndexOf(objArray, (i, t) -> Fs.equals(t, 3)));
-        assertEquals(-1, ArrayKit.lastIndexOf(objArray, (i, t) -> Fs.equals(t, 6)));
-        assertEquals(7, ArrayKit.lastIndexOf(objArray, (i, t) -> Fs.equals(t, 1)));
+        assertEquals(2, ArrayKit.indexOf(objArray, (i, t) -> Fj.equals(t, 3)));
+        assertEquals(-1, ArrayKit.indexOf(objArray, (i, t) -> Fj.equals(t, 6)));
+        assertEquals(0, ArrayKit.indexOf(objArray, (i, t) -> Fj.equals(t, 1)));
+        assertEquals(5, ArrayKit.lastIndexOf(objArray, (i, t) -> Fj.equals(t, 3)));
+        assertEquals(-1, ArrayKit.lastIndexOf(objArray, (i, t) -> Fj.equals(t, 6)));
+        assertEquals(7, ArrayKit.lastIndexOf(objArray, (i, t) -> Fj.equals(t, 1)));
 
         // Test int array
         int[] intArray = {1, 2, 3, 4, 5, 3, 2, 1};

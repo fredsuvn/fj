@@ -6,17 +6,17 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.object.convert.ObjectConverter;
-import space.sunqian.fs.object.meta.ObjectMeta;
-import space.sunqian.fs.object.meta.ObjectMetaIntrospector;
-import space.sunqian.fs.utils.sql.SqlBeanMapper;
-import space.sunqian.fs.utils.sql.SqlBeanMapping;
-import space.sunqian.fs.utils.sql.SqlKit;
-import space.sunqian.fs.utils.sql.SqlParameter;
-import space.sunqian.fs.utils.sql.SqlRuntimeException;
-import space.sunqian.fs.utils.sql.annotation.SqlColumn;
-import space.sunqian.fs.utils.sql.annotation.SqlTable;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.object.convert.ObjectConverter;
+import space.sunqian.fj.object.meta.ObjectMeta;
+import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.utils.sql.SqlBeanMapper;
+import space.sunqian.fj.utils.sql.SqlBeanMapping;
+import space.sunqian.fj.utils.sql.SqlKit;
+import space.sunqian.fj.utils.sql.SqlParameter;
+import space.sunqian.fj.utils.sql.SqlRuntimeException;
+import space.sunqian.fj.utils.sql.annotation.SqlColumn;
+import space.sunqian.fj.utils.sql.annotation.SqlTable;
 
 import java.sql.CallableStatement;
 import java.sql.Connection;
@@ -172,7 +172,7 @@ public class SqlKitTest {
             // for SqlParameter
             Date now = new Date();
             String insertSql = "insert into `USER` (USER_NAME, AGE, BIRTHDAY) values (?, ?, ?)";
-            List<?> insertParams = Fs.list(
+            List<?> insertParams = Fj.list(
                 "Alice",
                 null,
                 now
@@ -206,7 +206,7 @@ public class SqlKitTest {
             // for SqlCallableParameter
             Date now = new Date();
             String insertSql = "insert into `USER` (USER_NAME, AGE, BIRTHDAY) values (?, ?, ?)";
-            List<?> insertParams = Fs.list(
+            List<?> insertParams = Fj.list(
                 "Alice",
                 null,
                 now
@@ -220,7 +220,7 @@ public class SqlKitTest {
             // perform as callable statement
             String procSql = "{call test_proc(?, ?, ?, ?, ?)}";
             CallableStatement procStatement = connection.prepareCall(procSql);
-            List<?> procParams = Fs.list(
+            List<?> procParams = Fj.list(
                 SqlParameter.of(1, Types.INTEGER, SqlParameter.Mode.IN),
                 SqlParameter.of(2, Types.INTEGER),
                 3,
@@ -248,13 +248,13 @@ public class SqlKitTest {
             // for batches
             Date now = new Date();
             String insertSql = "insert into `USER` (USER_NAME, AGE, BIRTHDAY) values (?, ?, ?)";
-            List<List<?>> insertParams = Fs.list(
-                Fs.list(
+            List<List<?>> insertParams = Fj.list(
+                Fj.list(
                     SqlParameter.of("Alice", JDBCType.VARCHAR),
                     SqlParameter.of(null, Types.INTEGER),
                     now
                 ),
-                Fs.list(
+                Fj.list(
                     "Bob",
                     SqlParameter.of(18, Types.INTEGER),
                     null
@@ -299,10 +299,10 @@ public class SqlKitTest {
         {
             // init data
             String sql = "insert into `USER` (USER_NAME, AGE, BIRTHDAY) values (?, ?, ?)";
-            List<List<?>> params = Fs.list(
-                Fs.list("Alice", 25, now),
-                Fs.list("Bob", 18, now),
-                Fs.list("Charlie", 22, now)
+            List<List<?>> params = Fj.list(
+                Fj.list("Alice", 25, now),
+                Fj.list("Bob", 18, now),
+                Fj.list("Charlie", 22, now)
             );
             PreparedStatement statement = connection.prepareStatement(sql);
             SqlKit.setParameterBatches(statement, params);
@@ -314,7 +314,7 @@ public class SqlKitTest {
             // test next row
             Statement statement = connection.createStatement();
             ResultSet resultSet = statement.executeQuery("select * from `USER` order by ID asc");
-            User alice = Fs.as(SqlKit.readOne(resultSet, USER_MAPPING, CONVERTER));
+            User alice = Fj.as(SqlKit.readOne(resultSet, USER_MAPPING, CONVERTER));
             assertNotNull(alice);
             assertEquals("Alice", alice.getUserName());
             assertEquals(25, alice.getAge());
@@ -339,7 +339,7 @@ public class SqlKitTest {
             // test read rows
             Statement statement = connection.createStatement();
             ResultSet resultSet = statement.executeQuery("select * from `USER` order by ID asc");
-            List<User> users = Fs.as(SqlKit.readRows(resultSet, USER_MAPPING, CONVERTER));
+            List<User> users = Fj.as(SqlKit.readRows(resultSet, USER_MAPPING, CONVERTER));
             assertEquals("Alice", users.get(0).getUserName());
             assertEquals(25, users.get(0).getAge());
             assertEquals(birthday, users.get(0).getBirthday());
@@ -371,10 +371,10 @@ public class SqlKitTest {
         {
             // init data
             String sql = "insert into `USER` (USER_NAME, AGE, BIRTHDAY) values (?, ?, ?)";
-            List<List<?>> params = Fs.list(
-                Fs.list("Alice", 25, now),
-                Fs.list("Bob", 18, now),
-                Fs.list("Charlie", 22, now)
+            List<List<?>> params = Fj.list(
+                Fj.list("Alice", 25, now),
+                Fj.list("Bob", 18, now),
+                Fj.list("Charlie", 22, now)
             );
             PreparedStatement statement = connection.prepareStatement(sql);
             SqlKit.setParameterBatches(statement, params);
@@ -384,7 +384,7 @@ public class SqlKitTest {
         }
         {
             // test select one
-            User alice = Fs.as(SqlKit.selectOne(
+            User alice = Fj.as(SqlKit.selectOne(
                 connection, USER_MAPPING, CONVERTER, 1)
             );
             assertNotNull(alice);
@@ -399,12 +399,12 @@ public class SqlKitTest {
         }
         {
             // test select rows
-            Map<Object, User> users1 = Fs.as(SqlKit.selectByIds(
+            Map<Object, User> users1 = Fj.as(SqlKit.selectByIds(
                 connection, USER_MAPPING, CONVERTER, 1, 2, 3)
             );
             assertEquals(3, users1.size());
             assertEquals(
-                Fs.list(1L, 2L, 3L),
+                Fj.list(1L, 2L, 3L),
                 new ArrayList<>(users1.keySet())
             );
             assertEquals(1L, users1.get(1L).getId());
@@ -419,12 +419,12 @@ public class SqlKitTest {
             assertEquals("Charlie", users1.get(3L).getUserName());
             assertEquals(22, users1.get(3L).getAge());
             assertEquals(birthday, users1.get(3L).getBirthday());
-            Map<Object, User> users2 = Fs.as(SqlKit.selectByIds(
-                connection, USER_MAPPING, CONVERTER, Fs.list(3, 2, 1))
+            Map<Object, User> users2 = Fj.as(SqlKit.selectByIds(
+                connection, USER_MAPPING, CONVERTER, Fj.list(3, 2, 1))
             );
             assertEquals(3, users2.size());
             assertEquals(
-                Fs.list(3L, 2L, 1L),
+                Fj.list(3L, 2L, 1L),
                 new ArrayList<>(users2.keySet())
             );
             assertEquals(3L, users2.get(3L).getId());
@@ -440,12 +440,12 @@ public class SqlKitTest {
             assertEquals(25, users2.get(1L).getAge());
             assertEquals(birthday, users2.get(1L).getBirthday());
             // test select rows with duplicate ids
-            Map<Object, User> users3 = Fs.as(SqlKit.selectByIds(
+            Map<Object, User> users3 = Fj.as(SqlKit.selectByIds(
                 connection, USER_MAPPING, CONVERTER, 1, 2, 2, 3)
             );
             assertEquals(3, users3.size());
             assertEquals(
-                Fs.list(1L, 2L, 3L),
+                Fj.list(1L, 2L, 3L),
                 new ArrayList<>(users3.keySet())
             );
             assertEquals(1L, users3.get(1L).getId());
@@ -461,12 +461,12 @@ public class SqlKitTest {
             assertEquals(22, users3.get(3L).getAge());
             assertEquals(birthday, users3.get(3L).getBirthday());
             // test select rows with null values
-            Map<Object, User> users4 = Fs.as(SqlKit.selectByIds(
+            Map<Object, User> users4 = Fj.as(SqlKit.selectByIds(
                 connection, USER_MAPPING, CONVERTER, 1, 9999, 3)
             );
             assertEquals(3, users4.size());
             assertEquals(
-                Fs.list(1L, 9999L, 3L),
+                Fj.list(1L, 9999L, 3L),
                 new ArrayList<>(users4.keySet())
             );
             assertEquals(1L, users4.get(1L).getId());
@@ -491,7 +491,7 @@ public class SqlKitTest {
             assertThrows(
                 SqlRuntimeException.class,
                 () -> SqlKit.selectByIds(
-                    connection, USER_MAPPING, CONVERTER, Fs.list()
+                    connection, USER_MAPPING, CONVERTER, Fj.list()
                 )
             );
             // no primary key
@@ -605,7 +605,7 @@ public class SqlKitTest {
                 connection, USER_MAPPING, CONVERTER, bob, charlie
             );
             assertEquals(2, userIds.size());
-            assertEquals(Fs.list(2L, 3L), userIds);
+            assertEquals(Fj.list(2L, 3L), userIds);
             // test no auto-generated key and no primary key
             UserPassword bobPassword = new UserPassword();
             bobPassword.setUserId((Long) userIds.get(0));
@@ -617,7 +617,7 @@ public class SqlKitTest {
                 connection, USER_PASSWORD_MAPPING, CONVERTER, bobPassword, charliePassword
             );
             assertEquals(2, passwordIds.size());
-            assertEquals(Fs.list(null, null), passwordIds);
+            assertEquals(Fj.list(null, null), passwordIds);
             // test multi auto-generated keys
             UserCount bobCount = new UserCount();
             bobCount.setId(222L);
@@ -628,10 +628,10 @@ public class SqlKitTest {
             charlieCount.setUserName("Charlie");
             charlieCount.setUserCount(3333L);
             List<Object> countIds = SqlKit.insertRows(
-                connection, USER_COUNT_MAPPING, CONVERTER, Fs.list(bobCount, charlieCount)
+                connection, USER_COUNT_MAPPING, CONVERTER, Fj.list(bobCount, charlieCount)
             );
             assertEquals(2, countIds.size());
-            assertEquals(Fs.list(2L, 3L), countIds);
+            assertEquals(Fj.list(2L, 3L), countIds);
             // exception
             // empty beans
             assertSame(
@@ -643,7 +643,7 @@ public class SqlKitTest {
             assertSame(
                 Collections.emptyList(),
                 SqlKit.insertRows(
-                    connection, USER_PASSWORD_MAPPING, CONVERTER, Fs.list()
+                    connection, USER_PASSWORD_MAPPING, CONVERTER, Fj.list()
                 )
             );
             // no table name
@@ -680,7 +680,7 @@ public class SqlKitTest {
                 // check inserted rows for user
                 Statement statement = connection.createStatement();
                 ResultSet resultSet = statement.executeQuery("select * from `USER` order by ID asc");
-                List<User> insertedUsers = Fs.as(SqlKit.readRows(
+                List<User> insertedUsers = Fj.as(SqlKit.readRows(
                     resultSet, USER_MAPPING, CONVERTER
                 ));
                 assertEquals(3, insertedUsers.size());
@@ -703,7 +703,7 @@ public class SqlKitTest {
                 // check inserted rows for user password
                 Statement statement = connection.createStatement();
                 ResultSet resultSet = statement.executeQuery("select * from `USER_PASSWORD` order by USER_ID asc");
-                List<UserPassword> insertedPasswords = Fs.as(SqlKit.readRows(
+                List<UserPassword> insertedPasswords = Fj.as(SqlKit.readRows(
                     resultSet, USER_PASSWORD_MAPPING, CONVERTER
                 ));
                 assertEquals(3, insertedPasswords.size());
@@ -720,7 +720,7 @@ public class SqlKitTest {
                 // check inserted rows for user count
                 Statement statement = connection.createStatement();
                 ResultSet resultSet = statement.executeQuery("select * from `USER_COUNT` order by ID asc");
-                List<UserCount> insertedCounts = Fs.as(SqlKit.readRows(
+                List<UserCount> insertedCounts = Fj.as(SqlKit.readRows(
                     resultSet, USER_COUNT_MAPPING, CONVERTER
                 ));
                 assertEquals(3, insertedCounts.size());
@@ -797,7 +797,7 @@ public class SqlKitTest {
             assertEquals(
                 1,
                 SqlKit.updateByIds(
-                    connection, USER_MAPPING, updateAll, Fs.list(4L)
+                    connection, USER_MAPPING, updateAll, Fj.list(4L)
                 )
             );
         }
@@ -805,7 +805,7 @@ public class SqlKitTest {
             // check updated rows
             Statement statement = connection.createStatement();
             ResultSet resultSet = statement.executeQuery("select * from `USER` order by ID asc");
-            List<User> insertedUsers = Fs.as(SqlKit.readRows(
+            List<User> insertedUsers = Fj.as(SqlKit.readRows(
                 resultSet, USER_MAPPING, CONVERTER
             ));
             assertEquals(4, insertedUsers.size());
@@ -844,7 +844,7 @@ public class SqlKitTest {
             assertThrows(
                 SqlRuntimeException.class,
                 () -> SqlKit.updateByIds(
-                    connection, USER_MAPPING, updateAlice, Fs.list()
+                    connection, USER_MAPPING, updateAlice, Fj.list()
                 )
             );
             // SQL error: userName overflow
@@ -935,7 +935,7 @@ public class SqlKitTest {
             );
             Statement statement = connection.createStatement();
             ResultSet resultSet = statement.executeQuery("select * from `USER` order by ID asc");
-            List<User> insertedUsers = Fs.as(SqlKit.readRows(
+            List<User> insertedUsers = Fj.as(SqlKit.readRows(
                 resultSet, USER_MAPPING, CONVERTER
             ));
             assertEquals(3, insertedUsers.size());
@@ -965,7 +965,7 @@ public class SqlKitTest {
             {
                 Statement statement = connection.createStatement();
                 ResultSet resultSet = statement.executeQuery("select * from `USER` order by ID asc");
-                List<User> insertedUsers = Fs.as(SqlKit.readRows(
+                List<User> insertedUsers = Fj.as(SqlKit.readRows(
                     resultSet, USER_MAPPING, CONVERTER
                 ));
                 assertEquals(1, insertedUsers.size());
@@ -979,13 +979,13 @@ public class SqlKitTest {
             assertEquals(
                 1,
                 SqlKit.deleteByIds(
-                    connection, USER_MAPPING, Fs.list(4L)
+                    connection, USER_MAPPING, Fj.list(4L)
                 )
             );
             {
                 Statement statement = connection.createStatement();
                 ResultSet resultSet = statement.executeQuery("select * from `USER` order by ID asc");
-                List<User> insertedUsers = Fs.as(SqlKit.readRows(
+                List<User> insertedUsers = Fj.as(SqlKit.readRows(
                     resultSet, USER_MAPPING, CONVERTER
                 ));
                 assertEquals(0, insertedUsers.size());
@@ -1002,7 +1002,7 @@ public class SqlKitTest {
             );
             assertThrows(
                 SqlRuntimeException.class,
-                () -> SqlKit.deleteByIds(connection, USER_MAPPING, Fs.list())
+                () -> SqlKit.deleteByIds(connection, USER_MAPPING, Fj.list())
             );
             // no primary key
             assertThrows(

@@ -4,7 +4,7 @@ plugins {
   id("fj")
 }
 
-description = "Internal supporting for fs."
+description = "Internal supporting for fj."
 
 dependencies {
   implementation(platform(project(":fj-dependencies")))

@@ -3,12 +3,12 @@ package tests.core.dynamic.proxy;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.dynamic.proxy.ProxyException;
-import space.sunqian.fs.dynamic.proxy.ProxyHandler;
-import space.sunqian.fs.dynamic.proxy.ProxyInvoker;
-import space.sunqian.fs.dynamic.proxy.ProxyMaker;
-import space.sunqian.fs.dynamic.proxy.ProxySpec;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.dynamic.proxy.ProxyException;
+import space.sunqian.fj.dynamic.proxy.ProxyHandler;
+import space.sunqian.fj.dynamic.proxy.ProxyInvoker;
+import space.sunqian.fj.dynamic.proxy.ProxyMaker;
+import space.sunqian.fj.dynamic.proxy.ProxySpec;
 
 import java.lang.reflect.Method;
 
@@ -26,7 +26,7 @@ public class ProxyTest {
     private void testProxyWithMaker(ProxyMaker maker) throws Exception {
         String result = "ssssssss";
         ProxyHandler handler = createProxyHandler(result);
-        ProxySpec spec = maker.make(null, Fs.list(InterA.class), handler);
+        ProxySpec spec = maker.make(null, Fj.list(InterA.class), handler);
         InterA proxy = spec.newInstance();
         testProxyBehavior(proxy, result);
     }

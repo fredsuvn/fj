@@ -1,7 +1,7 @@
 package tests.core.base.thread;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.thread.ThreadGate;
+import space.sunqian.fj.base.thread.ThreadGate;
 
 import java.time.Duration;
 import java.util.concurrent.CountDownLatch;

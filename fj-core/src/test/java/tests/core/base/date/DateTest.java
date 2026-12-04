@@ -3,9 +3,9 @@ package tests.core.base.date;
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.date.DateException;
-import space.sunqian.fs.base.date.DateFormatter;
-import space.sunqian.fs.base.date.DateKit;
+import space.sunqian.fj.base.date.DateException;
+import space.sunqian.fj.base.date.DateFormatter;
+import space.sunqian.fj.base.date.DateKit;
 
 import java.text.SimpleDateFormat;
 import java.time.DateTimeException;

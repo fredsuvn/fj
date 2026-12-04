@@ -3,10 +3,10 @@ package tests.core.reflect;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.reflect.ReflectionException;
-import space.sunqian.fs.reflect.TypeKit;
-import space.sunqian.fs.reflect.TypeRef;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.reflect.ReflectionException;
+import space.sunqian.fj.reflect.TypeKit;
+import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedType;
@@ -306,7 +306,7 @@ public class TypeTest {
             mapTypeVariables.setAccessible(true);
             Map<@Nonnull TypeVariable<?>, @Nullable Type> mapping = new HashMap<>();
             Type errorParam = TypeTest.errorParameterizedType();
-            mapTypeVariables.invoke(null, Fs.array(errorParam), mapping);
+            mapTypeVariables.invoke(null, Fj.array(errorParam), mapping);
             assertTrue(mapping.isEmpty());
         }
     }
@@ -382,8 +382,8 @@ public class TypeTest {
         // special:
         assertThrows(ReflectionException.class, () ->
             TypeKit.replaceType(TypeTest.errorParameterizedType(), String.class, Integer.class));
-        Type p1 = TypeKit.parameterizedType(List.class, Fs.array(), Integer.class);
-        Type p2 = TypeKit.parameterizedType(List.class, Fs.array(), Long.class);
+        Type p1 = TypeKit.parameterizedType(List.class, Fj.array(), Integer.class);
+        Type p2 = TypeKit.parameterizedType(List.class, Fj.array(), Long.class);
         assertEquals(TypeKit.replaceType(p1, Integer.class, Long.class), p2);
         assertSame(TypeKit.replaceType(p1, Integer.class, Integer.class), p1);
     }
@@ -400,22 +400,22 @@ public class TypeTest {
         }
         // no owner
         Type x = new TypeRef<X<String>>() {}.type();
-        Type xx = TypeKit.parameterizedType(X.class, Fs.array(String.class));
+        Type xx = TypeKit.parameterizedType(X.class, Fj.array(String.class));
         assertEquals(x, xx);
         assertEquals(x.toString(), xx.toString());
         assertEquals(x.hashCode(), xx.hashCode());
         assertTrue(xx.equals(xx));
         assertFalse(xx.equals(null));
-        Type xf1 = TypeKit.parameterizedType(String.class, Fs.array(String.class));
+        Type xf1 = TypeKit.parameterizedType(String.class, Fj.array(String.class));
         assertFalse(xx.equals(xf1));
-        Type xf2 = TypeKit.parameterizedType(X.class, Fs.array(Integer.class));
+        Type xf2 = TypeKit.parameterizedType(X.class, Fj.array(Integer.class));
         assertFalse(xx.equals(xf2));
         // has owner
         Type y = new TypeRef<X<String>.Y<Integer>>() {}.type();
         Type yy = TypeKit.parameterizedType(
             X.Y.class,
-            Fs.array(Integer.class),
-            TypeKit.parameterizedType(X.class, Fs.array(String.class))
+            Fj.array(Integer.class),
+            TypeKit.parameterizedType(X.class, Fj.array(String.class))
         );
         assertEquals(y, yy);
         assertEquals(y.toString(), yy.toString());
@@ -424,20 +424,20 @@ public class TypeTest {
         assertFalse(yy.equals(null));
         Type yf1 = TypeKit.parameterizedType(
             X.class,
-            Fs.array(Integer.class),
-            TypeKit.parameterizedType(X.class, Fs.array(String.class))
+            Fj.array(Integer.class),
+            TypeKit.parameterizedType(X.class, Fj.array(String.class))
         );
         assertFalse(yy.equals(yf1));
         Type yf2 = TypeKit.parameterizedType(
             X.Y.class,
-            Fs.array(String.class),
-            TypeKit.parameterizedType(X.class, Fs.array(String.class))
+            Fj.array(String.class),
+            TypeKit.parameterizedType(X.class, Fj.array(String.class))
         );
         assertFalse(yy.equals(yf2));
         Type yf3 = TypeKit.parameterizedType(
             X.Y.class,
-            Fs.array(Integer.class),
-            TypeKit.parameterizedType(X.class, Fs.array(Integer.class))
+            Fj.array(Integer.class),
+            TypeKit.parameterizedType(X.class, Fj.array(Integer.class))
         );
         assertFalse(yy.equals(yf3));
         Type yf4 = new TypeRef<X<String>.Z<Integer>>() {}.type();
@@ -485,7 +485,7 @@ public class TypeTest {
         assertFalse(l1.equals(list2));
         assertFalse(l1.equals(list3));
         assertFalse(l1.equals(String.class));
-        assertEquals("??", TypeKit.wildcardType(Fs.array(), Fs.array()).toString());
+        assertEquals("??", TypeKit.wildcardType(Fj.array(), Fj.array()).toString());
     }
 
     @Test

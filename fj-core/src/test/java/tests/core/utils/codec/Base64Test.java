@@ -2,8 +2,8 @@ package tests.core.utils.codec;
 
 import internal.utils.DataGen;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.chars.CharsKit;
-import space.sunqian.fs.utils.codec.Base64Kit;
+import space.sunqian.fj.base.chars.CharsKit;
+import space.sunqian.fj.utils.codec.Base64Kit;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;

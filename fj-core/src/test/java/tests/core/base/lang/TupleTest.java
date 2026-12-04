@@ -1,12 +1,12 @@
 package tests.core.base.lang;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.lang.MTuple2;
-import space.sunqian.fs.base.lang.MTuple3;
-import space.sunqian.fs.base.lang.MTuple4;
-import space.sunqian.fs.base.lang.Tuple2;
-import space.sunqian.fs.base.lang.Tuple3;
-import space.sunqian.fs.base.lang.Tuple4;
+import space.sunqian.fj.base.lang.MTuple2;
+import space.sunqian.fj.base.lang.MTuple3;
+import space.sunqian.fj.base.lang.MTuple4;
+import space.sunqian.fj.base.lang.Tuple2;
+import space.sunqian.fj.base.lang.Tuple3;
+import space.sunqian.fj.base.lang.Tuple4;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;

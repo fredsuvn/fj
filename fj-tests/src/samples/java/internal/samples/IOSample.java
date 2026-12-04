@@ -1,13 +1,13 @@
 package internal.samples;
 
-import space.sunqian.fs.io.ByteIOOperator;
-import space.sunqian.fs.io.ByteReader;
-import space.sunqian.fs.io.ByteSegment;
-import space.sunqian.fs.io.CharIOOperator;
-import space.sunqian.fs.io.CharReader;
-import space.sunqian.fs.io.CharSegment;
-import space.sunqian.fs.io.IOKit;
-import space.sunqian.fs.io.IOOperator;
+import space.sunqian.fj.io.ByteIOOperator;
+import space.sunqian.fj.io.ByteReader;
+import space.sunqian.fj.io.ByteSegment;
+import space.sunqian.fj.io.CharIOOperator;
+import space.sunqian.fj.io.CharReader;
+import space.sunqian.fj.io.CharSegment;
+import space.sunqian.fj.io.IOKit;
+import space.sunqian.fj.io.IOOperator;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;

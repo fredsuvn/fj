@@ -1,10 +1,10 @@
-= Develop Manual of _fs_
+= Develop Manual of _fj_
 :doctype: book
 :toc: macro
 :toclevels: 3
 :encoding: UTF-8
 
-image::../logo/fs.svg[]
+image::../logo/fj.svg[]
 
 == Quick Start
 
@@ -18,8 +18,8 @@ image::../logo/fs.svg[]
 
 [source,bash]
 ----
-git clone https://github.com/fredsuvn/fs.git
-cd fs
+git clone https://github.com/fredsuvn/fj.git
+cd fj
 ----
 
 === First Build

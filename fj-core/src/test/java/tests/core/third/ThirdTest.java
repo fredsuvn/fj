@@ -2,7 +2,7 @@ package tests.core.third;
 
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.third.ThirdKit;
+import space.sunqian.fj.third.ThirdKit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

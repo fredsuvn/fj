@@ -1,8 +1,8 @@
 package tests.core.reflect;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.reflect.TypeKit;
-import space.sunqian.fs.reflect.TypeRef;
+import space.sunqian.fj.reflect.TypeKit;
+import space.sunqian.fj.reflect.TypeRef;
 
 import java.io.Serializable;
 import java.lang.reflect.Field;

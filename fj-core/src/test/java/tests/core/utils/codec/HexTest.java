@@ -3,8 +3,8 @@ package tests.core.utils.codec;
 import internal.utils.DataGen;
 import org.apache.commons.codec.binary.Hex;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.chars.CharsKit;
-import space.sunqian.fs.utils.codec.HexKit;
+import space.sunqian.fj.base.chars.CharsKit;
+import space.sunqian.fj.utils.codec.HexKit;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;

@@ -1,7 +1,7 @@
 package tests.core.cache;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.cache.CacheFunction;
+import space.sunqian.fj.cache.CacheFunction;
 
 import java.util.HashMap;
 import java.util.Map;

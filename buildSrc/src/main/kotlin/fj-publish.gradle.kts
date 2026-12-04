@@ -1,4 +1,4 @@
-import space.sunqian.fs.build.gradle.ProjectInfo
+import space.sunqian.fj.build.gradle.ProjectInfo
 
 plugins {
   `maven-publish`

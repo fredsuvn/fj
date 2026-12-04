@@ -2,8 +2,8 @@ package tests.core.utils.codec;
 
 import internal.utils.DataGen;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.io.ByteProcessor;
-import space.sunqian.fs.utils.codec.CryptoKit;
+import space.sunqian.fj.io.ByteProcessor;
+import space.sunqian.fj.utils.codec.CryptoKit;
 
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;

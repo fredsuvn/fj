@@ -1,7 +1,7 @@
 package tests.core.dynamic.aspect;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.dynamic.aspect.AspectException;
+import space.sunqian.fj.dynamic.aspect.AspectException;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 

@@ -2,10 +2,10 @@ package tests.core.data.properties;
 
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.chars.CharsKit;
-import space.sunqian.fs.base.system.ResKit;
-import space.sunqian.fs.data.properties.PropertiesData;
-import space.sunqian.fs.io.IOKit;
+import space.sunqian.fj.base.chars.CharsKit;
+import space.sunqian.fj.base.system.ResKit;
+import space.sunqian.fj.data.properties.PropertiesData;
+import space.sunqian.fj.io.IOKit;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;

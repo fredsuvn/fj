@@ -1,7 +1,7 @@
 package tests.core.reflect;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.reflect.TypeRef;
+import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;

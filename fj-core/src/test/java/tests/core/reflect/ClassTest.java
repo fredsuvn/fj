@@ -3,9 +3,9 @@ package tests.core.reflect;
 import internal.annotations.J17Also;
 import internal.utils.Asserter;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.base.exception.UnknownPrimitiveTypeException;
-import space.sunqian.fs.reflect.ClassKit;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.base.exception.UnknownPrimitiveTypeException;
+import space.sunqian.fj.reflect.ClassKit;
 import tests.utils.ErrorConstructor;
 
 import java.lang.reflect.Constructor;
@@ -93,9 +93,9 @@ public class ClassTest implements Asserter {
 
         // Test getConstructor method
         assertEquals(ClassKit.getConstructor(Cls3.class, params), cl3);
-        assertEquals(ClassKit.getConstructor(Cls3.class, Fs.array(int.class)), pcl3);
-        assertNull(ClassKit.getConstructor(Cls3.class, Fs.array(int.class), false));
-        assertNull(ClassKit.getConstructor(Cls3.class, Fs.array(long.class)));
+        assertEquals(ClassKit.getConstructor(Cls3.class, Fj.array(int.class)), pcl3);
+        assertNull(ClassKit.getConstructor(Cls3.class, Fj.array(int.class), false));
+        assertNull(ClassKit.getConstructor(Cls3.class, Fj.array(long.class)));
     }
 
     @Test

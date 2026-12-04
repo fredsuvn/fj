@@ -1,4 +1,4 @@
-import space.sunqian.fs.build.gradle.*
+import space.sunqian.fj.build.gradle.*
 
 plugins {
   id("fj")
@@ -6,7 +6,7 @@ plugins {
 
 description = "Root project of fj."
 
-rootProject.group = "space.sunqian.fs"
+rootProject.group = "space.sunqian.fj"
 
 val projectVersion: String by project
 version = projectVersion
@@ -14,7 +14,7 @@ version = projectVersion
 val projectInfo by extra(
   ProjectInfo(
     version = projectVersion,
-    url = "https://github.com/fredsuvn/fs",
+    url = "https://github.com/fredsuvn/fj",
     inceptionYear = "2020",
     licenses = listOf(
       License(
@@ -31,9 +31,9 @@ val projectInfo by extra(
       )
     ),
     scm = Scm(
-      connection = "scm:git:https://github.com/fredsuvn/fs.git",
-      developerConnection = "scm:git:https://github.com/fredsuvn/fs.git",
-      url = "https://github.com/fredsuvn/fs"
+      connection = "scm:git:https://github.com/fredsuvn/fj.git",
+      developerConnection = "scm:git:https://github.com/fredsuvn/fj.git",
+      url = "https://github.com/fredsuvn/fj"
     )
   )
 )

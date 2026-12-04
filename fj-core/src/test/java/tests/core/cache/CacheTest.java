@@ -5,11 +5,11 @@ import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fs.base.value.BooleanVar;
-import space.sunqian.fs.base.value.Val;
-import space.sunqian.fs.cache.AbstractSimpleCache;
-import space.sunqian.fs.cache.SimpleCache;
-import space.sunqian.fs.collect.MapKit;
+import space.sunqian.fj.base.value.BooleanVar;
+import space.sunqian.fj.base.value.Val;
+import space.sunqian.fj.cache.AbstractSimpleCache;
+import space.sunqian.fj.cache.SimpleCache;
+import space.sunqian.fj.collect.MapKit;
 
 import java.util.ArrayList;
 import java.util.Arrays;

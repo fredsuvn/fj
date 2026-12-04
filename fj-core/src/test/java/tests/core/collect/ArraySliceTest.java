@@ -1,15 +1,15 @@
 package tests.core.collect;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.collect.BooleanArraySlice;
-import space.sunqian.fs.collect.ByteArraySlice;
-import space.sunqian.fs.collect.CharArraySlice;
-import space.sunqian.fs.collect.DoubleArraySlice;
-import space.sunqian.fs.collect.FloatArraySlice;
-import space.sunqian.fs.collect.IntArraySlice;
-import space.sunqian.fs.collect.LongArraySlice;
-import space.sunqian.fs.collect.ObjectArraySlice;
-import space.sunqian.fs.collect.ShortArraySlice;
+import space.sunqian.fj.collect.BooleanArraySlice;
+import space.sunqian.fj.collect.ByteArraySlice;
+import space.sunqian.fj.collect.CharArraySlice;
+import space.sunqian.fj.collect.DoubleArraySlice;
+import space.sunqian.fj.collect.FloatArraySlice;
+import space.sunqian.fj.collect.IntArraySlice;
+import space.sunqian.fj.collect.LongArraySlice;
+import space.sunqian.fj.collect.ObjectArraySlice;
+import space.sunqian.fj.collect.ShortArraySlice;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

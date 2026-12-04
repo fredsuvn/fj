@@ -1,10 +1,10 @@
 package tests.core.base.function;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.function.BooleanCallable;
-import space.sunqian.fs.base.function.DoubleCallable;
-import space.sunqian.fs.base.function.IntCallable;
-import space.sunqian.fs.base.function.LongCallable;
+import space.sunqian.fj.base.function.BooleanCallable;
+import space.sunqian.fj.base.function.DoubleCallable;
+import space.sunqian.fj.base.function.IntCallable;
+import space.sunqian.fj.base.function.LongCallable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

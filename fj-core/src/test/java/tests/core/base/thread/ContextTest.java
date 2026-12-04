@@ -2,8 +2,8 @@ package tests.core.base.thread;
 
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.thread.ThreadContext;
-import space.sunqian.fs.collect.MapKit;
+import space.sunqian.fj.base.thread.ThreadContext;
+import space.sunqian.fj.collect.MapKit;
 
 import java.util.Map;
 

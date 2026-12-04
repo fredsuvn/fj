@@ -1,7 +1,7 @@
 package tests.core.object.meta;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.object.meta.DataMetaException;
+import space.sunqian.fj.object.meta.DataMetaException;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 

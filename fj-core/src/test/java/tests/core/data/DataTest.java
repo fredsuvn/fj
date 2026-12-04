@@ -1,9 +1,9 @@
 package tests.core.data;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.data.DataException;
-import space.sunqian.fs.data.DataFormattingException;
-import space.sunqian.fs.data.DataParsingException;
+import space.sunqian.fj.data.DataException;
+import space.sunqian.fj.data.DataFormattingException;
+import space.sunqian.fj.data.DataParsingException;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 

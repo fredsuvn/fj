@@ -5,7 +5,7 @@ plugins {
   id("fj-publish")
 }
 
-description = "The built-in ASM framework for fs."
+description = "The built-in ASM framework for fj."
 val publishType by extra { "jar" }
 
 dependencies {

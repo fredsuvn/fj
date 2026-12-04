@@ -2,13 +2,13 @@ package internal.samples;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fs.io.IOKit;
-import space.sunqian.fs.net.http.HttpCaller;
-import space.sunqian.fs.net.http.HttpReq;
-import space.sunqian.fs.net.http.HttpResp;
-import space.sunqian.fs.net.tcp.TcpContext;
-import space.sunqian.fs.net.tcp.TcpServer;
-import space.sunqian.fs.net.tcp.TcpServerHandler;
+import space.sunqian.fj.io.IOKit;
+import space.sunqian.fj.net.http.HttpCaller;
+import space.sunqian.fj.net.http.HttpReq;
+import space.sunqian.fj.net.http.HttpResp;
+import space.sunqian.fj.net.tcp.TcpContext;
+import space.sunqian.fj.net.tcp.TcpServer;
+import space.sunqian.fj.net.tcp.TcpServerHandler;
 
 /**
  * Sample: Networking Usage

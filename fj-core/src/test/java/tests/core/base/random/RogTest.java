@@ -3,8 +3,8 @@ package tests.core.base.random;
 import internal.utils.Asserter;
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.exception.UnreachablePointException;
-import space.sunqian.fs.base.random.Rog;
+import space.sunqian.fj.base.exception.UnreachablePointException;
+import space.sunqian.fj.base.random.Rog;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;

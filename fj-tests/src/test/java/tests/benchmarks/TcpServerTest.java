@@ -3,8 +3,8 @@ package tests.benchmarks;
 import internal.api.TcpServerApi;
 import internal.utils.DataGen;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.io.IOKit;
-import space.sunqian.fs.net.tcp.TcpClient;
+import space.sunqian.fj.io.IOKit;
+import space.sunqian.fj.net.tcp.TcpClient;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 

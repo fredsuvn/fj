@@ -1,10 +1,10 @@
 package internal.samples;
 
-import space.sunqian.fs.collect.ArrayKit;
-import space.sunqian.fs.collect.ListKit;
-import space.sunqian.fs.collect.MapKit;
-import space.sunqian.fs.collect.SetKit;
-import space.sunqian.fs.collect.StreamKit;
+import space.sunqian.fj.collect.ArrayKit;
+import space.sunqian.fj.collect.ListKit;
+import space.sunqian.fj.collect.MapKit;
+import space.sunqian.fj.collect.SetKit;
+import space.sunqian.fj.collect.StreamKit;
 
 import java.util.Arrays;
 import java.util.List;

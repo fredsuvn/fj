@@ -3,10 +3,10 @@ package tests.core.base.string;
 import internal.utils.DataGen;
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.chars.CharsKit;
-import space.sunqian.fs.base.exception.UnknownArrayTypeException;
-import space.sunqian.fs.base.string.StringKit;
-import space.sunqian.fs.base.string.StringView;
+import space.sunqian.fj.base.chars.CharsKit;
+import space.sunqian.fj.base.exception.UnknownArrayTypeException;
+import space.sunqian.fj.base.string.StringKit;
+import space.sunqian.fj.base.string.StringView;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;

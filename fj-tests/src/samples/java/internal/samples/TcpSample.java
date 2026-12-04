@@ -2,11 +2,11 @@ package internal.samples;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fs.io.IOKit;
-import space.sunqian.fs.net.tcp.TcpClient;
-import space.sunqian.fs.net.tcp.TcpContext;
-import space.sunqian.fs.net.tcp.TcpServer;
-import space.sunqian.fs.net.tcp.TcpServerHandler;
+import space.sunqian.fj.io.IOKit;
+import space.sunqian.fj.net.tcp.TcpClient;
+import space.sunqian.fj.net.tcp.TcpContext;
+import space.sunqian.fj.net.tcp.TcpServer;
+import space.sunqian.fj.net.tcp.TcpServerHandler;
 
 /**
  * Sample: TCP Usage

@@ -2,7 +2,7 @@ package tests.core.base.bytes;
 
 import internal.utils.DataGen;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.bytes.BytesBuilder;
+import space.sunqian.fj.base.bytes.BytesBuilder;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;

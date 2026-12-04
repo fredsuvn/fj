@@ -2,7 +2,7 @@ package tests.core.base.thread;
 
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.thread.TraceKit;
+import space.sunqian.fj.base.thread.TraceKit;
 
 import java.lang.reflect.Method;
 import java.util.Collections;

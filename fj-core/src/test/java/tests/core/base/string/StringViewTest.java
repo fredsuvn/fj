@@ -2,9 +2,9 @@ package tests.core.base.string;
 
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.exception.UnreachablePointException;
-import space.sunqian.fs.base.string.StringView;
-import space.sunqian.fs.collect.ListKit;
+import space.sunqian.fj.base.exception.UnreachablePointException;
+import space.sunqian.fj.base.string.StringView;
+import space.sunqian.fj.collect.ListKit;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;

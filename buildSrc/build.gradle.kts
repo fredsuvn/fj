@@ -28,7 +28,7 @@ gradlePlugin {
   plugins {
     create("fjLogger") {
       id = "fj.build.fjLogger"
-      implementationClass = "space.sunqian.fs.build.gradle.FjBuildLogger"
+      implementationClass = "space.sunqian.fj.build.gradle.FjBuildLogger"
     }
   }
 }

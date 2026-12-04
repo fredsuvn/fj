@@ -1,6 +1,6 @@
 package internal.samples;
 
-import space.sunqian.fs.utils.eventbus.EventBus;
+import space.sunqian.fj.utils.eventbus.EventBus;
 
 /**
  * Sample: Event Bus Usage

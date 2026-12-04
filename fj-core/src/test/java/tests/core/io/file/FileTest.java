@@ -4,12 +4,12 @@ import internal.utils.Asserter;
 import internal.utils.DataGen;
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.chars.CharsKit;
-import space.sunqian.fs.io.BufferKit;
-import space.sunqian.fs.io.IOKit;
-import space.sunqian.fs.io.IORuntimeException;
-import space.sunqian.fs.io.file.FileKit;
-import space.sunqian.fs.io.file.FileRef;
+import space.sunqian.fj.base.chars.CharsKit;
+import space.sunqian.fj.io.BufferKit;
+import space.sunqian.fj.io.IOKit;
+import space.sunqian.fj.io.IORuntimeException;
+import space.sunqian.fj.io.file.FileKit;
+import space.sunqian.fj.io.file.FileRef;
 
 import java.io.File;
 import java.io.FileInputStream;

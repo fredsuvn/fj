@@ -1,6 +1,6 @@
 package internal.samples;
 
-import space.sunqian.fs.utils.sql.SqlKit;
+import space.sunqian.fj.utils.sql.SqlKit;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

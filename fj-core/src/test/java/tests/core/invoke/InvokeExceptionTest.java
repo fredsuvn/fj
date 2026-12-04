@@ -1,7 +1,7 @@
 package tests.core.invoke;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.invoke.InvocationException;
+import space.sunqian.fj.invoke.InvocationException;
 
 import java.lang.reflect.InvocationTargetException;
 

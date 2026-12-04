@@ -1,7 +1,7 @@
 package internal.samples;
 
-import space.sunqian.fs.object.meta.ObjectMeta;
-import space.sunqian.fs.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.object.meta.ObjectMeta;
+import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
 
 /**
  * Sample: Object Meta Usage

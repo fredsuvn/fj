@@ -2,8 +2,8 @@ package tests.core.base.chars;
 
 import internal.utils.DataGen;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.chars.CharsBuilder;
-import space.sunqian.fs.base.string.StringView;
+import space.sunqian.fj.base.chars.CharsBuilder;
+import space.sunqian.fj.base.string.StringView;
 
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;

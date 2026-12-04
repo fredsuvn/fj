@@ -4,7 +4,7 @@ plugins {
   id("fj-publish")
 }
 
-description = "Dependencies management of fs."
+description = "Dependencies management of fj."
 val publishType by extra { "pom" }
 
 javaPlatform {

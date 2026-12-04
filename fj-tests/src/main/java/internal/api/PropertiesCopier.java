@@ -11,8 +11,8 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.BeanWrapper;
 import org.springframework.beans.BeanWrapperImpl;
 import org.springframework.beans.propertyeditors.CustomDateEditor;
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.object.convert.ConvertOption;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.object.convert.ConvertOption;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -37,7 +37,7 @@ public interface PropertiesCopier {
 
         @Override
         public void copyProperties(Object source, Object target, boolean format) throws Exception {
-            Fs.copyProperties(source, target);
+            Fj.copyProperties(source, target);
         }
     }
 
@@ -45,7 +45,7 @@ public interface PropertiesCopier {
 
         @Override
         public void copyProperties(Object source, Object target, boolean format) throws Exception {
-            Fs.copyProperties(source, target, ConvertOption.newInstanceMode(true));
+            Fj.copyProperties(source, target, ConvertOption.newInstanceMode(true));
         }
     }
 

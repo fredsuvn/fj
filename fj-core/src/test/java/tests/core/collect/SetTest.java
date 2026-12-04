@@ -1,7 +1,7 @@
 package tests.core.collect;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.collect.SetKit;
+import space.sunqian.fj.collect.SetKit;
 
 import java.util.AbstractSet;
 import java.util.Arrays;

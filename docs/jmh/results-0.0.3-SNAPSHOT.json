@@ -8,7 +8,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fj/fj/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"

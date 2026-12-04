@@ -2,11 +2,11 @@ package tests.core.base.string;
 
 import internal.utils.ErrorAppender;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.string.NameFormatException;
-import space.sunqian.fs.base.string.NameFormatter;
-import space.sunqian.fs.base.string.NameMapper;
-import space.sunqian.fs.base.value.Span;
-import space.sunqian.fs.collect.ArrayKit;
+import space.sunqian.fj.base.string.NameFormatException;
+import space.sunqian.fj.base.string.NameFormatter;
+import space.sunqian.fj.base.string.NameMapper;
+import space.sunqian.fj.base.value.Span;
+import space.sunqian.fj.collect.ArrayKit;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;

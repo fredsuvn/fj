@@ -8,8 +8,7 @@ import org.openjdk.jmh.annotations.Level;
 import org.openjdk.jmh.annotations.Param;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.infra.Blackhole;
-import space.sunqian.fs.data.json.JsonKit;
-import space.sunqian.fs.io.IOKit;
+import space.sunqian.fj.data.json.JsonKit;
 
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;

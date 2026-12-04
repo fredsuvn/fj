@@ -1,10 +1,10 @@
 package tests.core.dynamic;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.dynamic.DynamicClassLoader;
-import space.sunqian.fs.dynamic.DynamicException;
-import space.sunqian.fs.dynamic.DynamicKit;
-import space.sunqian.fs.io.IOKit;
+import space.sunqian.fj.dynamic.DynamicClassLoader;
+import space.sunqian.fj.dynamic.DynamicException;
+import space.sunqian.fj.dynamic.DynamicKit;
+import space.sunqian.fj.io.IOKit;
 
 import java.io.InputStream;
 import java.lang.reflect.Proxy;

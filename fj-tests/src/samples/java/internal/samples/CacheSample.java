@@ -1,6 +1,6 @@
 package internal.samples;
 
-import space.sunqian.fs.cache.SimpleCache;
+import space.sunqian.fj.cache.SimpleCache;
 
 import java.util.concurrent.atomic.AtomicInteger;
 

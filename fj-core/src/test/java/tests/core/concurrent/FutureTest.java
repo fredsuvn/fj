@@ -1,8 +1,8 @@
 package tests.core.concurrent;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.exception.AwaitingException;
-import space.sunqian.fs.concurrent.FutureKit;
+import space.sunqian.fj.base.exception.AwaitingException;
+import space.sunqian.fj.concurrent.FutureKit;
 
 import java.time.Duration;
 import java.util.concurrent.ExecutorService;

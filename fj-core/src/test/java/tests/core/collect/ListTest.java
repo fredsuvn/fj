@@ -1,7 +1,7 @@
 package tests.core.collect;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.collect.ListKit;
+import space.sunqian.fj.collect.ListKit;
 
 import java.util.AbstractList;
 import java.util.ArrayList;

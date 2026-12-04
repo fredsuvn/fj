@@ -1,8 +1,8 @@
 package tests.core.base.option;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.option.Option;
-import space.sunqian.fs.base.option.OptionKit;
+import space.sunqian.fj.base.option.Option;
+import space.sunqian.fj.base.option.OptionKit;
 
 import java.util.Objects;
 
@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static space.sunqian.fs.collect.ArrayKit.array;
+import static space.sunqian.fj.collect.ArrayKit.array;
 
 public class OptionTest {
 

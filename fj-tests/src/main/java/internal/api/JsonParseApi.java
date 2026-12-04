@@ -2,7 +2,7 @@ package internal.api;
 
 import com.alibaba.fastjson2.JSON;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import space.sunqian.fs.data.json.JsonKit;
+import space.sunqian.fj.data.json.JsonKit;
 
 import java.io.InputStream;
 import java.io.Reader;

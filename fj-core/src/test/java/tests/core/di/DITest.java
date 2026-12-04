@@ -2,8 +2,8 @@ package tests.core.di;
 
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.di.DIException;
-import space.sunqian.fs.di.DIKit;
+import space.sunqian.fj.di.DIException;
+import space.sunqian.fj.di.DIKit;
 
 import java.util.ArrayList;
 import java.util.List;

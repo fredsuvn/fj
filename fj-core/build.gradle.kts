@@ -6,7 +6,7 @@ plugins {
   id("fj-publish")
 }
 
-description = "Core of fs, including core kits and interfaces with their default implementations."
+description = "Core of fj, including core kits and interfaces with their default implementations."
 val publishType by extra { "jar" }
 
 val projectVersion: String by project
@@ -87,8 +87,8 @@ val testBuildDir = layout.buildDirectory.dir("classes/java-tmp/test")
 // java8 base
 tasks.register("compileJava${javaVerFrom}", JavaCompile::class) {
   group = "compile"
-  val fsVersion = tasks.named("fsVersion")
-  dependsOn(fsVersion)
+  val fjVersion = tasks.named("fjVersion")
+  dependsOn(fjVersion)
   source = sourceSets.main.get().allJava
   classpath = sourceSets.main.get().compileClasspath
   exclude("**/*${implByJvm}*.java")
@@ -343,20 +343,20 @@ fun deleteProtoGeneratedFiles() {
   delete(protobuf.generatedFilesBaseDir)
 }
 
-tasks.register("fsVersion") {
+tasks.register("fjVersion") {
   group = "version"
-  description = "Set FS.LIB_VERSION"
+  description = "Set FJ.LIB_VERSION"
   doLast {
-    val fsVersion = rootProject.version.toString()
-    val originCodes = file("src/main/java/space/sunqian/fs/Fs.java")
+    val fjVersion = rootProject.version.toString()
+    val originCodes = file("src/main/java/space/sunqian/fj/Fj.java")
       .readText()
     val fieldRegex = "LIB_VERSION = \"([^\"]*)\"".toRegex()
     val commentRegex = "\\* \\<pre\\>\\{@code ([^ ]*) \\}\\</pre\\>".toRegex()
-    val newCodes = fieldRegex.replace(originCodes, "LIB_VERSION = \"$fsVersion\"")
-      .let { commentRegex.replace(it, "* <pre>{@code $fsVersion }</pre>") }
+    val newCodes = fieldRegex.replace(originCodes, "LIB_VERSION = \"$fjVersion\"")
+      .let { commentRegex.replace(it, "* <pre>{@code $fjVersion }</pre>") }
     //println("Replace: $originCodes -> $newCodes")
     if (newCodes != originCodes) {
-      file("src/main/java/space/sunqian/fs/Fs.java").writeText(newCodes)
+      file("src/main/java/space/sunqian/fj/Fj.java").writeText(newCodes)
     }
   }
 }

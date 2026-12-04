@@ -8,7 +8,7 @@ import org.openjdk.jmh.annotations.Param;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.annotations.TearDown;
 import org.openjdk.jmh.infra.Blackhole;
-import space.sunqian.fs.net.tcp.TcpClient;
+import space.sunqian.fj.net.tcp.TcpClient;
 
 public class TcpServerJmh extends AbstractJmhBenchmark implements DataGen {
 

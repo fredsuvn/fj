@@ -1,8 +1,8 @@
 package internal.samples;
 
-import space.sunqian.fs.utils.codec.Base64Kit;
-import space.sunqian.fs.utils.codec.DigestKit;
-import space.sunqian.fs.utils.codec.HexKit;
+import space.sunqian.fj.utils.codec.Base64Kit;
+import space.sunqian.fj.utils.codec.DigestKit;
+import space.sunqian.fj.utils.codec.HexKit;
 
 import java.security.MessageDigest;
 

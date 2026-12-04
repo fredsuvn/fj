@@ -1,7 +1,7 @@
 package tests.core.reflect;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.reflect.ReflectionException;
+import space.sunqian.fj.reflect.ReflectionException;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 

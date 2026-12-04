@@ -9,13 +9,13 @@ import lombok.NoArgsConstructor;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.cache.SimpleCache;
-import space.sunqian.fs.collect.ListKit;
-import space.sunqian.fs.object.ObjectException;
-import space.sunqian.fs.object.builder.BuilderManager;
-import space.sunqian.fs.object.builder.BuilderOperator;
-import space.sunqian.fs.object.builder.ObjectBuilderException;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.cache.SimpleCache;
+import space.sunqian.fj.collect.ListKit;
+import space.sunqian.fj.object.ObjectException;
+import space.sunqian.fj.object.builder.BuilderManager;
+import space.sunqian.fj.object.builder.BuilderOperator;
+import space.sunqian.fj.object.builder.ObjectBuilderException;
 
 import java.lang.reflect.Type;
 import java.util.List;
@@ -141,7 +141,7 @@ public class BuilderTest implements Asserter, TestPrint {
     private void testBuilderFunctionality(BuilderOperator builder) throws Exception {
         // Test builder functionality
         assertNotNull(builder);
-        Info info = Fs.as(builder.createBuilder());
+        Info info = Fj.as(builder.createBuilder());
         info.setIntValue(6);
         info.setStringValue("str666");
         assertEquals(

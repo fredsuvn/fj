@@ -1,15 +1,15 @@
 package tests.utils;
 
-import space.sunqian.fs.Fs;
+import space.sunqian.fj.Fj;
 
 public class Utils {
 
     public static void awaitUntilExecuteTo(Thread thread, String className, String methodName) {
-        Fs.until(() -> {
+        Fj.until(() -> {
             StackTraceElement[] traceElements = thread.getStackTrace();
             for (StackTraceElement traceElement : traceElements) {
-                if (Fs.equals(className, traceElement.getClassName())
-                    && Fs.equals(methodName, traceElement.getMethodName())) {
+                if (Fj.equals(className, traceElement.getClassName())
+                    && Fj.equals(methodName, traceElement.getMethodName())) {
                     return true;
                 }
             }

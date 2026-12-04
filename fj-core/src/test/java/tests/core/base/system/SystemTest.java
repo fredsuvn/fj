@@ -2,8 +2,8 @@ package tests.core.base.system;
 
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.system.SystemKeys;
-import space.sunqian.fs.base.system.SystemKit;
+import space.sunqian.fj.base.system.SystemKeys;
+import space.sunqian.fj.base.system.SystemKit;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;

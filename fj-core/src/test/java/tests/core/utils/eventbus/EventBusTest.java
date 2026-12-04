@@ -1,12 +1,12 @@
 package tests.core.utils.eventbus;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.value.IntVar;
-import space.sunqian.fs.base.value.Var;
-import space.sunqian.fs.collect.ListKit;
-import space.sunqian.fs.collect.MapKit;
-import space.sunqian.fs.utils.eventbus.EventBus;
-import space.sunqian.fs.utils.eventbus.EventBusException;
+import space.sunqian.fj.base.value.IntVar;
+import space.sunqian.fj.base.value.Var;
+import space.sunqian.fj.collect.ListKit;
+import space.sunqian.fj.collect.MapKit;
+import space.sunqian.fj.utils.eventbus.EventBus;
+import space.sunqian.fj.utils.eventbus.EventBusException;
 
 import java.util.function.Consumer;
 

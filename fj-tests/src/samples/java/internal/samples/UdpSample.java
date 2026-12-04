@@ -2,10 +2,10 @@ package internal.samples;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fs.io.IOKit;
-import space.sunqian.fs.net.udp.UdpSender;
-import space.sunqian.fs.net.udp.UdpServer;
-import space.sunqian.fs.net.udp.UdpServerHandler;
+import space.sunqian.fj.io.IOKit;
+import space.sunqian.fj.net.udp.UdpSender;
+import space.sunqian.fj.net.udp.UdpServer;
+import space.sunqian.fj.net.udp.UdpServerHandler;
 
 /**
  * Sample: UDP Usage

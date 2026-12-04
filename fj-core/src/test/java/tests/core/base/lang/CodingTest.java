@@ -1,7 +1,7 @@
 package tests.core.base.lang;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.lang.CodingKit;
+import space.sunqian.fj.base.lang.CodingKit;
 
 import java.util.Arrays;
 import java.util.Collections;

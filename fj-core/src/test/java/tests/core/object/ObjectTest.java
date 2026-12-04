@@ -4,10 +4,10 @@ import internal.utils.Asserter;
 import internal.utils.TestPrint;
 import lombok.Data;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.exception.UnknownArrayTypeException;
-import space.sunqian.fs.collect.MapKit;
-import space.sunqian.fs.object.ObjectException;
-import space.sunqian.fs.object.ObjectKit;
+import space.sunqian.fj.base.exception.UnknownArrayTypeException;
+import space.sunqian.fj.collect.MapKit;
+import space.sunqian.fj.object.ObjectException;
+import space.sunqian.fj.object.ObjectKit;
 
 import java.lang.reflect.Method;
 import java.util.Arrays;

@@ -3,10 +3,10 @@ package tests.core.object.pool;
 import internal.utils.Asserter;
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.value.IntVar;
-import space.sunqian.fs.collect.SetKit;
-import space.sunqian.fs.object.pool.ObjectPoolException;
-import space.sunqian.fs.object.pool.SimplePool;
+import space.sunqian.fj.base.value.IntVar;
+import space.sunqian.fj.collect.SetKit;
+import space.sunqian.fj.object.pool.ObjectPoolException;
+import space.sunqian.fj.object.pool.SimplePool;
 
 import java.time.Duration;
 import java.util.Collections;

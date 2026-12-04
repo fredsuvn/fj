@@ -1,7 +1,7 @@
 package tests.core.base.thread;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.thread.ThreadKit;
+import space.sunqian.fj.base.thread.ThreadKit;
 
 import java.time.Duration;
 

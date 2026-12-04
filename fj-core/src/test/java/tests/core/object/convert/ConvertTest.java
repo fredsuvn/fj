@@ -8,32 +8,32 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.base.chars.CharsKit;
-import space.sunqian.fs.base.date.DateFormatter;
-import space.sunqian.fs.base.date.DateKit;
-import space.sunqian.fs.base.exception.UnreachablePointException;
-import space.sunqian.fs.base.number.NumberFormatter;
-import space.sunqian.fs.base.number.NumberKit;
-import space.sunqian.fs.base.option.Option;
-import space.sunqian.fs.cache.SimpleCache;
-import space.sunqian.fs.collect.ArrayKit;
-import space.sunqian.fs.collect.ListKit;
-import space.sunqian.fs.collect.MapKit;
-import space.sunqian.fs.collect.SetKit;
-import space.sunqian.fs.io.IOOperator;
-import space.sunqian.fs.object.annotation.DatePattern;
-import space.sunqian.fs.object.annotation.NumberPattern;
-import space.sunqian.fs.object.builder.BuilderManager;
-import space.sunqian.fs.object.convert.ConvertOption;
-import space.sunqian.fs.object.convert.ObjectConvertException;
-import space.sunqian.fs.object.convert.ObjectConverter;
-import space.sunqian.fs.object.convert.ObjectCopier;
-import space.sunqian.fs.object.convert.UnsupportedObjectConvertException;
-import space.sunqian.fs.object.meta.MapMetaIntrospector;
-import space.sunqian.fs.object.meta.ObjectMetaIntrospector;
-import space.sunqian.fs.reflect.TypeKit;
-import space.sunqian.fs.reflect.TypeRef;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.base.chars.CharsKit;
+import space.sunqian.fj.base.date.DateFormatter;
+import space.sunqian.fj.base.date.DateKit;
+import space.sunqian.fj.base.exception.UnreachablePointException;
+import space.sunqian.fj.base.number.NumberFormatter;
+import space.sunqian.fj.base.number.NumberKit;
+import space.sunqian.fj.base.option.Option;
+import space.sunqian.fj.cache.SimpleCache;
+import space.sunqian.fj.collect.ArrayKit;
+import space.sunqian.fj.collect.ListKit;
+import space.sunqian.fj.collect.MapKit;
+import space.sunqian.fj.collect.SetKit;
+import space.sunqian.fj.io.IOOperator;
+import space.sunqian.fj.object.annotation.DatePattern;
+import space.sunqian.fj.object.annotation.NumberPattern;
+import space.sunqian.fj.object.builder.BuilderManager;
+import space.sunqian.fj.object.convert.ConvertOption;
+import space.sunqian.fj.object.convert.ObjectConvertException;
+import space.sunqian.fj.object.convert.ObjectConverter;
+import space.sunqian.fj.object.convert.ObjectCopier;
+import space.sunqian.fj.object.convert.UnsupportedObjectConvertException;
+import space.sunqian.fj.object.meta.MapMetaIntrospector;
+import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.reflect.TypeKit;
+import space.sunqian.fj.reflect.TypeRef;
 
 import java.io.ByteArrayInputStream;
 import java.io.CharArrayReader;
@@ -374,7 +374,7 @@ public class ConvertTest implements TestPrint, DataGen {
         Map<String, String> map1 = converter.convert(a, new TypeRef<Map<String, String>>() {});
         assertEquals(map1, MapKit.map("first", "1", "second", "2", "third", "3"));
 
-        Map<String, String> map2 = Fs.as(converter.convert(a, A.class, new TypeRef<Map<String, String>>() {}.type()));
+        Map<String, String> map2 = Fj.as(converter.convert(a, A.class, new TypeRef<Map<String, String>>() {}.type()));
         assertEquals(map2, MapKit.map("first", "1", "second", "2", "third", "3"));
 
         Map<String, String> map3 = converter.convert(a, new TypeRef<Map<String, String>>() {},
@@ -477,7 +477,7 @@ public class ConvertTest implements TestPrint, DataGen {
         assertArrayEquals(new int[]{1, 2, 3}, converter.convert(strArray, int[].class));
         assertArrayEquals(new int[]{1, 2, 3}, converter.convert(strList, int[].class));
         assertArrayEquals(new int[]{1, 2, 3},
-            Fs.as(converter.convert(strList, new TypeRef<List<String>>() {}.type(), int[].class)));
+            Fj.as(converter.convert(strList, new TypeRef<List<String>>() {}.type(), int[].class)));
         assertArrayEquals(new int[]{1, 2, 3}, converter.convert(new IterableString(strList), int[].class));
 
         Date[] dateArray = new Date[]{now, now, now};
@@ -487,11 +487,11 @@ public class ConvertTest implements TestPrint, DataGen {
         );
 
         List<Date> dateList = ListKit.list(now, now, now);
-        assertArrayEquals(Fs.as(converter.convert(
+        assertArrayEquals(Fj.as(converter.convert(
                 dateList, new TypeRef<List<Date>>() {}.type(), String[].class, ConvertOption.dateFormatter(nowFormat))),
             new String[]{nowStr, nowStr, nowStr}
         );
-        assertArrayEquals(Fs.as(converter.convert(
+        assertArrayEquals(Fj.as(converter.convert(
                 new IterableDate(dateList), new TypeRef<Iterable<Date>>() {}.type(), String[].class, ConvertOption.dateFormatter(nowFormat))),
             new String[]{nowStr, nowStr, nowStr}
         );

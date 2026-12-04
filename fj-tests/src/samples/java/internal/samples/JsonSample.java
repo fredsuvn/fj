@@ -1,6 +1,6 @@
 package internal.samples;
 
-import space.sunqian.fs.data.json.JsonKit;
+import space.sunqian.fj.data.json.JsonKit;
 
 /**
  * Sample: JSON Processing Usage

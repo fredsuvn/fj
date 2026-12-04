@@ -1,16 +1,16 @@
 package tests.core.base.exception;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.base.exception.AwaitingException;
-import space.sunqian.fs.base.exception.FsException;
-import space.sunqian.fs.base.exception.FsRuntimeException;
-import space.sunqian.fs.base.exception.ThrowKit;
-import space.sunqian.fs.base.exception.UnknownArrayTypeException;
-import space.sunqian.fs.base.exception.UnknownPrimitiveTypeException;
-import space.sunqian.fs.base.exception.UnknownTypeException;
-import space.sunqian.fs.base.exception.UnreachablePointException;
-import space.sunqian.fs.base.exception.UnsupportedEnvException;
-import space.sunqian.fs.base.exception.WrappedException;
+import space.sunqian.fj.base.exception.AwaitingException;
+import space.sunqian.fj.base.exception.FsException;
+import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.ThrowKit;
+import space.sunqian.fj.base.exception.UnknownArrayTypeException;
+import space.sunqian.fj.base.exception.UnknownPrimitiveTypeException;
+import space.sunqian.fj.base.exception.UnknownTypeException;
+import space.sunqian.fj.base.exception.UnreachablePointException;
+import space.sunqian.fj.base.exception.UnsupportedEnvException;
+import space.sunqian.fj.base.exception.WrappedException;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;

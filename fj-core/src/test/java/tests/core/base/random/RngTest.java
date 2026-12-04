@@ -5,9 +5,9 @@ import internal.utils.Asserter;
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fs.base.math.MathKit;
-import space.sunqian.fs.base.random.Rng;
-import space.sunqian.fs.collect.StreamKit;
+import space.sunqian.fj.base.math.MathKit;
+import space.sunqian.fj.base.random.Rng;
+import space.sunqian.fj.collect.StreamKit;
 
 import java.nio.ByteBuffer;
 import java.util.Arrays;

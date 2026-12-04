@@ -1,8 +1,8 @@
 package tests.core.collect;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.collect.CollectKit;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.collect.CollectKit;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -97,14 +97,14 @@ public class CollectTest {
 
     private void testToArrayWithIterable() {
         assertArrayEquals(
-            CollectKit.toArray(() -> Fs.as(Arrays.asList(1, 2, 3).iterator())),
+            CollectKit.toArray(() -> Fj.as(Arrays.asList(1, 2, 3).iterator())),
             Arrays.asList(1, 2, 3).toArray()
         );
     }
 
     private void testToArrayWithTypedIterable() {
         assertArrayEquals(
-            CollectKit.toArray(() -> Fs.as(Arrays.asList(1, 2, 3).iterator()), Integer.class),
+            CollectKit.toArray(() -> Fj.as(Arrays.asList(1, 2, 3).iterator()), Integer.class),
             Arrays.asList(1, 2, 3).toArray(new Integer[3])
         );
     }

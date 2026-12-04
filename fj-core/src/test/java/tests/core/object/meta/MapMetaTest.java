@@ -3,12 +3,12 @@ package tests.core.object.meta;
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fs.cache.SimpleCache;
-import space.sunqian.fs.collect.ListKit;
-import space.sunqian.fs.object.meta.DataMetaException;
-import space.sunqian.fs.object.meta.MapMeta;
-import space.sunqian.fs.object.meta.MapMetaIntrospector;
-import space.sunqian.fs.reflect.TypeRef;
+import space.sunqian.fj.cache.SimpleCache;
+import space.sunqian.fj.collect.ListKit;
+import space.sunqian.fj.object.meta.DataMetaException;
+import space.sunqian.fj.object.meta.MapMeta;
+import space.sunqian.fj.object.meta.MapMetaIntrospector;
+import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Type;
 import java.util.AbstractMap;

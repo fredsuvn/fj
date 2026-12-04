@@ -6,7 +6,7 @@ import org.openjdk.jmh.annotations.Level;
 import org.openjdk.jmh.annotations.Param;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.infra.Blackhole;
-import space.sunqian.fs.base.bytes.BytesBuilder;
+import space.sunqian.fj.base.bytes.BytesBuilder;
 
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;

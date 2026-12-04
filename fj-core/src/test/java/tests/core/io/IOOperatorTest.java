@@ -8,11 +8,11 @@ import internal.utils.TestInputStream;
 import internal.utils.TestReader;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fs.base.bytes.BytesBuilder;
-import space.sunqian.fs.io.BufferKit;
-import space.sunqian.fs.io.IOKit;
-import space.sunqian.fs.io.IOOperator;
-import space.sunqian.fs.io.IORuntimeException;
+import space.sunqian.fj.base.bytes.BytesBuilder;
+import space.sunqian.fj.io.BufferKit;
+import space.sunqian.fj.io.IOKit;
+import space.sunqian.fj.io.IOOperator;
+import space.sunqian.fj.io.IORuntimeException;
 
 import java.io.ByteArrayInputStream;
 import java.io.CharArrayReader;

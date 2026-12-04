@@ -1,0 +1,260 @@
+package space.sunqian.fj.object.meta.handlers;
+
+import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Nullable;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.collect.MapKit;
+import space.sunqian.fj.invoke.Invocable;
+import space.sunqian.fj.object.annotation.AnnotationGroup;
+import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.reflect.TypeKit;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Type;
+import java.lang.reflect.TypeVariable;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * This is a skeletal implementation of {@link ObjectMetaIntrospector.Handler} to minimize the effort required to
+ * implement the interface.
+ * <p>
+ * This class uses {@link Class#getMethods()} to find out all accessible methods without synthetic methods, passes each
+ * of them to {@link #introspectAccessor(Method, ObjectMetaIntrospector.Context)} to introspect property meta info. And,
+ * uses {@link #introspectAnnotations(Class, ObjectMetaIntrospector.Context)} to introspect the annotations on the type
+ * declaration. The subclasses only needs to implement the
+ * {@link #introspectAccessor(Method, ObjectMetaIntrospector.Context)}.
+ *
+ * @author sunqian
+ */
+public abstract class AbstractObjectMetaHandler implements ObjectMetaIntrospector.Handler {
+
+    private static @Nonnull Type findActualType(
+        @Nonnull Type type,
+        @Nonnull Map<@Nonnull TypeVariable<?>, @Nonnull Type> typeParameterMapping,
+        @Nonnull Set<@Nonnull Type> stack
+    ) {
+        if (type instanceof Class) {
+            return type;
+        }
+        stack.clear();
+        Type result = MapKit.resolveChain(typeParameterMapping, type, stack);
+        if (result != null) {
+            return result;
+        }
+        return type;
+    }
+
+    private static @Nullable Field findField(@Nonnull String name, @Nonnull Class<?> type) {
+        try {
+            return type.getField(name);
+        } catch (NoSuchFieldException e) {
+            Class<?> cur = type;
+            while (cur != null) {
+                try {
+                    return cur.getDeclaredField(name);
+                } catch (NoSuchFieldException ex) {
+                    cur = cur.getSuperclass();
+                }
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public boolean introspect(ObjectMetaIntrospector.@Nonnull Context context) throws Exception {
+        Type type = context.objectType();
+        Class<?> rawType = TypeKit.getRawClass(type);
+        if (rawType == null) {
+            throw new UnsupportedOperationException("Not a Class or ParameterizedType: " + type + ".");
+        }
+        Method[] methods = rawType.getMethods();
+        Map<String, PropertyMetaBase> propertyInfoMap = new LinkedHashMap<>();
+
+        // Builds property info for each method.
+        for (Method method : methods) {
+            if (method.isSynthetic()) {
+                continue;
+            }
+            AccessorInfo accessorInfo = introspectAccessor(method, context);
+            if (accessorInfo == null) {
+                continue;
+            }
+            String propertyName = accessorInfo.propertyName();
+            PropertyMetaBase propertyBase = propertyInfoMap.computeIfAbsent(propertyName, PropertyMetaBase::new);
+            if (accessorInfo.isGetter()) {
+                propertyBase.getterMethod = method;
+                propertyBase.getter = accessorInfo.accessor();
+            } else {
+                propertyBase.setterMethod = method;
+                propertyBase.setter = accessorInfo.accessor();
+            }
+        }
+
+        // Builds property base for each property info.
+        Map<TypeVariable<?>, Type> typeParameterMapping = TypeKit.typeParametersMapping(context.objectType());
+        Set<Type> stack = new HashSet<>();
+        propertyInfoMap.forEach((propertyName, propertyBase) -> {
+            Method getterMethod = propertyBase.getterMethod;
+            Type propertyType = getterMethod == null ? null :
+                findActualType(getterMethod.getGenericReturnType(), typeParameterMapping, stack);
+            Method setterMethod = propertyBase.setterMethod;
+            if (propertyType == null) {
+                propertyType = findActualType(
+                    Fj.asNonnull(setterMethod).getGenericParameterTypes()[0], typeParameterMapping, stack);
+            }
+            /*
+            The property's type is the return type of getter or the parameter type of setter.
+            If the getter's return type and the setter's parameter type are not equal, the getter's return type is used,
+            and the setter method will no longer be considered as the setter for this property.
+             */
+            Field field = findField(propertyName, rawType);
+            propertyBase.type = propertyType;
+            propertyBase.field = field;
+            context.propertyBaseMap().put(propertyName, propertyBase);
+        });
+
+        // find all annotations on the type.
+        context.annotations().add(introspectAnnotations(rawType, context));
+
+        return true;
+    }
+
+    /**
+     * Introspects and returns the given method to an accessor info, or {@code null} if the given method is not a data
+     * property.
+     * <p>
+     * By default, this method should be implemented.
+     *
+     * @param method  the given method
+     * @param context the context for introspection
+     * @return the accessor info introspected from the given method, or {@code null} if the given method is not a data
+     * property
+     */
+    protected abstract @Nullable AccessorInfo introspectAccessor(
+        @Nonnull Method method,
+        ObjectMetaIntrospector.@Nonnull Context context
+    );
+
+    /**
+     * Introspects and returns the annotations on the type declaration of the object to be introspected, or empty set if
+     * the type has no annotation.
+     * <p>
+     * By default, this method iterates over all interfaces and super types of the given raw type, and returns a
+     * {@link AnnotationGroup} contains all the annotations found on those types.
+     *
+     * @param rawType the raw type of the object to be introspected
+     * @param context the context for introspection
+     * @return the annotations on the type declaration of the object to be introspected, or empty set if the type has no
+     * annotation
+     */
+    protected @Nonnull AnnotationGroup introspectAnnotations(
+        Class<?> rawType,
+        ObjectMetaIntrospector.@Nonnull Context context
+    ) {
+        List<AnnotationGroup> annotations = new ArrayList<>();
+        searchAnnotations(rawType, annotations);
+        return AnnotationGroup.combine(annotations);
+    }
+
+    private void searchAnnotations(@Nonnull Class<?> type, @Nonnull List<@Nonnull AnnotationGroup> annotations) {
+        AnnotationGroup as = AnnotationGroup.from(type);
+        if (!as.isEmpty()) {
+            annotations.add(as);
+        }
+        for (Class<?> anInterface : type.getInterfaces()) {
+            searchAnnotations(anInterface, annotations);
+        }
+        Class<?> superClass = type.getSuperclass();
+        if (superClass != null) {
+            searchAnnotations(superClass, annotations);
+        }
+    }
+
+    /**
+     * Property accessor info, introspected from the specified {@link Method}.
+     *
+     * @author sunqian
+     */
+    public interface AccessorInfo {
+
+        /**
+         * Returns the property name.
+         *
+         * @return the property name
+         */
+        @Nonnull
+        String propertyName();
+
+        /**
+         * Returns the accessor for the specified {@link Method}.
+         *
+         * @return the accessor for the specified {@link Method}
+         */
+        @Nonnull
+        Invocable accessor();
+
+        /**
+         * Returns {@code true} if the specified {@link Method} is a getter method, {@code false} for setter.
+         *
+         * @return {@code true} if the specified {@link Method} is a getter method, {@code false} for setter.
+         */
+        boolean isGetter();
+    }
+
+    private static final class PropertyMetaBase implements space.sunqian.fj.object.meta.PropertyMetaBase {
+
+        private final @Nonnull String name;
+        private @Nonnull Type type = Object.class;
+        private @Nullable Field field;
+
+        private @Nullable Method getterMethod;
+        private @Nullable Invocable getter;
+        private @Nullable Method setterMethod;
+        private @Nullable Invocable setter;
+
+        private PropertyMetaBase(@Nonnull String name) {
+            this.name = name;
+        }
+
+        @Override
+        public @Nonnull String name() {
+            return name;
+        }
+
+        @Override
+        public @Nonnull Type type() {
+            return type;
+        }
+
+        @Override
+        public @Nullable Method getterMethod() {
+            return getterMethod;
+        }
+
+        @Override
+        public @Nullable Method setterMethod() {
+            return setterMethod;
+        }
+
+        @Override
+        public @Nullable Field field() {
+            return field;
+        }
+
+        @Override
+        public @Nullable Invocable getter() {
+            return getter;
+        }
+
+        @Override
+        public @Nullable Invocable setter() {
+            return setter;
+        }
+    }
+}

@@ -1,7 +1,7 @@
 package tests.core.invoke;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.invoke.InvocationMode;
+import space.sunqian.fj.invoke.InvocationMode;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;

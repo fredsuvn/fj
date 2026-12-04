@@ -1,11 +1,11 @@
 package tests.core.invoke;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.invoke.Invocable;
-import space.sunqian.fs.invoke.InvocationException;
-import space.sunqian.fs.invoke.InvocationMode;
-import space.sunqian.fs.invoke.InvokeKit;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.invoke.Invocable;
+import space.sunqian.fj.invoke.InvocationException;
+import space.sunqian.fj.invoke.InvocationMode;
+import space.sunqian.fj.invoke.InvokeKit;
 import tests.utils.LotsOfMethods;
 
 import java.lang.invoke.MethodHandle;
@@ -132,7 +132,7 @@ public class InvokeTest {
     }
 
     private void testStaticMethodsWithDifferentInvocationModes() throws Throwable {
-        List<Method> staticMethods = Fs.stream(LotsOfMethods.class.getMethods())
+        List<Method> staticMethods = Fj.stream(LotsOfMethods.class.getMethods())
             .filter(method -> method.getName().startsWith("staticMethod"))
             .collect(Collectors.toList());
 
@@ -142,7 +142,7 @@ public class InvokeTest {
     }
 
     private void testInstanceMethodsWithDifferentInvocationModes() throws Throwable {
-        List<Method> instanceMethods = Fs.stream(LotsOfMethods.class.getMethods())
+        List<Method> instanceMethods = Fj.stream(LotsOfMethods.class.getMethods())
             .filter(method -> method.getName().startsWith("instanceMethod"))
             .collect(Collectors.toList());
 
@@ -192,7 +192,7 @@ public class InvokeTest {
     }
 
     private void testAsmWithClass() throws Exception {
-        List<Method> methods = Fs.stream(Cls.class.getMethods())
+        List<Method> methods = Fj.stream(Cls.class.getMethods())
             .filter(method -> method.getDeclaringClass().equals(Cls.class))
             .collect(Collectors.toList());
 
@@ -203,7 +203,7 @@ public class InvokeTest {
     }
 
     private void testAsmWithInterface() throws Exception {
-        List<Method> methods = Fs.stream(Inter.class.getMethods())
+        List<Method> methods = Fj.stream(Inter.class.getMethods())
             .filter(method -> method.getDeclaringClass().equals(Inter.class))
             .collect(Collectors.toList());
 
@@ -236,7 +236,7 @@ public class InvokeTest {
     }
 
     private void testAsmWithBigParameterCount() throws Exception {
-        Method instanceMethod129 = Fs.stream(LotsOfMethods.class.getMethods())
+        Method instanceMethod129 = Fj.stream(LotsOfMethods.class.getMethods())
             .filter(method -> "instanceMethod129".equals(method.getName()))
             .findFirst().get();
 

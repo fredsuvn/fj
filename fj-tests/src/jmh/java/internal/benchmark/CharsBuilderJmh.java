@@ -6,8 +6,8 @@ import org.openjdk.jmh.annotations.Level;
 import org.openjdk.jmh.annotations.Param;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.infra.Blackhole;
-import space.sunqian.fs.base.chars.CharsBuilder;
-import space.sunqian.fs.base.random.Rog;
+import space.sunqian.fj.base.chars.CharsBuilder;
+import space.sunqian.fj.base.random.Rog;
 
 import java.util.ArrayList;
 import java.util.List;
