@@ -2,7 +2,6 @@ package space.sunqian.fs.utils.sql;
 
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fs.Fs;
 import space.sunqian.fs.reflect.TypeRef;
 
 import java.lang.reflect.Type;
@@ -76,37 +75,40 @@ public interface PreparedSql {
     default <T> @Nonnull SqlQuery<T> query(
         @Nonnull Type type, @Nonnull Connection connection
     ) throws SqlRuntimeException {
-        return Fs.uncheck(() ->
-                SqlBack.newQuery(SqlBack.createPreparedStatement(this, connection), type),
-            SqlRuntimeException::new
-        );
+        // return Fs.uncheck(() ->
+        //         SqlBack.newQuery(SqlBack.createPreparedStatement(this, connection), type),
+        //     SqlRuntimeException::new
+        // );
+        return null;
     }
 
     /**
-     * Executes the SQL update and returns the update result as a {@link SqlUpdate}.
+     * Executes the SQL update and returns the update result as a {@link SqlUpdateResult}.
      *
      * @param connection the connection to create the statement to execute the query
-     * @return the update result as a {@link SqlUpdate}
+     * @return the update result as a {@link SqlUpdateResult}
      * @throws SqlRuntimeException if any error occurs
      */
-    default @Nonnull SqlUpdate update(@Nonnull Connection connection) throws SqlRuntimeException {
-        return Fs.uncheck(() ->
-                SqlBack.newUpdate(SqlBack.createPreparedStatement(this, connection)),
-            SqlRuntimeException::new
-        );
+    default @Nonnull SqlUpdateResult update(@Nonnull Connection connection) throws SqlRuntimeException {
+        // return Fs.uncheck(() ->
+        //         SqlBack.newUpdate(SqlBack.createPreparedStatement(this, connection)),
+        //     SqlRuntimeException::new
+        // );
+        return null;
     }
 
     /**
-     * Executes the SQL insert and returns the insert result as a {@link SqlInsert}.
+     * Executes the SQL insert and returns the insert result as a {@link SqlInsertResult0}.
      *
      * @param connection the connection to create the statement to execute the query
-     * @return the insert result as a {@link SqlInsert}
+     * @return the insert result as a {@link SqlInsertResult0}
      * @throws SqlRuntimeException if any error occurs
      */
-    default @Nonnull SqlInsert insert(@Nonnull Connection connection) throws SqlRuntimeException {
-        return Fs.uncheck(() ->
-                SqlBack.newInsert(SqlBack.createPreparedStatement(this, connection)),
-            SqlRuntimeException::new
-        );
+    default @Nonnull SqlInsertResult0 insert(@Nonnull Connection connection) throws SqlRuntimeException {
+        // return Fs.uncheck(() ->
+        //         SqlBack.newInsert(SqlBack.createPreparedStatement(this, connection)),
+        //     SqlRuntimeException::new
+        // );
+        return null;
     }
 }

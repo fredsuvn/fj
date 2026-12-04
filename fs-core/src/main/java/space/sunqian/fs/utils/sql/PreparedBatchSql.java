@@ -60,9 +60,10 @@ public interface PreparedBatchSql {
      * @throws SqlRuntimeException if any error occurs
      */
     default @Nonnull SqlBatch execute(@Nonnull Connection connection) throws SqlRuntimeException {
-        return Fs.uncheck(() ->
-                SqlBack.newBatchResult(SqlBack.createPreparedStatement(this, connection)),
-            SqlRuntimeException::new
-        );
+        // return Fs.uncheck(() ->
+        //         SqlBack.newBatchResult(SqlBack.createPreparedStatement(this, connection)),
+        //     SqlRuntimeException::new
+        // );
+        return null;
     }
 }

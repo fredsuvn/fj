@@ -10,7 +10,7 @@ import java.sql.PreparedStatement;
  *
  * @author sunqian
  */
-public interface SqlBatch extends SqlOperation {
+public interface SqlBatch extends SqlExecutionResult {
 
     /**
      * Returns an array of which each element is the number of rows affected by this operation.

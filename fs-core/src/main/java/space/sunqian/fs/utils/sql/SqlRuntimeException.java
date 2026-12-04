@@ -6,7 +6,7 @@ import space.sunqian.fs.io.IORuntimeException;
 import java.sql.SQLException;
 
 /**
- * This is the runtime version of {@link SQLException}.
+ * Exception for SQL operations, typically used to wrap {@link SQLException}.
  *
  * @author sunqian
  */

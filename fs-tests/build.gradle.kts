@@ -63,14 +63,17 @@ jmh {
   resultFormat = "json"
   includeTests = false
 
-  //includes = listOf(
+  includes = listOf(
     //"internal.benchmark.(CopyPropertiesJmh|CopyPropertiesWithAnnotationsJmh)"
     //"internal.benchmark.CopyPropertiesJmh"
     //"internal.benchmark.CopyPropertiesWithAnnotationsJmh"
     //"internal.benchmark.AspectJmh"
     //"internal.benchmark.TcpServerJmh"
     //"internal.benchmark.JsonParseJmh"
-  //)
+    //"internal.benchmark.BytesBuilderJmh"
+    //"internal.benchmark.CharsBuilderJmh"
+    "internal.benchmark.BytesBuilderJmh"
+  )
 }
 
 tasks.test {

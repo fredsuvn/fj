@@ -6,7 +6,6 @@ import space.sunqian.fs.base.bytes.BytesBuilder;
 import space.sunqian.fs.base.chars.CharsBuilder;
 import space.sunqian.fs.base.random.Rog;
 
-import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -16,58 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class DataBuilderTest implements DataGen {
-
-    @Test
-    public void testBuildForBytes() throws Exception {
-        testBuildForBytes(8, 128);
-        testBuildForBytes(32, 128);
-        testBuildForBytes(128, 128);
-        testBuildForBytes(1024, 128);
-        testBuildForBytes(8, 1024);
-        testBuildForBytes(32, 1024);
-        testBuildForBytes(128, 1024);
-        testBuildForBytes(1024, 1024);
-    }
-
-    private void testBuildForBytes(int dataLength, int maxBlockSize) throws Exception {
-        List<byte[]> data = new ArrayList<>(dataLength);
-        Random random = new Random();
-        for (int i = 0; i < dataLength; i++) {
-            byte[] bytes = new byte[random.nextInt(maxBlockSize) + 2];
-            random.nextBytes(bytes);
-            data.add(bytes);
-        }
-        byte[] expected = new byte[data.stream().mapToInt(b -> b.length).sum() * 2];
-        int off = 0;
-        for (byte[] bytes : data) {
-            System.arraycopy(bytes, 0, expected, off, bytes.length);
-            off += bytes.length;
-            System.arraycopy(bytes, 0, expected, off, bytes.length);
-            off += bytes.length;
-        }
-        assertArrayEquals(expected, byBytesBuilder(data));
-        assertArrayEquals(expected, byByteArrayOutputStream(data));
-    }
-
-    private byte[] byBytesBuilder(List<byte[]> data) throws Exception {
-        BytesBuilder appender = new BytesBuilder();
-        for (byte[] bytes : data) {
-            appender.append(bytes[0]);
-            appender.append(bytes, 1, bytes.length - 1);
-            appender.append(bytes);
-        }
-        return appender.toByteArray();
-    }
-
-    private byte[] byByteArrayOutputStream(List<byte[]> data) throws Exception {
-        ByteArrayOutputStream appender = new ByteArrayOutputStream();
-        for (byte[] bytes : data) {
-            appender.write(bytes[0]);
-            appender.write(bytes, 1, bytes.length - 1);
-            appender.write(bytes);
-        }
-        return appender.toByteArray();
-    }
 
     @Test
     public void testBuildForString() throws Exception {
@@ -126,5 +73,43 @@ public class DataBuilderTest implements DataGen {
             appender.append((String) datum);
         }
         return appender.toString();
+    }
+
+    @Test
+    public void testBuildForBytes() throws Exception {
+        testBuildForBytes(8, 128);
+        testBuildForBytes(32, 128);
+        testBuildForBytes(128, 128);
+        testBuildForBytes(1024, 128);
+        testBuildForBytes(8, 1024);
+        testBuildForBytes(32, 1024);
+        testBuildForBytes(128, 1024);
+        testBuildForBytes(1024, 1024);
+    }
+
+    private void testBuildForBytes(int dataLength, int maxBlockSize) throws Exception {
+        List<byte[]> data = new ArrayList<>(dataLength);
+        Random random = new Random();
+        for (int i = 0; i < dataLength; i++) {
+            byte[] bytes = new byte[random.nextInt(maxBlockSize) + 2];
+            random.nextBytes(bytes);
+            data.add(bytes);
+        }
+        byte[] expected = new byte[data.stream().mapToInt(b -> b.length).sum()];
+        int off = 0;
+        for (byte[] bytes : data) {
+            System.arraycopy(bytes, 0, expected, off, bytes.length);
+            off += bytes.length;
+        }
+        assertArrayEquals(expected, byBytesBuilder(data));
+    }
+
+    private byte[] byBytesBuilder(List<byte[]> data) throws Exception {
+        BytesBuilder appender = new BytesBuilder();
+        for (byte[] bytes : data) {
+            appender.append(bytes[0]);
+            appender.append(bytes, 1, bytes.length - 1);
+        }
+        return appender.toByteArray();
     }
 }

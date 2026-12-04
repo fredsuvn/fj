@@ -19,7 +19,7 @@ public class ObjectMetaIntrospector {
 public class Service {
     private ObjectMetaIntrospector schema;  // ❌ "schema" doesn't relate to introspection
     private ObjectMetaIntrospector manager; // ❌ "manager" doesn't relate to introspection
-    
+
     public void process() {
         ObjectMetaIntrospector obj = new ObjectMetaIntrospector(); // ❌ Too generic
     }
@@ -31,7 +31,7 @@ public class Service {
 public class Service {
     // Only one introspector type in scope - use minimal name
     private ObjectMetaIntrospector introspector;  // ✅ Uses core semantic component
-    
+
     public void process() {
         ObjectMetaIntrospector introspector = new ObjectMetaIntrospector(); // ✅ Minimal name suffices
     }
@@ -58,7 +58,7 @@ public class MapMetaIntrospector { /* ... */ }
 public class Service {
     private ObjectMetaIntrospector introspector;  // ❌ Ambiguous - which type?
     private MapMetaIntrospector introspector;     // ❌ Conflict - same name for different types
-    
+
     public void process() {
         ObjectMetaIntrospector obj = new ObjectMetaIntrospector(); // ❌ Too generic
         MapMetaIntrospector map = new MapMetaIntrospector();       // ❌ Not descriptive enough
@@ -72,7 +72,7 @@ public class Service {
     // Multiple introspector types exist - need differentiation
     private ObjectMetaIntrospector objectIntrospector;  // ✅ Clear differentiation
     private MapMetaIntrospector mapIntrospector;        // ✅ Clear differentiation
-    
+
     public void process() {
         ObjectMetaIntrospector objectIntrospector = new ObjectMetaIntrospector(); // ✅ Clear
         MapMetaIntrospector mapIntrospector = new MapMetaIntrospector();         // ✅ Clear
@@ -91,7 +91,7 @@ public class Service {
 ### Rationale
 - When multiple similar types exist in the same context, minimal names like `introspector` become ambiguous
 - Use qualifying prefixes (`object`, `map`) to differentiate between similar types
-- The level of qualification depends on context: `objectIntrospector` vs `objectMetaIntrospector`
+- The level of qualification depends on context: `objectIntrospector` vs `beanIntrospector`
 
 ---
 
@@ -101,11 +101,11 @@ public class Service {
 ```java
 public class ObjectMetaIntrospector {
     private Schema schema;  // ✅ "schema" is relevant - this class uses a schema
-    
+
     public Schema getSchema() {
         return schema;
     }
-    
+
     public void analyze(Schema schema) {  // ✅ Parameter name matches property
         this.schema = schema;
     }
@@ -120,11 +120,11 @@ public class ObjectMetaIntrospector {
 ```java
 public class ObjectMetaIntrospectorManager {
     private List<ObjectMetaIntrospector> introspectors;
-    
+
     public ObjectMetaIntrospector getIntrospector(String name) {
         // ...
     }
-    
+
     public void register(ObjectMetaIntrospector introspector) {
         introspectors.add(introspector);
     }
@@ -145,7 +145,7 @@ public class Service {
 public class Processor {
     private ObjectMetaIntrospector introspector1;  // ❌ Unclear numbering
     private ObjectMetaIntrospector introspector2;  // ❌ Unclear numbering
-    
+
     public void process(Data input, Data output) {
         introspector1.analyze(input);
         introspector2.analyze(output);
@@ -158,7 +158,7 @@ public class Processor {
 public class Processor {
     private ObjectMetaIntrospector inputIntrospector;   // ✅ Descriptive prefix
     private ObjectMetaIntrospector outputIntrospector;  // ✅ Descriptive prefix
-    
+
     public void process(Data input, Data output) {
         inputIntrospector.analyze(input);
         outputIntrospector.analyze(output);
@@ -175,7 +175,7 @@ public class Processor {
 public class DataService {
     private List<User> data;           // ❌ "data" is too generic
     private Map<String, Order> map;    // ❌ "map" is too generic
-    
+
     public void process(List<Product> items) {  // ❌ "items" is too generic
         // ...
     }
@@ -187,7 +187,7 @@ public class DataService {
 public class DataService {
     private List<User> users;                    // ✅ Descriptive plural
     private Map<String, Order> orderMap;         // ✅ Type + container
-    
+
     public void process(List<Product> products) {  // ✅ Descriptive plural
         // ...
     }
@@ -211,17 +211,17 @@ public class UserService {
 public class UserBuilder {
     private String name;
     private int age;
-    
+
     public UserBuilder name(String name) {
         this.name = name;
         return this;
     }
-    
+
     public UserBuilder age(int age) {
         this.age = age;
         return this;
     }
-    
+
     public User build() {
         return new User(name, age);
     }
@@ -287,10 +287,10 @@ When renaming variables/parameters, comments often contain references to the old
 
 ```java
 public class DataProcessor {
-    
+
     /** The schema info for processing */  // ❌ "schema" doesn't match actual usage
     private ObjectMeta objSchema;  // ❌ Should be objMeta
-    
+
     /**
      * Process the schema data
      * @param schema the schema object to process  // ❌ Incorrect parameter name and description
@@ -305,10 +305,10 @@ public class DataProcessor {
 ### Solution
 ```java
 public class DataProcessor {
-    
+
     /** The meta info for processing */  // ✅ Updated to match new name
     private ObjectMeta objMeta;  // ✅ Fixed naming
-    
+
     /**
      * Process the meta data
      * @param objMeta the meta object to process  // ✅ Updated parameter name and description
@@ -336,7 +336,7 @@ public class StringUtils {
     public static String trim(String str) {  // ✅ Acceptable: "str" is standard for string parameters
         return str.trim();
     }
-    
+
     public static boolean isEmpty(String string) {  // ✅ Also acceptable
         return string == null || string.isEmpty();
     }
@@ -356,7 +356,7 @@ public class StringUtils {
 public class PaymentProcessor {
     private PaymentGateway gateway;
     private TransactionManager manager;  // ❌ Could be more specific
-    
+
     public void process(Payment payment) {
         gateway.authorize(payment);
         manager.execute(payment);  // "manager" is vague
@@ -369,7 +369,7 @@ public class PaymentProcessor {
 public class PaymentProcessor {
     private PaymentGateway paymentGateway;
     private TransactionManager transactionManager;  // ✅ More explicit
-    
+
     public void process(Payment payment) {
         paymentGateway.authorize(payment);
         transactionManager.execute(payment);
@@ -428,7 +428,7 @@ for (int index = 0; index < products.size(); index++) {  // ✅ Descriptive inde
 ## Key Takeaways
 
 1. **Semantic relationship first**: Always check if the name relates to the type's purpose
-2. **Context determines specificity**: 
+2. **Context determines specificity**:
    - Use minimal names (`introspector`) when only one type exists in scope
    - Use qualified names (`objectIntrospector`, `mapIntrospector`) when multiple similar types exist
 3. **Contextual relevance matters**: Names like `schema` or `manager` are valid only if genuinely meaningful in context

@@ -50,6 +50,7 @@ dependencies {
   // h2 database
   //testImplementation("com.h2database:h2")
   testImplementation("org.hsqldb:hsqldb:2.7.4")
+  testImplementation("com.baomidou:mybatis-plus:3.5.17")
 }
 
 java {

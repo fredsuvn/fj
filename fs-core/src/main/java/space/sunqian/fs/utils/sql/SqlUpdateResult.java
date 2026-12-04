@@ -10,7 +10,7 @@ import java.sql.PreparedStatement;
  *
  * @author sunqian
  */
-public interface SqlUpdate extends SqlOperation {
+public interface SqlUpdateResult extends SqlExecutionResult {
 
     /**
      * Executes this update operation and returns the number of rows affected by this operation.

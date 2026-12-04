@@ -30,9 +30,9 @@
  *     <li>{@link space.sunqian.fs.utils.sql.PreparedSql}</li>
  *     <li>{@link space.sunqian.fs.utils.sql.PreparedBatchSql}</li>
  *     <li>{@link space.sunqian.fs.utils.sql.SqlQuery}</li>
- *     <li>{@link space.sunqian.fs.utils.sql.SqlInsert}</li>
- *     <li>{@link space.sunqian.fs.utils.sql.SqlUpdate}</li>
- *     <li>{@link space.sunqian.fs.utils.sql.SqlOperation}</li>
+ *     <li>{@link SqlInsertResult0}</li>
+ *     <li>{@link space.sunqian.fs.utils.sql.SqlUpdateResult}</li>
+ *     <li>{@link space.sunqian.fs.utils.sql.SqlExecutionResult}</li>
  *     <li>{@link space.sunqian.fs.utils.sql.SqlBatch}</li>
  * </ul>
  * Utility classes:

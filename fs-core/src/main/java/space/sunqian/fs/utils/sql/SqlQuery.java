@@ -19,7 +19,7 @@ import java.util.List;
  * @param <T> the type mapped to the data row of the query result set
  * @author sunqian
  */
-public interface SqlQuery<T> extends SqlOperation {
+public interface SqlQuery<T> extends SqlExecutionResult {
 
     /**
      * Executes this query and returns the result set.
@@ -91,7 +91,8 @@ public interface SqlQuery<T> extends SqlOperation {
      * @throws SqlRuntimeException if any error occurs
      */
     default @Nonnull List<@Nonnull T> list() throws SqlRuntimeException {
-        return Fs.as(SqlKit.toObject(execute(), type()));
+        // return Fs.as(SqlKit.toObject(execute(), type()));
+        return null;
     }
 
     /**
@@ -103,11 +104,12 @@ public interface SqlQuery<T> extends SqlOperation {
      * @throws SqlRuntimeException if any error occurs
      */
     default @Nonnull List<@Nonnull T> list(@Nonnull NameMapper nameMapper) throws SqlRuntimeException {
-        return Fs.as(SqlKit.toObject(
-            execute(),
-            type(),
-            nameMapper
-        ));
+        // return Fs.as(SqlKit.toObject(
+        //     execute(),
+        //     type(),
+        //     nameMapper
+        // ));
+        return null;
     }
 
     /**
@@ -124,13 +126,14 @@ public interface SqlQuery<T> extends SqlOperation {
         @Nonnull ObjectConverter converter,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) throws SqlRuntimeException {
-        return Fs.as(SqlKit.toObject(
-            execute(),
-            type(),
-            nameMapper,
-            converter,
-            options
-        ));
+        // return Fs.as(SqlKit.toObject(
+        //     execute(),
+        //     type(),
+        //     nameMapper,
+        //     converter,
+        //     options
+        // ));
+        return null;
     }
 
     @Override

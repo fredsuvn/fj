@@ -62,7 +62,7 @@ Evaluate each variable/parameter name against its declared type using the follow
 Based on the analysis, generate potential replacement names following these patterns. The choice depends on context, particularly whether there are other similar types in the same scope.
 
 #### Pattern 1: Full Type Name (camelCase)
-- Type: `ObjectMetaIntrospector` → Name: `objectMetaIntrospector`
+- Type: `ObjectMetaIntrospector` → Name: `beanIntrospector`
 - Type: `MapMetaIntrospector` → Name: `mapMetaIntrospector`
 - Best for: When multiple similar types exist in the same scope and need differentiation
 
@@ -149,7 +149,7 @@ Is the current name semantically related to the type?
 1. **Be Consistent**: Follow existing naming patterns in the codebase
 2. **Avoid Abbreviations**: Prefer `introspector` over `introspt`
 3. **Use Domain Language**: When appropriate, use domain-specific terms
-4. **Keep It Concise**: Prefer `introspector` over `objectMetaIntrospector` when context is clear
+4. **Keep It Concise**: Prefer `introspector` over `beanIntrospector` when context is clear
 5. **Consider Scope**: Shorter names are acceptable in small scopes (e.g., loop variables)
 
 ## Examples

@@ -8,6 +8,7 @@ import space.sunqian.fs.collect.ListKit;
 import space.sunqian.fs.object.convert.ObjectConverter;
 import space.sunqian.fs.object.meta.PropertyMeta;
 
+import java.sql.BatchUpdateException;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -24,7 +25,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 /**
  * Utilities for SQL operations.
@@ -494,14 +494,19 @@ public class SqlKit {
      * {@code beanMapping}.
      * <p>
      * Values of auto-generated columns are not set by this insert operation. If any such columns exist, the statement
-     * is prepared with {@link Statement#RETURN_GENERATED_KEYS}; after execution, the keys are read from the first
-     * column of the result set returned by {@link PreparedStatement#getGeneratedKeys()} and converted to the Java type
-     * of one of the auto-generated properties. If there are multiple auto-generated properties, only one is used,
-     * typically the first one found, though the order is not guaranteed.
+     * is prepared with {@link Statement#RETURN_GENERATED_KEYS}; after execution, the auto-generated keys are read from
+     * the first column of the result set returned by {@link PreparedStatement#getGeneratedKeys()} and converted to the
+     * Java type of one of the auto-generated properties. If there are multiple auto-generated properties, only one is
+     * used, typically the first one found, though the order is not guaranteed.
      * <p>
-     * This method returns a list whose size is typically equal to the number of inserted rows, and each element is the
-     * converted generated key for the corresponding inserted row. If no auto-generated columns exist, the list will be
-     * filled with {@code null} values.
+     * Provided that the current driver returns one generated key per successfully inserted bean and that the order of
+     * generated keys is consistent with the order of the given beans, this method returns a list whose size equals the
+     * size of the given beans. Each element of the returned list is the converted generated key for the corresponding
+     * inserted bean.
+     * <p>
+     * If this batch operation fails, this method will throw {@link SqlRuntimeException} wrapping the original
+     * exception, such as {@link BatchUpdateException}. Using {@link SqlRuntimeException#getCause()} to get the original
+     * exception.
      *
      * @param connection  the given connection to use
      * @param beanMapping the mapping from Java bean to SQL table
@@ -528,14 +533,19 @@ public class SqlKit {
      * {@code beanMapping}.
      * <p>
      * Values of auto-generated columns are not set by this insert operation. If any such columns exist, the statement
-     * is prepared with {@link Statement#RETURN_GENERATED_KEYS}; after execution, the keys are read from the first
-     * column of the result set returned by {@link PreparedStatement#getGeneratedKeys()} and converted to the Java type
-     * of one of the auto-generated properties. If there are multiple auto-generated properties, only one is used,
-     * typically the first one found, though the order is not guaranteed.
+     * is prepared with {@link Statement#RETURN_GENERATED_KEYS}; after execution, the auto-generated keys are read from
+     * the first column of the result set returned by {@link PreparedStatement#getGeneratedKeys()} and converted to the
+     * Java type of one of the auto-generated properties. If there are multiple auto-generated properties, only one is
+     * used, typically the first one found, though the order is not guaranteed.
      * <p>
-     * This method returns a list whose size is typically equal to the number of inserted rows, and each element is the
-     * converted generated key for the corresponding inserted row. If no auto-generated columns exist, the list will be
-     * filled with {@code null} values.
+     * Provided that the current driver returns one generated key per successfully inserted bean and that the order of
+     * generated keys is consistent with the order of the given beans, this method returns a list whose size equals the
+     * size of the given beans. Each element of the returned list is the converted generated key for the corresponding
+     * inserted bean.
+     * <p>
+     * If this batch operation fails, this method will throw {@link SqlRuntimeException} wrapping the original
+     * exception, such as {@link BatchUpdateException}. Using {@link SqlRuntimeException#getCause()} to get the original
+     * exception.
      *
      * @param connection  the given connection to use
      * @param beanMapping the mapping from Java bean to SQL table
@@ -582,7 +592,7 @@ public class SqlKit {
                 }
                 statement.addBatch();
             }
-            int insertedRows = IntStream.of(statement.executeBatch()).sum();
+            int insertedRows = statement.executeBatch().length;
             if (autoGeneratedPropertyMapping == null) {
                 return ListKit.nullList(insertedRows);
             }
