@@ -7,7 +7,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * This annotation indicates that the parameter will be modified by the current method.
+ * Declares that the method may modify the object referenced by the annotated parameter.
  *
  * @author sunqian
  */

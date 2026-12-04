@@ -8,7 +8,10 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Declares the annotated element must be non-null.
+ * Declares that the annotated element must not be null.
+ * <p>
+ * This annotation is a JSR-305 type qualifier nickname for {@link javax.annotation.Nonnull}, so tools that understand
+ * JSR-305 treat the two as equivalent.
  *
  * @author sunqian
  */

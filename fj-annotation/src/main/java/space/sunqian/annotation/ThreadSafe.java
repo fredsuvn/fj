@@ -8,7 +8,9 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Declares the annotated element is thread-safe.
+ * Declares that the annotated element is safe for concurrent use, without additional synchronization by callers.
+ *
+ * @author sunqian
  */
 @Documented
 @javax.annotation.concurrent.ThreadSafe

@@ -8,7 +8,9 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Declares the annotated element is immutable.
+ * Declares that the annotated element is immutable: its observable state never changes after construction.
+ * <p>
+ * Immutable objects are inherently thread-safe and may be shared without synchronization.
  *
  * @author sunqian
  */

@@ -1,6 +1,6 @@
 package space.sunqian.fj.third.asm;
 
-import space.sunqian.annotation.NonExported;
+import space.sunqian.annotation.Internal;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.asm.MethodVisitor;
@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicLong;
  *
  * @author sunqian
  */
-@NonExported
+@Internal
 public class AsmKit {
 
     /**

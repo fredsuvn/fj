@@ -29,6 +29,8 @@ java {
 tasks.test {
   include("**/*Test.class", "**/*TestKt.class")
   useJUnitPlatform()
+  // Tests for jsr305 annotations live in fj-annotation, this module has no tests of its own.
+  failOnNoDiscoveredTests = false
   reports {
     html.required = false
   }

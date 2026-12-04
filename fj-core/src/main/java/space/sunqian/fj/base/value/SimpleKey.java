@@ -3,7 +3,6 @@ package space.sunqian.fj.base.value;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.annotation.ValueClass;
 
 import java.util.List;
 
@@ -26,7 +25,6 @@ import java.util.List;
  * @author sunqian
  * @implNote The implementations should be immutable and could be optimized as a value class.
  */
-@ValueClass
 @Immutable
 public interface SimpleKey {
 

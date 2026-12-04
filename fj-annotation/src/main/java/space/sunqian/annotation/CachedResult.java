@@ -7,8 +7,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * This annotation indicates that the return value of annotated method has already been cached using an appropriate
- * caching strategy, and typically does not require additional caching.
+ * Declares that the return value of the annotated method is already cached by the implementation, so callers do not
+ * need to cache it again.
  *
  * @author sunqian
  */

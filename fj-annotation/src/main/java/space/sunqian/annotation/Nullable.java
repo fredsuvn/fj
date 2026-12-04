@@ -10,7 +10,10 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Declares the annotated element is nullable.
+ * Declares that the annotated element may be null.
+ * <p>
+ * This annotation is a JSR-305 type qualifier nickname for {@code javax.annotation.Nonnull(when = When.MAYBE)}, so
+ * tools that understand JSR-305 treat the two as equivalent.
  *
  * @author sunqian
  */

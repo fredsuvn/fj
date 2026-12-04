@@ -2,7 +2,6 @@ package space.sunqian.fj.base.string;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.RetainedParam;
-import space.sunqian.annotation.ValueClass;
 import space.sunqian.fj.base.Checker;
 import space.sunqian.fj.base.exception.UnreachablePointException;
 
@@ -90,7 +89,7 @@ final class StringViewBack {
             throw new UnreachablePointException("index: " + index);
         }
 
-        @ValueClass
+        @SuppressWarnings("ClassCanBeRecord")
         private static final class Node {
 
             private final int charsIndex;

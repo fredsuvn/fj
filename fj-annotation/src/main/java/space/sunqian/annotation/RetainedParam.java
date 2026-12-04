@@ -7,8 +7,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * This annotation indicates that the parameter will be used and held directly, any modification for this parameter may
- * affect the behavior of the method or its return value.
+ * Declares that the method retains the object referenced by the annotated parameter after the call; modifying it may
+ * change the method's behavior.
  *
  * @author sunqian
  */

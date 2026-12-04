@@ -2,7 +2,6 @@ package space.sunqian.fj.base.value;
 
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.ValueClass;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.collect.ListKit;
 
@@ -17,7 +16,6 @@ import java.util.Objects;
  * @author sunqian
  * @see SimpleKey
  */
-@ValueClass
 @Immutable
 public final class SimpleKeyN implements SimpleKey {
 

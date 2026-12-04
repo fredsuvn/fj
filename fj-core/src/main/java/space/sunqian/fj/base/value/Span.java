@@ -2,7 +2,6 @@ package space.sunqian.fj.base.value;
 
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.ValueClass;
 
 import java.util.Objects;
 
@@ -13,7 +12,6 @@ import java.util.Objects;
  *
  * @author sunqian
  */
-@ValueClass
 @Immutable
 public final class Span {
 

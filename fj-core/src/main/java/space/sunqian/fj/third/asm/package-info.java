@@ -7,7 +7,7 @@
  *     <li>{@link AsmKit}</li>
  * </ul>
  */
-@NonExported
+@Internal
 package space.sunqian.fj.third.asm;
 
-import space.sunqian.annotation.NonExported;
+import space.sunqian.annotation.Internal;

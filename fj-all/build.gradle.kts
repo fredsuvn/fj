@@ -109,7 +109,6 @@ jacoco {
 tasks.jacocoTestReport {
   dependsOn(tasks.test)
   executionData(
-    jsr305Project.file("build/jacoco/test.exec"),
     annotationProject.file("build/jacoco/test.exec"),
     //asmProject.file("build/jacoco/test.exec"),
     //coreProject.file("build/jacoco/test.exec"),
@@ -135,8 +134,6 @@ tasks.jacocoTestReport {
 tasks.testAggregateTestReport {
   dependsOn(tasks.test)
   testResults.from(
-    jsr305Project.layout.buildDirectory.dir("test-results/test"),
-    jsr305Project.layout.buildDirectory.dir("test-results/test/binary"),
     annotationProject.layout.buildDirectory.dir("test-results/test"),
     annotationProject.layout.buildDirectory.dir("test-results/test/binary"),
     //asmProject.layout.buildDirectory.dir("test-results/test"),

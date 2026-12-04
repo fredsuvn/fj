@@ -10,10 +10,10 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Declares all methods, fields, parameters, local variables, type parameters, and type uses under the scope of the
- * annotated element must be non-null.
+ * Declares that, within the annotated scope, method return values, fields, parameters, local variables, type
+ * parameters, and type uses are {@link Nonnull} by default.
  * <p>
- * It is equivalent to use {@link Nonnull} on all those points.
+ * Apply it to a package, type, method, or constructor instead of annotating every member with {@link Nonnull}.
  *
  * @author sunqian
  */
@@ -35,5 +35,5 @@ import java.lang.annotation.Target;
     ElementType.TYPE_PARAMETER,
     ElementType.TYPE_USE,
 })
-public @interface DefaultNonNull {
+public @interface NonnullByDefault {
 }

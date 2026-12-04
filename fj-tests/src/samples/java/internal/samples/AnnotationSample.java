@@ -1,17 +1,15 @@
 package internal.samples;
 
 import space.sunqian.annotation.CachedResult;
-import space.sunqian.annotation.DefaultNonNull;
-import space.sunqian.annotation.DefaultNullable;
+import space.sunqian.annotation.NonnullByDefault;
+import space.sunqian.annotation.NullableByDefault;
 import space.sunqian.annotation.Immutable;
-import space.sunqian.annotation.NonExported;
+import space.sunqian.annotation.Internal;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.OutParam;
 import space.sunqian.annotation.RetainedParam;
-import space.sunqian.annotation.SimpleClass;
 import space.sunqian.annotation.ThreadSafe;
-import space.sunqian.annotation.ValueClass;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -46,12 +44,6 @@ import java.util.List;
  *     Thread safety: Mark classes as thread-safe
  *   </li>
  *   <li>
- *     Value classes: Mark classes as value objects
- *   </li>
- *   <li>
- *     Simple classes: Mark classes as simple data holders
- *   </li>
- *   <li>
  *     Retained parameters: Mark parameters that should be retained
  *   </li>
  * </ul>
@@ -74,25 +66,19 @@ import java.util.List;
  *     {@link OutParam}: Marks a parameter as an output parameter
  *   </li>
  *   <li>
- *     {@link DefaultNullable}: Sets default nullability to nullable for all fields in a class
+ *     {@link NullableByDefault}: Sets default nullability to nullable for all fields in a class
  *   </li>
  *   <li>
- *     {@link DefaultNonNull}: Sets default nullability to non-null for all fields in a class
+ *     {@link NonnullByDefault}: Sets default nullability to non-null for all fields in a class
  *   </li>
  *   <li>
- *     {@link NonExported}: Marks a class as non-exported
+ *     {@link Internal}: Marks a class as non-exported
  *   </li>
  *   <li>
  *     {@link ThreadSafe}: Marks a class as thread-safe
  *   </li>
  *   <li>
- *     {@link ValueClass}: Marks a class as a value class
- *   </li>
- *   <li>
  *     {@link RetainedParam}: Marks a parameter as retained
- *   </li>
- *   <li>
- *     {@link SimpleClass}: Marks a class as a simple class
  *   </li>
  * </ul>
  */
@@ -147,7 +133,7 @@ public class AnnotationSample {
     /**
      * Demonstrates default nullable annotation for a class. All fields in this class are nullable by default.
      */
-    @DefaultNullable
+    @NullableByDefault
     public static class NullableClass {
         private final String nullable1 = null;
         private final String nullable2 = null;
@@ -164,7 +150,7 @@ public class AnnotationSample {
     /**
      * Demonstrates default non-null annotation for a class. All fields in this class are non-null by default.
      */
-    @DefaultNonNull
+    @NonnullByDefault
     public static class NonNullClass {
         private final String nonNull1 = "nonNull1";
         private final String nonNull2 = "nonNull2";
@@ -181,7 +167,7 @@ public class AnnotationSample {
     /**
      * Demonstrates non-exported annotation for a class. This class is thread-safe but not exported.
      */
-    @NonExported
+    @Internal
     @ThreadSafe
     public static class NonExportedThreadSafeClass {
         private final Object lock = new Object();
@@ -203,7 +189,7 @@ public class AnnotationSample {
     /**
      * Demonstrates non-exported annotation for a class. This class is public but not exported.
      */
-    @NonExported
+    @Internal
     public static class NonExportedClass {
         private String name;
 
@@ -247,7 +233,6 @@ public class AnnotationSample {
     /**
      * Demonstrates value class annotation for a class. This class represents a value object.
      */
-    @ValueClass
     public static class Point {
         private final int x;
         private final int y;
@@ -290,7 +275,6 @@ public class AnnotationSample {
     /**
      * Demonstrates simple class annotation for a class. This class is a simple data holder.
      */
-    @SimpleClass
     public static class Person {
         private String name;
         private int age;

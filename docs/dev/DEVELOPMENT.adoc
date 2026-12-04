@@ -212,7 +212,7 @@ Provides custom annotations for code analysis, validation, and static analysis s
 * **Null Safety**: `@Nonnull`, `@Nullable` for null pointer prevention
 * **Immutability**: `@Immutable` for immutable types
 * **Parameter Handling**: `@RetainedParam` for parameter retention
-* **Visibility**: `@NonExported` for non-exported packages
+* **Visibility**: `@Internal` for non-exported packages
 
 ==== Usage Guidelines
 
