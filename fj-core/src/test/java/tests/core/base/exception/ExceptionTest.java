@@ -2,8 +2,8 @@ package tests.core.base.exception;
 
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.exception.AwaitingException;
-import space.sunqian.fj.base.exception.FsException;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 import space.sunqian.fj.base.exception.ThrowKit;
 import space.sunqian.fj.base.exception.UnknownArrayTypeException;
 import space.sunqian.fj.base.exception.UnknownPrimitiveTypeException;
@@ -39,19 +39,19 @@ public class ExceptionTest {
     @Test
     public void testFsExceptionConstructors() {
         // Test FsException constructors
-        assertThrows(FsException.class, () -> {throw new FsException();});
-        assertThrows(FsException.class, () -> {throw new FsException("");});
-        assertThrows(FsException.class, () -> {throw new FsException("", new RuntimeException());});
-        assertThrows(FsException.class, () -> {throw new FsException(new RuntimeException());});
+        assertThrows(FjException.class, () -> {throw new FjException();});
+        assertThrows(FjException.class, () -> {throw new FjException("");});
+        assertThrows(FjException.class, () -> {throw new FjException("", new RuntimeException());});
+        assertThrows(FjException.class, () -> {throw new FjException(new RuntimeException());});
     }
 
     @Test
     public void testFsRuntimeExceptionConstructors() {
         // Test FsRuntimeException constructors
-        assertThrows(FsRuntimeException.class, () -> {throw new FsRuntimeException();});
-        assertThrows(FsRuntimeException.class, () -> {throw new FsRuntimeException("");});
-        assertThrows(FsRuntimeException.class, () -> {throw new FsRuntimeException("", new RuntimeException());});
-        assertThrows(FsRuntimeException.class, () -> {throw new FsRuntimeException(new RuntimeException());});
+        assertThrows(FjRuntimeException.class, () -> {throw new FjRuntimeException();});
+        assertThrows(FjRuntimeException.class, () -> {throw new FjRuntimeException("");});
+        assertThrows(FjRuntimeException.class, () -> {throw new FjRuntimeException("", new RuntimeException());});
+        assertThrows(FjRuntimeException.class, () -> {throw new FjRuntimeException(new RuntimeException());});
     }
 
     @Test

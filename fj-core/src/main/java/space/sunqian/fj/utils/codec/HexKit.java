@@ -3,7 +3,7 @@ package space.sunqian.fj.utils.codec;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.ByteArrayOperator;
 import space.sunqian.fj.io.IORuntimeException;
@@ -335,7 +335,7 @@ public class HexKit {
      *
      * @author sunqian
      */
-    public static class HexException extends FsRuntimeException {
+    public static class HexException extends FjRuntimeException {
 
         private final long position;
 

@@ -1,12 +1,12 @@
 package internal.samples;
 
 import space.sunqian.annotation.CachedResult;
-import space.sunqian.annotation.NonnullByDefault;
-import space.sunqian.annotation.NullableByDefault;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Internal;
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.NonnullByDefault;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.NullableByDefault;
 import space.sunqian.annotation.OutParam;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;

@@ -1,14 +1,14 @@
 package space.sunqian.fj.base.number;
 
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
  * Extension for number operations.
  *
  * @author sunqian
  */
-public class NumberException extends FsRuntimeException {
+public class NumberException extends FjRuntimeException {
 
     /**
      * Empty constructor.

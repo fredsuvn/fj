@@ -1,7 +1,7 @@
 package space.sunqian.fj.reflect;
 
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
  * This runtime exception is typically used for wrapping exceptions thrown during the reflection operation. The
@@ -9,7 +9,7 @@ import space.sunqian.fj.base.exception.FsRuntimeException;
  *
  * @author sunqian
  */
-public class ReflectionException extends FsRuntimeException {
+public class ReflectionException extends FjRuntimeException {
 
     /**
      * Empty constructor.

@@ -4,7 +4,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.FsLoader;
+import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.cache.CacheFunction;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.object.builder.handlers.CommonBuilderHandler;
@@ -49,8 +49,8 @@ final class BuilderBack {
         }
 
         private static final @Nonnull BuilderManager DEFAULT = new BuilderManagerImpl(
-            FsLoader.loadInstances(
-                FsLoader.loadClassByDependent(
+            FjLoader.loadInstances(
+                FjLoader.loadClassByDependent(
                     ThirdKit.thirdClassName("protobuf", "ProtobufCreatorHandler"),
                     "com.google.protobuf.Message"
                 ),

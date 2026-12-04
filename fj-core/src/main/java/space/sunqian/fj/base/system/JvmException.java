@@ -1,7 +1,7 @@
 package space.sunqian.fj.base.system;
 
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
  * This runtime exception is typically used for wrapping exceptions thrown during the JVM operation. The
@@ -9,7 +9,7 @@ import space.sunqian.fj.base.exception.FsRuntimeException;
  *
  * @author sunqian
  */
-public class JvmException extends FsRuntimeException {
+public class JvmException extends FjRuntimeException {
 
     /**
      * Empty constructor.

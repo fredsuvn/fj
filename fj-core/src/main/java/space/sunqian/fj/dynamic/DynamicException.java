@@ -1,14 +1,14 @@
 package space.sunqian.fj.dynamic;
 
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
  * Exception thrown when an error occurs during dynamic runtime metaprogramming.
  *
  * @author sunqian
  */
-public class DynamicException extends FsRuntimeException {
+public class DynamicException extends FjRuntimeException {
 
     /**
      * Empty constructor.

@@ -1,7 +1,7 @@
 package space.sunqian.fj.object.meta.handlers;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.base.FsLoader;
+import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
 
 /**
@@ -17,7 +17,7 @@ public class RecordMetaHandler implements ObjectMetaIntrospector.Handler {
 
     private static final @Nonnull RecordMetaHandler INST = new RecordMetaHandler();
 
-    private static final ObjectMetaIntrospector.@Nonnull Handler HANDLER = FsLoader.loadImplByJvm(
+    private static final ObjectMetaIntrospector.@Nonnull Handler HANDLER = FjLoader.loadImplByJvm(
         RecordMetaHandler.class, 16
     );
 

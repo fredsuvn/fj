@@ -12,7 +12,7 @@ import java.util.concurrent.TimeoutException;
  *
  * @author sunqian
  */
-public class AwaitingException extends FsRuntimeException {
+public class AwaitingException extends FjRuntimeException {
 
     /**
      * Empty constructor.

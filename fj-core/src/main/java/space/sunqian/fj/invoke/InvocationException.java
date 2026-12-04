@@ -1,7 +1,7 @@
 package space.sunqian.fj.invoke;
 
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 
 import java.lang.reflect.InvocationTargetException;
 
@@ -12,7 +12,7 @@ import java.lang.reflect.InvocationTargetException;
  *
  * @author sunqian
  */
-public class InvocationException extends FsRuntimeException {
+public class InvocationException extends FjRuntimeException {
 
     /**
      * Constructs with the message.

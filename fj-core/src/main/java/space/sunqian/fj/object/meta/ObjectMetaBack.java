@@ -4,7 +4,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.FsLoader;
+import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.cache.CacheFunction;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.invoke.Invocable;
@@ -46,12 +46,12 @@ final class ObjectMetaBack {
 
         private static final @Nonnull ObjectMetaBack.ObjectMetaIntrospectorImpl DEFAULT = new ObjectMetaIntrospectorImpl(
             GLOBAL_CACHE,
-            FsLoader.loadInstances(
-                FsLoader.loadClassByDependent(
+            FjLoader.loadInstances(
+                FjLoader.loadClassByDependent(
                     ThirdKit.thirdClassName("protobuf", "ProtobufMetaHandler"),
                     "com.google.protobuf.Message"
                 ),
-                FsLoader.supplyByDependent(
+                FjLoader.supplyByDependent(
                     RecordMetaHandler::getInstance, RecordMetaHandler.class.getName() + "ImplByJ16"
                 ),
                 CommonObjectMetaHandler.getInstance()

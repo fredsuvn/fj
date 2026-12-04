@@ -7,7 +7,7 @@ import space.sunqian.annotation.Nullable;
  *
  * @author sunqian
  */
-public class UnreachablePointException extends FsRuntimeException {
+public class UnreachablePointException extends FjRuntimeException {
 
     /**
      * Empty constructor.

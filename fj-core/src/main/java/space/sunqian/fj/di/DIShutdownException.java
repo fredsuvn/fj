@@ -3,7 +3,7 @@ package space.sunqian.fj.di;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 
 import java.util.List;
 
@@ -12,7 +12,7 @@ import java.util.List;
  *
  * @author sunqian
  */
-public class DIShutdownException extends FsRuntimeException {
+public class DIShutdownException extends FjRuntimeException {
 
     private final @Nonnull DIComponent failedComponent;
     private final @Nonnull List<@Nonnull DIComponent> destroyedComponents;

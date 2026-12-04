@@ -92,7 +92,7 @@ digraph G {
 
 === Multi-Version JDK Support
 
-The project uses `FsLoader` to load appropriate implementations based on runtime JDK version:
+The project uses `FjLoader` to load appropriate implementations based on runtime JDK version:
 
 [source,java]
 ----
@@ -298,7 +298,7 @@ The `space.sunqian.fs.object` package contains key components:
 ==== Development Guidelines
 
 * Place kits, interfaces, and implementations in appropriate packages
-* Use `FsLoader` for multi-version JDK support
+* Use `FjLoader` for multi-version JDK support
 * Follow the established naming conventions and package structure
 * Write comprehensive tests for all new functionality
 * Maintain interface-back-implementation pattern for extensibility
@@ -411,7 +411,7 @@ org.gradle.java.installations.paths=\
 === How to support a new JDK version?
 
 1. Add JDK path to `gradle.properties`
-2. Create version-specific implementation using `FsLoader`
+2. Create version-specific implementation using `FjLoader`
 3. Add tests for the new version
 4. Update build configuration
 

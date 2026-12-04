@@ -1,14 +1,14 @@
 package space.sunqian.fj.base.lang;
 
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
  * This runtime exception is typically used for cloning an object.
  *
  * @author sunqian
  */
-public class CloneException extends FsRuntimeException {
+public class CloneException extends FjRuntimeException {
 
     /**
      * Empty constructor.

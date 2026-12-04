@@ -1,14 +1,14 @@
 package space.sunqian.fj.data;
 
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
  * Base exception for data errors.
  *
  * @author sunqian
  */
-public class DataException extends FsRuntimeException {
+public class DataException extends FjRuntimeException {
 
     /**
      * Empty constructor.

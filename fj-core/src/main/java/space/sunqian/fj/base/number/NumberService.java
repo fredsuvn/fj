@@ -1,12 +1,12 @@
 package space.sunqian.fj.base.number;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.base.FsLoader;
+import space.sunqian.fj.base.FjLoader;
 
 public interface NumberService {
 
     @Nonnull
-    NumberService INST = FsLoader.loadImplByJvm(NumberService.class, 9);
+    NumberService INST = FjLoader.loadImplByJvm(NumberService.class, 9);
 
     @Nonnull
     Number toNumber(@Nonnull CharSequence cs) throws NumberException;

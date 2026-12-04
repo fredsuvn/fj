@@ -9,7 +9,7 @@ import java.lang.reflect.Type;
  *
  * @author sunqian
  */
-public class UnknownTypeException extends FsRuntimeException {
+public class UnknownTypeException extends FjRuntimeException {
 
     private static @Nonnull String toMessage(@Nonnull Type type) {
         return "Unknown type: " + type + ".";

@@ -1,14 +1,14 @@
 package space.sunqian.fj.di;
 
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
  * Exception for dependency injection.
  *
  * @author sunqian
  */
-public class DIException extends FsRuntimeException {
+public class DIException extends FjRuntimeException {
 
     /**
      * Empty constructor.

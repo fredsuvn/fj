@@ -18,7 +18,7 @@ import java.util.function.Supplier;
  *
  * @author sunqian
  */
-public class FsLoader {
+public class FjLoader {
 
     /**
      * This method is used to load the corresponding version of service implementation based on the currently running
@@ -133,6 +133,6 @@ public class FsLoader {
         return Collections.unmodifiableList(list);
     }
 
-    private FsLoader() {
+    private FjLoader() {
     }
 }

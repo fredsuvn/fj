@@ -8,7 +8,7 @@ import space.sunqian.annotation.Nonnull;
  *
  * @author sunqian
  */
-public class WrappedException extends FsRuntimeException {
+public class WrappedException extends FjRuntimeException {
 
     /**
      * Constructs with the original cause.

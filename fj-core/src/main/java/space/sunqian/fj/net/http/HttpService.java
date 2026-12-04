@@ -1,14 +1,14 @@
 package space.sunqian.fj.net.http;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.base.FsLoader;
+import space.sunqian.fj.base.FjLoader;
 
 import java.net.Proxy;
 
 interface HttpService {
 
     @Nonnull
-    HttpService INST = FsLoader.loadImplByJvm(HttpService.class, 11);
+    HttpService INST = FjLoader.loadImplByJvm(HttpService.class, 11);
 
     @Nonnull
     HttpCaller newCaller(

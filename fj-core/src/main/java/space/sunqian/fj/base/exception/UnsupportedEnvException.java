@@ -7,7 +7,7 @@ import space.sunqian.annotation.Nullable;
  *
  * @author sunqian
  */
-public class UnsupportedEnvException extends FsRuntimeException {
+public class UnsupportedEnvException extends FjRuntimeException {
 
     /**
      * Empty constructor.

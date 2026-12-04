@@ -4,7 +4,7 @@
  * Common base utilities:
  * <ul>
  *     <li>{@link Checker}: the core kit for checking and verifying;</li>
- *     <li>{@link FsLoader}: the loader for various implementations of fs;</li>
+ *     <li>{@link FjLoader}: the loader for various implementations of fs;</li>
  * </ul>
  * <p>
  * Extensions for language base:

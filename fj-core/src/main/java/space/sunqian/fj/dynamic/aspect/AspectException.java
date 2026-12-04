@@ -1,14 +1,14 @@
 package space.sunqian.fj.dynamic.aspect;
 
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
  * This runtime exception is typically used for aspect-oriented programming.
  *
  * @author sunqian
  */
-public class AspectException extends FsRuntimeException {
+public class AspectException extends FjRuntimeException {
 
     /**
      * Empty constructor.

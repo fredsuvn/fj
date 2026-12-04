@@ -2,7 +2,7 @@ package space.sunqian.fj.io;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 
 import java.io.IOException;
 
@@ -12,7 +12,7 @@ import java.io.IOException;
  *
  * @author sunqian
  */
-public class IORuntimeException extends FsRuntimeException {
+public class IORuntimeException extends FjRuntimeException {
 
     /**
      * Empty constructor.

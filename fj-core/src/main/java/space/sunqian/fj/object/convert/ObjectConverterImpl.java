@@ -4,7 +4,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.FsLoader;
+import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.base.option.Option;
 import space.sunqian.fj.base.option.OptionKit;
 import space.sunqian.fj.object.convert.handlers.AssignableConvertHandler;
@@ -17,8 +17,8 @@ import java.util.List;
 
 final class ObjectConverterImpl implements ObjectConverter, ObjectConverter.Handler {
 
-    static final @Nonnull ObjectConverterImpl DEFAULT = new ObjectConverterImpl(FsLoader.loadInstances(
-        FsLoader.loadClassByDependent(
+    static final @Nonnull ObjectConverterImpl DEFAULT = new ObjectConverterImpl(FjLoader.loadInstances(
+        FjLoader.loadClassByDependent(
             ThirdKit.thirdClassName("protobuf", "ProtobufConvertHandler"),
             "com.google.protobuf.Message"
         ),

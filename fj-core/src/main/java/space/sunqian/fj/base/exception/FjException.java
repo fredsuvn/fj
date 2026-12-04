@@ -3,16 +3,16 @@ package space.sunqian.fj.base.exception;
 import space.sunqian.annotation.Nullable;
 
 /**
- * This is the root runtime exception for this lib.
+ * This is the root exception for this lib.
  *
  * @author sunqian
  */
-public class FsRuntimeException extends RuntimeException {
+public class FjException extends Exception {
 
     /**
      * Empty constructor.
      */
-    public FsRuntimeException() {
+    public FjException() {
         super();
     }
 
@@ -21,7 +21,7 @@ public class FsRuntimeException extends RuntimeException {
      *
      * @param message the message
      */
-    public FsRuntimeException(@Nullable String message) {
+    public FjException(@Nullable String message) {
         super(message);
     }
 
@@ -31,7 +31,7 @@ public class FsRuntimeException extends RuntimeException {
      * @param message the message
      * @param cause   the cause
      */
-    public FsRuntimeException(@Nullable String message, @Nullable Throwable cause) {
+    public FjException(@Nullable String message, @Nullable Throwable cause) {
         super(message, cause);
     }
 
@@ -40,7 +40,7 @@ public class FsRuntimeException extends RuntimeException {
      *
      * @param cause the cause
      */
-    public FsRuntimeException(@Nullable Throwable cause) {
+    public FjException(@Nullable Throwable cause) {
         super(cause);
     }
 }

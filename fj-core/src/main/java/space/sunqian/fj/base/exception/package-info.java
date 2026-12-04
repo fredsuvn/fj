@@ -7,8 +7,8 @@
  * </ul>
  * Root exceptions:
  * <ul>
- *     <li>{@link FsException}</li>
- *     <li>{@link FsRuntimeException}</li>
+ *     <li>{@link FjException}</li>
+ *     <li>{@link FjRuntimeException}</li>
  * </ul>
  * Other exceptions:
  * <ul>

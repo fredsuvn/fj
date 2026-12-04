@@ -1,14 +1,14 @@
 package space.sunqian.fj.dynamic.proxy;
 
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
  * This runtime exception is typically used for proxy.
  *
  * @author sunqian
  */
-public class ProxyException extends FsRuntimeException {
+public class ProxyException extends FjRuntimeException {
 
     /**
      * Empty constructor.

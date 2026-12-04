@@ -1,14 +1,14 @@
 package space.sunqian.fj.base.string;
 
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
  * Extension for naming format, typically used for {@link NameFormatter}.
  *
  * @author sunqian
  */
-public class NameFormatException extends FsRuntimeException {
+public class NameFormatException extends FjRuntimeException {
 
     /**
      * Empty constructor.

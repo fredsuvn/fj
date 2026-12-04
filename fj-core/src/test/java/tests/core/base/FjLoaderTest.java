@@ -2,7 +2,7 @@ package tests.core.base;
 
 import internal.annotations.J17Also;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.base.FsLoader;
+import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.base.exception.UnknownTypeException;
 import space.sunqian.fj.base.system.JvmKit;
 
@@ -28,40 +28,40 @@ public class FjLoaderTest {
 
     private void testLoadImplByJvmForJ8() {
         // Test XService for J8
-        XService service8 = FsLoader.loadImplByJvm(XService.class, 8);
+        XService service8 = FjLoader.loadImplByJvm(XService.class, 8);
         assertEquals("XService.J8", service8.doSomething());
-        XService service9 = FsLoader.loadImplByJvm(XService.class, 9);
+        XService service9 = FjLoader.loadImplByJvm(XService.class, 9);
         assertEquals("XService.J8", service9.doSomething());
-        XService service17 = FsLoader.loadImplByJvm(XService.class, 17);
+        XService service17 = FjLoader.loadImplByJvm(XService.class, 17);
         assertEquals("XService.J8", service17.doSomething());
 
         // Test YService for J8
-        YService yService8 = FsLoader.loadImplByJvm(YService.class, 8);
+        YService yService8 = FjLoader.loadImplByJvm(YService.class, 8);
         assertEquals("YService.J8", yService8.doSomething());
-        YService yService9 = FsLoader.loadImplByJvm(YService.class, 9);
+        YService yService9 = FjLoader.loadImplByJvm(YService.class, 9);
         assertEquals("YService.J8", yService9.doSomething());
-        YService yService17 = FsLoader.loadImplByJvm(YService.class, 17);
+        YService yService17 = FjLoader.loadImplByJvm(YService.class, 17);
         assertEquals("YService.J8", yService17.doSomething());
     }
 
     private void testLoadImplByJvmForJ9Plus() {
         // Test XService for J9+
-        XService service8 = FsLoader.loadImplByJvm(XService.class, 8);
+        XService service8 = FjLoader.loadImplByJvm(XService.class, 8);
         assertEquals("XService.J8", service8.doSomething());
-        XService service17 = FsLoader.loadImplByJvm(XService.class, 17);
+        XService service17 = FjLoader.loadImplByJvm(XService.class, 17);
         assertEquals("XService.J17", service17.doSomething());
 
         // Test YService for J9+
-        YService yService8 = FsLoader.loadImplByJvm(YService.class, 8);
+        YService yService8 = FjLoader.loadImplByJvm(YService.class, 8);
         assertEquals("YService.J8", yService8.doSomething());
-        YService yService9 = FsLoader.loadImplByJvm(YService.class, 9);
+        YService yService9 = FjLoader.loadImplByJvm(YService.class, 9);
         assertEquals("YService.J8", yService9.doSomething());
-        YService yService17 = FsLoader.loadImplByJvm(YService.class, 17);
+        YService yService17 = FjLoader.loadImplByJvm(YService.class, 17);
         assertEquals("YService.J8", yService17.doSomething());
     }
 
     private void testLoadImplByJvmWithUnknownService() {
-        assertThrows(UnknownTypeException.class, () -> FsLoader.loadImplByJvm(XXService.class, 8));
+        assertThrows(UnknownTypeException.class, () -> FjLoader.loadImplByJvm(XXService.class, 8));
     }
 
     private interface XService {
@@ -115,12 +115,12 @@ public class FjLoaderTest {
     private void testLoadClassByDependentWithExistingClass() {
         assertEquals(
             String.class,
-            FsLoader.loadClassByDependent("java.lang.String", "java.lang.String")
+            FjLoader.loadClassByDependent("java.lang.String", "java.lang.String")
         );
     }
 
     private void testLoadClassByDependentWithNonExistingClass() {
-        assertNull(FsLoader.loadClassByDependent("java.lang.String", "666"));
+        assertNull(FjLoader.loadClassByDependent("java.lang.String", "666"));
     }
 
     @Test
@@ -132,19 +132,19 @@ public class FjLoaderTest {
     private void testLoadInstanceByDependentWithExistingClass() {
         assertEquals(
             String.class,
-            FsLoader.supplyByDependent(() -> String.class, "java.lang.String")
+            FjLoader.supplyByDependent(() -> String.class, "java.lang.String")
         );
     }
 
     private void testLoadInstanceByDependentWithNonExistingClass() {
-        assertNull(FsLoader.supplyByDependent(() -> "java.lang.String", "666"));
+        assertNull(FjLoader.supplyByDependent(() -> "java.lang.String", "666"));
     }
 
     @Test
     public void testLoadInstances() {
         assertEquals(
             Arrays.asList("", "123"),
-            FsLoader.loadInstances(String.class, null, NoLoad.class, "123")
+            FjLoader.loadInstances(String.class, null, NoLoad.class, "123")
         );
     }
 

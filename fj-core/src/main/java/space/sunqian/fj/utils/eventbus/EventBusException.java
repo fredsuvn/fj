@@ -1,14 +1,14 @@
 package space.sunqian.fj.utils.eventbus;
 
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.exception.FsRuntimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
  * Exception for event bus.
  *
  * @author sunqian
  */
-public class EventBusException extends FsRuntimeException {
+public class EventBusException extends FjRuntimeException {
 
     /**
      * Empty constructor.
