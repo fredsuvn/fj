@@ -5,7 +5,7 @@ import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
-import space.sunqian.fj.base.value.SimpleKey2;
+import space.sunqian.fj.base.lang.Tuple2;
 
 import java.time.DateTimeException;
 import java.time.Instant;
@@ -73,10 +73,10 @@ public interface DateFormatter {
     static @Nonnull DateFormatter ofPattern(
         @Nonnull String pattern, @Nonnull ZoneId zoneId
     ) throws DateTimeException {
-        SimpleKey2 key = SimpleKey2.of(pattern, zoneId);
+        Tuple2<Object, Object> key = Tuple2.of(pattern, zoneId);
         return DateBack.getFormatter(key, k -> {
-            String p = k.getAs(0);
-            ZoneId z = k.getAs(1);
+            String p = (String) k.get0();
+            ZoneId z = (ZoneId) k.get1();
             return newFormatter(p, z);
         });
     }
@@ -93,9 +93,9 @@ public interface DateFormatter {
      */
     @CachedResult
     static @Nonnull DateFormatter ofFormatter(@Nonnull DateTimeFormatter formatter) {
-        SimpleKey2 key = SimpleKey2.of(formatter, null);
+        Tuple2<Object, Object> key = Tuple2.of(formatter, null);
         return DateBack.getFormatter(key, k -> {
-            DateTimeFormatter f = k.getAs(0);
+            DateTimeFormatter f = (DateTimeFormatter) k.get0();
             return newFormatter(f);
         });
     }

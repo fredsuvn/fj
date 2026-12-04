@@ -7,7 +7,7 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.OutParam;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.value.SimpleKey2;
+import space.sunqian.fj.base.lang.Tuple2;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.MapKit;
@@ -396,10 +396,10 @@ public class TypeKit {
     public static @Nullable @Immutable List<@Nonnull Type> getActualTypeArguments(
         @Nonnull Type type, @Nonnull Class<?> baseType
     ) {
-        SimpleKey2 key = SimpleKey2.of(type, baseType);
+        Tuple2<Type, Class<?>> key = Tuple2.of(type, baseType);
         return ActualTypeArgumentsCache.get(key, k -> {
-            Type t = k.getAs(0);
-            Class<?> bt = k.getAs(1);
+            Type t = k.get0();
+            Class<?> bt = k.get1();
             return getActualTypeArguments0(t, bt);
         });
     }
@@ -1049,7 +1049,7 @@ public class TypeKit {
     private static final class ActualTypeArgumentsCache {
 
         private static final @Nonnull SimpleCache<
-            @Nonnull SimpleKey2,
+            @Nonnull Tuple2<Type, Class<?>>,
             @Nullable @Immutable List<@Nonnull Type>
             > CACHE = SimpleCache.ofSoft();
 
@@ -1058,8 +1058,8 @@ public class TypeKit {
         }
 
         private static @Nullable @Immutable List<@Nonnull Type> get(
-            @Nonnull SimpleKey2 key,
-            @Nonnull Function<@Nonnull SimpleKey2, @Nullable @Immutable List<@Nonnull Type>> function
+            @Nonnull Tuple2<Type, Class<?>> key,
+            @Nonnull Function<@Nonnull Tuple2<Type, Class<?>>, @Nullable @Immutable List<@Nonnull Type>> function
         ) {
             return CACHE.get(key, function);
         }

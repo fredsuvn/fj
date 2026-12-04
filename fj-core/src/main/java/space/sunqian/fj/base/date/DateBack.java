@@ -3,7 +3,7 @@ package space.sunqian.fj.base.date;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.value.SimpleKey2;
+import space.sunqian.fj.base.lang.Tuple2;
 import space.sunqian.fj.cache.SimpleCache;
 
 import java.text.DateFormat;
@@ -27,8 +27,8 @@ import java.util.function.Function;
 final class DateBack {
 
     static @Nonnull DateFormatter getFormatter(
-        @Nonnull SimpleKey2 key,
-        @Nonnull Function<@Nonnull SimpleKey2, @Nonnull DateFormatter> function
+        @Nonnull Tuple2<Object, Object> key,
+        @Nonnull Function<@Nonnull Tuple2<Object, Object>, @Nonnull DateFormatter> function
     ) {
         return Cache.get(key, function);
     }
@@ -337,7 +337,7 @@ final class DateBack {
     private static final class Cache {
 
         private static final @Nonnull SimpleCache<
-            @Nonnull SimpleKey2,
+            @Nonnull Tuple2<Object, Object>,
             @Nonnull DateFormatter
             > CACHE = SimpleCache.ofSoft();
 
@@ -346,8 +346,8 @@ final class DateBack {
         }
 
         private static @Nonnull DateFormatter get(
-            @Nonnull SimpleKey2 key,
-            @Nonnull Function<@Nonnull SimpleKey2, @Nonnull DateFormatter> function
+            @Nonnull Tuple2<Object, Object> key,
+            @Nonnull Function<@Nonnull Tuple2<Object, Object>, @Nonnull DateFormatter> function
         ) {
             return CACHE.get(key, function);
         }

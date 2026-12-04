@@ -33,14 +33,6 @@
  *     <li>{@link Span}</li>
  *     <li>{@link LongSpan}</li>
  * </ul>
- * <p>
- * Key interface and classes
- * <ul>
- *     <li>{@link SimpleKey}</li>
- *     <li>{@link SimpleKey2}</li>
- *     <li>{@link SimpleKey3}</li>
- *     <li>{@link SimpleKeyN}</li>
- * </ul>
  */
 package space.sunqian.fj.base.value;
 

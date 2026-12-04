@@ -11,7 +11,7 @@ public class LangTest {
     public void testCloneException() {
         // Test CloneException constructors
         assertThrows(CloneException.class, () -> {throw new CloneException();});
-        assertThrows(CloneException.class, () -> {throw new CloneException("", new RuntimeException());});
+        assertThrows(CloneException.class, () -> {throw new CloneException("message");});
         assertThrows(CloneException.class, () -> {throw new CloneException("", new RuntimeException());});
         assertThrows(CloneException.class, () -> {throw new CloneException(new RuntimeException());});
     }

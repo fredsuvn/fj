@@ -141,14 +141,19 @@ public final class MTuple3<T0, T1, T2> implements Cloneable {
     /**
      * Returns the hash code value for this tuple. The hash code is computed as follows:
      * <pre>
-     *     Objects.hashCode(t0) * 31 + Objects.hashCode(t1) * 31 + Objects.hashCode(t2)
+     *     int result = Objects.hashCode(t0);
+     *     result = 31 * result + Objects.hashCode(t1);
+     *     result = 31 * result + Objects.hashCode(t2);
      * </pre>
      *
      * @return the hash code value for this tuple
      */
     @Override
     public int hashCode() {
-        return Objects.hashCode(t0) * 31 + Objects.hashCode(t1) * 31 + Objects.hashCode(t2);
+        int result = Objects.hashCode(t0);
+        result = 31 * result + Objects.hashCode(t1);
+        result = 31 * result + Objects.hashCode(t2);
+        return result;
     }
 
     /**

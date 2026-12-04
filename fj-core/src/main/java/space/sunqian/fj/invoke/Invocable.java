@@ -3,7 +3,7 @@ package space.sunqian.fj.invoke;
 import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.value.SimpleKey2;
+import space.sunqian.fj.base.lang.Tuple2;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.reflect.Constructor;
@@ -52,10 +52,10 @@ public interface Invocable {
      */
     @CachedResult
     static @Nonnull Invocable of(@Nonnull Method method, @Nonnull InvocationMode mode) {
-        SimpleKey2 key = SimpleKey2.of(method, mode);
+        Tuple2<Object, Object> key = Tuple2.of(method, mode);
         return InvocableBack.getInvocable(key, k -> {
-            Method m = k.getAs(0);
-            InvocationMode im = k.getAs(1);
+            Method m = (Method) k.get0();
+            InvocationMode im = (InvocationMode) k.get1();
             return newInvocable(m, im);
         });
     }
@@ -82,10 +82,10 @@ public interface Invocable {
      */
     @CachedResult
     static @Nonnull Invocable of(@Nonnull Constructor<?> constructor, @Nonnull InvocationMode mode) {
-        SimpleKey2 key = SimpleKey2.of(constructor, mode);
+        Tuple2<Object, Object> key = Tuple2.of(constructor, mode);
         return InvocableBack.getInvocable(key, k -> {
-            Constructor<?> c = k.getAs(0);
-            InvocationMode im = k.getAs(1);
+            Constructor<?> c = (Constructor<?>) k.get0();
+            InvocationMode im = (InvocationMode) k.get1();
             return newInvocable(c, im);
         });
     }
@@ -99,10 +99,10 @@ public interface Invocable {
      */
     @CachedResult
     static @Nonnull Invocable of(@Nonnull MethodHandle handle, boolean isStatic) {
-        SimpleKey2 key = SimpleKey2.of(handle, isStatic);
+        Tuple2<Object, Object> key = Tuple2.of(handle, isStatic);
         return InvocableBack.getInvocable(key, k -> {
-            MethodHandle mh = k.getAs(0);
-            boolean is = k.getAs(1);
+            MethodHandle mh = (MethodHandle) k.get0();
+            boolean is = (Boolean) k.get1();
             return newInvocable(mh, is);
         });
     }

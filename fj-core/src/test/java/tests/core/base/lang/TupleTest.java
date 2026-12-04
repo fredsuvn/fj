@@ -131,6 +131,7 @@ public class TupleTest {
             assertNotEquals(tuple.hashCode(), Tuple3.of("world", 2026, 920L).hashCode());
             assertNotEquals(tuple.hashCode(), Tuple3.of("hello", 2027, 920L).hashCode());
             assertNotEquals(tuple.hashCode(), Tuple3.of("hello", 2026, 930L).hashCode());
+            assertNotEquals(tuple.hashCode(), Tuple3.of(2026, "hello", 920L).hashCode());
 
             // test toString
             assertEquals("[hello, 2026, 920]", tuple.toString());
@@ -157,6 +158,7 @@ public class TupleTest {
             assertNotEquals(tuple.hashCode(), MTuple3.of("world", 2026, 920L).hashCode());
             assertNotEquals(tuple.hashCode(), MTuple3.of("hello", 2027, 920L).hashCode());
             assertNotEquals(tuple.hashCode(), MTuple3.of("hello", 2026, 930L).hashCode());
+            assertNotEquals(tuple.hashCode(), MTuple3.of(2026, "hello", 920L).hashCode());
 
             // test toString
             assertEquals("[hello, 2026, 920]", tuple.toString());
@@ -237,6 +239,8 @@ public class TupleTest {
             assertNotEquals(tuple.hashCode(), Tuple4.of("hello", 2027, 920L, true).hashCode());
             assertNotEquals(tuple.hashCode(), Tuple4.of("hello", 2026, 930L, true).hashCode());
             assertNotEquals(tuple.hashCode(), Tuple4.of("hello", 2026, 920L, false).hashCode());
+            assertNotEquals(tuple.hashCode(), Tuple4.of(2026, "hello", 920L, true).hashCode());
+            assertNotEquals(tuple.hashCode(), Tuple4.of("hello", 920L, 2026, true).hashCode());
 
             // test toString
             assertEquals("[hello, 2026, 920, true]", tuple.toString());
@@ -266,6 +270,8 @@ public class TupleTest {
             assertNotEquals(tuple.hashCode(), MTuple4.of("hello", 2027, 920L, true).hashCode());
             assertNotEquals(tuple.hashCode(), MTuple4.of("hello", 2026, 930L, true).hashCode());
             assertNotEquals(tuple.hashCode(), MTuple4.of("hello", 2026, 920L, false).hashCode());
+            assertNotEquals(tuple.hashCode(), MTuple4.of(2026, "hello", 920L, true).hashCode());
+            assertNotEquals(tuple.hashCode(), MTuple4.of("hello", 920L, 2026, true).hashCode());
 
             // test toString
             assertEquals("[hello, 2026, 920, true]", tuple.toString());

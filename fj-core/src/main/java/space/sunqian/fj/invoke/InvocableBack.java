@@ -3,7 +3,7 @@ package space.sunqian.fj.invoke;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.value.SimpleKey2;
+import space.sunqian.fj.base.lang.Tuple2;
 import space.sunqian.fj.cache.SimpleCache;
 
 import java.util.function.Function;
@@ -11,8 +11,8 @@ import java.util.function.Function;
 final class InvocableBack {
 
     static @Nonnull Invocable getInvocable(
-        @Nonnull SimpleKey2 key,
-        @Nonnull Function<@Nonnull SimpleKey2, @Nonnull Invocable> function
+        @Nonnull Tuple2<Object, Object> key,
+        @Nonnull Function<@Nonnull Tuple2<Object, Object>, @Nonnull Invocable> function
     ) {
         return Cache.get(key, function);
     }
@@ -38,15 +38,15 @@ final class InvocableBack {
 
     private static final class Cache {
 
-        private static final @Nonnull SimpleCache<@Nonnull SimpleKey2, @Nonnull Invocable> CACHE = SimpleCache.ofSoft();
+        private static final @Nonnull SimpleCache<@Nonnull Tuple2<Object, Object>, @Nonnull Invocable> CACHE = SimpleCache.ofSoft();
 
         static {
             Fj.registerGlobalCache(CACHE);
         }
 
         private static @Nonnull Invocable get(
-            @Nonnull SimpleKey2 key,
-            @Nonnull Function<@Nonnull SimpleKey2, @Nonnull Invocable> function
+            @Nonnull Tuple2<Object, Object> key,
+            @Nonnull Function<@Nonnull Tuple2<Object, Object>, @Nonnull Invocable> function
         ) {
             return CACHE.get(key, function);
         }
