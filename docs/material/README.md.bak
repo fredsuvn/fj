@@ -1,6 +1,6 @@
 # _fs_: a lightweight, high-performance, zero-dependency tool lib for java
 
-### ![](docs/fs.svg) | [JavaDoc](https://fredsuvn.github.io/fs-docs/docs/fs/docs/javadoc/index.html) | [Coverage](https://fredsuvn.github.io/fs-docs/docs/fs/reports/jacoco/test/html/index.html) | [JMH](https://fredsuvn.github.io/fs-docs/tools/jmh-visualizer/jmh-visualizer.html?resultsPath=../../docs/fs/jmh/results.json) | [DevDoc](docs/dev/dev.adoc) | [Samples](fs-tests/src/samples)
+### ![](docs/fs.svg) | [JavaDoc](https://fredsuvn.github.io/fj-docs/docs/fs/docs/javadoc/index.html) | [Coverage](https://fredsuvn.github.io/fj-docs/docs/fs/reports/jacoco/test/html/index.html) | [JMH](https://fredsuvn.github.io/fj-docs/tools/jmh-visualizer/jmh-visualizer.html?resultsPath=../../docs/fs/jmh/results.json) | [DevDoc](docs/dev/dev.adoc) | [Samples](fj-tests/src/samples)
 
 ## Overview
 
@@ -14,7 +14,7 @@ _fs_ is a lightweight, multi-version JDK support, high-performance, zero-depende
 
 ```kotlin-dsl
 dependencies {
-    implementation("space.sunqian.fs:fs-all:0.0.3-SNAPSHOT")
+    implementation("space.sunqian.fs:fj-all:0.0.3-SNAPSHOT")
 }
 ```
 
@@ -23,7 +23,7 @@ dependencies {
 ```xml
 <dependency>
   <groupId>space.sunqian.fs</groupId>
-  <artifactId>fs-all</artifactId>
+  <artifactId>fj-all</artifactId>
   <version>0.0.3-SNAPSHOT</version>
 </dependency>
 ```
@@ -284,21 +284,21 @@ class Hello {
 ### Documents
 
 - For Users:
-  * [JavaDoc](https://fredsuvn.github.io/fs-docs/docs/fs/docs/javadoc/index.html)
+  * [JavaDoc](https://fredsuvn.github.io/fj-docs/docs/fs/docs/javadoc/index.html)
 - For Developers:
   * [DevDoc](docs/dev/dev.adoc)
 
 ### Core Modules
 
-- **fs-core**: Main library with comprehensive utilities and interfaces;
-- **fs-annotation**: Main annotations of _fs_ for code analysis and validation;
-- **fs-jsr305**: JSR-305 annotations implementation (`@Nonnull`, `@Nullable`, etc.);
-- **fs-asm**: Embedded ASM framework for bytecode manipulation;
-- **fs-all**: Aggregated jar containing all modules (fs-jsr305, fs-annotation, fs-asm, fs-core);
+- **fj-core**: Main library with comprehensive utilities and interfaces;
+- **fj-annotation**: Main annotations of _fs_ for code analysis and validation;
+- **fj-jsr305**: JSR-305 annotations implementation (`@Nonnull`, `@Nullable`, etc.);
+- **fj-asm**: Embedded ASM framework for bytecode manipulation;
+- **fj-all**: Aggregated jar containing all modules (fj-jsr305, fj-annotation, fj-asm, fj-core);
 
 ### Core Features
 
-#### fs-core Module
+#### fj-core Module
 
 The main library providing comprehensive utilities and interfaces:
 
@@ -363,7 +363,7 @@ The main library providing comprehensive utilities and interfaces:
 - JDBC and SQL utilities
 - Semantic versioning support
 
-#### fs-annotation Module
+#### fj-annotation Module
 
 Provides annotations supporting simple static analyses:
 
@@ -371,7 +371,7 @@ Provides annotations supporting simple static analyses:
 - `@Immutable`, `@RetainedParam` for code analysis
 - Custom annotations for validation and code analysis
 
-#### fs-asm Module
+#### fj-asm Module
 
 Embedded ASM framework for bytecode manipulation:
 
@@ -417,15 +417,15 @@ _fs_ has higher performance than other common libraries in many places, Here are
 
 - **SimpleCache** (`space.sunqian.fs.cache.SimpleCache`):
   Lightweight caching with excellent performance, focusing on common cache functions.
-  Here is the benchmark: [Cache](fs-tests/src/jmh/java/internal/benchmark/CacheJmh.java)
+  Here is the benchmark: [Cache](fj-tests/src/jmh/java/internal/benchmark/CacheJmh.java)
 
 - **Object Conversion** (`Fs.copyProperties / space.sunqian.fs.object.convert.ObjectCopier`):
   Fast property copying and object mapping with better performance and comprehensive support.
-  Here is the benchmark: [CopyProperties](fs-tests/src/jmh/java/internal/benchmark/CopyPropertiesJmh.java)
+  Here is the benchmark: [CopyProperties](fj-tests/src/jmh/java/internal/benchmark/CopyPropertiesJmh.java)
 
 - **TCP Server** (`space.sunqian.fs.net.tcp.TcpServer`):
   High-performance TCP server implementation with slightly better performance than **netty**.
-  Here is the benchmark: [TcpServer](fs-tests/src/jmh/java/internal/benchmark/TcpServerJmh.java)
+  Here is the benchmark: [TcpServer](fj-tests/src/jmh/java/internal/benchmark/TcpServerJmh.java)
 
 - **JSON Processing**: Efficient JSON parsing and formatting with optimized implementations.
 
@@ -434,11 +434,11 @@ _fs_ has higher performance than other common libraries in many places, Here are
 Here is the full benchmark result: [results.json](docs/jmh/results.json).
 
 And here is the benchmark result
-chart: [JMH Visualizer](https://fredsuvn.github.io/fs-docs/tools/jmh-visualizer/jmh-visualizer.html?resultsPath=../../docs/fs/jmh/results.json).
+chart: [JMH Visualizer](https://fredsuvn.github.io/fj-docs/tools/jmh-visualizer/jmh-visualizer.html?resultsPath=../../docs/fs/jmh/results.json).
 
 ## Zero Dependency
 
-_fs_ has no strong dependency on any other libraries (except for JDK and its own modules, and _fs-all_ aggregates all
+_fs_ has no strong dependency on any other libraries (except for JDK and its own modules, and _fj-all_ aggregates all
 the classes of all modules without module dependencies).
 It implements some of the classes from the `javax` package in jsr305, such as `javax.annotation.Nonnull`, and based on
 this, it also implements its own annotations, such as:
@@ -455,10 +455,10 @@ For protobuf, although it depends on `com.google.protobuf`, the protobuf classes
 
 The test passing rate and JaCoCo coverage for this library are both 100%:
 
-- [Aggregate Test Report](https://fredsuvn.github.io/fs-docs/docs/fs/reports/tests/test/aggregated-results/index.html)
-- [JaCoCo Coverage](https://fredsuvn.github.io/fs-docs/docs/fs/reports/jacoco/test/html/index.html)
+- [Aggregate Test Report](https://fredsuvn.github.io/fj-docs/docs/fs/reports/tests/test/aggregated-results/index.html)
+- [JaCoCo Coverage](https://fredsuvn.github.io/fj-docs/docs/fs/reports/jacoco/test/html/index.html)
 
-> _fs-asm_ is excluded from the test and coverage report because it is total copied from [ASM](https://asm.ow2.io)
+> _fj-asm_ is excluded from the test and coverage report because it is total copied from [ASM](https://asm.ow2.io)
 > framework.
 
 ## Samples
@@ -478,7 +478,7 @@ ThreadKit.sleep(1000);
 ```
 
 **More samples:**
-[Complete BaseSample](./fs-tests/src/samples/java/internal/samples/BaseSample.java)
+[Complete BaseSample](./fj-tests/src/samples/java/internal/samples/BaseSample.java)
 
 #### IOSample
 
@@ -504,7 +504,7 @@ String result = charsBuilder.toString();
 ```
 
 **More samples:**
-[Complete IOSample](./fs-tests/src/samples/java/internal/samples/IOSample.java)
+[Complete IOSample](./fj-tests/src/samples/java/internal/samples/IOSample.java)
 
 #### CodecSample
 
@@ -518,7 +518,7 @@ String hex = HexKit.toHex(bytes);
 ```
 
 **More samples:**
-[Complete CodecSample](./fs-tests/src/samples/java/internal/samples/CodecSample.java)
+[Complete CodecSample](./fj-tests/src/samples/java/internal/samples/CodecSample.java)
 
 ### Collections & Data
 
@@ -534,7 +534,7 @@ Map<String, Object> map = MapKit.newMap();
 ```
 
 **More samples:**
-[Complete CollectionSample](./fs-tests/src/samples/java/internal/samples/CollectionSample.java)
+[Complete CollectionSample](./fj-tests/src/samples/java/internal/samples/CollectionSample.java)
 
 #### DataSample
 
@@ -549,7 +549,7 @@ String json = JsonKit.toJsonString(dataMap.toMap());
 ```
 
 **More samples:**
-[Complete DataSample](./fs-tests/src/samples/java/internal/samples/DataSample.java)
+[Complete DataSample](./fj-tests/src/samples/java/internal/samples/DataSample.java)
 
 #### JsonSample
 
@@ -562,7 +562,7 @@ String prettyJson = JsonKit.toJsonString(jsonMap, true);
 ```
 
 **More samples:**
-[Complete JsonSample](./fs-tests/src/samples/java/internal/samples/JsonSample.java)
+[Complete JsonSample](./fj-tests/src/samples/java/internal/samples/JsonSample.java)
 
 ### Networking
 
@@ -585,7 +585,7 @@ tcpServer.start();
 ```
 
 **More samples:**
-[Complete TcpSample](./fs-tests/src/samples/java/internal/samples/TcpSample.java)
+[Complete TcpSample](./fj-tests/src/samples/java/internal/samples/TcpSample.java)
 
 #### UdpSample
 
@@ -598,7 +598,7 @@ udpSender.sendData(remoteAddress, data);
 ```
 
 **More samples:**
-[Complete UdpSample](./fs-tests/src/samples/java/internal/samples/UdpSample.java)
+[Complete UdpSample](./fj-tests/src/samples/java/internal/samples/UdpSample.java)
 
 #### NetSample
 
@@ -611,7 +611,7 @@ String response = caller.get("/endpoint").execute().body();
 ```
 
 **More samples:**
-[Complete NetSample](./fs-tests/src/samples/java/internal/samples/NetSample.java)
+[Complete NetSample](./fj-tests/src/samples/java/internal/samples/NetSample.java)
 
 ### Object Manipulation
 
@@ -631,7 +631,7 @@ ObjectCopier.defaultCopier().copyProperties(source, target);
 ```
 
 **More samples:**
-[Complete ObjectSamples](./fs-tests/src/samples/java/internal/samples/ObjectSamples.java)
+[Complete ObjectSamples](./fj-tests/src/samples/java/internal/samples/ObjectSamples.java)
 
 #### SchemaSample
 
@@ -645,7 +645,7 @@ Class<?> type = idProperty.type();
 ```
 
 **More samples:**
-[Complete SchemaSample](./fs-tests/src/samples/java/internal/samples/SchemaSample.java)
+[Complete SchemaSample](./fj-tests/src/samples/java/internal/samples/SchemaSample.java)
 
 #### CopierSample
 
@@ -658,7 +658,7 @@ Target copied = copier.copy(source);
 ```
 
 **More samples:**
-[Complete CopierSample](./fs-tests/src/samples/java/internal/samples/CopierSample.java)
+[Complete CopierSample](./fj-tests/src/samples/java/internal/samples/CopierSample.java)
 
 #### ConvertSample
 
@@ -671,7 +671,7 @@ Target converted = converter.convert(source);
 ```
 
 **More samples:**
-[Complete ConvertSample](./fs-tests/src/samples/java/internal/samples/ConvertSample.java)
+[Complete ConvertSample](./fj-tests/src/samples/java/internal/samples/ConvertSample.java)
 
 ### Dynamic Programming
 
@@ -686,7 +686,7 @@ Interface proxy = factory.create(invocationHandler);
 ```
 
 **More samples:**
-[Complete ProxySample](./fs-tests/src/samples/java/internal/samples/ProxySample.java)
+[Complete ProxySample](./fj-tests/src/samples/java/internal/samples/ProxySample.java)
 
 #### AspectSample
 
@@ -701,7 +701,7 @@ Aspect aspect = Aspect.of(
 ```
 
 **More samples:**
-[Complete AspectSample](./fs-tests/src/samples/java/internal/samples/AspectSample.java)
+[Complete AspectSample](./fj-tests/src/samples/java/internal/samples/AspectSample.java)
 
 ### Dependency Injection
 
@@ -717,7 +717,7 @@ Component component = container.get(Component.class);
 ```
 
 **More samples:**
-[Complete DISample](./fs-tests/src/samples/java/internal/samples/DISample.java)
+[Complete DISample](./fj-tests/src/samples/java/internal/samples/DISample.java)
 
 ### Utilities
 
@@ -732,7 +732,7 @@ String value = cache.get("key", k -> "computed value");
 ```
 
 **More samples:**
-[Complete CacheSample](./fs-tests/src/samples/java/internal/samples/CacheSample.java)
+[Complete CacheSample](./fj-tests/src/samples/java/internal/samples/CacheSample.java)
 
 #### EventBusSample
 
@@ -746,7 +746,7 @@ eventBus.publish(event);
 ```
 
 **More samples:**
-[Complete EventBusSample](./fs-tests/src/samples/java/internal/samples/EventBusSample.java)
+[Complete EventBusSample](./fj-tests/src/samples/java/internal/samples/EventBusSample.java)
 
 #### JdbcSample
 
@@ -759,13 +759,13 @@ List<Map<String, Object>> results = template.query("SELECT * FROM table");
 ```
 
 **More samples:**
-[Complete JdbcSample](./fs-tests/src/samples/java/internal/samples/JdbcSample.java)
+[Complete JdbcSample](./fj-tests/src/samples/java/internal/samples/JdbcSample.java)
 
 ### Annotations
 
 #### AnnotationSample
 
-Demonstrates fs-annotation module annotations including @Nonnull, @Nullable, @Immutable for null safety and code analysis.
+Demonstrates fj-annotation module annotations including @Nonnull, @Nullable, @Immutable for null safety and code analysis.
 
 **Basic annotation usage:**
 ```java
@@ -775,7 +775,7 @@ public void process(@Nonnull String input, @Nullable String optional) {
 ```
 
 **More samples:**
-[Complete AnnotationSample](./fs-tests/src/samples/java/internal/samples/AnnotationSample.java)
+[Complete AnnotationSample](./fj-tests/src/samples/java/internal/samples/AnnotationSample.java)
 
 ## Clone and Build
 

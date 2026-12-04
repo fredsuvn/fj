@@ -23,11 +23,11 @@ pluginManagement {
   }
 }
 
-rootProject.name = "fs"
+rootProject.name = "fj"
 
 file(rootDir).listFiles()
   ?.filter { it.isDirectory }
-  ?.filter { it.name.matches(Regex("fs-(?!(recycle|draft)).*")) }
+  ?.filter { it.name.matches(Regex("fj-(?!(recycle|draft)).*")) }
   ?.forEach { include(":${it.name}") }
 // include ":docs"
 // include ":tests"

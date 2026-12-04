@@ -32,11 +32,11 @@ jobs:
       #- name: Check if gradlew exists
       #  run: test -f ./gradlew && echo "gradlew exists" || echo "gradlew not found"
 
-      #- name: Clean fs-core module
-      #  run: gradle :fs-core:clean
+      #- name: Clean fj-core module
+      #  run: gradle :fj-core:clean
 
       - name: Run JMH benchmarks
-        run: gradle :fs-tests:jmh
+        run: gradle :fj-tests:jmh
 
       - name: Get project version
         id: get_version
@@ -46,7 +46,7 @@ jobs:
       - name: Copy results to docs directory with timestamp and update main results.json
         run: |
           mkdir -p docs/jmh
-          cp fs-tests/build/results/jmh/results.json docs/jmh/results-${{ steps.get_version.outputs.version }}.json
+          cp fj-tests/build/results/jmh/results.json docs/jmh/results-${{ steps.get_version.outputs.version }}.json
 
       - name: Configure Git
         run: |
@@ -61,25 +61,25 @@ jobs:
           git push origin HEAD:${{ github.ref_name }}
 
       # Clone the target repository
-      - name: Clone fs-docs repository
+      - name: Clone fj-docs repository
         uses: actions/checkout@v4
         with:
-          repository: fredsuvn/fs-docs
+          repository: fredsuvn/fj-docs
           ref: main
           token: ${{ secrets.FS_DOCS_PAT }}
-          path: fs-docs
+          path: fj-docs
 
       # Create target jmh directory if it doesn't exist
       - name: Create jmh directory
         run: |
-          mkdir -p fs-docs/docs/fs/jmh/
-          cp docs/jmh/results-${{ steps.get_version.outputs.version }}.json fs-docs/docs/fs/jmh/results.json
+          mkdir -p fj-docs/docs/fs/jmh/
+          cp docs/jmh/results-${{ steps.get_version.outputs.version }}.json fj-docs/docs/fs/jmh/results.json
 
-      # Commit changes to fs-docs repository
-      - name: Commit and push results.json to fs-docs:main branch
+      # Commit changes to fj-docs repository
+      - name: Commit and push results.json to fj-docs:main branch
         run: |
-          cd fs-docs
-          git remote set-url origin https://x-access-token:${{ secrets.FS_DOCS_PAT }}@github.com/fredsuvn/fs-docs.git
+          cd fj-docs
+          git remote set-url origin https://x-access-token:${{ secrets.FS_DOCS_PAT }}@github.com/fredsuvn/fj-docs.git
           git add docs/fs/jmh/results.json
-          git commit -m 'Update jmh results.json from fs-all module'
+          git commit -m 'Update jmh results.json from fj-all module'
           git push origin main

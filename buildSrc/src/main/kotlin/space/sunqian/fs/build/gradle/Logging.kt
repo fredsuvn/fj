@@ -10,15 +10,15 @@ val formatter: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm
 /**
  * FsBuildLogger is the build logger for this lib.
  */
-class FsBuildLogger : Plugin<Project> {
+class FjBuildLogger : Plugin<Project> {
 
     private lateinit var level: Level
     private lateinit var project: Project
 
     override fun apply(project: Project) {
         this.project = project
-        level = levelFrom(project.property("fsBuildLogLevel")?.toString())
-        project.extensions.add("fsLogger", this)
+        level = levelFrom(project.property("fjBuildLogLevel")?.toString())
+        project.extensions.add("fjLogger", this)
     }
 
     private fun levelFrom(level: String?): Level {

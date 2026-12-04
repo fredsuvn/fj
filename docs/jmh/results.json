@@ -8,7 +8,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -23,7 +23,7 @@
         "measurementTime" : "5 s",
         "measurementBatchSize" : 1,
         "params" : {
-            "aspectType" : "fs-asm",
+            "aspectType" : "fj-asm",
             "withPrimitive" : "true"
         },
         "primaryMetric" : {
@@ -96,7 +96,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -111,7 +111,7 @@
         "measurementTime" : "5 s",
         "measurementBatchSize" : 1,
         "params" : {
-            "aspectType" : "fs-asm",
+            "aspectType" : "fj-asm",
             "withPrimitive" : "false"
         },
         "primaryMetric" : {
@@ -184,7 +184,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -272,7 +272,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -360,7 +360,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -375,7 +375,7 @@
         "measurementTime" : "5 s",
         "measurementBatchSize" : 1,
         "params" : {
-            "cacheType" : "fs-simpleWeak"
+            "cacheType" : "fj-simpleWeak"
         },
         "primaryMetric" : {
             "score" : 67419.87406686065,
@@ -447,7 +447,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -462,7 +462,7 @@
         "measurementTime" : "5 s",
         "measurementBatchSize" : 1,
         "params" : {
-            "cacheType" : "fs-simpleSoft"
+            "cacheType" : "fj-simpleSoft"
         },
         "primaryMetric" : {
             "score" : 50209.78786677824,
@@ -534,7 +534,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -621,7 +621,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -708,7 +708,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -795,7 +795,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -882,7 +882,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -969,7 +969,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -1056,7 +1056,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -1143,7 +1143,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -1230,7 +1230,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -1245,7 +1245,7 @@
         "measurementTime" : "5 s",
         "measurementBatchSize" : 1,
         "params" : {
-            "copierType" : "fs-newInstMode"
+            "copierType" : "fj-newInstMode"
         },
         "primaryMetric" : {
             "score" : 207.73462183389267,
@@ -1317,7 +1317,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -1404,7 +1404,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -1491,7 +1491,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -1578,7 +1578,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -1665,7 +1665,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -1752,7 +1752,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -1767,7 +1767,7 @@
         "measurementTime" : "5 s",
         "measurementBatchSize" : 1,
         "params" : {
-            "copierType" : "fs-newInstMode"
+            "copierType" : "fj-newInstMode"
         },
         "primaryMetric" : {
             "score" : 55.920312113101275,
@@ -1839,7 +1839,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -1926,7 +1926,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -2013,7 +2013,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -2100,7 +2100,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -2187,7 +2187,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -2275,7 +2275,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -2363,7 +2363,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -2451,7 +2451,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -2539,7 +2539,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -2627,7 +2627,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -2715,7 +2715,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -2803,7 +2803,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -2891,7 +2891,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -2979,7 +2979,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -3067,7 +3067,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -3155,7 +3155,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -3243,7 +3243,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -3331,7 +3331,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -3419,7 +3419,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -3507,7 +3507,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -3595,7 +3595,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -3683,7 +3683,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -3771,7 +3771,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -3859,7 +3859,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -3947,7 +3947,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -3962,7 +3962,7 @@
         "measurementTime" : "5 s",
         "measurementBatchSize" : 1,
         "params" : {
-            "proxyType" : "fs-asm",
+            "proxyType" : "fj-asm",
             "withPrimitive" : "true"
         },
         "primaryMetric" : {
@@ -4035,7 +4035,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -4050,7 +4050,7 @@
         "measurementTime" : "5 s",
         "measurementBatchSize" : 1,
         "params" : {
-            "proxyType" : "fs-asm",
+            "proxyType" : "fj-asm",
             "withPrimitive" : "false"
         },
         "primaryMetric" : {
@@ -4123,7 +4123,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -4138,7 +4138,7 @@
         "measurementTime" : "5 s",
         "measurementBatchSize" : 1,
         "params" : {
-            "proxyType" : "fs-jdk",
+            "proxyType" : "fj-jdk",
             "withPrimitive" : "true"
         },
         "primaryMetric" : {
@@ -4211,7 +4211,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -4226,7 +4226,7 @@
         "measurementTime" : "5 s",
         "measurementBatchSize" : 1,
         "params" : {
-            "proxyType" : "fs-jdk",
+            "proxyType" : "fj-jdk",
             "withPrimitive" : "false"
         },
         "primaryMetric" : {
@@ -4299,7 +4299,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -4387,7 +4387,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -4475,7 +4475,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"
@@ -4562,7 +4562,7 @@
         "jvm" : "/usr/lib/jvm/temurin-17-jdk-amd64/bin/java",
         "jvmArgs" : [
             "-Dfile.encoding=UTF-8",
-            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fs-tests/build/tmp/jmh",
+            "-Djava.io.tmpdir=/home/runner/work/fs/fs/fj-tests/build/tmp/jmh",
             "-Duser.country=US",
             "-Duser.language=en",
             "-Duser.variant"

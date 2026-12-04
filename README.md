@@ -1,11 +1,11 @@
 # ![fs](docs/logo/fs.svg) fs: A Lightweight, High-Performance, Zero-Dependency Tool Library for Java
 
 [![Build Status](https://img.shields.io/github/actions/workflow/status/fredsuvn/fs/test.yml)](https://github.com/fredsuvn/fs/actions)
-[![Coverage](https://img.shields.io/badge/coverage-100%25-orange)](https://fredsuvn.github.io/fs-docs/docs/fs/reports/jacoco/test/html/index.html)
+[![Coverage](https://img.shields.io/badge/coverage-100%25-orange)](https://fredsuvn.github.io/fj-docs/docs/fs/reports/jacoco/test/html/index.html)
 [![License](https://img.shields.io/github/license/fredsuvn/fs)](LICENSE)
-[![Maven Central](https://img.shields.io/maven-central/v/space.sunqian.fs/fs-all)](https://search.maven.org/artifact/space.sunqian.fs/fs-all)
-[![Javadoc](https://img.shields.io/badge/javadoc-blue)](https://fredsuvn.github.io/fs-docs/docs/fs/docs/javadoc/index.html)
-[![JMH Benchmarks](https://img.shields.io/badge/JMH%20Benchmarks-8A2BE2)](https://fredsuvn.github.io/fs-docs/tools/jmh-visualizer/jmh-visualizer.html?resultsPath=../../docs/fs/jmh/results.json)
+[![Maven Central](https://img.shields.io/maven-central/v/space.sunqian.fs/fj-all)](https://search.maven.org/artifact/space.sunqian.fs/fj-all)
+[![Javadoc](https://img.shields.io/badge/javadoc-blue)](https://fredsuvn.github.io/fj-docs/docs/fs/docs/javadoc/index.html)
+[![JMH Benchmarks](https://img.shields.io/badge/JMH%20Benchmarks-8A2BE2)](https://fredsuvn.github.io/fj-docs/tools/jmh-visualizer/jmh-visualizer.html?resultsPath=../../docs/fs/jmh/results.json)
 
 
 ---
@@ -39,7 +39,7 @@
 #### Gradle
 ```kotlin
 dependencies {
-    implementation("space.sunqian.fs:fs-all:0.0.3-SNAPSHOT")
+    implementation("space.sunqian.fs:fj-all:0.0.3-SNAPSHOT")
 }
 ```
 
@@ -47,7 +47,7 @@ dependencies {
 ```xml
 <dependency>
   <groupId>space.sunqian.fs</groupId>
-  <artifactId>fs-all</artifactId>
+  <artifactId>fj-all</artifactId>
   <version>0.0.3-SNAPSHOT</version>
 </dependency>
 ```
@@ -88,11 +88,11 @@ public class App {
 
 | Module | Description |
 |--------|-------------|
-| `fs-core` | Core utilities including I/O, networking, reflection, object manipulation, DI |
-| `fs-annotation` | Custom annotations for code analysis and null safety |
-| `fs-jsr305` | JSR-305 annotations implementation (`@Nonnull`, `@Nullable`) |
-| `fs-asm` | Embedded ASM framework for bytecode manipulation |
-| `fs-all` | Aggregated JAR containing all modules |
+| `fj-core` | Core utilities including I/O, networking, reflection, object manipulation, DI |
+| `fj-annotation` | Custom annotations for code analysis and null safety |
+| `fj-jsr305` | JSR-305 annotations implementation (`@Nonnull`, `@Nullable`) |
+| `fj-asm` | Embedded ASM framework for bytecode manipulation |
+| `fj-all` | Aggregated JAR containing all modules |
 
 ---
 
@@ -199,17 +199,17 @@ container.shutdown();
 
 ## Documentation
 
-- [JavaDoc](https://fredsuvn.github.io/fs-docs/docs/fs/docs/javadoc/index.html)
+- [JavaDoc](https://fredsuvn.github.io/fj-docs/docs/fs/docs/javadoc/index.html)
 - [Developer Guide](docs/dev/DEVELOPMENT.adoc)
-- [JMH Benchmarks](https://fredsuvn.github.io/fs-docs/tools/jmh-visualizer/jmh-visualizer.html?resultsPath=../../docs/fs/jmh/results.json)
-- [Test Coverage](https://fredsuvn.github.io/fs-docs/docs/fs/reports/jacoco/test/html/index.html)
+- [JMH Benchmarks](https://fredsuvn.github.io/fj-docs/tools/jmh-visualizer/jmh-visualizer.html?resultsPath=../../docs/fs/jmh/results.json)
+- [Test Coverage](https://fredsuvn.github.io/fj-docs/docs/fs/reports/jacoco/test/html/index.html)
 <!-- [![Coverage](https://img.shields.io/codecov/c/github/fredsuvn/fs)](https://codecov.io/gh/fredsuvn/fs) -->
 
 ---
 
 ## Samples
 
-Explore the [samples directory](fs-tests/src/samples) for detailed usage examples:
+Explore the [samples directory](fj-tests/src/samples) for detailed usage examples:
 
 | Sample | Description |
 |--------|-------------|

@@ -79,19 +79,19 @@ digraph G {
     rankdir=TB;
     node [shape=box, style="rounded,filled", fillcolor="#f0f8ff"];
 
-    "fs-jsr305" [fillcolor="#e6f7ff"];
-    "fs-annotation" [fillcolor="#fff7e6"];
-    "fs-asm" [fillcolor="#f6ffed"];
-    "fs-core" [fillcolor="#fff1b8"];
-    "fs-all" [fillcolor="#ffecd2"];
+    "fj-jsr305" [fillcolor="#e6f7ff"];
+    "fj-annotation" [fillcolor="#fff7e6"];
+    "fj-asm" [fillcolor="#f6ffed"];
+    "fj-core" [fillcolor="#fff1b8"];
+    "fj-all" [fillcolor="#ffecd2"];
 
-    "fs-jsr305" -> "fs-annotation";
-    "fs-annotation" -> "fs-core";
-    "fs-asm" -> "fs-core";
-    "fs-core" -> "fs-all";
-    "fs-jsr305" -> "fs-all";
-    "fs-annotation" -> "fs-all";
-    "fs-asm" -> "fs-all";
+    "fj-jsr305" -> "fj-annotation";
+    "fj-annotation" -> "fj-core";
+    "fj-asm" -> "fj-core";
+    "fj-core" -> "fj-all";
+    "fj-jsr305" -> "fj-all";
+    "fj-annotation" -> "fj-all";
+    "fj-asm" -> "fj-all";
 }
 ----
 
@@ -196,7 +196,7 @@ public class ExampleService {
 
 === Exception Handling
 
-* Use specific exception types from `fs-core`
+* Use specific exception types from `fj-core`
 * Provide meaningful error messages
 * Wrap checked exceptions with `FsRuntimeException` when appropriate
 
@@ -250,7 +250,7 @@ class StringKitTest {
 === Benchmark Testing
 
 * Use JMH for performance benchmarks
-* Place in `fs-tests` module
+* Place in `fj-tests` module
 * Include baseline comparisons
 
 [source,java]
@@ -337,7 +337,7 @@ Verify in local Maven repo: `~/.m2/repository/space/sunqian/fs/`
 
 === How to add a new utility class?
 
-1. Place in appropriate package under `fs-core/src/main/java`
+1. Place in appropriate package under `fj-core/src/main/java`
 2. Follow naming convention (e.g., `XxxKit`)
 3. Add Javadoc for all public methods
 4. Write unit tests covering all cases
@@ -352,9 +352,9 @@ Verify in local Maven repo: `~/.m2/repository/space/sunqian/fs/`
 5. Add tests for the new version
 6. Update CI workflow if needed
 
-=== Why some classes are in fs-core but not in fs-all?
+=== Why some classes are in fj-core but not in fj-all?
 
-`fs-all` aggregates only stable, production-ready modules.
+`fj-all` aggregates only stable, production-ready modules.
 - Internal utilities may be excluded
 - Experimental features may be excluded
 - ASM classes are included but under isolated package

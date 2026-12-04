@@ -24,7 +24,7 @@ Then add links to the complete sample files:
 
 ```markdown
 **More samples:**
-[Complete CacheSample](./fs-tests/src/samples/java/internal/samples/CacheSample.java)
+[Complete CacheSample](./fj-tests/src/samples/java/internal/samples/CacheSample.java)
 ```
 
 ## Example 2: Complete Sample File - CacheSample.java

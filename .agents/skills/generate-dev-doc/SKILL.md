@@ -208,10 +208,10 @@ digraph G {
     rankdir=TB;
     node [shape=box];
 
-    "fs-jsr305" -> "fs-annotation";
-    "fs-annotation" -> "fs-core";
-    "fs-asm" -> "fs-core";
-    "fs-core" -> "fs-all";
+    "fj-jsr305" -> "fj-annotation";
+    "fj-annotation" -> "fj-core";
+    "fj-asm" -> "fj-core";
+    "fj-core" -> "fj-all";
 }
 ----
 
@@ -390,7 +390,7 @@ Address common questions:
 
 === How to add a new utility class?
 
-1. Place in appropriate package under `fs-core/src/main/java`
+1. Place in appropriate package under `fj-core/src/main/java`
 2. Follow naming conventions (e.g., `XxxKit`)
 3. Add unit tests
 4. Update documentation
@@ -402,9 +402,9 @@ Address common questions:
 3. Add tests for the new version
 4. Update build configuration
 
-=== Why some classes are in fs-core but not in fs-all?
+=== Why some classes are in fj-core but not in fj-all?
 
-`fs-all` contains only essential modules. Internal utilities or experimental features may be excluded.
+`fj-all` contains only essential modules. Internal utilities or experimental features may be excluded.
 ```
 
 ## Best Practices

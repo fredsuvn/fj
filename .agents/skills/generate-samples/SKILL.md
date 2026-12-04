@@ -11,9 +11,9 @@ This skill is designed to generate and maintain examples for using the fs librar
 
 The fs library consists of several core modules:
 
-1. **fs-core**: The main library with comprehensive utilities and interfaces, including almost all tool classes and interfaces of fs.
-2. **fs-annotation**: Contains almost all auxiliary annotations of fs for code analysis and validation.
-3. **fs-asm**: Built-in ASM framework for bytecode manipulation, only used for bytecode programming, and already encapsulated by the ASM implementation in fs-core, so it is rarely used directly.
+1. **fj-core**: The main library with comprehensive utilities and interfaces, including almost all tool classes and interfaces of fs.
+2. **fj-annotation**: Contains almost all auxiliary annotations of fs for code analysis and validation.
+3. **fj-asm**: Built-in ASM framework for bytecode manipulation, only used for bytecode programming, and already encapsulated by the ASM implementation in fj-core, so it is rarely used directly.
 
 ## Process
 
@@ -27,7 +27,7 @@ Before creating samples, carefully read the documentation and comments of the ab
 
 ### 2. Sample Location
 
-Sample code should be placed in the source set: `fs-tests/src/samples`. This source set already contains some existing samples that need to be refactored, supplemented, and improved.
+Sample code should be placed in the source set: `../../../fj-tests`. This source set already contains some existing samples that need to be refactored, supplemented, and improved.
 
 ### 3. Refactor and Enhance Existing Samples
 
@@ -42,8 +42,8 @@ Review the existing sample files and:
 
 Add new sample files as needed to demonstrate:
 
-- Core functionality of fs-core
-- Usage of fs-annotation
+- Core functionality of fj-core
+- Usage of fj-annotation
 - Advanced features and best practices
 
 ### 5. Update Documentation Links

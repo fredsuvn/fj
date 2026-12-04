@@ -83,9 +83,9 @@ When contributing to _fs_, follow these guidelines:
 
 [NOTE]
 ====
-* _fs-dependencies_ should be published as a `bom` (`<packaging>pom</packaging>`);
-* _fs-jsr305_, _fs-annotation_, _fs-asm_, _fs-core_ and _fs-all_ should be published as jars;
-* _fs-internal_ and _fs-tests_ should not be published;
+* _fj-dependencies_ should be published as a `bom` (`<packaging>pom</packaging>`);
+* _fj-jsr305_, _fj-annotation_, _fj-asm_, _fj-core_ and _fj-all_ should be published as jars;
+* _fj-internal_ and _fj-tests_ should not be published;
 ====
 
 _fs_ uses `gradle` to build, and it needs multi JDK versions to build: from `1.8` to `17`.
@@ -106,19 +106,19 @@ Add/Change this property to your local JDK paths, or let `gradle` automatically 
 ====
 
 [[chapter-dependencies]]
-== _fs-dependencies_
+== _fj-dependencies_
 
-src: link:../fs-dependencies/[fs-dependencies]
+src: link:../fj-dependencies/[fj-dependencies]
 
-_fs-dependencies_ is the dependency platform of _fs_, should be published as a `bom` (`<packaging>pom</packaging>`).
+_fj-dependencies_ is the dependency platform of _fs_, should be published as a `bom` (`<packaging>pom</packaging>`).
 
 [[chapter-annotation]]
-== _fs-annotation_
+== _fj-annotation_
 
-src: link:../fs-annotation/[fs-annotation]
+src: link:../fj-annotation/[fj-annotation]
 
-_fs-annotation_ is the annotation module of _fs_, should be published as a jar.
-It depends on _fs-jsr305_.
+_fj-annotation_ is the annotation module of _fs_, should be published as a jar.
+It depends on _fj-jsr305_.
 
 === Purpose
 
@@ -139,14 +139,14 @@ Provides custom annotations for code analysis, validation, and static analysis s
 
 === Integration
 
-These annotations are used throughout _fs-core_ and can be used in external projects for consistent code analysis.
+These annotations are used throughout _fj-core_ and can be used in external projects for consistent code analysis.
 
 [[chapter-jsr305]]
-== _fs-jsr305_
+== _fj-jsr305_
 
-src: link:../fs-jsr305/[fs-jsr305]
+src: link:../fj-jsr305/[fj-jsr305]
 
-_fs-jsr305_ is the partial jsr305 implementations for _fs_, should be published as a jar.
+_fj-jsr305_ is the partial jsr305 implementations for _fs_, should be published as a jar.
 
 === Purpose
 
@@ -156,7 +156,7 @@ Provides JSR-305 annotations implementation to ensure null-safety and code quali
 
 * **Self-Contained**: No dependency on external JSR-305 implementations
 * **Compatibility**: Compatible with standard JSR-305 annotations
-* **Integration**: Used as foundation for _fs-annotation_ module
+* **Integration**: Used as foundation for _fj-annotation_ module
 
 === Annotations Included
 
@@ -166,16 +166,16 @@ Provides JSR-305 annotations implementation to ensure null-safety and code quali
 
 === Usage Notes
 
-* This module provides the base annotations that _fs-annotation_ extends
+* This module provides the base annotations that _fj-annotation_ extends
 * External projects can use these annotations for consistent null-safety
 * The annotations are compatible with standard static analysis tools
 
 [[chapter-asm]]
-== _fs-asm_
+== _fj-asm_
 
-src: link:../fs-asm/[fs-asm]
+src: link:../fj-asm/[fj-asm]
 
-_fs-asm_ is the internal asm (7.1) for _fs_, should be published as a jar.
+_fj-asm_ is the internal asm (7.1) for _fs_, should be published as a jar.
 
 === Purpose
 
@@ -196,7 +196,7 @@ Embedded ASM framework for bytecode manipulation, providing dynamic programming 
 
 === Usage in _fs_
 
-* Used by _fs-core_ for dynamic proxy and AOP functionality
+* Used by _fj-core_ for dynamic proxy and AOP functionality
 * Enables bytecode generation for performance optimization
 * Provides reflection alternatives for high-performance scenarios
 
@@ -204,19 +204,19 @@ Embedded ASM framework for bytecode manipulation, providing dynamic programming 
 
 * This is a direct copy of ASM framework with package relocation
 * No modifications to original ASM functionality
-* Used internally by _fs-core_ dynamic programming features
+* Used internally by _fj-core_ dynamic programming features
 
 [[chapter-core]]
-== _fs-core_
+== _fj-core_
 
-src: link:../fs-core/[fs-core]
+src: link:../fj-core/[fj-core]
 
-_fs-core_ is main part of _fs_, should be published as a jar.
-It depends on _fs-annotation_.
+_fj-core_ is main part of _fs_, should be published as a jar.
+It depends on _fj-annotation_.
 
 === Architecture Overview
 
-_fs-core_ is organized into functional packages with clear responsibilities:
+_fj-core_ is organized into functional packages with clear responsibilities:
 
 * **Root Package** (`space.sunqian.fs`): Core utilities and global access point
   * **Fs Class**: The core utility class providing comprehensive functionality
@@ -349,11 +349,11 @@ interface HttpCallerService {
 * Implement efficient caching strategies where appropriate
 
 [[chapter-all]]
-== _fs-all_
+== _fj-all_
 
-src: link:../fs-all/[fs-all]
+src: link:../fj-all/[fj-all]
 
-_fs-all_ is the aggregation module of _fs_, should be published as a jar.
+_fj-all_ is the aggregation module of _fs_, should be published as a jar.
 
 === Purpose
 
@@ -361,7 +361,7 @@ Provides a zero-dependency aggregated jar containing all essential modules for e
 
 === Aggregation Strategy
 
-* **Complete Integration**: Combines classes and resources from _fs-jsr305_, _fs-annotation_, and _fs-core_
+* **Complete Integration**: Combines classes and resources from _fj-jsr305_, _fj-annotation_, and _fj-core_
 * **Zero Dependency**: No module dependencies, self-contained distribution
 * **Documentation Aggregation**: Generates unified Javadoc, JaCoCo reports, and test reports
 
@@ -376,11 +376,11 @@ Provides a zero-dependency aggregated jar containing all essential modules for e
 The aggregation is performed during the build process, ensuring consistency across all modules.
 
 [[chapter-internal]]
-== _fs-internal_
+== _fj-internal_
 
-src: link:../fs-internal/[fs-internal]
+src: link:../fj-internal/[fj-internal]
 
-_fs-internal_ is the internal module of _fs_, should not be published.
+_fj-internal_ is the internal module of _fs_, should not be published.
 
 === Purpose
 
@@ -399,11 +399,11 @@ Provides internal utilities and classes specifically designed for testing purpos
 * Shared test resources and configurations
 
 [[chapter-tests]]
-== _fs-tests_
+== _fj-tests_
 
-src: link:../fs-tests/[fs-tests]
+src: link:../fj-tests/[fj-tests]
 
-_fs-tests_ is the internal tests module of _fs_, should not be published.
+_fj-tests_ is the internal tests module of _fs_, should not be published.
 
 === Testing Strategy
 
@@ -425,7 +425,7 @@ The module includes JMH benchmarks for performance-critical components:
 
 === Test Organization
 
-* Organized by functional areas matching _fs-core_ packages
+* Organized by functional areas matching _fj-core_ packages
 * Clear separation between unit and integration tests
 * Benchmark tests in dedicated JMH package
 
@@ -438,7 +438,7 @@ _fs_ uses a custom Gradle build system with the following features:
 
 * **Multi-Module Support**: Clear separation of module responsibilities
 * **Multi-JDK Build**: Support for JDK 8 through 17
-* **Custom Plugins**: `fs` and `fs-publish` plugins for build automation
+* **Custom Plugins**: `fs` and `fj-publish` plugins for build automation
 * **Dependency Management**: Centralized dependency versions
 
 === Build Tasks

@@ -1,10 +1,10 @@
 import space.sunqian.fs.build.gradle.*
 
 plugins {
-  id("fs")
+  id("fj")
 }
 
-description = "Root project of fs."
+description = "Root project of fj."
 
 rootProject.group = "space.sunqian.fs"
 

@@ -21,48 +21,48 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
 
-      - name: Generate Javadoc in fs-all module
-        run: gradle :fs-all:javadoc
-      - name: Generate JaCoCo in fs-all module
-        run: gradle :fs-all:jacocoTestReport
-      - name: Generate aggregated tests report in fs-all module
-        run: gradle :fs-all:testAggregateTestReport
+      - name: Generate Javadoc in fj-all module
+        run: gradle :fj-all:javadoc
+      - name: Generate JaCoCo in fj-all module
+        run: gradle :fj-all:jacocoTestReport
+      - name: Generate aggregated tests report in fj-all module
+        run: gradle :fj-all:testAggregateTestReport
 
       # Clone the target repository
-      - name: Clone fs-docs repository
+      - name: Clone fj-docs repository
         uses: actions/checkout@v4
         with:
-          repository: fredsuvn/fs-docs
+          repository: fredsuvn/fj-docs
           ref: main
           token: ${{ secrets.FS_DOCS_PAT }}
-          path: fs-docs
+          path: fj-docs
 
       # Create target directory if it doesn't exist
       - name: Create root docs directory
-        run: mkdir -p fs-docs/docs/fs/
+        run: mkdir -p fj-docs/docs/fs/
       - name: Clear existing root docs directory except jmh
-        run: find fs-docs/docs/fs/ -mindepth 1 -maxdepth 1 ! -name 'jmh' -exec rm -rf {} +
+        run: find fj-docs/docs/fs/ -mindepth 1 -maxdepth 1 ! -name 'jmh' -exec rm -rf {} +
 
       - name: Create docs directory
-        run: mkdir -p fs-docs/docs/fs/docs/
+        run: mkdir -p fj-docs/docs/fs/docs/
       - name: Copy docs to target directory
-        run: cp -r fs-all/build/docs/* fs-docs/docs/fs/docs/
+        run: cp -r fj-all/build/docs/* fj-docs/docs/fs/docs/
 
       - name: Create reports directory
-        run: mkdir -p fs-docs/docs/fs/reports/
+        run: mkdir -p fj-docs/docs/fs/reports/
       - name: Copy reports to target directory
-        run: cp -r fs-all/build/reports/* fs-docs/docs/fs/reports/
+        run: cp -r fj-all/build/reports/* fj-docs/docs/fs/reports/
 
       - name: Configure Git
         run: |
           git config --global user.name '${{ github.actor }}'
           git config --global user.email '${{ github.actor }}@users.noreply.github.com'
 
-      # Commit changes to fs-docs repository
-      - name: Commit and push javadoc to fs-docs:main branch
+      # Commit changes to fj-docs repository
+      - name: Commit and push javadoc to fj-docs:main branch
         run: |
-          cd fs-docs
-          git remote set-url origin https://x-access-token:${{ secrets.FS_DOCS_PAT }}@github.com/fredsuvn/fs-docs.git
+          cd fj-docs
+          git remote set-url origin https://x-access-token:${{ secrets.FS_DOCS_PAT }}@github.com/fredsuvn/fj-docs.git
           git add docs/fs/
-          git commit -m 'Update Javadoc from fs-all module'
+          git commit -m 'Update Javadoc from fj-all module'
           git push origin main

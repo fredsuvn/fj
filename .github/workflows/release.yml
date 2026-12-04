@@ -29,178 +29,178 @@ jobs:
 
       - name: Build with Gradle
         run: |
-          ./gradlew :fs-all:jar :fs-all:javadocJar :fs-all:sourcesJar
-          ./gradlew :fs-core:jar :fs-core:javadocJar :fs-core:sourcesJar
-          ./gradlew :fs-annotation:jar :fs-annotation:javadocJar :fs-annotation:sourcesJar
-          ./gradlew :fs-asm:jar :fs-asm:javadocJar :fs-asm:sourcesJar
-          ./gradlew :fs-jsr305:jar :fs-jsr305:javadocJar :fs-jsr305:sourcesJar
+          ./gradlew :fj-all:jar :fj-all:javadocJar :fj-all:sourcesJar
+          ./gradlew :fj-core:jar :fj-core:javadocJar :fj-core:sourcesJar
+          ./gradlew :fj-annotation:jar :fj-annotation:javadocJar :fj-annotation:sourcesJar
+          ./gradlew :fj-asm:jar :fj-asm:javadocJar :fj-asm:sourcesJar
+          ./gradlew :fj-jsr305:jar :fj-jsr305:javadocJar :fj-jsr305:sourcesJar
 
-      # Upload fs-all jars
-      - name: Upload fs-all jar archive as asset
+      # Upload fj-all jars
+      - name: Upload fj-all jar archive as asset
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./fs-all/build/libs/fs-all.jar
-          asset_name: fs-all-${{ steps.get_version.outputs.version }}.jar
+          asset_path: ./fj-all/build/libs/fj-all.jar
+          asset_name: fj-all-${{ steps.get_version.outputs.version }}.jar
           asset_content_type: application/java-archive
 
-      - name: Upload fs-all javadoc jar archive as asset
+      - name: Upload fj-all javadoc jar archive as asset
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./fs-all/build/libs/fs-all-javadoc.jar
-          asset_name: fs-all-${{ steps.get_version.outputs.version }}-javadoc.jar
+          asset_path: ./fj-all/build/libs/fj-all-javadoc.jar
+          asset_name: fj-all-${{ steps.get_version.outputs.version }}-javadoc.jar
           asset_content_type: application/java-archive
 
-      - name: Upload fs-all sources jar archive as asset
+      - name: Upload fj-all sources jar archive as asset
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./fs-all/build/libs/fs-all-sources.jar
-          asset_name: fs-all-${{ steps.get_version.outputs.version }}-sources.jar
+          asset_path: ./fj-all/build/libs/fj-all-sources.jar
+          asset_name: fj-all-${{ steps.get_version.outputs.version }}-sources.jar
           asset_content_type: application/java-archive
 
-      # Upload fs-core jars
-      - name: Upload fs-core jar archive as asset
+      # Upload fj-core jars
+      - name: Upload fj-core jar archive as asset
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./fs-core/build/libs/fs-core.jar
-          asset_name: fs-core-${{ steps.get_version.outputs.version }}.jar
+          asset_path: ./fj-core/build/libs/fj-core.jar
+          asset_name: fj-core-${{ steps.get_version.outputs.version }}.jar
           asset_content_type: application/java-archive
 
-      - name: Upload fs-core javadoc jar archive as asset
+      - name: Upload fj-core javadoc jar archive as asset
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./fs-core/build/libs/fs-core-javadoc.jar
-          asset_name: fs-core-${{ steps.get_version.outputs.version }}-javadoc.jar
+          asset_path: ./fj-core/build/libs/fj-core-javadoc.jar
+          asset_name: fj-core-${{ steps.get_version.outputs.version }}-javadoc.jar
           asset_content_type: application/java-archive
 
-      - name: Upload fs-core sources jar archive as asset
+      - name: Upload fj-core sources jar archive as asset
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./fs-core/build/libs/fs-core-sources.jar
-          asset_name: fs-core-${{ steps.get_version.outputs.version }}-sources.jar
+          asset_path: ./fj-core/build/libs/fj-core-sources.jar
+          asset_name: fj-core-${{ steps.get_version.outputs.version }}-sources.jar
           asset_content_type: application/java-archive
 
-      # Upload fs-annotation jars
-      - name: Upload fs-annotation jar archive as asset
+      # Upload fj-annotation jars
+      - name: Upload fj-annotation jar archive as asset
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./fs-annotation/build/libs/fs-annotation.jar
-          asset_name: fs-annotation-${{ steps.get_version.outputs.version }}.jar
+          asset_path: ./fj-annotation/build/libs/fj-annotation.jar
+          asset_name: fj-annotation-${{ steps.get_version.outputs.version }}.jar
           asset_content_type: application/java-archive
 
-      - name: Upload fs-annotation javadoc jar archive as asset
+      - name: Upload fj-annotation javadoc jar archive as asset
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./fs-annotation/build/libs/fs-annotation-javadoc.jar
-          asset_name: fs-annotation-${{ steps.get_version.outputs.version }}-javadoc.jar
+          asset_path: ./fj-annotation/build/libs/fj-annotation-javadoc.jar
+          asset_name: fj-annotation-${{ steps.get_version.outputs.version }}-javadoc.jar
           asset_content_type: application/java-archive
 
-      - name: Upload fs-annotation sources jar archive as asset
+      - name: Upload fj-annotation sources jar archive as asset
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./fs-annotation/build/libs/fs-annotation-sources.jar
-          asset_name: fs-annotation-${{ steps.get_version.outputs.version }}-sources.jar
+          asset_path: ./fj-annotation/build/libs/fj-annotation-sources.jar
+          asset_name: fj-annotation-${{ steps.get_version.outputs.version }}-sources.jar
           asset_content_type: application/java-archive
 
-      # Upload fs-asm jars
-      - name: Upload fs-asm jar archive as asset
+      # Upload fj-asm jars
+      - name: Upload fj-asm jar archive as asset
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./fs-asm/build/libs/fs-asm.jar
-          asset_name: fs-asm-${{ steps.get_version.outputs.version }}.jar
+          asset_path: ./fj-asm/build/libs/fj-asm.jar
+          asset_name: fj-asm-${{ steps.get_version.outputs.version }}.jar
           asset_content_type: application/java-archive
 
-      - name: Upload fs-asm javadoc jar archive as asset
+      - name: Upload fj-asm javadoc jar archive as asset
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./fs-asm/build/libs/fs-asm-javadoc.jar
-          asset_name: fs-asm-${{ steps.get_version.outputs.version }}-javadoc.jar
+          asset_path: ./fj-asm/build/libs/fj-asm-javadoc.jar
+          asset_name: fj-asm-${{ steps.get_version.outputs.version }}-javadoc.jar
           asset_content_type: application/java-archive
 
-      - name: Upload fs-asm sources jar archive as asset
+      - name: Upload fj-asm sources jar archive as asset
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./fs-asm/build/libs/fs-asm-sources.jar
-          asset_name: fs-asm-${{ steps.get_version.outputs.version }}-sources.jar
+          asset_path: ./fj-asm/build/libs/fj-asm-sources.jar
+          asset_name: fj-asm-${{ steps.get_version.outputs.version }}-sources.jar
           asset_content_type: application/java-archive
 
-      # Upload fs-jsr305 jars
-      - name: Upload fs-jsr305 jar archive as asset
+      # Upload fj-jsr305 jars
+      - name: Upload fj-jsr305 jar archive as asset
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./fs-jsr305/build/libs/fs-jsr305.jar
-          asset_name: fs-jsr305-${{ steps.get_version.outputs.version }}.jar
+          asset_path: ./fj-jsr305/build/libs/fj-jsr305.jar
+          asset_name: fj-jsr305-${{ steps.get_version.outputs.version }}.jar
           asset_content_type: application/java-archive
 
-      - name: Upload fs-jsr305 javadoc jar archive as asset
+      - name: Upload fj-jsr305 javadoc jar archive as asset
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./fs-jsr305/build/libs/fs-jsr305-javadoc.jar
-          asset_name: fs-jsr305-${{ steps.get_version.outputs.version }}-javadoc.jar
+          asset_path: ./fj-jsr305/build/libs/fj-jsr305-javadoc.jar
+          asset_name: fj-jsr305-${{ steps.get_version.outputs.version }}-javadoc.jar
           asset_content_type: application/java-archive
 
-      - name: Upload fs-jsr305 sources jar archive as asset
+      - name: Upload fj-jsr305 sources jar archive as asset
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./fs-jsr305/build/libs/fs-jsr305-sources.jar
-          asset_name: fs-jsr305-${{ steps.get_version.outputs.version }}-sources.jar
+          asset_path: ./fj-jsr305/build/libs/fj-jsr305-sources.jar
+          asset_name: fj-jsr305-${{ steps.get_version.outputs.version }}-sources.jar
           asset_content_type: application/java-archive

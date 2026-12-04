@@ -12,7 +12,7 @@ This document provides practical examples for creating README files using the Ge
 [![Build Status](https://img.shields.io/github/actions/workflow/status/sunqian/fs/test.yml)](https://github.com/sunqian/fs/actions)
 [![Coverage](https://img.shields.io/codecov/c/github/sunqian/fs)](https://codecov.io/gh/sunqian/fs)
 [![License](https://img.shields.io/github/license/sunqian/fs)](LICENSE)
-[![Maven Central](https://img.shields.io/maven-central/v/space.sunqian/fs-all)](https://search.maven.org/artifact/space.sunqian/fs-all)
+[![Maven Central](https://img.shields.io/maven-central/v/space.sunqian/fj-all)](https://search.maven.org/artifact/space.sunqian/fj-all)
 
 A comprehensive utility library for Java 21+ that simplifies common development tasks with modern APIs.
 
@@ -40,7 +40,7 @@ Unlike traditional utility libraries, fs embraces modern Java features:
 
 ```java
 // Add dependency
-// Maven: <groupId>space.sunqian</groupId><artifactId>fs-all</artifactId><version>0.1.0</version>
+// Maven: <groupId>space.sunqian</groupId><artifactId>fj-all</artifactId><version>0.1.0</version>
 
 import space.sunqian.fs.Fs;
 
@@ -66,16 +66,16 @@ public class QuickStart {
 
 | Module | Description |
 |--------|-------------|
-| `fs-core` | Core utilities: collections, io, net, reflect, etc. |
-| `fs-annotation` | Annotations for null safety and code validation |
-| `fs-asm` | Bytecode manipulation (internal use) |
-| `fs-all` | Aggregator module with all dependencies |
+| `fj-core` | Core utilities: collections, io, net, reflect, etc. |
+| `fj-annotation` | Annotations for null safety and code validation |
+| `fj-asm` | Bytecode manipulation (internal use) |
+| `fj-all` | Aggregator module with all dependencies |
 
 ---
 
 ## Documentation
 
-- [JavaDoc](https://javadoc.io/doc/space.sunqian/fs-core)
+- [JavaDoc](https://javadoc.io/doc/space.sunqian/fj-core)
 - [User Guide](docs/user-guide.adoc)
 - [Developer Guide](docs/dev/dev.adoc)
 - [API Reference](https://sunqian.space/fs/api)

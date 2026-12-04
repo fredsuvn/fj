@@ -26,9 +26,9 @@ dependencies {
 
 gradlePlugin {
   plugins {
-    create("fsLogger") {
-      id = "fs.build.fsLogger"
-      implementationClass = "space.sunqian.fs.build.gradle.FsBuildLogger"
+    create("fjLogger") {
+      id = "fj.build.fjLogger"
+      implementationClass = "space.sunqian.fs.build.gradle.FjBuildLogger"
     }
   }
 }
