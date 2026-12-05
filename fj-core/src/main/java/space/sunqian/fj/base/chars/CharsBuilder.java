@@ -4,6 +4,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.lang.Range;
 import space.sunqian.fj.base.string.StringSlice;
 import space.sunqian.fj.io.BufferKit;
 
@@ -430,7 +431,8 @@ public final class CharsBuilder extends Writer {
                 continue;
             }
             StringSlice slice = (StringSlice) obj;
-            slice.source().getChars(slice.startIndex(), slice.endIndex(), result, off);
+            Range range = slice.range();
+            slice.source().getChars(range.startIndex(), range.endIndex(), result, off);
             off += slice.length();
         }
         if (segment != null) {

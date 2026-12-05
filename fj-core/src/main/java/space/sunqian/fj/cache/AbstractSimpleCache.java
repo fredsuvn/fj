@@ -3,8 +3,8 @@ package space.sunqian.fj.cache;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.value.Val;
-import space.sunqian.fj.base.value.Var;
+import space.sunqian.fj.base.lang.MRef;
+import space.sunqian.fj.base.lang.Ref;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -66,7 +66,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
     }
 
     @Override
-    public @Nullable Val<@Nullable V> getVal(@Nonnull K key) {
+    public @Nullable Ref<@Nullable V> getVal(@Nonnull K key) {
         clean();
         @Nullable Value<K> cv = cacheMap.get(key);
         if (cv == null) {
@@ -76,7 +76,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
         if (raw == null) {
             return null;
         }
-        return Val.of(unmaskRawValue(raw));
+        return Ref.of(unmaskRawValue(raw));
     }
 
     @Override
@@ -89,7 +89,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
                 return unmaskRawValue(raw);
             }
         }
-        Var<V> value = Var.of(null);
+        MRef<V> value = MRef.of(null);
         cacheMap.compute(key, (k, old) -> {
             if (old != null) {
                 @Nullable Object raw = old.refValue();
@@ -106,19 +106,19 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
     }
 
     @Override
-    public @Nullable Val<V> getVal(
+    public @Nullable Ref<V> getVal(
         @Nonnull K key,
-        @Nonnull Function<? super @Nonnull K, ? extends @Nullable Val<? extends @Nullable V>> loader
+        @Nonnull Function<? super @Nonnull K, ? extends @Nullable Ref<? extends @Nullable V>> loader
     ) {
         clean();
         @Nullable Value<K> cv = cacheMap.get(key);
         if (cv != null) {
             @Nullable Object raw = cv.refValue();
             if (raw != null) {
-                return Val.of(unmaskRawValue(raw));
+                return Ref.of(unmaskRawValue(raw));
             }
         }
-        Var<Object> value = Var.of(null);
+        MRef<Object> value = MRef.of(null);
         cacheMap.compute(key, (k, old) -> {
             if (old != null) {
                 @Nullable Object raw = old.refValue();
@@ -127,7 +127,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
                     return old;
                 }
             }
-            @Nullable Val<? extends V> newV = loader.apply(key);
+            @Nullable Ref<? extends V> newV = loader.apply(key);
             if (newV == null) {
                 value.set(NULL_VAL);
                 return null;
@@ -141,7 +141,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
         if (NULL_VAL.equals(v)) {
             return null;
         }
-        return Val.of(Fj.as(v));
+        return Ref.of(Fj.as(v));
     }
 
     @Override

@@ -6,17 +6,10 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 
 /**
- * This interface represents an option with a key and value. For example:
+ * An immutable key-value pair; the value may be {@code null}.
  * <pre>{@code
- * //declaration:
- * public void start(Option<?, ?>... options){...}
- *
- * //usage:
- * start(
- *     Option.of("server", null),
- *     Option.of("Xms", "1G"),
- *     Option.of("Xmx", "2G")
- * );
+ * Option<String, String> server = Option.of("server", null);
+ * Option<String, String> heap = Option.of("Xms", "1G");
  * }</pre>
  *
  * @param <K> the key type
@@ -27,39 +20,39 @@ import space.sunqian.fj.Fj;
 public interface Option<K, V> {
 
     /**
-     * Returns an {@link Option} with the specified key and value.
+     * Returns an option with the given key and value.
      *
-     * @param key   the specified key
-     * @param value the specified value
+     * @param key   the given key
+     * @param value the given value
      * @param <K>   the key type
      * @param <V>   the value type
-     * @return an {@link Option} with the specified key and value
+     * @return an option with the given key and value
      */
     static <K, V> @Nonnull Option<K, V> of(@Nonnull K key, @Nullable V value) {
-        return new OptionImpl<>(key, value);
+        return OptionBack.of(key, value);
     }
 
     /**
-     * Returns an {@link Option} with the specified key and {@code null} value.
+     * Returns an option with the given key and a {@code null} value.
      *
-     * @param key the specified key
+     * @param key the given key
      * @param <K> the key type
      * @param <V> the value type
-     * @return an {@link Option} with the specified key and {@code null} value
+     * @return an option with the given key and a {@code null} value
      */
     static <K, V> @Nonnull Option<K, V> of(@Nonnull K key) {
         return of(key, null);
     }
 
     /**
-     * Returns an empty {@link Option} array;
+     * Returns a shared empty option array.
      *
      * @param <K> the key type
      * @param <V> the value type
-     * @return an empty {@link Option} array
+     * @return a shared empty option array
      */
     static <K, V> @Nonnull Option<K, V>[] emptyOptions() {
-        return Fj.as(OptionImpl.EMPTY_OPTIONS);
+        return Fj.as(OptionBack.EMPTY_OPTIONS);
     }
 
     /**
@@ -73,33 +66,34 @@ public interface Option<K, V> {
     /**
      * Returns the value of this option.
      *
-     * @return the value of this option.
+     * @return the value of this option, may be {@code null}
      */
     @Nullable
     V value();
 
     /**
-     * Returns {@code true} if the specified object is equal to this option: both key and value are equal.
+     * Returns whether the given object is an option with an equal key and value.
      *
-     * @param obj the object with which to compare.
-     * @return {@code true} if the specified object is equal to this option.
+     * @param o the given object to compare
+     * @return whether the given object is equal to this option
      */
     @Override
-    boolean equals(@Nullable Object obj);
+    boolean equals(@Nullable Object o);
 
     /**
-     * Returns the hash code for this option.
+     * Returns the hash code of this option, computed from its key and value.
      *
-     * @return the hash code for this option.
+     * @return the hash code of this option
      */
     @Override
     int hashCode();
 
     /**
-     * Returns a string to describe this option in format: {@code [key: value]}.
+     * Returns the string representation of this option, in the form {@code [key: value]}.
      *
-     * @return assertEquals(Option.of("a", "1"), defaultOptions[0]);
+     * @return the string representation of this option
      */
+    @Override
     @Nonnull
     String toString();
 }

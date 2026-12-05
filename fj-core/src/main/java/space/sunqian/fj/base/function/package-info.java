@@ -1,41 +1,45 @@
 /**
- * Provides extensions functional interfaces.
+ * Additional functional interfaces.
  * <p>
- * Functions:
+ * Indexed and range variants of the interfaces in {@link java.util.function}:
+ *
+ * <h2>Functions</h2>
  * <ul>
  *     <li>{@link IndexedFunction}</li>
  *     <li>{@link IndexedIntFunction}</li>
  *     <li>{@link IndexedLongFunction}</li>
  *     <li>{@link IndexedDoubleFunction}</li>
- *     <li>{@link SubFunction}</li>
- *     <li>{@link IntSubFunction}</li>
- *     <li>{@link LongSubFunction}</li>
+ *     <li>{@link RangeFunction}</li>
+ *     <li>{@link LongRangeFunction}</li>
  * </ul>
- * <p>
- * Consumers:
+ *
+ * <h2>Consumers</h2>
  * <ul>
  *     <li>{@link IndexedConsumer}</li>
  *     <li>{@link IndexedIntConsumer}</li>
  *     <li>{@link IndexedLongConsumer}</li>
  *     <li>{@link IndexedDoubleConsumer}</li>
  * </ul>
- * <p>
- * Predicates:
+ *
+ * <h2>Predicates</h2>
  * <ul>
  *     <li>{@link IndexedPredicate}</li>
  *     <li>{@link IndexedIntPredicate}</li>
  *     <li>{@link IndexedLongPredicate}</li>
  *     <li>{@link IndexedDoublePredicate}</li>
  * </ul>
+ *
+ * <h2>Callables</h2>
  * <p>
- * Callables:
+ * Callables that may throw checked exceptions or return a primitive result:
  * <ul>
- *     <li>{@link VoidCallable}</li>
+ *     <li>{@link CheckedRunnable}</li>
  *     <li>{@link BooleanCallable}</li>
  *     <li>{@link IntCallable}</li>
  *     <li>{@link LongCallable}</li>
  *     <li>{@link DoubleCallable}</li>
  * </ul>
+ *
+ * @author sunqian
  */
 package space.sunqian.fj.base.function;
-

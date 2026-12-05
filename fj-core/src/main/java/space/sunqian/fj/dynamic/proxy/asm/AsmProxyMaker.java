@@ -11,7 +11,7 @@ import space.sunqian.fj.asm.Label;
 import space.sunqian.fj.asm.MethodVisitor;
 import space.sunqian.fj.asm.Opcodes;
 import space.sunqian.fj.base.system.JvmKit;
-import space.sunqian.fj.base.value.IntVar;
+import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.dynamic.DynamicClassLoader;
 import space.sunqian.fj.dynamic.proxy.ProxyException;
 import space.sunqian.fj.dynamic.proxy.ProxyHandler;
@@ -106,10 +106,12 @@ public class AsmProxyMaker implements ProxyMaker {
                 interfaces,
                 proxyHandler
             );
-            IntVar methodCount = IntVar.of(0);
+            MRef<Integer> methodCount = MRef.of(0);
             proxiableMethods.forEach((type, methods) -> {
                 String ownerName = JvmKit.toInternalName(type);
                 for (Method method : methods) {
+                    int methodIndex = methodCount.get();
+                    methodCount.set(methodIndex + 1);
                     proxiedMethodMap.put(
                         method,
                         buildProxyMethodInfo(
@@ -117,7 +119,7 @@ public class AsmProxyMaker implements ProxyMaker {
                             ownerName,
                             proxyDescriptor,
                             type.isInterface(),
-                            methodCount.getAndIncrement()
+                            methodIndex
                         )
                     );
                 }

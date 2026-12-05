@@ -131,4 +131,5 @@ public class ExceptionTest {
         });
         assertThrows(UnsupportedEnvException.class, () -> {throw new UnsupportedEnvException(new RuntimeException());});
     }
+
 }

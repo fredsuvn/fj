@@ -5,8 +5,7 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.value.BooleanVar;
-import space.sunqian.fj.base.value.IntVar;
+import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.dynamic.proxy.ProxyHandler;
 import space.sunqian.fj.dynamic.proxy.ProxyInvoker;
 import space.sunqian.fj.dynamic.proxy.ProxyMaker;
@@ -30,20 +29,20 @@ public class AsmProxyTest implements TestPrint {
 
     @Test
     public void testProxyClass() {
-        IntVar counter = IntVar.of(0);
+        MRef<Integer> counter = MRef.of(0);
         {
             // InterA
             ProxySpec pc = generateProxy(null, Fj.list(InterA.class), counter);
             InterA a = pc.newInstance();
             testInterA(a, counter);
-            counter.clear();
+            counter.set(0);
         }
         {
             // InterB
             ProxySpec pc = generateProxy(null, Fj.list(InterB.class), counter);
             InterB b = pc.newInstance();
             testInterB(b, counter);
-            counter.clear();
+            counter.set(0);
         }
         {
             // InterC
@@ -51,25 +50,25 @@ public class AsmProxyTest implements TestPrint {
             InterC c1 = pc.newInstance();
             InterC<String> c2 = pc.newInstance();
             testInterC(c1, c2, counter);
-            counter.clear();
+            counter.set(0);
         }
         {
             // InterD
             ProxySpec pc1 = generateProxy(null, Fj.list(InterD.class), counter);
             InterD d1 = pc1.newInstance();
             testInterD(d1, new ClsD(), counter);
-            counter.clear();
+            counter.set(0);
             ProxySpec pc2 = generateProxy(ClsD.class, Fj.list(), counter);
             InterD d2 = pc2.newInstance();
             testInterD(d2, new ClsD(), counter);
-            counter.clear();
+            counter.set(0);
         }
         {
             // ClsA
             ProxySpec pc = generateProxy(ClsA.class, Fj.list(), counter);
             ClsA a = pc.newInstance();
             testClsA(a, counter);
-            counter.clear();
+            counter.set(0);
         }
         {
             // ClsB
@@ -77,32 +76,32 @@ public class AsmProxyTest implements TestPrint {
             ClsB b1 = pc.newInstance();
             ClsB<String> b2 = pc.newInstance();
             testClsB(b1, b2, counter);
-            counter.clear();
+            counter.set(0);
         }
         {
             // ClsC
             ProxySpec pc = generateProxy(ClsC.class, Fj.list(), counter);
             ClsC c = pc.newInstance();
             testClsC(c, counter);
-            counter.clear();
+            counter.set(0);
         }
         {
             // ClsA, InterA, InterB, InterC
             ProxySpec pc = generateProxy(ClsA.class, Fj.list(InterA.class, InterB.class, InterC.class), counter);
             Object obj = pc.newInstance();
             testClsA((ClsA) obj, counter);
-            counter.clear();
+            counter.set(0);
             testInterA((InterA) obj, counter);
-            counter.clear();
+            counter.set(0);
             testInterB((InterB) obj, counter);
-            counter.clear();
+            counter.set(0);
             testInterC((InterC) obj, (InterC<String>) obj, counter);
-            counter.clear();
+            counter.set(0);
         }
         {
             // SameMethod
             ProxyMaker proxyMaker = ProxyMaker.byAsm();
-            BooleanVar isA = BooleanVar.of(false);
+            MRef<Boolean> isA = MRef.of(false);
             ProxySpec pc = proxyMaker.make(
                 null, Fj.list(SameMethodA.class, SameMethodB.class),
                 new ProxyHandler() {
@@ -139,7 +138,7 @@ public class AsmProxyTest implements TestPrint {
                         @Nonnull ProxyInvoker invoker,
                         @Nullable Object @Nonnull ... args
                     ) throws Throwable {
-                        counter.incrementAndGet();
+                        incrementAndGet(counter);
                         return invoker.invokeSuper(proxy, args);
                     }
                 }
@@ -164,7 +163,7 @@ public class AsmProxyTest implements TestPrint {
                 assertEquals(66 * 4, sb.ss(66));
             }
             assertEquals(2, counter.get());
-            counter.clear();
+            counter.set(0);
         }
         {
             // test class
@@ -178,7 +177,7 @@ public class AsmProxyTest implements TestPrint {
                 Fj.list(ProxyHandler.class, Method[].class)
             );
             assertTrue(Modifier.isPublic(constructors[0].getModifiers()));
-            counter.clear();
+            counter.set(0);
         }
     }
 
@@ -187,7 +186,7 @@ public class AsmProxyTest implements TestPrint {
         {
             // invokeSuper
             ProxyMaker proxyMaker = ProxyMaker.byAsm();
-            IntVar counter = IntVar.of(0);
+            MRef<Integer> counter = MRef.of(0);
             ProxySpec pc = proxyMaker.make(
                 ClsA.class, Fj.list(DefaultInter.class),
                 new ProxyHandler() {
@@ -205,7 +204,7 @@ public class AsmProxyTest implements TestPrint {
                         @Nonnull ProxyInvoker invoker,
                         @Nullable Object @Nonnull ... args
                     ) throws Throwable {
-                        counter.getAndIncrement();
+                        getAndIncrement(counter);
                         return invoker.invokeSuper(proxy, args);
                     }
                 }
@@ -222,7 +221,7 @@ public class AsmProxyTest implements TestPrint {
         {
             // invoke
             ProxyMaker proxyMaker = ProxyMaker.byAsm();
-            IntVar counter = IntVar.of(0);
+            MRef<Integer> counter = MRef.of(0);
             class ClaAProxy extends ClsA implements DefaultInter {
                 @Override
                 public String a1(String a0) {
@@ -252,7 +251,7 @@ public class AsmProxyTest implements TestPrint {
                         @Nonnull ProxyInvoker invoker,
                         @Nullable Object @Nonnull ... args
                     ) throws Throwable {
-                        counter.getAndIncrement();
+                        getAndIncrement(counter);
                         return invoker.invoke(manProxy, args);
                     }
                 }
@@ -469,7 +468,7 @@ public class AsmProxyTest implements TestPrint {
 
     @Test
     public void testBigParameters() throws Exception {
-        IntVar counter = IntVar.of(0);
+        MRef<Integer> counter = MRef.of(0);
         ProxySpec pc = generateProxy(LotsOfMethods.class, Fj.list(), counter);
         LotsOfMethods proxy = pc.newInstance();
         LotsOfMethods inst = new LotsOfMethods();
@@ -482,7 +481,7 @@ public class AsmProxyTest implements TestPrint {
                 method.invoke(inst, LotsOfMethods.buildArgsForLotsOfMethods(method))
             );
         }
-        counter.clear();
+        counter.set(0);
     }
 
     @Test
@@ -522,7 +521,7 @@ public class AsmProxyTest implements TestPrint {
             ProxyMaker.byAsm().make(null, Fj.list(), null));
     }
 
-    private void testInterA(InterA obj, IntVar counter) {
+    private void testInterA(InterA obj, MRef<Integer> counter) {
         testObjectMethods(obj, counter, 1);
         assertThrows(AbstractMethodError.class, obj::a1);
         assertEquals(6, counter.get());
@@ -548,7 +547,7 @@ public class AsmProxyTest implements TestPrint {
         assertEquals(16, counter.get());
     }
 
-    private void testObjectMethods(Object obj, IntVar counter, int expectedCounter) {
+    private void testObjectMethods(Object obj, MRef<Integer> counter, int expectedCounter) {
         assertFalse(obj.equals(""));
         assertEquals(expectedCounter, counter.get());
         assertEquals(obj.hashCode(), Fj.id(obj));
@@ -557,7 +556,7 @@ public class AsmProxyTest implements TestPrint {
         assertEquals(expectedCounter + 4, counter.get());
     }
 
-    private void testInterB(InterB obj, IntVar counter) {
+    private void testInterB(InterB obj, MRef<Integer> counter) {
         testObjectMethods(obj, counter, 1);
         assertThrows(AbstractMethodError.class, () -> obj.b1(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"));
         assertEquals(6, counter.get());
@@ -583,7 +582,7 @@ public class AsmProxyTest implements TestPrint {
         assertEquals(16, counter.get());
     }
 
-    private void testInterD(InterD obj, ClsD cd, IntVar counter) {
+    private void testInterD(InterD obj, ClsD cd, MRef<Integer> counter) {
         testObjectMethods(obj, counter, 1);
         assertEquals(
             obj.b2(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"),
@@ -639,35 +638,35 @@ public class AsmProxyTest implements TestPrint {
         assertEquals(16, counter.get());
     }
 
-    private void testInterC(InterC obj1, InterC<String> obj2, IntVar counter) {
+    private void testInterC(InterC obj1, InterC<String> obj2, MRef<Integer> counter) {
         testObjectMethods(obj1, counter, 1);
         assertEquals("aaa", obj1.c1("aaa"));
         assertEquals(6, counter.get());
-        counter.clear();
+        counter.set(0);
         testObjectMethods(obj2, counter, 1);
         String c2Str = obj2.c1("bbb");
         assertEquals("bbb", c2Str);
         assertEquals(6, counter.get());
     }
 
-    private void testClsA(ClsA obj, IntVar counter) {
+    private void testClsA(ClsA obj, MRef<Integer> counter) {
         testObjectMethods(obj, counter, 1);
         assertEquals("aaa", obj.a1("aaa"));
         assertEquals(7, counter.get());
     }
 
-    private void testClsB(ClsB obj1, ClsB<String> obj2, IntVar counter) {
+    private void testClsB(ClsB obj1, ClsB<String> obj2, MRef<Integer> counter) {
         testObjectMethods(obj1, counter, 1);
         assertEquals("aaa", obj1.b1("aaa"));
         assertEquals(7, counter.get());
-        counter.clear();
+        counter.set(0);
         testObjectMethods(obj2, counter, 1);
         String c2Str = obj2.b1("bbb");
         assertEquals("bbb", c2Str);
         assertEquals(7, counter.get());
     }
 
-    private void testClsC(ClsC obj, IntVar counter) {
+    private void testClsC(ClsC obj, MRef<Integer> counter) {
         testObjectMethods(obj, counter, 1);
         assertEquals("aaa", obj.b1("aaa"));
         assertEquals(6, counter.get());
@@ -680,7 +679,7 @@ public class AsmProxyTest implements TestPrint {
         assertEquals(8, counter.get());
     }
 
-    private ProxySpec generateProxy(Class<?> superclass, List<Class<?>> interfaces, IntVar counter) {
+    private ProxySpec generateProxy(Class<?> superclass, List<Class<?>> interfaces, MRef<Integer> counter) {
         ProxyMaker proxyMaker = ProxyMaker.byAsm();
         ProxyHandler proxyHandler = new ProxyHandler() {
 
@@ -697,7 +696,7 @@ public class AsmProxyTest implements TestPrint {
                 @Nullable Object @Nonnull ... args
             ) throws Throwable {
                 // printFor("proxy method: " + method);
-                counter.incrementAndGet();
+                incrementAndGet(counter);
                 return invoker.invokeSuper(proxy, args);
             }
         };
@@ -907,8 +906,8 @@ public class AsmProxyTest implements TestPrint {
 
     @Test
     public void testSimple() {
-        IntVar count = IntVar.of(0);
-        BooleanVar replace = BooleanVar.of(false);
+        MRef<Integer> count = MRef.of(0);
+        MRef<Boolean> replace = MRef.of(false);
         ProxyHandler handler = createSimpleProxyHandler(count, replace);
         testStringMethod(handler, count, replace);
         testVoidMethod(handler, count, replace);
@@ -923,7 +922,7 @@ public class AsmProxyTest implements TestPrint {
         testThrowMethod(handler, count, replace);
     }
 
-    private ProxyHandler createSimpleProxyHandler(IntVar count, BooleanVar replace) {
+    private ProxyHandler createSimpleProxyHandler(MRef<Integer> count, MRef<Boolean> replace) {
         return new ProxyHandler() {
             @Override
             public boolean needsProxy(@Nonnull Method method) {
@@ -949,7 +948,7 @@ public class AsmProxyTest implements TestPrint {
                 if (replace.get()) {
                     args[0] = "b";
                 }
-                count.getAndIncrement();
+                getAndIncrement(count);
             }
 
             private @Nullable Object afterReturning(
@@ -960,7 +959,7 @@ public class AsmProxyTest implements TestPrint {
                 } else {
                     assertEquals("a", args[0]);
                 }
-                count.getAndIncrement();
+                getAndIncrement(count);
                 return result;
             }
 
@@ -972,14 +971,14 @@ public class AsmProxyTest implements TestPrint {
                 } else {
                     assertEquals("a", args[0]);
                 }
-                count.getAndIncrement();
+                getAndIncrement(count);
                 Object[] result = (Object[]) args[args.length - 1];
                 return result[0];
             }
         };
     }
 
-    private void testStringMethod(ProxyHandler handler, IntVar count, BooleanVar replace) {
+    private void testStringMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
         SimpleCls sc = spec.newInstance();
         assertEquals(0, count.get());
@@ -994,11 +993,11 @@ public class AsmProxyTest implements TestPrint {
             sc.getString("a", true, (byte) 2, '3', (short) 4, 5, 6L, 7.0f, 8.0d)
         );
         assertEquals(4, count.get());
-        count.clear();
-        replace.clear();
+        count.set(0);
+        replace.set(false);
     }
 
-    private void testVoidMethod(ProxyHandler handler, IntVar count, BooleanVar replace) {
+    private void testVoidMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
         SimpleCls sc = spec.newInstance();
         assertEquals(0, count.get());
@@ -1017,11 +1016,11 @@ public class AsmProxyTest implements TestPrint {
             result[0]
         );
         assertEquals(4, count.get());
-        count.clear();
-        replace.clear();
+        count.set(0);
+        replace.set(false);
     }
 
-    private void testBooleanMethod(ProxyHandler handler, IntVar count, BooleanVar replace) {
+    private void testBooleanMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
         SimpleCls sc = spec.newInstance();
         assertEquals(0, count.get());
@@ -1035,11 +1034,11 @@ public class AsmProxyTest implements TestPrint {
             sc.getBoolean("a", false, (byte) 2, '3', (short) 4, 5, 6L, 7.0f, 8.0d)
         );
         assertEquals(4, count.get());
-        count.clear();
-        replace.clear();
+        count.set(0);
+        replace.set(false);
     }
 
-    private void testByteMethod(ProxyHandler handler, IntVar count, BooleanVar replace) {
+    private void testByteMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
         SimpleCls sc = spec.newInstance();
         assertEquals(0, count.get());
@@ -1053,11 +1052,11 @@ public class AsmProxyTest implements TestPrint {
             sc.getByte("a", true, (byte) 20, '3', (short) 4, 5, 6L, 7.0f, 8.0d)
         );
         assertEquals(4, count.get());
-        count.clear();
-        replace.clear();
+        count.set(0);
+        replace.set(false);
     }
 
-    private void testCharMethod(ProxyHandler handler, IntVar count, BooleanVar replace) {
+    private void testCharMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
         SimpleCls sc = spec.newInstance();
         assertEquals(0, count.get());
@@ -1071,11 +1070,11 @@ public class AsmProxyTest implements TestPrint {
             sc.getChar("a", true, (byte) 2, '6', (short) 4, 5, 6L, 7.0f, 8.0d)
         );
         assertEquals(4, count.get());
-        count.clear();
-        replace.clear();
+        count.set(0);
+        replace.set(false);
     }
 
-    private void testShortMethod(ProxyHandler handler, IntVar count, BooleanVar replace) {
+    private void testShortMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
         SimpleCls sc = spec.newInstance();
         assertEquals(0, count.get());
@@ -1089,11 +1088,11 @@ public class AsmProxyTest implements TestPrint {
             sc.getShort("a", true, (byte) 2, '3', (short) 40, 5, 6L, 7.0f, 8.0d)
         );
         assertEquals(4, count.get());
-        count.clear();
-        replace.clear();
+        count.set(0);
+        replace.set(false);
     }
 
-    private void testIntMethod(ProxyHandler handler, IntVar count, BooleanVar replace) {
+    private void testIntMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
         SimpleCls sc = spec.newInstance();
         assertEquals(0, count.get());
@@ -1107,11 +1106,11 @@ public class AsmProxyTest implements TestPrint {
             sc.getInt("a", true, (byte) 2, '3', (short) 4, 50, 6L, 7.0f, 8.0d)
         );
         assertEquals(4, count.get());
-        count.clear();
-        replace.clear();
+        count.set(0);
+        replace.set(false);
     }
 
-    private void testLongMethod(ProxyHandler handler, IntVar count, BooleanVar replace) {
+    private void testLongMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
         SimpleCls sc = spec.newInstance();
         assertEquals(0, count.get());
@@ -1125,11 +1124,11 @@ public class AsmProxyTest implements TestPrint {
             sc.getLong("a", true, (byte) 2, '3', (short) 4, 5, 60L, 7.0f, 8.0d)
         );
         assertEquals(4, count.get());
-        count.clear();
-        replace.clear();
+        count.set(0);
+        replace.set(false);
     }
 
-    private void testFloatMethod(ProxyHandler handler, IntVar count, BooleanVar replace) {
+    private void testFloatMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
         SimpleCls sc = spec.newInstance();
         assertEquals(0, count.get());
@@ -1143,11 +1142,11 @@ public class AsmProxyTest implements TestPrint {
             sc.getFloat("a", true, (byte) 2, '3', (short) 4, 5, 6L, 70.0f, 8.0d)
         );
         assertEquals(4, count.get());
-        count.clear();
-        replace.clear();
+        count.set(0);
+        replace.set(false);
     }
 
-    private void testDoubleMethod(ProxyHandler handler, IntVar count, BooleanVar replace) {
+    private void testDoubleMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
         SimpleCls sc = spec.newInstance();
         assertEquals(0, count.get());
@@ -1161,11 +1160,11 @@ public class AsmProxyTest implements TestPrint {
             sc.getDouble("a", true, (byte) 2, '3', (short) 4, 5, 6L, 7.0f, 80.0d)
         );
         assertEquals(4, count.get());
-        count.clear();
-        replace.clear();
+        count.set(0);
+        replace.set(false);
     }
 
-    private void testThrowMethod(ProxyHandler handler, IntVar count, BooleanVar replace) {
+    private void testThrowMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
         SimpleCls sc = spec.newInstance();
         assertEquals(0, count.get());
@@ -1179,8 +1178,8 @@ public class AsmProxyTest implements TestPrint {
             result[0]
         );
         assertEquals(2, count.get());
-        count.clear();
-        replace.clear();
+        count.set(0);
+        replace.set(false);
         testDirectThrow();
     }
 
@@ -1260,4 +1259,16 @@ public class AsmProxyTest implements TestPrint {
             super(msg);
         }
     }
+    private static int incrementAndGet(MRef<Integer> ref) {
+        int value = ref.get() + 1;
+        ref.set(value);
+        return value;
+    }
+
+    private static int getAndIncrement(MRef<Integer> ref) {
+        int value = ref.get();
+        ref.set(value + 1);
+        return value;
+    }
+
 }

@@ -8,7 +8,7 @@ import internal.utils.TestInputStream;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.base.value.IntVar;
+import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.ByteProcessor;
 import space.sunqian.fj.io.ByteReader;
@@ -79,7 +79,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
     }
 
     private void testProcess(int totalSize, int readBlockSize, int limit) throws Exception {
-        IntVar endCount = IntVar.of(0);
+        MRef<Integer> endCount = MRef.of(0);
         byte[] data = randomBytes(totalSize);
         byte[] limitedData = Arrays.copyOf(data, dstSize(totalSize, limit));
         byte[] timesData = timesData(data);
@@ -103,7 +103,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 totalSize == 0 ? -1 : totalSize
             );
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
             assertEquals(
                 ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
                     .transformer(timesTransformer(readBlockSize, endCount))
@@ -112,7 +112,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 actualSize(totalSize, limit)
             );
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // to OutputStream
@@ -140,7 +140,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
             assertEquals(2, endCount.get());
             assertArrayEquals(builder.toByteArray(), timesData);
             builder.reset();
-            endCount.clear();
+            endCount.set(0);
             assertEquals(
                 ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
                     .transformer(timesTransformer(readBlockSize, endCount))
@@ -151,7 +151,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
             assertEquals(2, endCount.get());
             assertArrayEquals(builder.toByteArray(), limitedTimesData);
             builder.reset();
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // to channel
@@ -180,7 +180,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
             assertEquals(2, endCount.get());
             assertArrayEquals(builder.toByteArray(), timesData);
             builder.reset();
-            endCount.clear();
+            endCount.set(0);
             assertEquals(
                 ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
                     .transformer(timesTransformer(readBlockSize, endCount))
@@ -191,7 +191,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
             assertEquals(2, endCount.get());
             assertArrayEquals(builder.toByteArray(), limitedTimesData);
             builder.reset();
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // to array
@@ -218,7 +218,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
             );
             assertEquals(2, endCount.get());
             assertArrayEquals(dst, timesData);
-            endCount.clear();
+            endCount.set(0);
             dst = new byte[dstSize(totalSize, limit) * 4];
             assertEquals(
                 ByteProcessor.from(ByteBuffer.wrap(data)).readBlockSize(readBlockSize).readLimit(limit)
@@ -229,7 +229,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
             );
             assertEquals(2, endCount.get());
             assertArrayEquals(dst, limitedTimesData);
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // to array offset
@@ -259,7 +259,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
             );
             assertEquals(2, endCount.get());
             assertArrayEquals(Arrays.copyOfRange(dst, 5, dst.length), timesData);
-            endCount.clear();
+            endCount.set(0);
             dst = new byte[limitedTimesData.length + 5];
             assertEquals(
                 ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
@@ -273,7 +273,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 Arrays.copyOfRange(dst, 5, dst.length),
                 limitedTimesData
             );
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // to buffer
@@ -303,7 +303,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
             );
             assertEquals(2, endCount.get());
             assertArrayEquals(BufferKit.copyContent((ByteBuffer) dst.flip()), timesData);
-            endCount.clear();
+            endCount.set(0);
             dst = ByteBuffer.allocate(limitedTimesData.length);
             assertEquals(
                 ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
@@ -317,7 +317,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 BufferKit.copyContent((ByteBuffer) dst.flip()),
                 limitedTimesData
             );
-            endCount.clear();
+            endCount.set(0);
         }
     }
 
@@ -351,7 +351,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
     }
 
     private void testAsInputStreamAndReader(int totalSize, int readBlockSize, int limit) throws Exception {
-        IntVar endCount = IntVar.of(0);
+        MRef<Integer> endCount = MRef.of(0);
         byte[] data = randomBytes(totalSize);
         byte[] limitedData = Arrays.copyOf(data, dstSize(totalSize, limit));
         byte[] timesData = timesData(data);
@@ -373,7 +373,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 timesData.length == 0 ? null : timesData
             );
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
             assertArrayEquals(
                 IOKit.read(ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
                     .transformer(timesTransformer(readBlockSize, endCount))
@@ -382,7 +382,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 limitedTimesData.length == 0 ? null : limitedTimesData
             );
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
             IOImplsTest.testInputStream(
                 ByteProcessor.from(data).readBlockSize(readBlockSize).asInputStream(),
                 data,
@@ -402,7 +402,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 false, true, false
             );
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
             IOImplsTest.testInputStream(
                 ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
                     .transformer(timesTransformer(readBlockSize, endCount))
@@ -412,7 +412,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 false, true, false
             );
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // for empty
@@ -470,7 +470,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
             assertArrayEquals(readData.array(), timesData);
             assertTrue(readData.end());
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
             readData = ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
                 .transformer(timesTransformer(readBlockSize, endCount))
                 .transformer(timesTransformer(readBlockSize, endCount))
@@ -478,7 +478,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
             assertArrayEquals(readData.array(), limitedTimesData);
             assertTrue(readData.end());
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
         }
     }
 
@@ -496,10 +496,10 @@ public class ByteProcessorTest implements DataGen, Asserter {
         return Math.min(totalSize, limit);
     }
 
-    private ByteTransformer timesTransformer(int readBlockSize, IntVar endCount) {
+    private ByteTransformer timesTransformer(int readBlockSize, MRef<Integer> endCount) {
         return ByteTransformer.withFixedSize((d, e) -> {
             if (e) {
-                endCount.incrementAndGet();
+                incrementAndGet(endCount);
             }
             ByteBuffer ret = ByteBuffer.allocate(d.remaining() * 2);
             while (d.hasRemaining()) {
@@ -557,7 +557,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
     }
 
     private void testResidualSizeTransformer(int totalSize, int readBlockSize, int blockSize) throws Exception {
-        IntVar endCount = IntVar.of(0);
+        MRef<Integer> endCount = MRef.of(0);
         byte[] data = randomBytes(totalSize);
         BytesBuilder builder = new BytesBuilder();
         {
@@ -566,7 +566,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(ByteTransformer.withFixedSize((d, e) -> {
                         if (e) {
-                            endCount.incrementAndGet();
+                            incrementAndGet(endCount);
                         } else {
                             assertEquals(d.remaining(), blockSize);
                         }
@@ -578,7 +578,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
             assertArrayEquals(builder.toByteArray(), data);
             assertEquals(1, endCount.get());
             builder.reset();
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // MultipleSizeHandler
@@ -586,7 +586,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(ByteTransformer.withMultipleSize((d, e) -> {
                         if (e) {
-                            endCount.incrementAndGet();
+                            incrementAndGet(endCount);
                         } else {
                             assertEquals(0, d.remaining() % blockSize);
                         }
@@ -598,7 +598,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
             assertArrayEquals(builder.toByteArray(), data);
             assertEquals(1, endCount.get());
             builder.reset();
-            endCount.clear();
+            endCount.set(0);
         }
     }
 
@@ -614,7 +614,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
     }
 
     private void testBufferedTransformer(int totalSize, int readBlockSize) throws Exception {
-        IntVar endCount = IntVar.of(0);
+        MRef<Integer> endCount = MRef.of(0);
         byte[] data = randomBytes(totalSize);
         BytesBuilder builder = new BytesBuilder();
         {
@@ -623,7 +623,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(ByteTransformer.withBuffered((d, e) -> {
                         if (e) {
-                            endCount.incrementAndGet();
+                            incrementAndGet(endCount);
                             return d;
                         }
                         return null;
@@ -634,7 +634,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
             assertArrayEquals(builder.toByteArray(), data);
             assertEquals(1, endCount.get());
             builder.reset();
-            endCount.clear();
+            endCount.set(0);
         }
     }
 
@@ -650,7 +650,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
     }
 
     private void testToMethods(int totalSize, int readBlockSize) throws Exception {
-        IntVar endCount = IntVar.of(0);
+        MRef<Integer> endCount = MRef.of(0);
         char[] chars = randomChars(totalSize, 'a', 'z');
         String str = new String(chars);
         byte[] data = str.getBytes(CharsKit.defaultCharset());
@@ -660,7 +660,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(ByteTransformer.withBuffered((d, e) -> {
                         if (e) {
-                            endCount.incrementAndGet();
+                            incrementAndGet(endCount);
                             return d;
                         }
                         return null;
@@ -669,7 +669,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 data
             );
             assertEquals(1, endCount.get());
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // toByteBuffer
@@ -677,7 +677,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(ByteTransformer.withBuffered((d, e) -> {
                         if (e) {
-                            endCount.incrementAndGet();
+                            incrementAndGet(endCount);
                             return d;
                         }
                         return null;
@@ -686,7 +686,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 ByteBuffer.wrap(data)
             );
             assertEquals(1, endCount.get());
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // toString
@@ -694,7 +694,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(ByteTransformer.withBuffered((d, e) -> {
                         if (e) {
-                            endCount.incrementAndGet();
+                            incrementAndGet(endCount);
                             return d;
                         }
                         return null;
@@ -703,12 +703,12 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 str
             );
             assertEquals(1, endCount.get());
-            endCount.clear();
+            endCount.set(0);
             assertEquals(
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(ByteTransformer.withBuffered((d, e) -> {
                         if (e) {
-                            endCount.incrementAndGet();
+                            incrementAndGet(endCount);
                             return d;
                         }
                         return null;
@@ -717,7 +717,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 str
             );
             assertEquals(1, endCount.get());
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // toEncoder
@@ -725,7 +725,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(ByteTransformer.withBuffered((d, e) -> {
                         if (e) {
-                            endCount.incrementAndGet();
+                            incrementAndGet(endCount);
                             return d;
                         }
                         return null;
@@ -735,7 +735,13 @@ public class ByteProcessorTest implements DataGen, Asserter {
                 str
             );
             assertEquals(1, endCount.get());
-            endCount.clear();
+            endCount.set(0);
         }
     }
+    private static int incrementAndGet(MRef<Integer> ref) {
+        int value = ref.get() + 1;
+        ref.set(value);
+        return value;
+    }
+
 }

@@ -5,11 +5,11 @@ import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.value.BooleanVar;
-import space.sunqian.fj.base.value.Val;
 import space.sunqian.fj.cache.AbstractSimpleCache;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.MapKit;
+import space.sunqian.fj.base.lang.MRef;
+import space.sunqian.fj.base.lang.Ref;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -89,9 +89,9 @@ public class CacheTest implements TestPrint, DataGen {
         assertEquals(2, cache.get(2));
         assertEquals(2, cache.get(2, k -> 3));
         assertNull(cache.getVal(3));
-        assertEquals(3, cache.getVal(3, k -> Val.of(3)).get());
+        assertEquals(3, cache.getVal(3, k -> Ref.of(3)).get());
         assertEquals(3, cache.get(3));
-        assertEquals(3, cache.getVal(3, k -> Val.of(4)).get());
+        assertEquals(3, cache.getVal(3, k -> Ref.of(4)).get());
         assertNull(cache.getVal(4, k -> null));
         assertNull(cache.getVal(4));
         assertEquals(2, cache.size());
@@ -172,9 +172,9 @@ public class CacheTest implements TestPrint, DataGen {
         assertEquals(2, cache.get(2));
         assertEquals(2, cache.get(2, k -> 3));
         assertNull(cache.getVal(3));
-        assertEquals(3, cache.getVal(3, k -> Val.of(3)).get());
+        assertEquals(3, cache.getVal(3, k -> Ref.of(3)).get());
         assertEquals(3, cache.get(3));
-        assertEquals(3, cache.getVal(3, k -> Val.of(4)).get());
+        assertEquals(3, cache.getVal(3, k -> Ref.of(4)).get());
         assertNull(cache.getVal(4, k -> null));
         assertNull(cache.getVal(4));
         assertEquals(2, cache.size());
@@ -199,7 +199,7 @@ public class CacheTest implements TestPrint, DataGen {
 
     @Test
     public void testAbsImpl() throws Exception {
-        BooleanVar bv = BooleanVar.of(false);
+        MRef<Boolean> bv = MRef.of(false);
         String hello = "hello";
         class XCache extends AbstractSimpleCache<Object, Object> {
 
@@ -221,7 +221,7 @@ public class CacheTest implements TestPrint, DataGen {
 
                     @Override
                     public @Nullable Object refValue() {
-                        if (bv.getAndToggle()) {
+                        if (getAndToggle(bv)) {
                             return hello;
                         }
                         return null;
@@ -236,7 +236,7 @@ public class CacheTest implements TestPrint, DataGen {
         XCache xc = new XCache();
         xc.put(1, 1);
         assertSame(hello, xc.get(1, k -> 2));
-        assertSame(hello, xc.getVal(1, k -> Val.of(2)).get());
+        assertSame(hello, xc.getVal(1, k -> Ref.of(2)).get());
     }
 
     @Test
@@ -258,8 +258,8 @@ public class CacheTest implements TestPrint, DataGen {
         assertNull(cache.get(2));
         assertNull(cache.getVal(2));
         assertNull(cache.getVal(3));
-        assertEquals(2, cache.getVal(3, k -> Val.of(2)).get());
-        assertEquals(3, cache.getVal(3, k -> Val.of(3)).get());
+        assertEquals(2, cache.getVal(3, k -> Ref.of(2)).get());
+        assertEquals(3, cache.getVal(3, k -> Ref.of(3)).get());
         assertNull(cache.get(3));
         assertNull(cache.getVal(3));
         assertEquals(
@@ -291,7 +291,7 @@ public class CacheTest implements TestPrint, DataGen {
         cache.clean();
         assertEquals(6, cache.get(6, k -> 6));
         assertNull(cache.get(7, k -> null));
-        assertEquals(8, cache.getVal(8, k -> Val.of(8)).get());
+        assertEquals(8, cache.getVal(8, k -> Ref.of(8)).get());
         assertNull(cache.getVal(9, k -> null));
     }
 
@@ -346,5 +346,10 @@ public class CacheTest implements TestPrint, DataGen {
         latch.await();
         printFor("Cache threads[" + threadNum + "] counters",
             Arrays.stream(counters).map(a -> String.valueOf(a.get())).collect(Collectors.joining(", ")));
+    }
+    private static boolean getAndToggle(MRef<Boolean> ref) {
+        boolean value = ref.get();
+        ref.set(!value);
+        return value;
     }
 }

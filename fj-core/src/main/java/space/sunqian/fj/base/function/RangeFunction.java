@@ -1,8 +1,8 @@
 package space.sunqian.fj.base.function;
 
 /**
- * Represents an operation that accepts an object and the specified range, and returns the sub-portion of the specified
- * range of the object.
+ * Represents an operation that accepts an object and a range, and returns the sub-portion of the object within that
+ * range.
  * <p>
  * This is a functional interface whose functional method is {@link #apply(Object, int, int)}.
  *
@@ -11,15 +11,14 @@ package space.sunqian.fj.base.function;
  * @author sunqian
  */
 @FunctionalInterface
-public interface SubFunction<T, R> {
+public interface RangeFunction<T, R> {
 
     /**
-     * Applies this function, returns sub-portion of the object from the specified start index inclusive to the end
-     * index exclusive.
+     * Applies this function to the given object and range.
      *
      * @param t     the object to be portioned
-     * @param start the specified start index inclusive
-     * @param end   the specified end index exclusive
+     * @param start the start index, inclusive
+     * @param end   the end index, exclusive
      * @return the sub-portion result
      */
     R apply(T t, int start, int end);

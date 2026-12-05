@@ -1,21 +1,63 @@
 /**
- * This package provides extensions and enhancement utilities for Java Language.
+ * Language-level enhancements: types and utilities that fill gaps in the Java language. Classes here only depend on the
+ * JDK and this library's annotations.
  * <p>
- * Extensions:
+ * The package contains:
  * <ul>
- *     <li>{@link Slice}</li>
+ *     <li>references: {@link Ref} and {@link MRef};</li>
+ *     <li>tuples: {@link Tuple2} to {@link Tuple5} and their mutable versions;</li>
+ *     <li>ranges and slices: {@link Range}, {@link LRange}, {@link Slice} and {@link LSlice};</li>
+ *     <li>call results and utilities: {@link Ret}, {@link EnumKit} and {@link CodingKit}.</li>
  * </ul>
+ *
+ * <h2>References</h2>
  * <p>
- * Tuples:
- * <ul>
- *     <li>{@link Tuple2}, {@link Tuple3}, {@link Tuple4}: immutable tuples</li>
- *     <li>{@link MTuple2}, {@link MTuple3}, {@link MTuple4}: mutable tuples</li>
- * </ul>
+ * {@link Ref} is a read-only reference and {@link MRef} is a mutable one. A read-only reference may still change when
+ * it is backed by a mutable one; a reference created by {@link Ref#of(Object)} never changes.
+ *
+ * <pre>{@code
+ * MRef<String> name = MRef.of("foo");
+ * Ref<String> view = name;          // read-only view
+ * name.set("bar");                  // view.get() is now "bar"
+ * }</pre>
+ *
+ * <h2>Tuples</h2>
  * <p>
- * Enhancement Utilities:
- * <ul>
- *     <li>{@link EnumKit}</li>
- *     <li>{@link CodingKit}</li>
- * </ul>
+ * {@link Tuple2} to {@link Tuple5} are read-only tuples of two to five elements; {@link MTuple2} to {@link MTuple5}
+ * extend them with setters.
+ *
+ * <pre>{@code
+ * Tuple2<String, Integer> pair = Tuple2.of("foo", 1);
+ * MTuple2<String, Integer> mutablePair = MTuple2.of("foo", 1);
+ * mutablePair.set1(2);
+ * }</pre>
+ *
+ * <h2>Ranges and slices</h2>
+ * <p>
+ * {@link Range} is a half-open index interval {@code [startIndex, endIndex)}; {@link LRange} is its {@code long}
+ * version. {@link Slice} combines a source object with a {@link Range}, and {@link LSlice} does the same with an
+ * {@link LRange}.
+ *
+ * <pre>{@code
+ * Range range = Range.of(1, 3);
+ * Slice<String> slice = ...;        // a view of a string within a range
+ * String part = slice.source().substring(slice.range().startIndex(), slice.range().endIndex());
+ * }</pre>
+ *
+ * <h2>Call results</h2>
+ * <p>
+ * {@link Ret} holds the result of a call: a return value or an error.
+ *
+ * <pre>{@code
+ * Ret<String> ret = Ret.of("foo");
+ * Ret<String> err = Ret.of(new IllegalStateException("boom"));
+ * }</pre>
+ *
+ * <h2>Utilities</h2>
+ * <p>
+ * {@link EnumKit} looks up enum constants by name or index; {@link CodingKit} composes a single value with a
+ * collection.
+ *
+ * @author sunqian
  */
 package space.sunqian.fj.base.lang;

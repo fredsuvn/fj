@@ -2,6 +2,7 @@ package space.sunqian.fj.collect;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.lang.Range;
 
 /**
  * This interface represents a slice of an object array. It is the object array implementation of {@link ArraySlice}.
@@ -45,18 +46,18 @@ public final class ObjectArraySlice<T> implements ArraySlice<T[]> {
     }
 
     @Override
-    public int startIndex() {
-        return startIndex;
+    public @Nonnull Range range() {
+        return Range.of(startIndex, endIndex);
     }
 
     @Override
-    public int endIndex() {
-        return endIndex;
+    public int length() {
+        return endIndex - startIndex;
     }
 
     /**
      * Returns the element at the specified index relative the start index of the slice. For example, the index
-     * {@code 1} is the index {@code 1 + startIndex()} in the original array.
+     * {@code 1} is the index {@code 1 + startIndex} in the original array.
      *
      * @param index the index of the element relative the start index of the slice
      * @return the element at the specified index relative the start index of the slice
@@ -64,7 +65,7 @@ public final class ObjectArraySlice<T> implements ArraySlice<T[]> {
      */
     public T get(int index) throws IndexOutOfBoundsException {
         Checker.checkInBounds(index, 0, length());
-        return array[index + startIndex()];
+        return array[index + startIndex];
     }
 
     /**
@@ -76,6 +77,6 @@ public final class ObjectArraySlice<T> implements ArraySlice<T[]> {
      */
     public void set(int index, T value) throws IndexOutOfBoundsException {
         Checker.checkInBounds(index, 0, length());
-        array[index + startIndex()] = value;
+        array[index + startIndex] = value;
     }
 }

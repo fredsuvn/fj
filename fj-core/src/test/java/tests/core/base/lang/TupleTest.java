@@ -4,9 +4,11 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.lang.MTuple2;
 import space.sunqian.fj.base.lang.MTuple3;
 import space.sunqian.fj.base.lang.MTuple4;
+import space.sunqian.fj.base.lang.MTuple5;
 import space.sunqian.fj.base.lang.Tuple2;
 import space.sunqian.fj.base.lang.Tuple3;
 import space.sunqian.fj.base.lang.Tuple4;
+import space.sunqian.fj.base.lang.Tuple5;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -19,7 +21,7 @@ public class TupleTest {
     @Test
     public void testTuple2() {
         {
-            // test immutable
+            // test read-only
             Tuple2<String, Integer> tuple = Tuple2.of("hello", 2026);
             assertEquals("hello", tuple.get0());
             assertEquals(2026, tuple.get1());
@@ -68,9 +70,6 @@ public class TupleTest {
             assertEquals(tuple, tuple.clone());
             assertNotSame(tuple, tuple.clone());
 
-            // to immutable
-            assertEquals(Tuple2.of("hello", 2026), tuple.immutable());
-
             // change elements:
             assertSame(tuple, tuple.set0("world"));
             assertSame(tuple, tuple.set1(2027));
@@ -98,9 +97,6 @@ public class TupleTest {
             assertEquals(tuple, tuple.clone());
             assertNotSame(tuple, tuple.clone());
 
-            // to immutable
-            assertEquals(Tuple2.of("world", 2027), tuple.immutable());
-
             // test empty
             MTuple2<String, Integer> emptyTuple = MTuple2.newTuple();
             assertNull(emptyTuple.get0());
@@ -111,7 +107,7 @@ public class TupleTest {
     @Test
     public void testTuple3() {
         {
-            // test immutable
+            // test read-only
             Tuple3<String, Integer, Long> tuple = Tuple3.of("hello", 2026, 920L);
             assertEquals("hello", tuple.get0());
             assertEquals(2026, tuple.get1());
@@ -168,9 +164,6 @@ public class TupleTest {
             assertEquals(tuple, tuple.clone());
             assertNotSame(tuple, tuple.clone());
 
-            // to immutable
-            assertEquals(Tuple3.of("hello", 2026, 920L), tuple.immutable());
-
             // change elements:
             assertSame(tuple, tuple.set0("world"));
             assertSame(tuple, tuple.set1(2027));
@@ -202,9 +195,6 @@ public class TupleTest {
             assertEquals(tuple, tuple.clone());
             assertNotSame(tuple, tuple.clone());
 
-            // to immutable
-            assertEquals(Tuple3.of("world", 2027, 930L), tuple.immutable());
-
             // test empty
             MTuple3<String, Integer, Long> emptyTuple = MTuple3.newTuple();
             assertNull(emptyTuple.get0());
@@ -216,7 +206,7 @@ public class TupleTest {
     @Test
     public void testTuple4() {
         {
-            // test immutable
+            // test read-only
             Tuple4<String, Integer, Long, Boolean> tuple = Tuple4.of("hello", 2026, 920L, true);
             assertEquals("hello", tuple.get0());
             assertEquals(2026, tuple.get1());
@@ -281,9 +271,6 @@ public class TupleTest {
             assertEquals(tuple, tuple.clone());
             assertNotSame(tuple, tuple.clone());
 
-            // to immutable
-            assertEquals(Tuple4.of("hello", 2026, 920L, true), tuple.immutable());
-
             // change elements:
             assertSame(tuple, tuple.set0("world"));
             assertSame(tuple, tuple.set1(2027));
@@ -319,15 +306,50 @@ public class TupleTest {
             assertEquals(tuple, tuple.clone());
             assertNotSame(tuple, tuple.clone());
 
-            // to immutable
-            assertEquals(Tuple4.of("world", 2027, 930L, false), tuple.immutable());
-
             // test empty
             MTuple4<String, Integer, Long, Boolean> emptyTuple = MTuple4.newTuple();
             assertNull(emptyTuple.get0());
             assertNull(emptyTuple.get1());
             assertNull(emptyTuple.get2());
             assertNull(emptyTuple.get3());
+        }
+    }
+
+    @Test
+    public void testTuple5() {
+        {
+            // test read-only
+            Tuple5<String, Integer, Long, Boolean, Double> tuple = Tuple5.of("hello", 2026, 920L, true, 1.5);
+            assertEquals("hello", tuple.get0());
+            assertEquals(2026, tuple.get1());
+            assertEquals(920L, tuple.get2());
+            assertEquals(true, tuple.get3());
+            assertEquals(1.5, tuple.get4());
+            assertEquals(tuple, tuple);
+            assertEquals(tuple, Tuple5.of("hello", 2026, 920L, true, 1.5));
+            assertNotEquals(tuple, Tuple5.of("world", 2026, 920L, true, 1.5));
+            assertNotEquals(tuple, Tuple5.of("hello", 2027, 920L, true, 1.5));
+            assertNotEquals(tuple, Tuple5.of("hello", 2026, 930L, true, 1.5));
+            assertNotEquals(tuple, Tuple5.of("hello", 2026, 920L, false, 1.5));
+            assertNotEquals(tuple, Tuple5.of("hello", 2026, 920L, true, 2.5));
+            assertNotEquals(tuple, "[hello, 2026, 920, true, 1.5]");
+            assertEquals(tuple.hashCode(), Tuple5.of("hello", 2026, 920L, true, 1.5).hashCode());
+            assertEquals("[hello, 2026, 920, true, 1.5]", tuple.toString());
+        }
+        {
+            // test mutable
+            MTuple5<String, Integer, Long, Boolean, Double> tuple = MTuple5.of("hello", 2026, 920L, true, 1.5);
+            assertSame(tuple, tuple.set0("world"));
+            assertEquals("world", tuple.get0());
+            tuple.set1(2027).set2(930L).set3(false).set4(2.5);
+            assertEquals("[world, 2027, 930, false, 2.5]", tuple.toString());
+            assertEquals(MTuple5.of("world", 2027, 930L, false, 2.5), tuple.clone());
+            MTuple5<String, Integer, Long, Boolean, Double> empty = MTuple5.newTuple();
+            assertNull(empty.get0());
+            assertNull(empty.get1());
+            assertNull(empty.get2());
+            assertNull(empty.get3());
+            assertNull(empty.get4());
         }
     }
 }

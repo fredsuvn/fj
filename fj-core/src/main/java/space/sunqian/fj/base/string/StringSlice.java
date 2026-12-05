@@ -2,6 +2,7 @@ package space.sunqian.fj.base.string;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.lang.Range;
 import space.sunqian.fj.base.lang.Slice;
 
 /**
@@ -47,18 +48,18 @@ public final class StringSlice implements Slice<String> {
     }
 
     @Override
-    public int startIndex() {
-        return startIndex;
+    public @Nonnull Range range() {
+        return Range.of(startIndex, endIndex);
     }
 
     @Override
-    public int endIndex() {
-        return endIndex;
+    public int length() {
+        return endIndex - startIndex;
     }
 
     /**
      * Returns the character at the specified index relative to the start index of the slice. For example, the index
-     * {@code 1} is the index {@code 1 + startIndex()} in the original string.
+     * {@code 1} is the index {@code 1 + startIndex} in the original string.
      *
      * @param index the index of the character relative to the start index of the slice
      * @return the character at the specified index relative to the start index of the slice
@@ -66,7 +67,7 @@ public final class StringSlice implements Slice<String> {
      */
     public char charAt(int index) throws IndexOutOfBoundsException {
         Checker.checkInBounds(index, 0, length());
-        return string.charAt(index + startIndex());
+        return string.charAt(index + startIndex);
     }
 
     /**

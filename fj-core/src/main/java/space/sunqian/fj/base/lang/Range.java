@@ -1,0 +1,127 @@
+package space.sunqian.fj.base.lang;
+
+import space.sunqian.annotation.Immutable;
+import space.sunqian.annotation.Nonnull;
+
+import java.util.Objects;
+
+/**
+ * A half-open index interval: {@code [startIndex, endIndex)}.
+ * <p>
+ * A {@code Range} only describes bounds; it does not refer to any source object. Use {@link Slice} for a view that
+ * combines a source with a range.
+ *
+ * @author sunqian
+ */
+@Immutable
+public final class Range {
+
+    private static final @Nonnull Range EMPTY = new Range(0, 0);
+
+    /**
+     * Returns a range with the given start index and end index.
+     *
+     * @param startIndex the start index, inclusive
+     * @param endIndex   the end index, exclusive
+     * @return a range with the given start index and end index
+     * @throws IllegalArgumentException if {@code startIndex > endIndex}
+     */
+    public static @Nonnull Range of(int startIndex, int endIndex) throws IllegalArgumentException {
+        if (startIndex > endIndex) {
+            throw new IllegalArgumentException("startIndex must <= endIndex");
+        }
+        return new Range(startIndex, endIndex);
+    }
+
+    /**
+     * Returns the empty range, whose start index and end index are both {@code 0}.
+     *
+     * @return the empty range
+     */
+    public static @Nonnull Range empty() {
+        return EMPTY;
+    }
+
+    private final int startIndex;
+    private final int endIndex;
+
+    private Range(int startIndex, int endIndex) {
+        this.startIndex = startIndex;
+        this.endIndex = endIndex;
+    }
+
+    /**
+     * Returns the start index, inclusive.
+     *
+     * @return the start index, inclusive
+     */
+    public int startIndex() {
+        return startIndex;
+    }
+
+    /**
+     * Returns the end index, exclusive.
+     *
+     * @return the end index, exclusive
+     */
+    public int endIndex() {
+        return endIndex;
+    }
+
+    /**
+     * Returns whether this range is empty.
+     *
+     * @return whether this range is empty
+     */
+    public boolean isEmpty() {
+        return startIndex == endIndex;
+    }
+
+    /**
+     * Returns the length of this range, that is {@code endIndex - startIndex}.
+     *
+     * @return the length of this range
+     */
+    public int length() {
+        return endIndex - startIndex;
+    }
+
+    /**
+     * Returns whether the given object is a range with the same bounds.
+     *
+     * @param o the given object to compare
+     * @return whether the given object is equal to this range
+     */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Range)) {
+            return false;
+        }
+        @SuppressWarnings("PatternVariableCanBeUsed")
+        Range range = (Range) o;
+        return startIndex == range.startIndex && endIndex == range.endIndex;
+    }
+
+    /**
+     * Returns the hash code of this range.
+     *
+     * @return the hash code of this range
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(startIndex, endIndex);
+    }
+
+    /**
+     * Returns the string representation of this range, in the form {@code [startIndex, endIndex)}.
+     *
+     * @return the string representation of this range
+     */
+    @Override
+    public String toString() {
+        return "[" + startIndex + ", " + endIndex + ")";
+    }
+}

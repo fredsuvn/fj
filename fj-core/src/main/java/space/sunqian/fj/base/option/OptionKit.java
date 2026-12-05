@@ -10,22 +10,22 @@ import java.util.Arrays;
 import java.util.Objects;
 
 /**
- * Utilities for option.
+ * Utilities for {@link Option} arrays.
  *
  * @author sunqian
  */
 public class OptionKit {
 
     /**
-     * Finds and returns the first option whose key equals the specified key from the given options, or null if not
-     * found. This method will cast returned option to the specified type {@code O}.
+     * Returns the first option whose key equals the given key, or {@code null} if none matches. The result is cast to
+     * the given option type {@code O}.
      *
-     * @param key     the specified key
+     * @param key     the given key
      * @param options the given options
      * @param <K>     the key type
      * @param <V>     the value type
      * @param <O>     the returned option type
-     * @return the first option whose key equals the specified key from the given options, or null if not found
+     * @return the matching option, or {@code null}
      */
     public static <K, V, O extends Option<K, V>> @Nullable O findOption(
         @Nonnull K key,
@@ -37,25 +37,16 @@ public class OptionKit {
             }
         }
         return null;
-        // if (ArrayKit.isEmpty(options)) {
-        //     return null;
-        // }
-        // for (Option<?, ?> option : options) {
-        //     if (Objects.equals(option.key(), key)) {
-        //         return Fs.as(option);
-        //     }
-        // }
-        // return null;
     }
 
     /**
-     * Finds the first option whose key equals the specified key from the given options. Returns the value of the found
-     * option, or null if not found. This method will cast returned value to the specified type {@code V}.
+     * Returns the value of the first option whose key equals the given key, or {@code null} if none matches. The result
+     * is cast to the given value type {@code V}.
      *
-     * @param key     the specified key
+     * @param key     the given key
      * @param options the given options
      * @param <V>     the value type
-     * @return the value of the found option, or null if not found
+     * @return the value of the matching option, or {@code null}
      */
     public static <V> V findValue(@Nonnull Object key, @Nonnull Option<?, ?> @Nonnull ... options) {
         @Nullable Option<?, V> option = OptionKit.findOption(key, options);
@@ -63,25 +54,22 @@ public class OptionKit {
     }
 
     /**
-     * Returns whether the given options contain an option whose key equals the specified key.
+     * Returns whether the given options contain an option whose key equals the given key.
      *
-     * @param key     the specified key
+     * @param key     the given key
      * @param options the given options
-     * @return {@code true} if given options contain an option whose key equals the specified key, otherwise
-     * {@code false}
+     * @return whether the given options contain a matching option
      */
     public static boolean containsKey(@Nonnull Object key, @Nonnull Option<?, ?> @Nonnull ... options) {
         return OptionKit.findOption(key, options) != null;
     }
 
     /**
-     * Merges the additional options to the default options.
+     * Merges the additional options into the default options.
      * <p>
-     * If the additional options array is empty, the default options array will be returned. Otherwise, a new array will
-     * be copied from the default options array with the new length and returned. Any additional option whose key equals
-     * the key of the default option will be put into the returned array at the same index of the default option. And
-     * any new additional option whose key does not exist in the default options array will be added to the returned
-     * array start from the index following the last default option index, in order of the additional options array.
+     * If there are no additional options, the default options array is returned as is. Otherwise, a new array is
+     * created: an additional option whose key exists in the default options replaces the default option at the same
+     * index, and an additional option with a new key is appended in the order of the additional options.
      *
      * @param defaultOptions    the default options
      * @param additionalOptions the additional options
@@ -117,19 +105,16 @@ public class OptionKit {
                     continue ADDITIONAL;
                 }
             }
-            // new option
             result[additionalIndex++] = additionalOption;
         }
         return Fj.as(result);
     }
 
     /**
-     * Merges the additional option to the default options.
+     * Merges one additional option into the default options.
      * <p>
-     * This method always returns a new array copied from the default options array. If the key of the additional option
-     * equals the key of any option in the default options array, the additional option will be put into the returned
-     * array at the same index of the default option. Otherwise, the additional option will be added to the returned
-     * array at the last index.
+     * A new array is always created: if the key of the additional option exists in the default options, it replaces the
+     * default option at the same index; otherwise it is appended.
      *
      * @param defaultOptions   the default options
      * @param additionalOption the additional option
@@ -142,8 +127,7 @@ public class OptionKit {
         @Nonnull Option<?, ?> additionalOption
     ) {
         for (int i = 0; i < defaultOptions.length; i++) {
-            Option<?, ?> defaultOption = defaultOptions[i];
-            if (Objects.equals(defaultOption.key(), additionalOption.key())) {
+            if (Objects.equals(defaultOptions[i].key(), additionalOption.key())) {
                 Option<?, ?>[] result = Arrays.copyOf(defaultOptions, defaultOptions.length);
                 result[i] = additionalOption;
                 return Fj.as(result);
@@ -155,13 +139,15 @@ public class OptionKit {
     }
 
     /**
-     * Returns {@code true} if the given options contains an option whose key equals the specified key and the value of
-     * the option is enabled checked by {@link StringKit#isEnabled(CharSequence)}.
+     * Returns whether the given options contain an option whose key equals the given key and whose value is enabled,
+     * checked by {@link StringKit#isEnabled(CharSequence)}.
+     * <p>
+     * An option is enabled when its value is {@code Boolean.TRUE}, a number equal to {@code 1}, or a string enabled by
+     * {@link StringKit#isEnabled(CharSequence)}; any other value, including {@code null}, is disabled.
      *
-     * @param key     the specified key
+     * @param key     the given key
      * @param options the given options
-     * @return {@code true} if the given options contains an option whose key equals the specified key and the value of
-     * the option is enabled checked by {@link StringKit#isEnabled(CharSequence)}
+     * @return whether the matching option is enabled
      */
     public static boolean isEnabled(@Nonnull Object key, @Nonnull Option<?, ?> @Nonnull ... options) {
         @Nullable Option<?, ?> option = OptionKit.findOption(key, options);

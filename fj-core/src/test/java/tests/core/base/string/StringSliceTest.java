@@ -15,8 +15,8 @@ public class StringSliceTest {
         StringSlice slice = StringSlice.of(string, 1, 4);
 
         assertSame(string, slice.source());
-        assertEquals(1, slice.startIndex());
-        assertEquals(4, slice.endIndex());
+        assertEquals(1, slice.range().startIndex());
+        assertEquals(4, slice.range().endIndex());
         assertEquals(3, slice.length());
 
         assertEquals('b', slice.charAt(0));

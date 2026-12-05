@@ -99,8 +99,8 @@
 //
 //     @Test
 //     public void testConnectionPoolWithCustomFactoryAndCloser() throws Exception {
-//         IntVar connCount = IntVar.of(0);
-//         IntVar closeCount = IntVar.of(0);
+//         IntVar connCount = IntMRef.of(0);
+//         IntVar closeCount = IntMRef.of(0);
 //
 //         Supplier<Connection> supplier = () -> Fs.uncheck(() -> {
 //             connCount.incrementAndGet();
@@ -209,7 +209,7 @@
 //
 //     @Test
 //     public void testConnectionPoolWithCustomWrapperFactory() throws Exception {
-//         Var<Connection> vc = Var.of(null);
+//         Var<Connection> vc = MRef.of(null);
 //
 //         SimpleSqlConnectionPool pool = SimpleSqlConnectionPool.newBuilder()
 //             .driverClassName(DB_DRIVER)

@@ -19,111 +19,140 @@ import static space.sunqian.fj.collect.ArrayKit.array;
 public class OptionTest {
 
     @Test
-    public void testOptionBasicFunctionality() {
-        Option<?, ?>[] opts = array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"));
-
-        // Test findValue
-        assertEquals("2", OptionKit.findValue("b", opts));
-        assertEquals((String) null, OptionKit.findValue("d", opts));
-        assertEquals((String) null, OptionKit.findValue("d", Option.emptyOptions()));
-
-        // Test containsKey
-        assertTrue(OptionKit.containsKey("a", opts));
-        assertFalse(OptionKit.containsKey("d", opts));
-
-        // Test Option creation without value
-        Option<String, ?> strOpt = Option.of("a");
-        assertEquals("a", strOpt.key());
-        assertNull(strOpt.value());
+    public void testOptionOf() {
+        {
+            // key and value
+            Option<String, Integer> option = Option.of("a", 1);
+            assertEquals("a", option.key());
+            assertEquals(1, option.value());
+        }
+        {
+            // key only
+            Option<String, ?> option = Option.of("a");
+            assertEquals("a", option.key());
+            assertNull(option.value());
+        }
     }
 
     @Test
-    public void testOptionEqualsAndHashCode() {
-        Option<?, ?> opt = Option.of("a", 1);
-        assertEquals("a", opt.key());
-        assertEquals(1, opt.value());
-
-        // Test equals with same key and value
-        assertEquals(opt, Option.of("a", 1));
-
-        // Test equals with different value
-        assertNotEquals(opt, Option.of("a", 2));
-
-        // Test equals with different key
-        assertNotEquals(opt, Option.of("b", 1));
-
-        // Test equals with different key and value
-        assertNotEquals(opt, Option.of("b", 2));
-
-        // Test equals with different object type
-        assertNotEquals(opt, new Object());
-
-        // Test hashCode
-        assertEquals(Objects.hash("a", 1), opt.hashCode());
+    public void testEqualsAndHashCode() {
+        Option<?, ?> option = Option.of("a", 1);
+        {
+            // equal key and value
+            assertEquals(option, option);
+            assertEquals(option, Option.of("a", 1));
+            assertEquals(option.hashCode(), Option.of("a", 1).hashCode());
+            assertEquals(Objects.hash("a", 1), option.hashCode());
+        }
+        {
+            // different value, key, or both
+            assertNotEquals(option, Option.of("a", 2));
+            assertNotEquals(option, Option.of("b", 1));
+            assertNotEquals(option, Option.of("b", 2));
+        }
+        {
+            // different type
+            assertNotEquals(option, new Object());
+        }
     }
 
     @Test
-    public void testOptionToString() {
-        Option<?, ?> opt = Option.of("a", 1);
-        assertEquals("[a: 1]", opt.toString());
+    public void testToString() {
+        assertEquals("[a: 1]", Option.of("a", 1).toString());
+    }
+
+    @Test
+    public void testFindValue() {
+        Option<?, ?>[] options = array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"));
+        assertEquals("2", OptionKit.findValue("b", options));
+        assertNull(OptionKit.findValue("d", options));
+        assertNull(OptionKit.findValue("d", Option.emptyOptions()));
+    }
+
+    @Test
+    public void testContainsKey() {
+        Option<?, ?>[] options = array(Option.of("a", "1"), Option.of("b", "2"));
+        assertTrue(OptionKit.containsKey("a", options));
+        assertFalse(OptionKit.containsKey("d", options));
     }
 
     @Test
     public void testMergeOptions() {
-        Option<String, String>[] defaultOptions = array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"));
-
-        // Test merge with empty additional options
-        Option<String, String>[] additionalOptions = array();
-        assertSame(defaultOptions, OptionKit.mergeOptions(defaultOptions, additionalOptions));
-        assertArrayEquals(array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3")), defaultOptions);
-
-        // Test merge with same options
-        assertNotSame(defaultOptions, OptionKit.mergeOptions(defaultOptions, defaultOptions));
-        assertArrayEquals(array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3")), OptionKit.mergeOptions(defaultOptions, defaultOptions));
-
-        // Test merge with overriding option
-        Option<String, String>[] additionalOptions2 = array(Option.of("b", "22"));
-        assertNotSame(defaultOptions, OptionKit.mergeOptions(defaultOptions, additionalOptions2));
-        assertArrayEquals(array(Option.of("a", "1"), Option.of("b", "22"), Option.of("c", "3")), OptionKit.mergeOptions(defaultOptions, additionalOptions2));
-
-        // Test merge with new options
-        Option<String, String>[] additionalOptions3 = array(Option.of("d", "4"), Option.of("e", "5"));
-        assertNotSame(defaultOptions, OptionKit.mergeOptions(defaultOptions, additionalOptions3));
-        assertArrayEquals(array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"), Option.of("d", "4"), Option.of("e", "5")), OptionKit.mergeOptions(defaultOptions, additionalOptions3));
-
-        // Test merge with mixed overriding and new options
-        Option<String, String>[] additionalOptions4 = array(Option.of("c", "3"), Option.of("d", "4"));
-        assertNotSame(defaultOptions, OptionKit.mergeOptions(defaultOptions, additionalOptions4));
-        assertArrayEquals(array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"), Option.of("d", "4")), OptionKit.mergeOptions(defaultOptions, additionalOptions4));
+        Option<String, String>[] defaults = array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"));
+        {
+            // no additional options
+            Option<String, String>[] empty = array();
+            assertSame(defaults, OptionKit.mergeOptions(defaults, empty));
+        }
+        {
+            // same options
+            assertNotSame(defaults, OptionKit.mergeOptions(defaults, defaults));
+            assertArrayEquals(defaults, OptionKit.mergeOptions(defaults, defaults));
+        }
+        {
+            // override
+            assertArrayEquals(
+                array(Option.of("a", "1"), Option.of("b", "22"), Option.of("c", "3")),
+                OptionKit.mergeOptions(defaults, array(Option.of("b", "22")))
+            );
+        }
+        {
+            // append
+            assertArrayEquals(
+                array(
+                    Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"),
+                    Option.of("d", "4"), Option.of("e", "5")
+                ),
+                OptionKit.mergeOptions(defaults, array(Option.of("d", "4"), Option.of("e", "5")))
+            );
+        }
+        {
+            // override and append
+            assertArrayEquals(
+                array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"), Option.of("d", "4")),
+                OptionKit.mergeOptions(defaults, array(Option.of("c", "3"), Option.of("d", "4")))
+            );
+        }
     }
 
     @Test
     public void testMergeOption() {
-        Option<String, String>[] defaultOptions = array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"));
-
-        // Test merge with overriding option
-        Option<String, String> additionalOption = Option.of("b", "3");
-        assertArrayEquals(array(Option.of("a", "1"), Option.of("b", "3"), Option.of("c", "3")), OptionKit.mergeOption(defaultOptions, additionalOption));
-
-        // Test merge with option not in default options
-        assertArrayEquals(array(Option.of("a", "1"), Option.of("c", "3"), Option.of("b", "3")), OptionKit.mergeOption(array(Option.of("a", "1"), Option.of("c", "3")), additionalOption));
+        Option<String, String>[] defaults = array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"));
+        {
+            // override
+            assertArrayEquals(
+                array(Option.of("a", "1"), Option.of("b", "3"), Option.of("c", "3")),
+                OptionKit.mergeOption(defaults, Option.of("b", "3"))
+            );
+        }
+        {
+            // append
+            assertArrayEquals(
+                array(Option.of("a", "1"), Option.of("c", "3"), Option.of("b", "3")),
+                OptionKit.mergeOption(array(Option.of("a", "1"), Option.of("c", "3")), Option.of("b", "3"))
+            );
+        }
     }
 
     @Test
     public void testIsEnabled() {
-        // Test enabled cases
-        assertTrue(OptionKit.isEnabled("a", Option.of("a", "1"), Option.of("b", "2")));
-        assertTrue(OptionKit.isEnabled("a", Option.of("a", 1), Option.of("b", "2")));
-        assertTrue(OptionKit.isEnabled("a", Option.of("a", true), Option.of("b", "2")));
-
-        // Test disabled cases
-        assertFalse(OptionKit.isEnabled("b", Option.of("a", "1"), Option.of("b", "2")));
-        assertFalse(OptionKit.isEnabled("b", Option.of("a", "1"), Option.of("b", 2)));
-        assertFalse(OptionKit.isEnabled("b", Option.of("a", "1"), Option.of("b", false)));
-        assertFalse(OptionKit.isEnabled("b", Option.of("a", "1"), Option.of("b", new Object())));
-        assertFalse(OptionKit.isEnabled("b", Option.of("a", "1"), Option.of("b", null)));
-
-        // Test non-existent option
-        assertFalse(OptionKit.isEnabled("c", Option.of("a", "1"), Option.of("b", "2")));
+        {
+            // enabled values
+            assertTrue(OptionKit.isEnabled("a", Option.of("a", "1"), Option.of("b", "2")));
+            assertTrue(OptionKit.isEnabled("a", Option.of("a", 1), Option.of("b", "2")));
+            assertTrue(OptionKit.isEnabled("a", Option.of("a", true), Option.of("b", "2")));
+        }
+        {
+            // disabled values
+            assertFalse(OptionKit.isEnabled("b", Option.of("a", "1"), Option.of("b", "2")));
+            assertFalse(OptionKit.isEnabled("b", Option.of("a", "1"), Option.of("b", 2)));
+            assertFalse(OptionKit.isEnabled("b", Option.of("a", "1"), Option.of("b", false)));
+            assertFalse(OptionKit.isEnabled("b", Option.of("a", "1"), Option.of("b", new Object())));
+            assertFalse(OptionKit.isEnabled("b", Option.of("a", "1"), Option.of("b", null)));
+        }
+        {
+            // missing key
+            assertFalse(OptionKit.isEnabled("c", Option.of("a", "1"), Option.of("b", "2")));
+        }
     }
 }

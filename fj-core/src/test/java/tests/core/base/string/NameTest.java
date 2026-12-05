@@ -2,10 +2,10 @@ package tests.core.base.string;
 
 import internal.utils.ErrorAppender;
 import org.junit.jupiter.api.Test;
+import space.sunqian.fj.base.lang.Range;
 import space.sunqian.fj.base.string.NameFormatException;
 import space.sunqian.fj.base.string.NameFormatter;
 import space.sunqian.fj.base.string.NameMapper;
-import space.sunqian.fj.base.value.Span;
 import space.sunqian.fj.collect.ArrayKit;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -164,10 +164,10 @@ public class NameTest {
         assertEquals("a.b.c", format.format("a.b.c", NameFormatter.fileNaming()));
         assertEquals("a.b", format.format("a.b", NameFormatter.fileNaming()));
         assertEquals("a", format.format("a", NameFormatter.fileNaming()));
-        assertEquals("ab.c", format.format("abc", new Span[]{Span.of(0, 1), Span.of(1, 2), Span.of(2, 3)}));
-        assertEquals("", format.format("abc", new Span[0]));
+        assertEquals("ab.c", format.format("abc", new Range[]{Range.of(0, 1), Range.of(1, 2), Range.of(2, 3)}));
+        assertEquals("", format.format("abc", new Range[0]));
         assertThrows(NameFormatException.class, () -> format.format(ArrayKit.array("a"), new ErrorAppender()));
-        assertThrows(NameFormatException.class, () -> format.format("a", new Span[]{Span.of(0, 1)}, new ErrorAppender()));
+        assertThrows(NameFormatException.class, () -> format.format("a", new Range[]{Range.of(0, 1)}, new ErrorAppender()));
     }
 
     private void testDelimiterJoin() {
@@ -181,11 +181,11 @@ public class NameTest {
         assertEquals("a.b.c", format.format("a-b-c", NameFormatter.delimiter(".")));
         assertEquals("a.b", format.format("a-b", NameFormatter.delimiter(".")));
         assertEquals("a", format.format("a", NameFormatter.delimiter(".")));
-        assertEquals("a-b-c", format.format("abc", new Span[]{Span.of(0, 1), Span.of(1, 2), Span.of(2, 3)}));
-        assertEquals("a-b--c", format.format("abc", new Span[]{Span.of(0, 1), Span.of(1, 2), Span.of(2, 2), Span.of(2, 3)}));
-        assertEquals("", format.format("abc", new Span[0]));
+        assertEquals("a-b-c", format.format("abc", new Range[]{Range.of(0, 1), Range.of(1, 2), Range.of(2, 3)}));
+        assertEquals("a-b--c", format.format("abc", new Range[]{Range.of(0, 1), Range.of(1, 2), Range.of(2, 2), Range.of(2, 3)}));
+        assertEquals("", format.format("abc", new Range[0]));
         assertThrows(NameFormatException.class, () -> format.format(ArrayKit.array("a"), new ErrorAppender()));
-        assertThrows(NameFormatException.class, () -> format.format("a", new Span[]{Span.of(0, 1)}, new ErrorAppender()));
+        assertThrows(NameFormatException.class, () -> format.format("a", new Range[]{Range.of(0, 1)}, new ErrorAppender()));
     }
 
     private void testUpperCamelJoin() {
@@ -200,14 +200,14 @@ public class NameTest {
         assertEquals("someName", format.format("someName", NameFormatter.lowerCamel()));
         assertEquals("someName", format.format("SomeName", NameFormatter.lowerCamel()));
         assertEquals("SOMEName", format.format("SOMEName", NameFormatter.lowerCamel()));
-        assertEquals("SomeName", format.format("someName", new Span[]{Span.of(0, 4), Span.of(4, 8)}));
-        assertEquals("SomeName", format.format("someName", new Span[]{Span.of(0, 4), Span.of(4, 4), Span.of(4, 8)}));
-        assertEquals("SOMEName", format.format("SOMEName", new Span[]{Span.of(0, 4), Span.of(4, 8)}));
-        assertEquals("SOMENAME", format.format("SOMENAME", new Span[]{Span.of(0, 4), Span.of(4, 8)}));
-        assertEquals("SomeName", format.format("someName", new Span[]{Span.of(0, 8)}));
-        assertEquals("", format.format("someName", new Span[0]));
+        assertEquals("SomeName", format.format("someName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
+        assertEquals("SomeName", format.format("someName", new Range[]{Range.of(0, 4), Range.of(4, 4), Range.of(4, 8)}));
+        assertEquals("SOMEName", format.format("SOMEName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
+        assertEquals("SOMENAME", format.format("SOMENAME", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
+        assertEquals("SomeName", format.format("someName", new Range[]{Range.of(0, 8)}));
+        assertEquals("", format.format("someName", new Range[0]));
         assertThrows(NameFormatException.class, () -> format.format(ArrayKit.array("a"), new ErrorAppender()));
-        assertThrows(NameFormatException.class, () -> format.format("a", new Span[]{Span.of(0, 1)}, new ErrorAppender()));
+        assertThrows(NameFormatException.class, () -> format.format("a", new Range[]{Range.of(0, 1)}, new ErrorAppender()));
     }
 
     private void testLowerCamelJoin() {
@@ -222,14 +222,14 @@ public class NameTest {
         assertEquals("SomeName", format.format("someName", NameFormatter.upperCamel()));
         assertEquals("SomeName", format.format("SomeName", NameFormatter.upperCamel()));
         assertEquals("SOMEName", format.format("SOMEName", NameFormatter.upperCamel()));
-        assertEquals("someName", format.format("someName", new Span[]{Span.of(0, 4), Span.of(4, 8)}));
-        assertEquals("someName", format.format("someName", new Span[]{Span.of(0, 4), Span.of(4, 4), Span.of(4, 8)}));
-        assertEquals("SOMEName", format.format("SOMEName", new Span[]{Span.of(0, 4), Span.of(4, 8)}));
-        assertEquals("SOMENAME", format.format("SOMENAME", new Span[]{Span.of(0, 4), Span.of(4, 8)}));
-        assertEquals("someName", format.format("someName", new Span[]{Span.of(0, 8)}));
-        assertEquals("", format.format("someName", new Span[0]));
+        assertEquals("someName", format.format("someName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
+        assertEquals("someName", format.format("someName", new Range[]{Range.of(0, 4), Range.of(4, 4), Range.of(4, 8)}));
+        assertEquals("SOMEName", format.format("SOMEName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
+        assertEquals("SOMENAME", format.format("SOMENAME", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
+        assertEquals("someName", format.format("someName", new Range[]{Range.of(0, 8)}));
+        assertEquals("", format.format("someName", new Range[0]));
         assertThrows(NameFormatException.class, () -> format.format(ArrayKit.array("a"), new ErrorAppender()));
-        assertThrows(NameFormatException.class, () -> format.format("a", new Span[]{Span.of(0, 1)}, new ErrorAppender()));
+        assertThrows(NameFormatException.class, () -> format.format("a", new Range[]{Range.of(0, 1)}, new ErrorAppender()));
     }
 
     @Test
@@ -240,8 +240,8 @@ public class NameTest {
         NameFormatter delimiterLower = NameFormatter.delimiter("-", true);
         NameFormatter delimiterUpper = NameFormatter.delimiter("_", false);
         NameFormatter delimiterCustom = NameFormatter.delimiter("-",
-            (dst, originalName, span, index) ->
-                dst.append(originalName.subSequence(span.startIndex(), span.endIndex()).toString().toUpperCase()));
+            (dst, originalName, Range, index) ->
+                dst.append(originalName.subSequence(Range.startIndex(), Range.endIndex()).toString().toUpperCase()));
         assertEquals("SomeName", lowerCase.format("someName", upperCase));
         assertEquals("some-Name", lowerCase.format("someName", delimiterCase));
         assertEquals("some-name", lowerCase.format("someName", delimiterLower));

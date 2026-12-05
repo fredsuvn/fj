@@ -1,45 +1,50 @@
 package space.sunqian.fj.base.lang;
 
-import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Nullable;
 
 import java.util.Objects;
 
 /**
- * Represents a three-element tuple: {@code [t0, t1, t2]}. A new instance can be created using
- * {@link #of(Object, Object, Object)}, and each element can be {@code null}.
+ * A read-only three-element tuple: {@code [t0, t1, t2]}.
  * <p>
- * This class is structurally immutable, but the elements themselves may still be mutable. The mutable version is
- * {@link MTuple3}.
+ * The elements may be {@code null}. This class is the read-only base of {@link MTuple3}; a tuple created by
+ * {@link #of(Object, Object, Object)} never changes.
  *
  * @param <T0> the type of the first element
  * @param <T1> the type of the second element
  * @param <T2> the type of the third element
  * @author sunqian
  */
-@Immutable
-public final class Tuple3<T0, T1, T2> {
+public class Tuple3<T0, T1, T2> {
 
     /**
-     * Creates a new three-element tuple with the given elements.
+     * Returns a tuple with the given elements.
      *
-     * @param <T0> the type of the first element
-     * @param <T1> the type of the second element
-     * @param <T2> the type of the third element
      * @param t0   the first element
      * @param t1   the second element
      * @param t2   the third element
-     * @return a new three-element tuple
+     * @param <T0> the type of the first element
+     * @param <T1> the type of the second element
+     * @param <T2> the type of the third element
+     * @return a tuple with the given elements
      */
-    public static <T0, T1, T2> @Nonnull Tuple3<T0, T1, T2> of(T0 t0, T1 t1, T2 t2) {
+    public static <T0, T1, T2> @Nonnull Tuple3<T0, T1, T2> of(@Nullable T0 t0, @Nullable T1 t1, @Nullable T2 t2) {
         return new Tuple3<>(t0, t1, t2);
     }
 
-    private final T0 t0;
-    private final T1 t1;
-    private final T2 t2;
+    private T0 t0;
+    private T1 t1;
+    private T2 t2;
 
-    private Tuple3(T0 t0, T1 t1, T2 t2) {
+    /**
+     * Constructs a tuple with the given elements.
+     *
+     * @param t0 the first element
+     * @param t1 the second element
+     * @param t2 the third element
+     */
+    protected Tuple3(@Nullable T0 t0, @Nullable T1 t1, @Nullable T2 t2) {
         this.t0 = t0;
         this.t1 = t1;
         this.t2 = t2;
@@ -48,40 +53,51 @@ public final class Tuple3<T0, T1, T2> {
     /**
      * Returns the first element.
      *
-     * @return the first element
+     * @return the first element, may be {@code null}
      */
-    public T0 get0() {
+    public @Nullable T0 get0() {
         return t0;
     }
 
     /**
      * Returns the second element.
      *
-     * @return the second element
+     * @return the second element, may be {@code null}
      */
-    public T1 get1() {
+    public @Nullable T1 get1() {
         return t1;
     }
 
     /**
      * Returns the third element.
      *
-     * @return the third element
+     * @return the third element, may be {@code null}
      */
-    public T2 get2() {
+    public @Nullable T2 get2() {
         return t2;
     }
 
+    protected final void set0Value(@Nullable T0 t0) {
+        this.t0 = t0;
+    }
+
+    protected final void set1Value(@Nullable T1 t1) {
+        this.t1 = t1;
+    }
+
+    protected final void set2Value(@Nullable T2 t2) {
+        this.t2 = t2;
+    }
+
     /**
-     * Returns {@code true} if the given object is an instance of {@code Tuple3} and the elements at corresponding
-     * positions are equal according to {@link Objects#equals(Object, Object)}. Otherwise, returns {@code false}.
+     * Returns whether the given object is a tuple with equal elements.
      *
-     * @param o the given object to be compared
+     * @param o the given object to compare
      * @return whether the given object is equal to this tuple
      */
     @Override
     public boolean equals(Object o) {
-        if (o == this) {
+        if (this == o) {
             return true;
         }
         if (!(o instanceof Tuple3<?, ?, ?>)) {
@@ -89,37 +105,31 @@ public final class Tuple3<T0, T1, T2> {
         }
         @SuppressWarnings("PatternVariableCanBeUsed")
         Tuple3<?, ?, ?> other = (Tuple3<?, ?, ?>) o;
-        return Objects.equals(t0, other.t0) && Objects.equals(t1, other.t1) && Objects.equals(t2, other.t2);
+        return Objects.equals(get0(), other.get0())
+            && Objects.equals(get1(), other.get1())
+            && Objects.equals(get2(), other.get2());
     }
 
     /**
-     * Returns the hash code value for this tuple. The hash code is computed as follows:
-     * <pre>
-     *     int result = Objects.hashCode(t0);
-     *     result = 31 * result + Objects.hashCode(t1);
-     *     result = 31 * result + Objects.hashCode(t2);
-     * </pre>
+     * Returns the hash code of this tuple, computed from its elements.
      *
-     * @return the hash code value for this tuple
+     * @return the hash code of this tuple
      */
     @Override
     public int hashCode() {
-        int result = Objects.hashCode(t0);
-        result = 31 * result + Objects.hashCode(t1);
-        result = 31 * result + Objects.hashCode(t2);
+        int result = Objects.hashCode(get0());
+        result = 31 * result + Objects.hashCode(get1());
+        result = 31 * result + Objects.hashCode(get2());
         return result;
     }
 
     /**
-     * Returns a string representation of this tuple.
-     * <p>
-     * The string representation has the form {@code [t0, t1, t2]}, where {@code t0}, {@code t1}, and {@code t2} are the
-     * first, second, and third elements, respectively.
+     * Returns the string representation of this tuple, in the form {@code [t0, t1, t2]}.
      *
      * @return the string representation of this tuple
      */
     @Override
     public String toString() {
-        return "[" + t0 + ", " + t1 + ", " + t2 + "]";
+        return "[" + get0() + ", " + get1() + ", " + get2() + "]";
     }
 }

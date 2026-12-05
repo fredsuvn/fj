@@ -15,7 +15,6 @@
  * Extensions for function, value and option:
  * <ul>
  *     <li>{@link space.sunqian.fs.base.function}</li>
- *     <li>{@link space.sunqian.fs.base.value}</li>
  *     <li>{@link space.sunqian.fs.base.option}</li>
  * </ul>
  * <p>

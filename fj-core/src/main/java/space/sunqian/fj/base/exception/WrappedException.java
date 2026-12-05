@@ -3,17 +3,19 @@ package space.sunqian.fj.base.exception;
 import space.sunqian.annotation.Nonnull;
 
 /**
- * This runtime exception is used to wrap a non-runtime exception. The {@link #getCause()} method returns the wrapped
- * original cause.
+ * Thrown to wrap a non-runtime exception; the original exception is available from {@link #getCause()}.
  *
  * @author sunqian
  */
 public class WrappedException extends FjRuntimeException {
 
+    @SuppressWarnings("MissingSerialAnnotation")
+    private static final long serialVersionUID = 1L;
+
     /**
-     * Constructs with the original cause.
+     * Constructs an exception with the given cause.
      *
-     * @param cause the original cause
+     * @param cause the given cause
      */
     public WrappedException(@Nonnull Throwable cause) {
         super(cause);

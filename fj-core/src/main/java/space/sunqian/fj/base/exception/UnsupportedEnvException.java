@@ -3,42 +3,45 @@ package space.sunqian.fj.base.exception;
 import space.sunqian.annotation.Nullable;
 
 /**
- * This runtime exception is typically used for checking whether the current environment is supported.
+ * Thrown when the current environment is not supported.
  *
  * @author sunqian
  */
 public class UnsupportedEnvException extends FjRuntimeException {
 
+    @SuppressWarnings("MissingSerialAnnotation")
+    private static final long serialVersionUID = 1L;
+
     /**
-     * Empty constructor.
+     * Constructs an exception with no message.
      */
     public UnsupportedEnvException() {
         super();
     }
 
     /**
-     * Constructs with the message.
+     * Constructs an exception with the given message.
      *
-     * @param message the message
+     * @param message the given message
      */
     public UnsupportedEnvException(@Nullable String message) {
         super(message);
     }
 
     /**
-     * Constructs with the message and cause.
+     * Constructs an exception with the given message and cause.
      *
-     * @param message the message
-     * @param cause   the cause
+     * @param message the given message
+     * @param cause   the given cause
      */
     public UnsupportedEnvException(@Nullable String message, @Nullable Throwable cause) {
         super(message, cause);
     }
 
     /**
-     * Constructs with the cause.
+     * Constructs an exception with the given cause.
      *
-     * @param cause the cause
+     * @param cause the given cause
      */
     public UnsupportedEnvException(@Nullable Throwable cause) {
         super(cause);

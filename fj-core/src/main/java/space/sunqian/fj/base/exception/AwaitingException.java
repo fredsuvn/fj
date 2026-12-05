@@ -7,83 +7,81 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 
 /**
- * This runtime exception is typically used for wrapping exceptions thrown during the await operation. The
- * {@link #getCause()} method returns the wrapped original cause (if any).
+ * Thrown when an await operation fails; the original exception is available from {@link #getCause()}.
  *
  * @author sunqian
  */
 public class AwaitingException extends FjRuntimeException {
 
+    @SuppressWarnings("MissingSerialAnnotation")
+    private static final long serialVersionUID = 1L;
+
     /**
-     * Empty constructor.
+     * Constructs an exception with no message.
      */
     public AwaitingException() {
         super();
     }
 
     /**
-     * Constructs with the message.
+     * Constructs an exception with the given message.
      *
-     * @param message the message
+     * @param message the given message
      */
     public AwaitingException(@Nullable String message) {
         super(message);
     }
 
     /**
-     * Constructs with the message and cause.
+     * Constructs an exception with the given message and cause.
      *
-     * @param message the message
-     * @param cause   the cause
+     * @param message the given message
+     * @param cause   the given cause
      */
     public AwaitingException(@Nullable String message, @Nullable Throwable cause) {
         super(message, cause);
     }
 
     /**
-     * Constructs with the cause.
+     * Constructs an exception with the given cause.
      *
-     * @param cause the cause
+     * @param cause the given cause
      */
     public AwaitingException(@Nullable Throwable cause) {
         super(cause);
     }
 
     /**
-     * Returns {@code true} if this exception is caused by a {@link CancellationException}, and the {@link #getCause()}
-     * will returns the {@link CancellationException}.
+     * Returns whether this exception was caused by a {@link CancellationException}.
      *
-     * @return {@code true} if this exception is caused by a {@link CancellationException}
+     * @return whether this exception was caused by a {@link CancellationException}
      */
     public boolean isCausedByCancellation() {
         return getCause() instanceof CancellationException;
     }
 
     /**
-     * Returns {@code true} if this exception is caused by a {@link ExecutionException}, and the {@link #getCause()}
-     * will returns the {@link ExecutionException}.
+     * Returns whether this exception was caused by an {@link ExecutionException}.
      *
-     * @return {@code true} if this exception is caused by a {@link ExecutionException}
+     * @return whether this exception was caused by an {@link ExecutionException}
      */
     public boolean isCausedByExecution() {
         return getCause() instanceof ExecutionException;
     }
 
     /**
-     * Returns {@code true} if this exception is caused by a {@link InterruptedException}, and the {@link #getCause()}
-     * will returns the {@link InterruptedException}.
+     * Returns whether this exception was caused by an {@link InterruptedException}.
      *
-     * @return {@code true} if this exception is caused by a {@link InterruptedException}
+     * @return whether this exception was caused by an {@link InterruptedException}
      */
     public boolean isCausedByInterruption() {
         return getCause() instanceof InterruptedException;
     }
 
     /**
-     * Returns {@code true} if this exception is caused by a {@link TimeoutException}, and the {@link #getCause()} will
-     * returns the {@link TimeoutException}.
+     * Returns whether this exception was caused by a {@link TimeoutException}.
      *
-     * @return {@code true} if this exception is caused by a {@link TimeoutException}
+     * @return whether this exception was caused by a {@link TimeoutException}
      */
     public boolean isCausedByTimeout() {
         return getCause() instanceof TimeoutException;

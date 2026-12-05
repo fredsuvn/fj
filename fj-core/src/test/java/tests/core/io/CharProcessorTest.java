@@ -7,7 +7,7 @@ import internal.utils.ReadOps;
 import internal.utils.TestReader;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.base.value.IntVar;
+import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.CharProcessor;
 import space.sunqian.fj.io.CharReader;
@@ -77,7 +77,7 @@ public class CharProcessorTest implements DataGen, Asserter {
     }
 
     private void testProcess(int totalSize, int readBlockSize, int limit) throws Exception {
-        IntVar endCount = IntVar.of(0);
+        MRef<Integer> endCount = MRef.of(0);
         char[] data = randomChars(totalSize);
         char[] limitedData = Arrays.copyOf(data, dstSize(totalSize, limit));
         char[] timesData = timesData(data);
@@ -101,7 +101,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 totalSize == 0 ? -1 : totalSize
             );
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
             assertEquals(
                 CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
                     .transformer(timesTransformer(readBlockSize, endCount))
@@ -110,7 +110,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 actualSize(totalSize, limit)
             );
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // to OutputStream
@@ -138,7 +138,7 @@ public class CharProcessorTest implements DataGen, Asserter {
             assertEquals(2, endCount.get());
             assertArrayEquals(builder.toCharArray(), timesData);
             builder.reset();
-            endCount.clear();
+            endCount.set(0);
             assertEquals(
                 CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
                     .transformer(timesTransformer(readBlockSize, endCount))
@@ -149,7 +149,7 @@ public class CharProcessorTest implements DataGen, Asserter {
             assertEquals(2, endCount.get());
             assertArrayEquals(builder.toCharArray(), limitedTimesData);
             builder.reset();
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // to array
@@ -176,7 +176,7 @@ public class CharProcessorTest implements DataGen, Asserter {
             );
             assertEquals(2, endCount.get());
             assertArrayEquals(dst, timesData);
-            endCount.clear();
+            endCount.set(0);
             dst = new char[dstSize(totalSize, limit) * 4];
             assertEquals(
                 CharProcessor.from(CharBuffer.wrap(data)).readBlockSize(readBlockSize).readLimit(limit)
@@ -187,7 +187,7 @@ public class CharProcessorTest implements DataGen, Asserter {
             );
             assertEquals(2, endCount.get());
             assertArrayEquals(dst, limitedTimesData);
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // to array offset
@@ -217,7 +217,7 @@ public class CharProcessorTest implements DataGen, Asserter {
             );
             assertEquals(2, endCount.get());
             assertArrayEquals(Arrays.copyOfRange(dst, 5, dst.length), timesData);
-            endCount.clear();
+            endCount.set(0);
             dst = new char[limitedTimesData.length + 5];
             assertEquals(
                 CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
@@ -231,7 +231,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 Arrays.copyOfRange(dst, 5, dst.length),
                 limitedTimesData
             );
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // to buffer
@@ -261,7 +261,7 @@ public class CharProcessorTest implements DataGen, Asserter {
             );
             assertEquals(2, endCount.get());
             assertArrayEquals(BufferKit.copyContent((CharBuffer) dst.flip()), timesData);
-            endCount.clear();
+            endCount.set(0);
             dst = CharBuffer.allocate(limitedTimesData.length);
             assertEquals(
                 CharProcessor.from(new String(data), 0, data.length).readBlockSize(readBlockSize).readLimit(limit)
@@ -275,7 +275,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 BufferKit.copyContent((CharBuffer) dst.flip()),
                 limitedTimesData
             );
-            endCount.clear();
+            endCount.set(0);
         }
     }
 
@@ -309,7 +309,7 @@ public class CharProcessorTest implements DataGen, Asserter {
     }
 
     private void testAsInputStreamAndReader(int totalSize, int readBlockSize, int limit) throws Exception {
-        IntVar endCount = IntVar.of(0);
+        MRef<Integer> endCount = MRef.of(0);
         char[] data = randomChars(totalSize);
         char[] limitedData = Arrays.copyOf(data, dstSize(totalSize, limit));
         char[] timesData = timesData(data);
@@ -331,7 +331,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 timesData.length == 0 ? null : timesData
             );
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
             assertArrayEquals(
                 IOKit.read(CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
                     .transformer(timesTransformer(readBlockSize, endCount))
@@ -340,7 +340,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 limitedTimesData.length == 0 ? null : limitedTimesData
             );
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
             IOImplsTest.testReader(
                 CharProcessor.from(data).readBlockSize(readBlockSize).asReader(),
                 data,
@@ -360,7 +360,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 false, true, false
             );
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
             IOImplsTest.testReader(
                 CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
                     .transformer(timesTransformer(readBlockSize, endCount))
@@ -370,7 +370,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 false, true, false
             );
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // for empty
@@ -428,7 +428,7 @@ public class CharProcessorTest implements DataGen, Asserter {
             assertArrayEquals(readData.array(), timesData);
             assertTrue(readData.end());
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
             readData = CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
                 .transformer(timesTransformer(readBlockSize, endCount))
                 .transformer(timesTransformer(readBlockSize, endCount))
@@ -436,7 +436,7 @@ public class CharProcessorTest implements DataGen, Asserter {
             assertArrayEquals(readData.array(), limitedTimesData);
             assertTrue(readData.end());
             assertEquals(2, endCount.get());
-            endCount.clear();
+            endCount.set(0);
         }
     }
 
@@ -454,10 +454,10 @@ public class CharProcessorTest implements DataGen, Asserter {
         return Math.min(totalSize, limit);
     }
 
-    private CharTransformer timesTransformer(int readBlockSize, IntVar endCount) {
+    private CharTransformer timesTransformer(int readBlockSize, MRef<Integer> endCount) {
         return CharTransformer.withFixedSize((d, e) -> {
             if (e) {
-                endCount.incrementAndGet();
+                incrementAndGet(endCount);
             }
             CharBuffer ret = CharBuffer.allocate(d.remaining() * 2);
             while (d.hasRemaining()) {
@@ -515,7 +515,7 @@ public class CharProcessorTest implements DataGen, Asserter {
     }
 
     private void testResidualSizeTransformer(int totalSize, int readBlockSize, int blockSize) throws Exception {
-        IntVar endCount = IntVar.of(0);
+        MRef<Integer> endCount = MRef.of(0);
         char[] data = randomChars(totalSize);
         CharArrayWriter builder = new CharArrayWriter();
         {
@@ -524,7 +524,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 CharProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(CharTransformer.withFixedSize((d, e) -> {
                         if (e) {
-                            endCount.incrementAndGet();
+                            incrementAndGet(endCount);
                         } else {
                             assertEquals(d.remaining(), blockSize);
                         }
@@ -536,7 +536,7 @@ public class CharProcessorTest implements DataGen, Asserter {
             assertArrayEquals(builder.toCharArray(), data);
             assertEquals(1, endCount.get());
             builder.reset();
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // MultipleSizeHandler
@@ -544,7 +544,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 CharProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(CharTransformer.withMultipleSize((d, e) -> {
                         if (e) {
-                            endCount.incrementAndGet();
+                            incrementAndGet(endCount);
                         } else {
                             assertEquals(0, d.remaining() % blockSize);
                         }
@@ -556,7 +556,7 @@ public class CharProcessorTest implements DataGen, Asserter {
             assertArrayEquals(builder.toCharArray(), data);
             assertEquals(1, endCount.get());
             builder.reset();
-            endCount.clear();
+            endCount.set(0);
         }
     }
 
@@ -572,7 +572,7 @@ public class CharProcessorTest implements DataGen, Asserter {
     }
 
     private void testBufferedTransformer(int totalSize, int readBlockSize) throws Exception {
-        IntVar endCount = IntVar.of(0);
+        MRef<Integer> endCount = MRef.of(0);
         char[] data = randomChars(totalSize);
         CharArrayWriter builder = new CharArrayWriter();
         {
@@ -581,7 +581,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 CharProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(CharTransformer.withBuffered((d, e) -> {
                         if (e) {
-                            endCount.incrementAndGet();
+                            incrementAndGet(endCount);
                             return d;
                         }
                         return null;
@@ -592,7 +592,7 @@ public class CharProcessorTest implements DataGen, Asserter {
             assertArrayEquals(builder.toCharArray(), data);
             assertEquals(1, endCount.get());
             builder.reset();
-            endCount.clear();
+            endCount.set(0);
         }
     }
 
@@ -608,7 +608,7 @@ public class CharProcessorTest implements DataGen, Asserter {
     }
 
     private void testToMethods(int totalSize, int readBlockSize) throws Exception {
-        IntVar endCount = IntVar.of(0);
+        MRef<Integer> endCount = MRef.of(0);
         char[] data = randomChars(totalSize, 'a', 'z');
         String str = new String(data);
         {
@@ -617,7 +617,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 CharProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(CharTransformer.withBuffered((d, e) -> {
                         if (e) {
-                            endCount.incrementAndGet();
+                            incrementAndGet(endCount);
                             return d;
                         }
                         return null;
@@ -626,7 +626,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 data
             );
             assertEquals(1, endCount.get());
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // to buffer
@@ -634,7 +634,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 CharProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(CharTransformer.withBuffered((d, e) -> {
                         if (e) {
-                            endCount.incrementAndGet();
+                            incrementAndGet(endCount);
                             return d;
                         }
                         return null;
@@ -643,7 +643,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 CharBuffer.wrap(data)
             );
             assertEquals(1, endCount.get());
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // to string
@@ -651,7 +651,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 CharProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(CharTransformer.withBuffered((d, e) -> {
                         if (e) {
-                            endCount.incrementAndGet();
+                            incrementAndGet(endCount);
                             return d;
                         }
                         return null;
@@ -660,7 +660,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 str
             );
             assertEquals(1, endCount.get());
-            endCount.clear();
+            endCount.set(0);
         }
         {
             // toEncoder
@@ -668,7 +668,7 @@ public class CharProcessorTest implements DataGen, Asserter {
                 CharProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(CharTransformer.withBuffered((d, e) -> {
                         if (e) {
-                            endCount.incrementAndGet();
+                            incrementAndGet(endCount);
                             return d;
                         }
                         return null;
@@ -678,7 +678,13 @@ public class CharProcessorTest implements DataGen, Asserter {
                 str
             );
             assertEquals(1, endCount.get());
-            endCount.clear();
+            endCount.set(0);
         }
     }
+    private static int incrementAndGet(MRef<Integer> ref) {
+        int value = ref.get() + 1;
+        ref.set(value);
+        return value;
+    }
+
 }

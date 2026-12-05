@@ -11,34 +11,42 @@ public class EnumTest {
 
     @Test
     public void testFindEnumByName() {
-        // Test finding enum by name
-        assertEquals(X.A, EnumKit.findEnum(X.class, "A"));
-        assertEquals(X.B, EnumKit.findEnum(X.class, "B"));
-        assertEquals(X.C, EnumKit.findEnum(X.class, "C"));
-
-        // Test with non-existent name
-        assertNull(EnumKit.findEnum(X.class, "D"));
-
-        // Test with non-enum class
-        assertNull(EnumKit.findEnum(Fj.as(String.class), "D"));
+        {
+            // existing names
+            assertEquals(Sample.A, EnumKit.findEnum(Sample.class, "A"));
+            assertEquals(Sample.B, EnumKit.findEnum(Sample.class, "B"));
+            assertEquals(Sample.C, EnumKit.findEnum(Sample.class, "C"));
+        }
+        {
+            // unknown name
+            assertNull(EnumKit.findEnum(Sample.class, "D"));
+        }
+        {
+            // non-enum type
+            assertNull(EnumKit.findEnum(Fj.as(String.class), "A"));
+        }
     }
 
     @Test
-    public void testFindEnumByOrdinal() {
-        // Test finding enum by ordinal
-        assertEquals(X.A, EnumKit.findEnum(X.class, 0));
-        assertEquals(X.B, EnumKit.findEnum(X.class, 1));
-        assertEquals(X.C, EnumKit.findEnum(X.class, 2));
-
-        // Test with out-of-bounds ordinal
-        assertNull(EnumKit.findEnum(X.class, 3));
-        assertNull(EnumKit.findEnum(X.class, -1));
-
-        // Test with non-enum class
-        assertNull(EnumKit.findEnum(Fj.as(String.class), 3));
+    public void testFindEnumByIndex() {
+        {
+            // existing indexes
+            assertEquals(Sample.A, EnumKit.findEnum(Sample.class, 0));
+            assertEquals(Sample.B, EnumKit.findEnum(Sample.class, 1));
+            assertEquals(Sample.C, EnumKit.findEnum(Sample.class, 2));
+        }
+        {
+            // out-of-bounds indexes
+            assertNull(EnumKit.findEnum(Sample.class, 3));
+            assertNull(EnumKit.findEnum(Sample.class, -1));
+        }
+        {
+            // non-enum type
+            assertNull(EnumKit.findEnum(Fj.as(String.class), 0));
+        }
     }
 
-    enum X {
+    enum Sample {
         A, B, C;
     }
 }

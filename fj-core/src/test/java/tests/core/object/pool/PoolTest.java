@@ -3,10 +3,10 @@ package tests.core.object.pool;
 import internal.utils.Asserter;
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.base.value.IntVar;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.object.pool.ObjectPoolException;
 import space.sunqian.fj.object.pool.SimplePool;
+import space.sunqian.fj.base.lang.MRef;
 
 import java.time.Duration;
 import java.util.Collections;
@@ -50,18 +50,18 @@ public class PoolTest implements Asserter, TestPrint {
     private void testNormalCase() throws Exception {
         class X {}
 
-        IntVar counter = IntVar.of(0);
-        IntVar destroyCounter = IntVar.of(0);
+        MRef<Integer> counter = MRef.of(0);
+        MRef<Integer> destroyCounter = MRef.of(0);
         X[] xs = new X[5];
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(2)
             .maxSize(5)
             .idleTimeout(Duration.ofHours(99))
             .supplier(() -> {
-                counter.incrementAndGet();
+                incrementAndGet(counter);
                 return new X();
             })
-            .destroyer(t -> destroyCounter.incrementAndGet())
+            .destroyer(t -> incrementAndGet(destroyCounter))
             .build();
 
         assertFalse(pool.isClosed());
@@ -124,13 +124,13 @@ public class PoolTest implements Asserter, TestPrint {
     private void testInitFailed() {
         class X {}
 
-        IntVar counter = IntVar.of(0);
+        MRef<Integer> counter = MRef.of(0);
         X[] xs = new X[5];
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(5)
             .idleTimeout(Duration.ofHours(99).toMillis())
             .supplier(() -> {
-                int count = counter.getAndIncrement();
+                int count = getAndIncrement(counter);
                 if (count >= 2) {
                     throw new ObjectPoolException();
                 }
@@ -151,13 +151,13 @@ public class PoolTest implements Asserter, TestPrint {
     private void testInitFailedAndDiscardFailed() {
         class X {}
 
-        IntVar counter = IntVar.of(0);
+        MRef<Integer> counter = MRef.of(0);
         X[] xs = new X[5];
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(5)
             .idleTimeout(Duration.ofHours(99).toMillis())
             .supplier(() -> {
-                int count = counter.getAndIncrement();
+                int count = getAndIncrement(counter);
                 if (count >= 2) {
                     throw new ObjectPoolException();
                 }
@@ -178,13 +178,13 @@ public class PoolTest implements Asserter, TestPrint {
     private void testDestroyFailed() {
         class X {}
 
-        IntVar counter = IntVar.of(0);
+        MRef<Integer> counter = MRef.of(0);
         X[] xs = new X[5];
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(5)
             .idleTimeout(Duration.ofHours(99))
             .supplier(() -> {
-                int count = counter.getAndIncrement();
+                int count = getAndIncrement(counter);
                 if (count >= 2) {
                     throw new ObjectPoolException();
                 }
@@ -202,13 +202,13 @@ public class PoolTest implements Asserter, TestPrint {
     private void testValidatorFalse() {
         class X {}
 
-        IntVar counter = IntVar.of(0);
+        MRef<Integer> counter = MRef.of(0);
         X[] xs = new X[5];
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(2)
             .idleTimeout(Duration.ofHours(99))
             .supplier(() -> {
-                int count = counter.getAndIncrement();
+                int count = getAndIncrement(counter);
                 if (count >= 3) {
                     throw new ObjectPoolException();
                 }
@@ -233,13 +233,13 @@ public class PoolTest implements Asserter, TestPrint {
     private void testReleaseValidatorFalse() {
         class X {}
 
-        IntVar counter = IntVar.of(0);
+        MRef<Integer> counter = MRef.of(0);
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(5)
             .idleTimeout(Duration.ofHours(99))
             .supplier(() -> new X())
             .validator(t -> {
-                int count = counter.getAndIncrement();
+                int count = getAndIncrement(counter);
                 return count == 0;
             })
             .build();
@@ -254,13 +254,13 @@ public class PoolTest implements Asserter, TestPrint {
     private void testReleaseError() {
         class X {}
 
-        IntVar counter = IntVar.of(0);
+        MRef<Integer> counter = MRef.of(0);
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(5)
             .idleTimeout(Duration.ofHours(99))
             .supplier(() -> new X())
             .validator(t -> {
-                int count = counter.getAndIncrement();
+                int count = getAndIncrement(counter);
                 if (count == 0) {
                     return true;
                 } else {
@@ -330,12 +330,12 @@ public class PoolTest implements Asserter, TestPrint {
     private void testCleanValidatorFalse() {
         class X {}
 
-        IntVar counter = IntVar.of(0);
+        MRef<Integer> counter = MRef.of(0);
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(5)
             .idleTimeout(1)
             .supplier(() -> {
-                counter.getAndIncrement();
+                getAndIncrement(counter);
                 return new X();
             })
             .validator(t -> false)
@@ -357,14 +357,14 @@ public class PoolTest implements Asserter, TestPrint {
     private void testCleanNoTimeout() {
         class X {}
 
-        IntVar counter = IntVar.of(0);
+        MRef<Integer> counter = MRef.of(0);
         X[] xs = new X[5];
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(1)
             .maxSize(5)
             .idleTimeout(Duration.ofHours(99))
             .supplier(() -> {
-                counter.getAndIncrement();
+                getAndIncrement(counter);
                 return new X();
             })
             .build();
@@ -394,13 +394,13 @@ public class PoolTest implements Asserter, TestPrint {
     private void testCleanError() {
         class X {}
 
-        IntVar counter = IntVar.of(0);
+        MRef<Integer> counter = MRef.of(0);
         X[] xs = new X[5];
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(5)
             .idleTimeout(Duration.ofHours(99))
             .supplier(() -> {
-                int c = counter.getAndIncrement();
+                int c = getAndIncrement(counter);
                 xs[c] = new X();
                 return xs[c];
             })
@@ -457,5 +457,15 @@ public class PoolTest implements Asserter, TestPrint {
     }
 
     private static final class XException extends RuntimeException {
+    }
+    private static int incrementAndGet(MRef<Integer> ref) {
+        int value = ref.get() + 1;
+        ref.set(value);
+        return value;
+    }
+    private static int getAndIncrement(MRef<Integer> ref) {
+        int value = ref.get();
+        ref.set(value + 1);
+        return value;
     }
 }

@@ -13,11 +13,11 @@ import java.io.StringWriter;
 public class ThrowKit {
 
     /**
-     * Returns the stack trace info of the given throwable as string. The content of the trace info equals to the
-     * content of {@link Throwable#printStackTrace()}.
+     * Returns the stack trace of the given throwable as a string, in the same format as
+     * {@link Throwable#printStackTrace()}.
      *
      * @param throwable the given throwable
-     * @return the stack trace info of the given throwable as string
+     * @return the stack trace of the given throwable as a string
      */
     public static @Nonnull String toString(@Nonnull Throwable throwable) {
         StringWriter sw = new StringWriter();

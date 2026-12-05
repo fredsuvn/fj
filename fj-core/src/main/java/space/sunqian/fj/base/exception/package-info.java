@@ -1,5 +1,5 @@
 /**
- * Provides utilities and common exceptions.
+ * Common exceptions and throwable utilities.
  * <p>
  * Utilities:
  * <ul>
@@ -7,18 +7,23 @@
  * </ul>
  * Root exceptions:
  * <ul>
- *     <li>{@link FjException}</li>
- *     <li>{@link FjRuntimeException}</li>
+ *     <li>{@link FjException}: the root checked exception;</li>
+ *     <li>{@link FjRuntimeException}: the root runtime exception.</li>
  * </ul>
- * Other exceptions:
+ * Runtime exceptions:
  * <ul>
  *     <li>{@link AwaitingException}</li>
  *     <li>{@link WrappedException}</li>
+ *     <li>{@link UnreachablePointException}</li>
+ *     <li>{@link UnsupportedEnvException}</li>
+ * </ul>
+ * Unknown type exceptions:
+ * <ul>
  *     <li>{@link UnknownTypeException}</li>
  *     <li>{@link UnknownArrayTypeException}</li>
  *     <li>{@link UnknownPrimitiveTypeException}</li>
- *     <li>{@link UnreachablePointException}</li>
  * </ul>
+ *
+ * @author sunqian
  */
 package space.sunqian.fj.base.exception;
-

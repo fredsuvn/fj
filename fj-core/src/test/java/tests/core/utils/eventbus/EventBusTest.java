@@ -1,12 +1,11 @@
 package tests.core.utils.eventbus;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.base.value.IntVar;
-import space.sunqian.fj.base.value.Var;
 import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.utils.eventbus.EventBus;
 import space.sunqian.fj.utils.eventbus.EventBusException;
+import space.sunqian.fj.base.lang.MRef;
 
 import java.util.function.Consumer;
 
@@ -18,15 +17,15 @@ public class EventBusTest {
     @Test
     public void testEventBusWithIntegerEvents() throws Exception {
         EventBus eventBus = EventBus.newEventBus();
-        IntVar iCounter = IntVar.of(0);
+        MRef<Integer> iCounter = MRef.of(0);
 
         Consumer<Integer> iConsumer1 = integer -> {
             if (integer.equals(3)) {
                 throw new EventBusException();
             }
-            iCounter.add(integer);
+            iCounter.set(iCounter.get() + integer);
         };
-        Consumer<Integer> iConsumer2 = iCounter::add;
+        Consumer<Integer> iConsumer2 = i -> iCounter.set(iCounter.get() + i);
 
         eventBus.register(Integer.class, iConsumer1);
         eventBus.register(Integer.class, iConsumer2);
@@ -40,15 +39,15 @@ public class EventBusTest {
     @Test
     public void testEventBusWithExceptionHandling() throws Exception {
         EventBus eventBus = EventBus.newEventBus();
-        IntVar iCounter = IntVar.of(0);
+        MRef<Integer> iCounter = MRef.of(0);
 
         Consumer<Integer> iConsumer1 = integer -> {
             if (integer.equals(3)) {
                 throw new EventBusException();
             }
-            iCounter.add(integer);
+            iCounter.set(iCounter.get() + integer);
         };
-        Consumer<Integer> iConsumer2 = iCounter::add;
+        Consumer<Integer> iConsumer2 = i -> iCounter.set(iCounter.get() + i);
 
         eventBus.register(Integer.class, iConsumer1);
         eventBus.register(Integer.class, iConsumer2);
@@ -59,15 +58,15 @@ public class EventBusTest {
     @Test
     public void testEventBusWithChainDispatchMode() throws Exception {
         EventBus eventBus = EventBus.newEventBus();
-        IntVar iCounter = IntVar.of(0);
+        MRef<Integer> iCounter = MRef.of(0);
 
         Consumer<Integer> iConsumer1 = integer -> {
             if (integer.equals(3)) {
                 throw new EventBusException();
             }
-            iCounter.add(integer);
+            iCounter.set(iCounter.get() + integer);
         };
-        Consumer<Integer> iConsumer2 = iCounter::add;
+        Consumer<Integer> iConsumer2 = i -> iCounter.set(iCounter.get() + i);
 
         eventBus.register(Integer.class, iConsumer1);
         eventBus.register(Integer.class, iConsumer2);
@@ -81,7 +80,7 @@ public class EventBusTest {
     @Test
     public void testEventBusWithStringEvents() throws Exception {
         EventBus eventBus = EventBus.newEventBus();
-        Var<String> strVar = Var.of("");
+        MRef<String> strVar = MRef.of("");
 
         Consumer<String> strConsumer = strVar::set;
         eventBus.register(MapKit.map(
@@ -97,16 +96,16 @@ public class EventBusTest {
     @Test
     public void testEventBusWithUnregister() throws Exception {
         EventBus eventBus = EventBus.newEventBus();
-        IntVar iCounter = IntVar.of(0);
-        Var<String> strVar = Var.of("");
+        MRef<Integer> iCounter = MRef.of(0);
+        MRef<String> strVar = MRef.of("");
 
         Consumer<Integer> iConsumer1 = integer -> {
             if (integer.equals(3)) {
                 throw new EventBusException();
             }
-            iCounter.add(integer);
+            iCounter.set(iCounter.get() + integer);
         };
-        Consumer<Integer> iConsumer2 = iCounter::add;
+        Consumer<Integer> iConsumer2 = i -> iCounter.set(iCounter.get() + i);
         Consumer<String> strConsumer = strVar::set;
 
         eventBus.register(Integer.class, iConsumer1);

@@ -3,8 +3,8 @@ package space.sunqian.fj.cache;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.value.Val;
-import space.sunqian.fj.base.value.Var;
+import space.sunqian.fj.base.lang.MRef;
+import space.sunqian.fj.base.lang.Ref;
 
 import java.lang.ref.PhantomReference;
 import java.lang.ref.Reference;
@@ -230,8 +230,8 @@ final class SimpleCacheBack {
         }
 
         @Override
-        public @Nullable Val<V> getVal(@Nonnull K key) {
-            Var<Object> var = Var.of(null);
+        public @Nullable Ref<V> getVal(@Nonnull K key) {
+            MRef<Object> var = MRef.of(null);
             V v = cacheMap.computeIfAbsent(key, k -> {
                 var.set(NONE);
                 return null;
@@ -239,7 +239,7 @@ final class SimpleCacheBack {
             if (var.get() == NONE) {
                 return null;
             }
-            return Val.of(v);
+            return Ref.of(v);
         }
 
         @Override
@@ -248,13 +248,13 @@ final class SimpleCacheBack {
         }
 
         @Override
-        public @Nullable Val<V> getVal(
+        public @Nullable Ref<V> getVal(
             @Nonnull K key,
-            @Nonnull Function<? super @Nonnull K, ? extends @Nullable Val<? extends V>> loader
+            @Nonnull Function<? super @Nonnull K, ? extends @Nullable Ref<? extends V>> loader
         ) {
-            Var<Object> var = Var.of(null);
+            MRef<Object> var = MRef.of(null);
             V v = cacheMap.computeIfAbsent(key, k -> {
-                Val<? extends V> newV = loader.apply(key);
+                Ref<? extends V> newV = loader.apply(key);
                 if (newV == null) {
                     var.set(NONE);
                     return null;
@@ -265,7 +265,7 @@ final class SimpleCacheBack {
             if (var.get() == NONE) {
                 return null;
             }
-            return Val.of(v);
+            return Ref.of(v);
         }
 
         @Override

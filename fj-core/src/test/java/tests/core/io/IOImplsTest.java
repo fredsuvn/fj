@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.base.value.IntVar;
 import space.sunqian.fj.io.ByteReader;
 import space.sunqian.fj.io.CharReader;
 import space.sunqian.fj.io.DoReadReader;
@@ -17,6 +16,7 @@ import space.sunqian.fj.io.DoWriteStream;
 import space.sunqian.fj.io.DoWriteWriter;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
+import space.sunqian.fj.base.lang.MRef;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -1100,7 +1100,7 @@ public class IOImplsTest implements DataGen {
             assertThrows(IndexOutOfBoundsException.class, () -> new In().read(new char[1], 0, 2));
         }
         {
-            IntVar v = IntVar.of(0);
+            MRef<Integer> v = MRef.of(0);
             class Out extends DoWriteStream {
 
                 @Override
@@ -1122,7 +1122,7 @@ public class IOImplsTest implements DataGen {
             assertThrows(IndexOutOfBoundsException.class, () -> new Out().write(new byte[1], 0, 2));
         }
         {
-            IntVar v = IntVar.of(0);
+            MRef<Integer> v = MRef.of(0);
             class Out extends DoWriteWriter {
 
                 @Override

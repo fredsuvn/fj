@@ -3,9 +3,7 @@ package tests.core.dynamic.aspect;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.value.BooleanVar;
-import space.sunqian.fj.base.value.IntVar;
-import space.sunqian.fj.base.value.Var;
+import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.dynamic.aspect.AspectException;
 import space.sunqian.fj.dynamic.aspect.AspectHandler;
 import space.sunqian.fj.dynamic.aspect.AspectMaker;
@@ -21,8 +19,8 @@ public class AsmAspectTest {
 
     @Test
     public void testSimple() {
-        IntVar count = IntVar.of(0);
-        BooleanVar replace = BooleanVar.of(false);
+        MRef<Integer> count = MRef.of(0);
+        MRef<Boolean> replace = MRef.of(false);
         AspectHandler handler = createAspectHandler(count, replace);
 
         testSimpleForClass(count, replace, handler, SimpleCls.class);
@@ -30,7 +28,7 @@ public class AsmAspectTest {
         testAspectException();
     }
 
-    private AspectHandler createAspectHandler(IntVar count, BooleanVar replace) {
+    private AspectHandler createAspectHandler(MRef<Integer> count, MRef<Boolean> replace) {
         return new AspectHandler() {
             @Override
             public boolean needsAspect(@Nonnull Method method) {
@@ -42,7 +40,7 @@ public class AsmAspectTest {
                 if (replace.get()) {
                     args[0] = "b";
                 }
-                count.getAndIncrement();
+                getAndIncrement(count);
             }
 
             @Override
@@ -52,7 +50,7 @@ public class AsmAspectTest {
                 } else {
                     assertEquals("a", args[0]);
                 }
-                count.getAndIncrement();
+                getAndIncrement(count);
                 return result;
             }
 
@@ -63,14 +61,14 @@ public class AsmAspectTest {
                 } else {
                     assertEquals("a", args[0]);
                 }
-                count.getAndIncrement();
+                getAndIncrement(count);
                 Object[] result = (Object[]) args[args.length - 1];
                 return result[0];
             }
         };
     }
 
-    private <T extends SimpleCls> void testSimpleForClass(IntVar count, BooleanVar replace, AspectHandler handler, Class<T> cls) {
+    private <T extends SimpleCls> void testSimpleForClass(MRef<Integer> count, MRef<Boolean> replace, AspectHandler handler, Class<T> cls) {
         testStringMethod(count, replace, handler, cls);
         testVoidMethod(count, replace, handler, cls);
         testBooleanMethod(count, replace, handler, cls);
@@ -84,7 +82,7 @@ public class AsmAspectTest {
         testThrowMethod(count, replace, handler, cls);
     }
 
-    private <T extends SimpleCls> void testStringMethod(IntVar count, BooleanVar replace, AspectHandler handler, Class<T> cls) {
+    private <T extends SimpleCls> void testStringMethod(MRef<Integer> count, MRef<Boolean> replace, AspectHandler handler, Class<T> cls) {
         AspectSpec spec = createAspectSpec(cls, handler);
         SimpleCls sc = spec.newInstance();
 
@@ -111,7 +109,7 @@ public class AsmAspectTest {
         assertAspectSpecProperties(spec, cls, sc, handler);
     }
 
-    private <T extends SimpleCls> void testVoidMethod(IntVar count, BooleanVar replace, AspectHandler handler, Class<T> cls) {
+    private <T extends SimpleCls> void testVoidMethod(MRef<Integer> count, MRef<Boolean> replace, AspectHandler handler, Class<T> cls) {
         AspectSpec spec = createAspectSpec(cls, handler);
         SimpleCls sc = spec.newInstance();
 
@@ -133,7 +131,7 @@ public class AsmAspectTest {
         resetTestVariables(count, replace);
     }
 
-    private <T extends SimpleCls> void testBooleanMethod(IntVar count, BooleanVar replace, AspectHandler handler, Class<T> cls) {
+    private <T extends SimpleCls> void testBooleanMethod(MRef<Integer> count, MRef<Boolean> replace, AspectHandler handler, Class<T> cls) {
         AspectSpec spec = createAspectSpec(cls, handler);
         SimpleCls sc = spec.newInstance();
 
@@ -150,7 +148,7 @@ public class AsmAspectTest {
         resetTestVariables(count, replace);
     }
 
-    private <T extends SimpleCls> void testByteMethod(IntVar count, BooleanVar replace, AspectHandler handler, Class<T> cls) {
+    private <T extends SimpleCls> void testByteMethod(MRef<Integer> count, MRef<Boolean> replace, AspectHandler handler, Class<T> cls) {
         AspectSpec spec = createAspectSpec(cls, handler);
         SimpleCls sc = spec.newInstance();
 
@@ -167,7 +165,7 @@ public class AsmAspectTest {
         resetTestVariables(count, replace);
     }
 
-    private <T extends SimpleCls> void testCharMethod(IntVar count, BooleanVar replace, AspectHandler handler, Class<T> cls) {
+    private <T extends SimpleCls> void testCharMethod(MRef<Integer> count, MRef<Boolean> replace, AspectHandler handler, Class<T> cls) {
         AspectSpec spec = createAspectSpec(cls, handler);
         SimpleCls sc = spec.newInstance();
 
@@ -184,7 +182,7 @@ public class AsmAspectTest {
         resetTestVariables(count, replace);
     }
 
-    private <T extends SimpleCls> void testShortMethod(IntVar count, BooleanVar replace, AspectHandler handler, Class<T> cls) {
+    private <T extends SimpleCls> void testShortMethod(MRef<Integer> count, MRef<Boolean> replace, AspectHandler handler, Class<T> cls) {
         AspectSpec spec = createAspectSpec(cls, handler);
         SimpleCls sc = spec.newInstance();
 
@@ -201,7 +199,7 @@ public class AsmAspectTest {
         resetTestVariables(count, replace);
     }
 
-    private <T extends SimpleCls> void testIntMethod(IntVar count, BooleanVar replace, AspectHandler handler, Class<T> cls) {
+    private <T extends SimpleCls> void testIntMethod(MRef<Integer> count, MRef<Boolean> replace, AspectHandler handler, Class<T> cls) {
         AspectSpec spec = createAspectSpec(cls, handler);
         SimpleCls sc = spec.newInstance();
 
@@ -218,7 +216,7 @@ public class AsmAspectTest {
         resetTestVariables(count, replace);
     }
 
-    private <T extends SimpleCls> void testLongMethod(IntVar count, BooleanVar replace, AspectHandler handler, Class<T> cls) {
+    private <T extends SimpleCls> void testLongMethod(MRef<Integer> count, MRef<Boolean> replace, AspectHandler handler, Class<T> cls) {
         AspectSpec spec = createAspectSpec(cls, handler);
         SimpleCls sc = spec.newInstance();
 
@@ -235,7 +233,7 @@ public class AsmAspectTest {
         resetTestVariables(count, replace);
     }
 
-    private <T extends SimpleCls> void testFloatMethod(IntVar count, BooleanVar replace, AspectHandler handler, Class<T> cls) {
+    private <T extends SimpleCls> void testFloatMethod(MRef<Integer> count, MRef<Boolean> replace, AspectHandler handler, Class<T> cls) {
         AspectSpec spec = createAspectSpec(cls, handler);
         SimpleCls sc = spec.newInstance();
 
@@ -252,7 +250,7 @@ public class AsmAspectTest {
         resetTestVariables(count, replace);
     }
 
-    private <T extends SimpleCls> void testDoubleMethod(IntVar count, BooleanVar replace, AspectHandler handler, Class<T> cls) {
+    private <T extends SimpleCls> void testDoubleMethod(MRef<Integer> count, MRef<Boolean> replace, AspectHandler handler, Class<T> cls) {
         AspectSpec spec = createAspectSpec(cls, handler);
         SimpleCls sc = spec.newInstance();
 
@@ -269,7 +267,7 @@ public class AsmAspectTest {
         resetTestVariables(count, replace);
     }
 
-    private <T extends SimpleCls> void testThrowMethod(IntVar count, BooleanVar replace, AspectHandler handler, Class<T> cls) {
+    private <T extends SimpleCls> void testThrowMethod(MRef<Integer> count, MRef<Boolean> replace, AspectHandler handler, Class<T> cls) {
         AspectSpec spec = createAspectSpec(cls, handler);
         SimpleCls sc = spec.newInstance();
 
@@ -324,12 +322,12 @@ public class AsmAspectTest {
 
     @Test
     public void testComplex() {
-        IntVar count = IntVar.of(0);
+        MRef<Integer> count = MRef.of(0);
         AspectHandler handler = createComplexAspectHandler(count);
         testComplexInteractions(handler, count);
     }
 
-    private AspectHandler createComplexAspectHandler(IntVar count) {
+    private AspectHandler createComplexAspectHandler(MRef<Integer> count) {
         return new AspectHandler() {
             @Override
             public boolean needsAspect(@Nonnull Method method) {
@@ -338,12 +336,12 @@ public class AsmAspectTest {
 
             @Override
             public void beforeInvoking(@Nonnull Method method, @Nullable Object @Nonnull [] args, @Nonnull Object target) throws Throwable {
-                count.getAndIncrement();
+                getAndIncrement(count);
             }
 
             @Override
             public @Nullable Object afterReturning(@Nullable Object result, @Nonnull Method method, @Nullable Object @Nonnull [] args, @Nonnull Object target) throws Throwable {
-                count.getAndIncrement();
+                getAndIncrement(count);
                 return result;
             }
 
@@ -354,7 +352,7 @@ public class AsmAspectTest {
         };
     }
 
-    private void testComplexInteractions(AspectHandler handler, IntVar count) {
+    private void testComplexInteractions(AspectHandler handler, MRef<Integer> count) {
         AspectSpec spec = createAspectSpec(ComplexCls.class, handler);
         ComplexCls cc = spec.newInstance();
 
@@ -380,12 +378,12 @@ public class AsmAspectTest {
 
     @Test
     public void testGeneric() {
-        Var<Object> arg = Var.of(null);
+        MRef<Object> arg = MRef.of(null);
         AspectHandler handler = createGenericAspectHandler(arg);
         testGenericInteractions(handler, arg);
     }
 
-    private AspectHandler createGenericAspectHandler(Var<Object> arg) {
+    private AspectHandler createGenericAspectHandler(MRef<Object> arg) {
         return new AspectHandler() {
             @Override
             public boolean needsAspect(@Nonnull Method method) {
@@ -409,7 +407,7 @@ public class AsmAspectTest {
         };
     }
 
-    private void testGenericInteractions(AspectHandler handler, Var<Object> arg) {
+    private void testGenericInteractions(AspectHandler handler, MRef<Object> arg) {
         AspectSpec spec = createAspectSpec(SimpleGeneric.class, handler);
 
         // Test with String type
@@ -428,9 +426,9 @@ public class AsmAspectTest {
         return AspectMaker.byAsm().make(cls, handler);
     }
 
-    private void resetTestVariables(IntVar count, BooleanVar replace) {
-        count.clear();
-        replace.clear();
+    private void resetTestVariables(MRef<Integer> count, MRef<Boolean> replace) {
+        count.set(0);
+        replace.set(false);
     }
 
     private <T extends SimpleCls> void assertAspectSpecProperties(AspectSpec spec, Class<T> cls, SimpleCls instance, AspectHandler handler) {
@@ -554,4 +552,16 @@ public class AsmAspectTest {
             super(cause);
         }
     }
+    private static int incrementAndGet(MRef<Integer> ref) {
+        int value = ref.get() + 1;
+        ref.set(value);
+        return value;
+    }
+
+    private static int getAndIncrement(MRef<Integer> ref) {
+        int value = ref.get();
+        ref.set(value + 1);
+        return value;
+    }
+
 }

@@ -1,15 +1,12 @@
 /**
- * Provides option interfaces and utilities.
+ * Options: immutable key-value pairs and utilities for working with options.
  * <p>
- * Interfaces:
+ * Types:
  * <ul>
- *     <li>{@link Option}</li>
+ *     <li>{@link Option}: an immutable key-value pair;</li>
+ *     <li>{@link OptionKit}: lookup, merge and flag checks over options.</li>
  * </ul>
- * <p>
- * utilities:
- * <ul>
- *     <li>{@link OptionKit}</li>
- * </ul>
+ *
+ * @author sunqian
  */
 package space.sunqian.fj.base.option;
-

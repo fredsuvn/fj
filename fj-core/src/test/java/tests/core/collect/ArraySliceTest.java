@@ -22,8 +22,8 @@ public class ArraySliceTest {
         BooleanArraySlice slice = BooleanArraySlice.of(array, 1, 3);
 
         assertEquals(array, slice.source());
-        assertEquals(1, slice.startIndex());
-        assertEquals(3, slice.endIndex());
+        assertEquals(1, slice.range().startIndex());
+        assertEquals(3, slice.range().endIndex());
         assertEquals(2, slice.length());
 
         assertEquals(false, slice.get(0));
@@ -47,8 +47,8 @@ public class ArraySliceTest {
         ByteArraySlice slice = ByteArraySlice.of(array, 1, 4);
 
         assertEquals(array, slice.source());
-        assertEquals(1, slice.startIndex());
-        assertEquals(4, slice.endIndex());
+        assertEquals(1, slice.range().startIndex());
+        assertEquals(4, slice.range().endIndex());
         assertEquals(3, slice.length());
 
         assertEquals((byte) 2, slice.get(0));
@@ -73,8 +73,8 @@ public class ArraySliceTest {
         CharArraySlice slice = CharArraySlice.of(array, 1, 4);
 
         assertEquals(array, slice.source());
-        assertEquals(1, slice.startIndex());
-        assertEquals(4, slice.endIndex());
+        assertEquals(1, slice.range().startIndex());
+        assertEquals(4, slice.range().endIndex());
         assertEquals(3, slice.length());
 
         assertEquals('b', slice.get(0));
@@ -99,8 +99,8 @@ public class ArraySliceTest {
         ShortArraySlice slice = ShortArraySlice.of(array, 1, 4);
 
         assertEquals(array, slice.source());
-        assertEquals(1, slice.startIndex());
-        assertEquals(4, slice.endIndex());
+        assertEquals(1, slice.range().startIndex());
+        assertEquals(4, slice.range().endIndex());
         assertEquals(3, slice.length());
 
         assertEquals((short) 2, slice.get(0));
@@ -125,8 +125,8 @@ public class ArraySliceTest {
         IntArraySlice slice = IntArraySlice.of(array, 1, 4);
 
         assertEquals(array, slice.source());
-        assertEquals(1, slice.startIndex());
-        assertEquals(4, slice.endIndex());
+        assertEquals(1, slice.range().startIndex());
+        assertEquals(4, slice.range().endIndex());
         assertEquals(3, slice.length());
 
         assertEquals(2, slice.get(0));
@@ -151,8 +151,8 @@ public class ArraySliceTest {
         LongArraySlice slice = LongArraySlice.of(array, 1, 4);
 
         assertEquals(array, slice.source());
-        assertEquals(1, slice.startIndex());
-        assertEquals(4, slice.endIndex());
+        assertEquals(1, slice.range().startIndex());
+        assertEquals(4, slice.range().endIndex());
         assertEquals(3, slice.length());
 
         assertEquals(2L, slice.get(0));
@@ -177,8 +177,8 @@ public class ArraySliceTest {
         FloatArraySlice slice = FloatArraySlice.of(array, 1, 4);
 
         assertEquals(array, slice.source());
-        assertEquals(1, slice.startIndex());
-        assertEquals(4, slice.endIndex());
+        assertEquals(1, slice.range().startIndex());
+        assertEquals(4, slice.range().endIndex());
         assertEquals(3, slice.length());
 
         assertEquals(2.0f, slice.get(0));
@@ -203,8 +203,8 @@ public class ArraySliceTest {
         DoubleArraySlice slice = DoubleArraySlice.of(array, 1, 4);
 
         assertEquals(array, slice.source());
-        assertEquals(1, slice.startIndex());
-        assertEquals(4, slice.endIndex());
+        assertEquals(1, slice.range().startIndex());
+        assertEquals(4, slice.range().endIndex());
         assertEquals(3, slice.length());
 
         assertEquals(2.0, slice.get(0));
@@ -229,8 +229,8 @@ public class ArraySliceTest {
         ObjectArraySlice<String> slice = ObjectArraySlice.of(array, 1, 4);
 
         assertEquals(array, slice.source());
-        assertEquals(1, slice.startIndex());
-        assertEquals(4, slice.endIndex());
+        assertEquals(1, slice.range().startIndex());
+        assertEquals(4, slice.range().endIndex());
         assertEquals(3, slice.length());
 
         assertEquals("b", slice.get(0));

@@ -4,7 +4,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.option.Option;
-import space.sunqian.fj.base.value.Var;
+import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.reflect.TypeRef;
 
@@ -38,7 +38,7 @@ final class DataMapImpl implements DataMap {
     @Override
     public <T> T get(@Nonnull String key, @Nonnull Type type, T defaultValue) throws DataException {
         try {
-            Var<Object> var = Var.of(NONE);
+            MRef<Object> var = MRef.of(NONE);
             Object object = this.delegate.computeIfAbsent(
                 key,
                 k -> {

@@ -150,6 +150,7 @@ public class FooRuntimeException extends FjRuntimeException {
 ### 10. Javadoc style
 
 Public Javadoc is concise and clear. It may span several paragraphs and follows the Java API documentation style.
+Describe what a type or member is, not one particular use of it.
 
 ```java
 /**
@@ -163,10 +164,10 @@ Public Javadoc is concise and clear. It may span several paragraphs and follows 
 public @Nonnull String nameOf(@Nonnull Foo foo);
 ```
 
-### 11. Document every public method
+### 11. Document every public and protected member
 
-Every public method has Javadoc; only the depth varies. An obvious method needs one sentence, a non-obvious contract
-needs all the details.
+Every public and protected member has Javadoc; only the depth varies. An obvious method needs one sentence, a
+non-obvious contract needs all the details.
 
 ```java
 /**
@@ -254,3 +255,24 @@ public static void fill(@Nonnull @OutParam List<@Nonnull String> values) {
 public class FooBack {
 }
 ```
+
+### 16. Override annotation
+
+An overriding method carries `@Override`, including methods that implement an interface. When annotations are
+stacked, the most method-specific one goes last: `@Override` comes after `@SuppressWarnings`.
+
+```java
+public final class Foo implements Runnable {
+
+    @SuppressWarnings("MethodDoesntCallSuperMethod")
+    @Override
+    public Foo clone() {
+        return new Foo();
+    }
+
+    @Override
+    public void run() {
+    }
+}
+```
+

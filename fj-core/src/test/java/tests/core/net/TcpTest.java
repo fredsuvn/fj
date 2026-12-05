@@ -7,15 +7,15 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.exception.ThrowKit;
-import space.sunqian.fj.base.function.VoidCallable;
+import space.sunqian.fj.base.function.CheckedRunnable;
 import space.sunqian.fj.base.thread.ThreadGate;
-import space.sunqian.fj.base.value.IntVar;
 import space.sunqian.fj.net.NetException;
 import space.sunqian.fj.net.NetServer;
 import space.sunqian.fj.net.tcp.TcpClient;
 import space.sunqian.fj.net.tcp.TcpContext;
 import space.sunqian.fj.net.tcp.TcpServer;
 import space.sunqian.fj.net.tcp.TcpServerHandler;
+import space.sunqian.fj.base.lang.MRef;
 
 import java.lang.reflect.Method;
 import java.net.InetSocketAddress;
@@ -54,7 +54,7 @@ public class TcpTest implements DataGen, TestPrint {
         AtomicInteger closeCount = new AtomicInteger();
         CountDownLatch closeLatch = new CountDownLatch(workerNum + 1);
 
-        IntVar workerCount = IntVar.of(0);
+        MRef<Integer> workerCount = MRef.of(0);
         ThreadFactory mainFactory = createMainThreadFactory(closeCount, closeLatch);
         ThreadFactory workerFactory = createWorkerThreadFactory(workerCount, closeCount, closeLatch);
 
@@ -345,6 +345,7 @@ public class TcpTest implements DataGen, TestPrint {
     }
 
     private static final class XException extends Exception {
+        @SuppressWarnings("MissingSerialAnnotation")
         private static final long serialVersionUID = 1L;
     }
 
@@ -389,9 +390,9 @@ public class TcpTest implements DataGen, TestPrint {
         });
     }
 
-    private ThreadFactory createWorkerThreadFactory(IntVar workerCount, AtomicInteger closeCount, CountDownLatch closeLatch) {
+    private ThreadFactory createWorkerThreadFactory(MRef<Integer> workerCount, AtomicInteger closeCount, CountDownLatch closeLatch) {
         return r -> {
-            int num = workerCount.getAndIncrement();
+            int num = getAndIncrement(workerCount);
             return new XThread(num, () -> {
                 r.run();
                 closeCount.incrementAndGet();
@@ -554,11 +555,21 @@ public class TcpTest implements DataGen, TestPrint {
     }
 
     private void testDoWorkMethod(TcpServer server) throws Exception {
-        Method doWork = server.getClass().getDeclaredMethod("doWork", VoidCallable.class, boolean.class);
+        Method doWork = server.getClass().getDeclaredMethod("doWork", CheckedRunnable.class, boolean.class);
         doWork.setAccessible(true);
         doWork.invoke(server, null, true);
-        doWork.invoke(server, (VoidCallable) () -> {
+        doWork.invoke(server, (CheckedRunnable) () -> {
             throw new XException();
         }, false);
+    }
+    private static int incrementAndGet(MRef<Integer> ref) {
+        int value = ref.get() + 1;
+        ref.set(value);
+        return value;
+    }
+    private static int getAndIncrement(MRef<Integer> ref) {
+        int value = ref.get();
+        ref.set(value + 1);
+        return value;
     }
 }

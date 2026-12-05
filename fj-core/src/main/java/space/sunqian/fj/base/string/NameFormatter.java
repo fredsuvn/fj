@@ -2,7 +2,7 @@ package space.sunqian.fj.base.string;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.ThreadSafe;
-import space.sunqian.fj.base.value.Span;
+import space.sunqian.fj.base.lang.Range;
 
 import java.util.Objects;
 
@@ -120,7 +120,7 @@ public interface NameFormatter {
      * @throws NameFormatException if failed to parse the given name
      */
     default @Nonnull String @Nonnull [] parse(@Nonnull CharSequence name) throws NameFormatException {
-        Span[] spans = tokenize(name);
+        Range[] spans = tokenize(name);
         if (spans.length <= 1) {
             return new String[]{name.toString()};
         }
@@ -133,14 +133,14 @@ public interface NameFormatter {
 
     /**
      * Parses the given name, splits it into an array of words by scheme of this formatter. Returns an array of
-     * {@link Span}s define the range of each word within the given name.
+     * {@link Range}s define the range of each word within the given name.
      *
      * @param name the given name
-     * @return an array of {@link Span}s define the range of each word within the given name
+     * @return an array of {@link Range}s define the range of each word within the given name
      * @throws NameFormatException if failed to parse the given name
      */
     @Nonnull
-    Span @Nonnull [] tokenize(@Nonnull CharSequence name) throws NameFormatException;
+    Range @Nonnull [] tokenize(@Nonnull CharSequence name) throws NameFormatException;
 
     /**
      * Joins the given words into a name by rules of this name formatter.
@@ -169,16 +169,16 @@ public interface NameFormatter {
     ) throws NameFormatException;
 
     /**
-     * Joins the words into a name by rules of this name formatter. The words are specified by the array of {@link Span}
-     * that define the range of each word within the given original name.
+     * Joins the words into a name by rules of this name formatter. The words are specified by the array of
+     * {@link Range} that define the range of each word within the given original name.
      *
      * @param originalName the given original name where the word spans are derived
-     * @param wordSpans    the array of {@link Span} that define the range of each word within the given original name
+     * @param wordSpans    the array of {@link Range} that define the range of each word within the given original name
      * @return a name joined from the words by rules of this name formatter
      * @throws NameFormatException if failed to join the words
      */
     default @Nonnull String format(
-        @Nonnull CharSequence originalName, @Nonnull Span @Nonnull [] wordSpans
+        @Nonnull CharSequence originalName, @Nonnull Range @Nonnull [] wordSpans
     ) throws NameFormatException {
         StringBuilder sb = new StringBuilder(originalName.length());
         format(originalName, wordSpans, sb);
@@ -186,18 +186,18 @@ public interface NameFormatter {
     }
 
     /**
-     * Joins the words into a name by rules of this name formatter. The words are specified by the array of {@link Span}
-     * that define the range of each word within the given original name. The joined name will be appended to the
-     * specified destination appendable.
+     * Joins the words into a name by rules of this name formatter. The words are specified by the array of
+     * {@link Range} that define the range of each word within the given original name. The joined name will be appended
+     * to the specified destination appendable.
      *
      * @param origin    the given original name where the word spans are derived
-     * @param wordSpans the array of {@link Span} that define the range of each word within the given original name
+     * @param wordSpans the array of {@link Range} that define the range of each word within the given original name
      * @param dst       the specified destination appendable
      * @throws NameFormatException if failed to join the words
      */
     void format(
         @Nonnull CharSequence origin,
-        @Nonnull Span @Nonnull [] wordSpans,
+        @Nonnull Range @Nonnull [] wordSpans,
         @Nonnull Appendable dst
     ) throws NameFormatException;
 
@@ -225,19 +225,19 @@ public interface NameFormatter {
     interface Appender {
 
         /**
-         * Appends the word into the specified {@link Appendable}, the word is specified by the given span that define
+         * Appends the word into the specified {@link Appendable}, the word is specified by the given Range that define
          * the range of the word within the given original name.
          *
          * @param dst    the specified {@link Appendable}
-         * @param origin the given original name where the word span is derived
-         * @param span   the span that define the range of the word within the given original name
+         * @param origin the given original name where the word Range is derived
+         * @param Range  the Range that define the range of the word within the given original name
          * @param index  the index of the word in the returned list of {@link #tokenize(CharSequence)}
          * @throws Exception if failed to append
          */
         void append(
             @Nonnull Appendable dst,
             @Nonnull CharSequence origin,
-            @Nonnull Span span,
+            @Nonnull Range Range,
             int index
         ) throws Exception;
     }

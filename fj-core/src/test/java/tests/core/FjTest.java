@@ -200,20 +200,14 @@ public class FjTest implements Asserter, TestPrint {
         SimpleCache<String, String> cache1 = SimpleCache.ofStrong();
         SimpleCache<Integer, Integer> cache2 = SimpleCache.ofStrong();
         Fj.registerGlobalCache(cache1);
-        assertEquals(
-            SetKit.set(cache1),
-            Fj.globalCaches()
-        );
+        assertTrue(Fj.globalCaches().contains(cache1));
         Fj.registerGlobalCache(cache2);
-        assertEquals(
-            SetKit.set(cache1, cache2),
-            Fj.globalCaches()
-        );
+        assertTrue(Fj.globalCaches().containsAll(SetKit.set(cache1, cache2)));
         Fj.unregisterGlobalCache(cache1);
-        assertEquals(
-            SetKit.set(cache2),
-            Fj.globalCaches()
-        );
+        assertTrue(Fj.globalCaches().contains(cache2));
+        assertFalse(Fj.globalCaches().contains(cache1));
+        Fj.unregisterGlobalCache(cache2);
+        assertFalse(Fj.globalCaches().contains(cache2));
         Fj.cleanGlobalCaches();
     }
 

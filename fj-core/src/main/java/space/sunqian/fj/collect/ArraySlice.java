@@ -33,27 +33,4 @@ public interface ArraySlice<A> extends Slice<A> {
      */
     @Nonnull
     A source();
-
-    /**
-     * Returns the start index of the slice.
-     *
-     * @return the start index of the slice
-     */
-    int startIndex();
-
-    /**
-     * Returns the end index of the slice.
-     *
-     * @return the end index of the slice
-     */
-    int endIndex();
-
-    /**
-     * Returns the length of the slice.
-     *
-     * @return the length of the slice
-     */
-    default int length() {
-        return endIndex() - startIndex();
-    }
 }
