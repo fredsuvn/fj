@@ -681,6 +681,7 @@ public class CharProcessorTest implements DataGen, Asserter {
             endCount.set(0);
         }
     }
+
     private static int incrementAndGet(MRef<Integer> ref) {
         int value = ref.get() + 1;
         ref.set(value);

@@ -9,7 +9,7 @@ import java.util.Objects;
  * A half-open index interval: {@code [startIndex, endIndex)}.
  * <p>
  * A {@code Range} only describes bounds; it does not refer to any source object. Use {@link Slice} for a view that
- * combines a source with a range.
+ * combines a source with an instance of {@link Range}.
  *
  * @author sunqian
  */
@@ -19,11 +19,11 @@ public final class Range {
     private static final @Nonnull Range EMPTY = new Range(0, 0);
 
     /**
-     * Returns a range with the given start index and end index.
+     * Returns a new {@link Range} with the given start index and end index.
      *
      * @param startIndex the start index, inclusive
      * @param endIndex   the end index, exclusive
-     * @return a range with the given start index and end index
+     * @return a new {@link Range} with the given start index and end index
      * @throws IllegalArgumentException if {@code startIndex > endIndex}
      */
     public static @Nonnull Range of(int startIndex, int endIndex) throws IllegalArgumentException {
@@ -34,9 +34,9 @@ public final class Range {
     }
 
     /**
-     * Returns the empty range, whose start index and end index are both {@code 0}.
+     * Returns the empty {@link Range}, whose start index and end index are both {@code 0}.
      *
-     * @return the empty range
+     * @return the empty {@link Range}
      */
     public static @Nonnull Range empty() {
         return EMPTY;
@@ -87,7 +87,7 @@ public final class Range {
     }
 
     /**
-     * Returns whether the given object is a range with the same bounds.
+     * Returns whether the given object is an instance of {@link Range} with the same bounds.
      *
      * @param o the given object to compare
      * @return whether the given object is equal to this range

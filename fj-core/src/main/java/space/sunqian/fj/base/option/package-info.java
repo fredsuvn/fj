@@ -1,5 +1,6 @@
 /**
- * Options: immutable key-value pairs and utilities for working with options.
+ * Options: immutable key-value pairs. Options are often grouped into arrays to carry related values, such as the
+ * arguments of a command or the settings of a conversion.
  * <p>
  * Types:
  * <ul>

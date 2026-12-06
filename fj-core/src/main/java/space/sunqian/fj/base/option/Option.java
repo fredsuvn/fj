@@ -3,10 +3,13 @@ package space.sunqian.fj.base.option;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.Fj;
 
 /**
  * An immutable key-value pair; the value may be {@code null}.
+ * <p>
+ * Options are often grouped into arrays to carry related values. The keys in such an array are expected to be unique;
+ * arrays with duplicate keys are not rejected, but lookup returns the first matching {@link Option} and the result of
+ * merging them is unspecified.
  * <pre>{@code
  * Option<String, String> server = Option.of("server", null);
  * Option<String, String> heap = Option.of("Xms", "1G");
@@ -20,39 +23,39 @@ import space.sunqian.fj.Fj;
 public interface Option<K, V> {
 
     /**
-     * Returns an option with the given key and value.
+     * Returns a new {@link Option} with the given key and value.
      *
      * @param key   the given key
      * @param value the given value
      * @param <K>   the key type
      * @param <V>   the value type
-     * @return an option with the given key and value
+     * @return a new {@link Option} with the given key and value
      */
     static <K, V> @Nonnull Option<K, V> of(@Nonnull K key, @Nullable V value) {
         return OptionBack.of(key, value);
     }
 
     /**
-     * Returns an option with the given key and a {@code null} value.
+     * Returns a new {@link Option} with the given key and a {@code null} value.
      *
      * @param key the given key
      * @param <K> the key type
      * @param <V> the value type
-     * @return an option with the given key and a {@code null} value
+     * @return a new {@link Option} with the given key and a {@code null} value
      */
     static <K, V> @Nonnull Option<K, V> of(@Nonnull K key) {
-        return of(key, null);
+        return OptionBack.of(key, null);
     }
 
     /**
-     * Returns a shared empty option array.
+     * Returns a shared empty {@link Option} array.
      *
      * @param <K> the key type
      * @param <V> the value type
-     * @return a shared empty option array
+     * @return a shared empty {@link Option} array
      */
     static <K, V> @Nonnull Option<K, V>[] emptyOptions() {
-        return Fj.as(OptionBack.EMPTY_OPTIONS);
+        return OptionBack.emptyOptions();
     }
 
     /**
@@ -72,7 +75,7 @@ public interface Option<K, V> {
     V value();
 
     /**
-     * Returns whether the given object is an option with an equal key and value.
+     * Returns whether the given object is an instance of {@link Option} with an equal key and value.
      *
      * @param o the given object to compare
      * @return whether the given object is equal to this option

@@ -8,6 +8,7 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.exception.ThrowKit;
 import space.sunqian.fj.base.function.CheckedRunnable;
+import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.base.thread.ThreadGate;
 import space.sunqian.fj.net.NetException;
 import space.sunqian.fj.net.NetServer;
@@ -15,7 +16,6 @@ import space.sunqian.fj.net.tcp.TcpClient;
 import space.sunqian.fj.net.tcp.TcpContext;
 import space.sunqian.fj.net.tcp.TcpServer;
 import space.sunqian.fj.net.tcp.TcpServerHandler;
-import space.sunqian.fj.base.lang.MRef;
 
 import java.lang.reflect.Method;
 import java.net.InetSocketAddress;
@@ -562,11 +562,13 @@ public class TcpTest implements DataGen, TestPrint {
             throw new XException();
         }, false);
     }
+
     private static int incrementAndGet(MRef<Integer> ref) {
         int value = ref.get() + 1;
         ref.set(value);
         return value;
     }
+
     private static int getAndIncrement(MRef<Integer> ref) {
         int value = ref.get();
         ref.set(value + 1);

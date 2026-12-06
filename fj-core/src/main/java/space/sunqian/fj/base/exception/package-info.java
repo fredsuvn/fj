@@ -1,5 +1,6 @@
 /**
- * Common exceptions and throwable utilities.
+ * Common exceptions and throwable utilities, such as the root {@link FjRuntimeException} for unchecked failures and
+ * {@link FjException} for checked ones.
  * <p>
  * Utilities:
  * <ul>

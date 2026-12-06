@@ -16,11 +16,11 @@ public final class LRange {
     private static final @Nonnull LRange EMPTY = new LRange(0L, 0L);
 
     /**
-     * Returns a range with the given start index and end index.
+     * Returns a new {@link LRange} with the given start index and end index.
      *
      * @param startIndex the start index, inclusive
      * @param endIndex   the end index, exclusive
-     * @return a range with the given start index and end index
+     * @return a new {@link LRange} with the given start index and end index
      * @throws IllegalArgumentException if {@code startIndex > endIndex}
      */
     public static @Nonnull LRange of(long startIndex, long endIndex) throws IllegalArgumentException {
@@ -31,9 +31,9 @@ public final class LRange {
     }
 
     /**
-     * Returns the empty range, whose start index and end index are both {@code 0}.
+     * Returns the empty {@link LRange}, whose start index and end index are both {@code 0}.
      *
-     * @return the empty range
+     * @return the empty {@link LRange}
      */
     public static @Nonnull LRange empty() {
         return EMPTY;
@@ -84,7 +84,7 @@ public final class LRange {
     }
 
     /**
-     * Returns whether the given object is a range with the same bounds.
+     * Returns whether the given object is an instance of {@link LRange} with the same bounds.
      *
      * @param o the given object to compare
      * @return whether the given object is equal to this range

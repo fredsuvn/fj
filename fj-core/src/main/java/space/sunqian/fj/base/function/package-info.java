@@ -1,5 +1,5 @@
 /**
- * Additional functional interfaces.
+ * Additional functional interfaces, such as indexed predicates and callables that may throw checked exceptions.
  * <p>
  * Indexed and range variants of the interfaces in {@link java.util.function}:
  *

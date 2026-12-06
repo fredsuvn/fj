@@ -552,6 +552,7 @@ public class AsmAspectTest {
             super(cause);
         }
     }
+
     private static int incrementAndGet(MRef<Integer> ref) {
         int value = ref.get() + 1;
         ref.set(value);

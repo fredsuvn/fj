@@ -5,11 +5,11 @@ import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.fj.base.lang.MRef;
+import space.sunqian.fj.base.lang.Ref;
 import space.sunqian.fj.cache.AbstractSimpleCache;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.MapKit;
-import space.sunqian.fj.base.lang.MRef;
-import space.sunqian.fj.base.lang.Ref;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -347,6 +347,7 @@ public class CacheTest implements TestPrint, DataGen {
         printFor("Cache threads[" + threadNum + "] counters",
             Arrays.stream(counters).map(a -> String.valueOf(a.get())).collect(Collectors.joining(", ")));
     }
+
     private static boolean getAndToggle(MRef<Boolean> ref) {
         boolean value = ref.get();
         ref.set(!value);

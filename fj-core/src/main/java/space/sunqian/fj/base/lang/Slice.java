@@ -22,9 +22,9 @@ public interface Slice<T> {
     T source();
 
     /**
-     * Returns the range of this slice within the source object.
+     * Returns the {@link Range} of this slice within the source object.
      *
-     * @return the range of this slice within the source object
+     * @return the {@link Range} of this slice within the source object
      */
     @Nonnull
     Range range();

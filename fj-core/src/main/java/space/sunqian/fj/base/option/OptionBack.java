@@ -2,6 +2,7 @@ package space.sunqian.fj.base.option;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.fj.Fj;
 
 import java.util.Objects;
 
@@ -11,6 +12,10 @@ final class OptionBack {
 
     static <K, V> @Nonnull Option<K, V> of(@Nonnull K key, @Nullable V value) {
         return new OptionImpl<>(key, value);
+    }
+
+    static <K, V> @Nonnull Option<K, V>[] emptyOptions() {
+        return Fj.as(EMPTY_OPTIONS);
     }
 
     private static final class OptionImpl<K, V> implements Option<K, V> {

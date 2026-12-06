@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -78,7 +77,8 @@ public class OptionTest {
 
     @Test
     public void testMergeOptions() {
-        Option<String, String>[] defaults = array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"));
+        Option<String, String>[] defaults =
+            array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"));
         {
             // no additional options
             Option<String, String>[] empty = array();
@@ -86,8 +86,8 @@ public class OptionTest {
         }
         {
             // same options
-            assertNotSame(defaults, OptionKit.mergeOptions(defaults, defaults));
-            assertArrayEquals(defaults, OptionKit.mergeOptions(defaults, defaults));
+            assertSame(defaults, OptionKit.mergeOptions(defaults, defaults));
+            assertSame(defaults, OptionKit.mergeOptions(defaults, array(Option.of("a", "1"), Option.of("c", "3"))));
         }
         {
             // override
@@ -113,11 +113,22 @@ public class OptionTest {
                 OptionKit.mergeOptions(defaults, array(Option.of("c", "3"), Option.of("d", "4")))
             );
         }
+        {
+            // empty defaults
+            assertArrayEquals(
+                array(Option.of("a", "1"), Option.of("b", "2")),
+                OptionKit.mergeOptions(array(), array(Option.of("a", "1"), Option.of("b", "2")))
+            );
+        }
     }
 
     @Test
     public void testMergeOption() {
         Option<String, String>[] defaults = array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"));
+        {
+            // already present
+            assertSame(defaults, OptionKit.mergeOption(defaults, Option.of("b", "2")));
+        }
         {
             // override
             assertArrayEquals(
@@ -130,6 +141,13 @@ public class OptionTest {
             assertArrayEquals(
                 array(Option.of("a", "1"), Option.of("c", "3"), Option.of("b", "3")),
                 OptionKit.mergeOption(array(Option.of("a", "1"), Option.of("c", "3")), Option.of("b", "3"))
+            );
+        }
+        {
+            // empty defaults
+            assertArrayEquals(
+                array(Option.of("b", "2")),
+                OptionKit.mergeOption(array(), Option.of("b", "2"))
             );
         }
     }

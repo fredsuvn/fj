@@ -1,11 +1,11 @@
 package tests.core.utils.eventbus;
 
 import org.junit.jupiter.api.Test;
+import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.utils.eventbus.EventBus;
 import space.sunqian.fj.utils.eventbus.EventBusException;
-import space.sunqian.fj.base.lang.MRef;
 
 import java.util.function.Consumer;
 

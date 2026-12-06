@@ -3,10 +3,10 @@ package tests.core.object.pool;
 import internal.utils.Asserter;
 import internal.utils.TestPrint;
 import org.junit.jupiter.api.Test;
+import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.object.pool.ObjectPoolException;
 import space.sunqian.fj.object.pool.SimplePool;
-import space.sunqian.fj.base.lang.MRef;
 
 import java.time.Duration;
 import java.util.Collections;
@@ -458,11 +458,13 @@ public class PoolTest implements Asserter, TestPrint {
 
     private static final class XException extends RuntimeException {
     }
+
     private static int incrementAndGet(MRef<Integer> ref) {
         int value = ref.get() + 1;
         ref.set(value);
         return value;
     }
+
     private static int getAndIncrement(MRef<Integer> ref) {
         int value = ref.get();
         ref.set(value + 1);

@@ -1259,6 +1259,7 @@ public class AsmProxyTest implements TestPrint {
             super(msg);
         }
     }
+
     private static int incrementAndGet(MRef<Integer> ref) {
         int value = ref.get() + 1;
         ref.set(value);

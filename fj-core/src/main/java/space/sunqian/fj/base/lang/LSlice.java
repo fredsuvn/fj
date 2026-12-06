@@ -3,7 +3,7 @@ package space.sunqian.fj.base.lang;
 import space.sunqian.annotation.Nonnull;
 
 /**
- * The {@code long} version of {@link Slice}: a slice of a source object defined by an {@link LRange}.
+ * The {@code long} version of {@link Slice}: a slice of a source object defined by an instance of {@link LRange}.
  *
  * @param <T> the type of the source object
  * @author sunqian
@@ -19,9 +19,9 @@ public interface LSlice<T> {
     T source();
 
     /**
-     * Returns the range of this slice within the source object.
+     * Returns the {@link LRange} of this slice within the source object.
      *
-     * @return the range of this slice within the source object
+     * @return the {@link LRange} of this slice within the source object
      */
     @Nonnull
     LRange range();

@@ -94,18 +94,38 @@ public class Tuple4<T0, T1, T2, T3> {
         return t3;
     }
 
+    /**
+     * Replaces the first element. Used by mutable subclasses.
+     *
+     * @param t0 the new first element
+     */
     protected final void set0Value(@Nullable T0 t0) {
         this.t0 = t0;
     }
 
+    /**
+     * Replaces the second element. Used by mutable subclasses.
+     *
+     * @param t1 the new second element
+     */
     protected final void set1Value(@Nullable T1 t1) {
         this.t1 = t1;
     }
 
+    /**
+     * Replaces the third element. Used by mutable subclasses.
+     *
+     * @param t2 the new third element
+     */
     protected final void set2Value(@Nullable T2 t2) {
         this.t2 = t2;
     }
 
+    /**
+     * Replaces the fourth element. Used by mutable subclasses.
+     *
+     * @param t3 the new fourth element
+     */
     protected final void set3Value(@Nullable T3 t3) {
         this.t3 = t3;
     }

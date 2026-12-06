@@ -10,22 +10,22 @@ import java.util.Arrays;
 import java.util.Objects;
 
 /**
- * Utilities for {@link Option} arrays.
+ * Utilities for {@link Option}.
  *
  * @author sunqian
  */
 public class OptionKit {
 
     /**
-     * Returns the first option whose key equals the given key, or {@code null} if none matches. The result is cast to
-     * the given option type {@code O}.
+     * Returns the first {@link Option} whose key equals the given key, or {@code null} if none matches. The result is
+     * cast to the given option type {@code O}.
      *
      * @param key     the given key
      * @param options the given options
      * @param <K>     the key type
      * @param <V>     the value type
-     * @param <O>     the returned option type
-     * @return the matching option, or {@code null}
+     * @param <O>     the returned {@link Option} type
+     * @return the matching {@link Option}, or {@code null}
      */
     public static <K, V, O extends Option<K, V>> @Nullable O findOption(
         @Nonnull K key,
@@ -40,13 +40,13 @@ public class OptionKit {
     }
 
     /**
-     * Returns the value of the first option whose key equals the given key, or {@code null} if none matches. The result
-     * is cast to the given value type {@code V}.
+     * Returns the value of the first {@link Option} whose key equals the given key, or {@code null} if none matches.
+     * The result is cast to the given value type {@code V}.
      *
      * @param key     the given key
      * @param options the given options
      * @param <V>     the value type
-     * @return the value of the matching option, or {@code null}
+     * @return the value of the matching {@link Option}, or {@code null}
      */
     public static <V> V findValue(@Nonnull Object key, @Nonnull Option<?, ?> @Nonnull ... options) {
         @Nullable Option<?, V> option = OptionKit.findOption(key, options);
@@ -54,11 +54,11 @@ public class OptionKit {
     }
 
     /**
-     * Returns whether the given options contain an option whose key equals the given key.
+     * Returns whether the given options contain an instance of {@link Option} whose key equals the given key.
      *
      * @param key     the given key
      * @param options the given options
-     * @return whether the given options contain a matching option
+     * @return whether the given options contain a matching {@link Option}
      */
     public static boolean containsKey(@Nonnull Object key, @Nonnull Option<?, ?> @Nonnull ... options) {
         return OptionKit.findOption(key, options) != null;
@@ -67,9 +67,14 @@ public class OptionKit {
     /**
      * Merges the additional options into the default options.
      * <p>
-     * If there are no additional options, the default options array is returned as is. Otherwise, a new array is
-     * created: an additional option whose key exists in the default options replaces the default option at the same
-     * index, and an additional option with a new key is appended in the order of the additional options.
+     * If the additional options do not change the result - they are empty, or every additional {@link Option} is
+     * already present with the same key and value - the default options array itself is returned. Otherwise a new array
+     * is created: an additional {@link Option} whose key exists in the default options replaces the default
+     * {@link Option} with that key, and an additional {@link Option} with a new key is appended in the order of the
+     * additional options.
+     * <p>
+     * The keys of the options are expected to be unique; if the default options or the additional options contain
+     * duplicate keys, the result of merging is unspecified.
      *
      * @param defaultOptions    the default options
      * @param additionalOptions the additional options
@@ -81,73 +86,116 @@ public class OptionKit {
         @Nonnull Option<?, ?> @Nonnull @RetainedParam [] defaultOptions,
         @Nonnull Option<?, ?> @Nonnull ... additionalOptions
     ) {
+
+        // No additional options
         if (additionalOptions.length == 0) {
             return Fj.as(defaultOptions);
         }
-        int newCount = 0;
-        SKIP_COUNT:
+
+        // The number of new options
+        int newOptionCount = 0;
+        // Whether there are overwritten options
+        boolean hasOverride = false;
         for (Option<?, ?> additionalOption : additionalOptions) {
-            for (Option<?, ?> defaultOption : defaultOptions) {
-                if (Objects.equals(additionalOption.key(), defaultOption.key())) {
-                    continue SKIP_COUNT;
-                }
+            int checkIndex = checkAdditionalOption(additionalOption, defaultOptions);
+            if (checkIndex >= defaultOptions.length) {
+                newOptionCount++;
+            } else if (checkIndex >= 0) {
+                hasOverride = true;
             }
-            newCount++;
         }
-        Option<?, ?>[] result = Arrays.copyOf(defaultOptions, defaultOptions.length + newCount);
+
+        // No new option, no overwritten option
+        if (newOptionCount == 0 && !hasOverride) {
+            return Fj.as(defaultOptions);
+        }
+
+        // Otherwise, returns the new array with merged options
+        Option<?, ?>[] result = Arrays.copyOf(defaultOptions, defaultOptions.length + newOptionCount);
         int additionalIndex = defaultOptions.length;
-        ADDITIONAL:
         for (Option<?, ?> additionalOption : additionalOptions) {
-            for (int i = 0; i < defaultOptions.length; i++) {
-                Option<?, ?> defaultOption = defaultOptions[i];
-                if (Objects.equals(defaultOption.key(), additionalOption.key())) {
-                    result[i] = additionalOption;
-                    continue ADDITIONAL;
-                }
+            int checkIndex = checkAdditionalOption(additionalOption, defaultOptions);
+            if (checkIndex >= defaultOptions.length) {
+                result[additionalIndex++] = additionalOption;
+            } else if (checkIndex >= 0) {
+                result[checkIndex] = additionalOption;
             }
-            result[additionalIndex++] = additionalOption;
         }
         return Fj.as(result);
     }
 
     /**
-     * Merges one additional option into the default options.
+     * Merges one additional {@link Option} into the default options.
      * <p>
-     * A new array is always created: if the key of the additional option exists in the default options, it replaces the
-     * default option at the same index; otherwise it is appended.
+     * If an instance of {@link Option} with the same key and value is already present, the default options array itself
+     * is returned. Otherwise a new array is created: the additional {@link Option} replaces the first default
+     * {@link Option} with the same key, or is appended when no default {@link Option} has that key.
      *
      * @param defaultOptions   the default options
-     * @param additionalOption the additional option
+     * @param additionalOption the additional {@link Option}
      * @param <K>              the key type
      * @param <V>              the value type
      * @return the merged options
      */
     public static <K, V> @Nonnull Option<K, V> @Nonnull [] mergeOption(
-        @Nonnull Option<?, ?> @Nonnull [] defaultOptions,
+        @Nonnull Option<?, ?> @Nonnull @RetainedParam [] defaultOptions,
         @Nonnull Option<?, ?> additionalOption
     ) {
-        for (int i = 0; i < defaultOptions.length; i++) {
-            if (Objects.equals(defaultOptions[i].key(), additionalOption.key())) {
-                Option<?, ?>[] result = Arrays.copyOf(defaultOptions, defaultOptions.length);
-                result[i] = additionalOption;
-                return Fj.as(result);
-            }
+        int checkIndex = checkAdditionalOption(additionalOption, defaultOptions);
+        Option<?, ?>[] result;
+        if (checkIndex < 0) {
+            return Fj.as(defaultOptions);
+        } else if (checkIndex >= defaultOptions.length) {
+            result = Arrays.copyOf(defaultOptions, defaultOptions.length + 1);
+            result[defaultOptions.length] = additionalOption;
+        } else {
+            result = Arrays.copyOf(defaultOptions, defaultOptions.length);
+            result[checkIndex] = additionalOption;
         }
-        Option<?, ?>[] result = Arrays.copyOf(defaultOptions, defaultOptions.length + 1);
-        result[defaultOptions.length] = additionalOption;
         return Fj.as(result);
     }
 
     /**
-     * Returns whether the given options contain an option whose key equals the given key and whose value is enabled,
-     * checked by {@link StringKit#isEnabled(CharSequence)}.
+     * Returns:
+     * <ul>
+     *     <li>
+     *         {@code -1}: no need to merge;
+     *     </li>
+     *     <li>
+     *         {@code 0} to {@code defaultOptions.length - 1}: should override;
+     *     </li>
+     *     <li>
+     *         {@code defaultOptions.length}: should append;
+     *     </li>
+     * </ul>
+     */
+    private static int checkAdditionalOption(
+        @Nonnull Option<?, ?> additionalOption,
+        @Nonnull Option<?, ?> @Nonnull [] defaultOptions
+    ) {
+        for (int i = 0; i < defaultOptions.length; i++) {
+            Option<?, ?> defaultOption = defaultOptions[i];
+            if (Objects.equals(additionalOption.key(), defaultOption.key())) {
+                if (!Objects.equals(additionalOption.value(), defaultOption.value())) {
+                    return i;
+                }
+                return -1;
+            }
+        }
+        return defaultOptions.length;
+    }
+
+    /**
+     * Returns whether the given options contain an instance of {@link Option} whose key equals the given key and whose
+     * value is enabled, checked by {@link StringKit#isEnabled(CharSequence)}.
      * <p>
-     * An option is enabled when its value is {@code Boolean.TRUE}, a number equal to {@code 1}, or a string enabled by
-     * {@link StringKit#isEnabled(CharSequence)}; any other value, including {@code null}, is disabled.
+     * An instance of {@link Option} is enabled when its value is {@code Boolean.TRUE}, a number equal to {@code 1}, or
+     * a string enabled by {@link StringKit#isEnabled(CharSequence)}; any other value, including {@code null}, is
+     * disabled.
      *
      * @param key     the given key
      * @param options the given options
-     * @return whether the matching option is enabled
+     * @return whether the matching {@link Option} is enabled
      */
     public static boolean isEnabled(@Nonnull Object key, @Nonnull Option<?, ?> @Nonnull ... options) {
         @Nullable Option<?, ?> option = OptionKit.findOption(key, options);

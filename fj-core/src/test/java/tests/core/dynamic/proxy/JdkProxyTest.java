@@ -5,12 +5,12 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
+import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.dynamic.proxy.ProxyHandler;
 import space.sunqian.fj.dynamic.proxy.ProxyInvoker;
 import space.sunqian.fj.dynamic.proxy.ProxyMaker;
 import space.sunqian.fj.dynamic.proxy.ProxySpec;
 import space.sunqian.fj.dynamic.proxy.jdk.JdkProxyMaker;
-import space.sunqian.fj.base.lang.MRef;
 
 import java.lang.reflect.Method;
 
@@ -374,6 +374,7 @@ public class JdkProxyTest {
             return i * 4;
         }
     }
+
     private static int incrementAndGet(MRef<Integer> ref) {
         int value = ref.get() + 1;
         ref.set(value);

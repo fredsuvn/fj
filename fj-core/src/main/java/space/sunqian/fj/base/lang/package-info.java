@@ -1,6 +1,6 @@
 /**
- * Language-level enhancements: types and utilities that fill gaps in the Java language. Classes here only depend on the
- * JDK and this library's annotations.
+ * Language-level enhancements: types and utilities that fill gaps in the Java language, such as references, tuples,
+ * ranges, slices and call results. They only depend on the JDK and this library's annotations.
  * <p>
  * The package contains:
  * <ul>
@@ -35,8 +35,8 @@
  * <h2>Ranges and slices</h2>
  * <p>
  * {@link Range} is a half-open index interval {@code [startIndex, endIndex)}; {@link LRange} is its {@code long}
- * version. {@link Slice} combines a source object with a {@link Range}, and {@link LSlice} does the same with an
- * {@link LRange}.
+ * version. {@link Slice} combines a source object with an instance of {@link Range}, and {@link LSlice} does the same
+ * with an instance of {@link LRange}.
  *
  * <pre>{@code
  * Range range = Range.of(1, 3);
