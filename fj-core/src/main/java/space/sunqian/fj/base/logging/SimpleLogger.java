@@ -1,6 +1,7 @@
 package space.sunqian.fj.base.logging;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.fj.Fj;
 
 import java.time.ZonedDateTime;
 
@@ -11,6 +12,16 @@ import java.time.ZonedDateTime;
  * @author sunqian
  */
 public interface SimpleLogger {
+
+    /**
+     * The frame used when the caller of a log method cannot be determined.
+     */
+    @Nonnull StackTraceElement EMPTY_FRAME = new StackTraceElement(
+        Fj.NULL_STRING,
+        Fj.NULL_STRING,
+        null,
+        -1
+    );
 
     /**
      * Returns a system default logger with level of {@link Level#INFO} and appender of {@link System#out}.

@@ -116,7 +116,7 @@ public class TcpTest implements DataGen, TestPrint {
     @Test
     public void testTcpSingleWorkerThreadWithExceptions() throws Exception {
         int clientNum = 10;
-        ThreadGate gate = ThreadGate.newThreadGate();
+        ThreadGate gate = ThreadGate.of();
         CountDownLatch closeLatch = new CountDownLatch(1);
         gate.close();
         CountDownLatch openLatch = new CountDownLatch(clientNum);

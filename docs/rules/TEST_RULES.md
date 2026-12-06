@@ -5,6 +5,9 @@ Rules for writing tests in this project.
 ### 1. Test class
 
 A test class is `public class XxxTest` under `tests.<module>.<package under test>` and has no class-level Javadoc.
+Name it after the class under test: `FooTest` for `Foo`, `FooKitTest` for `FooKit`. The short form that drops only the
+`Kit` suffix (`FooTest` for `FooKit`) is allowed when the package has no other class with that short name. A test
+covering several classes uses a name that covers them, such as `FooBarTest`.
 
 ```java
 package tests.core.foo;
@@ -15,12 +18,15 @@ public class FooTest {
 
 ### 2. One behavior per test
 
-One test verifies one behavior. Test methods are named `testXxx`.
+One test verifies one behavior; the same behavior may be checked with several inputs and expected outcomes. Split a
+test into several only when the inputs and outputs of one method are too complex to follow in one place. Test methods
+are named `testXxx`.
 
 ```java
 @Test
 public void testName() {
     assertEquals("foo", Foo.of("foo").name());
+    assertEquals("", Foo.of("").name());
 }
 ```
 
@@ -51,9 +57,16 @@ Split multi-scenario tests into `{ ... }` blocks, each labeled by a comment. The
 }
 ```
 
-### 5. Reflection and exceptions
+### 5. Shared fixtures and exceptions
 
-Handle reflection and exceptions as the test requires: `throws Exception`, `try/catch`, or `assertThrows`.
+Data used by several tests — sample objects, expected values, converters, reflective `Method`, `Field` or
+`Constructor` objects — is held in `private static final` fields and initialized once. Handle exceptions as the test
+requires: `throws Exception`, `try/catch`, or `assertThrows`; a checked exception raised while initializing a static
+fixture is converted to `AssertionFailedError` with the cause kept.
+
+```java
+private static final @Nonnull Foo SAMPLE = new Foo("foo");
+```
 
 ```java
 @Test

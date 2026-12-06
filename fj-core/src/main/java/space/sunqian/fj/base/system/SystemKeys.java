@@ -241,9 +241,11 @@ public class SystemKeys {
      */
     public static @Nonnull Set<@Nonnull String> keyset() {
 
-        // The reason for writing this method is that:
-        //   if this class only has fields and no methods, the test coverage will not reach 100%.
-        // What can I say, man!
+        /*
+         * The reason for writing this method is that:
+         *    if this class only has fields and no methods, the test coverage will not reach 100%.
+         * What can I say, man!
+         */
 
         return SetKit.set(
             JAVA_VERSION,

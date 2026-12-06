@@ -49,19 +49,7 @@ final class SimpleLoggerImpl extends AbstractSimpleLogger {
         @Nonnull Method method,
         @Nonnull StackTraceElement[] stackElements
     ) {
-        int i = -1;
-        for (StackTraceElement element : stackElements) {
-            i++;
-            if (
-                method.getDeclaringClass().getName().equals(element.getClassName())
-                    && method.getName().equals(element.getMethodName())
-            ) {
-                break;
-            }
-        }
-        if (i < 0 || i + 1 >= stackElements.length) {
-            return TraceKit.EMPTY_FRAME;
-        }
-        return stackElements[i + 1];
+        StackTraceElement caller = TraceKit.findCallerFrame(method, stackElements);
+        return caller == null ? SimpleLogger.EMPTY_FRAME : caller;
     }
 }

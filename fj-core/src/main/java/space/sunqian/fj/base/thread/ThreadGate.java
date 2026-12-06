@@ -5,11 +5,13 @@ import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.base.exception.AwaitingException;
 
 import java.time.Duration;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.AbstractQueuedSynchronizer;
 
 /**
- * This interface represents a gate that can block or continue the current thread. It has two states: opened and closed.
- * If it is closed, its {@link #await()} and {@link #await(Duration)} methods block the current thread until the state
- * becomes opened.
+ * This interface represents a gate that can block or continue the current thread. It has two states: opened and
+ * closed. If it is closed, its {@link #await()} and {@link #await(Duration)} methods block the current thread until
+ * the state becomes opened.
  * <p>
  * This interface is thread-safe, and its initialized state is closed.
  *
@@ -23,8 +25,8 @@ public interface ThreadGate {
      *
      * @return a new {@link ThreadGate}
      */
-    static @Nonnull ThreadGate newThreadGate() {
-        return ThreadGateImpl.newThreadGate();
+    static @Nonnull ThreadGate of() {
+        return ThreadGateBack.of();
     }
 
     /**
@@ -60,21 +62,22 @@ public interface ThreadGate {
 
     /**
      * Blocks the current thread until this thread gate is opened, or the specified waiting time elapses. Returns
-     * {@code true} if this thread gate become opened and {@code false} if the waiting time elapsed.
+     * {@code true} if this thread gate becomes opened and {@code false} if the waiting time elapsed.
      *
      * @param millis the maximum milliseconds to wait
-     * @return {@code true} if this thread gate become opened and {@code false} if the waiting time elapsed
+     * @return {@code true} if this thread gate becomes opened and {@code false} if the waiting time elapsed
      * @throws AwaitingException if the current thread is interrupted or an error occurs while awaiting
      */
     boolean await(long millis) throws AwaitingException;
 
     /**
      * Blocks the current thread until this thread gate is opened, or the specified waiting time elapses. Returns
-     * {@code true} if this thread gate become opened and {@code false} if the waiting time elapsed.
+     * {@code true} if this thread gate becomes opened and {@code false} if the waiting time elapsed.
      *
      * @param duration the maximum time to wait
-     * @return {@code true} if this thread gate become opened and {@code false} if the waiting time elapsed
-     * @throws AwaitingException if the current thread is interrupted or an error occurs while awaiting
+     * @return {@code true} if this thread gate becomes opened and {@code false} if the waiting time elapsed
+     * @throws AwaitingException    if the current thread is interrupted or an error occurs while awaiting
+     * @throws ArithmeticException  if the duration cannot be represented in nanoseconds
      */
     boolean await(@Nonnull Duration duration) throws AwaitingException;
 }

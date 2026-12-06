@@ -1,19 +1,14 @@
 /**
- * Provides utilities, classes and interfaces for thread.
+ * Utilities and types for threads, such as sleeping, gates and thread variables.
  * <p>
- * Utilities:
+ * Types:
  * <ul>
- *     <li>{@link ThreadKit}</li>
- *     <li>{@link TraceKit}</li>
+ *     <li>{@link ThreadKit}: sleeping helpers;</li>
+ *     <li>{@link TraceKit}: stack trace helpers;</li>
+ *     <li>{@link ThreadGate}: a gate that blocks threads until opened;</li>
+ *     <li>{@link ThreadVar}: a variable bound to each thread separately.</li>
  * </ul>
- * Classes:
- * <ul>
- *     <li>{@link ThreadContext}</li>
- * </ul>
- * Interfaces:
- * <ul>
- *     <li>{@link ThreadGate}</li>
- * </ul>
+ *
+ * @author sunqian
  */
 package space.sunqian.fj.base.thread;
-

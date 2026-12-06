@@ -1,78 +1,39 @@
 package space.sunqian.fj.base.thread;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.Fj;
+import space.sunqian.annotation.Nullable;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.lang.reflect.Method;
 
 /**
- * Utilities for tracing in the thread.
+ * Utilities for thread stack traces.
  *
  * @author sunqian
  */
 public class TraceKit {
 
     /**
-     * An empty stack trace element, indicating that the caller is unknown or not available or not exists.
-     */
-    public static final @Nonnull StackTraceElement EMPTY_FRAME = new StackTraceElement(
-        Fj.NULL_STRING, Fj.NULL_STRING, null, -1);
-
-    /**
-     * Returns the stack trace list of the current thread, starting at the method that invokes this method
-     * ({@code TraceKit.stackTrace()}).
+     * Returns the frame that calls the given method in the given stack trace.
      * <p>
-     * The list is a snapshot of the stack trace at the time of invocation. The first element at index {@code 0}
-     * represents the <i>caller</i> of this method (the most recent method invocation). The last element of the list
-     * represents the bottom of the stack, which is the least recent method invocation, typically is the {@code main()}
-     * or {@link Thread#run()}.
-     * <p>
-     * The original stack trace info is come from {@link Thread#getStackTrace()}.
+     * The first frame matching the declaring class and the name of the given method is located, and the frame after it
+     * is returned.
      *
-     * @return the stack trace list of the current thread
+     * @param method     the given method
+     * @param stackTrace the given stack trace
+     * @return the frame after the given method, or {@code null} if the method is not in the trace or has no caller
      */
-    public static @Nonnull List<@Nonnull StackTraceElement> stackTrace() {
-        return stackTrace(Thread.currentThread());
-    }
-
-    /**
-     * Returns the stack trace list of the specified thread, starting at the method that invokes this method
-     * ({@code TraceKit.stackTrace()}).
-     * <p>
-     * The list is a snapshot of the stack trace at the time of invocation. The first element at index {@code 0}
-     * represents the <i>caller</i> of this method (the most recent method invocation). The last element of the list
-     * represents the bottom of the stack, which is the least recent method invocation, typically is the {@code main()}
-     * or {@link Thread#run()}.
-     * <p>
-     * The original stack trace info is come from {@link Thread#getStackTrace()}.
-     *
-     * @param thread the specified thread
-     * @return the stack trace list of the specified thread
-     */
-    public static @Nonnull List<@Nonnull StackTraceElement> stackTrace(@Nonnull Thread thread) {
-        StackTraceElement[] elements = thread.getStackTrace();
-        return resolveStackTrace(elements);
-    }
-
-    private static @Nonnull List<@Nonnull StackTraceElement> resolveStackTrace(
-        @Nonnull StackTraceElement @Nonnull [] elements
+    public static @Nullable StackTraceElement findCallerFrame(
+        @Nonnull Method method, @Nonnull StackTraceElement @Nonnull [] stackTrace
     ) {
-        int preIndex = -1;
-        for (int i = 0; i < elements.length; i++) {
-            StackTraceElement element = elements[i];
-            if (TraceKit.class.getName().equals(element.getClassName())
-                && "stackTrace".equals(element.getMethodName())) {
-                preIndex = i;
+        String className = method.getDeclaringClass().getName();
+        String methodName = method.getName();
+        for (int i = 0; i + 1 < stackTrace.length; i++) {
+            StackTraceElement element = stackTrace[i];
+            if (className.equals(element.getClassName()) && methodName.equals(element.getMethodName())) {
+                return stackTrace[i + 1];
             }
         }
-        if (preIndex < 0) {
-            return Collections.emptyList();
-        }
-        StackTraceElement[] actualElements = new StackTraceElement[elements.length - preIndex - 1];
-        System.arraycopy(elements, preIndex + 1, actualElements, 0, actualElements.length);
-        return Arrays.asList(actualElements);
+        return null;
     }
 
     private TraceKit() {

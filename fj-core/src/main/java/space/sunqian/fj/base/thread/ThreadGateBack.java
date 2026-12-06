@@ -1,16 +1,18 @@
 package space.sunqian.fj.base.thread;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.Fj;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.base.exception.AwaitingException;
 
 import java.time.Duration;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.AbstractQueuedSynchronizer;
 
-final class ThreadGateImpl implements ThreadGate {
+@ThreadSafe
+final class ThreadGateBack implements ThreadGate {
 
-    static @Nonnull ThreadGate newThreadGate() {
-        return new ThreadGateImpl();
+    static @Nonnull ThreadGate of() {
+        return new ThreadGateBack();
     }
 
     private static final int OPENED = 1;
@@ -40,26 +42,29 @@ final class ThreadGateImpl implements ThreadGate {
 
     @Override
     public void await() throws AwaitingException {
-        Fj.uncheck(
-            () -> sync.acquireSharedInterruptibly(1),
-            AwaitingException::new
-        );
+        try {
+            sync.acquireSharedInterruptibly(1);
+        } catch (InterruptedException e) {
+            throw ThreadKit.interrupted(e);
+        }
     }
 
     @Override
     public boolean await(long millis) throws AwaitingException {
-        return Fj.uncheck(
-            () -> sync.tryAcquireSharedNanos(1, millis * 1000000L),
-            AwaitingException::new
-        );
+        try {
+            return sync.tryAcquireSharedNanos(1, TimeUnit.MILLISECONDS.toNanos(millis));
+        } catch (InterruptedException e) {
+            throw ThreadKit.interrupted(e);
+        }
     }
 
     @Override
     public boolean await(@Nonnull Duration duration) throws AwaitingException {
-        return Fj.uncheck(
-            () -> sync.tryAcquireSharedNanos(1, duration.toNanos()),
-            AwaitingException::new
-        );
+        try {
+            return sync.tryAcquireSharedNanos(1, duration.toNanos());
+        } catch (InterruptedException e) {
+            throw ThreadKit.interrupted(e);
+        }
     }
 
     private static final class Sync extends AbstractQueuedSynchronizer {
@@ -72,10 +77,12 @@ final class ThreadGateImpl implements ThreadGate {
             return getState();
         }
 
+        @Override
         protected int tryAcquireShared(int acquires) {
             return (getState() == OPENED) ? 1 : -1;
         }
 
+        @Override
         protected boolean tryReleaseShared(int releases) {
             setState(releases);
             return releases == OPENED;

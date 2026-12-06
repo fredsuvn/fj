@@ -1,48 +1,63 @@
 package space.sunqian.fj.base.thread;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.AwaitingException;
 
 import java.time.Duration;
 
 /**
- * Utilities for thread.
+ * Utilities for threads.
  *
  * @author sunqian
  */
 public class ThreadKit {
 
     /**
-     * Sleeps the current thread for the specified milliseconds.
+     * Sleeps the current thread for the given milliseconds.
      *
-     * @param millis the specified milliseconds
-     * @throws AwaitingException if the current thread is interrupted or an error occurs while sleeping
+     * @param millis the given milliseconds; must not be negative
+     * @throws AwaitingException      if the current thread is interrupted
+     * @throws IllegalArgumentException if {@code millis} is negative
      */
     public static void sleep(long millis) throws AwaitingException {
-        Fj.uncheck(
-            () -> {
-                Thread.sleep(millis);
-                return null;
-            },
-            AwaitingException::new
-        );
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            throw interrupted(e);
+        }
     }
 
     /**
-     * Sleeps the current thread for the specified duration.
+     * Sleeps the current thread for the given duration.
+     * <p>
+     * The {@code millis} and sub-millisecond {@code nanos} parts are computed separately, so the sleep time matches
+     * the given duration as closely as {@link Thread#sleep(long, int)} allows.
      *
-     * @param duration the specified duration
-     * @throws AwaitingException if the current thread is interrupted or an error occurs while sleeping
+     * @param duration the given duration; must not be negative
+     * @throws AwaitingException      if the current thread is interrupted
+     * @throws IllegalArgumentException if {@code duration} is negative
+     * @throws ArithmeticException      if the duration cannot be represented in milliseconds
      */
     public static void sleep(@Nonnull Duration duration) throws AwaitingException {
-        Fj.uncheck(
-            () -> {
-                Thread.sleep(duration.toMillis(), duration.getNano() / 1000);
-                return null;
-            },
-            AwaitingException::new
-        );
+        long millis = duration.toMillis();
+        int nanos = duration.getNano() % 1_000_000;
+        try {
+            Thread.sleep(millis, nanos);
+        } catch (InterruptedException e) {
+            throw interrupted(e);
+        }
+    }
+
+    /**
+     * Returns an {@link AwaitingException} wrapping the given interruption, after restoring the interrupt status of
+     * the current thread.
+     *
+     * @param e the given interruption
+     * @return an {@link AwaitingException} wrapping the given interruption
+     */
+    static @Nonnull AwaitingException interrupted(@Nonnull InterruptedException e) {
+        Thread.currentThread().interrupt();
+        return new AwaitingException(e);
     }
 
     private ThreadKit() {

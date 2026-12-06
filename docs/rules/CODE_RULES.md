@@ -123,11 +123,14 @@ Annotate `@Immutable` only when every instance is immutable — a type with a mu
 ### 5. Annotate nullness
 
 Every public parameter and return value carries `@Nonnull` or `@Nullable`. Place the annotation on the type — before
-the return type and before each parameter type — not on the method declaration.
+the return type and before each parameter type — not on the method declaration. Type arguments carry the annotation
+too: `List<@Nonnull String>`, `Function<? super @Nonnull K, ? extends V>`.
 
 ```java
 // preferred
 public @Nonnull String nameOf(@Nonnull Foo foo);
+
+public static void fill(@Nonnull List<@Nonnull String> values);
 
 // avoid
 @Nonnull
@@ -358,16 +361,15 @@ purpose.
 
 ```java
 /**
- * Options: immutable key-value pairs. Options are often grouped into arrays to carry related values, such as the
- * arguments of a command or the settings of a conversion.
+ * Text utilities: helpers for common string operations, such as joining, splitting and padding.
  * <p>
  * Types:
  * <ul>
- *     <li>{@link Option}: an immutable key-value pair;</li>
- *     <li>{@link OptionKit}: lookup, merge and flag checks over options.</li>
+ *     <li>{@link FooKit}: joining and splitting helpers;</li>
+ *     <li>{@link BarKit}: padding helpers.</li>
  * </ul>
  */
-package space.sunqian.fj.base.option;
+package com.example.text;
 ```
 
 ### 19. No dead source files
@@ -380,17 +382,48 @@ A long method may be split into phases separated by blank lines, each phase intr
 states its intent rather than restating the code.
 
 ```java
-public static Result merge(Options defaults, Options... additional) {
+public static List<Foo> merge(List<Foo> defaults, Foo... additional) {
 
     // Nothing to merge
     if (additional.length == 0) {
         return defaults;
     }
 
-    // Count the new options
+    // Count the new elements
     ...
 
-    // Build the merged result
+    // Build the merged list
     ...
 }
+```
+
+### 21. Class and method names
+
+Do not write the name of a class or method as a string literal when the corresponding `Class` or `Method` object is
+available: use `Foo.class.getName()`, `method.getName()` and so on, so that renaming the type or method updates the
+code automatically.
+
+```java
+// preferred
+new StackTraceElement(Foo.class.getName(), method.getName(), "Foo.java", 1);
+
+// avoid
+new StackTraceElement("com.example.Foo", "bar", "Foo.java", 1);
+```
+
+A reflective lookup such as `Foo.class.getMethod("bar")` needs the name as a key; keep that literal next to the
+declaration it refers to.
+
+### 22. Method names
+
+A method that searches, computes or creates names the action with a verb: `findByName`, `merge`, `of`. A noun is
+reserved for an accessor that reads a stored property without noticeable cost, such as a record component or
+`name()`.
+
+```java
+// preferred: the element is searched in the collection
+public static @Nullable Foo findByName(@Nonnull Collection<Foo> values, @Nonnull String name);
+
+// preferred: a stored property
+public @Nonnull String name();
 ```

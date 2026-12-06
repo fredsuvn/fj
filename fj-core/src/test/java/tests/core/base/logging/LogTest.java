@@ -4,7 +4,6 @@ import internal.utils.ErrorAppender;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.logging.SimpleLogger;
 import space.sunqian.fj.base.logging.ToLog;
-import space.sunqian.fj.base.thread.TraceKit;
 
 import java.lang.reflect.Method;
 import java.util.function.Supplier;
@@ -49,15 +48,15 @@ public class LogTest {
         // Test with empty stack trace
         StackTraceElement caller = (StackTraceElement) getCallerTrace.invoke(
             sysLogger, infoMethod, new StackTraceElement[0]);
-        assertEquals(TraceKit.EMPTY_FRAME, caller);
+        assertEquals(SimpleLogger.EMPTY_FRAME, caller);
 
         // Test with stack trace containing SimpleLoggerImpl
         caller = (StackTraceElement) getCallerTrace.invoke(
             sysLogger, infoMethod, new StackTraceElement[]{
-                new StackTraceElement(SimpleLogger.Log.class.getPackage().getName() + ".SimpleLoggerImpl",
-                    "info",
+                new StackTraceElement(sysLogger.getClass().getName(),
+                    infoMethod.getName(),
                     "ErrorAppender.java", 1)});
-        assertEquals(TraceKit.EMPTY_FRAME, caller);
+        assertEquals(SimpleLogger.EMPTY_FRAME, caller);
     }
 
     private void testLoggerMethods(SimpleLogger logger) {
