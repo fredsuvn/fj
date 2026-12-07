@@ -225,7 +225,7 @@ public class TypeKit {
      */
     public static @Nonnull Type getUpperBound(@Nonnull WildcardType type) {
         Type[] upperBounds = type.getUpperBounds();
-        if (ArrayKit.isNotEmpty(upperBounds)) {
+        if (!ArrayKit.isEmpty(upperBounds)) {
             return upperBounds[0];
         }
         return Object.class;
@@ -240,7 +240,7 @@ public class TypeKit {
      */
     public static @Nullable Type getLowerBound(@Nonnull WildcardType type) {
         Type[] lowerBounds = type.getLowerBounds();
-        if (ArrayKit.isNotEmpty(lowerBounds)) {
+        if (!ArrayKit.isEmpty(lowerBounds)) {
             return lowerBounds[0];
         }
         return null;
@@ -255,7 +255,7 @@ public class TypeKit {
      */
     public static @Nonnull Type getFirstBound(@Nonnull TypeVariable<?> type) {
         Type[] bounds = type.getBounds();
-        if (ArrayKit.isNotEmpty(bounds)) {
+        if (!ArrayKit.isEmpty(bounds)) {
             return bounds[0];
         }
         return Object.class;
@@ -427,11 +427,9 @@ public class TypeKit {
             return Collections.emptyList();
         }
         Map<TypeVariable<?>, Type> typeArguments = typeParametersMapping(type);
-        Set<Type> stack = new HashSet<>();
         Stream<Type> stream = Fj.stream(typeParameters)
             .map(typeVariable -> {
-                Type actualType = MapKit.resolveChain(typeArguments, typeVariable, stack);
-                stack.clear();
+                Type actualType = MapKit.resolveChain(typeArguments, typeVariable);
                 return Fj.nonnull(actualType, typeVariable);
             });
         @SuppressWarnings({"SimplifyStreamApiCallChains", "FuseStreamOperations"})

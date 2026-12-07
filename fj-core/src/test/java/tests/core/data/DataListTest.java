@@ -52,8 +52,8 @@ public class DataListTest {
 
     @Test
     public void testDataListToList() {
-        dataList.add(MapKit.map("str111", "1111"));
-        dataList.add(MapKit.map("str111", "2222"));
+        dataList.add(MapKit.toMap("str111", "1111"));
+        dataList.add(MapKit.toMap("str111", "2222"));
         testToListWithClass();
         testToListWithTypeRef();
         testToObjectWithArray();
@@ -122,7 +122,7 @@ public class DataListTest {
     private void testToStringOperation() {
         assertEquals(
             dataList.toString(),
-            ListKit.arrayList(2222, 4444).toString()
+            ListKit.toArrayList(2222, 4444).toString()
         );
     }
 

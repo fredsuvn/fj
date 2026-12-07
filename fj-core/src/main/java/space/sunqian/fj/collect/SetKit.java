@@ -16,7 +16,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.concurrent.CopyOnWriteArraySet;
-import java.util.function.IntFunction;
 
 /**
  * Utilities for {@link Set}.
@@ -26,66 +25,66 @@ import java.util.function.IntFunction;
 public class SetKit {
 
     /**
-     * Returns a new immutable set of which content is added from the given array. The content of the set is added in
-     * array order, and the duplicate elements will be ignored. The behavior of this method is equivalent to:
+     * Returns a new immutable set containing the elements of the given array, added in array order with duplicates
+     * ignored. The behavior of this method is equivalent to:
      * <pre>{@code
-     * return Collections.unmodifiableSet(linkedHashSet(array));
+     * return Collections.unmodifiableSet(toLinkedHashSet(array));
      * }</pre>
      *
      * @param array the given array
      * @param <T>   the type of elements
-     * @return a new immutable set of which content is added from the given array
+     * @return a new immutable set containing the elements of the given array
      */
     @SafeVarargs
-    public static <T> @Nonnull @Immutable Set<T> set(T @Nonnull ... array) {
-        return Collections.unmodifiableSet(linkedHashSet(array));
+    public static <T> @Nonnull @Immutable Set<T> toSet(T @Nonnull ... array) {
+        return Collections.unmodifiableSet(toLinkedHashSet(array));
     }
 
     /**
-     * Returns a new {@link HashSet} initialing with the given array.
+     * Returns a new {@link HashSet} initialized with the given array.
      *
      * @param array the given array
      * @param <T>   the type of elements
-     * @return a new {@link HashSet} initialing with the given array
+     * @return a new {@link HashSet} initialized with the given array
      */
     @SafeVarargs
-    public static <T> @Nonnull HashSet<T> hashSet(T @Nonnull ... array) {
+    public static <T> @Nonnull HashSet<T> toHashSet(T @Nonnull ... array) {
         return new HashSet<>(Arrays.asList(array));
     }
 
     /**
-     * Returns a new {@link LinkedHashSet} initialing with the given array.
+     * Returns a new {@link LinkedHashSet} initialized with the given array.
      *
      * @param array the given array
      * @param <T>   the type of elements
-     * @return a new {@link LinkedHashSet} initialing with the given array
+     * @return a new {@link LinkedHashSet} initialized with the given array
      */
     @SafeVarargs
-    public static <T> @Nonnull LinkedHashSet<T> linkedHashSet(T @Nonnull ... array) {
+    public static <T> @Nonnull LinkedHashSet<T> toLinkedHashSet(T @Nonnull ... array) {
         return new LinkedHashSet<>(Arrays.asList(array));
     }
 
     /**
-     * Returns a new immutable set of which content is added from the given iterable. The content of the iterable is
-     * added in its order, and the duplicate elements will be ignored. This is the iterable version of
-     * {@link #set(Object[])}.
+     * Returns a new immutable set containing the elements of the given iterable, added in iterable order with
+     * duplicates ignored. This is the iterable version of
+     * {@link #toSet(Object[])}.
      *
      * @param it  the given iterable
      * @param <T> the type of elements
-     * @return a new immutable set of which content is added from the given iterable
+     * @return a new immutable set containing the elements of the given iterable
      */
     public static <T> @Nonnull @Immutable Set<T> toSet(@Nonnull Iterable<? extends T> it) {
         Object[] array = CollectKit.toArray(it);
-        Set<Object> set = set(array);
+        Set<Object> set = toSet(array);
         return Fj.as(set);
     }
 
     /**
-     * Returns a new {@link HashSet} initialing with the given iterable.
+     * Returns a new {@link HashSet} initialized with the given iterable.
      *
      * @param it  the given iterable
      * @param <T> the type of elements
-     * @return a new {@link HashSet} initialing with the given iterable
+     * @return a new {@link HashSet} initialized with the given iterable
      */
     public static <T> @Nonnull HashSet<T> toHashSet(@Nonnull Iterable<T> it) {
         if (it instanceof Collection) {
@@ -95,11 +94,11 @@ public class SetKit {
     }
 
     /**
-     * Returns a new {@link LinkedHashSet} initialing with the given iterable.
+     * Returns a new {@link LinkedHashSet} initialized with the given iterable.
      *
      * @param it  the given iterable
      * @param <T> the type of elements
-     * @return a new {@link LinkedHashSet} initialing with the given iterable
+     * @return a new {@link LinkedHashSet} initialized with the given iterable
      */
     public static <T> @Nonnull LinkedHashSet<T> toLinkedHashSet(@Nonnull Iterable<T> it) {
         if (it instanceof Collection) {
@@ -110,7 +109,7 @@ public class SetKit {
 
     /**
      * Returns a new set instance with the given set type and initial capacity. If the given set type is unsupported,
-     * returns {@code null}. The supported set types follow the {@link #newFunction(Type)}.
+     * returns {@code null}. The supported set types are described by {@link #setGenerator(Type)}.
      *
      * @param setType         the given set type
      * @param initialCapacity the initial capacity
@@ -118,15 +117,15 @@ public class SetKit {
      * @return a new set instance, or {@code null} if the given set type is unsupported
      */
     public static <T> @Nullable Set<T> newSet(@Nonnull Type setType, int initialCapacity) {
-        IntFunction<@Nonnull Set<T>> function = newFunction(setType);
-        if (function == null) {
+        SetGenerator<T> generator = setGenerator(setType);
+        if (generator == null) {
             return null;
         }
-        return function.apply(initialCapacity);
+        return generator.generate(initialCapacity);
     }
 
     /**
-     * Returns a new instance of {@link IntFunction} that creates a new set instance with the given set type. If the
+     * Returns an instance of {@link SetGenerator} that creates a new set instance with the given set type. If the
      * given set type is unsupported, returns {@code null}. The supported set types are:
      * <ul>
      *     <li>{@link Iterable}</li>
@@ -142,11 +141,11 @@ public class SetKit {
      *
      * @param setType the given set type
      * @param <T>     the type of the set elements
-     * @return a new instance of {@link IntFunction} that creates a new set instance with the given set type, or
+     * @return an instance of {@link SetGenerator} that creates a new set instance with the given set type, or
      * {@code null} if the given set type is unsupported
      */
-    public static <T> @Nullable IntFunction<@Nonnull Set<T>> newFunction(@Nonnull Type setType) {
-        return Fj.as(CollectBack.setFunction(setType));
+    public static <T> @Nullable SetGenerator<T> setGenerator(@Nonnull Type setType) {
+        return Fj.as(CollectBack.setGenerator(setType));
     }
 
     private SetKit() {

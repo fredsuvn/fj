@@ -5,7 +5,7 @@ import space.sunqian.fj.base.Checker;
 import space.sunqian.fj.base.lang.Range;
 
 /**
- * This interface represents a slice of an int array. It is the int array implementation of {@link ArraySlice}.
+ * This class represents a slice of an int array. It is the int array implementation of {@link ArraySlice}.
  *
  * @author sunqian
  */
@@ -17,7 +17,7 @@ public final class IntArraySlice implements ArraySlice<int[]> {
      * @param array      the array to slice from
      * @param startIndex the start index of the slice, inclusive
      * @param endIndex   the end index of the slice, exclusive
-     * @return the new {@link IntArraySlice} from the specified array, start index, and end index
+     * @return a new {@link IntArraySlice} from the specified array, start index, and end index
      * @throws IndexOutOfBoundsException if the start index or end index is out of range
      */
     public static @Nonnull IntArraySlice of(

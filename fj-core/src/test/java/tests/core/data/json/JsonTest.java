@@ -233,7 +233,7 @@ public class JsonTest implements TestPrint {
             } else {
                 assertFalse(jsonString2.contains("\"m3\":null"));
                 assertFalse(jsonString2.contains("\"nullStr\":null"));
-                assertEquals(MapKit.map("m1", "m1", "m2", "m2"), targetByJackson2.getO2());
+                assertEquals(MapKit.toMap("m1", "m1", "m2", "m2"), targetByJackson2.getO2());
             }
             assertEquals(obj, targetByJackson2.getO1());
             // empty object
@@ -596,7 +596,7 @@ public class JsonTest implements TestPrint {
         {
             // error
             assertThrows(DataFormattingException.class, () -> JsonKit.toJsonString(new Object(), new ErrorAppender()));
-            Map<String, Object> map = MapKit.map("aaa", 1, "bbb", 2);
+            Map<String, Object> map = MapKit.toMap("aaa", 1, "bbb", 2);
             assertThrows(DataFormattingException.class, () ->
                 JsonKit.toJsonString(map, IOKit.limitedWriter(new StringWriter(), 5)));
             assertThrows(DataFormattingException.class, () ->
@@ -851,7 +851,7 @@ public class JsonTest implements TestPrint {
     }
 
     private void testJsonDataObject() throws Exception {
-        Map<String, Object> value = MapKit.map("a", 1, "b", 2);
+        Map<String, Object> value = MapKit.toMap("a", 1, "b", 2);
         JsonData data = JsonData.ofMap(value);
         assertNotSame(data, JsonData.ofMap(value));
         assertSame(JsonType.OBJECT, data.type());
@@ -965,7 +965,7 @@ public class JsonTest implements TestPrint {
             ConvertTest.AnnInSrc in = new ConvertTest.AnnInSrc();
             in.setDate(now);
             src.put("date", DateTimeFormatter.ofPattern("yyyy-MM").format(zonedNow));
-            src.put("inner", MapKit.map("date", DateTimeFormatter.ofPattern("yyyy-MM-dd HH").format(zonedNow)));
+            src.put("inner", MapKit.toMap("date", DateTimeFormatter.ofPattern("yyyy-MM-dd HH").format(zonedNow)));
             String json = jsonMapper.writeValueAsString(src);
             AnnOutDst parsed = JsonParser.defaultParser().parse(json).toObject(AnnOutDst.class);
             assertEquals(zonedNow.format(DateTimeFormatter.ofPattern("yyyy-MM")), parsed.getDate());
@@ -998,8 +998,8 @@ public class JsonTest implements TestPrint {
         JsonData ofString2 = JsonData.ofString("abc");
         JsonData ofNumber1 = JsonData.ofNumber(123);
         JsonData ofNumber2 = JsonData.ofNumber(123);
-        JsonData ofMap1 = JsonData.ofMap(MapKit.map("a", 1, "b", 2));
-        JsonData ofMap2 = JsonData.ofMap(MapKit.map("a", 1, "b", 2));
+        JsonData ofMap1 = JsonData.ofMap(MapKit.toMap("a", 1, "b", 2));
+        JsonData ofMap2 = JsonData.ofMap(MapKit.toMap("a", 1, "b", 2));
         JsonData ofList1 = JsonData.ofList(ListKit.list(1, 2, 3));
         JsonData ofList2 = JsonData.ofArray(1, 2, 3);
         testEqualsHashCode(ofNull1, ofNull2, ofString1);
@@ -1012,7 +1012,7 @@ public class JsonTest implements TestPrint {
         assertNotEquals(ofTrue1, ofFalse1);
         assertNotEquals(ofString1, JsonData.ofString("qqq"));
         assertNotEquals(ofNumber1, JsonData.ofNumber(666));
-        assertNotEquals(ofMap1, JsonData.ofMap(MapKit.map("a", 11, "b", 22)));
+        assertNotEquals(ofMap1, JsonData.ofMap(MapKit.toMap("a", 11, "b", 22)));
         assertNotEquals(ofList1, JsonData.ofArray(1));
         assertEquals(ofTrue1, new JsonData() {
             @Override

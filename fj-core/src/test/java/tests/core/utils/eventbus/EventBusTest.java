@@ -83,7 +83,7 @@ public class EventBusTest {
         MRef<String> strVar = MRef.of("");
 
         Consumer<String> strConsumer = strVar::set;
-        eventBus.register(MapKit.map(
+        eventBus.register(MapKit.toMap(
             String.class, ListKit.list(strConsumer)
         ));
 
@@ -110,7 +110,7 @@ public class EventBusTest {
 
         eventBus.register(Integer.class, iConsumer1);
         eventBus.register(Integer.class, iConsumer2);
-        eventBus.register(MapKit.map(String.class, ListKit.list(strConsumer)));
+        eventBus.register(MapKit.toMap(String.class, ListKit.list(strConsumer)));
 
         // Unregister iConsumer1
         eventBus.unregister(iConsumer1);

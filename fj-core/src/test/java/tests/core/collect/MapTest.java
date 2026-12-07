@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,15 +30,18 @@ public class MapTest {
 
     @Test
     public void testEmpty() {
-        // Testing with empty map
-        assertTrue(MapKit.isEmpty(Collections.emptyMap()));
-        assertFalse(MapKit.isNotEmpty(Collections.emptyMap()));
-        // Testing with empty map
-        assertTrue(MapKit.isEmpty((Map<?, ?>) null));
-        assertFalse(MapKit.isNotEmpty((Map<?, ?>) null));
-        // Testing with non-empty map
-        assertFalse(MapKit.isEmpty(Collections.singletonMap("key", "value")));
-        assertTrue(MapKit.isNotEmpty(Collections.singletonMap("key", "value")));
+        {
+            // empty map
+            assertTrue(MapKit.isEmpty(Collections.emptyMap()));
+        }
+        {
+            // null map
+            assertTrue(MapKit.isEmpty((Map<?, ?>) null));
+        }
+        {
+            // non-empty map
+            assertFalse(MapKit.isEmpty(Collections.singletonMap("key", "value")));
+        }
     }
 
     @Test
@@ -48,8 +50,8 @@ public class MapTest {
         map.put(1, 2);
         map.put(3, 4);
         map.put(5, 6);
-        assertEquals(MapKit.map(1, 2, 3, 4, 5, 6), map);
-        assertThrows(UnsupportedOperationException.class, () -> MapKit.map(1, 2, 3, 4, 5, 6).put(7, 8));
+        assertEquals(MapKit.toMap(1, 2, 3, 4, 5, 6), map);
+        assertThrows(UnsupportedOperationException.class, () -> MapKit.toMap(1, 2, 3, 4, 5, 6).put(7, 8));
     }
 
     @Test
@@ -58,10 +60,10 @@ public class MapTest {
         map.put(1, 2);
         map.put(3, 4);
         map.put(5, 6);
-        assertEquals(MapKit.hashMap(1, 2, 3, 4, 5, 6), new HashMap<>(map));
-        assertEquals(HashMap.class, MapKit.hashMap(1, 2, 3, 4, 5, 6).getClass());
-        assertEquals(MapKit.linkedHashMap(1, 2, 3, 4, 5, 6), new LinkedHashMap<>(map));
-        assertEquals(LinkedHashMap.class, MapKit.linkedHashMap(1, 2, 3, 4, 5, 6).getClass());
+        assertEquals(MapKit.toHashMap(1, 2, 3, 4, 5, 6), new HashMap<>(map));
+        assertEquals(HashMap.class, MapKit.toHashMap(1, 2, 3, 4, 5, 6).getClass());
+        assertEquals(MapKit.toLinkedHashMap(1, 2, 3, 4, 5, 6), new LinkedHashMap<>(map));
+        assertEquals(LinkedHashMap.class, MapKit.toLinkedHashMap(1, 2, 3, 4, 5, 6).getClass());
 
         // newMap
         assertInstanceOf(HashMap.class, MapKit.newMap(Map.class, 10));
@@ -125,7 +127,7 @@ public class MapTest {
         testPutAll(7);
     }
 
-    private void testPutAll(int size) {
+    private static void testPutAll(int size) {
         Map<Integer, Integer> map = new LinkedHashMap<>();
         int i = 1;
         while (true) {
@@ -160,13 +162,13 @@ public class MapTest {
         map.put(7, 8);
         map.put(8, 9);
         map.put(9, 8);
-        assertEquals(3, MapKit.resolveChain(map, 1, new HashSet<>()));
-        assertEquals(3, MapKit.resolveChain(map, 2, new HashSet<>()));
-        assertNull(MapKit.resolveChain(map, 3, new HashSet<>()));
-        assertNull(MapKit.resolveChain(map, 10, new HashSet<>()));
-        assertNull(MapKit.resolveChain(map, 11, new HashSet<>()));
-        assertEquals(null, MapKit.resolveChain(map, 20, new HashSet<>()));
-        assertEquals(null, MapKit.resolveChain(map, 6, new HashSet<>()));
+        assertEquals(3, MapKit.resolveChain(map, 1));
+        assertEquals(3, MapKit.resolveChain(map, 2));
+        assertNull(MapKit.resolveChain(map, 3));
+        assertNull(MapKit.resolveChain(map, 10));
+        assertNull(MapKit.resolveChain(map, 11));
+        assertEquals(null, MapKit.resolveChain(map, 20));
+        assertEquals(null, MapKit.resolveChain(map, 6));
     }
 
     @Test

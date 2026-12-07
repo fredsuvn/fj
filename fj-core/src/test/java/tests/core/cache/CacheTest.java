@@ -50,14 +50,14 @@ public class CacheTest implements TestPrint, DataGen {
         assertNull(cache.getVal(1));
         cache.put(1, 1);
         assertEquals(
-            MapKit.map(1, 1),
+            MapKit.toMap(1, 1),
             cache.copyEntries()
         );
         assertEquals(1, cache.get(1));
         assertEquals(1, cache.getVal(1).get());
         cache.put(1, 2);
         assertEquals(
-            MapKit.map(1, 2),
+            MapKit.toMap(1, 2),
             cache.copyEntries()
         );
         assertEquals(2, cache.get(1));
@@ -79,7 +79,7 @@ public class CacheTest implements TestPrint, DataGen {
         assertNull(cache.getVal(1));
         assertEquals(0, cache.size());
         assertEquals(
-            MapKit.map(),
+            MapKit.toMap(),
             cache.copyEntries()
         );
 
@@ -96,7 +96,7 @@ public class CacheTest implements TestPrint, DataGen {
         assertNull(cache.getVal(4));
         assertEquals(2, cache.size());
         assertEquals(
-            MapKit.map(2, 2, 3, 3),
+            MapKit.toMap(2, 2, 3, 3),
             cache.copyEntries()
         );
 
@@ -109,7 +109,7 @@ public class CacheTest implements TestPrint, DataGen {
         assertNull(cache.getVal(4));
         assertEquals(0, cache.size());
         assertEquals(
-            MapKit.map(),
+            MapKit.toMap(),
             cache.copyEntries()
         );
     }
@@ -124,14 +124,14 @@ public class CacheTest implements TestPrint, DataGen {
         assertNull(cache.getVal(1));
         cache.put(1, 1);
         assertEquals(
-            MapKit.map(1, 1),
+            MapKit.toMap(1, 1),
             cache.copyEntries()
         );
         assertEquals(1, cache.get(1));
         assertEquals(1, cache.getVal(1).get());
         cache.put(1, 2);
         assertEquals(
-            MapKit.map(1, 2),
+            MapKit.toMap(1, 2),
             cache.copyEntries()
         );
         assertEquals(2, cache.get(1));
@@ -143,7 +143,7 @@ public class CacheTest implements TestPrint, DataGen {
         assertNull(cache.getVal(1).get());
         assertEquals(1, cache.size());
         assertEquals(
-            MapKit.map(1, null),
+            MapKit.toMap(1, null),
             cache.copyEntries()
         );
 
@@ -162,7 +162,7 @@ public class CacheTest implements TestPrint, DataGen {
         assertNull(cache.getVal(1));
         assertEquals(0, cache.size());
         assertEquals(
-            MapKit.map(),
+            MapKit.toMap(),
             cache.copyEntries()
         );
 
@@ -179,7 +179,7 @@ public class CacheTest implements TestPrint, DataGen {
         assertNull(cache.getVal(4));
         assertEquals(2, cache.size());
         assertEquals(
-            MapKit.map(2, 2, 3, 3),
+            MapKit.toMap(2, 2, 3, 3),
             cache.copyEntries()
         );
 
@@ -192,7 +192,7 @@ public class CacheTest implements TestPrint, DataGen {
         assertNull(cache.getVal(4));
         assertEquals(0, cache.size());
         assertEquals(
-            MapKit.map(),
+            MapKit.toMap(),
             cache.copyEntries()
         );
     }
@@ -247,7 +247,7 @@ public class CacheTest implements TestPrint, DataGen {
         assertNull(cache.get(1));
         assertNull(cache.getVal(1));
         assertEquals(
-            MapKit.map(),
+            MapKit.toMap(),
             cache.copyEntries()
         );
 
@@ -263,7 +263,7 @@ public class CacheTest implements TestPrint, DataGen {
         assertNull(cache.get(3));
         assertNull(cache.getVal(3));
         assertEquals(
-            MapKit.map(),
+            MapKit.toMap(),
             cache.copyEntries()
         );
 
@@ -272,7 +272,7 @@ public class CacheTest implements TestPrint, DataGen {
         cache.remove(1);
         cache.clean();
         assertEquals(
-            MapKit.map(),
+            MapKit.toMap(),
             cache.copyEntries()
         );
     }

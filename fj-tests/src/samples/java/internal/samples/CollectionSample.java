@@ -122,11 +122,11 @@ public class CollectionSample {
         System.out.println("Immutable list: " + immutableList);
 
         // Create ArrayList
-        List<String> arrayList = ListKit.arrayList("x", "y", "z");
+        List<String> arrayList = ListKit.toArrayList("x", "y", "z");
         System.out.println("ArrayList: " + arrayList);
 
         // Create LinkedList
-        List<String> linkedList = ListKit.linkedList("1", "2", "3");
+        List<String> linkedList = ListKit.toLinkedList("1", "2", "3");
         System.out.println("LinkedList: " + linkedList);
     }
 
@@ -137,7 +137,7 @@ public class CollectionSample {
         System.out.println("\n=== Map Operations ===");
 
         // Create map
-        Map<String, Integer> map = MapKit.map(
+        Map<String, Integer> map = MapKit.toMap(
             "a", 1,
             "b", 2,
             "c", 3
@@ -160,14 +160,14 @@ public class CollectionSample {
         System.out.println("Value for 'a': " + map.get("a"));
 
         // Create HashMap
-        Map<String, String> hashMap = MapKit.hashMap(
+        Map<String, String> hashMap = MapKit.toHashMap(
             "name", "John",
             "age", "30"
         );
         System.out.println("HashMap: " + hashMap);
 
         // Create LinkedHashMap
-        Map<String, String> linkedHashMap = MapKit.linkedHashMap(
+        Map<String, String> linkedHashMap = MapKit.toLinkedHashMap(
             "first", "value1",
             "second", "value2"
         );
@@ -181,7 +181,7 @@ public class CollectionSample {
         System.out.println("\n=== Set Operations ===");
 
         // Create set
-        Set<String> set = SetKit.set("a", "b", "c", "d");
+        Set<String> set = SetKit.toSet("a", "b", "c", "d");
         System.out.println("Original set: " + set);
 
         // Check if set is empty
@@ -194,11 +194,11 @@ public class CollectionSample {
         System.out.println("Contains 'b': " + set.contains("b"));
 
         // Create HashSet
-        Set<String> hashSet = SetKit.hashSet("x", "y", "z");
+        Set<String> hashSet = SetKit.toHashSet("x", "y", "z");
         System.out.println("HashSet: " + hashSet);
 
         // Create LinkedHashSet
-        Set<String> linkedHashSet = SetKit.linkedHashSet("1", "2", "3");
+        Set<String> linkedHashSet = SetKit.toLinkedHashSet("1", "2", "3");
         System.out.println("LinkedHashSet: " + linkedHashSet);
     }
 

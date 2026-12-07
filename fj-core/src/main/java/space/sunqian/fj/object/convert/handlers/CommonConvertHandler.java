@@ -12,6 +12,7 @@ import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.ArrayOperator;
 import space.sunqian.fj.collect.CollectKit;
 import space.sunqian.fj.collect.ListKit;
+import space.sunqian.fj.collect.MapGenerator;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.io.BufferKit;
@@ -136,8 +137,8 @@ import java.util.function.IntFunction;
  *     <td>Array and Collection Objects</td>
  *     <td>Array or Iterable Objects</td>
  *     <td>Array created using reflection. Collection created using its constructor, the supported collection types
- *     follow the {@link SetKit#newFunction(Type)} and {@link ListKit#newFunction(Type)}. After creating the container,
- *     uses the {@code converter} parameter to handle component types.
+ *     follow the {@link SetKit#setGenerator(Type)} and {@link ListKit#listGenerator(Type)}. After creating the
+ *     container, uses the {@code converter} parameter to handle component types.
  *     </td>
  * </tr>
  * <tr>
@@ -146,7 +147,7 @@ import java.util.function.IntFunction;
  *     <td>Generating data object is based on {@link ConvertOption#builderManager(BuilderManager)} and
  *     {@link ConvertOption#objectCopier(ObjectCopier)}. Generating map using its constructor, and copying properties
  *     also using {@link ConvertOption#objectCopier(ObjectCopier)}. The supported map types follow the
- *     {@link MapKit#newFunction(Type)}.
+ *     {@link MapKit#mapGenerator(Type)}.
  *     </td>
  * </tr>
  * </table>
@@ -248,9 +249,9 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
 
     private @Nullable IntFunction<Collection<Object>> collectionFunction(@Nonnull Class<?> collectionType) {
         if (Set.class.isAssignableFrom(collectionType)) {
-            return Fj.as(SetKit.newFunction(collectionType));
+            return Fj.as(SetKit.setGenerator(collectionType));
         }
-        return Fj.as(ListKit.newFunction(collectionType));
+        return Fj.as(ListKit.listGenerator(collectionType));
     }
 
     private Object toArray(
@@ -402,10 +403,10 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
         @Nonnull ObjectConverter converter,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) throws Exception {
-        IntFunction<Map<Object, Object>> mapFunc = MapKit.newFunction(rawTarget);
+        MapGenerator<Object, Object> mapGenerator = MapKit.mapGenerator(rawTarget);
         ObjectCopier objectCopier = ConvertOption.getObjectCopier(options);
-        if (mapFunc != null) {
-            Object targetObject = mapFunc.apply(0);
+        if (mapGenerator != null) {
+            Object targetObject = mapGenerator.generate(0);
             objectCopier.copyProperties(src, srcType, targetObject, target, converter, options);
             return targetObject;
         } else {

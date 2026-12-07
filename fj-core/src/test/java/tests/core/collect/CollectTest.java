@@ -21,151 +21,125 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class CollectTest {
 
     @Test
-    public void testEmpty() {
-        // Testing with null
-        testEmptyWithNull();
-        // Testing with empty collection
-        testEmptyWithEmptyCollection();
-        // Testing with non-empty collection
-        testEmptyWithNonEmptyCollection();
-        // Testing with empty iterable
-        testEmptyWithEmptyIterable();
-        // Testing with non-empty iterable
-        testEmptyWithNonEmptyIterable();
-    }
+    public void testIsEmpty() {
+        {
+            // null
+            assertTrue(CollectKit.isEmpty((Iterable<?>) null));
+        }
+        {
+            // empty collection
+            assertTrue(CollectKit.isEmpty(Collections.emptyList()));
+        }
+        {
+            // non-empty collection
+            assertFalse(CollectKit.isEmpty(Arrays.asList(1, 2, 3)));
+        }
+        {
+            // empty iterable
+            assertTrue(CollectKit.isEmpty(() -> new Iterator<Object>() {
+                @Override
+                public boolean hasNext() {
+                    return false;
+                }
 
-    private void testEmptyWithNull() {
-        assertTrue(CollectKit.isEmpty((Iterable<?>) null));
-        assertFalse(CollectKit.isNotEmpty((Iterable<?>) null));
-    }
+                @Override
+                public Object next() {
+                    return null;
+                }
+            }));
+        }
+        {
+            // non-empty iterable
+            assertFalse(CollectKit.isEmpty(() -> new Iterator<Object>() {
+                @Override
+                public boolean hasNext() {
+                    return true;
+                }
 
-    private void testEmptyWithEmptyCollection() {
-        assertTrue(CollectKit.isEmpty(Collections.emptyList()));
-        assertFalse(CollectKit.isNotEmpty(Collections.emptyList()));
-    }
-
-    private void testEmptyWithNonEmptyCollection() {
-        assertFalse(CollectKit.isEmpty(Arrays.asList(1, 2, 3)));
-        assertTrue(CollectKit.isNotEmpty(Arrays.asList(1, 2, 3)));
-    }
-
-    private void testEmptyWithEmptyIterable() {
-        assertTrue(CollectKit.isEmpty(() -> new Iterator<Object>() {
-            @Override
-            public boolean hasNext() {
-                return false;
-            }
-
-            @Override
-            public Object next() {
-                return null;
-            }
-        }));
-    }
-
-    private void testEmptyWithNonEmptyIterable() {
-        assertTrue(CollectKit.isNotEmpty(() -> new Iterator<Object>() {
-            @Override
-            public boolean hasNext() {
-                return true;
-            }
-
-            @Override
-            public Object next() {
-                return 1;
-            }
-        }));
-        assertFalse(CollectKit.isEmpty(Collections.singletonList(1)));
-        assertTrue(CollectKit.isNotEmpty(Collections.singletonList(1)));
+                @Override
+                public Object next() {
+                    return 1;
+                }
+            }));
+        }
     }
 
     @Test
     public void testToArray() {
-        testToArrayWithCollection();
-        testToArrayWithTypedCollection();
-        testToArrayWithIterable();
-        testToArrayWithTypedIterable();
-    }
-
-    private void testToArrayWithCollection() {
-        assertArrayEquals(CollectKit.toArray(Arrays.asList(1, 2, 3)), Arrays.asList(1, 2, 3).toArray());
-    }
-
-    private void testToArrayWithTypedCollection() {
-        assertArrayEquals(CollectKit.toArray(Arrays.asList(1, 2, 3), Integer.class), Arrays.asList(1, 2, 3).toArray(new Integer[3]));
-    }
-
-    private void testToArrayWithIterable() {
-        assertArrayEquals(
-            CollectKit.toArray(() -> Fj.as(Arrays.asList(1, 2, 3).iterator())),
-            Arrays.asList(1, 2, 3).toArray()
-        );
-    }
-
-    private void testToArrayWithTypedIterable() {
-        assertArrayEquals(
-            CollectKit.toArray(() -> Fj.as(Arrays.asList(1, 2, 3).iterator()), Integer.class),
-            Arrays.asList(1, 2, 3).toArray(new Integer[3])
-        );
-    }
-
-    @Test
-    public void testIterator() {
-        testIteratorToEnumeration();
-        testEnumerationToIterator();
-    }
-
-    private void testIteratorToEnumeration() {
-        // it -> en
-        Iterator<Integer> intIt = Arrays.asList(1, 2, 3).iterator();
-        Enumeration<Integer> intEnum = CollectKit.asEnumeration(intIt);
-        assertTrue(intEnum.hasMoreElements());
-        assertEquals(1, intEnum.nextElement());
-        assertTrue(intEnum.hasMoreElements());
-        assertEquals(2, intEnum.nextElement());
-        assertTrue(intEnum.hasMoreElements());
-        assertEquals(3, intEnum.nextElement());
-        assertFalse(intEnum.hasMoreElements());
-        assertThrows(NoSuchElementException.class, intEnum::nextElement);
-    }
-
-    private void testEnumerationToIterator() {
-        // en -> it
-        Vector<Integer> vector = new Vector<>();
-        vector.add(1);
-        vector.add(2);
-        vector.add(3);
-        Enumeration<Integer> intEnum = vector.elements();
-        Iterator<Integer> intIt = CollectKit.asIterator(intEnum);
-        assertTrue(intIt.hasNext());
-        assertEquals(1, intIt.next());
-        assertTrue(intIt.hasNext());
-        assertEquals(2, intIt.next());
-        assertTrue(intIt.hasNext());
-        assertEquals(3, intIt.next());
-        assertFalse(intIt.hasNext());
-        assertThrows(NoSuchElementException.class, intIt::next);
+        {
+            // collection
+            assertArrayEquals(Arrays.asList(1, 2, 3).toArray(), CollectKit.toArray(Arrays.asList(1, 2, 3)));
+        }
+        {
+            // collection with component type
+            assertArrayEquals(
+                Arrays.asList(1, 2, 3).toArray(new Integer[0]),
+                CollectKit.toArray(Arrays.asList(1, 2, 3), Integer.class)
+            );
+        }
+        {
+            // iterable
+            assertArrayEquals(
+                Arrays.asList(1, 2, 3).toArray(),
+                CollectKit.toArray(() -> Fj.as(Arrays.asList(1, 2, 3).iterator()))
+            );
+        }
+        {
+            // iterable with component type
+            assertArrayEquals(
+                Arrays.asList(1, 2, 3).toArray(new Integer[0]),
+                CollectKit.toArray(() -> Fj.as(Arrays.asList(1, 2, 3).iterator()), Integer.class)
+            );
+        }
     }
 
     @Test
     public void testAddAll() {
-        testAddAllWithVarargs();
-        testAddAllWithCollection();
-        testAddAllWithIterable();
+        {
+            // varargs
+            assertEquals(Arrays.asList(1, 2, 3), CollectKit.addAll(new ArrayList<>(), 1, 2, 3));
+        }
+        {
+            // collection
+            assertEquals(Arrays.asList(1, 2, 3), CollectKit.addAll(new ArrayList<>(), Arrays.asList(1, 2, 3)));
+        }
+        {
+            // iterable
+            assertEquals(
+                Arrays.asList(1, 2, 3),
+                CollectKit.addAll(new ArrayList<>(), () -> Arrays.asList(1, 2, 3).iterator())
+            );
+        }
     }
 
-    private void testAddAllWithVarargs() {
-        assertEquals(CollectKit.addAll(new ArrayList<>(), 1, 2, 3), Arrays.asList(1, 2, 3));
+    @Test
+    public void testAsEnumeration() {
+        Iterator<Integer> iterator = Arrays.asList(1, 2, 3).iterator();
+        Enumeration<Integer> enumeration = CollectKit.asEnumeration(iterator);
+        assertTrue(enumeration.hasMoreElements());
+        assertEquals(1, enumeration.nextElement());
+        assertTrue(enumeration.hasMoreElements());
+        assertEquals(2, enumeration.nextElement());
+        assertTrue(enumeration.hasMoreElements());
+        assertEquals(3, enumeration.nextElement());
+        assertFalse(enumeration.hasMoreElements());
+        assertThrows(NoSuchElementException.class, enumeration::nextElement);
     }
 
-    private void testAddAllWithCollection() {
-        assertEquals(CollectKit.addAll(new ArrayList<>(), Arrays.asList(1, 2, 3)), Arrays.asList(1, 2, 3));
-    }
-
-    private void testAddAllWithIterable() {
-        assertEquals(
-            CollectKit.addAll(new ArrayList<>(), () -> Arrays.asList(1, 2, 3).iterator()),
-            Arrays.asList(1, 2, 3)
-        );
+    @Test
+    public void testAsIterator() {
+        Vector<Integer> vector = new Vector<>();
+        vector.add(1);
+        vector.add(2);
+        vector.add(3);
+        Iterator<Integer> iterator = CollectKit.asIterator(vector.elements());
+        assertTrue(iterator.hasNext());
+        assertEquals(1, iterator.next());
+        assertTrue(iterator.hasNext());
+        assertEquals(2, iterator.next());
+        assertTrue(iterator.hasNext());
+        assertEquals(3, iterator.next());
+        assertFalse(iterator.hasNext());
+        assertThrows(NoSuchElementException.class, iterator::next);
     }
 }

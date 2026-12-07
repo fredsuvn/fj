@@ -58,9 +58,9 @@ public class VersionTest {
         testVersionHashCode(v9, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"alpha", "beta"}), Arrays.hashCode(new String[]{"012abc", "a--"})));
         testVersionHashCode(v10, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"beta"}), Arrays.hashCode(new String[]{"012abc", "a--"})));
 
-        testVersionSorting(ListKit.arrayList(v7, v4, v1, v3, v8, v6, v5, v2), ListKit.list(v1, v2, v3, v4, v5, v6, v7, v8));
-        testVersionSorting(ListKit.arrayList(v1, v2, v3, v4, v5, v6, v7, v8), ListKit.list(v1, v2, v3, v4, v5, v6, v7, v8));
-        testVersionSorting(ListKit.arrayList(v8, v7, v6, v5, v4, v3, v2, v1), ListKit.list(v1, v2, v3, v4, v5, v6, v7, v8));
+        testVersionSorting(ListKit.toArrayList(v7, v4, v1, v3, v8, v6, v5, v2), ListKit.list(v1, v2, v3, v4, v5, v6, v7, v8));
+        testVersionSorting(ListKit.toArrayList(v1, v2, v3, v4, v5, v6, v7, v8), ListKit.list(v1, v2, v3, v4, v5, v6, v7, v8));
+        testVersionSorting(ListKit.toArrayList(v8, v7, v6, v5, v4, v3, v2, v1), ListKit.list(v1, v2, v3, v4, v5, v6, v7, v8));
 
         testVersionEquality(v3, v9);
         testVersionEquality(v4, v10);
@@ -100,9 +100,9 @@ public class VersionTest {
         testVersionHashCode(v3, Objects.hash(2, 1, 0, null, null));
         testVersionHashCode(v4, Objects.hash(2, 1, 1, null, null));
 
-        testVersionSorting(ListKit.arrayList(v4, v1, v3, v2), ListKit.list(v1, v2, v3, v4));
-        testVersionSorting(ListKit.arrayList(v1, v2, v3, v4), ListKit.list(v1, v2, v3, v4));
-        testVersionSorting(ListKit.arrayList(v4, v3, v2, v1), ListKit.list(v1, v2, v3, v4));
+        testVersionSorting(ListKit.toArrayList(v4, v1, v3, v2), ListKit.list(v1, v2, v3, v4));
+        testVersionSorting(ListKit.toArrayList(v1, v2, v3, v4), ListKit.list(v1, v2, v3, v4));
+        testVersionSorting(ListKit.toArrayList(v4, v3, v2, v1), ListKit.list(v1, v2, v3, v4));
     }
 
     private void testVersionToString(SemVer version, String expected) {

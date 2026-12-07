@@ -22,20 +22,38 @@ public class StreamTest {
 
     @Test
     public void testStream() {
-        assertEquals(
-            StreamKit.stream(1, 2, 3).collect(Collectors.toList()),
-            Arrays.asList(1, 2, 3)
-        );
-        assertEquals(
-            StreamKit.stream(Arrays.asList(1, 2, 3)).collect(Collectors.toList()),
-            Arrays.asList(1, 2, 3)
-        );
-        assertEquals(
-            StreamKit.stream(() -> Arrays.asList(1, 2, 3).iterator()).collect(Collectors.toList()),
-            Arrays.asList(1, 2, 3)
-        );
-        assertEquals(StreamKit.stream().collect(Collectors.toList()), Collections.emptyList());
-        assertEquals(StreamKit.stream(Collections::emptyIterator).collect(Collectors.toList()), Collections.emptyList());
+        {
+            // varargs
+            assertEquals(
+                Arrays.asList(1, 2, 3),
+                StreamKit.stream(1, 2, 3).collect(Collectors.toList())
+            );
+        }
+        {
+            // collection
+            assertEquals(
+                Arrays.asList(1, 2, 3),
+                StreamKit.stream(Arrays.asList(1, 2, 3)).collect(Collectors.toList())
+            );
+        }
+        {
+            // non-collection iterable
+            assertEquals(
+                Arrays.asList(1, 2, 3),
+                StreamKit.stream(() -> Arrays.asList(1, 2, 3).iterator()).collect(Collectors.toList())
+            );
+        }
+        {
+            // empty varargs
+            assertEquals(Collections.emptyList(), StreamKit.stream().collect(Collectors.toList()));
+        }
+        {
+            // empty iterable
+            assertEquals(
+                Collections.emptyList(),
+                StreamKit.stream(Collections::emptyIterator).collect(Collectors.toList())
+            );
+        }
     }
 
     @Test

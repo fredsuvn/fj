@@ -36,14 +36,12 @@ public abstract class AbstractObjectMetaHandler implements ObjectMetaIntrospecto
 
     private static @Nonnull Type findActualType(
         @Nonnull Type type,
-        @Nonnull Map<@Nonnull TypeVariable<?>, @Nonnull Type> typeParameterMapping,
-        @Nonnull Set<@Nonnull Type> stack
+        @Nonnull Map<@Nonnull TypeVariable<?>, @Nonnull Type> typeParameterMapping
     ) {
         if (type instanceof Class) {
             return type;
         }
-        stack.clear();
-        Type result = MapKit.resolveChain(typeParameterMapping, type, stack);
+        Type result = MapKit.resolveChain(typeParameterMapping, type);
         if (result != null) {
             return result;
         }
@@ -98,15 +96,14 @@ public abstract class AbstractObjectMetaHandler implements ObjectMetaIntrospecto
 
         // Builds property base for each property info.
         Map<TypeVariable<?>, Type> typeParameterMapping = TypeKit.typeParametersMapping(context.objectType());
-        Set<Type> stack = new HashSet<>();
         propertyInfoMap.forEach((propertyName, propertyBase) -> {
             Method getterMethod = propertyBase.getterMethod;
             Type propertyType = getterMethod == null ? null :
-                findActualType(getterMethod.getGenericReturnType(), typeParameterMapping, stack);
+                findActualType(getterMethod.getGenericReturnType(), typeParameterMapping);
             Method setterMethod = propertyBase.setterMethod;
             if (propertyType == null) {
                 propertyType = findActualType(
-                    Fj.asNonnull(setterMethod).getGenericParameterTypes()[0], typeParameterMapping, stack);
+                    Fj.asNonnull(setterMethod).getGenericParameterTypes()[0], typeParameterMapping);
             }
             /*
             The property's type is the return type of getter or the parameter type of setter.

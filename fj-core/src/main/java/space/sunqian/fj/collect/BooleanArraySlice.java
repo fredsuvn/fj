@@ -5,7 +5,7 @@ import space.sunqian.fj.base.Checker;
 import space.sunqian.fj.base.lang.Range;
 
 /**
- * This interface represents a slice of a boolean array. It is the boolean array implementation of {@link ArraySlice}.
+ * This class represents a slice of a boolean array. It is the boolean array implementation of {@link ArraySlice}.
  *
  * @author sunqian
  */
@@ -17,7 +17,7 @@ public final class BooleanArraySlice implements ArraySlice<boolean[]> {
      * @param array      the array to slice from
      * @param startIndex the start index of the slice, inclusive
      * @param endIndex   the end index of the slice, exclusive
-     * @return the new {@link BooleanArraySlice} from the specified array, start index, and end index
+     * @return a new {@link BooleanArraySlice} from the specified array, start index, and end index
      * @throws IndexOutOfBoundsException if the start index or end index is out of range
      */
     public static @Nonnull BooleanArraySlice of(

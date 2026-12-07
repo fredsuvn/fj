@@ -26,7 +26,7 @@ public class SetTest {
     public void testSet() {
         // Test string array
         String[] stringArray = {"hello", "world", "java", "tests", "array"};
-        Set<String> stringSet = SetKit.set(stringArray);
+        Set<String> stringSet = SetKit.toSet(stringArray);
         assertEquals(5, stringSet.size());
         assertEquals(stringSet, new LinkedHashSet<>(Arrays.asList(stringArray)));
         assertThrows(UnsupportedOperationException.class, () -> stringSet.add("modified"));
@@ -35,10 +35,10 @@ public class SetTest {
     @Test
     public void testNewSet() {
         List<Integer> list = Arrays.asList(1, 2, 3);
-        assertEquals(SetKit.hashSet(1, 2, 3), new HashSet<>(list));
-        assertEquals(HashSet.class, SetKit.hashSet(1, 2, 3).getClass());
-        assertEquals(SetKit.linkedHashSet(1, 2, 3), new LinkedHashSet<>(list));
-        assertEquals(LinkedHashSet.class, SetKit.linkedHashSet(1, 2, 3).getClass());
+        assertEquals(SetKit.toHashSet(1, 2, 3), new HashSet<>(list));
+        assertEquals(HashSet.class, SetKit.toHashSet(1, 2, 3).getClass());
+        assertEquals(SetKit.toLinkedHashSet(1, 2, 3), new LinkedHashSet<>(list));
+        assertEquals(LinkedHashSet.class, SetKit.toLinkedHashSet(1, 2, 3).getClass());
 
         // newSet
         assertInstanceOf(HashSet.class, SetKit.newSet(Iterable.class, 10));

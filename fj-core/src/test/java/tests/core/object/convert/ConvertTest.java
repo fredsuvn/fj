@@ -103,13 +103,13 @@ public class ConvertTest implements TestPrint, DataGen {
     public void testAssignableConvertHandler() {
         ObjectConverter converter = ObjectConverter.defaultConverter();
 
-        Map<String, ?> map = MapKit.map(
+        Map<String, ?> map = MapKit.toMap(
             "one", "1",
             "two", 2,
             "array", new long[]{1, 2, 3},
             "list", ListKit.list("1", "2", "3")
         );
-        C expected = new C(1, "2", new int[]{1, 2, 3}, SetKit.set(1, 2, 3));
+        C expected = new C(1, "2", new int[]{1, 2, 3}, SetKit.toSet(1, 2, 3));
 
         C target = converter.convert(map, C.class);
         assertEquals(expected, target);
@@ -192,7 +192,7 @@ public class ConvertTest implements TestPrint, DataGen {
     @Test
     public void testConvertToSpecific() throws Exception {
         DataObject dataObject = new DataObject("code", "name");
-        Map<String, String> dataMap = MapKit.map("code", "code", "name", "name");
+        Map<String, String> dataMap = MapKit.toMap("code", "code", "name", "name");
 
         testToTreeMap(dataObject, dataMap);
         testToConcurrentSkipListMap(dataObject, dataMap);
@@ -212,7 +212,7 @@ public class ConvertTest implements TestPrint, DataGen {
         assertEquals(
             ListKit.list(new MapObject(1L), new MapObject(2L)),
             ObjectConverter.defaultConverter().convert(
-                ListKit.list(MapKit.map("longNum", "1"), MapKit.map("longNum", "2")),
+                ListKit.list(MapKit.toMap("longNum", "1"), MapKit.toMap("longNum", "2")),
                 new TypeRef<List<MapObject>>() {}.type()
             )
         );
@@ -372,10 +372,10 @@ public class ConvertTest implements TestPrint, DataGen {
 
     private void testToMap(ObjectConverter converter, A a) {
         Map<String, String> map1 = converter.convert(a, new TypeRef<Map<String, String>>() {});
-        assertEquals(map1, MapKit.map("first", "1", "second", "2", "third", "3"));
+        assertEquals(map1, MapKit.toMap("first", "1", "second", "2", "third", "3"));
 
         Map<String, String> map2 = Fj.as(converter.convert(a, A.class, new TypeRef<Map<String, String>>() {}.type()));
-        assertEquals(map2, MapKit.map("first", "1", "second", "2", "third", "3"));
+        assertEquals(map2, MapKit.toMap("first", "1", "second", "2", "third", "3"));
 
         Map<String, String> map3 = converter.convert(a, new TypeRef<Map<String, String>>() {},
             ConvertOption.builderManager(BuilderManager.newManager(
@@ -383,7 +383,7 @@ public class ConvertTest implements TestPrint, DataGen {
                 SimpleCache.ofSoft()
             ))
         );
-        assertEquals(map3, MapKit.map("first", "1", "second", "2", "third", "3"));
+        assertEquals(map3, MapKit.toMap("first", "1", "second", "2", "third", "3"));
     }
 
     private void testConversionErrors(ObjectConverter converter, A a) {
@@ -587,9 +587,9 @@ public class ConvertTest implements TestPrint, DataGen {
             ObjectConverter.defaultConverter().convert(new String[]{"code", "name"}, new TypeRef<LinkedList<String>>() {}));
         assertEquals(ListKit.list("code", "name"),
             ObjectConverter.defaultConverter().convert(new String[]{"code", "name"}, new TypeRef<CopyOnWriteArrayList<String>>() {}));
-        assertEquals(SetKit.set("code", "name"),
+        assertEquals(SetKit.toSet("code", "name"),
             ObjectConverter.defaultConverter().convert(new String[]{"code", "name"}, new TypeRef<TreeSet<String>>() {}));
-        assertEquals(SetKit.set("code", "name"),
+        assertEquals(SetKit.toSet("code", "name"),
             ObjectConverter.defaultConverter().convert(new String[]{"code", "name"}, new TypeRef<ConcurrentSkipListSet<String>>() {}));
     }
 

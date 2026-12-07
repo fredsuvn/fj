@@ -85,18 +85,18 @@ public class DataMapTest {
 
     private void testEqualityOperations() {
         assertEquals(
-            DataMap.wrap(MapKit.map("1", 1111)),
+            DataMap.wrap(MapKit.toMap("1", 1111)),
             dataMap
         );
-        assertTrue(dataMap.contentEquals(DataMap.wrap(MapKit.map("1", 1111))));
-        assertTrue(dataMap.equals(MapKit.map("1", 1111)));
+        assertTrue(dataMap.contentEquals(DataMap.wrap(MapKit.toMap("1", 1111))));
+        assertTrue(dataMap.equals(MapKit.toMap("1", 1111)));
         assertFalse(dataMap.equals(""));
     }
 
     private void testToStringOperation() {
         assertEquals(
             dataMap.toString(),
-            MapKit.linkedHashMap("1", 1111).toString()
+            MapKit.toLinkedHashMap("1", 1111).toString()
         );
     }
 

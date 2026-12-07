@@ -90,31 +90,31 @@ public class CopierTest implements TestPrint {
     public void testStrictSourceType() {
         assertEquals(new ClsA("1", "2", "3"),
             ObjectConverter.defaultConverter().convert(
-                MapKit.map("first", "1", "second", "2", "third", "3"),
+                MapKit.toMap("first", "1", "second", "2", "third", "3"),
                 Object.class, ClsA.class));
 
         assertEquals(new ClsA("1", "2", "3"),
             ObjectConverter.defaultConverter().convert(
-                MapKit.map("first", "1", "second", "2", "third", "3"),
+                MapKit.toMap("first", "1", "second", "2", "third", "3"),
                 Object.class, ClsA.class, ConvertOption.strictSourceTypeMode(false)));
 
         assertEquals(new ClsA("1", "2", "3"),
             ObjectConverter.defaultConverter().convert(
-                MapKit.map("first", "1", "second", "2", "third", "3"),
+                MapKit.toMap("first", "1", "second", "2", "third", "3"),
                 List.class.getTypeParameters()[0], ClsA.class));
 
         assertEquals(new ClsA("1", "2", "3"),
             ObjectConverter.defaultConverter().convert(
-                MapKit.map("first", "1", "second", "2", "third", "3"),
+                MapKit.toMap("first", "1", "second", "2", "third", "3"),
                 List.class.getTypeParameters()[0], ClsA.class, ConvertOption.strictSourceTypeMode(false)));
 
         assertEquals(new ClsA("1", "2", "3"),
             ObjectConverter.defaultConverter().convert(
-                MapKit.map("first", "1", "second", "2", "third", "3"), ClsA.class));
+                MapKit.toMap("first", "1", "second", "2", "third", "3"), ClsA.class));
 
         assertThrows(ObjectConvertException.class, () ->
             ObjectConverter.defaultConverter().convert(
-                MapKit.map("first", "1", "second", "2", "third", "3"),
+                MapKit.toMap("first", "1", "second", "2", "third", "3"),
                 Object.class, ClsA.class, ConvertOption.strictSourceTypeMode(true)));
 
         class XMap extends HashMap<String, String> {}
@@ -171,7 +171,7 @@ public class CopierTest implements TestPrint {
 
     private void testEmptyHandler() {
         ObjectCopier copier = ObjectCopier.newCopier();
-        Map<String, String> mapA = MapKit.map("first", "1", "second", "2", "third", "3");
+        Map<String, String> mapA = MapKit.toMap("first", "1", "second", "2", "third", "3");
         ClsA clsA = new ClsA("1", "2", "3");
         Map<String, String> map = new HashMap<>();
         ClsA cls = new ClsA();
@@ -192,7 +192,7 @@ public class CopierTest implements TestPrint {
         Map<String, String> map = new HashMap<>();
 
         copier.copyProperties(clsA, map, ConvertOption.includeClass(true));
-        assertEquals(MapKit.map("first", "1", "second", "2", "third", "3", "class", ClsA.class), map);
+        assertEquals(MapKit.toMap("first", "1", "second", "2", "third", "3", "class", ClsA.class), map);
 
         map.clear();
         ClsB clsB = new ClsB();
@@ -221,7 +221,7 @@ public class CopierTest implements TestPrint {
     private void testEmpty() {
         ObjectCopier copier = ObjectCopier.newCopier();
         ObjectCopier copier2 = ObjectCopier.newCopier(copier.asHandler());
-        Map<String, Integer> srcMap = MapKit.map("first", 1, "second", 2, "third", 3);
+        Map<String, Integer> srcMap = MapKit.toMap("first", 1, "second", 2, "third", 3);
         Map<String, Integer> dstMap = new HashMap<>();
         ClsB srcCls = new ClsB(1, 2, 3);
         ClsB dstCls = new ClsB();
@@ -244,22 +244,22 @@ public class CopierTest implements TestPrint {
     }
 
     private void testNameMapperMapTo() {
-        Map<String, String> map1 = MapKit.map("1", "1", "2", "2");
+        Map<String, String> map1 = MapKit.toMap("1", "1", "2", "2");
         Map<String, String> map2 = new HashMap<>();
         ObjectCopier.defaultCopier().copyProperties(map1, map2, ConvertOption.nameMapper(name -> name + "1"));
-        assertEquals(MapKit.map("11", "1", "21", "2"), map2);
+        assertEquals(MapKit.toMap("11", "1", "21", "2"), map2);
 
-        Map<Integer, String> map3 = MapKit.map(1, "1", 2, "2");
+        Map<Integer, String> map3 = MapKit.toMap(1, "1", 2, "2");
         Map<Integer, String> map4 = new HashMap<>();
         ObjectCopier.defaultCopier().copyProperties(map3, map4, ConvertOption.nameMapper(name -> name + "1"));
-        assertEquals(MapKit.map(1, "1", 2, "2"), map4);
+        assertEquals(MapKit.toMap(1, "1", 2, "2"), map4);
 
-        Map<String, String> map5 = MapKit.map("first", "1", "second", "2", "third", "3");
+        Map<String, String> map5 = MapKit.toMap("first", "1", "second", "2", "third", "3");
         ClsA3 cls6 = new ClsA3();
         ObjectCopier.defaultCopier().copyProperties(map5, cls6, ConvertOption.nameMapper(name -> name + "1"));
         assertEquals(new ClsA3("1", "2", "3"), cls6);
 
-        Map<Integer, String> map7 = MapKit.map(1, "1", 2, "2", 3, "3");
+        Map<Integer, String> map7 = MapKit.toMap(1, "1", 2, "2", 3, "3");
         ClsA3 cls8 = new ClsA3();
         ObjectCopier.defaultCopier().copyProperties(map7, cls8, ConvertOption.nameMapper(name -> name + "1"));
         assertEquals(new ClsA3(), cls8);
@@ -269,7 +269,7 @@ public class CopierTest implements TestPrint {
         ClsA cls1 = new ClsA("1", "2", "3");
         Map<String, String> map2 = new HashMap<>();
         ObjectCopier.defaultCopier().copyProperties(cls1, map2, ConvertOption.nameMapper(name -> name + "1"));
-        assertEquals(MapKit.map("first1", "1", "second1", "2", "third1", "3"), map2);
+        assertEquals(MapKit.toMap("first1", "1", "second1", "2", "third1", "3"), map2);
 
         ClsA3 cls3 = new ClsA3();
         ObjectCopier.defaultCopier().copyProperties(cls1, cls3, ConvertOption.nameMapper(name -> name + "1"));
@@ -279,36 +279,36 @@ public class CopierTest implements TestPrint {
     private void testMapToMap(ObjectCopier objectCopier, Type typeA, Type typeB,
                               ObjectCopier.Handler noCopyHandler, ObjectCopier.Handler keyPlusHandler,
                               ObjectCopier.Handler valueChangeHandler, ObjectCopier.Handler errorHandler) {
-        Map<String, String> mapA = MapKit.map("first", "1", "second", "2", "third", "3");
+        Map<String, String> mapA = MapKit.toMap("first", "1", "second", "2", "third", "3");
         Map<String, Integer> mapB = new HashMap<>();
         objectCopier.copyProperties(mapA, typeA, mapB, typeB, ConvertOption.mapMetaIntrospector(MapMetaIntrospector.defaultIntrospector()));
-        assertEquals(MapKit.map("first", 1, "second", 2, "third", 3), mapB);
+        assertEquals(MapKit.toMap("first", 1, "second", 2, "third", 3), mapB);
 
         Map<String, String> mapA2 = new HashMap<>();
         objectCopier.withFirstHandler(noCopyHandler).copyProperties(mapA, typeA, mapA2, typeA);
         assertTrue(mapA2.isEmpty());
 
         objectCopier.withFirstHandler(keyPlusHandler).copyProperties(mapA, typeA, mapA2, typeA);
-        assertEquals(MapKit.map("first2", "1", "second2", "2", "third2", "3"), mapA2);
+        assertEquals(MapKit.toMap("first2", "1", "second2", "2", "third2", "3"), mapA2);
 
         testMapToMapIgnore(objectCopier, typeA, valueChangeHandler);
         testMapToMapErrors(objectCopier, typeA, errorHandler);
     }
 
     private void testMapToMapIgnore(ObjectCopier objectCopier, Type typeA, ObjectCopier.Handler valueChangeHandler) {
-        Map<String, String> nullFrom = MapKit.map("first", "1", "second", null, "third", "3");
+        Map<String, String> nullFrom = MapKit.toMap("first", "1", "second", null, "third", "3");
         Map<String, String> nullTo = new HashMap<>();
 
         objectCopier.copyProperties(nullFrom, typeA, nullTo, typeA, ConvertOption.ignoreNull(true));
-        assertEquals(MapKit.map("first", "1", "third", "3"), nullTo);
+        assertEquals(MapKit.toMap("first", "1", "third", "3"), nullTo);
 
         nullTo.clear();
         objectCopier.copyProperties(nullFrom, typeA, nullTo, typeA, ConvertOption.ignoreProperties("first"));
-        assertEquals(MapKit.map("second", null, "third", "3"), nullTo);
+        assertEquals(MapKit.toMap("second", null, "third", "3"), nullTo);
 
         nullTo.clear();
         objectCopier.withFirstHandler(valueChangeHandler).copyProperties(nullFrom, typeA, nullTo, typeA, ConvertOption.ignoreNull(true));
-        assertEquals(MapKit.map("first", "1", "second", "2", "third", "1"), nullTo);
+        assertEquals(MapKit.toMap("first", "1", "second", "2", "third", "1"), nullTo);
     }
 
     private void testMapToMapErrors(ObjectCopier objectCopier, Type typeA, ObjectCopier.Handler errorHandler) {
@@ -317,7 +317,7 @@ public class CopierTest implements TestPrint {
             objectCopier.copyProperties(new ErrorMap<>(), typeA, mapA2, typeA));
         assertTrue(oce1.getCause() instanceof UnsupportedOperationException);
 
-        Map<String, String> nonEmptyMap = MapKit.map("first", "1");
+        Map<String, String> nonEmptyMap = MapKit.toMap("first", "1");
         ObjectConvertException oce2 = assertThrows(ObjectConvertException.class, () ->
             objectCopier.withFirstHandler(errorHandler).copyProperties(nonEmptyMap, typeA, mapA2, typeA));
         assertTrue(oce2.getCause() instanceof UnreachablePointException);
@@ -326,7 +326,7 @@ public class CopierTest implements TestPrint {
     private void testMapToObject(ObjectCopier objectCopier, Type typeA,
                                  ObjectCopier.Handler noCopyHandler, ObjectCopier.Handler keyPlusHandler,
                                  ObjectCopier.Handler valueChangeHandler, ObjectCopier.Handler errorHandler) {
-        Map<String, String> mapA = MapKit.map("first", "1", "second", "2", "third", "3");
+        Map<String, String> mapA = MapKit.toMap("first", "1", "second", "2", "third", "3");
         ClsB clsB = new ClsB();
         objectCopier.copyProperties(mapA, typeA, clsB, ClsB.class, ConvertOption.objectMetaIntrospector(ObjectMetaIntrospector.defaultIntrospector()));
         assertEquals(new ClsB(1, 2, 3), clsB);
@@ -347,7 +347,7 @@ public class CopierTest implements TestPrint {
     }
 
     private void testMapToObjectIgnore(ObjectCopier objectCopier, Type typeA, ObjectCopier.Handler valueChangeHandler) {
-        Map<String, String> nullFrom = MapKit.map("first", "1", "second", null, "third", "3");
+        Map<String, String> nullFrom = MapKit.toMap("first", "1", "second", null, "third", "3");
         ClsA nullTo = new ClsA();
 
         objectCopier.copyProperties(nullFrom, typeA, nullTo, ClsA.class, ConvertOption.ignoreNull(true));
@@ -368,7 +368,7 @@ public class CopierTest implements TestPrint {
         assertTrue(oce1.getCause() instanceof UnsupportedOperationException);
 
         ObjectConvertException oce2 = assertThrows(ObjectConvertException.class, () ->
-            objectCopier.withFirstHandler(errorHandler).copyProperties(MapKit.map("first", "1"), typeA, clsA2, ClsA2.class));
+            objectCopier.withFirstHandler(errorHandler).copyProperties(MapKit.toMap("first", "1"), typeA, clsA2, ClsA2.class));
         assertTrue(oce2.getCause() instanceof UnreachablePointException);
     }
 
@@ -378,14 +378,14 @@ public class CopierTest implements TestPrint {
         ClsA clsA = new ClsA("1", "2", "3");
         Map<String, Integer> mapB = new HashMap<>();
         objectCopier.copyProperties(clsA, ClsA.class, mapB, typeB);
-        assertEquals(MapKit.map("first", 1, "second", 2, "third", 3), mapB);
+        assertEquals(MapKit.toMap("first", 1, "second", 2, "third", 3), mapB);
 
         Map<String, String> mapA2 = new HashMap<>();
         objectCopier.withFirstHandler(noCopyHandler).copyProperties(clsA, ClsA.class, mapA2, typeA);
         assertTrue(mapA2.isEmpty());
 
         objectCopier.withFirstHandler(keyPlusHandler).copyProperties(clsA, ClsA.class, mapA2, typeA);
-        assertEquals(MapKit.map("first2", "1", "second2", "2", "third2", "3"), mapA2);
+        assertEquals(MapKit.toMap("first2", "1", "second2", "2", "third2", "3"), mapA2);
 
         testObjectToMapIgnore(objectCopier, typeA, valueChangeHandler);
         testObjectToMapErrors(objectCopier, typeA, errorHandler, mapA2);
@@ -396,15 +396,15 @@ public class CopierTest implements TestPrint {
         Map<String, String> nullTo = new HashMap<>();
 
         objectCopier.copyProperties(nullFrom, ClsA.class, nullTo, typeA, ConvertOption.ignoreNull(true));
-        assertEquals(MapKit.map("first", "1", "third", "3"), nullTo);
+        assertEquals(MapKit.toMap("first", "1", "third", "3"), nullTo);
 
         nullTo.clear();
         objectCopier.copyProperties(nullFrom, ClsA.class, nullTo, typeA, ConvertOption.ignoreProperties("first"));
-        assertEquals(MapKit.map("second", null, "third", "3"), nullTo);
+        assertEquals(MapKit.toMap("second", null, "third", "3"), nullTo);
 
         nullTo.clear();
         objectCopier.withFirstHandler(valueChangeHandler).copyProperties(nullFrom, ClsA.class, nullTo, typeA, ConvertOption.ignoreNull(true));
-        assertEquals(MapKit.map("first", "1", "second", "2", "third", "1"), nullTo);
+        assertEquals(MapKit.toMap("first", "1", "second", "2", "third", "1"), nullTo);
     }
 
     private void testObjectToMapErrors(ObjectCopier objectCopier, Type typeA, ObjectCopier.Handler errorHandler, Map<String, String> mapA2) {
@@ -466,7 +466,7 @@ public class CopierTest implements TestPrint {
         ClsB clsB = new ClsB(1, 2, 3);
         Map map = new HashMap();
         objectCopier.copyProperties(clsB, map);
-        assertEquals(MapKit.map("first", 1, "second", 2, "third", 3), map);
+        assertEquals(MapKit.toMap("first", 1, "second", 2, "third", 3), map);
     }
 
     private ObjectCopier.Handler createNoCopyHandler() {

@@ -88,10 +88,6 @@ final class ListBack {
         return new CompositeListOfList<>(lists);
     }
 
-    static <T> @Nonnull @Immutable List<T> nullList(int size) throws IllegalArgumentException {
-        return new NullList<>(size);
-    }
-
     private static final class BooleanArrayList
         extends AbstractList<Boolean> implements RandomAccess, Serializable {
 
@@ -591,31 +587,6 @@ final class ListBack {
             for (List<T> list : lists) {
                 size += list.size();
             }
-            return size;
-        }
-    }
-
-    private static final class NullList<T> extends AbstractList<T> implements RandomAccess, Serializable {
-
-        private final int size;
-
-        private NullList(int size) {
-            if (size < 0) {
-                throw new IllegalArgumentException("Size: " + size + ".");
-            }
-            this.size = size;
-        }
-
-        @Override
-        public T get(int index) {
-            if (index < 0 || index >= size) {
-                throw new IndexOutOfBoundsException("Index: " + index + ".");
-            }
-            return null;
-        }
-
-        @Override
-        public int size() {
             return size;
         }
     }

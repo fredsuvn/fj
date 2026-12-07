@@ -118,7 +118,7 @@ public class PoolTest implements Asserter, TestPrint {
         pool.close();
         assertTrue(pool.isClosed());
         assertEquals(0, pool.size());
-        assertEquals(SetKit.set(xs), SetKit.toSet(pool.unreleasedObjects()));
+        assertEquals(SetKit.toSet(xs), SetKit.toSet(pool.unreleasedObjects()));
     }
 
     private void testInitFailed() {
@@ -167,7 +167,7 @@ public class PoolTest implements Asserter, TestPrint {
             .build();
 
         assertTrue(pool.isClosed());
-        assertEquals(SetKit.set(xs[0], xs[1]), SetKit.toSet(pool.unreleasedObjects()));
+        assertEquals(SetKit.toSet(xs[0], xs[1]), SetKit.toSet(pool.unreleasedObjects()));
         assertNotNull(xs[0]);
         assertNotNull(xs[1]);
         assertNull(xs[2]);
@@ -196,7 +196,7 @@ public class PoolTest implements Asserter, TestPrint {
 
         assertTrue(pool.isClosed());
         assertEquals(0, pool.size());
-        assertEquals(SetKit.set(xs[0], xs[1]), SetKit.toSet(pool.unreleasedObjects()));
+        assertEquals(SetKit.toSet(xs[0], xs[1]), SetKit.toSet(pool.unreleasedObjects()));
     }
 
     private void testValidatorFalse() {

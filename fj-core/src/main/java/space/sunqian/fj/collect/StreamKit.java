@@ -40,11 +40,11 @@ public class StreamKit {
     }
 
     /**
-     * Returns a {@link Stream} from the given elements.
+     * Returns a {@link Stream} from the given iterable.
      *
-     * @param elements the given elements
+     * @param elements the given iterable
      * @param <T>      the type of elements
-     * @return a {@link Stream} from the given elements
+     * @return a {@link Stream} from the given iterable
      */
     public static <T> @Nonnull Stream<T> stream(@Nonnull Iterable<T> elements) {
         if (CollectKit.isEmpty(elements)) {

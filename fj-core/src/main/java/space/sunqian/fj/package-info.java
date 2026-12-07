@@ -9,7 +9,7 @@
  * <ul>
  *     <li>{@link space.sunqian.fs.base}</li>
  *     <li>{@link space.sunqian.fs.cache}</li>
- *     <li>{@link space.sunqian.fs.collect}</li>
+ *     <li>{@link space.sunqian.fj.collect}</li>
  *     <li>{@link space.sunqian.fs.concurrent}</li>
  *     <li>{@link space.sunqian.fs.data}</li>
  *     <li>{@link space.sunqian.fs.di}</li>

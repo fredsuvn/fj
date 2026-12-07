@@ -115,97 +115,6 @@ public class ArrayKit {
     }
 
     /**
-     * Returns whether the given array is not null and empty.
-     *
-     * @param array the given array
-     * @param <T>   the type of elements of the given array
-     * @return whether the given array is not null and empty
-     */
-    public static <T> boolean isNotEmpty(T @Nullable [] array) {
-        return !isEmpty(array);
-    }
-
-    /**
-     * Returns whether the given array is not null and empty.
-     *
-     * @param array the given array
-     * @return whether the given array is not null and empty
-     */
-    public static boolean isNotEmpty(boolean @Nullable [] array) {
-        return !isEmpty(array);
-    }
-
-    /**
-     * Returns whether the given array is not null and empty.
-     *
-     * @param array the given array
-     * @return whether the given array is not null and empty
-     */
-    public static boolean isNotEmpty(byte @Nullable [] array) {
-        return !isEmpty(array);
-    }
-
-    /**
-     * Returns whether the given array is not null and empty.
-     *
-     * @param array the given array
-     * @return whether the given array is not null and empty
-     */
-    public static boolean isNotEmpty(short @Nullable [] array) {
-        return !isEmpty(array);
-    }
-
-    /**
-     * Returns whether the given array is not null and empty.
-     *
-     * @param array the given array
-     * @return whether the given array is not null and empty
-     */
-    public static boolean isNotEmpty(char @Nullable [] array) {
-        return !isEmpty(array);
-    }
-
-    /**
-     * Returns whether the given array is not null and empty.
-     *
-     * @param array the given array
-     * @return whether the given array is not null and empty
-     */
-    public static boolean isNotEmpty(int @Nullable [] array) {
-        return !isEmpty(array);
-    }
-
-    /**
-     * Returns whether the given array is not null and empty.
-     *
-     * @param array the given array
-     * @return whether the given array is not null and empty
-     */
-    public static boolean isNotEmpty(long @Nullable [] array) {
-        return !isEmpty(array);
-    }
-
-    /**
-     * Returns whether the given array is not null and empty.
-     *
-     * @param array the given array
-     * @return whether the given array is not null and empty
-     */
-    public static boolean isNotEmpty(float @Nullable [] array) {
-        return !isEmpty(array);
-    }
-
-    /**
-     * Returns whether the given array is not null and empty.
-     *
-     * @param array the given array
-     * @return whether the given array is not null and empty
-     */
-    public static boolean isNotEmpty(double @Nullable [] array) {
-        return !isEmpty(array);
-    }
-
-    /**
      * Fills the given array with the given value and returns the given array.
      *
      * @param array the given array
@@ -1219,7 +1128,7 @@ public class ArrayKit {
     }
 
     /**
-     * Directly returns the given variable arguments as an array.
+     * Returns the given variable arguments as an array.
      *
      * @param elements the given variable arguments
      * @param <T>      the type of elements

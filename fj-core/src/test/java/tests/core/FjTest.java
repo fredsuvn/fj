@@ -202,7 +202,7 @@ public class FjTest implements Asserter, TestPrint {
         Fj.registerGlobalCache(cache1);
         assertTrue(Fj.globalCaches().contains(cache1));
         Fj.registerGlobalCache(cache2);
-        assertTrue(Fj.globalCaches().containsAll(SetKit.set(cache1, cache2)));
+        assertTrue(Fj.globalCaches().containsAll(SetKit.toSet(cache1, cache2)));
         Fj.unregisterGlobalCache(cache1);
         assertTrue(Fj.globalCaches().contains(cache2));
         assertFalse(Fj.globalCaches().contains(cache1));
@@ -267,17 +267,17 @@ public class FjTest implements Asserter, TestPrint {
         Integer[] array = {1, 2, 3, 4};
         assertSame(Fj.array(array), array);
         assertEquals(Fj.list(array), Arrays.asList(array));
-        assertEquals(Fj.arrayList(array), Arrays.asList(array));
-        assertEquals(Fj.linkedList(array), Arrays.asList(array));
-        assertEquals(Fj.set(array), new LinkedHashSet<>(Arrays.asList(array)));
-        assertEquals(Fj.hashSet(array), new HashSet<>(Arrays.asList(array)));
-        assertEquals(Fj.linkedHashSet(array), new LinkedHashSet<>(Arrays.asList(array)));
+        assertEquals(Fj.toArrayList(array), Arrays.asList(array));
+        assertEquals(Fj.toLinkedList(array), Arrays.asList(array));
+        assertEquals(Fj.toSet(array), new LinkedHashSet<>(Arrays.asList(array)));
+        assertEquals(Fj.toHashSet(array), new HashSet<>(Arrays.asList(array)));
+        assertEquals(Fj.toLinkedHashSet(array), new LinkedHashSet<>(Arrays.asList(array)));
         Map<Integer, Integer> map = new LinkedHashMap<>();
         map.put(1, 2);
         map.put(3, 4);
-        assertEquals(Fj.map(1, 2, 3, 4), map);
-        assertEquals(Fj.hashMap(1, 2, 3, 4), new HashMap<>(map));
-        assertEquals(Fj.linkedHashMap(1, 2, 3, 4), map);
+        assertEquals(Fj.toMap(1, 2, 3, 4), map);
+        assertEquals(Fj.toHashMap(1, 2, 3, 4), new HashMap<>(map));
+        assertEquals(Fj.toLinkedHashMap(1, 2, 3, 4), map);
         assertEquals(Fj.stream(1, 2, 3).collect(Collectors.toList()), Fj.list(1, 2, 3));
         assertEquals(Fj.stream(Fj.list(1, 2, 3)).collect(Collectors.toList()), Fj.list(1, 2, 3));
     }

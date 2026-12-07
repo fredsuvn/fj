@@ -12,7 +12,7 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * Utilities for {@link Collection}.
+ * Utilities for collections and iterables.
  *
  * @author sunqian
  */
@@ -35,17 +35,7 @@ public class CollectKit {
     }
 
     /**
-     * Returns whether the given iterable is not null and empty.
-     *
-     * @param iterable the given iterable
-     * @return whether the given iterable is not null and empty
-     */
-    public static boolean isNotEmpty(@Nullable Iterable<?> iterable) {
-        return !isEmpty(iterable);
-    }
-
-    /**
-     * Collects the given iterable to an array.
+     * Converts the given iterable into an array.
      *
      * @param it the given iterable
      * @return the array
@@ -59,7 +49,7 @@ public class CollectKit {
     }
 
     /**
-     * Collects the given iterable to an array of the type of elements.
+     * Converts the given iterable into an array with the given component type.
      *
      * @param it            the given iterable
      * @param componentType the type of elements
@@ -79,7 +69,7 @@ public class CollectKit {
     }
 
     /**
-     * Puts all elements from the given array into the given collection and returns the given collection.
+     * Adds all elements of the given array to the given collection and returns the given collection.
      *
      * @param collection the given collection
      * @param array      the given array
@@ -97,7 +87,7 @@ public class CollectKit {
     }
 
     /**
-     * Puts all elements from the given iterable into the given collection and returns the given collection.
+     * Adds all elements of the given iterable to the given collection and returns the given collection.
      *
      * @param collection the given collection
      * @param it         the given iterable

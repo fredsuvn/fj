@@ -10,6 +10,7 @@ import java.lang.reflect.Type;
 import java.util.AbstractMap;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -20,7 +21,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.function.Function;
-import java.util.function.IntFunction;
 import java.util.stream.Collectors;
 
 /**
@@ -44,92 +44,78 @@ public class MapKit {
     }
 
     /**
-     * Returns whether the given map is not null and empty.
-     *
-     * @param map the given map
-     * @return whether the given map is not null and empty
-     */
-    public static boolean isNotEmpty(@Nullable Map<?, ?> map) {
-        return !isEmpty(map);
-    }
-
-    /**
-     * Returns a new immutable map of which content is added from the given array.
+     * Returns a new immutable map containing the entries of the given array.
      * <p>
-     * Every two elements of the array form a key-value pair, that means, the {@code array[0]} and {@code array[1]} will
-     * be the first key-value pair, the {@code array[2]} and {@code array[3]} will be the second key-value pair, and so
-     * on. If the length of the array is odd and the last key cannot match the value, then the last pair will be the
-     * key-{@code null} pair to put.
+ * Every two elements of the array form a key-value pair: {@code array[0]} and {@code array[1]} are the first pair,
+ * {@code array[2]} and {@code array[3]} are the second pair, and so on. If the array has an odd length, the last key
+ * is paired with {@code null}.
      * <p>
      * The behavior of this method is equivalent to:
      * <pre>{@code
-     * return Collections.unmodifiableMap(linkedHashMap(array));
+     * return Collections.unmodifiableMap(toLinkedHashMap(array));
      * }</pre>
      *
      * @param array the given array
      * @param <K>   the key type
      * @param <V>   the value type
-     * @return a new {@link HashMap} initialing with the given array
+     * @return a new immutable map initialized with the given array
      */
-    public static <K, V> @Nonnull @Immutable Map<K, V> map(Object @Nonnull ... array) {
-        return Collections.unmodifiableMap(linkedHashMap(array));
+    public static <K, V> @Nonnull @Immutable Map<K, V> toMap(Object @Nonnull ... array) {
+        return Collections.unmodifiableMap(toLinkedHashMap(array));
     }
 
     /**
-     * Returns a new {@link HashMap} initialing with the given array.
+     * Returns a new {@link HashMap} initialized with the given array.
      * <p>
-     * Every two elements of the array form a key-value pair, that means, the {@code array[0]} and {@code array[1]} will
-     * be the first key-value pair, the {@code array[2]} and {@code array[3]} will be the second key-value pair, and so
-     * on. If the length of the array is odd and the last key cannot match the value, then the last pair will be the
-     * key-{@code null} pair to put.
+ * Every two elements of the array form a key-value pair: {@code array[0]} and {@code array[1]} are the first pair,
+ * {@code array[2]} and {@code array[3]} are the second pair, and so on. If the array has an odd length, the last key
+ * is paired with {@code null}.
      *
      * @param array the given array
      * @param <K>   the key type
      * @param <V>   the value type
-     * @return a new {@link HashMap} initialing with the given array
+     * @return a new {@link HashMap} initialized with the given array
      */
-    public static <K, V> @Nonnull HashMap<K, V> hashMap(Object @Nonnull ... array) {
+    public static <K, V> @Nonnull HashMap<K, V> toHashMap(Object @Nonnull ... array) {
         return putAll(new HashMap<>(), array);
     }
 
     /**
-     * Returns a new {@link LinkedHashMap} initialing with the given array
+     * Returns a new {@link LinkedHashMap} initialized with the given array
      * <p>
-     * Every two elements of the array form a key-value pair, that means, the {@code array[0]} and {@code array[1]} will
-     * be the first key-value pair, the {@code array[2]} and {@code array[3]} will be the second key-value pair, and so
-     * on. If the length of the array is odd and the last key cannot match the value, then the last pair will be the
-     * key-{@code null} pair to put.
+ * Every two elements of the array form a key-value pair: {@code array[0]} and {@code array[1]} are the first pair,
+ * {@code array[2]} and {@code array[3]} are the second pair, and so on. If the array has an odd length, the last key
+ * is paired with {@code null}.
      *
      * @param array the given array
      * @param <K>   the key type
      * @param <V>   the value type
-     * @return a new {@link HashMap} initialing with the given array
+     * @return a new {@link LinkedHashMap} initialized with the given array
      */
-    public static <K, V> @Nonnull LinkedHashMap<K, V> linkedHashMap(Object @Nonnull ... array) {
+    public static <K, V> @Nonnull LinkedHashMap<K, V> toLinkedHashMap(Object @Nonnull ... array) {
         return putAll(new LinkedHashMap<>(), array);
     }
 
     /**
-     * Returns a new immutable map of which content is added from the given iterable.
+     * Returns a new immutable map containing the entries of the given iterable.
      * <p>
-     * Every two elements of the iterable form a key-value pair, that means, the {@code it[0]} and {@code it[1]} will be
-     * the first key-value pair, the {@code it[2]} and {@code it[3]} will be the second key-value pair, and so on. If
-     * the length of the iterable is odd and the last key cannot match the value, then the last pair will be the
-     * key-{@code null} pair to put. This is the iterable version of {@link #map(Object...)}.
+ * Every two elements of the iterable form a key-value pair: {@code it[0]} and {@code it[1]} are the first pair,
+ * {@code it[2]} and {@code it[3]} are the second pair, and so on. If the iterable has an odd length, the last key
+ * is paired with {@code null}.
      *
      * @param it  the given iterable
      * @param <K> the key type
      * @param <V> the value type
-     * @return a new {@link HashMap} initialing with the given iterable
+     * @return a new immutable map initialized with the given iterable
      */
     public static <K, V> @Nonnull @Immutable Map<K, V> toMap(@Nonnull Iterable<?> it) {
         Object[] array = CollectKit.toArray(it);
-        return map(array);
+        return toMap(array);
     }
 
     /**
-     * Returns a new immutable map of which entries are put from the given map, and all key-value pairs are mapped from
-     * the old type to the new type during the put operation. The behavior is equivalent to:
+     * Returns a new immutable map containing the entries of the given map, with keys and values mapped from the
+     * old types to the new types. The behavior is equivalent to:
      * <pre>{@code
      * return Collections.unmodifiableMap(
      *     map.entrySet().stream().collect(Collectors.toMap(
@@ -148,7 +134,7 @@ public class MapKit {
      * @param <VO>        the old value type
      * @param <KN>        the new key type
      * @param <VN>        the new value type
-     * @return a new immutable map of which entries are put from the given map
+     * @return a new immutable map containing the entries of the given map
      */
     public static <KO, VO, KN, VN> @Nonnull @Immutable Map<KN, VN> toMap(
         @Nonnull Map<KO, VO> map,
@@ -166,48 +152,45 @@ public class MapKit {
     }
 
     /**
-     * Returns a new {@link HashMap} initialing with the given iterable.
+     * Returns a new {@link HashMap} initialized with the given iterable.
      * <p>
-     * Every two elements of the iterable form a key-value pair, that means, the {@code it[0]} and {@code it[1]} will be
-     * the first key-value pair, the {@code it[2]} and {@code it[3]} will be the second key-value pair, and so on. If
-     * the length of the iterable is odd and the last key cannot match the value, then the last pair will be the
-     * key-{@code null} pair to put.
+ * Every two elements of the iterable form a key-value pair: {@code it[0]} and {@code it[1]} are the first pair,
+ * {@code it[2]} and {@code it[3]} are the second pair, and so on. If the iterable has an odd length, the last key
+ * is paired with {@code null}.
      *
      * @param it  the given iterable
      * @param <K> the key type
      * @param <V> the value type
-     * @return a new {@link HashMap} initialing with the given iterable
+     * @return a new {@link HashMap} initialized with the given iterable
      */
     public static <K, V> @Nonnull HashMap<K, V> toHashMap(@Nonnull Iterable<?> it) {
         Object[] array = CollectKit.toArray(it);
-        return hashMap(array);
+        return toHashMap(array);
     }
 
     /**
-     * Returns a new {@link LinkedHashMap} initialing with the given iterable.
+     * Returns a new {@link LinkedHashMap} initialized with the given iterable.
      * <p>
-     * Every two elements of the iterable form a key-value pair, that means, the {@code it[0]} and {@code it[1]} will be
-     * the first key-value pair, the {@code it[2]} and {@code it[3]} will be the second key-value pair, and so on. If
-     * the length of the iterable is odd and the last key cannot match the value, then the last pair will be the
-     * key-{@code null} pair to put.
+ * Every two elements of the iterable form a key-value pair: {@code it[0]} and {@code it[1]} are the first pair,
+ * {@code it[2]} and {@code it[3]} are the second pair, and so on. If the iterable has an odd length, the last key
+ * is paired with {@code null}.
      *
      * @param it  the given iterable
      * @param <K> the key type
      * @param <V> the value type
-     * @return a new {@link HashMap} initialing with the given iterable
+     * @return a new {@link LinkedHashMap} initialized with the given iterable
      */
     public static <K, V> @Nonnull LinkedHashMap<K, V> toLinkedHashMap(@Nonnull Iterable<?> it) {
         Object[] array = CollectKit.toArray(it);
-        return linkedHashMap(array);
+        return toLinkedHashMap(array);
     }
 
     /**
-     * Puts all elements from the given array into the given map and returns the given map.
+     * Adds the entries of the given array to the given map and returns the given map.
      * <p>
-     * Every two elements of the array form a key-value pair, that means, the {@code array[0]} and {@code array[1]} will
-     * be the first key-value pair, the {@code array[2]} and {@code array[3]} will be the second key-value pair, and so
-     * on. If the length of the array is odd and the last key cannot match the value, then the last pair will be the
-     * key-{@code null} pair to put.
+ * Every two elements of the array form a key-value pair: {@code array[0]} and {@code array[1]} are the first pair,
+ * {@code array[2]} and {@code array[3]} are the second pair, and so on. If the array has an odd length, the last key
+ * is paired with {@code null}.
      *
      * @param map   the given map
      * @param array the given array
@@ -234,12 +217,11 @@ public class MapKit {
     }
 
     /**
-     * Puts all elements from the given iterable into the given map and returns the given map.
+     * Adds the entries of the given iterable to the given map and returns the given map.
      * <p>
-     * Every two elements of the iterable form a key-value pair, that means, the {@code it[0]} and {@code it[1]} will be
-     * the first key-value pair, the {@code it[2]} and {@code it[3]} will be the second key-value pair, and so on. If
-     * the length of the iterable is odd and the last key cannot match the value, then the last pair will be the
-     * key-{@code null} pair to put.
+ * Every two elements of the iterable form a key-value pair: {@code it[0]} and {@code it[1]} are the first pair,
+ * {@code it[2]} and {@code it[3]} are the second pair, and so on. If the iterable has an odd length, the last key
+ * is paired with {@code null}.
      *
      * @param map the given map
      * @param it  the given iterable
@@ -263,33 +245,33 @@ public class MapKit {
 
     /**
      * Resolves the final value in a chain. For example, a map contains: [{@code A -> B, B -> C, C -> D}],
-     * {@code resolveChain(map, A, stack)} will return D.
+     * {@code resolveChain(map, A)} will return D.
      * <p>
      * This method gets the value with the given key by {@link Map#get(Object)}, and then uses that value as the next
      * key to get the next value. This loop continues until the get method returns null when a value is used as the key,
      * and that value will be returned. If the given key doesn't map a value, or the loop is infinite, it will return
      * null.
      *
-     * @param map   the given map
-     * @param key   the given key
-     * @param stack the stack to check infinite loop
-     * @param <T>   the value type
+     * @param map the given map
+     * @param key the given key
+     * @param <T> the value type
      * @return the final value in a chain
      */
-    public static <T> @Nullable T resolveChain(@Nonnull Map<?, T> map, T key, @Nonnull Set<T> stack) {
+    public static <T> @Nullable T resolveChain(@Nonnull Map<?, T> map, T key) {
         if (!map.containsKey(key)) {
             return null;
         }
-        stack.add(key);
+        Set<T> visited = new HashSet<>();
+        visited.add(key);
         T nextKey = map.get(key);
         while (true) {
-            if (stack.contains(nextKey)) {
+            if (visited.contains(nextKey)) {
                 return null;
             }
             if (!map.containsKey(nextKey)) {
                 return nextKey;
             }
-            stack.add(nextKey);
+            visited.add(nextKey);
             nextKey = map.get(nextKey);
         }
     }
@@ -324,7 +306,7 @@ public class MapKit {
 
     /**
      * Returns a new map instance with the given map type and initial capacity. If the given map type is unsupported,
-     * returns {@code null}. The supported map types follow the {@link #newFunction(Type)}.
+     * returns {@code null}. The supported map types are described by {@link #mapGenerator(Type)}.
      *
      * @param mapType         the given map type
      * @param initialCapacity the initial capacity
@@ -333,15 +315,15 @@ public class MapKit {
      * @return a new map instance, or {@code null} if the given map type is unsupported
      */
     public static <K, V> @Nullable Map<K, V> newMap(@Nonnull Type mapType, int initialCapacity) {
-        IntFunction<@Nonnull Map<K, V>> function = newFunction(mapType);
-        if (function == null) {
+        MapGenerator<K, V> generator = mapGenerator(mapType);
+        if (generator == null) {
             return null;
         }
-        return function.apply(initialCapacity);
+        return generator.generate(initialCapacity);
     }
 
     /**
-     * Returns a new instance of {@link IntFunction} that creates a new map instance with the given map type. If the
+     * Returns an instance of {@link MapGenerator} that creates a new map instance with the given map type. If the
      * given map type is unsupported, returns {@code null}. The supported map types are:
      * <ul>
      *     <li>{@link Map}</li>
@@ -355,14 +337,14 @@ public class MapKit {
      *     <li>{@link ConcurrentSkipListMap}</li>
      * </ul>
      *
-     * @param maType the given map type
-     * @param <K>    the type of the map keys
-     * @param <V>    the type of the map values
-     * @return a new instance of {@link IntFunction} that creates a new map instance with the given map type, or
+     * @param mapType the given map type
+     * @param <K>     the type of the map keys
+     * @param <V>     the type of the map values
+     * @return an instance of {@link MapGenerator} that creates a new map instance with the given map type, or
      * {@code null} if the given map type is unsupported
      */
-    public static <K, V> @Nullable IntFunction<@Nonnull Map<K, V>> newFunction(@Nonnull Type maType) {
-        return Fj.as(CollectBack.mapFunction(maType));
+    public static <K, V> @Nullable MapGenerator<K, V> mapGenerator(@Nonnull Type mapType) {
+        return Fj.as(CollectBack.mapGenerator(mapType));
     }
 
     private MapKit() {

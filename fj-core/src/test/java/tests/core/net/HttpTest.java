@@ -214,7 +214,7 @@ public class HttpTest implements TestPrint, DataGen {
         assertEquals(
             HttpKit.buildUrl(
                 TEST_URL,
-                MapKit.map("wd", "hello, 中文", "pn", "0", "space", " ")
+                MapKit.toMap("wd", "hello, 中文", "pn", "0", "space", " ")
             ).toString(),
             url
         );
@@ -224,7 +224,7 @@ public class HttpTest implements TestPrint, DataGen {
     @Test
     public void testUrlEncoding() throws Exception {
         assertEquals("%20%20%20", HttpKit.encodeUrl("   "));
-        assertEquals(TEST_URL, HttpKit.buildUrl(TEST_URL, MapKit.map()).toString());
+        assertEquals(TEST_URL, HttpKit.buildUrl(TEST_URL, MapKit.toMap()).toString());
         assertThrows(NetException.class, () -> HttpKit.encodeUrl("abc", ErrorCharset.SINGLETON));
     }
 
@@ -367,7 +367,7 @@ public class HttpTest implements TestPrint, DataGen {
     private HttpReq.Builder createDefaultRequest() {
         return HttpReq.newBuilder()
             .url("http://localhost:" + httpServer.getURI().getPort())
-            .headers(MapKit.map(
+            .headers(MapKit.toMap(
                 "X-HEADER", Collections.singletonList("hello!"),
                 "X-HEADER2", ListKit.list("hello2-1!", "hello2-2!")
             ));

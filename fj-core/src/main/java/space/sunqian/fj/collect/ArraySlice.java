@@ -4,9 +4,9 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.lang.Slice;
 
 /**
- * This interface represents a {@link Slice} of an array, defined by a start index inclusive, and an end index
- * exclusive. It is a view of the original array, and any modification to the slice will be reflected in the original
- * array, and vice versa.
+ * This interface represents a {@link Slice} of an array, defined by a start index (inclusive) and an end index
+ * (exclusive). It is a view of the original array, and any modification to the slice will be reflected in the
+ * original array, and vice versa.
  * <p>
  * Subtypes:
  * <ul>

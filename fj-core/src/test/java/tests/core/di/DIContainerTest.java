@@ -162,14 +162,14 @@ public class DIContainerTest implements TestPrint {
         }
         assertEquals(
             startErr.initializedComponents().stream().map(DIComponent::type).collect(Collectors.toSet()),
-            SetKit.set(Dep8.class, Dep9.class)
+            SetKit.toSet(Dep8.class, Dep9.class)
         );
         for (DIComponent uninitializedComponent : startErr.uninitializedComponents()) {
             assertFalse(uninitializedComponent.isInitialized());
         }
         assertEquals(
             startErr.uninitializedComponents().stream().map(DIComponent::type).collect(Collectors.toSet()),
-            SetKit.set(Dep10.class)
+            SetKit.toSet(Dep10.class)
         );
     }
 
@@ -188,14 +188,14 @@ public class DIContainerTest implements TestPrint {
         }
         assertEquals(
             shutErr.destroyedComponents().stream().map(DIComponent::type).collect(Collectors.toSet()),
-            SetKit.set(Dep8.class, Dep9.class)
+            SetKit.toSet(Dep8.class, Dep9.class)
         );
         for (DIComponent undestroyedComponent : shutErr.undestroyedComponents()) {
             assertFalse(undestroyedComponent.isDestroyed());
         }
         assertEquals(
             shutErr.undestroyedComponents().stream().map(DIComponent::type).collect(Collectors.toSet()),
-            SetKit.set(Dep10.class)
+            SetKit.toSet(Dep10.class)
         );
     }
 

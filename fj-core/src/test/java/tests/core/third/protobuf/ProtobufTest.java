@@ -109,7 +109,7 @@ public class ProtobufTest implements TestPrint {
         builderSchema.getProperty("bool").setValue(builder, false);
         builderSchema.getProperty("float").setValue(builder, 2.1f);
         builderSchema.getProperty("double").setValue(builder, 2.2);
-        builderSchema.getProperty("siMap").setValue(builder, MapKit.map("siMap", 2));
+        builderSchema.getProperty("siMap").setValue(builder, MapKit.toMap("siMap", 2));
         builderSchema.getProperty("iList").setValue(builder, ListKit.list(2));
         builderSchema.getProperty("strList").setValue(builder, ListKit.list("newStrList"));
         builderSchema.getProperty("xEnum").setValue(builder, xEnum.E2);
@@ -129,7 +129,7 @@ public class ProtobufTest implements TestPrint {
         assertEquals(false, message2.getBool());
         assertEquals(2.1f, message2.getFloat());
         assertEquals(2.2, message2.getDouble());
-        assertEquals(message2.getSiMapMap(), MapKit.map("siMap", 2));
+        assertEquals(message2.getSiMapMap(), MapKit.toMap("siMap", 2));
         assertEquals(message2.getIListList(), ListKit.list(2));
         assertEquals(message2.getStrListList(), ListKit.list("newStrList"));
         assertEquals(xEnum.E2, message2.getXEnum());
@@ -148,7 +148,7 @@ public class ProtobufTest implements TestPrint {
     private void testSchemaProperties(ObjectMeta schema, Object inst, boolean writable) throws Exception {
         assertEquals(
             schema.properties().keySet(),
-            SetKit.set("str", "i32", "u64", "f32", "f64", "sf32", "sf64", "sint32", "sint64", "bytes", "bool",
+            SetKit.toSet("str", "i32", "u64", "f32", "f64", "sf32", "sf64", "sint32", "sint64", "bytes", "bool",
                 "float", "double", "siMap", "iList", "strList", "xEnum")
         );
         {
@@ -390,7 +390,7 @@ public class ProtobufTest implements TestPrint {
             PropertyMeta siMap = schema.getProperty("siMap");
             assertNotNull(siMap);
             assertEquals(siMap.type(), new TypeRef<Map<String, Integer>>() {}.type());
-            assertEquals(siMap.getValue(inst), MapKit.map("siMap", 1));
+            assertEquals(siMap.getValue(inst), MapKit.toMap("siMap", 1));
             assertTrue(siMap.isReadable());
             assertEquals(siMap.isWritable(), writable);
             assertNotNull(siMap.getterMethod());

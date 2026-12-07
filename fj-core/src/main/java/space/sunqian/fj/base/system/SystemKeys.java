@@ -247,7 +247,7 @@ public class SystemKeys {
          * What can I say, man!
          */
 
-        return SetKit.set(
+        return SetKit.toSet(
             JAVA_VERSION,
             JAVA_VENDOR,
             JAVA_VENDOR_URL,

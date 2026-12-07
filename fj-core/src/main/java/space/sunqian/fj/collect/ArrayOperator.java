@@ -3,7 +3,7 @@ package space.sunqian.fj.collect;
 import space.sunqian.annotation.Nonnull;
 
 /**
- * Represents an operator for array types.
+ * Provides uniform access to the elements of an array of any component type.
  *
  * @author sunqian
  */
@@ -37,6 +37,7 @@ public interface ArrayOperator {
      * @param index the specified index of the element
      * @param value the value to be set
      * @throws ArrayIndexOutOfBoundsException if the specified index is out of bounds
+     * @throws ClassCastException            if the value cannot be cast to the component type
      */
     void set(@Nonnull Object array, int index, Object value) throws ArrayIndexOutOfBoundsException;
 

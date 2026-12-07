@@ -112,7 +112,7 @@ public class ObjectMetaTest implements TestPrint {
         assertThrows(ClassCastException.class, testDataMeta::asMapMeta);
         assertEquals(
             testDataMeta.properties().keySet(),
-            SetKit.set("str", "i", "strArray", "t", "UU", "class", "b", "bb", "BB")
+            SetKit.toSet("str", "i", "strArray", "t", "UU", "class", "b", "bb", "BB")
         );
         printFor("ObjectMeta toString", testDataMeta);
         assertEquals(
@@ -338,7 +338,7 @@ public class ObjectMetaTest implements TestPrint {
         );
         ObjectMeta lastMeta = lastIntrospector.introspect(Object.class);
         assertEquals(Object.class, lastMeta.type());
-        assertEquals(lastMeta.properties().keySet(), SetKit.set("class", "test"));
+        assertEquals(lastMeta.properties().keySet(), SetKit.toSet("class", "test"));
 
         ObjectMetaIntrospector asPreIntrospector = ObjectMetaIntrospector.newIntrospector(SimpleCache.ofSoft(), preIntrospector.asHandler());
         ObjectMeta asPreMeta = asPreIntrospector.introspect(Object.class);
@@ -348,7 +348,7 @@ public class ObjectMetaTest implements TestPrint {
         ObjectMetaIntrospector asLastIntrospector = ObjectMetaIntrospector.newIntrospector(SimpleCache.ofSoft(), lastIntrospector.asHandler());
         ObjectMeta asLastMeta = asLastIntrospector.introspect(Object.class);
         assertEquals(Object.class, asLastMeta.type());
-        assertEquals(asLastMeta.properties().keySet(), SetKit.set("class", "test"));
+        assertEquals(asLastMeta.properties().keySet(), SetKit.toSet("class", "test"));
     }
 
     @Test

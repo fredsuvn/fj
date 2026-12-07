@@ -41,7 +41,7 @@ public class ObjectTest implements Asserter, TestPrint {
     @Test
     public void testGetPropertyValue() {
         Z z = new Z();
-        Map<?, ?> map = MapKit.hashMap("zzz", z);
+        Map<?, ?> map = MapKit.toHashMap("zzz", z);
 
         // Test normal case
         assertEquals("v", ObjectKit.getPropertyValue(map, "zzz.y.x.v"));

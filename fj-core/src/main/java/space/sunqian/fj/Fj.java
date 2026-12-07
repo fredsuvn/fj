@@ -991,26 +991,26 @@ public class Fj {
     }
 
     /**
-     * Returns an immutable list backed by the given array. The returned list is immutable but the backing array is not,
-     * changes to the backing array "write through" to the returned list. The returned list is serializable and
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the backing
+     * array write through to it. The returned list is serializable and
      * implements {@link RandomAccess}.
      * <p>
      * This method is a shortcut to the {@link ListKit#list(Object[])}.
      *
      * @param array the given array
      * @param <T>   the component type
-     * @return an immutable list backed by the given array
+     * @return a read-only list backed by the given array
      * @see ListKit
      */
     @SafeVarargs
-    public static <T> @Nonnull @Immutable List<T> list(T @Nonnull @RetainedParam ... array) {
+    public static <T> @Nonnull List<T> list(T @Nonnull @RetainedParam ... array) {
         return ListKit.list(array);
     }
 
     /**
      * Returns a new {@link ArrayList} initialing with the given array.
      * <p>
-     * This method is a shortcut to the {@link ListKit#arrayList(Object[])}.
+     * This method is a shortcut to the {@link ListKit#toArrayList(Object[])}.
      *
      * @param array the given array
      * @param <T>   the component type
@@ -1018,14 +1018,14 @@ public class Fj {
      * @see ListKit
      */
     @SafeVarargs
-    public static <T> @Nonnull ArrayList<T> arrayList(T @Nonnull ... array) {
-        return ListKit.arrayList(array);
+    public static <T> @Nonnull ArrayList<T> toArrayList(T @Nonnull ... array) {
+        return ListKit.toArrayList(array);
     }
 
     /**
      * Returns a new {@link LinkedList} initialing with the given array.
      * <p>
-     * This method is a shortcut to the {@link ListKit#linkedList(Object[])}.
+     * This method is a shortcut to the {@link ListKit#toLinkedList(Object[])}.
      *
      * @param array the given array
      * @param <T>   the component type
@@ -1033,8 +1033,8 @@ public class Fj {
      * @see ListKit
      */
     @SafeVarargs
-    public static <T> @Nonnull LinkedList<T> linkedList(T @Nonnull ... array) {
-        return ListKit.linkedList(array);
+    public static <T> @Nonnull LinkedList<T> toLinkedList(T @Nonnull ... array) {
+        return ListKit.toLinkedList(array);
     }
 
     /**
@@ -1044,7 +1044,7 @@ public class Fj {
      * return Collections.unmodifiableSet(linkedHashSet(array));
      * }</pre>
      * <p>
-     * This method is a shortcut to the {@link SetKit#set(Object[])}.
+     * This method is a shortcut to the {@link SetKit#toSet(Object[])}.
      *
      * @param array the given array
      * @param <T>   the component type
@@ -1052,14 +1052,14 @@ public class Fj {
      * @see SetKit
      */
     @SafeVarargs
-    public static <T> @Nonnull @Immutable Set<T> set(T @Nonnull ... array) {
-        return SetKit.set(array);
+    public static <T> @Nonnull @Immutable Set<T> toSet(T @Nonnull ... array) {
+        return SetKit.toSet(array);
     }
 
     /**
      * Returns a new {@link HashSet} initialing with the given array.
      * <p>
-     * This method is a shortcut to the {@link SetKit#hashSet(Object[])}.
+     * This method is a shortcut to the {@link SetKit#toHashSet(Object[])}.
      *
      * @param array the given array
      * @param <T>   the component type
@@ -1067,14 +1067,14 @@ public class Fj {
      * @see SetKit
      */
     @SafeVarargs
-    public static <T> @Nonnull HashSet<T> hashSet(T @Nonnull ... array) {
-        return SetKit.hashSet(array);
+    public static <T> @Nonnull HashSet<T> toHashSet(T @Nonnull ... array) {
+        return SetKit.toHashSet(array);
     }
 
     /**
      * Returns a new {@link LinkedHashSet} initialing with the given array.
      * <p>
-     * This method is a shortcut to the {@link SetKit#linkedHashSet(Object[])}.
+     * This method is a shortcut to the {@link SetKit#toLinkedHashSet(Object[])}.
      *
      * @param array the given array
      * @param <T>   the component type
@@ -1082,8 +1082,8 @@ public class Fj {
      * @see SetKit
      */
     @SafeVarargs
-    public static <T> @Nonnull LinkedHashSet<T> linkedHashSet(T @Nonnull ... array) {
-        return SetKit.linkedHashSet(array);
+    public static <T> @Nonnull LinkedHashSet<T> toLinkedHashSet(T @Nonnull ... array) {
+        return SetKit.toLinkedHashSet(array);
     }
 
     /**
@@ -1099,7 +1099,7 @@ public class Fj {
      * return Collections.unmodifiableMap(linkedHashMap(array));
      * }</pre>
      * <p>
-     * This method is a shortcut to the {@link MapKit#map(Object[])}.
+     * This method is a shortcut to the {@link MapKit#toMap(Object[])}.
      *
      * @param array the given array
      * @param <K>   the key type
@@ -1107,8 +1107,8 @@ public class Fj {
      * @return a new {@link HashMap} initialing with the given array
      * @see MapKit
      */
-    public static <K, V> @Nonnull @Immutable Map<K, V> map(Object @Nonnull ... array) {
-        return MapKit.map(array);
+    public static <K, V> @Nonnull @Immutable Map<K, V> toMap(Object @Nonnull ... array) {
+        return MapKit.toMap(array);
     }
 
     /**
@@ -1119,7 +1119,7 @@ public class Fj {
      * on. If the length of the array is odd and the last key cannot match the value, then the last pair will be the
      * key-{@code null} pair to put.
      * <p>
-     * This method is a shortcut to the {@link MapKit#hashMap(Object[])}.
+     * This method is a shortcut to the {@link MapKit#toHashMap(Object[])}.
      *
      * @param array the given array
      * @param <K>   the key type
@@ -1127,8 +1127,8 @@ public class Fj {
      * @return a new {@link HashMap} initialing with the given array
      * @see MapKit
      */
-    public static <K, V> @Nonnull HashMap<K, V> hashMap(Object @Nonnull ... array) {
-        return MapKit.hashMap(array);
+    public static <K, V> @Nonnull HashMap<K, V> toHashMap(Object @Nonnull ... array) {
+        return MapKit.toHashMap(array);
     }
 
     /**
@@ -1139,7 +1139,7 @@ public class Fj {
      * on. If the length of the array is odd and the last key cannot match the value, then the last pair will be the
      * key-{@code null} pair to put.
      * <p>
-     * This method is a shortcut to the {@link MapKit#linkedHashMap(Object[])}.
+     * This method is a shortcut to the {@link MapKit#toLinkedHashMap(Object[])}.
      *
      * @param array the given array
      * @param <K>   the key type
@@ -1147,8 +1147,8 @@ public class Fj {
      * @return a new {@link HashMap} initialing with the given array
      * @see MapKit
      */
-    public static <K, V> @Nonnull LinkedHashMap<K, V> linkedHashMap(Object @Nonnull ... array) {
-        return MapKit.linkedHashMap(array);
+    public static <K, V> @Nonnull LinkedHashMap<K, V> toLinkedHashMap(Object @Nonnull ... array) {
+        return MapKit.toLinkedHashMap(array);
     }
 
     /**

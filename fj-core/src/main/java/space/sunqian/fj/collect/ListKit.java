@@ -15,7 +15,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.RandomAccess;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.IntFunction;
 
 /**
  * Utilities for {@link List}.
@@ -25,146 +24,145 @@ import java.util.function.IntFunction;
 public class ListKit {
 
     /**
-     * Returns an immutable list backed by the given array. The returned list is immutable but the backing array is not,
-     * changes to the backing array "write through" to the returned list. The returned list is serializable and
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and
      * implements {@link RandomAccess}.
      *
      * @param array the given array
      * @param <T>   the type of elements
-     * @return an immutable list backed by the given array
+     * @return a read-only list backed by the given array
      */
     @SafeVarargs
-    public static <T> @Nonnull @Immutable List<T> list(T @Nonnull @RetainedParam ... array) {
+    public static <T> @Nonnull List<T> list(T @Nonnull @RetainedParam ... array) {
         return ListBack.immutableList(array);
     }
 
     /**
-     * Returns an immutable list backed by the given array. The returned list is immutable but the backing array is not,
-     * changes to the backing array "write through" to the returned list. The returned list is serializable and
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and
      * implements {@link RandomAccess}.
      *
      * @param array the given array
-     * @return an immutable list backed by the given array
+     * @return a read-only list backed by the given array
      */
-    public static @Nonnull @Immutable List<@Nonnull Boolean> booleanList(boolean @Nonnull @RetainedParam ... array) {
+    public static @Nonnull List<@Nonnull Boolean> booleanList(boolean @Nonnull @RetainedParam ... array) {
         return ListBack.immutableList(array);
     }
 
     /**
-     * Returns an immutable list backed by the given array. The returned list is immutable but the backing array is not,
-     * changes to the backing array "write through" to the returned list. The returned list is serializable and
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and
      * implements {@link RandomAccess}.
      *
      * @param array the given array
-     * @return an immutable list backed by the given array
+     * @return a read-only list backed by the given array
      */
-    public static @Nonnull @Immutable List<@Nonnull Byte> byteList(byte @Nonnull @RetainedParam ... array) {
+    public static @Nonnull List<@Nonnull Byte> byteList(byte @Nonnull @RetainedParam ... array) {
         return ListBack.immutableList(array);
     }
 
     /**
-     * Returns an immutable list backed by the given array. The returned list is immutable but the backing array is not,
-     * changes to the backing array "write through" to the returned list. The returned list is serializable and
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and
      * implements {@link RandomAccess}.
      *
      * @param array the given array
-     * @return an immutable list backed by the given array
+     * @return a read-only list backed by the given array
      */
-    public static @Nonnull @Immutable List<@Nonnull Short> shortList(short @Nonnull @RetainedParam ... array) {
+    public static @Nonnull List<@Nonnull Short> shortList(short @Nonnull @RetainedParam ... array) {
         return ListBack.immutableList(array);
     }
 
     /**
-     * Returns an immutable list backed by the given array. The returned list is immutable but the backing array is not,
-     * changes to the backing array "write through" to the returned list. The returned list is serializable and
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and
      * implements {@link RandomAccess}.
      *
      * @param array the given array
-     * @return an immutable list backed by the given array
+     * @return a read-only list backed by the given array
      */
-    public static @Nonnull @Immutable List<@Nonnull Character> charList(char @Nonnull @RetainedParam ... array) {
+    public static @Nonnull List<@Nonnull Character> charList(char @Nonnull @RetainedParam ... array) {
         return ListBack.immutableList(array);
     }
 
     /**
-     * Returns an immutable list backed by the given array. The returned list is immutable but the backing array is not,
-     * changes to the backing array "write through" to the returned list. The returned list is serializable and
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and
      * implements {@link RandomAccess}.
      *
      * @param array the given array
-     * @return an immutable list backed by the given array
+     * @return a read-only list backed by the given array
      */
-    public static @Nonnull @Immutable List<@Nonnull Integer> intList(int @Nonnull @RetainedParam ... array) {
+    public static @Nonnull List<@Nonnull Integer> intList(int @Nonnull @RetainedParam ... array) {
         return ListBack.immutableList(array);
     }
 
     /**
-     * Returns an immutable list backed by the given array. The returned list is immutable but the backing array is not,
-     * changes to the backing array "write through" to the returned list. The returned list is serializable and
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and
      * implements {@link RandomAccess}.
      *
      * @param array the given array
-     * @return an immutable list backed by the given array
+     * @return a read-only list backed by the given array
      */
-    public static @Nonnull @Immutable List<@Nonnull Long> longList(long @Nonnull @RetainedParam ... array) {
+    public static @Nonnull List<@Nonnull Long> longList(long @Nonnull @RetainedParam ... array) {
         return ListBack.immutableList(array);
     }
 
     /**
-     * Returns an immutable list backed by the given array. The returned list is immutable but the backing array is not,
-     * changes to the backing array "write through" to the returned list. The returned list is serializable and
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and
      * implements {@link RandomAccess}.
      *
      * @param array the given array
-     * @return an immutable list backed by the given array
+     * @return a read-only list backed by the given array
      */
-    public static @Nonnull @Immutable List<@Nonnull Float> floatList(float @Nonnull @RetainedParam ... array) {
+    public static @Nonnull List<@Nonnull Float> floatList(float @Nonnull @RetainedParam ... array) {
         return ListBack.immutableList(array);
     }
 
     /**
-     * Returns an immutable list backed by the given array. The returned list is immutable but the backing array is not,
-     * changes to the backing array "write through" to the returned list. The returned list is serializable and
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and
      * implements {@link RandomAccess}.
      *
      * @param array the given array
-     * @return an immutable list backed by the given array
+     * @return a read-only list backed by the given array
      */
-    public static @Nonnull @Immutable List<@Nonnull Double> doubleList(double @Nonnull @RetainedParam ... array) {
+    public static @Nonnull List<@Nonnull Double> doubleList(double @Nonnull @RetainedParam ... array) {
         return ListBack.immutableList(array);
     }
 
     /**
-     * Returns a new {@link ArrayList} initialing with the given array.
+     * Returns a new {@link ArrayList} initialized with the given array.
      *
      * @param array the given array
      * @param <T>   the type of elements
-     * @return a new {@link ArrayList} initialing with the given array
+     * @return a new {@link ArrayList} initialized with the given array
      */
     @SafeVarargs
-    public static <T> @Nonnull ArrayList<T> arrayList(T @Nonnull ... array) {
+    public static <T> @Nonnull ArrayList<T> toArrayList(T @Nonnull ... array) {
         return new ArrayList<>(Arrays.asList(array));
     }
 
     /**
-     * Returns a new {@link LinkedList} initialing with the given array.
+     * Returns a new {@link LinkedList} initialized with the given array.
      *
      * @param array the given array
      * @param <T>   the type of elements
-     * @return a new {@link LinkedList} initialing with the given array
+     * @return a new {@link LinkedList} initialized with the given array
      */
     @SafeVarargs
-    public static <T> @Nonnull LinkedList<T> linkedList(T @Nonnull ... array) {
+    public static <T> @Nonnull LinkedList<T> toLinkedList(T @Nonnull ... array) {
         return new LinkedList<>(Arrays.asList(array));
     }
 
     /**
-     * Returns a new immutable list of which content is added from the given iterable. The content of the iterable is
-     * added in its order.
+     * Returns a new immutable list containing the elements of the given iterable.
      *
      * @param it  the given iterable
      * @param <T> the type of elements
-     * @return a new immutable list of which content is added from the given iterable
+     * @return a new immutable list containing the elements of the given iterable
      */
     public static <T> @Nonnull @Immutable List<T> toList(@Nonnull Iterable<? extends T> it) {
         Object[] array = CollectKit.toArray(it);
@@ -173,11 +171,11 @@ public class ListKit {
     }
 
     /**
-     * Returns a new {@link ArrayList} initialing with the given iterable.
+     * Returns a new {@link ArrayList} initialized with the given iterable.
      *
      * @param it  the given iterable
      * @param <T> the type of elements
-     * @return a new {@link ArrayList} initialing with the given iterable
+     * @return a new {@link ArrayList} initialized with the given iterable
      */
     public static <T> @Nonnull ArrayList<T> toArrayList(@Nonnull Iterable<T> it) {
         if (it instanceof Collection) {
@@ -187,11 +185,11 @@ public class ListKit {
     }
 
     /**
-     * Returns a new {@link LinkedList} initialing with the given iterable.
+     * Returns a new {@link LinkedList} initialized with the given iterable.
      *
      * @param it  the given iterable
      * @param <T> the type of elements
-     * @return a new {@link LinkedList} initialing with the given iterable
+     * @return a new {@link LinkedList} initialized with the given iterable
      */
     public static <T> @Nonnull LinkedList<T> toLinkedList(@Nonnull Iterable<T> it) {
         if (it instanceof Collection) {
@@ -205,10 +203,10 @@ public class ListKit {
      * elements from the provided lists, in the order they are specified. Changes to the underlying lists will be
      * reflected in the composite view.
      * <p>
-     * The returned list is un-variable-size, serializable and implements {@link RandomAccess}, and is mutable if the
+     * The returned list is fixed-size, serializable and implements {@link RandomAccess}, and is mutable if the
      * corresponding underlying list is mutable.
      *
-     * @param lists the lists to be composited as a view
+     * @param lists the lists to compose into the view
      * @param <T>   the type of elements
      * @return a composite view of multiple lists
      */
@@ -222,10 +220,10 @@ public class ListKit {
      * elements from the provided lists, in the order they are specified. Changes to the underlying lists will be
      * reflected in the composite view.
      * <p>
-     * The returned list is un-variable-size, serializable and implements {@link RandomAccess}, and is mutable if the
+     * The returned list is fixed-size, serializable and implements {@link RandomAccess}, and is mutable if the
      * corresponding underlying list is mutable.
      *
-     * @param lists the lists to be composited as a view
+     * @param lists the lists to compose into the view
      * @param <T>   the type of elements
      * @return a composite view of multiple lists
      */
@@ -234,20 +232,8 @@ public class ListKit {
     }
 
     /**
-     * Returns an immutable list of the given size, but all elements are {@code null}.
-     *
-     * @param size the size of the list
-     * @param <T>  the type of elements
-     * @return an immutable list of the given size, but all elements are {@code null}
-     * @throws IllegalArgumentException if the given size is negative
-     */
-    public static <T> @Nonnull @Immutable List<T> nullList(int size) throws IllegalArgumentException {
-        return ListBack.nullList(size);
-    }
-
-    /**
      * Returns a new list instance with the given list type and initial capacity. If the given list type is unsupported,
-     * returns {@code null}. The supported list types follow the {@link #newFunction(Type)}.
+     * returns {@code null}. The supported list types are described by {@link #listGenerator(Type)}.
      *
      * @param listType        the given list type
      * @param initialCapacity the initial capacity
@@ -255,15 +241,15 @@ public class ListKit {
      * @return a new list instance, or {@code null} if the given list type is unsupported
      */
     public static <T> @Nullable List<T> newList(@Nonnull Type listType, int initialCapacity) {
-        IntFunction<@Nonnull List<T>> function = newFunction(listType);
-        if (function == null) {
+        ListGenerator<T> generator = listGenerator(listType);
+        if (generator == null) {
             return null;
         }
-        return function.apply(initialCapacity);
+        return generator.generate(initialCapacity);
     }
 
     /**
-     * Returns a new instance of {@link IntFunction} that creates a new list instance with the given list type. If the
+     * Returns an instance of {@link ListGenerator} that creates a new list instance with the given list type. If the
      * given list type is unsupported, returns {@code null}. The supported list types are:
      * <ul>
      *     <li>{@link Iterable}</li>
@@ -277,11 +263,11 @@ public class ListKit {
      *
      * @param listType the given list type
      * @param <T>      the type of the list elements
-     * @return a new instance of {@link IntFunction} that creates a new list instance with the given list type, or
+     * @return an instance of {@link ListGenerator} that creates a new list instance with the given list type, or
      * {@code null} if the given list type is unsupported
      */
-    public static <T> @Nullable IntFunction<@Nonnull List<T>> newFunction(@Nonnull Type listType) {
-        return Fj.as(CollectBack.listFunction(listType));
+    public static <T> @Nullable ListGenerator<T> listGenerator(@Nonnull Type listType) {
+        return Fj.as(CollectBack.listGenerator(listType));
     }
 
     private ListKit() {

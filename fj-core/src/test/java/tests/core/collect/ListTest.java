@@ -99,10 +99,10 @@ public class ListTest {
 
     @Test
     public void testNewList() {
-        assertEquals(ListKit.arrayList(1, 2, 3), Arrays.asList(1, 2, 3));
-        assertEquals(ArrayList.class, ListKit.arrayList(1, 2, 3).getClass());
-        assertEquals(ListKit.linkedList(1, 2, 3), Arrays.asList(1, 2, 3));
-        assertEquals(LinkedList.class, ListKit.linkedList(1, 2, 3).getClass());
+        assertEquals(ListKit.toArrayList(1, 2, 3), Arrays.asList(1, 2, 3));
+        assertEquals(ArrayList.class, ListKit.toArrayList(1, 2, 3).getClass());
+        assertEquals(ListKit.toLinkedList(1, 2, 3), Arrays.asList(1, 2, 3));
+        assertEquals(LinkedList.class, ListKit.toLinkedList(1, 2, 3).getClass());
 
         // newList
         assertInstanceOf(ArrayList.class, ListKit.newList(Iterable.class, 10));
@@ -139,9 +139,9 @@ public class ListTest {
 
     @Test
     public void testCompositeView() {
-        List<Integer> list123 = ListKit.arrayList(1, 2, 3);
-        List<Integer> list456 = ListKit.arrayList(4, 5, 6);
-        List<Integer> list789 = ListKit.arrayList(7, 8, 9);
+        List<Integer> list123 = ListKit.toArrayList(1, 2, 3);
+        List<Integer> list456 = ListKit.toArrayList(4, 5, 6);
+        List<Integer> list789 = ListKit.toArrayList(7, 8, 9);
         List<Integer> arraysView = ListKit.compositeView(list123, list456, list789);
         List<Integer> listsView = ListKit.compositeView(Arrays.asList(list123, list456, list789));
         assertEquals(ListKit.intList(1, 2, 3, 4, 5, 6, 7, 8, 9), arraysView);
@@ -164,17 +164,5 @@ public class ListTest {
         assertThrows(IndexOutOfBoundsException.class, () -> arraysView.set(100, 10));
         assertThrows(IndexOutOfBoundsException.class, () -> listsView.set(-1, 10));
         assertThrows(IndexOutOfBoundsException.class, () -> listsView.set(100, 10));
-    }
-
-    @Test
-    public void testNullList() {
-        List<Integer> list = ListKit.nullList(66);
-        assertEquals(66, list.size());
-        for (Integer i : list) {
-            assertNull(i);
-        }
-        assertThrows(IndexOutOfBoundsException.class, () -> list.get(-1));
-        assertThrows(IndexOutOfBoundsException.class, () -> list.get(66));
-        assertThrows(IllegalArgumentException.class, () -> ListKit.nullList(-1));
     }
 }

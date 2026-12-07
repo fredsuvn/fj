@@ -17,71 +17,42 @@ public class ArrayTest {
 
     @Test
     public void testEmpty() {
-        // Test with null arrays
-        assertTrue(ArrayKit.isEmpty((Object[]) null));
-        assertTrue(ArrayKit.isEmpty((boolean[]) null));
-        assertTrue(ArrayKit.isEmpty((byte[]) null));
-        assertTrue(ArrayKit.isEmpty((short[]) null));
-        assertTrue(ArrayKit.isEmpty((char[]) null));
-        assertTrue(ArrayKit.isEmpty((int[]) null));
-        assertTrue(ArrayKit.isEmpty((long[]) null));
-        assertTrue(ArrayKit.isEmpty((float[]) null));
-        assertTrue(ArrayKit.isEmpty((double[]) null));
-
-        // Test with empty arrays
-        assertTrue(ArrayKit.isEmpty(new Object[0]));
-        assertTrue(ArrayKit.isEmpty(new boolean[0]));
-        assertTrue(ArrayKit.isEmpty(new byte[0]));
-        assertTrue(ArrayKit.isEmpty(new short[0]));
-        assertTrue(ArrayKit.isEmpty(new char[0]));
-        assertTrue(ArrayKit.isEmpty(new int[0]));
-        assertTrue(ArrayKit.isEmpty(new long[0]));
-        assertTrue(ArrayKit.isEmpty(new float[0]));
-        assertTrue(ArrayKit.isEmpty(new double[0]));
-
-        // Test with non-empty arrays
-        assertFalse(ArrayKit.isEmpty(new Object[]{1}));
-        assertFalse(ArrayKit.isEmpty(new boolean[]{true}));
-        assertFalse(ArrayKit.isEmpty(new byte[]{1}));
-        assertFalse(ArrayKit.isEmpty(new short[]{1}));
-        assertFalse(ArrayKit.isEmpty(new char[]{'a'}));
-        assertFalse(ArrayKit.isEmpty(new int[]{1}));
-        assertFalse(ArrayKit.isEmpty(new long[]{1L}));
-        assertFalse(ArrayKit.isEmpty(new float[]{1.0f}));
-        assertFalse(ArrayKit.isEmpty(new double[]{1.0}));
-
-        // Test with null arrays
-        assertFalse(ArrayKit.isNotEmpty((Object[]) null));
-        assertFalse(ArrayKit.isNotEmpty((boolean[]) null));
-        assertFalse(ArrayKit.isNotEmpty((byte[]) null));
-        assertFalse(ArrayKit.isNotEmpty((short[]) null));
-        assertFalse(ArrayKit.isNotEmpty((char[]) null));
-        assertFalse(ArrayKit.isNotEmpty((int[]) null));
-        assertFalse(ArrayKit.isNotEmpty((long[]) null));
-        assertFalse(ArrayKit.isNotEmpty((float[]) null));
-        assertFalse(ArrayKit.isNotEmpty((double[]) null));
-
-        // Test with empty arrays
-        assertFalse(ArrayKit.isNotEmpty(new Object[0]));
-        assertFalse(ArrayKit.isNotEmpty(new boolean[0]));
-        assertFalse(ArrayKit.isNotEmpty(new byte[0]));
-        assertFalse(ArrayKit.isNotEmpty(new short[0]));
-        assertFalse(ArrayKit.isNotEmpty(new char[0]));
-        assertFalse(ArrayKit.isNotEmpty(new int[0]));
-        assertFalse(ArrayKit.isNotEmpty(new long[0]));
-        assertFalse(ArrayKit.isNotEmpty(new float[0]));
-        assertFalse(ArrayKit.isNotEmpty(new double[0]));
-
-        // Test with non-empty arrays
-        assertTrue(ArrayKit.isNotEmpty(new Object[]{1}));
-        assertTrue(ArrayKit.isNotEmpty(new boolean[]{true}));
-        assertTrue(ArrayKit.isNotEmpty(new byte[]{1}));
-        assertTrue(ArrayKit.isNotEmpty(new short[]{1}));
-        assertTrue(ArrayKit.isNotEmpty(new char[]{'a'}));
-        assertTrue(ArrayKit.isNotEmpty(new int[]{1}));
-        assertTrue(ArrayKit.isNotEmpty(new long[]{1L}));
-        assertTrue(ArrayKit.isNotEmpty(new float[]{1.0f}));
-        assertTrue(ArrayKit.isNotEmpty(new double[]{1.0}));
+        {
+            // null arrays
+            assertTrue(ArrayKit.isEmpty((Object[]) null));
+            assertTrue(ArrayKit.isEmpty((boolean[]) null));
+            assertTrue(ArrayKit.isEmpty((byte[]) null));
+            assertTrue(ArrayKit.isEmpty((short[]) null));
+            assertTrue(ArrayKit.isEmpty((char[]) null));
+            assertTrue(ArrayKit.isEmpty((int[]) null));
+            assertTrue(ArrayKit.isEmpty((long[]) null));
+            assertTrue(ArrayKit.isEmpty((float[]) null));
+            assertTrue(ArrayKit.isEmpty((double[]) null));
+        }
+        {
+            // empty arrays
+            assertTrue(ArrayKit.isEmpty(new Object[0]));
+            assertTrue(ArrayKit.isEmpty(new boolean[0]));
+            assertTrue(ArrayKit.isEmpty(new byte[0]));
+            assertTrue(ArrayKit.isEmpty(new short[0]));
+            assertTrue(ArrayKit.isEmpty(new char[0]));
+            assertTrue(ArrayKit.isEmpty(new int[0]));
+            assertTrue(ArrayKit.isEmpty(new long[0]));
+            assertTrue(ArrayKit.isEmpty(new float[0]));
+            assertTrue(ArrayKit.isEmpty(new double[0]));
+        }
+        {
+            // non-empty arrays
+            assertFalse(ArrayKit.isEmpty(new Object[]{1}));
+            assertFalse(ArrayKit.isEmpty(new boolean[]{true}));
+            assertFalse(ArrayKit.isEmpty(new byte[]{1}));
+            assertFalse(ArrayKit.isEmpty(new short[]{1}));
+            assertFalse(ArrayKit.isEmpty(new char[]{'a'}));
+            assertFalse(ArrayKit.isEmpty(new int[]{1}));
+            assertFalse(ArrayKit.isEmpty(new long[]{1L}));
+            assertFalse(ArrayKit.isEmpty(new float[]{1.0f}));
+            assertFalse(ArrayKit.isEmpty(new double[]{1.0}));
+        }
     }
 
     @Test
