@@ -1,8 +1,9 @@
 package tests.core.base.chars;
 
-import internal.utils.Asserter;
-import internal.utils.ErrorAppender;
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
+import internal.test.throwing.ThrowingAppender;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.system.SystemKeys;
@@ -21,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class CharsTest implements Asserter, TestPrint {
+public class CharsTest {
 
     @Test
     public void testIsEmpty() {
@@ -107,7 +108,7 @@ public class CharsTest implements Asserter, TestPrint {
         appender.setLength(0);
 
         // Test exception case
-        assertThrows(IORuntimeException.class, () -> CharsKit.toUnicode('0', true, new ErrorAppender()));
+        assertThrows(IORuntimeException.class, () -> CharsKit.toUnicode('0', true, new ThrowingAppender()));
     }
 
     private void testControlCharactersToUnicode(StringBuilder appender) {

@@ -1,7 +1,8 @@
 package tests.core.base.random;
 
-import internal.utils.Asserter;
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.exception.UnreachablePointException;
 import space.sunqian.fj.base.random.Rog;
@@ -13,7 +14,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class RogTest implements Asserter, TestPrint {
+public class RogTest {
 
     @Test
     public void testObjectSupplier() throws Exception {

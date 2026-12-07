@@ -1,6 +1,8 @@
 package tests.core.object.meta;
 
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.cache.SimpleCache;
@@ -24,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class MapMetaTest implements TestPrint {
+public class MapMetaTest {
 
     @Test
     public void testMapMetaBasicProperties() throws Exception {

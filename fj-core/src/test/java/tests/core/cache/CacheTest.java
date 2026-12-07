@@ -1,7 +1,8 @@
 package tests.core.cache;
 
-import internal.utils.DataGen;
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -26,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-public class CacheTest implements TestPrint, DataGen {
+public class CacheTest {
 
     private final char[] chars = randomChars(8 * 1024, 'a', 'z');
 

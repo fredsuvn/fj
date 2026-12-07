@@ -1,6 +1,8 @@
 package tests.core.utils.codec;
 
-import internal.utils.DataGen;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.io.ByteProcessor;
 import space.sunqian.fj.utils.codec.CryptoKit;
@@ -15,7 +17,7 @@ import java.security.KeyPairGenerator;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
-public class CryptoTest implements DataGen {
+public class CryptoTest {
 
     @Test
     public void testCipherWithAES() throws Exception {

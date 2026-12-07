@@ -1,9 +1,11 @@
 package tests.core.io;
 
-import internal.utils.DataGen;
-import internal.utils.ErrorOutputStream;
-import internal.utils.ReadOps;
-import internal.utils.TestInputStream;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
+import internal.test.throwing.ThrowingOutputStream;
+import internal.test.io.ReadOp;
+import internal.test.io.TestInputStream;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.bytes.BytesBuilder;
@@ -32,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class ByteReaderTest implements DataGen {
+public class ByteReaderTest {
 
     private static final int DST_SIZE = 256;
 
@@ -57,7 +59,7 @@ public class ByteReaderTest implements DataGen {
 
     private void testReadBytesError() throws Exception {
         TestInputStream tr = new TestInputStream(new ByteArrayInputStream(new byte[10]));
-        tr.setNextOperation(ReadOps.THROW, 99);
+        tr.setNextOperation(ReadOp.THROW, 99);
         assertThrows(IORuntimeException.class, () -> ByteReader.from(tr).skip(100));
         assertThrows(IORuntimeException.class, () -> ByteReader.from(Channels.newChannel(tr)).skip(100));
     }
@@ -87,7 +89,7 @@ public class ByteReaderTest implements DataGen {
         testReadBytes(ByteReader.from(new OneByteInputStream(data)), data, readSize, false);
         testSkipBytes(ByteReader.from(new OneByteInputStream(data)), data, readSize);
         TestInputStream tr = new TestInputStream(new ByteArrayInputStream(data));
-        tr.setNextOperation(ReadOps.READ_ZERO);
+        tr.setNextOperation(ReadOp.READ_ZERO);
         testSkipBytes(ByteReader.from(tr), data, readSize);
     }
 
@@ -226,7 +228,7 @@ public class ByteReaderTest implements DataGen {
         {
             // read to channel error
             ByteReader reader = ByteReader.from(new byte[128]);
-            WritableByteChannel errCh = Channels.newChannel(new ErrorOutputStream());
+            WritableByteChannel errCh = Channels.newChannel(new ThrowingOutputStream());
             assertThrows(IORuntimeException.class, () -> reader.readTo(errCh));
             assertThrows(IORuntimeException.class, () -> reader.readTo(errCh, 1));
         }
@@ -310,8 +312,8 @@ public class ByteReaderTest implements DataGen {
             // error
             assertThrows(IllegalArgumentException.class, () -> supplier.get().readTo(builder, -1));
             if (data.length > 0) {
-                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ErrorOutputStream()));
-                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ErrorOutputStream(), 1));
+                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ThrowingOutputStream()));
+                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ThrowingOutputStream(), 1));
             }
         }
         {
@@ -352,8 +354,8 @@ public class ByteReaderTest implements DataGen {
             // error
             assertThrows(IllegalArgumentException.class, () -> supplier.get().readTo(builder, -1));
             if (data.length > 0) {
-                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ErrorOutputStream()));
-                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ErrorOutputStream(), 1));
+                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ThrowingOutputStream()));
+                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ThrowingOutputStream(), 1));
             }
         }
 
@@ -395,8 +397,8 @@ public class ByteReaderTest implements DataGen {
             // error
             assertThrows(IllegalArgumentException.class, () -> supplier.get().readTo(builder, -1));
             if (data.length > 0) {
-                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ErrorOutputStream()));
-                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ErrorOutputStream(), 1));
+                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ThrowingOutputStream()));
+                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ThrowingOutputStream(), 1));
             }
         }
         {
@@ -1207,7 +1209,7 @@ public class ByteReaderTest implements DataGen {
     @Test
     public void testOthers() throws Exception {
         TestInputStream tin = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-        tin.setNextOperation(ReadOps.THROW, 99);
+        tin.setNextOperation(ReadOp.THROW, 99);
         {
             // mark/reset error
             ByteReader reader = ByteReader.from(tin);
@@ -1224,7 +1226,7 @@ public class ByteReaderTest implements DataGen {
         {
             // ready
             TestInputStream errIn = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            errIn.setNextOperation(ReadOps.THROW, 99);
+            errIn.setNextOperation(ReadOp.THROW, 99);
             assertThrows(IORuntimeException.class, () -> ByteReader.from(errIn).ready());
         }
         {
@@ -1236,7 +1238,7 @@ public class ByteReaderTest implements DataGen {
             InputStream in3 = ByteReader.from(tin).limit(1).asInputStream();
             assertThrows(IOException.class, () -> in3.close());
             TestInputStream errIn = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            errIn.setNextOperation(ReadOps.THROW, 99);
+            errIn.setNextOperation(ReadOp.THROW, 99);
             assertThrows(IOException.class, () -> ByteReader.from(errIn).limit(1).asInputStream().read());
             assertThrows(IOException.class, () -> ByteReader.from(errIn).limit(1).asInputStream().read(new byte[2]));
         }

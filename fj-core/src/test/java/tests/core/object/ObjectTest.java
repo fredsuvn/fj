@@ -1,7 +1,8 @@
 package tests.core.object;
 
-import internal.utils.Asserter;
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import lombok.Data;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.exception.UnknownArrayTypeException;
@@ -20,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class ObjectTest implements Asserter, TestPrint {
+public class ObjectTest {
 
     @Test
     public void testEquals() throws Exception {

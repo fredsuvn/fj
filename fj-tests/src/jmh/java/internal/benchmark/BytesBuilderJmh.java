@@ -1,6 +1,8 @@
 package internal.benchmark;
 
-import internal.utils.DataGen;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.Level;
 import org.openjdk.jmh.annotations.Param;
@@ -13,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class BytesBuilderJmh extends AbstractJmhBenchmark implements DataGen {
+public class BytesBuilderJmh extends AbstractJmhBenchmark {
 
     private List<byte[]> data;
 

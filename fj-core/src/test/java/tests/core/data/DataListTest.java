@@ -1,7 +1,9 @@
 package tests.core.data;
 
-import internal.utils.ErrorList;
-import internal.utils.Mocker;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
+import internal.test.throwing.ThrowingList;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -76,10 +78,10 @@ public class DataListTest {
                     if (methodName.equals("set") || methodName.equals("get") || methodName.equals("add") || methodName.equals("remove") || methodName.equals("listIterator")) {
                         args[i] = 0; // Use index of the first element
                     } else {
-                        args[i] = Mocker.mock(parameters[i]);
+                        args[i] = FjTester.mock(parameters[i]);
                     }
                 } else {
-                    args[i] = Mocker.mock(parameters[i]);
+                    args[i] = FjTester.mock(parameters[i]);
                 }
             }
             try {
@@ -143,10 +145,10 @@ public class DataListTest {
 
     private void testErrorHandling() {
         assertThrows(DataException.class, () -> {
-            DataList.wrap(new ErrorList<>()).getBigDecimal(1);
+            DataList.wrap(new ThrowingList<>()).getBigDecimal(1);
         });
         assertThrows(DataException.class, () -> {
-            DataList.wrap(new ErrorList<>()).toList(String.class);
+            DataList.wrap(new ThrowingList<>()).toList(String.class);
         });
     }
 

@@ -1,6 +1,8 @@
 package tests.core.base.string;
 
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.exception.UnreachablePointException;
 import space.sunqian.fj.base.string.StringView;
@@ -14,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class StringViewTest implements TestPrint {
+public class StringViewTest {
 
     @Test
     public void testStringView() throws Exception {

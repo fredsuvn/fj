@@ -1,7 +1,8 @@
 package tests.core.object.build;
 
-import internal.utils.Asserter;
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -28,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class BuilderTest implements Asserter, TestPrint {
+public class BuilderTest {
 
     @Test
     public void testOperator() throws Exception {

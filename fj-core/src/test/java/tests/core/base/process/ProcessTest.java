@@ -1,6 +1,8 @@
 package tests.core.base.process;
 
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.process.ProcessKit;
@@ -18,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class ProcessTest implements TestPrint {
+public class ProcessTest {
 
     @Test
     public void testProcessStart() {

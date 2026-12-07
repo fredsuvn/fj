@@ -1,7 +1,8 @@
 package tests.core.net;
 
-import internal.utils.DataGen;
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -36,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class TcpTest implements DataGen, TestPrint {
+public class TcpTest {
 
     private static class XThread extends Thread {
         private final int num;

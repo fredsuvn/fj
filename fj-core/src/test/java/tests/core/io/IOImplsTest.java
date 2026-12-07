@@ -1,9 +1,11 @@
 package tests.core.io;
 
-import internal.utils.DataGen;
-import internal.utils.ReadOps;
-import internal.utils.TestInputStream;
-import internal.utils.TestReader;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
+import internal.test.io.ReadOp;
+import internal.test.io.TestInputStream;
+import internal.test.io.TestReader;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.bytes.BytesBuilder;
@@ -42,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class IOImplsTest implements DataGen {
+public class IOImplsTest {
 
     @Test
     public void testInputStream() throws Exception {
@@ -102,7 +104,7 @@ public class IOImplsTest implements DataGen {
 
     private void testByteReaderAsInputStream() throws Exception {
         TestInputStream tin = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-        tin.setNextOperation(ReadOps.THROW, 99);
+        tin.setNextOperation(ReadOp.THROW, 99);
         ByteReader reader = ByteReader.from(tin);
         InputStream in = reader.asInputStream();
         assertThrows(IOException.class, in::read);
@@ -402,7 +404,7 @@ public class IOImplsTest implements DataGen {
         {
             // CharReader
             TestReader tin = new TestReader(new CharArrayReader(new char[0]));
-            tin.setNextOperation(ReadOps.THROW, 99);
+            tin.setNextOperation(ReadOp.THROW, 99);
             CharReader reader = CharReader.from(tin);
             Reader in = reader.asReader();
             assertThrows(IOException.class, in::read);

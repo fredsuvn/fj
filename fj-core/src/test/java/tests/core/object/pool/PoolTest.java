@@ -1,7 +1,8 @@
 package tests.core.object.pool;
 
-import internal.utils.Asserter;
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.collect.SetKit;
@@ -20,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class PoolTest implements Asserter, TestPrint {
+public class PoolTest {
 
     @Test
     public void testSimplePool() throws Exception {

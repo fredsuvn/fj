@@ -1,6 +1,8 @@
 package tests.core.object.meta;
 
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -47,7 +49,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class ObjectMetaTest implements TestPrint {
+public class ObjectMetaTest {
 
     private TestData<CharSequence, String> testDataInstance;
     private ObjectMeta testDataMeta;

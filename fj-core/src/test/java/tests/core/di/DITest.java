@@ -1,6 +1,8 @@
 package tests.core.di;
 
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.di.DIException;
 import space.sunqian.fj.di.DIKit;
@@ -11,7 +13,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class DITest implements TestPrint {
+public class DITest {
 
     @Test
     public void testCycleDependency1() {

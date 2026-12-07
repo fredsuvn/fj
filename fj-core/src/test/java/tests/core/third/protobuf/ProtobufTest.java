@@ -1,8 +1,10 @@
 package tests.core.third.protobuf;
 
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import com.google.protobuf.ByteString;
 import com.google.protobuf.ProtocolStringList;
-import internal.utils.TestPrint;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class ProtobufTest implements TestPrint {
+public class ProtobufTest {
 
     private ObjectMetaIntrospector protoParser;
     private Data.Builder builder;

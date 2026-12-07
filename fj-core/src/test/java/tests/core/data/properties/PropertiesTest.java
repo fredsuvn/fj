@@ -1,6 +1,8 @@
 package tests.core.data.properties;
 
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.system.ResKit;
@@ -18,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class PropertiesTest implements TestPrint {
+public class PropertiesTest {
 
     @Test
     public void testPropertiesDataLoading() throws Exception {

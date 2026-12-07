@@ -1,7 +1,7 @@
 // package tests.core.utils.sql;
 //
 // import internal.annotations.J17Also;
-// import internal.utils.Mocker;
+// import internal.test.FjTester;
 // import org.junit.jupiter.api.Test;
 // import space.sunqian.fs.utils.sql.SimpleSqlConnectionPool;
 //
@@ -43,7 +43,7 @@
 //             .idleTimeout(Duration.ofSeconds(10))
 //             .connectionFactory(
 //                 (driverClassName, url, username, password) ->
-//                     Mocker.mock(Connection.class))
+//                     FjTester.mock(Connection.class))
 //             .build();
 //
 //         // Get connection and verify it's not closed
@@ -59,7 +59,7 @@
 //             Parameter[] parameters = method.getParameters();
 //             Object[] args = new Object[parameters.length];
 //             for (int i = 0; i < parameters.length; i++) {
-//                 args[i] = Mocker.mock(parameters[i].getType());
+//                 args[i] = FjTester.mock(parameters[i].getType());
 //             }
 //             method.invoke(conn, args);
 //             argsList.add(args);

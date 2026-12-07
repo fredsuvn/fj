@@ -1,7 +1,9 @@
 package tests.core.data;
 
-import internal.utils.ErrorMap;
-import internal.utils.Mocker;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
+import internal.test.throwing.ThrowingMap;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -73,7 +75,7 @@ public class DataMapTest {
                 } else {
                     cls = TypeKit.getRawClass(parameters[i]);
                 }
-                args[i] = Mocker.mock(cls);
+                args[i] = FjTester.mock(cls);
             }
             try {
                 method.invoke(dataMap, args);
@@ -123,10 +125,10 @@ public class DataMapTest {
 
     private void testErrorHandling() {
         assertThrows(DataException.class, () -> {
-            DataMap.wrap(new ErrorMap<>()).getBigDecimal("2");
+            DataMap.wrap(new ThrowingMap<>()).getBigDecimal("2");
         });
         assertThrows(DataException.class, () -> {
-            DataMap.wrap(new ErrorMap<>()).toObject(String.class);
+            DataMap.wrap(new ThrowingMap<>()).toObject(String.class);
         });
     }
 

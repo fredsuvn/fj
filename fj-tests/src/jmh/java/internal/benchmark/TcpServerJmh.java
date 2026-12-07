@@ -1,7 +1,9 @@
 package internal.benchmark;
 
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import internal.api.TcpServerApi;
-import internal.utils.DataGen;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.Level;
 import org.openjdk.jmh.annotations.Param;
@@ -10,7 +12,7 @@ import org.openjdk.jmh.annotations.TearDown;
 import org.openjdk.jmh.infra.Blackhole;
 import space.sunqian.fj.net.tcp.TcpClient;
 
-public class TcpServerJmh extends AbstractJmhBenchmark implements DataGen {
+public class TcpServerJmh extends AbstractJmhBenchmark {
 
     private final byte[] message = randomBytes(16);
     @Param({

@@ -1,12 +1,14 @@
 package tests.core.data.json;
 
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import internal.utils.ErrorAppender;
-import internal.utils.ReadOps;
-import internal.utils.TestPrint;
-import internal.utils.TestReader;
+import internal.test.throwing.ThrowingAppender;
+import internal.test.io.ReadOp;
+import internal.test.io.TestReader;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -73,7 +75,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class JsonTest implements TestPrint {
+public class JsonTest {
 
     private static final ObjectMapper jsonMapper = new ObjectMapper();
 
@@ -595,14 +597,14 @@ public class JsonTest implements TestPrint {
         }
         {
             // error
-            assertThrows(DataFormattingException.class, () -> JsonKit.toJsonString(new Object(), new ErrorAppender()));
+            assertThrows(DataFormattingException.class, () -> JsonKit.toJsonString(new Object(), new ThrowingAppender()));
             Map<String, Object> map = MapKit.toMap("aaa", 1, "bbb", 2);
             assertThrows(DataFormattingException.class, () ->
                 JsonKit.toJsonString(map, IOKit.limitedWriter(new StringWriter(), 5)));
             assertThrows(DataFormattingException.class, () ->
                 JsonKit.toJsonString(new DataPack("1111", "2222"), IOKit.limitedWriter(new StringWriter(), 5)));
             TestReader tr = new TestReader(IOKit.emptyReader());
-            tr.setNextOperation(ReadOps.THROW, 999);
+            tr.setNextOperation(ReadOp.THROW, 999);
             assertThrows(JsonDataParsingException.class, () -> JsonKit.parse(tr));
             assertThrows(JsonDataParsingException.class, () -> JsonKit.parse(IOKit.newInputStream(tr)));
             assertThrows(JsonDataParsingException.class, () -> JsonKit.parse(Channels.newChannel(IOKit.newInputStream(tr))));
@@ -925,7 +927,7 @@ public class JsonTest implements TestPrint {
     }
 
     private void testJsonDataError() throws Exception {
-        assertThrows(IORuntimeException.class, () -> JsonData.ofString("123456").writeTo(new ErrorAppender()));
+        assertThrows(IORuntimeException.class, () -> JsonData.ofString("123456").writeTo(new ThrowingAppender()));
     }
 
     @Test

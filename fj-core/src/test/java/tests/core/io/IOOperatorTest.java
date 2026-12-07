@@ -1,11 +1,13 @@
 package tests.core.io;
 
-import internal.utils.DataGen;
-import internal.utils.ErrorAppender;
-import internal.utils.ErrorOutputStream;
-import internal.utils.ReadOps;
-import internal.utils.TestInputStream;
-import internal.utils.TestReader;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
+import internal.test.throwing.ThrowingAppender;
+import internal.test.throwing.ThrowingOutputStream;
+import internal.test.io.ReadOp;
+import internal.test.io.TestInputStream;
+import internal.test.io.TestReader;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.bytes.BytesBuilder;
@@ -33,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class IOOperatorTest implements DataGen {
+public class IOOperatorTest {
 
     @Test
     public void testReadBytes() throws Exception {
@@ -68,7 +70,7 @@ public class IOOperatorTest implements DataGen {
         {
             // error
             TestInputStream tin = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            tin.setNextOperation(ReadOps.THROW, 99);
+            tin.setNextOperation(ReadOp.THROW, 99);
             assertThrows(IORuntimeException.class, () -> IOKit.read(tin));
             assertThrows(IORuntimeException.class, () -> IOKit.read(tin, 1));
             assertThrows(IllegalArgumentException.class, () -> IOKit.read(tin, -1));
@@ -389,10 +391,10 @@ public class IOOperatorTest implements DataGen {
 
         {
             // error
-            ErrorOutputStream errOut = new ErrorOutputStream();
+            ThrowingOutputStream errOut = new ThrowingOutputStream();
             WritableByteChannel errCh = Channels.newChannel(errOut);
             TestInputStream tin = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            tin.setNextOperation(ReadOps.THROW, 99);
+            tin.setNextOperation(ReadOp.THROW, 99);
             // read stream
             assertThrows(IORuntimeException.class, () -> IOKit.readTo(tin, errOut));
             assertThrows(IORuntimeException.class, () -> IOKit.readTo(tin, errOut, 1));
@@ -1176,7 +1178,7 @@ public class IOOperatorTest implements DataGen {
         {
             // error
             TestReader tin = new TestReader(new CharArrayReader(new char[0]));
-            tin.setNextOperation(ReadOps.THROW, 99);
+            tin.setNextOperation(ReadOp.THROW, 99);
             assertThrows(IORuntimeException.class, () -> IOKit.read(tin));
             assertThrows(IORuntimeException.class, () -> IOKit.read(tin, 1));
             assertThrows(IllegalArgumentException.class, () -> IOKit.read(tin, -1));
@@ -1352,8 +1354,8 @@ public class IOOperatorTest implements DataGen {
         {
             // error
             TestReader tin = new TestReader(new CharArrayReader(new char[0]));
-            tin.setNextOperation(ReadOps.THROW, 99);
-            ErrorAppender errOut = new ErrorAppender();
+            tin.setNextOperation(ReadOp.THROW, 99);
+            ThrowingAppender errOut = new ThrowingAppender();
             // read stream
             assertThrows(IORuntimeException.class, () -> IOKit.readTo(tin, errOut));
             assertThrows(IORuntimeException.class, () -> IOKit.readTo(tin, errOut, 1));

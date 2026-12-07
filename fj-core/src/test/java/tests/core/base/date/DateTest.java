@@ -1,6 +1,8 @@
 package tests.core.base.date;
 
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.date.DateException;
@@ -29,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class DateTest implements TestPrint {
+public class DateTest {
 
     private long now;
     private ZoneId zoneId;

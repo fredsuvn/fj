@@ -1,10 +1,11 @@
 package tests.core.io;
 
-import internal.utils.Asserter;
-import internal.utils.DataGen;
-import internal.utils.ErrorOutputStream;
-import internal.utils.ReadOps;
-import internal.utils.TestInputStream;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
+import internal.test.throwing.ThrowingOutputStream;
+import internal.test.io.ReadOp;
+import internal.test.io.TestInputStream;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
@@ -31,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class ByteProcessorTest implements DataGen, Asserter {
+public class ByteProcessorTest {
 
     @Test
     public void testProcess() throws Exception {
@@ -58,13 +59,13 @@ public class ByteProcessorTest implements DataGen, Asserter {
             assertThrows(IndexOutOfBoundsException.class, () -> ByteProcessor.from(new byte[0], 0, 1));
             assertThrows(IndexOutOfBoundsException.class, () -> ByteProcessor.from(new byte[0]).processTo(new byte[0], 1));
             TestInputStream err = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            err.setNextOperation(ReadOps.THROW, 99);
+            err.setNextOperation(ReadOp.THROW, 99);
             assertThrows(IORuntimeException.class, () ->
                 ByteProcessor.from(err).process());
             assertThrows(IORuntimeException.class, () ->
-                ByteProcessor.from(new byte[10]).processTo(new ErrorOutputStream()));
+                ByteProcessor.from(new byte[10]).processTo(new ThrowingOutputStream()));
             assertThrows(IORuntimeException.class, () ->
-                ByteProcessor.from(new byte[10]).processTo(Channels.newChannel(new ErrorOutputStream())));
+                ByteProcessor.from(new byte[10]).processTo(Channels.newChannel(new ThrowingOutputStream())));
             assertThrows(IORuntimeException.class, () ->
                 ByteProcessor.from(new byte[10]).processTo(new byte[1]));
             assertThrows(IORuntimeException.class, () ->
@@ -341,7 +342,7 @@ public class ByteProcessorTest implements DataGen, Asserter {
         {
             // exception
             TestInputStream err = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            err.setNextOperation(ReadOps.THROW, 99);
+            err.setNextOperation(ReadOp.THROW, 99);
             ByteReader reader = ByteReader.from(err);
             assertThrows(IOException.class, () ->
                 ByteProcessor.from(reader).transformer(ByteTransformer.empty()).asInputStream().read());

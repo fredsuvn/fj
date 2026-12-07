@@ -1,6 +1,6 @@
 package tests.core.base.logging;
 
-import internal.utils.ErrorAppender;
+import internal.test.throwing.ThrowingAppender;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.logging.SimpleLogger;
 import space.sunqian.fj.base.logging.ToLog;
@@ -30,7 +30,7 @@ public class LogTest {
     @Test
     public void testLoggerErrorHandling() throws Exception {
         // Test logger with error appender
-        SimpleLogger errLogger = SimpleLogger.newLogger(SimpleLogger.Level.TRACE, new ErrorAppender());
+        SimpleLogger errLogger = SimpleLogger.newLogger(SimpleLogger.Level.TRACE, new ThrowingAppender());
         assertThrows(IllegalStateException.class, () -> errLogger.info("This", " is ", "a fatal message!"));
 
         // Test getCallerTrace method

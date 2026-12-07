@@ -1,8 +1,8 @@
 /*
 package tests.core.base.bytes;
 
-import internal.utils.Asserter;
-import internal.utils.DataGen;
+import internal.test.Asserter;
+import internal.test.DataGen;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fs.base.bytes.BytesBuilder;
 import space.sunqian.fs.base.bytes.BytesKit;

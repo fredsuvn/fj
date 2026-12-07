@@ -1,9 +1,10 @@
 package tests.core.base.number;
 
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import internal.annotations.J17Also;
-import internal.utils.DataGen;
-import internal.utils.ErrorNumber;
-import internal.utils.TestPrint;
+import internal.test.throwing.ThrowingNumber;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.number.NumberException;
 import space.sunqian.fj.base.number.NumberFormatter;
@@ -17,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class NumberTest implements DataGen, TestPrint {
+public class NumberTest {
 
     @Test
     public void testStringToNumber() {
@@ -145,7 +146,7 @@ public class NumberTest implements DataGen, TestPrint {
         assertNull(formatter.formatSafe(null));
         assertNull(formatter.parseSafe("XXXXX", int.class));
         assertNull(formatter.parseSafe(null, int.class));
-        assertNull(formatter.formatSafe(new ErrorNumber()));
+        assertNull(formatter.formatSafe(new ThrowingNumber()));
     }
 
     @Test

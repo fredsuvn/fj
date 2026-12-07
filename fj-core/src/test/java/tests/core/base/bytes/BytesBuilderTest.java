@@ -1,6 +1,8 @@
 package tests.core.base.bytes;
 
-import internal.utils.DataGen;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 
@@ -12,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class BytesBuilderTest implements DataGen {
+public class BytesBuilderTest {
 
     @Test
     public void testBytesBuilder() throws Exception {

@@ -1,10 +1,12 @@
 package tests.core.io;
 
-import internal.utils.DataGen;
-import internal.utils.ErrorAppender;
-import internal.utils.ErrorOutputStream;
-import internal.utils.ReadOps;
-import internal.utils.TestInputStream;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
+import internal.test.throwing.ThrowingAppender;
+import internal.test.throwing.ThrowingOutputStream;
+import internal.test.io.ReadOp;
+import internal.test.io.TestInputStream;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
@@ -37,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class IOTest implements DataGen {
+public class IOTest {
 
     @Test
     public void testReader() throws Exception {
@@ -249,7 +251,7 @@ public class IOTest implements DataGen {
         IOKit.write(Channels.newChannel(dst), ByteBuffer.wrap(bytes));
         assertArrayEquals(bytes, dst.toByteArray());
         dst.reset();
-        OutputStream err = new ErrorOutputStream();
+        OutputStream err = new ThrowingOutputStream();
         assertThrows(IORuntimeException.class, () -> IOKit.write(err, new byte[10]));
         assertThrows(IORuntimeException.class, () -> IOKit.write(err, new byte[10], 0, 1));
         assertThrows(IORuntimeException.class, () -> IOKit.write(err, ByteBuffer.allocate(10)));
@@ -299,7 +301,7 @@ public class IOTest implements DataGen {
         appender2.reset();
         IOKit.write(appender2, data, 33, 99);
         assertArrayEquals(appender2.toCharArray(), Arrays.copyOfRange(data, 33, 33 + 99));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(new ErrorAppender(), data));
+        assertThrows(IORuntimeException.class, () -> IOKit.write(new ThrowingAppender(), data));
     }
 
     private void testWriteString() throws Exception {
@@ -318,7 +320,7 @@ public class IOTest implements DataGen {
         IOKit.write(Channels.newChannel(dst), str, CharsKit.defaultCharset());
         assertArrayEquals(strBytes, dst.toByteArray());
         dst.reset();
-        OutputStream err = new ErrorOutputStream();
+        OutputStream err = new ThrowingOutputStream();
         assertThrows(IORuntimeException.class, () -> IOKit.write(err, str));
         assertThrows(IORuntimeException.class, () -> IOKit.write(err, str, CharsKit.defaultCharset()));
         assertThrows(IORuntimeException.class, () -> IOKit.write(Channels.newChannel(err), str));
@@ -370,9 +372,9 @@ public class IOTest implements DataGen {
 
     private void testStringNoCharsetAvailableStreamString(byte[] data, char[] chars) {
         TestInputStream tin = new TestInputStream(new ByteArrayInputStream(data));
-        tin.setNextOperation(ReadOps.READ_ZERO, 99);
+        tin.setNextOperation(ReadOp.READ_ZERO, 99);
         assertEquals("", IOKit.availableString(tin));
-        tin.setNextOperation(ReadOps.READ_NORMAL, 99);
+        tin.setNextOperation(ReadOp.READ_NORMAL, 99);
         assertEquals(IOKit.availableString(tin), new String(chars));
         assertNull(IOKit.availableString(tin));
     }
@@ -404,9 +406,9 @@ public class IOTest implements DataGen {
 
     private void testStringWithCharsetAvailableStreamString(byte[] data, char[] chars) {
         TestInputStream tin = new TestInputStream(new ByteArrayInputStream(data));
-        tin.setNextOperation(ReadOps.READ_ZERO, 99);
+        tin.setNextOperation(ReadOp.READ_ZERO, 99);
         assertEquals("", IOKit.availableString(tin, CharsKit.defaultCharset()));
-        tin.setNextOperation(ReadOps.READ_NORMAL, 99);
+        tin.setNextOperation(ReadOp.READ_NORMAL, 99);
         assertEquals(IOKit.availableString(tin, CharsKit.defaultCharset()), new String(chars));
         assertNull(IOKit.availableString(tin, CharsKit.defaultCharset()));
     }

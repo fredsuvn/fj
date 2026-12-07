@@ -1,14 +1,16 @@
 package tests.benchmarks;
 
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import internal.api.TcpServerApi;
-import internal.utils.DataGen;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.net.tcp.TcpClient;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
-public class TcpServerTest implements DataGen {
+public class TcpServerTest {
 
     @Test
     public void testTcpServerWithDifferentImplementations() throws Exception {

@@ -1,8 +1,8 @@
 package tests.core.io.file;
 
-import internal.utils.Asserter;
-import internal.utils.DataGen;
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.io.BufferKit;
@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class FileTest implements DataGen, TestPrint, Asserter {
+public class FileTest {
 
     @Test
     public void testTempDirAndFile() throws Exception {

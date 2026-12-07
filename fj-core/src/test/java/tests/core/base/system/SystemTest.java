@@ -1,6 +1,8 @@
 package tests.core.base.system;
 
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.system.SystemKeys;
 import space.sunqian.fj.base.system.SystemKit;
@@ -14,7 +16,7 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class SystemTest implements TestPrint {
+public class SystemTest {
 
     @Test
     public void testSystemProperties() throws Exception {

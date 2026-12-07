@@ -1,6 +1,8 @@
 package tests.core.utils.codec;
 
-import internal.utils.DataGen;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.utils.codec.Base64Kit;
@@ -14,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class Base64Test implements DataGen {
+public class Base64Test {
 
     @Test
     public void testBase64EncoderInstanceCaching() {

@@ -1,6 +1,8 @@
 package tests.core.base.chars;
 
-import internal.utils.DataGen;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsBuilder;
 import space.sunqian.fj.base.string.StringView;
@@ -13,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class CharsBuilderTest implements DataGen {
+public class CharsBuilderTest {
 
     @Test
     public void testCharsBuilder() {

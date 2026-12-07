@@ -1,12 +1,14 @@
 package tests.core.third.asm;
 
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.third.asm.AsmKit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class AsmTest implements TestPrint {
+public class AsmTest {
 
     @Test
     public void testToGeneratedClassName() {

@@ -1,7 +1,8 @@
 package tests.core.object.annotation;
 
-import internal.utils.Asserter;
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
@@ -38,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class AnnotationTest implements Asserter, TestPrint {
+public class AnnotationTest {
 
     @Test
     public void testDetail() throws Exception {

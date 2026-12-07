@@ -1,9 +1,10 @@
 package tests.core.io;
 
-import internal.utils.DataGen;
-import internal.utils.ErrorAppender;
-import internal.utils.ErrorOutputStream;
-import internal.utils.Materials;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
+import internal.test.throwing.ThrowingAppender;
+import internal.test.throwing.ThrowingOutputStream;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
@@ -28,12 +29,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class BufferTest implements DataGen {
+public class BufferTest {
 
     @Test
     public void testIndex() {
         byte[] bytes = new byte[100];
-        ByteBuffer buffer = Materials.copyPadding(bytes);
+        ByteBuffer buffer = FjTester.copyPadding(bytes);
         buffer.get();
         assertEquals(10, buffer.arrayOffset());
         assertEquals(1, buffer.position());
@@ -282,13 +283,13 @@ public class BufferTest implements DataGen {
             assertThrows(IllegalArgumentException.class, () ->
                 BufferKit.readTo(ByteBuffer.allocate(1), ByteBuffer.allocate(1), -1));
             assertThrows(IORuntimeException.class, () ->
-                BufferKit.readTo(ByteBuffer.allocate(1), Channels.newChannel(new ErrorOutputStream())));
+                BufferKit.readTo(ByteBuffer.allocate(1), Channels.newChannel(new ThrowingOutputStream())));
             assertThrows(IllegalArgumentException.class, () ->
                 BufferKit.readTo(ByteBuffer.allocate(1), Channels.newChannel(new ByteArrayOutputStream()), -1));
             assertThrows(IORuntimeException.class, () ->
-                BufferKit.readTo(ByteBuffer.allocate(1), Channels.newChannel(new ErrorOutputStream()), 1));
+                BufferKit.readTo(ByteBuffer.allocate(1), Channels.newChannel(new ThrowingOutputStream()), 1));
             assertThrows(IORuntimeException.class, () ->
-                BufferKit.readTo(ByteBuffer.allocate(1), new ErrorOutputStream()));
+                BufferKit.readTo(ByteBuffer.allocate(1), new ThrowingOutputStream()));
             assertThrows(IllegalArgumentException.class, () ->
                 BufferKit.readTo(ByteBuffer.allocate(1), new ByteArrayOutputStream(), -1));
             assertThrows(IORuntimeException.class, () ->
@@ -429,7 +430,7 @@ public class BufferTest implements DataGen {
             assertThrows(IllegalArgumentException.class, () ->
                 BufferKit.readTo(CharBuffer.allocate(1), CharBuffer.allocate(1), -1));
             assertThrows(IORuntimeException.class, () ->
-                BufferKit.readTo(CharBuffer.allocate(1), new ErrorAppender()));
+                BufferKit.readTo(CharBuffer.allocate(1), new ThrowingAppender()));
             assertThrows(IllegalArgumentException.class, () ->
                 BufferKit.readTo(CharBuffer.allocate(1), new CharArrayWriter(), -1));
             assertThrows(IORuntimeException.class, () ->

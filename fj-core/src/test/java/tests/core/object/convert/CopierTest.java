@@ -1,7 +1,9 @@
 package tests.core.object.convert;
 
-import internal.utils.ErrorMap;
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
+import internal.test.throwing.ThrowingMap;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -46,7 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class CopierTest implements TestPrint {
+public class CopierTest {
 
     @Test
     public void testCopyProperties() {
@@ -314,7 +316,7 @@ public class CopierTest implements TestPrint {
     private void testMapToMapErrors(ObjectCopier objectCopier, Type typeA, ObjectCopier.Handler errorHandler) {
         Map<String, String> mapA2 = new HashMap<>();
         ObjectConvertException oce1 = assertThrows(ObjectConvertException.class, () ->
-            objectCopier.copyProperties(new ErrorMap<>(), typeA, mapA2, typeA));
+            objectCopier.copyProperties(new ThrowingMap<>(), typeA, mapA2, typeA));
         assertTrue(oce1.getCause() instanceof UnsupportedOperationException);
 
         Map<String, String> nonEmptyMap = MapKit.toMap("first", "1");
@@ -364,7 +366,7 @@ public class CopierTest implements TestPrint {
 
     private void testMapToObjectErrors(ObjectCopier objectCopier, Type typeA, ObjectCopier.Handler errorHandler, ClsA2 clsA2) {
         ObjectConvertException oce1 = assertThrows(ObjectConvertException.class, () ->
-            objectCopier.copyProperties(new ErrorMap<>(), typeA, clsA2, ClsA2.class));
+            objectCopier.copyProperties(new ThrowingMap<>(), typeA, clsA2, ClsA2.class));
         assertTrue(oce1.getCause() instanceof UnsupportedOperationException);
 
         ObjectConvertException oce2 = assertThrows(ObjectConvertException.class, () ->
@@ -409,7 +411,7 @@ public class CopierTest implements TestPrint {
 
     private void testObjectToMapErrors(ObjectCopier objectCopier, Type typeA, ObjectCopier.Handler errorHandler, Map<String, String> mapA2) {
         ObjectConvertException oce1 = assertThrows(ObjectConvertException.class, () ->
-            objectCopier.copyProperties(new ClsA("1", "2", "3"), ClsA.class, new ErrorMap<>(), typeA));
+            objectCopier.copyProperties(new ClsA("1", "2", "3"), ClsA.class, new ThrowingMap<>(), typeA));
         assertTrue(oce1.getCause() instanceof UnsupportedOperationException);
 
         ObjectConvertException oce2 = assertThrows(ObjectConvertException.class, () ->

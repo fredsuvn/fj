@@ -1,7 +1,9 @@
 package tests.core.reflect;
 
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import internal.annotations.J17Also;
-import internal.utils.Asserter;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.UnknownPrimitiveTypeException;
@@ -20,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class ClassTest implements Asserter {
+public class ClassTest {
 
     @Test
     public void testMember() throws Exception {

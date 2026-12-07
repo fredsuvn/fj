@@ -1,9 +1,11 @@
 package tests.core.io;
 
-import internal.utils.DataGen;
-import internal.utils.ErrorAppender;
-import internal.utils.ReadOps;
-import internal.utils.TestReader;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
+import internal.test.throwing.ThrowingAppender;
+import internal.test.io.ReadOp;
+import internal.test.io.TestReader;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.chars.CharsKit;
@@ -31,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class CharReaderTest implements DataGen {
+public class CharReaderTest {
 
     private static final int DST_SIZE = 256;
 
@@ -56,7 +58,7 @@ public class CharReaderTest implements DataGen {
 
     private void testReadCharsError() throws Exception {
         TestReader tr = new TestReader(new CharArrayReader(new char[10]));
-        tr.setNextOperation(ReadOps.THROW, 99);
+        tr.setNextOperation(ReadOp.THROW, 99);
         assertThrows(IORuntimeException.class, () -> CharReader.from(tr).skip(100));
     }
 
@@ -85,7 +87,7 @@ public class CharReaderTest implements DataGen {
         testReadChars(CharReader.from(new OneCharReader(data)), data, readSize, false);
         testSkipChars(CharReader.from(new OneCharReader(data)), data, readSize);
         TestReader tr = new TestReader(new CharArrayReader(data));
-        tr.setNextOperation(ReadOps.READ_ZERO);
+        tr.setNextOperation(ReadOp.READ_ZERO);
         testSkipChars(CharReader.from(tr), data, readSize);
     }
 
@@ -302,8 +304,8 @@ public class CharReaderTest implements DataGen {
             // error
             assertThrows(IllegalArgumentException.class, () -> supplier.get().readTo(builder, -1));
             if (data.length > 0) {
-                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ErrorAppender()));
-                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ErrorAppender(), 1));
+                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ThrowingAppender()));
+                assertThrows(IORuntimeException.class, () -> supplier.get().readTo(new ThrowingAppender(), 1));
             }
         }
         {
@@ -1080,7 +1082,7 @@ public class CharReaderTest implements DataGen {
     @Test
     public void testOthers() throws Exception {
         TestReader tin = new TestReader(new CharArrayReader(new char[0]));
-        tin.setNextOperation(ReadOps.THROW, 99);
+        tin.setNextOperation(ReadOp.THROW, 99);
         {
             // mark/reset error
             CharReader reader = CharReader.from(tin);
@@ -1101,7 +1103,7 @@ public class CharReaderTest implements DataGen {
             Reader in4 = CharReader.from(tin).limit(1).asReader();
             assertThrows(IOException.class, () -> in4.mark(1));
             TestReader errIn = new TestReader(new CharArrayReader(new char[0]));
-            errIn.setNextOperation(ReadOps.THROW, 99);
+            errIn.setNextOperation(ReadOp.THROW, 99);
             assertThrows(IOException.class, () -> CharReader.from(errIn).limit(1).asReader().read());
             assertThrows(IOException.class, () -> CharReader.from(errIn).limit(1).asReader().read(new char[2]));
         }

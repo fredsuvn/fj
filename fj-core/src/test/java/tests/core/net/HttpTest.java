@@ -1,9 +1,10 @@
 package tests.core.net;
 
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import internal.annotations.J17Also;
-import internal.utils.DataGen;
-import internal.utils.ErrorCharset;
-import internal.utils.TestPrint;
+import internal.test.throwing.ThrowingCharset;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.servlet.ServletContextHandler;
 import org.eclipse.jetty.servlet.ServletHolder;
@@ -46,7 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @J17Also
-public class HttpTest implements TestPrint, DataGen {
+public class HttpTest {
 
     private static final String TEST_URL = "https://www.baidu.com/s";
 
@@ -225,7 +226,7 @@ public class HttpTest implements TestPrint, DataGen {
     public void testUrlEncoding() throws Exception {
         assertEquals("%20%20%20", HttpKit.encodeUrl("   "));
         assertEquals(TEST_URL, HttpKit.buildUrl(TEST_URL, MapKit.toMap()).toString());
-        assertThrows(NetException.class, () -> HttpKit.encodeUrl("abc", ErrorCharset.SINGLETON));
+        assertThrows(NetException.class, () -> HttpKit.encodeUrl("abc", ThrowingCharset.SINGLETON));
     }
 
     @Test

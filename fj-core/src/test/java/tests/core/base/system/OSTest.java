@@ -1,10 +1,12 @@
 package tests.core.base.system;
 
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.system.OSKit;
 
-public class OSTest implements TestPrint {
+public class OSTest {
 
     @Test
     public void testOSCheck() {

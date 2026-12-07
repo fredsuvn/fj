@@ -1,6 +1,8 @@
 package tests.core.utils.codec;
 
-import internal.utils.DataGen;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
 import org.apache.commons.codec.binary.Hex;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
@@ -14,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class HexTest implements DataGen {
+public class HexTest {
 
     @Test
     public void testHexEncoderInstanceCaching() {

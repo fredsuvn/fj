@@ -1,7 +1,9 @@
 package tests.core.di;
 
-import internal.utils.FsTestException;
-import internal.utils.TestPrint;
+import internal.test.FjTester;
+import static internal.test.FjTester.*;
+
+import internal.test.exception.FjTestException;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.annotation.Resource;
@@ -35,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class DIContainerTest implements TestPrint {
+public class DIContainerTest {
 
     private static final List<String> postList = new ArrayList<>();
     private static final List<String> preList = new ArrayList<>();
@@ -867,7 +869,7 @@ public class DIContainerTest implements TestPrint {
 
         @PostConstruct
         public void postConstruct() {
-            throw new FsTestException();
+            throw new FjTestException();
         }
     }
 
@@ -875,7 +877,7 @@ public class DIContainerTest implements TestPrint {
 
         @PreDestroy
         public void preDestroy() {
-            throw new FsTestException();
+            throw new FjTestException();
         }
     }
 

@@ -2,7 +2,6 @@ package space.sunqian.fj.base.thread;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.annotation.Nullable;
 
 import java.util.function.Function;
 
