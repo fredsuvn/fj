@@ -18,24 +18,31 @@ public class FooTest {
 
 ### 2. One behavior per test
 
-One test verifies one behavior; the same behavior may be checked with several inputs and expected outcomes. Split a
-test into several only when the inputs and outputs of one method are too complex to follow in one place. Test methods
-are named `testXxx`.
+One test verifies one behavior; several inputs for that behavior go to a `@ParameterizedTest`. Split a test into
+several only when the inputs and outputs of one method are too complex to follow in one place. Test methods are named
+`testXxx`; related tests may be grouped in a `@Nested` class.
 
 ```java
-@Test
-public void testName() {
-    assertEquals("foo", Foo.of("foo").name());
-    assertEquals("", Foo.of("").name());
+@ParameterizedTest
+@MethodSource("names")
+public void testName(String name) {
+    assertEquals(name, Foo.of(name).name());
+}
+
+private static Stream<String> names() {
+    return Stream.of("foo", "");
 }
 ```
 
 ### 3. Assertions
 
-Assertions use JUnit 5 static imports. Omit messages unless the failure is not self-explanatory.
+Assertions use JUnit 5 static imports, and the arguments follow the order of the JUnit method: the expected value first,
+the actual value second. Omit messages unless the failure is not self-explanatory.
 
 ```java
 assertEquals(2, values.size());
+assertEquals("foo", Foo.of("foo").name());
+assertThrows(NullPointerException.class, () -> Foo.of(null));
 ```
 
 ### 4. Multi-scenario tests
@@ -66,6 +73,16 @@ fixture is converted to `AssertionFailedError` with the cause kept.
 
 ```java
 private static final @Nonnull Foo SAMPLE = new Foo("foo");
+
+private static final @Nonnull Method NAME;
+
+static {
+    try {
+        NAME = Foo.class.getDeclaredMethod("name");
+    } catch (NoSuchMethodException e) {
+        throw new AssertionFailedError("Foo.name not found", e);
+    }
+}
 ```
 
 ```java
@@ -73,27 +90,12 @@ private static final @Nonnull Foo SAMPLE = new Foo("foo");
 public void testRejectsNull() {
     assertThrows(NullPointerException.class, () -> Foo.of(null));
 }
-
-@Test
-public void testNameField() throws Exception {
-    Field field = Foo.class.getDeclaredField("name");
-    assertNotNull(field);
-}
 ```
 
-### 6. Helper methods
+### 6. Test data classes
 
-Extract shared logic into `private static` helpers at the end of the class.
-
-```java
-private static @Nonnull Foo fooWith(@Nonnull String name) {
-    return Foo.of(name);
-}
-```
-
-### 7. Test data classes
-
-Test data classes use Lombok (`@Data` and friends) and are defined in the test file.
+Test data classes use Lombok (`@Data` and friends). Data used by one module only is defined in the test file; data
+shared by several modules lives in `fj-tests/src/main/java/internal/data`.
 
 ```java
 @Data
@@ -103,7 +105,7 @@ public static class FooData {
 }
 ```
 
-### 8. Version-dependent tests
+### 7. Version-dependent tests
 
 Tag version-specific tests, for example `@J17Only` and `@J17Also`.
 
@@ -113,11 +115,16 @@ public class FooTest {
 }
 ```
 
-### 9. Coverage
+### 8. Coverage
 
-Coverage must be 100%. The reporting tool may change — currently JaCoCo — but the requirement does not.
+Coverage must be 100%, enforced by a `jacocoTestCoverageVerification` task so the figure is checked rather than assumed.
+The reporting tool may change — currently JaCoCo — but the requirement does not.
 
-### 10. Test isolation
+A public member exists because a caller needs it, never to raise the coverage figure. A member without a real caller is
+deleted; a class that only holds constants is excluded from the coverage task rather than given a method that exists
+only to be covered.
+
+### 9. Test isolation
 
 Tests share no mutable state and do not depend on execution order. Use `@BeforeEach` / `@AfterEach` when needed.
 
@@ -128,7 +135,7 @@ public void setUp() {
 }
 ```
 
-### 11. Consistency
+### 10. Consistency
 
 Naming and formatting follow the code rules; Javadoc may be omitted.
 
