@@ -2,7 +2,9 @@
 
 Rules for writing production code in this project.
 
-### 1. Package and suffix naming
+## 1. Types, names and format
+
+### 1.1 Package and suffix naming
 
 Packages are `space.sunqian.fj.<package>`, and utility classes use the `XxxKit` suffix.
 
@@ -13,7 +15,7 @@ public final class FooKit {
 }
 ```
 
-### 2. Utility classes
+### 1.2 Utility classes
 
 A utility class is `public final`, exposes only static methods, and has a private constructor. The same applies to every
 class that only holds static members: the `final` states that the class is not an extension point.
@@ -29,7 +31,7 @@ public final class FooKit {
 }
 ```
 
-### 3. Interfaces and implementations
+### 1.3 Interfaces and implementations
 
 Expose an interface. Put its implementations in a package-private `XxxBack` class as static factories with private
 implementation classes, and put shared skeleton code in an `AbstractXxx` class. Static factory methods on the interface
@@ -76,7 +78,7 @@ public abstract class AbstractFoo implements Foo {
 }
 ```
 
-### 4. Read-only, mutable and immutable types
+### 1.4 Read-only and mutable types
 
 When a type needs both a read-only and a mutable form, make the read-only type the base (`Xxx`) and the mutable type
 its final subclass (`MXxx`). The base holds private state, exposes protected accessors, and defines `equals` and
@@ -119,34 +121,55 @@ public final class MFoo extends Foo {
 }
 ```
 
-Annotate `@Immutable` only when every instance is immutable — a type with a mutable subclass cannot carry it.
+### 1.5 Class and method names
 
-An interface or an abstract class may carry it as well: it then promises that every implementation is immutable, the
-Javadoc states the promise, and every implementation in this library satisfies it. Use `@Unmodifiable` when the object
-cannot be modified through this reference while its content may still change, as with a view backed by mutable data.
+Do not write the name of a class or method as a string literal when the corresponding `Class` or `Method` object is
+available: use `Foo.class.getName()`, `method.getName()` and so on, so that renaming the type or method updates the
+code automatically.
 
 ```java
-@Immutable
-public final class Money {
+// preferred
+new StackTraceElement(Foo.class.getName(), method.getName(), "Foo.java", 1);
 
-    private final long cents;
-}
-
-@Immutable
-public interface Point {
-
-    int x();
-
-    int y();
-}
-
-// Not modifiable through the returned reference, but the backing list may still change.
-public @Unmodifiable List<@Nonnull String> names() {
-    return Collections.unmodifiableList(names);
-}
+// avoid
+new StackTraceElement("com.example.Foo", "bar", "Foo.java", 1);
 ```
 
-### 5. Annotate nullness
+A reflective lookup such as `Foo.class.getMethod("bar")` needs the name as a key; keep that literal next to the
+declaration it refers to.
+
+### 1.6 Method names
+
+A method that searches, computes or creates names the action with a verb: `findByName`, `merge`, `of`. A noun is
+reserved for an accessor that reads a stored property without noticeable cost, such as a record component or
+`name()`.
+
+```java
+// preferred: the element is searched in the collection
+public static @Nullable Foo findByName(@Nonnull Collection<Foo> values, @Nonnull String name);
+
+// preferred: a stored property
+public @Nonnull String name();
+```
+
+### 1.7 Factory names and toString format
+
+A factory returning an empty container is named `empty`; a factory returning a value, or elements, that are `null` is
+named `ofNull`, or `ofNulls` when it sets several elements; every other factory is named `of`.
+
+```java
+Foo.empty();
+Foo.ofNull();
+Foo.ofNulls();
+Foo.of(value);
+```
+
+A `toString` writes a value container as `[a, b]`, an interval or a slice as `[a, b)`, a key-value pair as `[k: v]`, and
+a result as `[v]` for a value or `[err: e]` for an error. The Javadoc of every `toString` states the exact format.
+
+## 2. Language-level contracts
+
+### 2.1 Annotate nullness
 
 Every public parameter and return value whose nullness the member determines carries `@Nonnull` or `@Nullable`. Place the
 annotation on the type — before the return type and before each parameter type — not on the method declaration. Type
@@ -197,7 +220,47 @@ public static <T, R> R apply(
 public @Nonnull List<T> values();
 ```
 
-### 6. Static methods
+### 2.2 Immutability annotations
+
+Annotate `@Immutable` only when every instance is immutable — a type with a mutable subclass cannot carry it.
+
+An interface or an abstract class may carry it as well: it then promises that every implementation is immutable, the
+Javadoc states the promise, and every implementation in this library satisfies it. Use `@Unmodifiable` when the object
+cannot be modified through this reference while its content may still change, as with a view backed by mutable data.
+
+```java
+@Immutable
+public final class Money {
+
+    private final long cents;
+}
+
+@Immutable
+public interface Point {
+
+    int x();
+
+    int y();
+}
+
+// Not modifiable through the returned reference, but the backing list may still change.
+public @Unmodifiable List<@Nonnull String> names() {
+    return Collections.unmodifiableList(names);
+}
+```
+
+### 2.3 Thread-safety
+
+`@ThreadSafe` on a type declares that concurrent calls need no synchronization by the caller; on an interface it requires
+every implementation to be thread-safe. An implementation annotates itself to describe its own state.
+
+```java
+@ThreadSafe
+public interface Foo {
+
+    void put(@Nonnull String key, @Nonnull String value);
+}
+```
 
 Static methods are stateless and therefore thread-safe; do not annotate them with `@ThreadSafe`.
 
@@ -206,25 +269,84 @@ public static void run() {
 }
 ```
 
-### 7. Annotations on interfaces and methods
+### 2.4 Internal API
 
-An annotation on an interface or a method binds every implementation and every override: the implementation must honour
-it and may not weaken it. `@ThreadSafe` on an interface requires every implementation to be thread-safe; `@CachedResult`
-on a method requires every override to return a cached result. An implementation annotates itself to describe its own
-state.
+Mark API outside the public contract with `@Internal`: it may change or disappear without notice. A Javadoc sentence does
+not replace the annotation.
 
 ```java
-@ThreadSafe
-public interface Foo {
-
-    @CachedResult
-    @Nonnull String name();
-
-    void put(@Nonnull String key, @Nonnull String value);
+@Internal
+public final class FooLoader {
 }
 ```
 
-### 8. Exceptions
+### 2.5 Supplementary annotations
+
+These annotations state an additional property of their target, which would otherwise need a sentence in the Javadoc.
+They are contracts like the annotations above; see 2.6.
+
+`@RetainedParam` marks a parameter whose referenced object the method retains after the call, so the caller must not
+modify it afterwards. `@OutParam` marks a parameter whose referenced object the method may modify. `@CachedResult` marks
+a return value that the implementation already caches, so the caller need not cache it again.
+
+```java
+// The method keeps the array, so the caller must not modify it afterwards.
+public void register(@Nonnull @RetainedParam Object[] elements) {
+    this.elements = elements;
+}
+
+// The method modifies the caller's list.
+public void fill(@Nonnull @OutParam List<@Nonnull String> target) {
+    target.add("value");
+}
+
+// The result is already cached; the caller need not cache it again.
+@CachedResult
+public @Nonnull String name() {
+    return name;
+}
+```
+
+### 2.6 Annotations are contracts
+
+An annotation on a type or a member is a contract. Callers, tools and implementations rely on it unconditionally, so an
+implementation that cannot honour it is a bug, not a reason to drop the annotation. An annotation on an interface or a
+method binds every implementation and every override. When the contract holds only under a precondition, the precondition
+is part of the contract and is documented with the member.
+
+```java
+@ThreadSafe
+public interface Listener {
+
+    @CachedResult
+    @Nonnull Event lastEvent();
+}
+
+/**
+ * Registers the given listener, which is called from any thread.
+ *
+ * @param listener the listener to register; every implementation must be safe for concurrent use
+ */
+public static void register(@Nonnull Listener listener) {
+    ...
+}
+```
+
+```java
+/**
+ * Returns a cache backed by the given map.
+ *
+ * @param map the given map; it must be safe for concurrent use, because the returned cache reads it concurrently
+ * @return a cache backed by the given map
+ */
+public static <K, V> @Nonnull Cache<K, V> backedBy(@Nonnull Map<K, V> map) {
+    ...
+}
+```
+
+## 3. Exceptions
+
+### 3.1 Exceptions
 
 Custom exceptions extend `FjRuntimeException` (or a domain base such as `IORuntimeException`, which extends it) or
 `FjException`. Prefer the runtime one.
@@ -244,7 +366,88 @@ public class FooException extends FjRuntimeException {
 }
 ```
 
-### 9. Javadoc content
+## 4. Code style
+
+### 4.1 Override and suppression
+
+An overriding method carries `@Override`, including methods that implement an interface. Use `@SuppressWarnings` only
+where it is needed, on the narrowest scope, and add a comment when the reason is not obvious.
+
+```java
+@Override
+public @Nonnull String name() {
+    ...
+}
+
+@SuppressWarnings("unchecked")
+private static <T> @Nonnull T cast(@Nonnull Object value) {
+    return (T) value;
+}
+```
+
+### 4.2 Annotation order
+
+When annotations are stacked, the more specific one goes last: the closer an annotation is to the method declaration, the
+lower it sits. `@Override` comes after `@SuppressWarnings`.
+
+```java
+public final class Foo implements Runnable {
+
+    @SuppressWarnings("MethodDoesntCallSuperMethod")
+    @Override
+    public Foo clone() {
+        return new Foo();
+    }
+
+    @Override
+    public void run() {
+    }
+}
+```
+
+### 4.3 Formatting
+
+Indent with 4 spaces and keep lines within 120 columns. Parameter annotations may stand on their own line or sit
+inline with the type.
+
+```java
+public static void copy(
+    @Nonnull Foo src,
+    @Nonnull Bar dst
+) {
+}
+```
+
+### 4.4 Group and segment code with comments
+
+A run of related statements that should not be extracted into a method goes into a `{ ... }` block labeled by a comment;
+a long method is split into phases separated by blank lines, each introduced by a one-line comment that states its intent
+rather than restating the code. The comment may be a line comment or a `/* ... */` block when one line is not enough.
+
+```java
+public static List<Foo> merge(List<Foo> defaults, Foo... additional) {
+
+    // Nothing to merge
+    if (additional.length == 0) {
+        return defaults;
+    }
+
+    // Count the new elements
+    ...
+
+    {
+        /*
+         * Write the result in chunks and flush after each chunk,
+         * so that a failure keeps the chunks already written.
+         */
+        ...
+    }
+}
+```
+
+## 5. Javadoc
+
+### 5.1 Javadoc content
 
 Public Javadoc is concise and clear. It may span several paragraphs and follows the Java API documentation style.
 Describe what a type or member is, not one particular use of it. A `XxxKit` describes itself as utilities for `Xxx`,
@@ -281,7 +484,7 @@ public void copyTo(@Nonnull Path source, @Nonnull Path target) {
 }
 ```
 
-### 10. Document every public and protected member
+### 5.2 Document every public and protected member
 
 Every public and protected member has Javadoc; only the depth varies. An obvious method needs one sentence, a
 non-obvious contract needs all the details.
@@ -303,7 +506,7 @@ public @Nonnull String name();
 public @Nullable String get(@Nonnull String key);
 ```
 
-### 11. Javadoc tags
+### 5.3 Javadoc tags
 
 Use tags as needed: `@param`, `@return`, `@throws`, `@implNote`, `@see`. Public types carry `@author sunqian`.
 
@@ -320,88 +523,7 @@ Use tags as needed: `@param`, `@return`, `@throws`, `@implNote`, `@see`. Public 
 public @Nonnull String get(@Nonnull String key);
 ```
 
-### 12. Group and segment code with comments
-
-A run of related statements that should not be extracted into a method goes into a `{ ... }` block labeled by a comment;
-a long method is split into phases separated by blank lines, each introduced by a one-line comment that states its intent
-rather than restating the code. The comment may be a line comment or a `/* ... */` block when one line is not enough.
-
-```java
-public static List<Foo> merge(List<Foo> defaults, Foo... additional) {
-
-    // Nothing to merge
-    if (additional.length == 0) {
-        return defaults;
-    }
-
-    // Count the new elements
-    ...
-
-    {
-        /*
-         * Write the result in chunks and flush after each chunk,
-         * so that a failure keeps the chunks already written.
-         */
-        ...
-    }
-}
-```
-
-### 13. Formatting
-
-Indent with 4 spaces and keep lines within 120 columns. Parameter annotations may stand on their own line or sit
-inline with the type.
-
-```java
-public static void copy(
-    @Nonnull Foo src,
-    @Nonnull Bar dst
-) {
-}
-```
-
-### 14. Override annotation
-
-An overriding method carries `@Override`, including methods that implement an interface. When annotations are
-stacked, the most method-specific one goes last: `@Override` comes after `@SuppressWarnings`.
-
-```java
-public final class Foo implements Runnable {
-
-    @SuppressWarnings("MethodDoesntCallSuperMethod")
-    @Override
-    public Foo clone() {
-        return new Foo();
-    }
-
-    @Override
-    public void run() {
-    }
-}
-```
-
-### 15. Semantic annotations
-
-`@Immutable` marks immutable objects. `@RetainedParam` marks a parameter whose referenced object the method retains.
-`@OutParam` marks a parameter whose referenced object the method may modify. `@Internal` marks API that is not public.
-
-```java
-@Immutable
-public final class Foo {
-}
-
-public static void retain(@Nonnull @RetainedParam List<@Nonnull String> values) {
-}
-
-public static void fill(@Nonnull @OutParam List<@Nonnull String> values) {
-}
-
-@Internal
-public class FooBack {
-}
-```
-
-### 16. Keep package documentation current
+### 5.4 Keep package documentation current
 
 Package documentation states the package's purpose and types, and preferably illustrates the package with a short
 example — using wording such as "such as", "for example", or an inline code sample. Any change to a package's contents
@@ -420,84 +542,3 @@ purpose.
  */
 package com.example.text;
 ```
-
-### 17. Class and method names
-
-Do not write the name of a class or method as a string literal when the corresponding `Class` or `Method` object is
-available: use `Foo.class.getName()`, `method.getName()` and so on, so that renaming the type or method updates the
-code automatically.
-
-```java
-// preferred
-new StackTraceElement(Foo.class.getName(), method.getName(), "Foo.java", 1);
-
-// avoid
-new StackTraceElement("com.example.Foo", "bar", "Foo.java", 1);
-```
-
-A reflective lookup such as `Foo.class.getMethod("bar")` needs the name as a key; keep that literal next to the
-declaration it refers to.
-
-### 18. Method names
-
-A method that searches, computes or creates names the action with a verb: `findByName`, `merge`, `of`. A noun is
-reserved for an accessor that reads a stored property without noticeable cost, such as a record component or
-`name()`.
-
-```java
-// preferred: the element is searched in the collection
-public static @Nullable Foo findByName(@Nonnull Collection<Foo> values, @Nonnull String name);
-
-// preferred: a stored property
-public @Nonnull String name();
-```
-
-### 19. An annotation is a contract
-
-An annotation on a type or a member is a contract. Callers, tools and implementations rely on it unconditionally, so an
-implementation that cannot honour it is a bug, not a reason to drop the annotation. When the contract holds only under a
-precondition, the precondition is part of the contract and is documented with the member.
-
-```java
-@ThreadSafe
-public interface Listener {
-
-    void onEvent(@Nonnull Event event);
-}
-
-/**
- * Registers the given listener, which is called from any thread.
- *
- * @param listener the listener to register; every implementation must be safe for concurrent use
- */
-public static void register(@Nonnull Listener listener) {
-    ...
-}
-```
-
-```java
-/**
- * Returns a cache backed by the given map.
- *
- * @param map the given map; it must be safe for concurrent use, because the returned cache reads it concurrently
- * @return a cache backed by the given map
- */
-public static <K, V> @Nonnull Cache<K, V> backedBy(@Nonnull Map<K, V> map) {
-    ...
-}
-```
-
-### 20. Factory names and toString format
-
-A factory returning an empty container is named `empty`; a factory returning a value, or elements, that are `null` is
-named `ofNull`, or `ofNulls` when it sets several elements; every other factory is named `of`.
-
-```java
-Foo.empty();
-Foo.ofNull();
-Foo.ofNulls();
-Foo.of(value);
-```
-
-A `toString` writes a value container as `[a, b]`, an interval or a slice as `[a, b)`, a key-value pair as `[k: v]`, and
-a result as `[v]` for a value or `[err: e]` for an error. The Javadoc of every `toString` states the exact format.

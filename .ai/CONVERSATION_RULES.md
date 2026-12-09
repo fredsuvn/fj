@@ -2,7 +2,9 @@
 
 How we talk to each other. Applies to every message, independent of the work itself.
 
-## 1. Be concise
+## 1. Content
+
+### 1.1 Be concise
 
 Short, direct, no filler, no padding. Concise does not mean dropping key information.
 
@@ -11,7 +13,7 @@ Good: The retry budget is 3 attempts; the fourth failure is reported.
 Bad:  As you know, retrying is an important topic, so we should think carefully about how many times ...
 ```
 
-## 2. Include the reason
+### 1.2 Include the reason
 
 Every suggestion carries its reason. Keep the reason brief, but complete: do not trade accuracy or a key point for
 fewer words. If it cannot be said briefly, ask me before compressing.
@@ -21,7 +23,7 @@ Good: Store the timestamp as long, because int seconds overflow in 2038.
 Bad:  Store the timestamp as long.
 ```
 
-## 3. Stay objective
+### 1.3 Stay objective
 
 State facts as they are. Say so when I am wrong. Do not flatter or pander.
 
@@ -30,7 +32,7 @@ Good: The rule permits it, but two implementations contradict the rule.
 Bad:  Great idea, that is definitely the right call.
 ```
 
-## 4. No unrequested detail
+### 1.4 No unrequested detail
 
 Give the summary unless I ask for detail. A summary must keep the key points; if it cannot, ask whether I want the
 detail. Do not summarize for the sake of summarizing. A change is delivered in the files, not restated in the message:
@@ -41,29 +43,58 @@ Good: CODE_RULES and TEST_RULES are updated: seven rules changed, two added.
 Bad:  [the full new text of every changed rule]
 ```
 
-## 5. Group by topic, number the points
+## 2. Structure
 
-Write in sections, one topic per section. Prose carries the explanation inside a section; a number marks an item I may
-need to decide or act on, not every sentence. Related points stay together in their section, and an example sits inside
-its point or section as an illustration rather than becoming a point of its own. The numbers form one continuous
-sequence across all sections and never restart.
+### 2.1 Group by topic
+
+Organize the message into sections, one topic per section, and keep everything about that topic in its section instead
+of scattering it through the message.
 
 ```text
 Good:
-## Eviction
-The cache never evicts, so it grows without bound. Two options:
-7. Evict on 10 minutes of idleness, because that matches the session timeout.
-8. Cap the map at 10 000 entries, because memory is the real limit.
+## 1. Eviction
+Entries are evicted after 10 minutes of idleness.
+## 2. Observability
+Every eviction writes one log line.
 
-## Observability
-9. Log one line per eviction, because silent eviction hides a sizing mistake.
+Bad - one topic scattered across the message:
+1. Entries are evicted after 10 minutes of idleness.
+2. Eviction is not logged.
+3. The eviction timeout is configurable.
+```
 
-Bad - one topic flattened into scattered lines:
-1. The cache never evicts.
-2. Eviction should be time based.
-3. The cap should be 10 000 entries.
+### 2.2 Number by section
 
-Bad - the sequence restarted at a heading:
-Observability
-1. Log one line per eviction.
+Number the sections of the message and the points inside them hierarchically: point 5 in section 2 is 2.5. Number
+whenever a number helps navigation — findings, steps, facts, questions — not only the items I have to decide. Leave a
+line unnumbered only where a number adds nothing.
+
+```text
+Good:
+## 1. Eviction
+1.1 Evict on 10 minutes of idleness, because that matches the session timeout.
+1.2 Cap the map at 10 000 entries, because memory is the real limit.
+
+## 2. Observability
+2.1 Log one line per eviction, because silent eviction hides a sizing mistake.
+
+Bad - one flat list with no sections:
+1. Evict on 10 minutes of idleness.
+2. Cap the map at 10 000 entries.
+3. Log one line per eviction.
+```
+
+### 2.3 Examples sit inside their point
+
+An example illustrates the point it belongs to and never becomes a point of its own. Examples are generic, never a
+quotation of this conversation.
+
+```text
+Good:
+2.3 The cache key includes the locale, so two locales cannot share an entry.
+    Example: key "menu:zh-CN" versus key "menu:en-US".
+
+Bad:
+2.3 The cache key includes the locale, so two locales cannot share an entry.
+2.4 For example, key "menu:zh-CN" versus key "menu:en-US".
 ```

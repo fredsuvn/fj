@@ -2,7 +2,9 @@
 
 Rules for writing tests in this project.
 
-### 1. Test class
+## 1. Test classes and methods
+
+### 1.1 Test class
 
 A test class is `public class XxxTest` under `tests.<module>.<package under test>` and has no class-level Javadoc.
 Name it after the class under test: `FooTest` for `Foo`, `FooKitTest` for `FooKit`. The short form that drops only the
@@ -16,7 +18,7 @@ public class FooTest {
 }
 ```
 
-### 2. One behavior per test
+### 1.2 One behavior per test
 
 One test verifies one behavior; several inputs for that behavior go to a `@ParameterizedTest`. Split a test into
 several only when the inputs and outputs of one method are too complex to follow in one place. Test methods are named
@@ -34,7 +36,19 @@ private static Stream<String> names() {
 }
 ```
 
-### 3. Assertions
+### 1.3 Consistency
+
+Naming and formatting follow the code rules; Javadoc may be omitted.
+
+```java
+@Test
+public void testFoo() {
+}
+```
+
+## 2. Assertions and scenarios
+
+### 2.1 Assertions
 
 Assertions use JUnit 5 static imports, and the arguments follow the order of the JUnit method: the expected value first,
 the actual value second. Omit messages unless the failure is not self-explanatory.
@@ -45,7 +59,7 @@ assertEquals("foo", Foo.of("foo").name());
 assertThrows(NullPointerException.class, () -> Foo.of(null));
 ```
 
-### 4. Multi-scenario tests
+### 2.2 Multi-scenario tests
 
 Split multi-scenario tests into `{ ... }` blocks, each labeled by a comment. The comment may be a line comment or a
 `/* ... */` block when one line is not enough.
@@ -64,7 +78,9 @@ Split multi-scenario tests into `{ ... }` blocks, each labeled by a comment. The
 }
 ```
 
-### 5. Shared fixtures and exceptions
+## 3. Fixtures and data
+
+### 3.1 Shared fixtures and exceptions
 
 Data used by several tests — sample objects, expected values, converters, reflective `Method`, `Field` or
 `Constructor` objects — is held in `private static final` fields and initialized once. Handle exceptions as the test
@@ -92,7 +108,7 @@ public void testRejectsNull() {
 }
 ```
 
-### 6. Test data classes
+### 3.2 Test data classes
 
 Test data classes use Lombok (`@Data` and friends). Data used by one module only is defined in the test file; data
 shared by several modules lives in `fj-tests/src/main/java/internal/data`.
@@ -105,7 +121,9 @@ public static class FooData {
 }
 ```
 
-### 7. Version-dependent tests
+## 4. Execution and coverage
+
+### 4.1 Version-dependent tests
 
 Tag version-specific tests, for example `@J17Only` and `@J17Also`.
 
@@ -115,7 +133,7 @@ public class FooTest {
 }
 ```
 
-### 8. Coverage
+### 4.2 Coverage
 
 Coverage must be 100%, enforced by a `jacocoTestCoverageVerification` task so the figure is checked rather than assumed.
 The reporting tool may change — currently JaCoCo — but the requirement does not.
@@ -124,7 +142,7 @@ A public member exists because a caller needs it, never to raise the coverage fi
 deleted; a class that only holds constants is excluded from the coverage task rather than given a method that exists
 only to be covered.
 
-### 9. Test isolation
+### 4.3 Test isolation
 
 Tests share no mutable state and do not depend on execution order. Use `@BeforeEach` / `@AfterEach` when needed.
 
@@ -132,15 +150,5 @@ Tests share no mutable state and do not depend on execution order. Use `@BeforeE
 @BeforeEach
 public void setUp() {
     foo = Foo.of("foo");
-}
-```
-
-### 10. Consistency
-
-Naming and formatting follow the code rules; Javadoc may be omitted.
-
-```java
-@Test
-public void testFoo() {
 }
 ```
