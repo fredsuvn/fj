@@ -2,7 +2,7 @@
 
 Rules for writing tests in this project.
 
-## 1. Test classes and methods
+## 1. Test structure
 
 ### 1.1 Test class
 
@@ -20,9 +20,11 @@ public class FooTest {
 
 ### 1.2 One behavior per test
 
-One test verifies one behavior; several inputs for that behavior go to a `@ParameterizedTest`. Split a test into
-several only when the inputs and outputs of one method are too complex to follow in one place. Test methods are named
-`testXxx`; related tests may be grouped in a `@Nested` class.
+One test verifies one behavior. Several inputs for that behavior go to a `@ParameterizedTest`; a few simple cases that
+do not share one data shape go into a `{ ... }` block, each labeled by a comment, which may be a line comment or a
+`/* ... */` block when one line is not enough. A case that is a behavior of its own, or too complex to follow in a
+block, becomes a separate test method. Test methods are named `testXxx`, and related tests may be grouped in a
+`@Nested` class. A test class has at least one `@Test` method.
 
 ```java
 @ParameterizedTest
@@ -36,6 +38,35 @@ private static Stream<String> names() {
 }
 ```
 
+```java
+public class FooTest {
+
+    @Test
+    public void testName() {
+        {
+            // empty name
+            assertEquals("", Foo.of("").name());
+        }
+        {
+            /*
+             * A name with spaces: the spaces are kept as they are,
+             * not trimmed or collapsed.
+             */
+            assertEquals("a b", Foo.of("a b").name());
+        }
+    }
+
+    @Nested
+    public class Rejects {
+
+        @Test
+        public void testNull() {
+            assertThrows(NullPointerException.class, () -> Foo.of(null));
+        }
+    }
+}
+```
+
 ### 1.3 Consistency
 
 Naming and formatting follow the code rules; Javadoc may be omitted.
@@ -46,7 +77,7 @@ public void testFoo() {
 }
 ```
 
-## 2. Assertions and scenarios
+## 2. Test code
 
 ### 2.1 Assertions
 
@@ -59,28 +90,7 @@ assertEquals("foo", Foo.of("foo").name());
 assertThrows(NullPointerException.class, () -> Foo.of(null));
 ```
 
-### 2.2 Multi-scenario tests
-
-Split multi-scenario tests into `{ ... }` blocks, each labeled by a comment. The comment may be a line comment or a
-`/* ... */` block when one line is not enough.
-
-```java
-{
-    // empty input
-    ...
-}
-{
-    /*
-     * A single element: the result must be the element itself,
-     * not a copy.
-     */
-    ...
-}
-```
-
-## 3. Fixtures and data
-
-### 3.1 Shared fixtures and exceptions
+### 2.2 Shared fixtures and exceptions
 
 Data used by several tests — sample objects, expected values, converters, reflective `Method`, `Field` or
 `Constructor` objects — is held in `private static final` fields and initialized once. Handle exceptions as the test
@@ -108,7 +118,7 @@ public void testRejectsNull() {
 }
 ```
 
-### 3.2 Test data classes
+### 2.3 Test data classes
 
 Test data classes use Lombok (`@Data` and friends). Data used by one module only is defined in the test file; data
 shared by several modules lives in `fj-tests/src/main/java/internal/data`.
@@ -121,9 +131,9 @@ public static class FooData {
 }
 ```
 
-## 4. Execution and coverage
+## 3. Execution and coverage
 
-### 4.1 Version-dependent tests
+### 3.1 Version-dependent tests
 
 Tag version-specific tests, for example `@J17Only` and `@J17Also`.
 
@@ -133,7 +143,7 @@ public class FooTest {
 }
 ```
 
-### 4.2 Coverage
+### 3.2 Coverage
 
 Coverage must be 100%, enforced by a `jacocoTestCoverageVerification` task so the figure is checked rather than assumed.
 The reporting tool may change — currently JaCoCo — but the requirement does not.
@@ -142,7 +152,7 @@ A public member exists because a caller needs it, never to raise the coverage fi
 deleted; a class that only holds constants is excluded from the coverage task rather than given a method that exists
 only to be covered.
 
-### 4.3 Test isolation
+### 3.3 Test isolation
 
 Tests share no mutable state and do not depend on execution order. Use `@BeforeEach` / `@AfterEach` when needed.
 
