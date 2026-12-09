@@ -53,6 +53,10 @@
  *     }
  * }
  * }</pre>
+ * <p>
+ * {@link Unmodifiable} is weaker: the annotated element cannot be modified through this reference, but its content may
+ * still change through another reference or another thread. Use {@link Immutable} only when every instance is truly
+ * immutable, and {@link Unmodifiable} for a view that rejects modification.
  *
  * <h2>Parameter semantics</h2>
  * <p>
