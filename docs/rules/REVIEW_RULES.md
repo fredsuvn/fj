@@ -21,7 +21,8 @@ The following are the key items to review, not an exhaustive list.
 ### 2.1 Comments
 
 A comment describes what the code actually does. A comment that promises a contract the code does not implement is a
-defect, not a wording problem.
+defect, not a wording problem. Its wording is grammatical, uses the professional term for the concept, and follows the
+convention of the domain.
 
 ```java
 // defect: the Javadoc promises closing, the stream is never closed.
@@ -30,6 +31,16 @@ defect, not a wording problem.
  */
 public void copyTo(@Nonnull InputStream src, @Nonnull Path target) throws IOException {
     Files.copy(src, target);
+}
+```
+
+```java
+// defect: "recieve" is misspelled, and "do the copy" is not the term this domain uses.
+/**
+ * Recieve the bytes and do the copy to the given target.
+ */
+public void copyTo(@Nonnull InputStream src, @Nonnull Path target) {
+    ...
 }
 ```
 

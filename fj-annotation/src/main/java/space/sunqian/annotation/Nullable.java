@@ -28,6 +28,7 @@ import java.lang.annotation.Target;
     ElementType.FIELD,
     ElementType.PARAMETER,
     ElementType.LOCAL_VARIABLE,
+    ElementType.TYPE_PARAMETER,
     ElementType.TYPE_USE,
 })
 public @interface Nullable {

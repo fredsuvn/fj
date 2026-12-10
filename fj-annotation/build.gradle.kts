@@ -5,7 +5,7 @@ plugins {
   id("fj-publish")
 }
 
-description = "Base annotations of fs, supporting static analyses and providing partial of jsr305."
+description = "Base annotations of fj, supporting static analyses and providing part of JSR-305."
 val publishType by extra { "jar" }
 
 dependencies {
@@ -14,6 +14,7 @@ dependencies {
   api(project(":fj-jsr305"))
   testImplementation(platform(project(":fj-dependencies")))
   testImplementation("org.junit.jupiter:junit-jupiter-api")
+  testImplementation("org.junit.jupiter:junit-jupiter-params")
   testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
