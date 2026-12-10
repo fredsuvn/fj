@@ -1,4 +1,4 @@
-package internal.annotations;
+package internal.annotation;
 
 import org.junit.jupiter.api.Tag;
 
@@ -6,11 +6,11 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 
 /**
- * Marks the test not only needs to run on JDK8, but also on JDK17.
+ * Marks the test only runs on JDK17.
  *
  * @author sunqian
  */
-@Tag("J17Also")
+@Tag("J17Only")
 @Retention(RetentionPolicy.RUNTIME)
-public @interface J17Also {
+public @interface J17Only {
 }

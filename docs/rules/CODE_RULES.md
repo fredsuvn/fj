@@ -349,7 +349,8 @@ public static <K, V> @Nonnull Cache<K, V> backedBy(@Nonnull Map<K, V> map) {
 ### 3.1 Exceptions
 
 Custom exceptions extend `FjRuntimeException` (or a domain base such as `IORuntimeException`, which extends it) or
-`FjException`. Prefer the runtime one.
+`FjException`. Prefer the runtime one. A module that cannot depend on `fj-core`, such as `fj-internal`, extends
+`RuntimeException` instead and still declares `serialVersionUID`.
 
 Concrete runtime exceptions are named `XxxException`; add the `Runtime` suffix only to avoid a name clash with a JDK
 exception, as in `IORuntimeException`. Every exception declares `serialVersionUID` and suppresses the corresponding
@@ -361,7 +362,6 @@ states the condition; the signature and the tags list the same types.
 ```java
 public class FooException extends FjRuntimeException {
 
-    @SuppressWarnings("MissingSerialAnnotation")
     private static final long serialVersionUID = 1L;
 }
 ```

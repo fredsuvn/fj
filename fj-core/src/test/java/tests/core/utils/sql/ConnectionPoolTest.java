@@ -1,6 +1,6 @@
 // package tests.core.utils.sql;
 //
-// import internal.annotations.J17Only;
+// import internal.annotation.J17Only;
 // import org.junit.jupiter.api.Test;
 // import space.sunqian.fs.Fs;
 // import space.sunqian.fs.base.value.IntVar;

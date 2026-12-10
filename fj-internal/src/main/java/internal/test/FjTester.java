@@ -1,12 +1,11 @@
 package internal.test;
 
-import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.Nullable;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.function.Executable;
 import org.mockito.Mockito;
-import java.io.File;
-import java.io.FileOutputStream;
+import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Nullable;
+
 import java.io.IOException;
 import java.io.PrintStream;
 import java.lang.reflect.Array;
@@ -18,20 +17,25 @@ import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.CharBuffer;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.IntFunction;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.IntFunction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Main utilities for internal tests.
+ * Test helpers used across the modules: reflective assertions, random data, buffer copies, output, files and mocks.
+ * <p>
+ * The helpers are deliberately kept in one class: they are small and used from many tests, so a single entry point is
+ * easier to find than several utility classes. The source separates them into sections with comments.
  *
  * @author sunqian
  */
@@ -88,7 +92,7 @@ public final class FjTester {
      *     throw new AssertionError(e);
      * }
      * assertEquals(expected, actual);
-     * }</pre>
+     * </pre>
      *
      * @param expected the expected result
      * @param method   the method to be tested
@@ -116,6 +120,8 @@ public final class FjTester {
      */
     public static final class NoThrows extends RuntimeException {
 
+        private static final long serialVersionUID = 1L;
+
         private NoThrows(@Nonnull String message) {
             super(message);
         }
@@ -128,7 +134,7 @@ public final class FjTester {
      * @return a new random bytes array of the specified length
      * @throws NegativeArraySizeException if the length is negative
      */
-    public static byte[] randomBytes(int length) throws NegativeArraySizeException {
+    public static byte @Nonnull [] randomBytes(int length) throws NegativeArraySizeException {
         return fillRandomBytes(new byte[length]);
     }
 
@@ -143,7 +149,7 @@ public final class FjTester {
      * @throws NegativeArraySizeException if the length is negative
      * @throws IllegalArgumentException   if {@code startInclusive >= endExclusive}
      */
-    public static byte[] randomBytes(
+    public static byte @Nonnull [] randomBytes(
         int length, byte startInclusive, byte endExclusive
     ) throws NegativeArraySizeException, IllegalArgumentException {
         return fillRandomBytes(new byte[length], startInclusive, endExclusive);
@@ -155,7 +161,7 @@ public final class FjTester {
      * @param bytes the given array
      * @return the array
      */
-    public static byte[] fillRandomBytes(byte[] bytes) {
+    public static byte @Nonnull [] fillRandomBytes(byte @Nonnull [] bytes) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (int i = 0; i < bytes.length; i++) {
             bytes[i] = (byte) random.nextInt();
@@ -173,8 +179,8 @@ public final class FjTester {
      * @return the array
      * @throws IllegalArgumentException if {@code startInclusive >= endExclusive}
      */
-    public static byte[] fillRandomBytes(
-        byte[] bytes, byte startInclusive, byte endExclusive
+    public static byte @Nonnull [] fillRandomBytes(
+        byte @Nonnull [] bytes, byte startInclusive, byte endExclusive
     ) throws IllegalArgumentException {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (int i = 0; i < bytes.length; i++) {
@@ -190,7 +196,7 @@ public final class FjTester {
      * @return a new random chars array of the specified length
      * @throws NegativeArraySizeException if the length is negative
      */
-    public static char[] randomChars(int length) throws NegativeArraySizeException {
+    public static char @Nonnull [] randomChars(int length) throws NegativeArraySizeException {
         return fillRandomChars(new char[length]);
     }
 
@@ -205,7 +211,7 @@ public final class FjTester {
      * @throws NegativeArraySizeException if the length is negative
      * @throws IllegalArgumentException   if {@code startInclusive >= endExclusive}
      */
-    public static char[] randomChars(
+    public static char @Nonnull [] randomChars(
         int length, char startInclusive, char endExclusive
     ) throws NegativeArraySizeException, IllegalArgumentException {
         return fillRandomChars(new char[length], startInclusive, endExclusive);
@@ -217,7 +223,7 @@ public final class FjTester {
      * @param chars the given array
      * @return the array
      */
-    public static char[] fillRandomChars(char[] chars) {
+    public static char @Nonnull [] fillRandomChars(char @Nonnull [] chars) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (int i = 0; i < chars.length; i++) {
             chars[i] = (char) random.nextInt();
@@ -235,8 +241,8 @@ public final class FjTester {
      * @return the array
      * @throws IllegalArgumentException if {@code startInclusive >= endExclusive}
      */
-    public static char[] fillRandomChars(
-        char[] chars, char startInclusive, char endExclusive
+    public static char @Nonnull [] fillRandomChars(
+        char @Nonnull [] chars, char startInclusive, char endExclusive
     ) throws IllegalArgumentException {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (int i = 0; i < chars.length; i++) {
@@ -246,7 +252,7 @@ public final class FjTester {
     }
 
     /**
-     * Sets the printer for current thread. The printer may be {@code null}, int this case the printer will be set to
+     * Sets the printer for current thread. The printer may be {@code null}, in this case the printer will be set to
      * {@link System#out}, and it is the default printer.
      *
      * @param printer the printer
@@ -545,18 +551,12 @@ public final class FjTester {
      *
      * @param path the specified path
      * @param data the specified data
+     * @throws IllegalStateException if the file already exists
      */
     public static void newFile(@Nonnull Path path, byte @Nonnull [] data) {
         try {
-            File file = path.toFile();
-            if (file.createNewFile()) {
-                FileOutputStream outputStream = new FileOutputStream(file);
-                outputStream.write(data);
-                outputStream.close();
-            } else {
-                throw new IOException("File is existed.");
-            }
-        } catch (Exception e) {
+            Files.write(path, data, StandardOpenOption.CREATE_NEW);
+        } catch (IOException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -565,10 +565,11 @@ public final class FjTester {
      * Mocks a class, including private types.
      *
      * @param clazz the class to mock
-     * @return the mocked class
+     * @param <T>   the type of the class
+     * @return the mocked instance, or {@code null} if the given class is final
      */
     @SuppressWarnings("unchecked")
-    public static <T> T mock(@Nonnull Class<T> clazz) {
+    public static <T> @Nullable T mock(@Nonnull Class<T> clazz) {
         return (T) mock0(clazz);
     }
 

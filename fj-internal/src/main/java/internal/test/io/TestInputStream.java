@@ -1,74 +1,76 @@
 package internal.test.io;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Objects;
 
 /**
- * This is a testing input stream. It wraps a normal stream, then provides the {@link #setNextOperation(ReadOp)} to set
- * behavior for next read operation.
+ * A scriptable {@link InputStream} for tests. A test arms the behavior of the next operations with
+ * {@link #nextOp(NextOp)}; {@link #available()} and {@link #markSupported()} delegate to the wrapped stream.
  *
  * @author sunqian
  */
 public class TestInputStream extends InputStream {
 
     private final @Nonnull InputStream in;
-    private @Nonnull ReadOp readOp = ReadOp.READ_NORMAL;
-    private int times = 0;
-    private @Nullable Boolean markSupported = null;
+    private final @Nonnull NextOps nextOps = new NextOps();
+    private boolean marked;
+    private boolean closed;
 
     /**
-     * Constructs with the specified wrapped input stream.
+     * Constructs a stream wrapping the given stream.
      *
-     * @param in the specified wrapped input stream
+     * @param in the given stream
      */
     public TestInputStream(@Nonnull InputStream in) {
         this.in = in;
     }
 
     /**
-     * Sets the behavior for the next I/O operation. This method is equivalent to:
+     * Arms the given behavior for the next matching operation. This method is equivalent to:
      * <pre>{@code
-     *     setNextOperations(readOps, 1);
+     * nextOp(op, 1);
      * }</pre>
      *
-     * @param readOp the behavior for the next I/O operation
-     * @see #setNextOperation(ReadOp, int)
+     * @param op the behavior to arm
+     * @return this stream itself
+     * @see #nextOp(NextOp, int)
      */
-    public void setNextOperation(@Nonnull ReadOp readOp) {
-        setNextOperation(readOp, 1);
+    public @Nonnull TestInputStream nextOp(@Nonnull NextOp op) {
+        return nextOp(op, 1);
     }
 
     /**
-     * Set the behaviors for the next specified number of I/O operations. After executing the specified number of times,
-     * the behaviors will be reset to normal.
+     * Arms the given behavior for the next specified number of matching operations. The behavior expires after that
+     * number of operations, or never if it is {@link NextOp#ALWAYS}.
      *
-     * @param readOp the behaviors for the next specified number of I/O operations
-     * @param times   the number of I/O operations
+     * @param op    the behavior to arm
+     * @param times the number of matching operations, must be {@code > 0}
+     * @return this stream itself
+     * @throws IllegalArgumentException if {@code times <= 0}
      */
-    public void setNextOperation(@Nonnull ReadOp readOp, int times) {
-        this.readOp = readOp;
-        this.times = times;
+    public @Nonnull TestInputStream nextOp(@Nonnull NextOp op, int times) throws IllegalArgumentException {
+        nextOps.set(op, times);
+        return this;
     }
 
     @Override
     public int read() throws IOException {
-        switch (readOp) {
-            case READ_NORMAL:
-                return in.read();
-            case READ_ZERO:
-            case REACH_END: {
-                reduceTimes();
-                return -1;
-            }
-            default: {
-                reduceTimes();
-                throw new IOException();
+        ensureOpen();
+        NextOp op = nextOps.match(NextOp.Target.READ);
+        if (op != null) {
+            switch (op.kind()) {
+                case IO_EXCEPTION:
+                    throw new IOException();
+                case READ_ZERO:
+                case REACH_END:
+                    return -1;
+                default:
+                    break;
             }
         }
+        return in.read();
     }
 
     @Override
@@ -78,111 +80,113 @@ public class TestInputStream extends InputStream {
 
     @Override
     public int read(byte @Nonnull [] b, int off, int len) throws IOException {
-        switch (readOp) {
-            case READ_NORMAL:
-                return in.read(b, off, len);
-            case READ_ZERO: {
-                reduceTimes();
-                return 0;
-            }
-            case REACH_END: {
-                reduceTimes();
-                return -1;
-            }
-            default: {
-                reduceTimes();
-                throw new IOException();
+        ensureOpen();
+        NextOp op = nextOps.match(NextOp.Target.READ);
+        if (op != null) {
+            switch (op.kind()) {
+                case IO_EXCEPTION:
+                    throw new IOException();
+                case READ_ZERO:
+                    return 0;
+                case REACH_END:
+                    return -1;
+                default:
+                    break;
             }
         }
+        return in.read(b, off, len);
     }
 
     @Override
     public long skip(long n) throws IOException {
-        switch (readOp) {
-            case READ_NORMAL:
-                return in.skip(n);
-            case READ_ZERO:
-            case REACH_END: {
-                reduceTimes();
-                return 0;
-            }
-            default: {
-                reduceTimes();
-                throw new IOException();
+        ensureOpen();
+        NextOp op = nextOps.match(NextOp.Target.SKIP);
+        if (op != null) {
+            switch (op.kind()) {
+                case IO_EXCEPTION:
+                    throw new IOException();
+                case READ_ZERO:
+                case REACH_END:
+                    return 0;
+                default:
+                    break;
             }
         }
+        return in.skip(n);
     }
 
     @Override
     public int available() throws IOException {
-        switch (readOp) {
-            case READ_NORMAL:
-                return in.available();
-            case READ_ZERO:
-            case REACH_END: {
-                reduceTimes();
-                return 0;
-            }
-            default: {
-                reduceTimes();
-                throw new IOException();
+        ensureOpen();
+        NextOp op = nextOps.match(NextOp.Target.AVAILABLE);
+        if (op != null) {
+            switch (op.kind()) {
+                case IO_EXCEPTION:
+                    throw new IOException();
+                case AVAILABLE:
+                    return op.value();
+                case READ_ZERO:
+                case REACH_END:
+                    return 0;
+                default:
+                    break;
             }
         }
-    }
-
-    /**
-     * Sets the mark-supported for this {@link InputStream}. If the {@code markSupported} is null, this
-     * {@link InputStream} will directly use the mark-supported flag of wrapped source.
-     *
-     * @param markSupported the mark-supported flag, can be null
-     */
-    public void markSupported(@Nullable Boolean markSupported) {
-        this.markSupported = markSupported;
+        return in.available();
     }
 
     @Override
     public boolean markSupported() {
-        if (markSupported == null) {
-            return in.markSupported();
+        NextOp op = nextOps.match(NextOp.Target.MARK_SUPPORTED);
+        if (op != null && op.kind() == NextOp.Kind.MARK_SUPPORTED) {
+            return op.value() != 0;
         }
-        return markSupported;
+        return in.markSupported();
     }
 
     @Override
     public synchronized void mark(int readlimit) {
-        if (Objects.equals(readOp, ReadOp.THROW)) {
-            reduceTimes();
+        if (nextOps.match(NextOp.Target.MARK) != null) {
             throw new TestIOException();
-        } else {
-            in.mark(readlimit);
         }
+        marked = true;
+        in.mark(readlimit);
     }
 
     @Override
     public synchronized void reset() throws IOException {
-        if (Objects.equals(readOp, ReadOp.THROW)) {
-            reduceTimes();
-            throw new IOException();
-        } else {
-            in.reset();
+        ensureOpen();
+        NextOp op = nextOps.match(NextOp.Target.RESET);
+        if (op != null) {
+            if (op.kind() == NextOp.Kind.IO_EXCEPTION) {
+                throw new IOException();
+            }
+            if (op.kind() == NextOp.Kind.RESET_WITHOUT_MARK_THROWS && !marked) {
+                throw new IOException("Mark not set.");
+            }
         }
+        in.reset();
+        marked = false;
     }
 
     @Override
     public void close() throws IOException {
-        if (Objects.equals(readOp, ReadOp.THROW)) {
-            reduceTimes();
-            throw new IOException();
-        } else {
-            in.close();
+        NextOp op = nextOps.match(NextOp.Target.CLOSE);
+        if (op != null) {
+            if (op.kind() == NextOp.Kind.IO_EXCEPTION) {
+                throw new IOException();
+            }
+            if (op.kind() == NextOp.Kind.CLOSEABLE) {
+                closed = true;
+                return;
+            }
         }
+        in.close();
     }
 
-    private void reduceTimes() {
-        times--;
-        if (times <= 0) {
-            times = 0;
-            readOp = ReadOp.READ_NORMAL;
+    private void ensureOpen() throws IOException {
+        if (closed) {
+            throw new IOException("Stream closed.");
         }
     }
 }

@@ -1,6 +1,6 @@
 // package tests.core.utils.sql;
 //
-// import internal.annotations.J17Only;
+// import internal.annotation.J17Only;
 // import lombok.AllArgsConstructor;
 // import lombok.Data;
 // import lombok.EqualsAndHashCode;

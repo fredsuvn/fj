@@ -5,7 +5,7 @@ import static internal.test.FjTester.*;
 
 import internal.test.throwing.ThrowingAppender;
 import internal.test.throwing.ThrowingOutputStream;
-import internal.test.io.ReadOp;
+import internal.test.io.NextOp;
 import internal.test.io.TestInputStream;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.bytes.BytesBuilder;
@@ -372,9 +372,9 @@ public class IOTest {
 
     private void testStringNoCharsetAvailableStreamString(byte[] data, char[] chars) {
         TestInputStream tin = new TestInputStream(new ByteArrayInputStream(data));
-        tin.setNextOperation(ReadOp.READ_ZERO, 99);
+        tin.nextOp(NextOp.readZero(), 99);
         assertEquals("", IOKit.availableString(tin));
-        tin.setNextOperation(ReadOp.READ_NORMAL, 99);
+        tin.nextOp(NextOp.normal());
         assertEquals(IOKit.availableString(tin), new String(chars));
         assertNull(IOKit.availableString(tin));
     }
@@ -406,9 +406,9 @@ public class IOTest {
 
     private void testStringWithCharsetAvailableStreamString(byte[] data, char[] chars) {
         TestInputStream tin = new TestInputStream(new ByteArrayInputStream(data));
-        tin.setNextOperation(ReadOp.READ_ZERO, 99);
+        tin.nextOp(NextOp.readZero(), 99);
         assertEquals("", IOKit.availableString(tin, CharsKit.defaultCharset()));
-        tin.setNextOperation(ReadOp.READ_NORMAL, 99);
+        tin.nextOp(NextOp.normal());
         assertEquals(IOKit.availableString(tin, CharsKit.defaultCharset()), new String(chars));
         assertNull(IOKit.availableString(tin, CharsKit.defaultCharset()));
     }

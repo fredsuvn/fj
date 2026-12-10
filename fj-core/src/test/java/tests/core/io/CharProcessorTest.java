@@ -4,7 +4,7 @@ import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
 import internal.test.throwing.ThrowingOutputStream;
-import internal.test.io.ReadOp;
+import internal.test.io.NextOp;
 import internal.test.io.TestReader;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
@@ -59,7 +59,7 @@ public class CharProcessorTest {
             assertThrows(IndexOutOfBoundsException.class, () -> CharProcessor.from(new char[0]).processTo(new char[0], 1));
             TestReader err = new TestReader(new CharArrayReader(new char[0]));
             Writer errWriter = IOKit.newWriter(new ThrowingOutputStream());
-            err.setNextOperation(ReadOp.THROW, 99);
+            err.nextOp(NextOp.ioException(), 99);
             assertThrows(IORuntimeException.class, () ->
                 CharProcessor.from(err).process());
             assertThrows(IORuntimeException.class, () ->
@@ -300,7 +300,7 @@ public class CharProcessorTest {
         {
             // exception
             TestReader err = new TestReader(new CharArrayReader(new char[0]));
-            err.setNextOperation(ReadOp.THROW, 99);
+            err.nextOp(NextOp.ioException(), 99);
             CharReader reader = CharReader.from(err);
             assertThrows(IOException.class, () ->
                 CharProcessor.from(reader).transformer(CharTransformer.empty()).asReader().read());

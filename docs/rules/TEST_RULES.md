@@ -24,7 +24,7 @@ One test verifies one behavior. Several inputs for that behavior go to a `@Param
 do not share one data shape go into a `{ ... }` block, each labeled by a comment, which may be a line comment or a
 `/* ... */` block when one line is not enough. A case that is a behavior of its own, or too complex to follow in a
 block, becomes a separate test method. Test methods are named `testXxx`, and related tests may be grouped in a
-`@Nested` class. A test class has at least one `@Test` method.
+`@Nested` class. A test class has at least one `@Test` method, directly or in a `@Nested` class.
 
 ```java
 @ParameterizedTest

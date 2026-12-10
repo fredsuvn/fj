@@ -3,7 +3,7 @@ package tests.core.io;
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
-import internal.test.io.ReadOp;
+import internal.test.io.NextOp;
 import internal.test.io.TestInputStream;
 import internal.test.io.TestReader;
 import org.junit.jupiter.api.Test;
@@ -104,7 +104,7 @@ public class IOImplsTest {
 
     private void testByteReaderAsInputStream() throws Exception {
         TestInputStream tin = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-        tin.setNextOperation(ReadOp.THROW, 99);
+        tin.nextOp(NextOp.ioException(), 99);
         ByteReader reader = ByteReader.from(tin);
         InputStream in = reader.asInputStream();
         assertThrows(IOException.class, in::read);
@@ -404,7 +404,7 @@ public class IOImplsTest {
         {
             // CharReader
             TestReader tin = new TestReader(new CharArrayReader(new char[0]));
-            tin.setNextOperation(ReadOp.THROW, 99);
+            tin.nextOp(NextOp.ioException(), 99);
             CharReader reader = CharReader.from(tin);
             Reader in = reader.asReader();
             assertThrows(IOException.class, in::read);

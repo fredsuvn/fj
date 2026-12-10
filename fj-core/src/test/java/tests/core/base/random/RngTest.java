@@ -3,7 +3,7 @@ package tests.core.base.random;
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
-import internal.annotations.J17Also;
+import internal.annotation.J17Also;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.math.MathKit;

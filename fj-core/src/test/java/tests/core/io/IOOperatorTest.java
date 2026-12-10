@@ -5,7 +5,7 @@ import static internal.test.FjTester.*;
 
 import internal.test.throwing.ThrowingAppender;
 import internal.test.throwing.ThrowingOutputStream;
-import internal.test.io.ReadOp;
+import internal.test.io.NextOp;
 import internal.test.io.TestInputStream;
 import internal.test.io.TestReader;
 import org.junit.jupiter.api.Test;
@@ -70,7 +70,7 @@ public class IOOperatorTest {
         {
             // error
             TestInputStream tin = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            tin.setNextOperation(ReadOp.THROW, 99);
+            tin.nextOp(NextOp.ioException(), 99);
             assertThrows(IORuntimeException.class, () -> IOKit.read(tin));
             assertThrows(IORuntimeException.class, () -> IOKit.read(tin, 1));
             assertThrows(IllegalArgumentException.class, () -> IOKit.read(tin, -1));
@@ -394,7 +394,7 @@ public class IOOperatorTest {
             ThrowingOutputStream errOut = new ThrowingOutputStream();
             WritableByteChannel errCh = Channels.newChannel(errOut);
             TestInputStream tin = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            tin.setNextOperation(ReadOp.THROW, 99);
+            tin.nextOp(NextOp.ioException(), 99);
             // read stream
             assertThrows(IORuntimeException.class, () -> IOKit.readTo(tin, errOut));
             assertThrows(IORuntimeException.class, () -> IOKit.readTo(tin, errOut, 1));
@@ -1178,7 +1178,7 @@ public class IOOperatorTest {
         {
             // error
             TestReader tin = new TestReader(new CharArrayReader(new char[0]));
-            tin.setNextOperation(ReadOp.THROW, 99);
+            tin.nextOp(NextOp.ioException(), 99);
             assertThrows(IORuntimeException.class, () -> IOKit.read(tin));
             assertThrows(IORuntimeException.class, () -> IOKit.read(tin, 1));
             assertThrows(IllegalArgumentException.class, () -> IOKit.read(tin, -1));
@@ -1354,7 +1354,7 @@ public class IOOperatorTest {
         {
             // error
             TestReader tin = new TestReader(new CharArrayReader(new char[0]));
-            tin.setNextOperation(ReadOp.THROW, 99);
+            tin.nextOp(NextOp.ioException(), 99);
             ThrowingAppender errOut = new ThrowingAppender();
             // read stream
             assertThrows(IORuntimeException.class, () -> IOKit.readTo(tin, errOut));

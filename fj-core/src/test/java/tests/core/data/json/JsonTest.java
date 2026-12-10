@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import internal.test.throwing.ThrowingAppender;
-import internal.test.io.ReadOp;
+import internal.test.io.NextOp;
 import internal.test.io.TestReader;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -604,7 +604,7 @@ public class JsonTest {
             assertThrows(DataFormattingException.class, () ->
                 JsonKit.toJsonString(new DataPack("1111", "2222"), IOKit.limitedWriter(new StringWriter(), 5)));
             TestReader tr = new TestReader(IOKit.emptyReader());
-            tr.setNextOperation(ReadOp.THROW, 999);
+            tr.nextOp(NextOp.ioException(), 999);
             assertThrows(JsonDataParsingException.class, () -> JsonKit.parse(tr));
             assertThrows(JsonDataParsingException.class, () -> JsonKit.parse(IOKit.newInputStream(tr)));
             assertThrows(JsonDataParsingException.class, () -> JsonKit.parse(Channels.newChannel(IOKit.newInputStream(tr))));

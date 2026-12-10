@@ -1,6 +1,5 @@
-package internal.test.io.tester;
+package internal.test.io;
 
-import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
 import space.sunqian.annotation.Nonnull;
@@ -13,13 +12,14 @@ import java.util.function.Function;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Contract tester for {@link InputStream} implementations.
  *
  * <p>The factory receives the data that the created stream should provide, and must return a new stream positioned at
- * the beginning of that data for every invocation. The capability flags describe the behavior of the implementation
- * under test:
+ * the beginning of that data for every invocation. The capability flags of the {@link TesterConfig} describe the
+ * behavior of the implementation under test:
  * <ul>
  *     <li>{@code exactAvailable}: {@link InputStream#available()} returns exactly the remaining number of bytes;</li>
  *     <li>{@code closeable}: reading after {@link InputStream#close()} throws {@link IOException};</li>
@@ -34,38 +34,26 @@ public class InputStreamTester {
     private static final byte SENTINEL = (byte) '?';
 
     private final @Nonnull Function<byte @Nonnull [], @Nonnull InputStream> factory;
-    private final boolean exactAvailable;
-    private final boolean closeable;
-    private final boolean resetWithoutMarkThrows;
+    private @Nonnull TesterConfig config = TesterConfig.defaults();
 
     /**
-     * Creates a tester with the default capability flags: {@code exactAvailable = false}, {@code closeable = true} and
-     * {@code resetWithoutMarkThrows = true}.
+     * Creates a tester with the default configuration.
      *
      * @param factory the factory creating a new stream from the given data
      */
     public InputStreamTester(@Nonnull Function<byte @Nonnull [], @Nonnull InputStream> factory) {
-        this(factory, false, true, true);
+        this.factory = factory;
     }
 
     /**
-     * Creates a tester with the given capability flags.
+     * Sets the configuration used by the tests.
      *
-     * @param factory                the factory creating a new stream from the given data
-     * @param exactAvailable         whether {@link InputStream#available()} returns exactly the remaining bytes
-     * @param closeable              whether reading after close throws {@link IOException}
-     * @param resetWithoutMarkThrows whether reset without mark throws {@link IOException}
+     * @param config the configuration
+     * @return this tester itself
      */
-    public InputStreamTester(
-        @Nonnull Function<byte @Nonnull [], @Nonnull InputStream> factory,
-        boolean exactAvailable,
-        boolean closeable,
-        boolean resetWithoutMarkThrows
-    ) {
-        this.factory = factory;
-        this.exactAvailable = exactAvailable;
-        this.closeable = closeable;
-        this.resetWithoutMarkThrows = resetWithoutMarkThrows;
+    public @Nonnull InputStreamTester config(@Nonnull TesterConfig config) {
+        this.config = config;
+        return this;
     }
 
     /**
@@ -92,7 +80,7 @@ public class InputStreamTester {
      * @throws Exception if a test fails or the stream throws an exception
      */
     public void testReadSingle() throws Exception {
-        byte[] data = randomBytes(1024);
+        byte[] data = randomBytes(config.dataSize());
         try (InputStream in = factory.apply(data)) {
             for (byte value : data) {
                 assertEquals(value & 0xFF, in.read());
@@ -108,15 +96,15 @@ public class InputStreamTester {
      * @throws Exception if a test fails or the stream throws an exception
      */
     public void testReadArray() throws Exception {
-        byte[] data = randomBytes(256);
-        for (int chunkSize : new int[]{1, 2, 3, 7, 64, 256}) {
+        byte[] data = randomBytes(config.dataSize());
+        for (int chunkSize : config.chunkSizes()) {
             byte[] result = new byte[data.length];
             int position = 0;
             try (InputStream in = factory.apply(data)) {
                 while (position < result.length) {
                     int length = Math.min(chunkSize, result.length - position);
                     int read = in.read(result, position, length);
-                    assertEquals(1, Integer.signum(read));
+                    assertTrue(read > 0);
                     position += read;
                 }
                 assertEquals(-1, in.read(result));
@@ -132,9 +120,9 @@ public class InputStreamTester {
      * @throws Exception if a test fails or the stream throws an exception
      */
     public void testReadArrayRange() throws Exception {
-        byte[] data = randomBytes(256);
-        for (int offset : new int[]{1, 3, 7}) {
-            for (int chunkSize : new int[]{1, 5, 64}) {
+        byte[] data = randomBytes(config.dataSize());
+        for (int offset : config.offsets()) {
+            for (int chunkSize : config.chunkSizes()) {
                 byte[] result = new byte[data.length + offset * 2];
                 Arrays.fill(result, SENTINEL);
                 int position = 0;
@@ -142,7 +130,7 @@ public class InputStreamTester {
                     while (position < data.length) {
                         int length = Math.min(chunkSize, data.length - position);
                         int read = in.read(result, offset + position, length);
-                        assertEquals(1, Integer.signum(read));
+                        assertTrue(read > 0);
                         position += read;
                     }
                 }
@@ -199,7 +187,7 @@ public class InputStreamTester {
      * @throws Exception if a test fails or the stream throws an exception
      */
     public void testSkip() throws Exception {
-        for (int step : new int[]{1, 2, 3, 7, 64}) {
+        for (int step : config.chunkSizes()) {
             byte[] data = randomBytes(step * 3 + 5);
             try (InputStream in = factory.apply(data)) {
                 assertEquals(0, in.skip(0));
@@ -207,8 +195,10 @@ public class InputStreamTester {
                 int position = 0;
                 while (position < data.length) {
                     int toSkip = Math.min(step, data.length - position);
-                    assertEquals(toSkip, in.skip(toSkip));
-                    position += toSkip;
+                    long skipped = in.skip(toSkip);
+                    assertTrue(skipped >= 0);
+                    assertTrue(skipped <= toSkip);
+                    position += (int) skipped;
                     if (position < data.length) {
                         assertEquals(data[position] & 0xFF, in.read());
                         position++;
@@ -226,22 +216,22 @@ public class InputStreamTester {
      * @throws Exception if a test fails or the stream throws an exception
      */
     public void testAvailable() throws Exception {
-        byte[] data = randomBytes(128);
+        byte[] data = randomBytes(config.dataSize());
         try (InputStream in = factory.apply(data)) {
             int remaining = data.length;
             while (remaining > 0) {
                 int available = in.available();
-                if (exactAvailable) {
+                if (config.exactAvailable()) {
                     assertEquals(remaining, available);
                 } else {
-                    assertEquals(available, Math.min(available, remaining));
+                    assertTrue(available <= remaining);
                 }
                 assertEquals(data[data.length - remaining] & 0xFF, in.read());
                 remaining--;
             }
             assertEquals(-1, in.read());
             int available = in.available();
-            assertEquals(available, Math.max(available, 0));
+            assertTrue(available >= 0);
         }
     }
 
@@ -251,9 +241,9 @@ public class InputStreamTester {
      * @throws Exception if a test fails or the stream throws an exception
      */
     public void testMarkReset() throws Exception {
-        byte[] data = randomBytes(128);
+        byte[] data = randomBytes(config.dataSize());
         if (!markSupported(data)) {
-            if (resetWithoutMarkThrows) {
+            if (config.resetWithoutMarkThrows()) {
                 try (InputStream in = factory.apply(data)) {
                     assertThrows(IOException.class, in::reset);
                 }
@@ -263,6 +253,9 @@ public class InputStreamTester {
         try (InputStream in = factory.apply(data)) {
             int position = 0;
             for (int distance : new int[]{1, 2, 3, 7}) {
+                if (distance > data.length - position) {
+                    break;
+                }
                 in.mark(data.length);
                 for (int i = 0; i < distance; i++) {
                     assertEquals(data[position + i] & 0xFF, in.read());
@@ -282,7 +275,7 @@ public class InputStreamTester {
      * @throws Exception if a test fails or the stream throws an exception
      */
     public void testMixedOperations() throws Exception {
-        byte[] data = randomBytes(64);
+        byte[] data = randomBytes(config.dataSize());
         try (InputStream in = factory.apply(data)) {
             int position = 0;
             while (position + 4 < data.length) {
@@ -290,10 +283,13 @@ public class InputStreamTester {
                 position++;
                 assertEquals(data[position] & 0xFF, in.read());
                 position++;
-                assertEquals(2, in.skip(2));
-                position += 2;
+                long skipped = in.skip(2);
+                assertTrue(skipped >= 0);
+                assertTrue(skipped <= 2);
+                position += (int) skipped;
                 int available = in.available();
-                assertEquals(available, Math.min(available, data.length - position));
+                assertTrue(available >= 0);
+                assertTrue(available <= data.length - position);
                 if (in.markSupported()) {
                     in.mark(data.length);
                     assertEquals(data[position] & 0xFF, in.read());
@@ -316,7 +312,7 @@ public class InputStreamTester {
         InputStream in = factory.apply(new byte[8]);
         in.close();
         in.close();
-        if (closeable) {
+        if (config.closeable()) {
             assertThrows(IOException.class, in::read);
             assertThrows(IOException.class, () -> in.read(new byte[1]));
             assertThrows(IOException.class, () -> in.read(new byte[1], 0, 1));

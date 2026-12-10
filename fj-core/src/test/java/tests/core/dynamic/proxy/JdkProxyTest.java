@@ -1,6 +1,6 @@
 package tests.core.dynamic.proxy;
 
-import internal.annotations.J17Also;
+import internal.annotation.J17Also;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;

@@ -10,6 +10,9 @@ import space.sunqian.annotation.Nullable;
  */
 public class TestIOException extends FjTestException {
 
+    @SuppressWarnings("MissingSerialAnnotation")
+    private static final long serialVersionUID = 1L;
+
     /**
      * Empty constructor.
      */

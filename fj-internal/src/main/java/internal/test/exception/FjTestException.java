@@ -10,6 +10,8 @@ import space.sunqian.annotation.Nullable;
  */
 public class FjTestException extends FjInternalException {
 
+    private static final long serialVersionUID = 1L;
+
     /**
      * Empty constructor.
      */

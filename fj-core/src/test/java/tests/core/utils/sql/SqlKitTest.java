@@ -1,6 +1,6 @@
 package tests.core.utils.sql;
 
-import internal.annotations.J17Only;
+import internal.annotation.J17Only;
 import lombok.Data;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

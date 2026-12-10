@@ -3,7 +3,7 @@ package tests.core.reflect;
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
-import internal.annotations.J17Also;
+import internal.annotation.J17Also;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.UnknownPrimitiveTypeException;

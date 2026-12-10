@@ -1,6 +1,5 @@
-package internal.test.io.tester;
+package internal.test.io;
 
-import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
 import space.sunqian.annotation.Nonnull;
@@ -16,8 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * Contract tester for {@link Writer} implementations.
  *
  * <p>The writer factory returns a new writer for every invocation, and the content supplier returns the characters
- * written by the most recently created writer. The capability flag describes the behavior of the implementation under
- * test: {@code closeable} means writing after {@link Writer#close()} throws {@link IOException}.
+ * written by the most recently created writer. The capability flag of the {@link TesterConfig} describes the behavior
+ * of the implementation under test: {@code closeable} means writing after {@link Writer#close()} throws
+ * {@link IOException}.
  *
  * @author sunqian
  */
@@ -25,33 +25,28 @@ public class WriterTester {
 
     private final @Nonnull Supplier<@Nonnull Writer> factory;
     private final @Nonnull Supplier<@Nonnull String> content;
-    private final boolean closeable;
+    private @Nonnull TesterConfig config = TesterConfig.defaults();
 
     /**
-     * Creates a tester with the default capability flag: {@code closeable = true}.
+     * Creates a tester with the default configuration.
      *
      * @param factory the factory creating a new writer
      * @param content the supplier returning the characters written by the most recently created writer
      */
     public WriterTester(@Nonnull Supplier<@Nonnull Writer> factory, @Nonnull Supplier<@Nonnull String> content) {
-        this(factory, content, true);
+        this.factory = factory;
+        this.content = content;
     }
 
     /**
-     * Creates a tester with the given capability flag.
+     * Sets the configuration used by the tests.
      *
-     * @param factory   the factory creating a new writer
-     * @param content   the supplier returning the characters written by the most recently created writer
-     * @param closeable whether writing after close throws {@link IOException}
+     * @param config the configuration
+     * @return this tester itself
      */
-    public WriterTester(
-        @Nonnull Supplier<@Nonnull Writer> factory,
-        @Nonnull Supplier<@Nonnull String> content,
-        boolean closeable
-    ) {
-        this.factory = factory;
-        this.content = content;
-        this.closeable = closeable;
+    public @Nonnull WriterTester config(@Nonnull TesterConfig config) {
+        this.config = config;
+        return this;
     }
 
     /**
@@ -77,7 +72,7 @@ public class WriterTester {
      * @throws Exception if a test fails or the writer throws an exception
      */
     public void testWriteChar() throws Exception {
-        char[] data = randomChars(512);
+        char[] data = randomChars(config.dataSize());
         try (Writer out = factory.get()) {
             for (char value : data) {
                 out.write(value);
@@ -92,7 +87,7 @@ public class WriterTester {
      * @throws Exception if a test fails or the writer throws an exception
      */
     public void testWriteChars() throws Exception {
-        char[] data = randomChars(512);
+        char[] data = randomChars(config.dataSize());
         try (Writer out = factory.get()) {
             out.write(data);
         }
@@ -105,9 +100,12 @@ public class WriterTester {
      * @throws Exception if a test fails or the writer throws an exception
      */
     public void testWriteCharsRange() throws Exception {
-        char[] data = randomChars(256);
-        for (int offset : new int[]{1, 3, 7}) {
-            for (int chunkSize : new int[]{1, 5, 64}) {
+        char[] data = randomChars(config.dataSize());
+        for (int offset : config.offsets()) {
+            if (offset > data.length) {
+                continue;
+            }
+            for (int chunkSize : config.chunkSizes()) {
                 try (Writer out = factory.get()) {
                     int position = offset;
                     while (position < data.length) {
@@ -127,8 +125,8 @@ public class WriterTester {
      * @throws Exception if a test fails or the writer throws an exception
      */
     public void testWriteString() throws Exception {
-        char[] data = randomChars(256);
-        for (int chunkSize : new int[]{1, 2, 7, 64, 256}) {
+        char[] data = randomChars(config.dataSize());
+        for (int chunkSize : config.chunkSizes()) {
             try (Writer out = factory.get()) {
                 int position = 0;
                 while (position < data.length) {
@@ -147,9 +145,12 @@ public class WriterTester {
      * @throws Exception if a test fails or the writer throws an exception
      */
     public void testWriteStringRange() throws Exception {
-        char[] data = randomChars(256);
-        for (int offset : new int[]{1, 3, 7}) {
-            for (int chunkSize : new int[]{1, 5, 64}) {
+        char[] data = randomChars(config.dataSize());
+        for (int offset : config.offsets()) {
+            if (offset > data.length) {
+                continue;
+            }
+            for (int chunkSize : config.chunkSizes()) {
                 String string = new String(data);
                 try (Writer out = factory.get()) {
                     int position = offset;
@@ -199,6 +200,8 @@ public class WriterTester {
             assertThrows(IndexOutOfBoundsException.class, () -> out.write(new char[10], 2, -1));
             assertThrows(IndexOutOfBoundsException.class, () -> out.write(new char[10], -2, 1));
             assertThrows(IndexOutOfBoundsException.class, () -> out.write(new char[1], 0, 2));
+            assertThrows(NullPointerException.class, () -> out.write((char[]) null));
+            assertThrows(NullPointerException.class, () -> out.write((String) null));
         }
         assertEquals("", content.get());
     }
@@ -209,16 +212,15 @@ public class WriterTester {
      * @throws Exception if a test fails or the writer throws an exception
      */
     public void testFlush() throws Exception {
-        char[] data = randomChars(256);
+        char[] data = randomChars(config.dataSize());
+        int[] chunkSizes = config.chunkSizes();
         try (Writer out = factory.get()) {
             int position = 0;
-            for (int chunkSize : new int[]{1, 2, 7, 64}) {
-                while (position < data.length) {
-                    int length = Math.min(chunkSize, data.length - position);
-                    out.write(data, position, length);
-                    out.flush();
-                    position += length;
-                }
+            for (int i = 0; position < data.length; i++) {
+                int length = Math.min(chunkSizes[i % chunkSizes.length], data.length - position);
+                out.write(data, position, length);
+                out.flush();
+                position += length;
             }
         }
         assertContent(data, 0, data.length);
@@ -233,7 +235,7 @@ public class WriterTester {
         Writer out = factory.get();
         out.close();
         out.close();
-        if (closeable) {
+        if (config.closeable()) {
             assertThrows(IOException.class, () -> out.write(1));
             assertThrows(IOException.class, () -> out.write("x"));
             assertThrows(IOException.class, () -> out.write(new char[1]));

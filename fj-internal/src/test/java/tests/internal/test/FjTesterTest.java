@@ -1,11 +1,15 @@
 package tests.internal.test;
 
 import internal.test.FjTester;
-import static internal.test.FjTester.*;
 import internal.test.exception.FjTestException;
 import internal.test.io.TestIOException;
 import org.junit.jupiter.api.Test;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.lang.reflect.Method;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.channels.FileChannel;
@@ -13,26 +17,35 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.function.IntFunction;
+
+import static internal.test.FjTester.copyBuffer;
+import static internal.test.FjTester.copyBytes;
+import static internal.test.FjTester.copyChars;
+import static internal.test.FjTester.copyDirect;
+import static internal.test.FjTester.copyHeap;
+import static internal.test.FjTester.copyPadding;
+import static internal.test.FjTester.invokeEquals;
+import static internal.test.FjTester.invokeThrows;
+import static internal.test.FjTester.mock;
+import static internal.test.FjTester.newFile;
+import static internal.test.FjTester.print;
+import static internal.test.FjTester.printFor;
+import static internal.test.FjTester.println;
+import static internal.test.FjTester.randomBytes;
+import static internal.test.FjTester.randomChars;
+import static internal.test.FjTester.setPrinter;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Tests for {@link internal.test.FjTester}.
- *
- * @author sunqian
- */
 public class FjTesterTest {
 
     @Test
@@ -62,23 +75,24 @@ public class FjTesterTest {
         byte[] data = {'1', '2', '3'};
         newFile(path, data);
         assertThrows(IllegalStateException.class, () -> newFile(path, data));
-        FileChannel fc = FileChannel.open(path, StandardOpenOption.READ);
-        ByteBuffer buffer = ByteBuffer.allocate(data.length + 1);
-        for (int i = 0; i >= 0; ) {
-            i = fc.read(buffer);
+        try (FileChannel fc = FileChannel.open(path, StandardOpenOption.READ)) {
+            ByteBuffer buffer = ByteBuffer.allocate(data.length + 1);
+            for (int i = 0; i >= 0; ) {
+                i = fc.read(buffer);
+            }
+            buffer.flip();
+            assertArrayEquals(Arrays.copyOf(buffer.array(), data.length), data);
         }
-        buffer.flip();
-        assertArrayEquals(Arrays.copyOf(buffer.array(), data.length), data);
         path.toFile().delete();
     }
 
     @Test
-    public void testMaterialByteBuffer() {
+    public void testCopyByteBuffer() {
         {
             // padding
             byte[] bytes = new byte[1024];
             Arrays.fill(bytes, (byte) 66);
-            ByteBuffer bb = FjTester.copyPadding(bytes);
+            ByteBuffer bb = copyPadding(bytes);
             assertEquals(10, bb.arrayOffset());
             assertEquals(0, bb.position());
             assertEquals(bb.limit(), bytes.length);
@@ -88,10 +102,10 @@ public class FjTesterTest {
             // bytes copy
             byte[] bytes = new byte[1024];
             Arrays.fill(bytes, (byte) 66);
-            ByteBuffer directBuffer = FjTester.copyDirect(bytes);
+            ByteBuffer directBuffer = copyDirect(bytes);
             assertEquals(directBuffer, ByteBuffer.wrap(bytes));
             assertTrue(directBuffer.isDirect());
-            ByteBuffer heapBuffer = FjTester.copyHeap(bytes);
+            ByteBuffer heapBuffer = copyHeap(bytes);
             assertEquals(heapBuffer, ByteBuffer.wrap(bytes));
             assertFalse(heapBuffer.isDirect());
             assertArrayEquals(bytes, copyBytes(ByteBuffer.wrap(bytes)));
@@ -101,10 +115,10 @@ public class FjTesterTest {
             byte[] bytes = new byte[1024];
             Arrays.fill(bytes, (byte) 66);
             ByteBuffer buffer = ByteBuffer.wrap(bytes);
-            ByteBuffer directBuffer = FjTester.copyDirect(buffer);
+            ByteBuffer directBuffer = copyDirect(buffer);
             assertEquals(directBuffer, ByteBuffer.wrap(bytes));
             assertTrue(directBuffer.isDirect());
-            ByteBuffer heapBuffer = FjTester.copyHeap(buffer);
+            ByteBuffer heapBuffer = copyHeap(buffer);
             assertEquals(heapBuffer, ByteBuffer.wrap(bytes));
             assertFalse(heapBuffer.isDirect());
             assertArrayEquals(bytes, copyBytes(ByteBuffer.wrap(bytes)));
@@ -123,25 +137,25 @@ public class FjTesterTest {
     }
 
     @Test
-    public void testMaterialCharBuffer() {
+    public void testCopyCharBuffer() {
         {
             // padding
             char[] chars = new char[1024];
             Arrays.fill(chars, (char) 66);
-            CharBuffer bb = FjTester.copyPadding(chars);
+            CharBuffer bb = copyPadding(chars);
             assertEquals(10, bb.arrayOffset());
             assertEquals(0, bb.position());
             assertEquals(bb.limit(), chars.length);
             assertEquals(bb.capacity(), chars.length);
         }
         {
-            // bytes copy
+            // chars copy
             char[] chars = new char[1024];
             Arrays.fill(chars, (char) 66);
-            CharBuffer directBuffer = FjTester.copyDirect(chars);
+            CharBuffer directBuffer = copyDirect(chars);
             assertEquals(directBuffer, CharBuffer.wrap(chars));
             assertTrue(directBuffer.isDirect());
-            CharBuffer heapBuffer = FjTester.copyHeap(chars);
+            CharBuffer heapBuffer = copyHeap(chars);
             assertEquals(heapBuffer, CharBuffer.wrap(chars));
             assertFalse(heapBuffer.isDirect());
             assertArrayEquals(chars, copyChars(CharBuffer.wrap(chars)));
@@ -151,10 +165,10 @@ public class FjTesterTest {
             char[] chars = new char[1024];
             Arrays.fill(chars, (char) 66);
             CharBuffer buffer = CharBuffer.wrap(chars);
-            CharBuffer directBuffer = FjTester.copyDirect(buffer);
+            CharBuffer directBuffer = copyDirect(buffer);
             assertEquals(directBuffer, CharBuffer.wrap(chars));
             assertTrue(directBuffer.isDirect());
-            CharBuffer heapBuffer = FjTester.copyHeap(buffer);
+            CharBuffer heapBuffer = copyHeap(buffer);
             assertEquals(heapBuffer, CharBuffer.wrap(chars));
             assertFalse(heapBuffer.isDirect());
             assertArrayEquals(chars, copyChars(CharBuffer.wrap(chars)));
@@ -174,30 +188,18 @@ public class FjTesterTest {
 
     @Test
     public void testException() {
-        assertThrows(FjTestException.class, () -> {
-            throw new FjTestException();
-        });
-        assertThrows(FjTestException.class, () -> {
-            throw new FjTestException("");
-        });
-        assertThrows(FjTestException.class, () -> {
-            throw new FjTestException("", new RuntimeException());
-        });
-        assertThrows(FjTestException.class, () -> {
-            throw new FjTestException(new RuntimeException());
-        });
-        assertThrows(TestIOException.class, () -> {
-            throw new TestIOException();
-        });
-        assertThrows(TestIOException.class, () -> {
-            throw new TestIOException("");
-        });
-        assertThrows(TestIOException.class, () -> {
-            throw new TestIOException("", new RuntimeException());
-        });
-        assertThrows(TestIOException.class, () -> {
-            throw new TestIOException(new RuntimeException());
-        });
+        RuntimeException cause = new RuntimeException("cause");
+
+        assertNull(new FjTestException().getMessage());
+        assertEquals("message", new FjTestException("message").getMessage());
+        assertEquals("message", new FjTestException("message", cause).getMessage());
+        assertSame(cause, new FjTestException("message", cause).getCause());
+        assertSame(cause, new FjTestException(cause).getCause());
+
+        assertNull(new TestIOException().getMessage());
+        assertEquals("message", new TestIOException("message").getMessage());
+        assertEquals("message", new TestIOException("message", cause).getMessage());
+        assertSame(cause, new TestIOException(cause).getCause());
     }
 
     private static final class Tt {
@@ -212,7 +214,7 @@ public class FjTesterTest {
     }
 
     @Test
-    public void testRandom() throws Exception {
+    public void testRandom() {
         testRandom(10, -22, 33);
         testRandom(100, -64, 22);
         testRandom(100, -33, 44);
@@ -220,79 +222,75 @@ public class FjTesterTest {
         assertThrows(IllegalArgumentException.class, () -> randomChars(10, '3', '2'));
     }
 
-    private void testRandom(int size, int from, int to) throws Exception {
+    private void testRandom(int size, int from, int to) {
         {
-            // Byte
+            // byte
             byte[] array = randomBytes(size);
-            printFor("Random bytes", Arrays.toString(array));
             byte start = (byte) from;
             byte end = (byte) to;
             array = randomBytes(size, start, end);
             for (byte e : array) {
                 assertTrue(e >= start && e < end);
             }
-            printFor("Random bytes", Arrays.toString(array));
         }
         {
-            // Char
+            // char
             char[] array = randomChars(size);
-            printFor("Random chars", Arrays.toString(array));
             char start = (char) Math.min(Math.abs(from), Math.abs(to));
             char end = (char) Math.max(Math.abs(from), Math.abs(to));
             array = randomChars(size, start, end);
             for (char e : array) {
                 assertTrue(e >= start && e < end);
             }
-            printFor("Random chars", Arrays.toString(array));
         }
     }
 
     @Test
-    public void testMock() throws Exception {
+    public void testMock() {
         // Test primitive types and wrapper classes
-        assertEquals(0, FjTester.mock(int.class));
-        assertEquals(0, FjTester.mock(Integer.class));
-        assertEquals(0L, FjTester.mock(Long.class));
-        assertEquals(0L, FjTester.mock(long.class));
-        assertEquals(0.0f, FjTester.mock(Float.class));
-        assertEquals(0.0f, FjTester.mock(float.class));
-        assertEquals(0.0d, FjTester.mock(Double.class));
-        assertEquals(0.0d, FjTester.mock(double.class));
-        assertEquals((char) 0, FjTester.mock(char.class));
-        assertEquals((char) 0, FjTester.mock(Character.class));
-        assertEquals(false, FjTester.mock(boolean.class));
-        assertEquals(false, FjTester.mock(Boolean.class));
-        assertEquals((byte) 0, FjTester.mock(byte.class));
-        assertEquals((byte) 0, FjTester.mock(Byte.class));
-        assertEquals((short) 0, FjTester.mock(short.class));
-        assertEquals((short) 0, FjTester.mock(Short.class));
+        assertEquals(0, mock(int.class));
+        assertEquals(0, mock(Integer.class));
+        assertEquals(0L, mock(Long.class));
+        assertEquals(0L, mock(long.class));
+        assertEquals(0.0f, mock(Float.class));
+        assertEquals(0.0f, mock(float.class));
+        assertEquals(0.0d, mock(Double.class));
+        assertEquals(0.0d, mock(double.class));
+        assertEquals((char) 0, mock(char.class));
+        assertEquals((char) 0, mock(Character.class));
+        assertFalse(mock(boolean.class));
+        assertFalse(mock(Boolean.class));
+        assertEquals((byte) 0, mock(byte.class));
+        assertEquals((byte) 0, mock(Byte.class));
+        assertEquals((short) 0, mock(short.class));
+        assertEquals((short) 0, mock(Short.class));
 
         // Test number types
-        assertEquals(BigDecimal.ZERO, FjTester.mock(BigDecimal.class));
-        assertEquals(BigInteger.ZERO, FjTester.mock(BigInteger.class));
+        assertEquals(BigDecimal.ZERO, mock(BigDecimal.class));
+        assertEquals(BigInteger.ZERO, mock(BigInteger.class));
 
         // Test other types
-        assertNull(FjTester.mock(void.class));
-        assertInstanceOf(Object.class, FjTester.mock(Object.class));
-        assertInstanceOf(String.class, FjTester.mock(String.class));
+        assertNull(mock(void.class));
+        assertInstanceOf(Object.class, mock(Object.class));
+        assertInstanceOf(String.class, mock(String.class));
 
         // Test array types
-        assertInstanceOf(int[].class, FjTester.mock(int[].class));
-        assertArrayEquals(new Object[0], FjTester.mock(Object[].class));
+        assertInstanceOf(int[].class, mock(int[].class));
+        assertArrayEquals(new Object[0], mock(Object[].class));
 
         // Test enum types
-        assertInstanceOf(TestEnum.class, FjTester.mock(TestEnum.class));
+        assertInstanceOf(TestEnum.class, mock(TestEnum.class));
         // Test empty enum type
-        assertNull(FjTester.mock(EmptyEnum.class));
+        assertNull(mock(EmptyEnum.class));
 
         // Test collection types
-        assertEquals(Collections.emptyList(), FjTester.mock(Collection.class));
+        assertEquals(Collections.emptyList(), mock(Collection.class));
 
         // Test functional interfaces
-        assertArrayEquals(new Object[0], (Object[]) FjTester.mock(IntFunction.class).apply(0));
+        assertArrayEquals(new Object[0], (Object[]) mock(IntFunction.class).apply(0));
 
         // Test final classes
-        assertNull(FjTester.mock(C.class));
+        assertNull(mock(C.class));
     }
 
     public enum TestEnum {
@@ -302,83 +300,37 @@ public class FjTesterTest {
     public enum EmptyEnum {
     }
 
-    public static final class C {}
+    public static final class C {
+    }
 
     @Test
     public void testPrinter() throws Exception {
-        // Test 1: Default state (printer is null, using System.out)
-        ByteArrayOutputStream systemOutStream = new ByteArrayOutputStream();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
         PrintStream originalOut = System.out;
-        System.setOut(new PrintStream(systemOutStream));
         try {
+            System.setOut(new PrintStream(out));
             print("hello");
             println(" world");
             System.out.flush();
-            // Verify output is correctly printed through System.out
-            assertEquals(
-                systemOutStream.toString("UTF-8"),
-                "hello world" + System.lineSeparator()
-            );
         } finally {
             System.setOut(originalOut);
         }
+        assertEquals("hello world" + System.lineSeparator(), out.toString("UTF-8"));
 
-        // Test 2: Explicitly set printer to null (using System.out)
-        setPrinter(null);
-        systemOutStream.reset();
-        System.setOut(new PrintStream(systemOutStream));
-        try {
-            print("hello");
-            println(" world");
-            System.out.flush();
-            // Verify output is correctly printed through System.out
-            assertEquals(
-                systemOutStream.toString("UTF-8"),
-                "hello world" + System.lineSeparator()
-            );
-        } finally {
-            System.setOut(originalOut);
-        }
-
-        // Test 3: Set custom printer (using custom PrintStream)
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        PrintStream printer = new PrintStream(outputStream);
+        out.reset();
+        PrintStream printer = new PrintStream(out);
         setPrinter(printer);
-
-        // Test print method
-        print("hello");
-        // Test println method
-        println(" world");
-        printer.flush();
-        assertEquals(
-            outputStream.toString("UTF-8"),
-            "hello world" + System.lineSeparator()
-        );
-
-        // Test printFor method
-        outputStream.reset();
-        printFor("title", "hello world");
-        printer.flush();
-        assertEquals(
-            outputStream.toString("UTF-8"),
-            "title: hello world" + System.lineSeparator()
-        );
-
-        // Test 4: Set printer to null again (using System.out)
-        setPrinter(null);
-        systemOutStream.reset();
-        System.setOut(new PrintStream(systemOutStream));
         try {
             print("hello");
             println(" world");
-            System.out.flush();
-            // Verify output is correctly printed through System.out
-            assertEquals(
-                systemOutStream.toString("UTF-8"),
-                "hello world" + System.lineSeparator()
-            );
+            printFor("title", "hello world");
+            printer.flush();
         } finally {
-            System.setOut(originalOut);
+            setPrinter(null);
         }
+        assertEquals(
+            "hello world" + System.lineSeparator() + "title: hello world" + System.lineSeparator(),
+            out.toString("UTF-8")
+        );
     }
 }

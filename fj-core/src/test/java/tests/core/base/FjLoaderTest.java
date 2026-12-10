@@ -1,6 +1,6 @@
 package tests.core.base;
 
-import internal.annotations.J17Also;
+import internal.annotation.J17Also;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.base.exception.UnknownTypeException;

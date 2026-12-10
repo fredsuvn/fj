@@ -1,5 +1,5 @@
 /**
- * Exceptions for internal module.
+ * Exceptions for the internal module.
  *
  * @author sunqian
  */

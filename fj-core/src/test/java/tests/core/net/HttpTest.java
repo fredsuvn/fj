@@ -3,7 +3,7 @@ package tests.core.net;
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
-import internal.annotations.J17Also;
+import internal.annotation.J17Also;
 import internal.test.throwing.ThrowingCharset;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.servlet.ServletContextHandler;

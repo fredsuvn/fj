@@ -1,6 +1,6 @@
 // package tests.core.utils.sql;
 //
-// import internal.annotations.J17Also;
+// import internal.annotation.J17Also;
 // import internal.test.FjTester;
 // import org.junit.jupiter.api.Test;
 // import space.sunqian.fs.utils.sql.SimpleSqlConnectionPool;

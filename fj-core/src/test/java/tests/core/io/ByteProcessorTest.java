@@ -4,7 +4,7 @@ import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
 import internal.test.throwing.ThrowingOutputStream;
-import internal.test.io.ReadOp;
+import internal.test.io.NextOp;
 import internal.test.io.TestInputStream;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.bytes.BytesBuilder;
@@ -59,7 +59,7 @@ public class ByteProcessorTest {
             assertThrows(IndexOutOfBoundsException.class, () -> ByteProcessor.from(new byte[0], 0, 1));
             assertThrows(IndexOutOfBoundsException.class, () -> ByteProcessor.from(new byte[0]).processTo(new byte[0], 1));
             TestInputStream err = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            err.setNextOperation(ReadOp.THROW, 99);
+            err.nextOp(NextOp.ioException(), 99);
             assertThrows(IORuntimeException.class, () ->
                 ByteProcessor.from(err).process());
             assertThrows(IORuntimeException.class, () ->
@@ -342,7 +342,7 @@ public class ByteProcessorTest {
         {
             // exception
             TestInputStream err = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            err.setNextOperation(ReadOp.THROW, 99);
+            err.nextOp(NextOp.ioException(), 99);
             ByteReader reader = ByteReader.from(err);
             assertThrows(IOException.class, () ->
                 ByteProcessor.from(reader).transformer(ByteTransformer.empty()).asInputStream().read());

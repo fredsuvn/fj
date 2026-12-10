@@ -4,7 +4,7 @@ import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
 import internal.test.throwing.ThrowingOutputStream;
-import internal.test.io.ReadOp;
+import internal.test.io.NextOp;
 import internal.test.io.TestInputStream;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
@@ -59,7 +59,7 @@ public class ByteReaderTest {
 
     private void testReadBytesError() throws Exception {
         TestInputStream tr = new TestInputStream(new ByteArrayInputStream(new byte[10]));
-        tr.setNextOperation(ReadOp.THROW, 99);
+        tr.nextOp(NextOp.ioException(), 99);
         assertThrows(IORuntimeException.class, () -> ByteReader.from(tr).skip(100));
         assertThrows(IORuntimeException.class, () -> ByteReader.from(Channels.newChannel(tr)).skip(100));
     }
@@ -89,7 +89,7 @@ public class ByteReaderTest {
         testReadBytes(ByteReader.from(new OneByteInputStream(data)), data, readSize, false);
         testSkipBytes(ByteReader.from(new OneByteInputStream(data)), data, readSize);
         TestInputStream tr = new TestInputStream(new ByteArrayInputStream(data));
-        tr.setNextOperation(ReadOp.READ_ZERO);
+        tr.nextOp(NextOp.readZero());
         testSkipBytes(ByteReader.from(tr), data, readSize);
     }
 
@@ -1209,7 +1209,7 @@ public class ByteReaderTest {
     @Test
     public void testOthers() throws Exception {
         TestInputStream tin = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-        tin.setNextOperation(ReadOp.THROW, 99);
+        tin.nextOp(NextOp.ioException(), 99);
         {
             // mark/reset error
             ByteReader reader = ByteReader.from(tin);
@@ -1226,7 +1226,7 @@ public class ByteReaderTest {
         {
             // ready
             TestInputStream errIn = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            errIn.setNextOperation(ReadOp.THROW, 99);
+            errIn.nextOp(NextOp.ioException(), 99);
             assertThrows(IORuntimeException.class, () -> ByteReader.from(errIn).ready());
         }
         {
@@ -1238,7 +1238,7 @@ public class ByteReaderTest {
             InputStream in3 = ByteReader.from(tin).limit(1).asInputStream();
             assertThrows(IOException.class, () -> in3.close());
             TestInputStream errIn = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            errIn.setNextOperation(ReadOp.THROW, 99);
+            errIn.nextOp(NextOp.ioException(), 99);
             assertThrows(IOException.class, () -> ByteReader.from(errIn).limit(1).asInputStream().read());
             assertThrows(IOException.class, () -> ByteReader.from(errIn).limit(1).asInputStream().read(new byte[2]));
         }

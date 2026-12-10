@@ -4,7 +4,7 @@ import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
 import internal.test.throwing.ThrowingAppender;
-import internal.test.io.ReadOp;
+import internal.test.io.NextOp;
 import internal.test.io.TestReader;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
@@ -58,7 +58,7 @@ public class CharReaderTest {
 
     private void testReadCharsError() throws Exception {
         TestReader tr = new TestReader(new CharArrayReader(new char[10]));
-        tr.setNextOperation(ReadOp.THROW, 99);
+        tr.nextOp(NextOp.ioException(), 99);
         assertThrows(IORuntimeException.class, () -> CharReader.from(tr).skip(100));
     }
 
@@ -87,7 +87,7 @@ public class CharReaderTest {
         testReadChars(CharReader.from(new OneCharReader(data)), data, readSize, false);
         testSkipChars(CharReader.from(new OneCharReader(data)), data, readSize);
         TestReader tr = new TestReader(new CharArrayReader(data));
-        tr.setNextOperation(ReadOp.READ_ZERO);
+        tr.nextOp(NextOp.readZero());
         testSkipChars(CharReader.from(tr), data, readSize);
     }
 
@@ -1082,7 +1082,7 @@ public class CharReaderTest {
     @Test
     public void testOthers() throws Exception {
         TestReader tin = new TestReader(new CharArrayReader(new char[0]));
-        tin.setNextOperation(ReadOp.THROW, 99);
+        tin.nextOp(NextOp.ioException(), 99);
         {
             // mark/reset error
             CharReader reader = CharReader.from(tin);
@@ -1103,7 +1103,7 @@ public class CharReaderTest {
             Reader in4 = CharReader.from(tin).limit(1).asReader();
             assertThrows(IOException.class, () -> in4.mark(1));
             TestReader errIn = new TestReader(new CharArrayReader(new char[0]));
-            errIn.setNextOperation(ReadOp.THROW, 99);
+            errIn.nextOp(NextOp.ioException(), 99);
             assertThrows(IOException.class, () -> CharReader.from(errIn).limit(1).asReader().read());
             assertThrows(IOException.class, () -> CharReader.from(errIn).limit(1).asReader().read(new char[2]));
         }
