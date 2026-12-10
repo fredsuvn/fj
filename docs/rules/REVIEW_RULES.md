@@ -172,3 +172,12 @@ the suggested fix. The basis is the standard that is violated or the failure the
 F1 | Foo.java:42    | Javadoc promises closing; the stream is never closed | CODE_RULES | Blocker    | Close the stream, or fix the Javadoc
 F2 | FooBack.java:17 | The same range check is written twice              | CODE_RULES | Should-fix | Extract one helper
 ```
+
+### 3.3 No forced findings
+
+An empty result is valid. When nothing is worth changing, the report says so, and no finding is invented to fill it.
+
+```text
+Good: No findings worth fixing.
+Bad:  Three nits listed only to show that the review found something.
+```
