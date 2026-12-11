@@ -19,7 +19,8 @@ public class ScriptedOutputStream extends OutputStream {
     private boolean closed;
 
     /**
-     * Arms the given behavior for the next matching operation. This method is equivalent to:
+     * Arms the given behavior for the next matching operation. Several behaviors may be armed at the same time: each
+     * one applies only to the operations it targets and expires after its own count. This method is equivalent to:
      * <pre>{@code
      * nextOp(op, 1);
      * }</pre>
@@ -34,7 +35,8 @@ public class ScriptedOutputStream extends OutputStream {
 
     /**
      * Arms the given behavior for the next specified number of matching operations. The behavior expires after that
-     * number of operations, or never if it is {@link ScriptedOp#ALWAYS}.
+     * number of operations, or never if it is {@link ScriptedOp#ALWAYS}. Behaviors do not interfere with each other:
+     * each applies only to the operations it targets and keeps its own count.
      *
      * @param op    the behavior to arm
      * @param times the number of matching operations, must be {@code > 0}
