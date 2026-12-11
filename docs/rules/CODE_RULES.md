@@ -173,7 +173,9 @@ a result as `[v]` for a value or `[err: e]` for an error. The Javadoc of every `
 ### 2.1 Annotate nullness
 
 Every public parameter and return value whose nullness the member determines carries `@Nonnull` or `@Nullable`. Place the
-annotation on the type — before the return type and before each parameter type — not on the method declaration. Type
+annotation on the type — before the return type and before each parameter type — not on the method declaration. An
+annotation on its own line above a member without an access modifier — a package-private method, or an interface method
+without an explicit `public` — is allowed, because that is how IDEs format such a declaration. Type
 arguments carry the annotation too: `List<@Nonnull String>`, `Function<? super @Nonnull K, ? extends V>`.
 
 ```java
@@ -354,8 +356,7 @@ Custom exceptions extend `FjRuntimeException` (or a domain base such as `IORunti
 `RuntimeException` instead and still declares `serialVersionUID`.
 
 Concrete runtime exceptions are named `XxxException`; add the `Runtime` suffix only to avoid a name clash with a JDK
-exception, as in `IORuntimeException`. Every exception declares `serialVersionUID` and suppresses the corresponding
-IDE inspection.
+exception, as in `IORuntimeException`. Every exception declares `serialVersionUID`.
 
 Every exception a method may throw, checked or unchecked, appears in the `throws` clause and in an `@throws` tag that
 states the condition; the signature and the tags list the same types.

@@ -100,7 +100,9 @@ public final class IOTester {
     public static void testInputStream(
         @Nonnull Function<byte @Nonnull [], @Nonnull InputStream> factory, @Nonnull Option @Nonnull ... options
     ) throws Exception {
-        new InputStreamTester(factory, Settings.resolve(options, INPUT_KEYS, "InputStream")).runAll();
+        new InputStreamTester(
+            factory, Settings.resolve(options, INPUT_KEYS, InputStream.class.getSimpleName())
+        ).runAll();
     }
 
     /**
@@ -113,7 +115,9 @@ public final class IOTester {
     public static void testReader(
         @Nonnull Function<char @Nonnull [], @Nonnull Reader> factory, @Nonnull Option @Nonnull ... options
     ) throws Exception {
-        new ReaderTester(factory, Settings.resolve(options, READER_KEYS, "Reader")).runAll();
+        new ReaderTester(
+            factory, Settings.resolve(options, READER_KEYS, Reader.class.getSimpleName())
+        ).runAll();
     }
 
     /**
@@ -129,7 +133,9 @@ public final class IOTester {
         @Nonnull Supplier<byte @Nonnull []> content,
         @Nonnull Option @Nonnull ... options
     ) throws Exception {
-        new OutputStreamTester(factory, content, Settings.resolve(options, OUTPUT_KEYS, "OutputStream")).runAll();
+        new OutputStreamTester(
+            factory, content, Settings.resolve(options, OUTPUT_KEYS, OutputStream.class.getSimpleName())
+        ).runAll();
     }
 
     /**
@@ -145,7 +151,9 @@ public final class IOTester {
         @Nonnull Supplier<@Nonnull String> content,
         @Nonnull Option @Nonnull ... options
     ) throws Exception {
-        new WriterTester(factory, content, Settings.resolve(options, WRITER_KEYS, "Writer")).runAll();
+        new WriterTester(
+            factory, content, Settings.resolve(options, WRITER_KEYS, Writer.class.getSimpleName())
+        ).runAll();
     }
 
     /**
@@ -264,6 +272,8 @@ public final class IOTester {
 
     /**
      * One parameter override. Obtain instances from the static factories of {@link IOTester}.
+     *
+     * @author sunqian
      */
     public static final class Option {
 

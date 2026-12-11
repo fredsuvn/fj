@@ -147,7 +147,6 @@ public class ScriptedReader extends Reader {
             }
         }
         in.reset();
-        marked = false;
     }
 
     @Override

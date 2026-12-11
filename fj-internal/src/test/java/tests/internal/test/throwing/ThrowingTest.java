@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class ThrowingTest {
 
     @Test
-    public void testErrorCharset() throws Exception {
+    public void testThrowingCharset() throws Exception {
         Charset err = ThrowingCharset.SINGLETON;
         assertThrows(UnsupportedOperationException.class, () -> "hello".getBytes(err));
         assertThrows(UnsupportedOperationException.class, () -> new String(new byte[10], err));
@@ -26,18 +26,18 @@ public class ThrowingTest {
     }
 
     @Test
-    public void testErrorCollection() throws Exception {
-        // Test ErrorList
+    public void testThrowingCollection() throws Exception {
+        // ThrowingList
         assertThrows(UnsupportedOperationException.class, () -> new ThrowingList<>().get(1));
         assertThrows(UnsupportedOperationException.class, () -> new ThrowingList<>().size());
 
-        // Test ErrorMap
+        // ThrowingMap
         assertThrows(UnsupportedOperationException.class, () -> new ThrowingMap<>().get("key"));
         assertThrows(UnsupportedOperationException.class, () -> new ThrowingMap<>().size());
     }
 
     @Test
-    public void testErrorNumber() throws Exception {
+    public void testThrowingNumber() throws Exception {
         ThrowingNumber throwingNumber = new ThrowingNumber();
         assertThrows(UnsupportedOperationException.class, throwingNumber::intValue);
         assertThrows(UnsupportedOperationException.class, throwingNumber::longValue);
@@ -46,7 +46,7 @@ public class ThrowingTest {
     }
 
     @Test
-    public void testErrorOutputStream() throws Exception {
+    public void testThrowingOutputStream() throws Exception {
         OutputStream out = new ThrowingOutputStream();
         assertThrows(IOException.class, () -> out.write(new byte[1]));
         assertThrows(IOException.class, () -> out.write(new byte[1], 0, 1));
@@ -56,7 +56,7 @@ public class ThrowingTest {
     }
 
     @Test
-    public void testErrorAppender() throws Exception {
+    public void testThrowingAppender() throws Exception {
         Appendable out = new ThrowingAppender();
         assertThrows(IOException.class, () -> out.append(""));
         assertThrows(IOException.class, () -> out.append("1", 0, 1));

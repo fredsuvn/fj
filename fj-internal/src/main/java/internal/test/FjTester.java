@@ -98,7 +98,7 @@ public final class FjTester {
      * @param method   the method to be tested
      * @param inst     the instance for the method
      * @param args     the arguments for the method
-     */
+    */
     public static void invokeEquals(
         @Nonnull Object expected,
         @Nonnull Method method,

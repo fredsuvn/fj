@@ -35,7 +35,7 @@ final class ScriptedOps {
 
     private final @Nonnull List<Script> scripts = new ArrayList<>();
 
-    void set(@Nonnull ScriptedOp op, int times) {
+    void set(@Nonnull ScriptedOp op, int times) throws IllegalArgumentException {
         if (times <= 0) {
             throw new IllegalArgumentException("times must be positive");
         }

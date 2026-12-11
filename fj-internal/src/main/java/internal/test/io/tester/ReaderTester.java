@@ -1,7 +1,5 @@
 package internal.test.io.tester;
 
-import static internal.test.FjTester.*;
-
 import space.sunqian.annotation.Nonnull;
 
 import java.io.IOException;
@@ -10,6 +8,7 @@ import java.nio.CharBuffer;
 import java.util.Arrays;
 import java.util.function.Function;
 
+import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;

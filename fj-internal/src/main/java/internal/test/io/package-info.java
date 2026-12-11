@@ -5,7 +5,7 @@
  * <ul>
  *     <li>{@link internal.test.io.scripted}: scriptable test doubles and the behaviors that control their next
  *     operations;</li>
- *     <li>{@link internal.test.io.tester}: contract testers for the JDK I/O types.</li>
+ *     <li>{@link internal.test.io.tester}: contract testers for the I/O types.</li>
  * </ul>
  * Types:
  * <ul>

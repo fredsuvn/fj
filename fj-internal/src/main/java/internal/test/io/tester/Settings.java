@@ -88,7 +88,7 @@ final class Settings {
     }
 
     /**
-     * Resolves the options into one immutable parameter set.
+     * Resolves the options into one resolved parameter set.
      *
      * @param options the options the caller passed
      * @param allowed the keys the entry point accepts
@@ -99,7 +99,7 @@ final class Settings {
      */
     static @Nonnull Settings resolve(
         @Nonnull IOTester.Option @Nonnull [] options, @Nonnull Set<Key> allowed, @Nonnull String subject
-    ) throws IllegalArgumentException {
+    ) throws IllegalArgumentException, NullPointerException {
         Settings settings = new Settings();
         for (IOTester.Option option : options) {
             if (option == null) {

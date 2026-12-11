@@ -1,7 +1,5 @@
 package internal.test.io.tester;
 
-import static internal.test.FjTester.*;
-
 import space.sunqian.annotation.Nonnull;
 
 import java.io.IOException;
@@ -9,6 +7,7 @@ import java.io.OutputStream;
 import java.util.Arrays;
 import java.util.function.Supplier;
 
+import static internal.test.FjTester.randomBytes;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -18,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *
  * <p>The stream factory returns a new stream for every invocation, and the content supplier returns the bytes
  * written by the most recently created stream. The capability flag passed through {@link IOTester} describes the
- * behavior of the implementation under test: {@code closeable} means writing after {@link OutputStream#close()}
- * throws {@link IOException}.
+ * behavior of the implementation under test: {@code closeable} means writing after {@link OutputStream#close()} throws
+ * {@link IOException}.
  *
  * @author sunqian
  */

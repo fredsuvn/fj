@@ -320,6 +320,16 @@ public class ScriptedReaderTest {
             assertEquals('a', in.read());
         }
         {
+            // reset stays valid until a new mark or the read limit is exceeded
+            ScriptedReader in = new ScriptedReader(chars)
+                .nextOp(ScriptedOp.resetWithoutMarkThrows(), ScriptedOp.ALWAYS);
+            in.mark(chars.length);
+            assertEquals('a', in.read());
+            in.reset();
+            in.reset();
+            assertEquals('a', in.read());
+        }
+        {
             // reset without mark does not throw by default
             ScriptedReader in = new ScriptedReader(chars);
             in.reset();

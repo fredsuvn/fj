@@ -150,7 +150,6 @@ public class ScriptedInputStream extends InputStream {
             }
         }
         in.reset();
-        marked = false;
     }
 
     @Override

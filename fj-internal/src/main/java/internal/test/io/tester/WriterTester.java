@@ -1,13 +1,12 @@
 package internal.test.io.tester;
 
-import static internal.test.FjTester.*;
-
 import space.sunqian.annotation.Nonnull;
 
 import java.io.IOException;
 import java.io.Writer;
 import java.util.function.Supplier;
 
+import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

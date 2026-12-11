@@ -343,6 +343,16 @@ public class ScriptedInputStreamTest {
             assertEquals(1, in.read());
         }
         {
+            // reset stays valid until a new mark or the read limit is exceeded
+            ScriptedInputStream in = new ScriptedInputStream(bytes)
+                .nextOp(ScriptedOp.resetWithoutMarkThrows(), ScriptedOp.ALWAYS);
+            in.mark(bytes.length);
+            assertEquals(1, in.read());
+            in.reset();
+            in.reset();
+            assertEquals(1, in.read());
+        }
+        {
             // reset without mark does not throw by default
             ScriptedInputStream in = new ScriptedInputStream(bytes);
             in.reset();
