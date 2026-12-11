@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Contract tester for {@link Reader} implementations.
  *
  * <p>The factory receives the data that the created reader should provide, and must return a new reader positioned at
- * the beginning of that data for every invocation. The capability flags of the {@link TesterConfig} describe the
+ * the beginning of that data for every invocation. The capability flags passed through {@link IOTester} describe the
  * behavior of the implementation under test:
  * <ul>
  *     <li>{@code exactReady}: {@link Reader#ready()} returns {@code true} exactly while data remains;</li>
@@ -31,39 +31,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * @author sunqian
  */
-public class ReaderTester {
+final class ReaderTester {
 
     private static final char SENTINEL = '?';
 
     private final @Nonnull Function<char @Nonnull [], @Nonnull Reader> factory;
-    private @Nonnull TesterConfig config = TesterConfig.defaults();
+    private final @Nonnull Settings settings;
 
-    /**
-     * Creates a tester with the default configuration.
-     *
-     * @param factory the factory creating a new reader from the given data
-     */
-    public ReaderTester(@Nonnull Function<char @Nonnull [], @Nonnull Reader> factory) {
+    ReaderTester(@Nonnull Function<char @Nonnull [], @Nonnull Reader> factory, @Nonnull Settings settings) {
         this.factory = factory;
+        this.settings = settings;
     }
 
-    /**
-     * Sets the configuration used by the tests.
-     *
-     * @param config the configuration
-     * @return this tester itself
-     */
-    public @Nonnull ReaderTester config(@Nonnull TesterConfig config) {
-        this.config = config;
-        return this;
-    }
-
-    /**
-     * Runs all contract tests.
-     *
-     * @throws Exception if a test fails or the reader throws an exception
-     */
-    public void testAll() throws Exception {
+    void runAll() throws Exception {
         testReadSingle();
         testReadArray();
         testReadArrayRange();
@@ -82,8 +62,8 @@ public class ReaderTester {
      *
      * @throws Exception if a test fails or the reader throws an exception
      */
-    public void testReadSingle() throws Exception {
-        char[] data = randomChars(config.dataSize());
+    private void testReadSingle() throws Exception {
+        char[] data = randomChars(settings.dataSize());
         try (Reader in = factory.apply(data)) {
             for (char value : data) {
                 assertEquals(value, in.read());
@@ -98,9 +78,9 @@ public class ReaderTester {
      *
      * @throws Exception if a test fails or the reader throws an exception
      */
-    public void testReadArray() throws Exception {
-        char[] data = randomChars(config.dataSize());
-        for (int chunkSize : config.chunkSizes()) {
+    private void testReadArray() throws Exception {
+        char[] data = randomChars(settings.dataSize());
+        for (int chunkSize : settings.chunkSizes()) {
             char[] result = new char[data.length];
             int position = 0;
             try (Reader in = factory.apply(data)) {
@@ -122,10 +102,10 @@ public class ReaderTester {
      *
      * @throws Exception if a test fails or the reader throws an exception
      */
-    public void testReadArrayRange() throws Exception {
-        char[] data = randomChars(config.dataSize());
-        for (int offset : config.offsets()) {
-            for (int chunkSize : config.chunkSizes()) {
+    private void testReadArrayRange() throws Exception {
+        char[] data = randomChars(settings.dataSize());
+        for (int offset : settings.offsets()) {
+            for (int chunkSize : settings.chunkSizes()) {
                 char[] result = new char[data.length + offset * 2];
                 Arrays.fill(result, SENTINEL);
                 int position = 0;
@@ -157,9 +137,9 @@ public class ReaderTester {
      *
      * @throws Exception if a test fails or the reader throws an exception
      */
-    public void testReadIntoBuffer() throws Exception {
-        char[] data = randomChars(config.dataSize());
-        for (int capacity : config.chunkSizes()) {
+    private void testReadIntoBuffer() throws Exception {
+        char[] data = randomChars(settings.dataSize());
+        for (int capacity : settings.chunkSizes()) {
             char[] buffer = new char[capacity];
             int position = 0;
             try (Reader in = factory.apply(data)) {
@@ -187,7 +167,7 @@ public class ReaderTester {
      *
      * @throws Exception if a test fails or the reader throws an exception
      */
-    public void testReadEdgeCases() throws Exception {
+    private void testReadEdgeCases() throws Exception {
         try (Reader in = factory.apply(randomChars(16))) {
             assertEquals(0, in.read(new char[0]));
             assertEquals(0, in.read(new char[10], 0, 0));
@@ -206,7 +186,7 @@ public class ReaderTester {
      *
      * @throws Exception if a test fails or the reader throws an exception
      */
-    public void testEof() throws Exception {
+    private void testEof() throws Exception {
         try (Reader in = factory.apply(new char[0])) {
             assertEquals(-1, in.read());
             assertEquals(-1, in.read(new char[1]));
@@ -219,12 +199,16 @@ public class ReaderTester {
      *
      * @throws Exception if a test fails or the reader throws an exception
      */
-    public void testSkip() throws Exception {
-        for (int step : config.chunkSizes()) {
+    private void testSkip() throws Exception {
+        for (int step : settings.chunkSizes()) {
             char[] data = randomChars(step * 3 + 5);
             try (Reader in = factory.apply(data)) {
                 assertEquals(0, in.skip(0));
-                assertEquals(0, in.skip(-1));
+                if (settings.negativeSkipThrows()) {
+                    assertThrows(IllegalArgumentException.class, () -> in.skip(-1));
+                } else {
+                    assertEquals(0, in.skip(-1));
+                }
                 int position = 0;
                 while (position < data.length) {
                     int toSkip = Math.min(step, data.length - position);
@@ -248,12 +232,12 @@ public class ReaderTester {
      *
      * @throws Exception if a test fails or the reader throws an exception
      */
-    public void testReady() throws Exception {
-        char[] data = randomChars(config.dataSize());
+    private void testReady() throws Exception {
+        char[] data = randomChars(settings.dataSize());
         try (Reader in = factory.apply(data)) {
             int remaining = data.length;
             while (remaining > 0) {
-                if (config.exactReady()) {
+                if (settings.exactReady()) {
                     assertTrue(in.ready());
                 } else {
                     assertDoesNotThrow(in::ready);
@@ -261,7 +245,7 @@ public class ReaderTester {
                 assertEquals(data[data.length - remaining], in.read());
                 remaining--;
             }
-            if (config.exactReady()) {
+            if (settings.exactReady()) {
                 assertFalse(in.ready());
             }
         }
@@ -272,10 +256,10 @@ public class ReaderTester {
      *
      * @throws Exception if a test fails or the reader throws an exception
      */
-    public void testMarkReset() throws Exception {
-        char[] data = randomChars(config.dataSize());
+    private void testMarkReset() throws Exception {
+        char[] data = randomChars(settings.dataSize());
         if (!markSupported(data)) {
-            if (config.resetWithoutMarkThrows()) {
+            if (settings.resetWithoutMarkThrows()) {
                 try (Reader in = factory.apply(data)) {
                     assertThrows(IOException.class, in::reset);
                 }
@@ -306,8 +290,8 @@ public class ReaderTester {
      *
      * @throws Exception if a test fails or the reader throws an exception
      */
-    public void testMixedOperations() throws Exception {
-        char[] data = randomChars(config.dataSize());
+    private void testMixedOperations() throws Exception {
+        char[] data = randomChars(settings.dataSize());
         try (Reader in = factory.apply(data)) {
             int position = 0;
             while (position + 4 < data.length) {
@@ -338,11 +322,11 @@ public class ReaderTester {
      *
      * @throws Exception if a test fails or the reader throws an exception
      */
-    public void testClose() throws Exception {
+    private void testClose() throws Exception {
         Reader in = factory.apply(new char[8]);
         in.close();
         in.close();
-        if (config.closeable()) {
+        if (settings.closeable()) {
             assertThrows(IOException.class, in::read);
             assertThrows(IOException.class, () -> in.read(new char[1]));
             assertThrows(IOException.class, () -> in.read(new char[1], 0, 1));

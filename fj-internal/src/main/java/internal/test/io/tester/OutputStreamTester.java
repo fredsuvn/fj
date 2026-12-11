@@ -16,49 +16,30 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 /**
  * Contract tester for {@link OutputStream} implementations.
  *
- * <p>The stream factory returns a new stream for every invocation, and the content supplier returns the bytes written
- * by the most recently created stream. The capability flag of the {@link TesterConfig} describes the behavior of the
- * implementation under test: {@code closeable} means writing after {@link OutputStream#close()} throws
- * {@link IOException}.
+ * <p>The stream factory returns a new stream for every invocation, and the content supplier returns the bytes
+ * written by the most recently created stream. The capability flag passed through {@link IOTester} describes the
+ * behavior of the implementation under test: {@code closeable} means writing after {@link OutputStream#close()}
+ * throws {@link IOException}.
  *
  * @author sunqian
  */
-public class OutputStreamTester {
+final class OutputStreamTester {
 
     private final @Nonnull Supplier<@Nonnull OutputStream> factory;
     private final @Nonnull Supplier<byte @Nonnull []> content;
-    private @Nonnull TesterConfig config = TesterConfig.defaults();
+    private final @Nonnull Settings settings;
 
-    /**
-     * Creates a tester with the default configuration.
-     *
-     * @param factory the factory creating a new stream
-     * @param content the supplier returning the bytes written by the most recently created stream
-     */
-    public OutputStreamTester(
-        @Nonnull Supplier<@Nonnull OutputStream> factory, @Nonnull Supplier<byte @Nonnull []> content
+    OutputStreamTester(
+        @Nonnull Supplier<@Nonnull OutputStream> factory,
+        @Nonnull Supplier<byte @Nonnull []> content,
+        @Nonnull Settings settings
     ) {
         this.factory = factory;
         this.content = content;
+        this.settings = settings;
     }
 
-    /**
-     * Sets the configuration used by the tests.
-     *
-     * @param config the configuration
-     * @return this tester itself
-     */
-    public @Nonnull OutputStreamTester config(@Nonnull TesterConfig config) {
-        this.config = config;
-        return this;
-    }
-
-    /**
-     * Runs all contract tests.
-     *
-     * @throws Exception if a test fails or the stream throws an exception
-     */
-    public void testAll() throws Exception {
+    void runAll() throws Exception {
         testWriteSingle();
         testWriteArray();
         testWriteArrayRange();
@@ -72,8 +53,8 @@ public class OutputStreamTester {
      *
      * @throws Exception if a test fails or the stream throws an exception
      */
-    public void testWriteSingle() throws Exception {
-        byte[] data = randomBytes(config.dataSize());
+    private void testWriteSingle() throws Exception {
+        byte[] data = randomBytes(settings.dataSize());
         try (OutputStream out = factory.get()) {
             for (byte value : data) {
                 out.write(value);
@@ -87,8 +68,8 @@ public class OutputStreamTester {
      *
      * @throws Exception if a test fails or the stream throws an exception
      */
-    public void testWriteArray() throws Exception {
-        byte[] data = randomBytes(config.dataSize());
+    private void testWriteArray() throws Exception {
+        byte[] data = randomBytes(settings.dataSize());
         try (OutputStream out = factory.get()) {
             out.write(data);
         }
@@ -100,13 +81,13 @@ public class OutputStreamTester {
      *
      * @throws Exception if a test fails or the stream throws an exception
      */
-    public void testWriteArrayRange() throws Exception {
-        byte[] data = randomBytes(config.dataSize());
-        for (int offset : config.offsets()) {
+    private void testWriteArrayRange() throws Exception {
+        byte[] data = randomBytes(settings.dataSize());
+        for (int offset : settings.offsets()) {
             if (offset > data.length) {
                 continue;
             }
-            for (int chunkSize : config.chunkSizes()) {
+            for (int chunkSize : settings.chunkSizes()) {
                 try (OutputStream out = factory.get()) {
                     int position = offset;
                     while (position < data.length) {
@@ -128,7 +109,7 @@ public class OutputStreamTester {
      *
      * @throws Exception if a test fails or the stream throws an exception
      */
-    public void testWriteEdgeCases() throws Exception {
+    private void testWriteEdgeCases() throws Exception {
         try (OutputStream out = factory.get()) {
             out.write(new byte[0]);
             out.write(new byte[10], 0, 0);
@@ -146,9 +127,9 @@ public class OutputStreamTester {
      *
      * @throws Exception if a test fails or the stream throws an exception
      */
-    public void testFlush() throws Exception {
-        byte[] data = randomBytes(config.dataSize());
-        int[] chunkSizes = config.chunkSizes();
+    private void testFlush() throws Exception {
+        byte[] data = randomBytes(settings.dataSize());
+        int[] chunkSizes = settings.chunkSizes();
         try (OutputStream out = factory.get()) {
             int position = 0;
             for (int i = 0; position < data.length; i++) {
@@ -166,11 +147,11 @@ public class OutputStreamTester {
      *
      * @throws Exception if a test fails or the stream throws an exception
      */
-    public void testClose() throws Exception {
+    private void testClose() throws Exception {
         OutputStream out = factory.get();
         out.close();
         out.close();
-        if (config.closeable()) {
+        if (settings.closeable()) {
             assertThrows(IOException.class, () -> out.write(1));
             assertThrows(IOException.class, () -> out.write(new byte[1]));
             assertThrows(IOException.class, () -> out.write(new byte[1], 0, 1));

@@ -1,12 +1,9 @@
 /**
  * Contract testers for the JDK I/O types.
  * <p>
- * Types:
- * <ul>
- *     <li>{@link InputStreamTester}, {@link ReaderTester}, {@link OutputStreamTester} and {@link WriterTester}: the
- *     testers;</li>
- *     <li>{@link TesterConfig}: the data sizes, chunk sizes, offsets and capability flags the testers use.</li>
- * </ul>
+ * The entry point is {@link IOTester}; its static methods run the whole contract of an {@code InputStream},
+ * {@code Reader}, {@code OutputStream} or {@code Writer} implementation, optionally overridden per call with
+ * {@link IOTester.Option} values.
  *
  * @author sunqian
  */

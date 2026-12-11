@@ -20,13 +20,16 @@ public class FooTest {
 
 ### 1.2 One behavior per test
 
-One test verifies one behavior. Several inputs for that behavior go to a `@ParameterizedTest`; a few simple cases that
-do not share one data shape go into a `{ ... }` block, each labeled by a comment, which may be a line comment or a
-`/* ... */` block when one line is not enough. A case that is a behavior of its own, or too complex to follow in a
-block, becomes a separate test method. Test methods are named `testXxx`, and related tests may be grouped in a
-`@Nested` class. A test class has at least one `@Test` method, directly or in a `@Nested` class. `@Nested` groups
-several small and simple units that each need only a few short tests; a class whose behavior is non-trivial (many
-operations, long tests) gets its own test class instead of being nested in another test class.
+Normally one test method verifies one behavior. A method that covers unrelated behaviors is split into one method per
+behavior. Several inputs for that behavior go to a `@ParameterizedTest`; simple cases or scenario variants that do not
+share one data shape go into a `{ ... }` block, each labeled by a comment, which may be a line comment or a
+`/* ... */` block when one line is not enough. Prefer these blocks over several small `@Test` methods: the number of
+test methods reflects distinct behaviors or substantially different scenarios, not the number of cases. A case whose
+behavior or scenario differs substantially from the others gets its own test method even when the case itself is
+simple. Test methods are named `testXxx`, and related tests may be grouped in a `@Nested` class. A test class has at
+least one `@Test` method, directly or in a `@Nested` class. `@Nested` groups several small and simple units that each
+need only a few short tests; a class whose behavior is non-trivial (many operations, long tests) gets its own test
+class instead of being nested in another test class.
 
 ```java
 @ParameterizedTest
@@ -39,6 +42,9 @@ private static Stream<String> names() {
     return Stream.of("foo", "");
 }
 ```
+
+Simple cases that verify the same behavior share one test method; a different behavior gets its own method even when it
+is equally simple.
 
 ```java
 public class FooTest {
@@ -56,10 +62,15 @@ public class FooTest {
              */
             assertEquals("a b", Foo.of("a b").name());
         }
+        {
+            // a name with leading and trailing spaces: they are preserved
+            assertEquals(" a ", Foo.of(" a ").name());
+        }
     }
 
     @Test
     public void testNull() {
+        // rejecting null is a different behavior, so it gets its own method
         assertThrows(NullPointerException.class, () -> Foo.of(null));
     }
 }
@@ -173,7 +184,20 @@ A public member exists because a caller needs it, never to raise the coverage fi
 deleted; a class that only holds constants is excluded from the coverage task rather than given a method that exists
 only to be covered.
 
-### 3.3 Test isolation
+### 3.3 Expected exceptions
+
+An `assertThrows` lambda reaches its normal return only when the call does not throw. For every expected-exception
+assertion, add a permissive double that returns normally at that call, so the lambda is fully covered and the tester is
+proven to detect the missing exception.
+
+```java
+assertThrows(IndexOutOfBoundsException.class, () -> out.write(new byte[10], 2, -1));
+
+// a permissive stream accepts the invalid bounds: the call returns, so this assertion fails
+assertThrows(AssertionFailedError.class, () -> IOTester.testOutputStream(permissiveFactory, content, closeable(false)));
+```
+
+### 3.4 Test isolation
 
 Tests share no mutable state and do not depend on execution order. Use `@BeforeEach` / `@AfterEach` when needed.
 

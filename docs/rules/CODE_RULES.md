@@ -17,8 +17,9 @@ public final class FooKit {
 
 ### 1.2 Utility classes
 
-A utility class is `public final`, exposes only static methods, and has a private constructor. The same applies to every
-class that only holds static members: the `final` states that the class is not an extension point.
+A utility class is `public final`, exposes only static methods, and has a private constructor. The private constructor
+is declared last. The same applies to every class that only holds static members: the `final` states that the class is
+not an extension point.
 
 ```java
 public final class FooKit {
