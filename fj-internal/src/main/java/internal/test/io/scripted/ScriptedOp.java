@@ -1,24 +1,40 @@
-package internal.test.io;
+package internal.test.io.scripted;
 
+import internal.test.io.IOTestingException;
 import space.sunqian.annotation.Nonnull;
 
 /**
- * The behavior of the next operations of a test stream. A test installs a behavior with
- * {@link TestInputStream#nextOp(NextOp)}, {@link TestReader#nextOp(NextOp)}, {@link TestOutputStream#nextOp(NextOp)} or
- * {@link TestWriter#nextOp(NextOp)}, and the operation it targets behaves accordingly the next time it is called.
+ * The behavior of the next operations of a test double. A test installs a behavior with
+ * {@link ScriptedInputStream#nextOp(ScriptedOp)}, {@link ScriptedReader#nextOp(ScriptedOp)},
+ * {@link ScriptedOutputStream#nextOp(ScriptedOp)} or {@link ScriptedWriter#nextOp(ScriptedOp)}, and the operation it
+ * targets behaves accordingly the next time it is called.
  * <p>
- * A behavior is armed for a number of matching operations: one by default, or {@link #ALWAYS} for a behavior that
- * lasts until it is replaced. The counter is per behavior and per targeted operation, so several behaviors can be
- * armed at the same time without interfering.
+ * A behavior is armed for a number of matching operations: one by default, or {@link #ALWAYS} for a behavior that lasts
+ * until it is replaced. The counter is per behavior and per targeted operation, so several behaviors can be armed at
+ * the same time without interfering.
+ * <p>
+ * Instances are immutable and may be shared; the value-less behaviors are returned as constants.
  *
  * @author sunqian
  */
-public final class NextOp {
+public final class ScriptedOp {
 
     /**
      * The number of operations that never expires.
      */
     public static final int ALWAYS = Integer.MAX_VALUE;
+
+    static final @Nonnull ScriptedOp NORMAL = new ScriptedOp(Kind.NORMAL, 0);
+    private static final @Nonnull ScriptedOp IO_EXCEPTION = new ScriptedOp(Kind.IO_EXCEPTION, 0);
+    private static final @Nonnull ScriptedOp READ_ZERO = new ScriptedOp(Kind.READ_ZERO, 0);
+    private static final @Nonnull ScriptedOp REACH_END = new ScriptedOp(Kind.REACH_END, 0);
+    private static final @Nonnull ScriptedOp READY_TRUE = new ScriptedOp(Kind.READY, 1);
+    private static final @Nonnull ScriptedOp READY_FALSE = new ScriptedOp(Kind.READY, 0);
+    private static final @Nonnull ScriptedOp MARK_SUPPORTED_TRUE = new ScriptedOp(Kind.MARK_SUPPORTED, 1);
+    private static final @Nonnull ScriptedOp MARK_SUPPORTED_FALSE = new ScriptedOp(Kind.MARK_SUPPORTED, 0);
+    private static final @Nonnull ScriptedOp RESET_WITHOUT_MARK_THROWS =
+        new ScriptedOp(Kind.RESET_WITHOUT_MARK_THROWS, 0);
+    private static final @Nonnull ScriptedOp CLOSEABLE = new ScriptedOp(Kind.CLOSEABLE, 0);
 
     /**
      * The operation a behavior targets.
@@ -54,7 +70,7 @@ public final class NextOp {
     private final @Nonnull Kind kind;
     private final int value;
 
-    private NextOp(@Nonnull Kind kind, int value) {
+    private ScriptedOp(@Nonnull Kind kind, int value) {
         this.kind = kind;
         this.value = value;
     }
@@ -64,20 +80,20 @@ public final class NextOp {
      *
      * @return the normal behavior
      */
-    public static @Nonnull NextOp normal() {
-        return new NextOp(Kind.NORMAL, 0);
+    public static @Nonnull ScriptedOp normal() {
+        return NORMAL;
     }
 
     /**
      * Returns the behavior that throws an {@link java.io.IOException} for every operation.
      * {@link java.io.InputStream#markSupported()} cannot throw and is not affected, and
      * {@link java.io.InputStream#mark(int)}, which declares no checked exception, throws the unchecked
-     * {@link TestIOException}.
+     * {@link IOTestingException}.
      *
      * @return the behavior that throws
      */
-    public static @Nonnull NextOp ioException() {
-        return new NextOp(Kind.IO_EXCEPTION, 0);
+    public static @Nonnull ScriptedOp ioException() {
+        return IO_EXCEPTION;
     }
 
     /**
@@ -85,8 +101,8 @@ public final class NextOp {
      *
      * @return the behavior of a zero-byte read
      */
-    public static @Nonnull NextOp readZero() {
-        return new NextOp(Kind.READ_ZERO, 0);
+    public static @Nonnull ScriptedOp readZero() {
+        return READ_ZERO;
     }
 
     /**
@@ -94,8 +110,8 @@ public final class NextOp {
      *
      * @return the behavior of the end of the data
      */
-    public static @Nonnull NextOp reachEnd() {
-        return new NextOp(Kind.REACH_END, 0);
+    public static @Nonnull ScriptedOp reachEnd() {
+        return REACH_END;
     }
 
     /**
@@ -104,8 +120,8 @@ public final class NextOp {
      * @param value the value to return
      * @return the behavior of a given available value
      */
-    public static @Nonnull NextOp available(int value) {
-        return new NextOp(Kind.AVAILABLE, value);
+    public static @Nonnull ScriptedOp available(int value) {
+        return new ScriptedOp(Kind.AVAILABLE, value);
     }
 
     /**
@@ -114,8 +130,8 @@ public final class NextOp {
      * @param value the value to return
      * @return the behavior of a given ready value
      */
-    public static @Nonnull NextOp ready(boolean value) {
-        return new NextOp(Kind.READY, value ? 1 : 0);
+    public static @Nonnull ScriptedOp ready(boolean value) {
+        return value ? READY_TRUE : READY_FALSE;
     }
 
     /**
@@ -124,8 +140,8 @@ public final class NextOp {
      * @param value the value to return
      * @return the behavior of a given mark-supported value
      */
-    public static @Nonnull NextOp markSupported(boolean value) {
-        return new NextOp(Kind.MARK_SUPPORTED, value ? 1 : 0);
+    public static @Nonnull ScriptedOp markSupported(boolean value) {
+        return value ? MARK_SUPPORTED_TRUE : MARK_SUPPORTED_FALSE;
     }
 
     /**
@@ -133,8 +149,8 @@ public final class NextOp {
      *
      * @return the behavior of a reset without mark
      */
-    public static @Nonnull NextOp resetWithoutMarkThrows() {
-        return new NextOp(Kind.RESET_WITHOUT_MARK_THROWS, 0);
+    public static @Nonnull ScriptedOp resetWithoutMarkThrows() {
+        return RESET_WITHOUT_MARK_THROWS;
     }
 
     /**
@@ -144,8 +160,8 @@ public final class NextOp {
      *
      * @return the behavior of a closeable stream
      */
-    public static @Nonnull NextOp closeable() {
-        return new NextOp(Kind.CLOSEABLE, 0);
+    public static @Nonnull ScriptedOp closeable() {
+        return CLOSEABLE;
     }
 
     boolean matches(@Nonnull Target target) {

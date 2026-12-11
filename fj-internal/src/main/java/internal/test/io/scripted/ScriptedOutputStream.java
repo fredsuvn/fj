@@ -1,4 +1,4 @@
-package internal.test.io;
+package internal.test.io.scripted;
 
 import space.sunqian.annotation.Nonnull;
 
@@ -8,14 +8,14 @@ import java.io.OutputStream;
 
 /**
  * A scriptable {@link OutputStream} for tests. A test arms the behavior of the next operations with
- * {@link #nextOp(NextOp)}, and the written bytes are available from {@link #toByteArray()}.
+ * {@link #nextOp(ScriptedOp)}, and the written bytes are available from {@link #toByteArray()}.
  *
  * @author sunqian
  */
-public class TestOutputStream extends OutputStream {
+public class ScriptedOutputStream extends OutputStream {
 
     private final @Nonnull ByteArrayOutputStream out = new ByteArrayOutputStream();
-    private final @Nonnull NextOps nextOps = new NextOps();
+    private final @Nonnull ScriptedOps scriptedOps = new ScriptedOps();
     private boolean closed;
 
     /**
@@ -26,23 +26,23 @@ public class TestOutputStream extends OutputStream {
      *
      * @param op the behavior to arm
      * @return this stream itself
-     * @see #nextOp(NextOp, int)
+     * @see #nextOp(ScriptedOp, int)
      */
-    public @Nonnull TestOutputStream nextOp(@Nonnull NextOp op) {
+    public @Nonnull ScriptedOutputStream nextOp(@Nonnull ScriptedOp op) {
         return nextOp(op, 1);
     }
 
     /**
      * Arms the given behavior for the next specified number of matching operations. The behavior expires after that
-     * number of operations, or never if it is {@link NextOp#ALWAYS}.
+     * number of operations, or never if it is {@link ScriptedOp#ALWAYS}.
      *
      * @param op    the behavior to arm
      * @param times the number of matching operations, must be {@code > 0}
      * @return this stream itself
      * @throws IllegalArgumentException if {@code times <= 0}
      */
-    public @Nonnull TestOutputStream nextOp(@Nonnull NextOp op, int times) throws IllegalArgumentException {
-        nextOps.set(op, times);
+    public @Nonnull ScriptedOutputStream nextOp(@Nonnull ScriptedOp op, int times) throws IllegalArgumentException {
+        scriptedOps.set(op, times);
         return this;
     }
 
@@ -57,44 +57,41 @@ public class TestOutputStream extends OutputStream {
 
     @Override
     public void write(int b) throws IOException {
-        checkWritable(NextOp.Target.WRITE);
+        checkWritable(ScriptedOp.Target.WRITE);
         out.write(b);
     }
 
     @Override
     public void write(byte @Nonnull [] b, int off, int len) throws IOException {
-        checkWritable(NextOp.Target.WRITE);
+        checkWritable(ScriptedOp.Target.WRITE);
         out.write(b, off, len);
     }
 
     @Override
     public void flush() throws IOException {
-        checkWritable(NextOp.Target.FLUSH);
+        checkWritable(ScriptedOp.Target.FLUSH);
         out.flush();
     }
 
     @Override
     public void close() throws IOException {
-        NextOp op = nextOps.match(NextOp.Target.CLOSE);
+        ScriptedOp op = scriptedOps.match(ScriptedOp.Target.CLOSE);
         if (op != null) {
-            if (op.kind() == NextOp.Kind.IO_EXCEPTION) {
-                throw new IOException("Stream throws.");
+            if (op.kind() == ScriptedOp.Kind.IO_EXCEPTION) {
+                throw new IOException("Scripted Output Stream throws.");
             }
-            if (op.kind() == NextOp.Kind.CLOSEABLE) {
-                closed = true;
-                return;
-            }
+            closed = true;
+            return;
         }
         out.close();
     }
 
-    private void checkWritable(@Nonnull NextOp.Target target) throws IOException {
-        NextOp op = nextOps.match(target);
-        if (op != null && op.kind() == NextOp.Kind.IO_EXCEPTION) {
-            throw new IOException("Stream throws.");
+    private void checkWritable(@Nonnull ScriptedOp.Target target) throws IOException {
+        if (scriptedOps.match(target) != null) {
+            throw new IOException("Scripted Output Stream throws.");
         }
         if (closed) {
-            throw new IOException("Stream closed.");
+            throw new IOException("Scripted Output Stream closed.");
         }
     }
 }

@@ -6,7 +6,7 @@ Known issues left over from earlier changes and not fixed yet.
 
 - `docs/rules/CODE_RULES.md` 3.1 still says every exception suppresses the corresponding IDE inspection, but the
   example no longer shows the suppression.
-- `FjInternalException` and `FjTester.NoThrows` no longer suppress, while `TestIOException`, the core exceptions
+- `FjInternalException` and `FjTester.NoThrows` no longer suppress, while `IOTestingException`, the core exceptions
   (`FjException`, `FjRuntimeException`, `AwaitingException`, `UnknownArrayTypeException`,
   `UnknownPrimitiveTypeException`, `UnknownTypeException`, `UnreachablePointException`, `UnsupportedEnvException`,
   `WrappedException`) and `TcpTest` still do.

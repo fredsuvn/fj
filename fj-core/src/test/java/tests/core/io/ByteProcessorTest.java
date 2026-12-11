@@ -1,11 +1,10 @@
 package tests.core.io;
 
-import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
 import internal.test.throwing.ThrowingOutputStream;
-import internal.test.io.NextOp;
-import internal.test.io.TestInputStream;
+import internal.test.io.scripted.ScriptedOp;
+import internal.test.io.scripted.ScriptedInputStream;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
@@ -18,7 +17,6 @@ import space.sunqian.fj.io.ByteTransformer;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Method;
@@ -58,8 +56,8 @@ public class ByteProcessorTest {
             assertThrows(IllegalArgumentException.class, () -> ByteProcessor.from(new byte[0]).readLimit(-1));
             assertThrows(IndexOutOfBoundsException.class, () -> ByteProcessor.from(new byte[0], 0, 1));
             assertThrows(IndexOutOfBoundsException.class, () -> ByteProcessor.from(new byte[0]).processTo(new byte[0], 1));
-            TestInputStream err = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            err.nextOp(NextOp.ioException(), 99);
+            ScriptedInputStream err = new ScriptedInputStream(new byte[0]);
+            err.nextOp(ScriptedOp.ioException(), 99);
             assertThrows(IORuntimeException.class, () ->
                 ByteProcessor.from(err).process());
             assertThrows(IORuntimeException.class, () ->
@@ -341,8 +339,8 @@ public class ByteProcessorTest {
         testAsInputStreamAndReader(77, 123, 1333);
         {
             // exception
-            TestInputStream err = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            err.nextOp(NextOp.ioException(), 99);
+            ScriptedInputStream err = new ScriptedInputStream(new byte[0]);
+            err.nextOp(ScriptedOp.ioException(), 99);
             ByteReader reader = ByteReader.from(err);
             assertThrows(IOException.class, () ->
                 ByteProcessor.from(reader).transformer(ByteTransformer.empty()).asInputStream().read());

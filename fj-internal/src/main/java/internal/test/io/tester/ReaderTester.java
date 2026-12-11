@@ -1,4 +1,4 @@
-package internal.test.io;
+package internal.test.io.tester;
 
 import static internal.test.FjTester.*;
 

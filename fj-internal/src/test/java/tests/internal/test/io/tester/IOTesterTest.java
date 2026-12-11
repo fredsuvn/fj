@@ -1,21 +1,17 @@
-package tests.internal.test.io;
+package tests.internal.test.io.tester;
 
-import internal.test.io.InputStreamTester;
-import internal.test.io.NextOp;
-import internal.test.io.OutputStreamTester;
-import internal.test.io.ReaderTester;
-import internal.test.io.TestInputStream;
-import internal.test.io.TestOutputStream;
-import internal.test.io.TestReader;
-import internal.test.io.TestWriter;
-import internal.test.io.TesterConfig;
-import internal.test.io.WriterTester;
+import internal.test.io.tester.InputStreamTester;
+import internal.test.io.scripted.ScriptedOp;
+import internal.test.io.tester.OutputStreamTester;
+import internal.test.io.tester.ReaderTester;
+import internal.test.io.scripted.ScriptedInputStream;
+import internal.test.io.scripted.ScriptedOutputStream;
+import internal.test.io.scripted.ScriptedReader;
+import internal.test.io.scripted.ScriptedWriter;
+import internal.test.io.tester.TesterConfig;
+import internal.test.io.tester.WriterTester;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayInputStream;
-import java.io.CharArrayReader;
-import java.io.Reader;
-import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -154,15 +150,15 @@ public class IOTesterTest {
     private static InputStreamTester inputStreamTester(TesterConfig config) {
         return new InputStreamTester(
             data -> {
-                TestInputStream in = new TestInputStream(new ByteArrayInputStream(data));
+                ScriptedInputStream in = new ScriptedInputStream(data);
                 if (!config.exactAvailable()) {
-                    in.nextOp(NextOp.available(0), NextOp.ALWAYS);
+                    in.nextOp(ScriptedOp.available(0), ScriptedOp.ALWAYS);
                 }
                 if (config.closeable()) {
-                    in.nextOp(NextOp.closeable());
+                    in.nextOp(ScriptedOp.closeable());
                 }
                 if (config.resetWithoutMarkThrows()) {
-                    in.nextOp(NextOp.resetWithoutMarkThrows(), NextOp.ALWAYS);
+                    in.nextOp(ScriptedOp.resetWithoutMarkThrows(), ScriptedOp.ALWAYS);
                 }
                 return in;
             }
@@ -170,12 +166,12 @@ public class IOTesterTest {
     }
 
     private static OutputStreamTester outputStreamTester(TesterConfig config) {
-        AtomicReference<TestOutputStream> reference = new AtomicReference<>();
+        AtomicReference<ScriptedOutputStream> reference = new AtomicReference<>();
         return new OutputStreamTester(
             () -> {
-                TestOutputStream out = new TestOutputStream();
+                ScriptedOutputStream out = new ScriptedOutputStream();
                 if (config.closeable()) {
-                    out.nextOp(NextOp.closeable());
+                    out.nextOp(ScriptedOp.closeable());
                 }
                 reference.set(out);
                 return out;
@@ -187,15 +183,15 @@ public class IOTesterTest {
     private static ReaderTester readerTester(TesterConfig config) {
         return new ReaderTester(
             data -> {
-                Reader reader = config.exactReady()
-                    ? new CharArrayReader(data)
-                    : new StringReader(new String(data));
-                TestReader test = new TestReader(reader);
+                ScriptedReader test = new ScriptedReader(data);
+                if (!config.exactReady()) {
+                    test.nextOp(ScriptedOp.ready(true), ScriptedOp.ALWAYS);
+                }
                 if (config.closeable()) {
-                    test.nextOp(NextOp.closeable());
+                    test.nextOp(ScriptedOp.closeable());
                 }
                 if (config.resetWithoutMarkThrows()) {
-                    test.nextOp(NextOp.resetWithoutMarkThrows(), NextOp.ALWAYS);
+                    test.nextOp(ScriptedOp.resetWithoutMarkThrows(), ScriptedOp.ALWAYS);
                 }
                 return test;
             }
@@ -203,12 +199,12 @@ public class IOTesterTest {
     }
 
     private static WriterTester writerTester(TesterConfig config) {
-        AtomicReference<TestWriter> reference = new AtomicReference<>();
+        AtomicReference<ScriptedWriter> reference = new AtomicReference<>();
         return new WriterTester(
             () -> {
-                TestWriter writer = new TestWriter();
+                ScriptedWriter writer = new ScriptedWriter();
                 if (config.closeable()) {
-                    writer.nextOp(NextOp.closeable());
+                    writer.nextOp(ScriptedOp.closeable());
                 }
                 reference.set(writer);
                 return writer;

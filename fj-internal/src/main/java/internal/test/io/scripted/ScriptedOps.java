@@ -1,4 +1,4 @@
-package internal.test.io;
+package internal.test.io.scripted;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -8,19 +8,26 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * The armed {@link NextOp} behaviors of one test stream. A behavior is armed for a number of matching operations and
- * removed when that number is reached; the most recently armed behavior wins when several target the same operation.
+ * The armed {@link ScriptedOp} behaviors of one test double. A behavior is armed for a number of matching operations
+ * and removed when that number is reached; the most recently armed behavior wins when several target the same
+ * operation.
  *
  * @author sunqian
  */
-final class NextOps {
+final class ScriptedOps {
 
     private static final class Script {
 
-        private final @Nonnull NextOp op;
+        /**
+         * The normal script. It matches no target, so {@code match} never decrements or removes it, and one shared
+         * instance is safe for every double.
+         */
+        private static final @Nonnull Script NORMAL = new Script(ScriptedOp.NORMAL, 0);
+
+        private final @Nonnull ScriptedOp op;
         private int remaining;
 
-        private Script(@Nonnull NextOp op, int remaining) {
+        private Script(@Nonnull ScriptedOp op, int remaining) {
             this.op = op;
             this.remaining = remaining;
         }
@@ -28,19 +35,22 @@ final class NextOps {
 
     private final @Nonnull List<Script> scripts = new ArrayList<>();
 
-    void set(@Nonnull NextOp op, int times) {
+    void set(@Nonnull ScriptedOp op, int times) {
         if (times <= 0) {
             throw new IllegalArgumentException("times must be positive");
         }
         if (op.isNormal()) {
             scripts.clear();
+            // The normal behavior stays in the list as a script that matches no target, so that the matching path
+            // handles every kind uniformly; it clears the behaviors armed before it.
+            scripts.add(Script.NORMAL);
             return;
         }
         scripts.add(0, new Script(op, times));
     }
 
     @Nullable
-    NextOp match(@Nonnull NextOp.Target target) {
+    ScriptedOp match(@Nonnull ScriptedOp.Target target) {
         Iterator<Script> iterator = scripts.iterator();
         while (iterator.hasNext()) {
             Script script = iterator.next();

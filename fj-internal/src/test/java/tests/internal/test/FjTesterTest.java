@@ -2,7 +2,7 @@ package tests.internal.test;
 
 import internal.test.FjTester;
 import internal.test.exception.FjTestException;
-import internal.test.io.TestIOException;
+import internal.test.io.IOTestingException;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayOutputStream;
@@ -196,10 +196,10 @@ public class FjTesterTest {
         assertSame(cause, new FjTestException("message", cause).getCause());
         assertSame(cause, new FjTestException(cause).getCause());
 
-        assertNull(new TestIOException().getMessage());
-        assertEquals("message", new TestIOException("message").getMessage());
-        assertEquals("message", new TestIOException("message", cause).getMessage());
-        assertSame(cause, new TestIOException(cause).getCause());
+        assertNull(new IOTestingException().getMessage());
+        assertEquals("message", new IOTestingException("message").getMessage());
+        assertEquals("message", new IOTestingException("message", cause).getMessage());
+        assertSame(cause, new IOTestingException(cause).getCause());
     }
 
     private static final class Tt {

@@ -1,13 +1,12 @@
 package tests.core.io;
 
-import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
 import internal.test.throwing.ThrowingAppender;
 import internal.test.throwing.ThrowingOutputStream;
-import internal.test.io.NextOp;
-import internal.test.io.TestInputStream;
-import internal.test.io.TestReader;
+import internal.test.io.scripted.ScriptedOp;
+import internal.test.io.scripted.ScriptedInputStream;
+import internal.test.io.scripted.ScriptedReader;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.bytes.BytesBuilder;
@@ -69,8 +68,8 @@ public class IOOperatorTest {
 
         {
             // error
-            TestInputStream tin = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            tin.nextOp(NextOp.ioException(), 99);
+            ScriptedInputStream tin = new ScriptedInputStream(new byte[0]);
+            tin.nextOp(ScriptedOp.ioException(), 99);
             assertThrows(IORuntimeException.class, () -> IOKit.read(tin));
             assertThrows(IORuntimeException.class, () -> IOKit.read(tin, 1));
             assertThrows(IllegalArgumentException.class, () -> IOKit.read(tin, -1));
@@ -393,8 +392,8 @@ public class IOOperatorTest {
             // error
             ThrowingOutputStream errOut = new ThrowingOutputStream();
             WritableByteChannel errCh = Channels.newChannel(errOut);
-            TestInputStream tin = new TestInputStream(new ByteArrayInputStream(new byte[0]));
-            tin.nextOp(NextOp.ioException(), 99);
+            ScriptedInputStream tin = new ScriptedInputStream(new byte[0]);
+            tin.nextOp(ScriptedOp.ioException(), 99);
             // read stream
             assertThrows(IORuntimeException.class, () -> IOKit.readTo(tin, errOut));
             assertThrows(IORuntimeException.class, () -> IOKit.readTo(tin, errOut, 1));
@@ -1177,8 +1176,8 @@ public class IOOperatorTest {
 
         {
             // error
-            TestReader tin = new TestReader(new CharArrayReader(new char[0]));
-            tin.nextOp(NextOp.ioException(), 99);
+            ScriptedReader tin = new ScriptedReader(new char[0]);
+            tin.nextOp(ScriptedOp.ioException(), 99);
             assertThrows(IORuntimeException.class, () -> IOKit.read(tin));
             assertThrows(IORuntimeException.class, () -> IOKit.read(tin, 1));
             assertThrows(IllegalArgumentException.class, () -> IOKit.read(tin, -1));
@@ -1353,8 +1352,8 @@ public class IOOperatorTest {
 
         {
             // error
-            TestReader tin = new TestReader(new CharArrayReader(new char[0]));
-            tin.nextOp(NextOp.ioException(), 99);
+            ScriptedReader tin = new ScriptedReader(new char[0]);
+            tin.nextOp(ScriptedOp.ioException(), 99);
             ThrowingAppender errOut = new ThrowingAppender();
             // read stream
             assertThrows(IORuntimeException.class, () -> IOKit.readTo(tin, errOut));

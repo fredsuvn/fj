@@ -24,7 +24,9 @@ One test verifies one behavior. Several inputs for that behavior go to a `@Param
 do not share one data shape go into a `{ ... }` block, each labeled by a comment, which may be a line comment or a
 `/* ... */` block when one line is not enough. A case that is a behavior of its own, or too complex to follow in a
 block, becomes a separate test method. Test methods are named `testXxx`, and related tests may be grouped in a
-`@Nested` class. A test class has at least one `@Test` method, directly or in a `@Nested` class.
+`@Nested` class. A test class has at least one `@Test` method, directly or in a `@Nested` class. `@Nested` groups
+several small and simple units that each need only a few short tests; a class whose behavior is non-trivial (many
+operations, long tests) gets its own test class instead of being nested in another test class.
 
 ```java
 @ParameterizedTest
@@ -56,12 +58,31 @@ public class FooTest {
         }
     }
 
+    @Test
+    public void testNull() {
+        assertThrows(NullPointerException.class, () -> Foo.of(null));
+    }
+}
+```
+
+```java
+public class FooBarTest {
+
     @Nested
-    public class Rejects {
+    public class FooTests {
 
         @Test
-        public void testNull() {
-            assertThrows(NullPointerException.class, () -> Foo.of(null));
+        public void testName() {
+            assertEquals("foo", Foo.of("foo").name());
+        }
+    }
+
+    @Nested
+    public class BarTests {
+
+        @Test
+        public void testValue() {
+            assertEquals(1, Bar.of(1).value());
         }
     }
 }

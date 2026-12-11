@@ -8,7 +8,7 @@ import space.sunqian.annotation.Nullable;
  *
  * @author sunqian
  */
-public class TestIOException extends FjTestException {
+public class IOTestingException extends FjTestException {
 
     @SuppressWarnings("MissingSerialAnnotation")
     private static final long serialVersionUID = 1L;
@@ -16,7 +16,7 @@ public class TestIOException extends FjTestException {
     /**
      * Empty constructor.
      */
-    public TestIOException() {
+    public IOTestingException() {
         super();
     }
 
@@ -25,7 +25,7 @@ public class TestIOException extends FjTestException {
      *
      * @param message the message
      */
-    public TestIOException(@Nullable String message) {
+    public IOTestingException(@Nullable String message) {
         super(message);
     }
 
@@ -35,7 +35,7 @@ public class TestIOException extends FjTestException {
      * @param message the message
      * @param cause   the cause
      */
-    public TestIOException(@Nullable String message, @Nullable Throwable cause) {
+    public IOTestingException(@Nullable String message, @Nullable Throwable cause) {
         super(message, cause);
     }
 
@@ -44,7 +44,7 @@ public class TestIOException extends FjTestException {
      *
      * @param cause the cause
      */
-    public TestIOException(@Nullable Throwable cause) {
+    public IOTestingException(@Nullable Throwable cause) {
         super(cause);
     }
 }

@@ -1,11 +1,10 @@
 package tests.core.io;
 
-import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
 import internal.test.throwing.ThrowingOutputStream;
-import internal.test.io.NextOp;
-import internal.test.io.TestReader;
+import internal.test.io.scripted.ScriptedOp;
+import internal.test.io.scripted.ScriptedReader;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.lang.MRef;
@@ -17,7 +16,6 @@ import space.sunqian.fj.io.CharTransformer;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
 
-import java.io.CharArrayReader;
 import java.io.CharArrayWriter;
 import java.io.IOException;
 import java.io.Reader;
@@ -57,9 +55,9 @@ public class CharProcessorTest {
             assertThrows(IllegalArgumentException.class, () -> CharProcessor.from(new char[0]).readLimit(-1));
             assertThrows(IndexOutOfBoundsException.class, () -> CharProcessor.from(new char[0], 0, 1));
             assertThrows(IndexOutOfBoundsException.class, () -> CharProcessor.from(new char[0]).processTo(new char[0], 1));
-            TestReader err = new TestReader(new CharArrayReader(new char[0]));
+            ScriptedReader err = new ScriptedReader(new char[0]);
             Writer errWriter = IOKit.newWriter(new ThrowingOutputStream());
-            err.nextOp(NextOp.ioException(), 99);
+            err.nextOp(ScriptedOp.ioException(), 99);
             assertThrows(IORuntimeException.class, () ->
                 CharProcessor.from(err).process());
             assertThrows(IORuntimeException.class, () ->
@@ -299,8 +297,8 @@ public class CharProcessorTest {
         testAsInputStreamAndReader(77, 123, 1333);
         {
             // exception
-            TestReader err = new TestReader(new CharArrayReader(new char[0]));
-            err.nextOp(NextOp.ioException(), 99);
+            ScriptedReader err = new ScriptedReader(new char[0]);
+            err.nextOp(ScriptedOp.ioException(), 99);
             CharReader reader = CharReader.from(err);
             assertThrows(IOException.class, () ->
                 CharProcessor.from(reader).transformer(CharTransformer.empty()).asReader().read());
