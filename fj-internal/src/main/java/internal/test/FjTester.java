@@ -22,8 +22,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntFunction;
@@ -40,6 +38,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * @author sunqian
  */
 public final class FjTester {
+
+    private static final @Nonnull ThreadLocal<@Nonnull PrintStream> localPrinter =
+        ThreadLocal.withInitial(() -> System.out);
 
     /**
      * Tests the specified method via reflection and {@link Assertions#assertThrows(Class, Executable)}. This method is
@@ -257,12 +258,12 @@ public final class FjTester {
      *
      * @param printer the printer
      */
-    public static void setPrinter(@Nullable PrintStream printer) {
-        if (printer == null) {
-            Local.remove(Local.Key.PRINTER);
-        } else {
-            Local.set(Local.Key.PRINTER, printer);
-        }
+    public static void setTesterPrinter(@Nullable PrintStream printer) {
+        localPrinter.set(printer == null ? System.out : printer);
+    }
+
+    private static PrintStream getTesterPrinter() {
+        return localPrinter.get();
     }
 
     /**
@@ -275,8 +276,7 @@ public final class FjTester {
         for (Object o : message) {
             sb.append(o);
         }
-        PrintStream printer = Local.get(Local.Key.PRINTER);
-        printer = printer == null ? System.out : printer;
+        PrintStream printer = getTesterPrinter();
         printer.print(sb);
         printer.flush();
     }
@@ -292,8 +292,7 @@ public final class FjTester {
         for (Object o : message) {
             sb.append(o);
         }
-        PrintStream printer = Local.get(Local.Key.PRINTER);
-        printer = printer == null ? System.out : printer;
+        PrintStream printer = getTesterPrinter();
         printer.println(sb);
         printer.flush();
     }
@@ -310,38 +309,6 @@ public final class FjTester {
         msg[0] = title + ": ";
         System.arraycopy(message, 0, msg, 1, message.length);
         println(msg);
-    }
-
-    private static final class Local {
-
-        private static final @Nonnull ThreadLocal<Map<Key, Object>> localMap = new ThreadLocal<Map<Key, Object>>() {
-            @Override
-            protected @Nonnull Map<Key, Object> initialValue() {
-                return new HashMap<>();
-            }
-        };
-
-        private Local() {
-        }
-
-        public static void set(@Nonnull Local.Key key, @Nonnull Object value) {
-            localMap.get().put(key, value);
-        }
-
-        @SuppressWarnings("unchecked")
-        public static <T> T get(@Nonnull Local.Key key) {
-            return (T) localMap.get().get(key);
-        }
-
-        public static void remove(@Nonnull Local.Key key) {
-            localMap.get().remove(key);
-        }
-
-        enum Key {
-
-            PRINTER,
-            ;
-        }
     }
 
     /**

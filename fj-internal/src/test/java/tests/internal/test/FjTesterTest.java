@@ -36,7 +36,7 @@ import static internal.test.FjTester.printFor;
 import static internal.test.FjTester.println;
 import static internal.test.FjTester.randomBytes;
 import static internal.test.FjTester.randomChars;
-import static internal.test.FjTester.setPrinter;
+import static internal.test.FjTester.setTesterPrinter;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -319,14 +319,14 @@ public class FjTesterTest {
 
         out.reset();
         PrintStream printer = new PrintStream(out);
-        setPrinter(printer);
+        setTesterPrinter(printer);
         try {
             print("hello");
             println(" world");
             printFor("title", "hello world");
             printer.flush();
         } finally {
-            setPrinter(null);
+            setTesterPrinter(null);
         }
         assertEquals(
             "hello world" + System.lineSeparator() + "title: hello world" + System.lineSeparator(),
