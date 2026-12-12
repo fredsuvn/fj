@@ -279,6 +279,7 @@ public class IOTesterOutputStreamTest {
             return delegate.toByteArray();
         }
     }
+
     private static final class NullPermissiveOutputStream extends OutputStream {
 
         private final ByteArrayOutputStream delegate = new ByteArrayOutputStream();

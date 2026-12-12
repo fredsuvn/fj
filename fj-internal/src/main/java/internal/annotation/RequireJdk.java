@@ -9,8 +9,11 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a test that requires a minimum JDK version, such as {@code @RequireJdk("17")}. The test is skipped when the
+ * Marks a test that requires a minimum JDK version, such as {@code @RequireJdk(17)}. The test is skipped when the
  * runtime JDK is older.
+ * <p>
+ * The default and minimum version is {@code 8}. A value less than {@code 8} is clamped to {@code 8}. Tests without this
+ * annotation are not gated.
  *
  * @author sunqian
  */
@@ -24,9 +27,10 @@ import java.lang.annotation.Target;
 public @interface RequireJdk {
 
     /**
-     * Returns the minimum JDK feature version, such as {@code "17"} or {@code "25"}.
+     * Returns the minimum JDK feature version, such as {@code 17} or {@code 25}. The default and minimum version is
+     * {@code 8}. A value less than {@code 8} is clamped to {@code 8}.
      *
      * @return the minimum JDK feature version
      */
-    String value();
+    int value() default 8;
 }

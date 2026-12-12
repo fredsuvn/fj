@@ -1,5 +1,6 @@
 package internal.annotation;
 
+import internal.FjInternal;
 import org.junit.jupiter.api.extension.ConditionEvaluationResult;
 import org.junit.jupiter.api.extension.ExecutionCondition;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -20,50 +21,19 @@ public class RequireJdkCondition implements ExecutionCondition {
         if (required == null) {
             return ConditionEvaluationResult.enabled("No JDK requirement");
         }
-        int currentVersion = currentVersion();
-        if (isSupported(currentVersion, required.value())) {
-            return ConditionEvaluationResult.enabled("Requires JDK " + required.value() + " or later");
+        int requiredVersion = FjInternal.clampJdkVersion(required.value());
+        int currentVersion = FjInternal.resolveJdkVersion(System.getProperty("java.specification.version"));
+        if (currentVersion >= requiredVersion) {
+            return ConditionEvaluationResult.enabled("Requires JDK " + requiredVersion + " or later");
         }
         return ConditionEvaluationResult.disabled(
-            "Requires JDK " + required.value() + " or later, current is JDK " + currentVersion
+            "Requires JDK " + requiredVersion + " or later, current is JDK " + currentVersion
         );
     }
 
-    /**
-     * Returns the feature version of the runtime JDK, such as {@code 8} or {@code 17}.
-     *
-     * @return the feature version of the runtime JDK
-     */
-    public static int currentVersion() {
-        String version = System.getProperty("java.specification.version");
-        if (version.startsWith("1.")) {
-            version = version.substring(2);
-        }
-        return Integer.parseInt(version);
-    }
-
-    /**
-     * Returns whether the current version satisfies the required version.
-     *
-     * @param currentVersion  the current JDK feature version
-     * @param requiredVersion the required JDK feature version, such as {@code "17"}
-     * @return whether the current version satisfies the required version
-     * @throws NumberFormatException if the required version is not a number
-     */
-    public static boolean isSupported(
-        int currentVersion,
-        @Nonnull String requiredVersion
-    ) throws NumberFormatException {
-        return currentVersion >= Integer.parseInt(requiredVersion);
-    }
-
     private static @Nullable RequireJdk find(@Nonnull ExtensionContext context) {
-        RequireJdk required = context.getElement()
+        return context.getElement()
             .map(element -> element.getAnnotation(RequireJdk.class))
             .orElse(null);
-        if (required != null) {
-            return required;
-        }
-        return context.getRequiredTestClass().getAnnotation(RequireJdk.class);
     }
 }

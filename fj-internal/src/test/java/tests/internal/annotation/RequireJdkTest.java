@@ -1,26 +1,40 @@
 package tests.internal.annotation;
 
+import internal.FjInternal;
 import internal.annotation.RequireJdk;
-import internal.annotation.RequireJdkCondition;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
+@RequireJdk
 public class RequireJdkTest {
 
+    @RequireJdk(1)
     @Test
-    public void testIsSupported() {
-        assertTrue(RequireJdkCondition.isSupported(17, "17"));
-        assertTrue(RequireJdkCondition.isSupported(25, "17"));
-        assertFalse(RequireJdkCondition.isSupported(8, "17"));
-        assertThrows(NumberFormatException.class, () -> RequireJdkCondition.isSupported(17, "abc"));
+    public void testRequireExecute() {
+        assertTrue(FjInternal.resolveJdkVersion(System.getProperty("java.specification.version")) >= 8);
     }
 
-    @RequireJdk("1")
+    @RequireJdk(Integer.MAX_VALUE)
     @Test
-    public void testMethodRequirement() {
-        assertTrue(RequireJdkCondition.isSupported(RequireJdkCondition.currentVersion(), "1"));
+    public void testRequireSkip() {
+        fail("A test that requires JDK " + Integer.MAX_VALUE + " must be skipped.");
+    }
+
+    @Test
+    public void testWithoutRequireJdk() {
+        assertTrue(FjInternal.resolveJdkVersion(System.getProperty("java.specification.version")) >= 1);
+    }
+
+    @Nested
+    @RequireJdk(Integer.MAX_VALUE)
+    public class ClassLevelSkip {
+
+        @Test
+        public void testClassLevelSkip() {
+            fail("A class that requires JDK " + Integer.MAX_VALUE + " must be skipped.");
+        }
     }
 }

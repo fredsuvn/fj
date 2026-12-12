@@ -422,6 +422,7 @@ public class IOTesterInputStreamTest {
             closed = true;
         }
     }
+
     private static final class ViolatingInputStream extends FilterInputStream {
 
         private final long invalidSkip;
