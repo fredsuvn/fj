@@ -5,7 +5,7 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.Checker;
 import space.sunqian.fj.io.IOKit;
-import space.sunqian.fj.io.IOOperator;
+import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.communicate.AbstractChannelContext;
 import space.sunqian.fj.net.NetException;
 import space.sunqian.fj.net.NetSelector;
@@ -34,7 +34,7 @@ public class TcpClientBuilder {
 
     /**
      * Sets the I/O buffer size for advanced IO operations, typically used for read/write operations on
-     * {@link IOOperator}. The default size is {@link IOKit#bufferSize()}.
+     * {@link ByteIO}. The default size is {@link IOKit#bufferSize()}.
      *
      * @param bufSize the I/O buffer size for advanced IO operations
      * @return this builder
@@ -100,7 +100,7 @@ public class TcpClientBuilder {
         private final @Nonnull InetSocketAddress localAddress;
         private final @Nonnull InetSocketAddress remoteAddress;
         private final @Nonnull NetSelector selector;
-        private final @Nonnull IOOperator ioOperator;
+        private final @Nonnull ByteIO byteIO;
 
         // private volatile boolean closed = false;
 
@@ -123,7 +123,7 @@ public class TcpClientBuilder {
             client.connect(remoteAddress);
             client.configureBlocking(false);
             client.register(selector.selector(), SelectionKey.OP_READ);
-            this.ioOperator = IOOperator.get(bufSize);
+            this.byteIO = ByteIO.of(bufSize);
         }
 
         @Override
@@ -179,8 +179,8 @@ public class TcpClientBuilder {
         }
 
         @Override
-        protected @Nonnull IOOperator ioOperator() {
-            return ioOperator;
+        protected @Nonnull ByteIO byteIO() {
+            return byteIO;
         }
     }
 }

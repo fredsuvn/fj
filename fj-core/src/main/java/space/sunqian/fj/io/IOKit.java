@@ -7,7 +7,6 @@ import space.sunqian.fj.base.chars.CharsBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.io.IOChecker.ReadChecker;
 
-import java.io.Closeable;
 import java.io.Flushable;
 import java.io.IOException;
 import java.io.InputStream;
@@ -23,20 +22,20 @@ import java.nio.charset.Charset;
 import java.util.Arrays;
 
 /**
- * Utilities for IO related, some methods are provided by a default {@link IOOperator}.
+ * Utilities for IO related, some methods are provided by the default {@link ByteIO} and {@link CharIO} instances.
  *
  * @author sunqian
  */
-public class IOKit {
+public final class IOKit {
 
     /**
      * The default IO buffer size to use in this class: {@code 1024 * 8 = 8192}. And it is also the recommended IO
      * buffer size.
      */
-    public static final int BUFFER_SIZE = 1024 * 8;
+    public static final int BUFFER_SIZE = DefaultIO.DEFAULT_BUFFER_SIZE;
 
-    // The default io operator.
-    static final @Nonnull IOOperator io = IOOperator.newOperator(BUFFER_SIZE);
+    // The default IO implementation.
+    static final @Nonnull DefaultIO io = DefaultIO.DEFAULT;
 
     /**
      * Returns the recommended IO buffer size, typically is 1024 * 8 = 8192.
@@ -45,15 +44,6 @@ public class IOKit {
      */
     public static int bufferSize() {
         return BUFFER_SIZE;
-    }
-
-    /**
-     * Returns the default io operator this class uses.
-     *
-     * @return the default io operator this class uses
-     */
-    public static @Nonnull IOOperator ioOperator() {
-        return io;
     }
 
     /**
@@ -466,7 +456,9 @@ public class IOKit {
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
-    public static long readTo(@Nonnull ReadableByteChannel src, @Nonnull WritableByteChannel dst) throws IORuntimeException {
+    public static long readTo(
+        @Nonnull ReadableByteChannel src, @Nonnull WritableByteChannel dst
+    ) throws IORuntimeException {
         return io.readTo(src, dst);
     }
 
@@ -2067,7 +2059,8 @@ public class IOKit {
     }
 
     static long readTo0(
-        @Nonnull InputStream src, @Nonnull OutputStream dst, long len, byte @Nonnull [] buf, @Nonnull ReadChecker readChecker
+        @Nonnull InputStream src, @Nonnull OutputStream dst, long len, byte @Nonnull [] buf,
+        @Nonnull ReadChecker readChecker
     ) throws IORuntimeException {
         if (len == 0) {
             return 0;
@@ -2097,7 +2090,8 @@ public class IOKit {
     }
 
     static long readTo0(
-        @Nonnull InputStream src, @Nonnull WritableByteChannel dst, byte @Nonnull [] buf, @Nonnull ReadChecker readChecker
+        @Nonnull InputStream src, @Nonnull WritableByteChannel dst, byte @Nonnull [] buf,
+        @Nonnull ReadChecker readChecker
     ) throws IORuntimeException {
         try {
             // byte[] arr = new byte[bufSize];
@@ -2617,11 +2611,7 @@ public class IOKit {
      * @throws IORuntimeException if an I/O error occurs
      */
     public static void write(@Nonnull OutputStream dst, byte @Nonnull [] src) throws IORuntimeException {
-        try {
-            dst.write(src);
-        } catch (IOException e) {
-            throw new IORuntimeException(e);
-        }
+        ByteIO.defaultIO().write(src, dst);
     }
 
     /**
@@ -2638,11 +2628,7 @@ public class IOKit {
     public static void write(
         @Nonnull OutputStream dst, byte @Nonnull [] src, int off, int len
     ) throws IndexOutOfBoundsException, IORuntimeException {
-        try {
-            dst.write(src, off, len);
-        } catch (IOException e) {
-            throw new IORuntimeException(e);
-        }
+        ByteIO.defaultIO().write(src, off, len, dst);
     }
 
     /**
@@ -2653,7 +2639,7 @@ public class IOKit {
      * @throws IORuntimeException if an I/O error occurs
      */
     public static void write(@Nonnull OutputStream dst, @Nonnull ByteBuffer src) throws IORuntimeException {
-        BufferKit.readTo(src, dst);
+        ByteIO.defaultIO().write(src, dst);
     }
 
     /**
@@ -2664,7 +2650,7 @@ public class IOKit {
      * @throws IORuntimeException if an I/O error occurs
      */
     public static void write(@Nonnull WritableByteChannel dst, byte @Nonnull [] src) throws IORuntimeException {
-        BufferKit.readTo(ByteBuffer.wrap(src), dst);
+        ByteIO.defaultIO().write(src, dst);
     }
 
     /**
@@ -2681,7 +2667,7 @@ public class IOKit {
     public static void write(
         @Nonnull WritableByteChannel dst, byte @Nonnull [] src, int off, int len
     ) throws IndexOutOfBoundsException, IORuntimeException {
-        BufferKit.readTo(ByteBuffer.wrap(src, off, len), dst);
+        ByteIO.defaultIO().write(ByteBuffer.wrap(src, off, len), dst);
     }
 
     /**
@@ -2692,7 +2678,7 @@ public class IOKit {
      * @throws IORuntimeException if an I/O error occurs
      */
     public static void write(@Nonnull WritableByteChannel dst, @Nonnull ByteBuffer src) throws IORuntimeException {
-        BufferKit.readTo(src, dst);
+        ByteIO.defaultIO().write(src, dst);
     }
 
     /**
@@ -2720,15 +2706,7 @@ public class IOKit {
     public static void write(
         @Nonnull Appendable dst, char @Nonnull [] src, int off, int len
     ) throws IndexOutOfBoundsException, IORuntimeException {
-        try {
-            if (dst instanceof Writer) {
-                ((Writer) dst).write(src, off, len);
-                return;
-            }
-            dst.append(new String(src, off, len));
-        } catch (IOException e) {
-            throw new IORuntimeException(e);
-        }
+        CharIO.defaultIO().write(src, off, len, dst);
     }
 
     /**
@@ -2755,12 +2733,7 @@ public class IOKit {
     public static void write(
         @Nonnull OutputStream dst, @Nonnull String str, @Nonnull Charset charset
     ) throws IORuntimeException {
-        try {
-            byte[] bytes = str.getBytes(charset);
-            dst.write(bytes);
-        } catch (Exception e) {
-            throw new IORuntimeException(e);
-        }
+        ByteIO.defaultIO().write(str, charset, dst);
     }
 
     /**
@@ -2787,46 +2760,33 @@ public class IOKit {
     public static void write(
         @Nonnull WritableByteChannel dst, @Nonnull String str, @Nonnull Charset charset
     ) throws IORuntimeException {
-        try {
-            byte[] bytes = str.getBytes(charset);
-            BufferKit.readTo(ByteBuffer.wrap(bytes), dst);
-        } catch (Exception e) {
-            throw new IORuntimeException(e);
-        }
+        ByteIO.defaultIO().write(str, charset, dst);
     }
 
     /**
-     * Closes the given closeable object, which is an instance of {@link Closeable} or {@link AutoCloseable}. If the
-     * given object is not an instance of above interfaces, then invoking this method has no effect.
+     * Closes the given closeable object.
      *
      * @param closeable the given closeable object
      * @throws IOException if an I/O error occurs
      */
-    public static void close(Object closeable) throws IOException {
-        if (closeable instanceof Closeable) {
-            ((Closeable) closeable).close();
-        } else if (closeable instanceof AutoCloseable) {
-            try {
-                ((AutoCloseable) closeable).close();
-            } catch (IOException e) {
-                throw e;
-            } catch (Exception e) {
-                throw new IOException(e);
-            }
+    public static void close(@Nonnull AutoCloseable closeable) throws IOException {
+        try {
+            closeable.close();
+        } catch (IOException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IOException(e);
         }
     }
 
     /**
-     * Flushes the given flushable object, which is an instance of {@link Flushable}. If the given object is not an
-     * instance of {@link Flushable}, then invoking this method has no effect.
+     * Flushes the given flushable object.
      *
      * @param flushable the given flushable object
      * @throws IOException if an I/O error occurs
      */
-    public static void flush(Object flushable) throws IOException {
-        if (flushable instanceof Flushable) {
-            ((Flushable) flushable).flush();
-        }
+    public static void flush(@Nonnull Flushable flushable) throws IOException {
+        flushable.flush();
     }
 
     /**
@@ -2843,7 +2803,7 @@ public class IOKit {
      * @return the given array as a new {@link InputStream}
      */
     public static @Nonnull InputStream newInputStream(byte @Nonnull [] array) {
-        return IOBack.inputStream(array);
+        return IOImpls.inputStream(array);
     }
 
     /**
@@ -2866,7 +2826,7 @@ public class IOKit {
     public static @Nonnull InputStream newInputStream(
         byte @Nonnull [] array, int off, int len
     ) throws IndexOutOfBoundsException {
-        return IOBack.inputStream(array, off, len);
+        return IOImpls.inputStream(array, off, len);
     }
 
     /**
@@ -2883,7 +2843,7 @@ public class IOKit {
      * @return the given buffer as a new {@link InputStream}
      */
     public static @Nonnull InputStream newInputStream(@Nonnull ByteBuffer buffer) {
-        return IOBack.inputStream(buffer);
+        return IOImpls.inputStream(buffer);
     }
 
     /**
@@ -2905,7 +2865,7 @@ public class IOKit {
     public static @Nonnull InputStream newInputStream(
         @Nonnull RandomAccessFile raf, long off
     ) throws IllegalArgumentException, IORuntimeException {
-        return IOBack.inputStream(raf, off);
+        return IOImpls.inputStream(raf, off);
     }
 
     /**
@@ -2940,7 +2900,7 @@ public class IOKit {
      * @return the given reader as a new {@link InputStream}
      */
     public static @Nonnull InputStream newInputStream(@Nonnull Reader reader, @Nonnull Charset charset) {
-        return IOBack.inputStream(reader, charset);
+        return IOImpls.inputStream(reader, charset);
     }
 
     /**
@@ -2961,7 +2921,7 @@ public class IOKit {
     public static @Nonnull InputStream limitedInputStream(
         @Nonnull InputStream stream, long limit
     ) throws IllegalArgumentException {
-        return IOBack.inputStream(stream, limit);
+        return IOImpls.inputStream(stream, limit);
     }
 
     /**
@@ -2970,7 +2930,7 @@ public class IOKit {
      * @return a singleton empty {@link InputStream}
      */
     public static @Nonnull InputStream emptyInputStream() {
-        return IOBack.emptyInputStream();
+        return IOImpls.emptyInputStream();
     }
 
     /**
@@ -2987,7 +2947,7 @@ public class IOKit {
      * @return the given array as a new {@link Reader}
      */
     public static @Nonnull Reader newReader(char @Nonnull [] array) {
-        return IOBack.reader(array);
+        return IOImpls.reader(array);
     }
 
     /**
@@ -3010,7 +2970,7 @@ public class IOKit {
     public static @Nonnull Reader newReader(
         char @Nonnull [] array, int off, int len
     ) throws IndexOutOfBoundsException {
-        return IOBack.reader(array, off, len);
+        return IOImpls.reader(array, off, len);
     }
 
     /**
@@ -3027,7 +2987,7 @@ public class IOKit {
      * @return the given char sequence as a new {@link Reader}
      */
     public static @Nonnull Reader newReader(@Nonnull CharSequence chars) {
-        return IOBack.reader(chars);
+        return IOImpls.reader(chars);
     }
 
     /**
@@ -3050,7 +3010,7 @@ public class IOKit {
     public static @Nonnull Reader newReader(
         @Nonnull CharSequence chars, int start, int end
     ) throws IndexOutOfBoundsException {
-        return IOBack.reader(chars, start, end);
+        return IOImpls.reader(chars, start, end);
     }
 
     /**
@@ -3067,7 +3027,7 @@ public class IOKit {
      * @return the given buffer as a new {@link Reader}
      */
     public static @Nonnull Reader newReader(@Nonnull CharBuffer buffer) {
-        return IOBack.reader(buffer);
+        return IOImpls.reader(buffer);
     }
 
     /**
@@ -3102,7 +3062,7 @@ public class IOKit {
      * @return the given stream as a new {@link Reader}
      */
     public static @Nonnull Reader newReader(@Nonnull InputStream stream, @Nonnull Charset charset) {
-        return IOBack.reader(stream, charset);
+        return IOImpls.reader(stream, charset);
     }
 
     /**
@@ -3121,7 +3081,7 @@ public class IOKit {
      * @throws IllegalArgumentException if the limit argument is negative
      */
     public static @Nonnull Reader limitedReader(@Nonnull Reader reader, long limit) throws IllegalArgumentException {
-        return IOBack.reader(reader, limit);
+        return IOImpls.reader(reader, limit);
     }
 
     /**
@@ -3130,7 +3090,7 @@ public class IOKit {
      * @return a singleton empty {@link Reader}
      */
     public static @Nonnull Reader emptyReader() {
-        return IOBack.emptyReader();
+        return IOImpls.emptyReader();
     }
 
     /**
@@ -3148,7 +3108,7 @@ public class IOKit {
      * @return the given array as a new {@link OutputStream}
      */
     public static @Nonnull OutputStream newOutputStream(byte @Nonnull [] array) {
-        return IOBack.outputStream(array);
+        return IOImpls.outputStream(array);
     }
 
     /**
@@ -3172,7 +3132,7 @@ public class IOKit {
     public static @Nonnull OutputStream newOutputStream(
         byte @Nonnull [] array, int off, int len
     ) throws IndexOutOfBoundsException {
-        return IOBack.outputStream(array, off, len);
+        return IOImpls.outputStream(array, off, len);
     }
 
     /**
@@ -3190,7 +3150,7 @@ public class IOKit {
      * @return the given buffer as a new {@link OutputStream}
      */
     public static @Nonnull OutputStream newOutputStream(@Nonnull ByteBuffer buffer) {
-        return IOBack.outputStream(buffer);
+        return IOImpls.outputStream(buffer);
     }
 
     /**
@@ -3214,7 +3174,7 @@ public class IOKit {
     public static @Nonnull OutputStream newOutputStream(
         @Nonnull RandomAccessFile raf, long off
     ) throws IllegalArgumentException, IORuntimeException {
-        return IOBack.outputStream(raf, off);
+        return IOImpls.outputStream(raf, off);
     }
 
     /**
@@ -3251,7 +3211,7 @@ public class IOKit {
      * @return the given appender as a new {@link OutputStream}
      */
     public static @Nonnull OutputStream newOutputStream(@Nonnull Appendable appender, @Nonnull Charset charset) {
-        return IOBack.outputStream(appender, charset);
+        return IOImpls.outputStream(appender, charset);
     }
 
     /**
@@ -3273,7 +3233,7 @@ public class IOKit {
     public static @Nonnull OutputStream limitedOutputStream(
         @Nonnull OutputStream stream, long limit
     ) throws IllegalArgumentException {
-        return IOBack.outputStream(stream, limit);
+        return IOImpls.outputStream(stream, limit);
     }
 
     /**
@@ -3282,7 +3242,7 @@ public class IOKit {
      * @return a singleton {@link OutputStream} which supports writing infinitely data but immediately discards them.
      */
     public static @Nonnull OutputStream nullOutputStream() {
-        return IOBack.nullOutputStream();
+        return IOImpls.nullOutputStream();
     }
 
     /**
@@ -3300,7 +3260,7 @@ public class IOKit {
      * @return the given array as a new {@link Writer}
      */
     public static @Nonnull Writer newWriter(char @Nonnull [] array) {
-        return IOBack.writer(array);
+        return IOImpls.writer(array);
     }
 
     /**
@@ -3324,7 +3284,7 @@ public class IOKit {
     public static @Nonnull Writer newWriter(
         char @Nonnull [] array, int off, int len
     ) throws IndexOutOfBoundsException {
-        return IOBack.writer(array, off, len);
+        return IOImpls.writer(array, off, len);
     }
 
     /**
@@ -3342,7 +3302,7 @@ public class IOKit {
      * @return the given buffer as a new {@link Writer}
      */
     public static @Nonnull Writer newWriter(@Nonnull CharBuffer buffer) {
-        return IOBack.writer(buffer);
+        return IOImpls.writer(buffer);
     }
 
     /**
@@ -3379,7 +3339,7 @@ public class IOKit {
      * @return the given stream as a new {@link Writer}
      */
     public static @Nonnull Writer newWriter(@Nonnull OutputStream stream, @Nonnull Charset charset) {
-        return IOBack.writer(stream, charset);
+        return IOImpls.writer(stream, charset);
     }
 
     /**
@@ -3399,7 +3359,7 @@ public class IOKit {
      * @throws IllegalArgumentException if the limit argument is negative
      */
     public static @Nonnull Writer limitedWriter(@Nonnull Writer writer, long limit) throws IllegalArgumentException {
-        return IOBack.writer(writer, limit);
+        return IOImpls.writer(writer, limit);
     }
 
     /**
@@ -3408,7 +3368,7 @@ public class IOKit {
      * @return a singleton {@link Writer} which supports writing infinitely data but immediately discards them.
      */
     public static @Nonnull Writer nullWriter() {
-        return IOBack.nullWriter();
+        return IOImpls.nullWriter();
     }
 
     /**

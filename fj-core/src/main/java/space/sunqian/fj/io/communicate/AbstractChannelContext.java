@@ -2,15 +2,15 @@ package space.sunqian.fj.io.communicate;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.io.IOOperator;
+import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.IORuntimeException;
 
 import java.nio.channels.ByteChannel;
 import java.nio.charset.Charset;
 
 /**
- * Skeletal implementation of {@link ChannelContext}. Its read methods are based on the specified {@link IOOperator}
- * provided by {@link #ioOperator()}. The underlying channel is provided by {@link #channel()}.
+ * Skeletal implementation of {@link ChannelContext}. Its read methods are based on the specified {@link ByteIO}
+ * provided by {@link #byteIO()}. The underlying channel is provided by {@link #channel()}.
  *
  * @param <C> the type of the underlying channel
  * @author sunqian
@@ -30,11 +30,11 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
     }
 
     /**
-     * Returns the {@link IOOperator} to be used for read operations.
+     * Returns the {@link ByteIO} to be used for read operations.
      *
-     * @return the {@link IOOperator} to be used for read operations
+     * @return the {@link ByteIO} to be used for read operations
      */
-    protected abstract @Nonnull IOOperator ioOperator();
+    protected abstract @Nonnull ByteIO byteIO();
 
     @Override
     public @Nonnull C channel() {
@@ -53,16 +53,16 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
 
     @Override
     public byte @Nullable [] availableBytes() throws IORuntimeException {
-        return ioOperator().availableBytes(channel());
+        return byteIO().availableBytes(channel());
     }
 
     @Override
     public @Nullable String availableString() throws IORuntimeException {
-        return ioOperator().availableString(channel());
+        return byteIO().availableString(channel());
     }
 
     @Override
     public @Nullable String availableString(@Nonnull Charset charset) throws IORuntimeException {
-        return ioOperator().availableString(channel(), charset);
+        return byteIO().availableString(channel(), charset);
     }
 }

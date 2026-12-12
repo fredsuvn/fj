@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.junit.jupiter.api.Test;
+import space.sunqian.fj.io.ByteIO;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.chars.CharsKit;
@@ -21,7 +22,6 @@ import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.collect.SetKit;
-import space.sunqian.fj.io.IOOperator;
 import space.sunqian.fj.object.annotation.DatePattern;
 import space.sunqian.fj.object.annotation.NumberPattern;
 import space.sunqian.fj.object.builder.BuilderManager;
@@ -167,7 +167,7 @@ public class ConvertTest {
             ObjectConverter.defaultConverter().convert(ca, CB.class,
                 ConvertOption.objectCopier(ObjectCopier.defaultCopier()),
                 ConvertOption.dateFormatter(DateFormatter.defaultFormatter()),
-                ConvertOption.ioOperator(IOOperator.defaultOperator())
+                ConvertOption.byteIO(ByteIO.defaultIO())
             ),
             new CB(1, ArrayKit.list(1, 2, 3), new B(1L, 2L, 3L), DateKit.parse(ca.date, LocalDateTime.class))
         );

@@ -23,7 +23,7 @@ enum HttpServiceImpl implements HttpService {
 
     private static final class CallerImpl implements HttpCaller {
 
-        // private final @Nonnull IOOperator io;
+        // private final @Nonnull ByteIO byteIO;
         private final int bufSize;
         private final @Nonnull Proxy proxy;
 

@@ -4,6 +4,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.math.MathKit;
 
+import java.io.Flushable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -18,7 +19,10 @@ import java.nio.charset.CharsetEncoder;
 import java.nio.charset.CoderResult;
 import java.nio.charset.CodingErrorAction;
 
-final class IOBack {
+/**
+ * Implementations for I/O.
+ */
+final class IOImpls {
 
     private static final @Nonnull String MARK_NOT_SET = "Mark has not been set.";
     private static final @Nonnull String STREAM_CLOSED = "Stream closed.";
@@ -180,7 +184,7 @@ final class IOBack {
         return NullWriter.SINGLETON;
     }
 
-    private static final class BytesInputStream extends DoReadStream {
+    private static final class BytesInputStream extends AbstractInputStream {
 
         private final byte @Nonnull [] buf;
         private int pos;
@@ -251,7 +255,7 @@ final class IOBack {
         }
     }
 
-    private static final class BufferInputStream extends DoReadStream {
+    private static final class BufferInputStream extends AbstractInputStream {
 
         private final @Nonnull ByteBuffer buffer;
 
@@ -318,7 +322,7 @@ final class IOBack {
         }
     }
 
-    private static final class RafInputStream extends DoReadStream {
+    private static final class RafInputStream extends AbstractInputStream {
 
         private final @Nonnull RandomAccessFile raf;
         private long mark = -1;
@@ -381,7 +385,7 @@ final class IOBack {
         }
     }
 
-    private static final class CharsInputStream extends DoReadStream {
+    private static final class CharsInputStream extends AbstractInputStream {
 
         private final @Nonnull Reader reader;
         private final @Nonnull CharsetEncoder encoder;
@@ -549,7 +553,7 @@ final class IOBack {
         }
     }
 
-    private static final class LimitedInputStream extends DoReadStream {
+    private static final class LimitedInputStream extends AbstractInputStream {
 
         private final @Nonnull InputStream in;
         private final long limit;
@@ -624,7 +628,7 @@ final class IOBack {
         }
     }
 
-    private static final class EmptyInputStream extends DoReadStream {
+    private static final class EmptyInputStream extends AbstractInputStream {
 
         private static final @Nonnull EmptyInputStream SINGLETON = new EmptyInputStream();
 
@@ -644,7 +648,7 @@ final class IOBack {
         }
     }
 
-    private static final class CharsReader extends DoReadReader {
+    private static final class CharsReader extends AbstractReader {
 
         private final char @Nonnull [] buf;
         private int pos;
@@ -732,7 +736,7 @@ final class IOBack {
         }
     }
 
-    private static final class BufferReader extends DoReadReader {
+    private static final class BufferReader extends AbstractReader {
 
         private final @Nonnull CharBuffer buffer;
 
@@ -809,7 +813,7 @@ final class IOBack {
         }
     }
 
-    private static final class BytesReader extends DoReadReader {
+    private static final class BytesReader extends AbstractReader {
 
         private final @Nonnull InputStream inputStream;
         private final @Nonnull CharsetDecoder decoder;
@@ -978,7 +982,7 @@ final class IOBack {
         }
     }
 
-    private static final class LimitedReader extends DoReadReader {
+    private static final class LimitedReader extends AbstractReader {
 
         private final @Nonnull Reader in;
         private final long limit;
@@ -1054,7 +1058,7 @@ final class IOBack {
         }
     }
 
-    private static final class EmptyReader extends DoReadReader {
+    private static final class EmptyReader extends AbstractReader {
 
         private static final @Nonnull EmptyReader SINGLETON = new EmptyReader();
 
@@ -1089,7 +1093,7 @@ final class IOBack {
         }
     }
 
-    private static final class BytesOutputStream extends DoWriteStream {
+    private static final class BytesOutputStream extends AbstractOutputStream {
 
         private final byte @Nonnull [] buf;
         private int pos;
@@ -1125,7 +1129,7 @@ final class IOBack {
         }
     }
 
-    private static final class BufferOutputStream extends DoWriteStream {
+    private static final class BufferOutputStream extends AbstractOutputStream {
 
         private final @Nonnull ByteBuffer buffer;
 
@@ -1155,7 +1159,7 @@ final class IOBack {
         }
     }
 
-    private static final class RafOutputStream extends DoWriteStream {
+    private static final class RafOutputStream extends AbstractOutputStream {
 
         private final @Nonnull RandomAccessFile raf;
 
@@ -1188,7 +1192,7 @@ final class IOBack {
         }
     }
 
-    private static final class AppenderOutputStream extends DoWriteStream {
+    private static final class AppenderOutputStream extends AbstractOutputStream {
 
         private final @Nonnull Appendable appender;
         private final @Nonnull CharsetDecoder decoder;
@@ -1273,7 +1277,9 @@ final class IOBack {
         @Override
         public void flush() throws IOException {
             checkClosed();
-            IOKit.flush(appender);
+            if (appender instanceof Flushable) {
+                IOKit.flush((Flushable) appender);
+            }
         }
 
         @Override
@@ -1281,7 +1287,9 @@ final class IOBack {
             if (closed) {
                 return;
             }
-            IOKit.close(appender);
+            if (appender instanceof AutoCloseable) {
+                IOKit.close((AutoCloseable) appender);
+            }
             closed = true;
         }
 
@@ -1292,7 +1300,7 @@ final class IOBack {
         }
     }
 
-    private static final class LimitedOutputStream extends DoWriteStream {
+    private static final class LimitedOutputStream extends AbstractOutputStream {
 
         private final @Nonnull OutputStream out;
         private final long limit;
@@ -1334,7 +1342,7 @@ final class IOBack {
         }
     }
 
-    private static final class NullOutputStream extends DoWriteStream {
+    private static final class NullOutputStream extends AbstractOutputStream {
 
         private static final @Nonnull NullOutputStream SINGLETON = new NullOutputStream();
 
@@ -1347,7 +1355,7 @@ final class IOBack {
         }
     }
 
-    private static final class CharsWriter extends DoWriteWriter {
+    private static final class CharsWriter extends AbstractWriter {
 
         private final char @Nonnull [] buf;
         private int pos;
@@ -1404,7 +1412,7 @@ final class IOBack {
         }
     }
 
-    private static final class BufferWriter extends DoWriteWriter {
+    private static final class BufferWriter extends AbstractWriter {
 
         private final CharBuffer buffer;
 
@@ -1448,7 +1456,7 @@ final class IOBack {
         }
     }
 
-    private static final class BytesWriter extends DoWriteWriter {
+    private static final class BytesWriter extends AbstractWriter {
 
         private final @Nonnull OutputStream outputStream;
         private final @Nonnull CharsetEncoder encoder;
@@ -1559,7 +1567,7 @@ final class IOBack {
         }
     }
 
-    private static final class LimitedWriter extends DoWriteWriter {
+    private static final class LimitedWriter extends AbstractWriter {
 
         private final @Nonnull Writer out;
         private final long limit;
@@ -1611,7 +1619,7 @@ final class IOBack {
         }
     }
 
-    private static final class NullWriter extends DoWriteWriter {
+    private static final class NullWriter extends AbstractWriter {
 
         private static final @Nonnull NullWriter SINGLETON = new NullWriter();
 
@@ -1647,6 +1655,6 @@ final class IOBack {
         }
     }
 
-    private IOBack() {
+    private IOImpls() {
     }
 }

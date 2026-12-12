@@ -6,15 +6,14 @@ import java.io.IOException;
 import java.io.Reader;
 
 /**
- * This class provides a convenient method to implement {@link Reader#read(char[])} and
- * {@link Reader#read(char[], int, int)}: {@link #doRead(char[], int, int)}, which is invoked by {@link #read(char[])}
- * and {@link #read(char[], int, int)}, and the invoking generates that the parameters passed to the
- * {@link #doRead(char[], int, int)} will never cause the {@link IndexOutOfBoundsException}. Therefore, when
- * implementing {@link #doRead(char[], int, int)}, there is no need to check bounds on the passed parameters.
+ * This class simplifies the implementation of {@link Reader#read(char[])} and
+ * {@link Reader#read(char[], int, int)}. Both methods validate the bounds and then delegate to
+ * {@link #doRead(char[], int, int)}, so an implementation of {@link #doRead(char[], int, int)} does not need to
+ * validate the passed bounds again.
  *
  * @author sunqian
  */
-public abstract class DoReadReader extends Reader {
+public abstract class AbstractReader extends Reader {
 
     /**
      * Implementation for {@link #read(char[])} and {@link #read(char[], int, int)}, and no need to check bounds on the

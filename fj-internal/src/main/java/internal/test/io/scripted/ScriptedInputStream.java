@@ -17,6 +17,7 @@ public class ScriptedInputStream extends InputStream {
 
     private final @Nonnull InputStream in;
     private final @Nonnull ScriptedOps scriptedOps = new ScriptedOps();
+    private int maxReadSize = Integer.MAX_VALUE;
     private boolean marked;
     private boolean closed;
 
@@ -27,6 +28,24 @@ public class ScriptedInputStream extends InputStream {
      */
     public ScriptedInputStream(byte @Nonnull [] data) {
         this.in = new ByteArrayInputStream(data);
+    }
+
+    /**
+     * Sets the maximum number of bytes returned by one array read operation.
+     * <p>
+     * The default is unlimited. A value of {@code 1} makes the stream return at most one byte per array read, which
+     * is useful for testing short-read handling.
+     *
+     * @param maxReadSize the maximum number of bytes to return, must be {@code > 0}
+     * @return this stream itself
+     * @throws IllegalArgumentException if {@code maxReadSize <= 0}
+     */
+    public @Nonnull ScriptedInputStream maxReadSize(int maxReadSize) throws IllegalArgumentException {
+        if (maxReadSize <= 0) {
+            throw new IllegalArgumentException("maxReadSize must be positive");
+        }
+        this.maxReadSize = maxReadSize;
+        return this;
     }
 
     /**
@@ -87,7 +106,7 @@ public class ScriptedInputStream extends InputStream {
             }
             return op.kind() == ScriptedOp.Kind.READ_ZERO ? 0 : -1;
         }
-        return in.read(b, off, len);
+        return in.read(b, off, Math.min(len, maxReadSize));
     }
 
     @Override

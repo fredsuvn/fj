@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.io.BufferKit;
-import space.sunqian.fj.io.CharReader;
-import space.sunqian.fj.io.CharSegment;
+import space.sunqian.fj.io.CharInput;
+import space.sunqian.fj.io.CharChunk;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
 
@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class CharReaderTest {
+public class CharInputTest {
 
     private static final int DST_SIZE = 256;
 
@@ -58,122 +58,122 @@ public class CharReaderTest {
     private void testReadCharsError() throws Exception {
         ScriptedReader tr = new ScriptedReader(new char[10]);
         tr.nextOp(ScriptedOp.ioException(), 99);
-        assertThrows(IORuntimeException.class, () -> CharReader.from(tr).skip(100));
+        assertThrows(IORuntimeException.class, () -> CharInput.from(tr).skip(100));
     }
 
     private void testReadChars(int dataSize, int readSize) throws Exception {
         char[] data = randomChars(dataSize);
 
         // reader
-        testCharReaderFromReader(data, readSize);
+        testCharInputFromReader(data, readSize);
 
         // char array
-        testCharReaderFromCharArray(data, readSize);
+        testCharInputFromCharArray(data, readSize);
 
         // char sequence
-        testCharReaderFromCharSequence(data, readSize);
+        testCharInputFromCharSequence(data, readSize);
 
         // buffer
-        testCharReaderFromBuffer(data, readSize);
+        testCharInputFromBuffer(data, readSize);
 
         // limited
-        testCharReaderWithLimit(data, readSize);
+        testCharInputWithLimit(data, readSize);
     }
 
-    private void testCharReaderFromReader(char[] data, int readSize) throws Exception {
-        testReadChars(CharReader.from(new CharArrayReader(data)), data, readSize, false);
-        testSkipChars(CharReader.from(new CharArrayReader(data)), data, readSize);
-        testReadChars(CharReader.from(new OneCharReader(data)), data, readSize, false);
-        testSkipChars(CharReader.from(new OneCharReader(data)), data, readSize);
+    private void testCharInputFromReader(char[] data, int readSize) throws Exception {
+        testReadChars(CharInput.from(new CharArrayReader(data)), data, readSize, false);
+        testSkipChars(CharInput.from(new CharArrayReader(data)), data, readSize);
+        testReadChars(CharInput.from(new ScriptedReader(data).maxReadSize(1)), data, readSize, false);
+        testSkipChars(CharInput.from(new ScriptedReader(data).maxReadSize(1)), data, readSize);
         ScriptedReader tr = new ScriptedReader(data);
         tr.nextOp(ScriptedOp.readZero());
-        testSkipChars(CharReader.from(tr), data, readSize);
+        testSkipChars(CharInput.from(tr), data, readSize);
     }
 
-    private void testCharReaderFromCharArray(char[] data, int readSize) throws Exception {
-        testReadChars(CharReader.from(data), data, readSize, true);
-        testSkipChars(CharReader.from(data), data, readSize);
+    private void testCharInputFromCharArray(char[] data, int readSize) throws Exception {
+        testReadChars(CharInput.from(data), data, readSize, true);
+        testSkipChars(CharInput.from(data), data, readSize);
         char[] dataPadding = new char[data.length + 66];
         System.arraycopy(data, 0, dataPadding, 33, data.length);
         testReadChars(
-            CharReader.from(dataPadding, 33, data.length),
+            CharInput.from(dataPadding, 33, data.length),
             Arrays.copyOfRange(dataPadding, 33, 33 + data.length),
             readSize, true
         );
-        testSkipChars(CharReader.from(dataPadding, 33, data.length), data, readSize);
+        testSkipChars(CharInput.from(dataPadding, 33, data.length), data, readSize);
     }
 
-    private void testCharReaderFromCharSequence(char[] data, int readSize) throws Exception {
+    private void testCharInputFromCharSequence(char[] data, int readSize) throws Exception {
         String dataStr = new String(data);
-        testReadChars(CharReader.from(dataStr), data, readSize, true);
-        testSkipChars(CharReader.from(data), data, readSize);
+        testReadChars(CharInput.from(dataStr), data, readSize, true);
+        testSkipChars(CharInput.from(data), data, readSize);
         char[] dataPadding = new char[data.length + 66];
         System.arraycopy(data, 0, dataPadding, 33, data.length);
         String dataStrPadding = new String(dataPadding);
         testReadChars(
-            CharReader.from(dataStrPadding, 33, 33 + data.length),
+            CharInput.from(dataStrPadding, 33, 33 + data.length),
             Arrays.copyOfRange(dataPadding, 33, 33 + data.length),
             readSize, true
         );
-        testSkipChars(CharReader.from(dataStrPadding, 33, 33 + data.length), data, readSize);
+        testSkipChars(CharInput.from(dataStrPadding, 33, 33 + data.length), data, readSize);
     }
 
-    private void testCharReaderFromBuffer(char[] data, int readSize) throws Exception {
-        testReadChars(CharReader.from(CharBuffer.wrap(data)), data, readSize, true);
-        testSkipChars(CharReader.from(CharBuffer.wrap(data)), data, readSize);
+    private void testCharInputFromBuffer(char[] data, int readSize) throws Exception {
+        testReadChars(CharInput.from(CharBuffer.wrap(data)), data, readSize, true);
+        testSkipChars(CharInput.from(CharBuffer.wrap(data)), data, readSize);
     }
 
-    private void testCharReaderWithLimit(char[] data, int readSize) throws Exception {
+    private void testCharInputWithLimit(char[] data, int readSize) throws Exception {
         testReadChars(
-            CharReader.from(data).limit(data.length),
+            CharInput.from(data).limit(data.length),
             data,
             readSize, true
         );
         testSkipChars(
-            CharReader.from(data),
+            CharInput.from(data),
             data,
             readSize
         );
         testReadChars(
-            CharReader.from(data).limit(data.length + 5),
+            CharInput.from(data).limit(data.length + 5),
             data,
             readSize, true
         );
         testSkipChars(
-            CharReader.from(data).limit(data.length + 5),
+            CharInput.from(data).limit(data.length + 5),
             data,
             readSize
         );
         testReadChars(
-            CharReader.from(new CharArrayReader(data)).limit(data.length + 5),
+            CharInput.from(new CharArrayReader(data)).limit(data.length + 5),
             data,
             readSize, false
         );
         testSkipChars(
-            CharReader.from(new CharArrayReader(data)).limit(data.length + 5),
+            CharInput.from(new CharArrayReader(data)).limit(data.length + 5),
             data,
             readSize
         );
         if (data.length > 5) {
             testReadChars(
-                CharReader.from(data).limit(data.length - 5),
+                CharInput.from(data).limit(data.length - 5),
                 Arrays.copyOf(data, data.length - 5),
                 readSize, true
             );
             testSkipChars(
-                CharReader.from(data).limit(data.length - 5),
+                CharInput.from(data).limit(data.length - 5),
                 Arrays.copyOf(data, data.length - 5),
                 readSize
             );
         }
     }
 
-    private void testReadChars(CharReader reader, char[] data, int readSize, boolean preKnown) {
+    private void testReadChars(CharInput reader, char[] data, int readSize, boolean preKnown) {
         assertFalse(reader.read(0).end());
         assertFalse(reader.read(0).data().hasRemaining());
         int hasRead = 0;
         while (hasRead < data.length) {
-            CharSegment segment = reader.read(readSize);
+            CharChunk segment = reader.read(readSize);
             int actualLen = Math.min(readSize, data.length - hasRead);
             assertArrayEquals(
                 BufferKit.copyContent(segment.data()),
@@ -194,7 +194,7 @@ public class CharReaderTest {
         assertFalse(reader.read(1).data().hasRemaining());
     }
 
-    private void testSkipChars(CharReader reader, char[] data, int readSize) {
+    private void testSkipChars(CharInput reader, char[] data, int readSize) {
         assertEquals(0, reader.skip(0));
         int hasRead = 0;
         while (hasRead < data.length) {
@@ -231,33 +231,33 @@ public class CharReaderTest {
         System.arraycopy(data, 0, dataPadding, 33, data.length);
         {
             // reader
-            testReadCharsTo(() -> CharReader.from(new CharArrayReader(data)), data, readSize);
-            testReadCharsTo(() -> CharReader.from(new OneCharReader(data)), data, readSize);
+            testReadCharsTo(() -> CharInput.from(new CharArrayReader(data)), data, readSize);
+            testReadCharsTo(() -> CharInput.from(new ScriptedReader(data).maxReadSize(1)), data, readSize);
         }
         {
             // char array
-            testReadCharsTo(() -> CharReader.from(data), data, readSize);
-            testReadCharsTo(() -> CharReader.from(dataPadding, 33, data.length), data, readSize);
+            testReadCharsTo(() -> CharInput.from(data), data, readSize);
+            testReadCharsTo(() -> CharInput.from(dataPadding, 33, data.length), data, readSize);
         }
         {
             // char sequence
-            testReadCharsTo(() -> CharReader.from(new String(data)), data, readSize);
-            testReadCharsTo(() -> CharReader.from(new String(dataPadding), 33, 33 + data.length), data, readSize);
+            testReadCharsTo(() -> CharInput.from(new String(data)), data, readSize);
+            testReadCharsTo(() -> CharInput.from(new String(dataPadding), 33, 33 + data.length), data, readSize);
         }
         {
             // char buffer
-            testReadCharsTo(() -> CharReader.from(CharBuffer.wrap(data)), data, readSize);
-            testReadCharsTo(() -> CharReader.from(BufferKit.copyDirect(data)), data, readSize);
+            testReadCharsTo(() -> CharInput.from(CharBuffer.wrap(data)), data, readSize);
+            testReadCharsTo(() -> CharInput.from(BufferKit.copyDirect(data)), data, readSize);
         }
         {
             // limited
             testReadCharsTo(() ->
-                CharReader.from(new CharArrayReader(data)).limit(data.length), data, readSize);
+                CharInput.from(new CharArrayReader(data)).limit(data.length), data, readSize);
             testReadCharsTo(() ->
-                CharReader.from(new CharArrayReader(data)).limit(data.length + 5), data, readSize);
+                CharInput.from(new CharArrayReader(data)).limit(data.length + 5), data, readSize);
             if (data.length > 5) {
                 testReadCharsTo(() ->
-                        CharReader.from(new CharArrayReader(data)).limit(data.length - 5),
+                        CharInput.from(new CharArrayReader(data)).limit(data.length - 5),
                     Arrays.copyOf(data, data.length - 5),
                     readSize
                 );
@@ -265,18 +265,18 @@ public class CharReaderTest {
         }
     }
 
-    private void testReadCharsTo(Supplier<CharReader> supplier, char[] data, int readSize) {
+    private void testReadCharsTo(Supplier<CharInput> supplier, char[] data, int readSize) {
         {
             // to writer
             CharArrayWriter builder = new CharArrayWriter();
             if (data.length == 0) {
-                CharReader reader = supplier.get();
+                CharInput reader = supplier.get();
                 assertEquals(-1, reader.readTo(builder));
                 assertEquals(0, reader.readTo(builder, 0));
                 reader.close();
                 assertEquals(0, reader.readTo(builder, 0));
             } else {
-                CharReader reader = supplier.get();
+                CharInput reader = supplier.get();
                 assertEquals(0, reader.readTo(builder, 0));
                 if (reader.markSupported()) {
                     reader.mark();
@@ -310,13 +310,13 @@ public class CharReaderTest {
         {
             // to char array full
             if (data.length == 0) {
-                CharReader reader = supplier.get();
+                CharInput reader = supplier.get();
                 assertEquals(0, reader.readTo(new char[0]));
                 assertEquals(-1, reader.readTo(new char[1]));
                 reader.close();
                 assertEquals(0, reader.readTo(new char[0]));
             } else {
-                CharReader reader = supplier.get();
+                CharInput reader = supplier.get();
                 assertEquals(0, reader.readTo(new char[0]));
                 char[] dst = new char[DST_SIZE];
                 if (reader.markSupported()) {
@@ -345,13 +345,13 @@ public class CharReaderTest {
         {
             // to char array offset
             if (data.length == 0) {
-                CharReader reader = supplier.get();
+                CharInput reader = supplier.get();
                 assertEquals(0, reader.readTo(new char[0], 0, 0));
                 assertEquals(-1, reader.readTo(new char[1], 0, 1));
                 reader.close();
                 assertEquals(0, reader.readTo(new char[0], 0, 0));
             } else {
-                CharReader reader = supplier.get();
+                CharInput reader = supplier.get();
                 assertEquals(0, reader.readTo(new char[0], 0, 0));
                 char[] dst = new char[DST_SIZE + 6];
                 if (reader.markSupported()) {
@@ -383,7 +383,7 @@ public class CharReaderTest {
         {
             // to buffer full
             if (data.length == 0) {
-                CharReader reader = supplier.get();
+                CharInput reader = supplier.get();
                 assertEquals(0, reader.readTo(CharBuffer.allocate(0)));
                 assertEquals(-1, reader.readTo(CharBuffer.allocate(1)));
                 assertEquals(0, reader.readTo(BufferKit.directCharBuffer(0)));
@@ -392,7 +392,7 @@ public class CharReaderTest {
                 assertEquals(0, reader.readTo(CharBuffer.allocate(0)));
                 assertEquals(0, reader.readTo(BufferKit.directCharBuffer(0)));
             } else {
-                CharReader reader = supplier.get();
+                CharInput reader = supplier.get();
                 assertEquals(0, reader.readTo(CharBuffer.allocate(0)));
                 assertEquals(0, reader.readTo(BufferKit.directCharBuffer(0)));
                 CharBuffer dst = CharBuffer.allocate(DST_SIZE);
@@ -434,7 +434,7 @@ public class CharReaderTest {
         {
             // to buffer offset
             if (data.length == 0) {
-                CharReader reader = supplier.get();
+                CharInput reader = supplier.get();
                 assertEquals(0, reader.readTo(CharBuffer.allocate(1), 0));
                 assertEquals(0, reader.readTo(CharBuffer.allocate(0), 1));
                 assertEquals(-1, reader.readTo(CharBuffer.allocate(1), 1));
@@ -447,7 +447,7 @@ public class CharReaderTest {
                 assertEquals(0, reader.readTo(BufferKit.directCharBuffer(1), 0));
                 assertEquals(0, reader.readTo(BufferKit.directCharBuffer(0), 1));
             } else {
-                CharReader reader = supplier.get();
+                CharInput reader = supplier.get();
                 assertEquals(0, reader.readTo(CharBuffer.allocate(1), 0));
                 assertEquals(0, reader.readTo(CharBuffer.allocate(0), 1));
                 assertEquals(0, reader.readTo(BufferKit.directCharBuffer(1), 0));
@@ -524,7 +524,7 @@ public class CharReaderTest {
 
         {
             // limited
-            CharReader reader1 = CharReader.from(new ZeroIn()).limit(11);
+            CharInput reader1 = CharInput.from(new ZeroIn()).limit(11);
             assertEquals(0, reader1.availableTo(IOKit.nullWriter()));
             assertEquals(0, reader1.availableTo(IOKit.nullWriter(), 100));
             assertEquals(0, reader1.availableTo(new char[1]));
@@ -532,7 +532,7 @@ public class CharReaderTest {
             assertEquals(0, reader1.availableTo(CharBuffer.allocate(1)));
             assertEquals(0, reader1.availableTo(CharBuffer.allocate(1), 1));
             // -1
-            CharReader reader2 = CharReader.from(new CharArrayReader(new char[10])).limit(1);
+            CharInput reader2 = CharInput.from(new CharArrayReader(new char[10])).limit(1);
             assertEquals(1, reader2.availableTo(IOKit.nullWriter()));
             assertEquals(-1, reader2.availableTo(IOKit.nullWriter()));
             assertEquals(-1, reader2.availableTo(IOKit.nullWriter(), 1));
@@ -596,61 +596,61 @@ public class CharReaderTest {
         }
 
         // input stream
-        testAvailable(size, src, () -> CharReader.from(new In()), false);
+        testAvailable(size, src, () -> CharInput.from(new In()), false);
         // char array
-        testAvailable(size, src, () -> CharReader.from(src), true);
+        testAvailable(size, src, () -> CharInput.from(src), true);
         // char sequence
-        testAvailable(size, src, () -> CharReader.from(new String(src)), true);
+        testAvailable(size, src, () -> CharInput.from(new String(src)), true);
         // char buffer
-        testAvailable(size, src, () -> CharReader.from(CharBuffer.wrap(src)), true);
+        testAvailable(size, src, () -> CharInput.from(CharBuffer.wrap(src)), true);
         // limited
-        testAvailable(size, src, () -> CharReader.from(new In()).limit(size), false);
-        testAvailable(size, src, () -> CharReader.from(new In()).limit(size + 1), false);
+        testAvailable(size, src, () -> CharInput.from(new In()).limit(size), false);
+        testAvailable(size, src, () -> CharInput.from(new In()).limit(size + 1), false);
         testAvailable(
             size - 1,
             Arrays.copyOf(src, size - 1),
-            () -> CharReader.from(new In()).limit(size - 1),
+            () -> CharInput.from(new In()).limit(size - 1),
             false
         );
-        testAvailable(size, src, () -> CharReader.from(src).limit(size), true);
-        testAvailable(size, src, () -> CharReader.from(src).limit(size + 1), true);
+        testAvailable(size, src, () -> CharInput.from(src).limit(size), true);
+        testAvailable(size, src, () -> CharInput.from(src).limit(size + 1), true);
         testAvailable(
             size - 1,
             Arrays.copyOf(src, size - 1),
-            () -> CharReader.from(src).limit(size - 1),
+            () -> CharInput.from(src).limit(size - 1),
             true
         );
     }
 
     private void testAvailable(
-        int size, char[] src, Supplier<CharReader> supplier, boolean preKnown
+        int size, char[] src, Supplier<CharInput> supplier, boolean preKnown
     ) throws Exception {
         {
             // available
-            CharReader reader = supplier.get();
+            CharInput reader = supplier.get();
             assertFalse(reader.available(0).end());
             assertFalse(reader.available(0).data().hasRemaining());
             if (preKnown) {
-                CharSegment s = reader.available();
+                CharChunk s = reader.available();
                 assertTrue(s.end());
                 assertArrayEquals(BufferKit.copyContent(s.data()), src);
                 assertTrue(reader.available(1).end());
             } else {
-                CharSegment s0 = reader.available();
+                CharChunk s0 = reader.available();
                 assertFalse(s0.end());
                 assertEquals(0, BufferKit.copyContent(s0.data()).length);
                 CharArrayWriter builder = new CharArrayWriter();
                 while (true) {
-                    CharSegment s1 = reader.available();
+                    CharChunk s1 = reader.available();
                     builder.append(s1.data());
-                    CharSegment s2 = reader.available(size);
+                    CharChunk s2 = reader.available(size);
                     builder.append(s2.data());
                     if (s2.end()) {
                         break;
                     }
                 }
                 assertArrayEquals(builder.toCharArray(), src);
-                CharSegment se = reader.available(size);
+                CharChunk se = reader.available(size);
                 assertTrue(se.end());
                 assertFalse(se.data().hasRemaining());
             }
@@ -658,7 +658,7 @@ public class CharReaderTest {
         {
             // to output stream
             CharArrayWriter builder = new CharArrayWriter();
-            CharReader reader1 = supplier.get();
+            CharInput reader1 = supplier.get();
             assertEquals(reader1.availableTo(builder), preKnown ? size : 0);
             while (true) {
                 long readSize = reader1.availableTo(builder);
@@ -668,7 +668,7 @@ public class CharReaderTest {
             }
             assertArrayEquals(builder.toCharArray(), src);
             builder.reset();
-            CharReader reader2 = supplier.get();
+            CharInput reader2 = supplier.get();
             assertEquals(reader2.availableTo(builder, size * 2L), preKnown ? size : 0);
             while (true) {
                 long readSize = reader2.availableTo(builder, size * 2L);
@@ -683,7 +683,7 @@ public class CharReaderTest {
             // to array
             char[] dst = new char[size * 2];
             int c = 0;
-            CharReader reader1 = supplier.get();
+            CharInput reader1 = supplier.get();
             assertEquals(reader1.availableTo(dst), preKnown ? size : 0);
             while (c < size) {
                 long readSize = reader1.availableTo(dst, c, size - c);
@@ -695,7 +695,7 @@ public class CharReaderTest {
             assertArrayEquals(Arrays.copyOf(dst, size), src);
             dst = new char[size * 2];
             c = 0;
-            CharReader reader2 = supplier.get();
+            CharInput reader2 = supplier.get();
             assertEquals(reader2.availableTo(dst), preKnown ? size : 0);
             while (c < size) {
                 long readSize = reader2.availableTo(dst, c, size - c);
@@ -710,7 +710,7 @@ public class CharReaderTest {
             // to buffer
             CharBuffer dst = CharBuffer.allocate(size * 2);
             int c = 0;
-            CharReader reader1 = supplier.get();
+            CharInput reader1 = supplier.get();
             assertEquals(reader1.availableTo(dst), preKnown ? size : 0);
             while (c < size) {
                 long readSize = reader1.availableTo(dst, size * 2);
@@ -723,7 +723,7 @@ public class CharReaderTest {
             assertArrayEquals(BufferKit.read(dst), src);
             dst = CharBuffer.allocate(size * 2);
             c = 0;
-            CharReader reader2 = supplier.get();
+            CharInput reader2 = supplier.get();
             assertEquals(reader2.availableTo(dst), preKnown ? size : 0);
             while (c < size) {
                 long readSize = reader2.availableTo(dst, size * 2);
@@ -750,7 +750,7 @@ public class CharReaderTest {
         char[] data = randomChars(size);
         {
             // input stream
-            CharReader reader = CharReader.from(new CharArrayReader(data));
+            CharInput reader = CharInput.from(new CharArrayReader(data));
             CharBuffer buffer = reader.read();
             assertEquals(buffer == null, size == 0);
             if (buffer != null) {
@@ -760,7 +760,7 @@ public class CharReaderTest {
         }
         {
             // array
-            CharReader reader = CharReader.from(data);
+            CharInput reader = CharInput.from(data);
             CharBuffer buffer = reader.read();
             assertEquals(buffer == null, size == 0);
             if (buffer != null) {
@@ -770,7 +770,7 @@ public class CharReaderTest {
         }
         {
             // sequence
-            CharReader reader = CharReader.from(new String(data));
+            CharInput reader = CharInput.from(new String(data));
             CharBuffer buffer = reader.read();
             assertEquals(buffer == null, size == 0);
             if (buffer != null) {
@@ -780,7 +780,7 @@ public class CharReaderTest {
         }
         {
             // buffer
-            CharReader reader = CharReader.from(CharBuffer.wrap(data));
+            CharInput reader = CharInput.from(CharBuffer.wrap(data));
             CharBuffer buffer = reader.read();
             assertEquals(buffer == null, size == 0);
             if (buffer != null) {
@@ -790,7 +790,7 @@ public class CharReaderTest {
         }
         {
             // limited
-            CharReader reader = CharReader.from(data).limit(size);
+            CharInput reader = CharInput.from(data).limit(size);
             CharBuffer buffer = reader.read();
             assertEquals(buffer == null, size == 0);
             if (buffer != null) {
@@ -808,12 +808,12 @@ public class CharReaderTest {
             // reader
             char[] data = randomChars(dataSize);
             testShareChars(
-                CharReader.from(new CharArrayReader(data)),
+                CharInput.from(new CharArrayReader(data)),
                 CharBuffer.wrap(data),
                 false, false
             );
             testShareChars(
-                CharReader.from(new CharArrayReader(data)).limit(limitSize),
+                CharInput.from(new CharArrayReader(data)).limit(limitSize),
                 CharBuffer.wrap(data, 0, limitSize),
                 false, false
             );
@@ -821,21 +821,21 @@ public class CharReaderTest {
         {
             // char array
             char[] data = randomChars(dataSize);
-            testShareChars(CharReader.from(data), CharBuffer.wrap(data), true, true);
+            testShareChars(CharInput.from(data), CharBuffer.wrap(data), true, true);
             testShareChars(
-                CharReader.from(data).limit(limitSize),
+                CharInput.from(data).limit(limitSize),
                 CharBuffer.wrap(data, 0, limitSize),
                 true, true
             );
             char[] dataPadding = new char[data.length + 66];
             System.arraycopy(data, 0, dataPadding, 33, data.length);
             testShareChars(
-                CharReader.from(dataPadding, 33, data.length),
+                CharInput.from(dataPadding, 33, data.length),
                 CharBuffer.wrap(dataPadding, 33, data.length),
                 true, true
             );
             testShareChars(
-                CharReader.from(dataPadding, 33, data.length).limit(limitSize),
+                CharInput.from(dataPadding, 33, data.length).limit(limitSize),
                 CharBuffer.wrap(dataPadding, 33, limitSize),
                 true, true
             );
@@ -844,9 +844,9 @@ public class CharReaderTest {
             // char sequence
             char[] data = randomChars(dataSize);
             CharSequence dataStr = CharBuffer.wrap(data);
-            testShareChars(CharReader.from(dataStr), CharBuffer.wrap(data), false, true);
+            testShareChars(CharInput.from(dataStr), CharBuffer.wrap(data), false, true);
             testShareChars(
-                CharReader.from(dataStr).limit(limitSize),
+                CharInput.from(dataStr).limit(limitSize),
                 CharBuffer.wrap(data, 0, limitSize),
                 false, true
             );
@@ -854,12 +854,12 @@ public class CharReaderTest {
             System.arraycopy(data, 0, dataPadding, 33, data.length);
             CharSequence dataStrPadding = CharBuffer.wrap(dataPadding);
             testShareChars(
-                CharReader.from(dataStrPadding, 33, 33 + data.length),
+                CharInput.from(dataStrPadding, 33, 33 + data.length),
                 CharBuffer.wrap(dataPadding, 33, data.length),
                 false, true
             );
             testShareChars(
-                CharReader.from(dataStrPadding, 33, 33 + data.length).limit(limitSize),
+                CharInput.from(dataStrPadding, 33, 33 + data.length).limit(limitSize),
                 CharBuffer.wrap(dataPadding, 33, limitSize),
                 false, true
             );
@@ -868,20 +868,20 @@ public class CharReaderTest {
             // char buffer
             char[] data = randomChars(dataSize);
             testShareChars(
-                CharReader.from(CharBuffer.wrap(data)),
+                CharInput.from(CharBuffer.wrap(data)),
                 CharBuffer.wrap(data),
                 true, true
             );
             testShareChars(
-                CharReader.from(CharBuffer.wrap(data)).limit(limitSize),
+                CharInput.from(CharBuffer.wrap(data)).limit(limitSize),
                 CharBuffer.wrap(data, 0, limitSize),
                 true, true
             );
             CharBuffer direct = BufferKit.copyDirect(data);
-            testShareChars(CharReader.from(direct), direct.slice(), true, true);
+            testShareChars(CharInput.from(direct), direct.slice(), true, true);
             direct.clear();
             testShareChars(
-                CharReader.from(direct).limit(limitSize),
+                CharInput.from(direct).limit(limitSize),
                 BufferKit.slice(direct, limitSize),
                 true, true
             );
@@ -889,9 +889,9 @@ public class CharReaderTest {
     }
 
     private void testShareChars(
-        CharReader reader, CharBuffer data, boolean sharedReaderToData, boolean sharedDataToReader
+        CharInput reader, CharBuffer data, boolean sharedReaderToData, boolean sharedDataToReader
     ) {
-        CharSegment segment = reader.read(data.remaining() * 2);
+        CharChunk segment = reader.read(data.remaining() * 2);
         CharBuffer readBuf = segment.data();
         assertEquals(readBuf, data);
         assertTrue(segment.end());
@@ -912,11 +912,11 @@ public class CharReaderTest {
     @Test
     public void testCharsSegment() throws Exception {
         char[] chars = randomChars(64);
-        CharReader reader = CharReader.from(chars);
-        CharSegment segment = reader.read(chars.length * 2);
+        CharInput reader = CharInput.from(chars);
+        CharChunk segment = reader.read(chars.length * 2);
         assertSame(segment.data().array(), chars);
         assertTrue(segment.end());
-        CharSegment segmentCopy = segment.clone();
+        CharChunk segmentCopy = segment.clone();
         assertEquals(segmentCopy.data(), CharBuffer.wrap(chars));
         assertTrue(segmentCopy.end());
         assertNotSame(segmentCopy.data().array(), chars);
@@ -942,77 +942,77 @@ public class CharReaderTest {
             FakeFile file = new FakeFile(bytes);
             InputStream in = IOKit.newInputStream(file, 0);
             IOImplsTest.testReader(
-                CharReader.from(IOKit.newReader(in, CharsKit.defaultCharset())).asReader(),
+                CharInput.from(IOKit.newReader(in, CharsKit.defaultCharset())).asReader(),
                 data,
                 false,
                 true,
                 false
             );
-            testReadToBuilder(CharReader.from(new CharArrayReader(data)), data, builder);
+            testReadToBuilder(CharInput.from(new CharArrayReader(data)), data, builder);
         }
         {
             // array
             IOImplsTest.testReader(
-                CharReader.from(data).asReader(),
+                CharInput.from(data).asReader(),
                 data,
                 false,
                 false,
                 true
             );
-            testReadToBuilder(CharReader.from(data), data, builder);
+            testReadToBuilder(CharInput.from(data), data, builder);
         }
         {
             // string
             IOImplsTest.testReader(
-                CharReader.from(new String(data)).asReader(),
+                CharInput.from(new String(data)).asReader(),
                 data,
                 false,
                 false,
                 true
             );
-            testReadToBuilder(CharReader.from(new String(data)), data, builder);
+            testReadToBuilder(CharInput.from(new String(data)), data, builder);
         }
         {
             // buffer
             IOImplsTest.testReader(
-                CharReader.from(CharBuffer.wrap(data)).asReader(),
+                CharInput.from(CharBuffer.wrap(data)).asReader(),
                 data,
                 false,
                 false,
                 false
             );
-            testReadToBuilder(CharReader.from(CharBuffer.wrap(data)), data, builder);
+            testReadToBuilder(CharInput.from(CharBuffer.wrap(data)), data, builder);
         }
         {
             // limited
             IOImplsTest.testReader(
-                CharReader.from(data).limit(size).asReader(),
+                CharInput.from(data).limit(size).asReader(),
                 data,
                 false,
                 false,
                 true
             );
-            testReadToBuilder(CharReader.from(data).limit(size), data, builder);
+            testReadToBuilder(CharInput.from(data).limit(size), data, builder);
             IOImplsTest.testReader(
-                CharReader.from(data).limit(size - 5).asReader(),
+                CharInput.from(data).limit(size - 5).asReader(),
                 Arrays.copyOf(data, size - 5),
                 false,
                 false,
                 true
             );
-            testReadToBuilder(CharReader.from(data).limit(size - 5), Arrays.copyOf(data, size - 5), builder);
+            testReadToBuilder(CharInput.from(data).limit(size - 5), Arrays.copyOf(data, size - 5), builder);
             IOImplsTest.testReader(
-                CharReader.from(data).limit(size + 5).asReader(),
+                CharInput.from(data).limit(size + 5).asReader(),
                 data,
                 false,
                 false,
                 true
             );
-            testReadToBuilder(CharReader.from(data).limit(size + 5), data, builder);
+            testReadToBuilder(CharInput.from(data).limit(size + 5), data, builder);
         }
     }
 
-    public static void testReadToBuilder(CharReader reader, char[] data, CharArrayWriter builder) {
+    public static void testReadToBuilder(CharInput reader, char[] data, CharArrayWriter builder) {
         builder.reset();
         Reader asIn = reader.asReader();
         reader.readTo(builder, 1);
@@ -1031,47 +1031,47 @@ public class CharReaderTest {
         char[] data = randomChars(size);
         {
             // reader
-            CharReader reader = CharReader.from(new CharArrayReader(data));
+            CharInput reader = CharInput.from(new CharArrayReader(data));
             assertEquals(0, reader.ready());
             reader.read();
             assertEquals(0, reader.ready());
         }
         {
             // array
-            CharReader reader = CharReader.from(data);
+            CharInput reader = CharInput.from(data);
             assertEquals(reader.ready(), size);
             reader.read();
             assertEquals(0, reader.ready());
         }
         {
             // string
-            CharReader reader = CharReader.from(new String(data));
+            CharInput reader = CharInput.from(new String(data));
             assertEquals(reader.ready(), size);
             reader.read();
             assertEquals(0, reader.ready());
         }
         {
             // buffer
-            CharReader reader = CharReader.from(CharBuffer.wrap(data));
+            CharInput reader = CharInput.from(CharBuffer.wrap(data));
             assertEquals(reader.ready(), size);
             reader.read();
             assertEquals(0, reader.ready());
         }
         {
             // limited
-            CharReader reader1 = CharReader.from(data).limit(size);
+            CharInput reader1 = CharInput.from(data).limit(size);
             assertEquals(reader1.ready(), size);
             reader1.read();
             assertEquals(0, reader1.ready());
-            CharReader reader2 = CharReader.from(data).limit(size - 5);
+            CharInput reader2 = CharInput.from(data).limit(size - 5);
             assertEquals(reader2.ready(), size - 5);
             reader2.read();
             assertEquals(0, reader2.ready());
-            CharReader reader3 = CharReader.from(data).limit(size + 5);
+            CharInput reader3 = CharInput.from(data).limit(size + 5);
             assertEquals(reader3.ready(), size);
             reader3.read();
             assertEquals(0, reader3.ready());
-            CharReader reader4 = CharReader.from(new CharArrayReader(data)).limit(size);
+            CharInput reader4 = CharInput.from(new CharArrayReader(data)).limit(size);
             assertEquals(0, reader4.ready());
             reader4.read();
             assertEquals(0, reader4.ready());
@@ -1084,27 +1084,27 @@ public class CharReaderTest {
         tin.nextOp(ScriptedOp.ioException(), 99);
         {
             // mark/reset error
-            CharReader reader = CharReader.from(tin);
+            CharInput reader = CharInput.from(tin);
             assertThrows(IORuntimeException.class, reader::mark);
             assertThrows(IORuntimeException.class, reader::reset);
             assertThrows(IORuntimeException.class, reader::close);
-            reader = CharReader.from(CharBuffer.allocate(1));
+            reader = CharInput.from(CharBuffer.allocate(1));
             assertThrows(IORuntimeException.class, reader::reset);
-            Reader in1 = CharReader.from(CharBuffer.allocate(1)).limit(1).asReader();
+            Reader in1 = CharInput.from(CharBuffer.allocate(1)).limit(1).asReader();
             assertThrows(IOException.class, in1::reset);
         }
         {
             // asReader
-            Reader in2 = CharReader.from(tin).limit(1).asReader();
+            Reader in2 = CharInput.from(tin).limit(1).asReader();
             assertThrows(IOException.class, () -> in2.skip(1));
-            Reader in3 = CharReader.from(tin).limit(1).asReader();
+            Reader in3 = CharInput.from(tin).limit(1).asReader();
             assertThrows(IOException.class, () -> in3.close());
-            Reader in4 = CharReader.from(tin).limit(1).asReader();
+            Reader in4 = CharInput.from(tin).limit(1).asReader();
             assertThrows(IOException.class, () -> in4.mark(1));
             ScriptedReader errIn = new ScriptedReader(new char[0]);
             errIn.nextOp(ScriptedOp.ioException(), 99);
-            assertThrows(IOException.class, () -> CharReader.from(errIn).limit(1).asReader().read());
-            assertThrows(IOException.class, () -> CharReader.from(errIn).limit(1).asReader().read(new char[2]));
+            assertThrows(IOException.class, () -> CharInput.from(errIn).limit(1).asReader().read());
+            assertThrows(IOException.class, () -> CharInput.from(errIn).limit(1).asReader().read(new char[2]));
         }
     }
 }

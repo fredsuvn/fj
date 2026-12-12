@@ -10,8 +10,10 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.io.IOKit;
-import space.sunqian.fj.io.IOMode;
-import space.sunqian.fj.io.IOOperator;
+import space.sunqian.annotation.Nonnull;
+import space.sunqian.fj.io.AbstractWriter;
+import space.sunqian.fj.io.ByteIO;
+import space.sunqian.fj.io.CharIO;
 import space.sunqian.fj.io.IORuntimeException;
 import space.sunqian.fj.io.RuntimeCloseable;
 
@@ -25,10 +27,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.Writer;
+import java.io.StringWriter;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
+import java.nio.channels.WritableByteChannel;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -483,7 +487,6 @@ public class IOTest {
                     throw new Exception();
                 });
             });
-            IOKit.close("");
         }
         {
             // flush
@@ -494,16 +497,11 @@ public class IOTest {
                     throw new IOException();
                 });
             });
-            IOKit.flush("");
         }
         {
-            // mode
-            assertEquals(IOMode.BLOCKING, IOMode.valueOf("BLOCKING"));
-            assertEquals(IOMode.NON_BLOCKING, IOMode.valueOf("NON_BLOCKING"));
-        }
-        {
-            // default io operator
-            assertSame(IOKit.ioOperator(), IOOperator.get(IOKit.bufferSize()));
+            // default io instances
+            assertSame(ByteIO.defaultIO(), ByteIO.of(IOKit.bufferSize()));
+            assertSame(CharIO.defaultIO(), CharIO.of(IOKit.bufferSize()));
         }
         {
             // writer
@@ -819,5 +817,134 @@ public class IOTest {
         }
         X x = new X();
         x.close();
+    }
+
+    @Test
+    public void testByteAndCharIOWrite() throws Exception {
+        ByteIO byteIO = ByteIO.defaultIO();
+        byte[] data = {1, 2, 3, 4};
+        {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byteIO.write(data, out);
+            assertArrayEquals(data, out.toByteArray());
+        }
+        {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byteIO.write(data, 1, 2, out);
+            assertArrayEquals(new byte[]{2, 3}, out.toByteArray());
+        }
+        {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byteIO.write(ByteBuffer.wrap(data), out);
+            assertArrayEquals(data, out.toByteArray());
+        }
+        {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            WritableByteChannel channel = Channels.newChannel(out);
+            byteIO.write(data, channel);
+            assertArrayEquals(data, out.toByteArray());
+        }
+        {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            WritableByteChannel channel = Channels.newChannel(out);
+            byteIO.write(ByteBuffer.wrap(data), channel);
+            assertArrayEquals(data, out.toByteArray());
+        }
+        {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byteIO.write("abc", out);
+            assertEquals("abc", out.toString(CharsKit.defaultCharset().name()));
+        }
+        {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byteIO.write("abc", CharsKit.UTF_8, out);
+            assertEquals("abc", out.toString(CharsKit.UTF_8.name()));
+        }
+        {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            WritableByteChannel channel = Channels.newChannel(out);
+            byteIO.write("abc", channel);
+            assertEquals("abc", out.toString(CharsKit.defaultCharset().name()));
+        }
+        {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            WritableByteChannel channel = Channels.newChannel(out);
+            byteIO.write("abc", CharsKit.UTF_8, channel);
+            assertEquals("abc", out.toString(CharsKit.UTF_8.name()));
+        }
+
+        CharIO charIO = CharIO.defaultIO();
+        char[] chars = {'a', 'b', 'c'};
+        {
+            StringBuilder builder = new StringBuilder();
+            charIO.write(chars, builder);
+            assertEquals("abc", builder.toString());
+        }
+        {
+            StringBuilder builder = new StringBuilder();
+            charIO.write(chars, 1, 1, builder);
+            assertEquals("b", builder.toString());
+        }
+        {
+            StringWriter writer = new StringWriter();
+            charIO.write(chars, writer);
+            assertEquals("abc", writer.toString());
+        }
+        {
+            StringWriter writer = new StringWriter();
+            charIO.write("abc", writer);
+            assertEquals("abc", writer.toString());
+        }
+        {
+            StringBuilder builder = new StringBuilder();
+            charIO.write("abc", builder);
+            assertEquals("abc", builder.toString());
+        }
+        {
+            char[] result = new char[3];
+            Writer writer = new AbstractWriter() {
+                @Override
+                protected void doWrite(char @Nonnull [] cbuf, int off, int len) {
+                    System.arraycopy(cbuf, off, result, 0, len);
+                }
+
+                @Override
+                public void close() {
+                }
+
+                @Override
+                public void flush() {
+                }
+            };
+            writer.write("abc");
+            assertArrayEquals(chars, result);
+        }
+        {
+            Writer writer = IOKit.newWriter(CharBuffer.allocate(1));
+            assertThrows(IOException.class, () -> writer.write("ab"));
+            assertThrows(IOException.class, () -> writer.write(new char[]{'a', 'b'}));
+        }
+        {
+            assertThrows(IORuntimeException.class, () -> charIO.write(chars, new ThrowingAppender()));
+            assertThrows(IORuntimeException.class, () -> charIO.write("abc", new ThrowingAppender()));
+        }
+        {
+            Writer writer = new Writer() {
+                @Override
+                public void write(char @Nonnull [] cbuf, int off, int len) throws IOException {
+                    throw new IOException("test");
+                }
+
+                @Override
+                public void flush() {
+                }
+
+                @Override
+                public void close() {
+                }
+            };
+            assertThrows(IORuntimeException.class, () -> charIO.write(chars, writer));
+            assertThrows(IORuntimeException.class, () -> charIO.write("abc", writer));
+        }
     }
 }

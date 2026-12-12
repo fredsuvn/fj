@@ -15,53 +15,53 @@ import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.WritableByteChannel;
 
-final class ByteReaderBack {
+final class ByteInputBack {
 
-    static @Nonnull ByteReader of(@Nonnull InputStream src, int bufSize) throws IllegalArgumentException {
+    static @Nonnull ByteInput of(@Nonnull InputStream src, int bufSize) throws IllegalArgumentException {
         IOChecker.checkBufSize(bufSize);
         return new ByteStreamReader(src, bufSize);
     }
 
-    static @Nonnull ByteReader of(@Nonnull ReadableByteChannel src, int bufSize) throws IllegalArgumentException {
+    static @Nonnull ByteInput of(@Nonnull ReadableByteChannel src, int bufSize) throws IllegalArgumentException {
         IOChecker.checkBufSize(bufSize);
         return new ByteChannelReader(src, bufSize);
     }
 
-    static @Nonnull ByteReader of(byte @Nonnull [] src, int off, int len) throws IndexOutOfBoundsException {
+    static @Nonnull ByteInput of(byte @Nonnull [] src, int off, int len) throws IndexOutOfBoundsException {
         IOChecker.checkOffLen(off, len, src.length);
         return new ByteArrayReader(src, off, len);
     }
 
-    static @Nonnull ByteReader of(@Nonnull ByteBuffer src) {
+    static @Nonnull ByteInput of(@Nonnull ByteBuffer src) {
         return new ByteBufferReader(src);
     }
 
-    static @Nonnull ByteReader limit(@Nonnull ByteReader reader, long limit) throws IllegalArgumentException {
+    static @Nonnull ByteInput limit(@Nonnull ByteInput reader, long limit) throws IllegalArgumentException {
         IOChecker.checkLimit(limit);
         return new LimitedReader(reader, limit);
     }
 
-    static @Nonnull ByteSegment newSeg(@Nonnull ByteBuffer data, boolean end) {
-        return new ByteSegmentImpl(data, end);
+    static @Nonnull ByteChunk newSeg(@Nonnull ByteBuffer data, boolean end) {
+        return new ByteChunkImpl(data, end);
     }
 
-    static @Nonnull ByteSegment emptySeg(boolean end) {
-        return end ? ByteSegmentImpl.EMPTY_END : ByteSegmentImpl.EMPTY_SEG;
+    static @Nonnull ByteChunk emptySeg(boolean end) {
+        return end ? ByteChunkImpl.EMPTY_END : ByteChunkImpl.EMPTY_SEG;
     }
 
-    static @Nonnull InputStream asInputStream(@Nonnull ByteReader reader) {
+    static @Nonnull InputStream asInputStream(@Nonnull ByteInput reader) {
         return new AsInputStream(reader);
     }
 
-    private static final class ByteSegmentImpl implements ByteSegment {
+    private static final class ByteChunkImpl implements ByteChunk {
 
-        private static final @Nonnull ByteSegmentImpl EMPTY_END = new ByteSegmentImpl(BytesKit.emptyBuffer(), true);
-        private static final @Nonnull ByteSegmentImpl EMPTY_SEG = new ByteSegmentImpl(BytesKit.emptyBuffer(), false);
+        private static final @Nonnull ByteChunkImpl EMPTY_END = new ByteChunkImpl(BytesKit.emptyBuffer(), true);
+        private static final @Nonnull ByteChunkImpl EMPTY_SEG = new ByteChunkImpl(BytesKit.emptyBuffer(), false);
 
         private final @Nonnull ByteBuffer data;
         private final boolean end;
 
-        private ByteSegmentImpl(@Nonnull ByteBuffer data, boolean end) {
+        private ByteChunkImpl(@Nonnull ByteBuffer data, boolean end) {
             this.data = data;
             this.end = end;
         }
@@ -78,7 +78,7 @@ final class ByteReaderBack {
 
         @SuppressWarnings("MethodDoesntCallSuperMethod")
         @Override
-        public @Nonnull ByteSegment clone() {
+        public @Nonnull ByteChunk clone() {
             ByteBuffer copy = ByteBuffer.allocate(data.remaining());
             int pos = data.position();
             int limit = data.limit();
@@ -86,11 +86,11 @@ final class ByteReaderBack {
             data.position(pos);
             data.limit(limit);
             copy.flip();
-            return new ByteSegmentImpl(copy, end);
+            return new ByteChunkImpl(copy, end);
         }
     }
 
-    private static final class ByteStreamReader implements ByteReader {
+    private static final class ByteStreamReader implements ByteInput {
 
         private final @Nonnull InputStream src;
         private final int bufSize;
@@ -110,13 +110,13 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteSegment read(int len) throws IllegalArgumentException, IORuntimeException {
+        public @Nonnull ByteChunk read(int len) throws IllegalArgumentException, IORuntimeException {
             IOChecker.checkLen(len);
             byte[] data = IOKit.read0(src, len, bufSize, IOChecker.endChecker());
             if (data == null) {
-                return ByteSegment.empty(true);
+                return ByteChunk.empty(true);
             }
-            return ByteSegment.of(ByteBuffer.wrap(data), data.length < len);
+            return ByteChunk.of(ByteBuffer.wrap(data), data.length < len);
         }
 
         @Override
@@ -200,22 +200,22 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteSegment available(int len) throws IllegalArgumentException, IORuntimeException {
+        public @Nonnull ByteChunk available(int len) throws IllegalArgumentException, IORuntimeException {
             IOChecker.checkLen(len);
             byte[] data = IOKit.read0(src, len, bufSize, IOChecker.availableChecker());
             if (data == null) {
-                return ByteSegment.empty(true);
+                return ByteChunk.empty(true);
             }
-            return ByteSegment.of(ByteBuffer.wrap(data), false);
+            return ByteChunk.of(ByteBuffer.wrap(data), false);
         }
 
         @Override
-        public @Nonnull ByteSegment available() throws IORuntimeException {
+        public @Nonnull ByteChunk available() throws IORuntimeException {
             byte[] data = IOKit.read0(src, bufSize, IOChecker.availableChecker());
             if (data == null) {
-                return ByteSegment.empty(true);
+                return ByteChunk.empty(true);
             }
-            return ByteSegment.of(ByteBuffer.wrap(data), false);
+            return ByteChunk.of(ByteBuffer.wrap(data), false);
         }
 
         @Override
@@ -350,7 +350,7 @@ final class ByteReaderBack {
         }
     }
 
-    private static final class ByteChannelReader implements ByteReader {
+    private static final class ByteChannelReader implements ByteInput {
 
         private final @Nonnull ReadableByteChannel src;
         private final int bufSize;
@@ -366,13 +366,13 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteSegment read(int len) throws IllegalArgumentException, IORuntimeException {
+        public @Nonnull ByteChunk read(int len) throws IllegalArgumentException, IORuntimeException {
             IOChecker.checkLen(len);
             ByteBuffer data = IOKit.read0(src, len, bufSize, IOChecker.endChecker());
             if (data == null) {
-                return ByteSegment.empty(true);
+                return ByteChunk.empty(true);
             }
-            return ByteSegment.of(data, data.remaining() < len);
+            return ByteChunk.of(data, data.remaining() < len);
         }
 
         @Override
@@ -446,22 +446,22 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteSegment available(int len) throws IllegalArgumentException, IORuntimeException {
+        public @Nonnull ByteChunk available(int len) throws IllegalArgumentException, IORuntimeException {
             IOChecker.checkLen(len);
             ByteBuffer data = IOKit.read0(src, len, bufSize, IOChecker.availableChecker());
             if (data == null) {
-                return ByteSegment.empty(true);
+                return ByteChunk.empty(true);
             }
-            return ByteSegment.of(data, false);
+            return ByteChunk.of(data, false);
         }
 
         @Override
-        public @Nonnull ByteSegment available() throws IORuntimeException {
+        public @Nonnull ByteChunk available() throws IORuntimeException {
             ByteBuffer data = IOKit.read0(src, bufSize, IOChecker.availableChecker());
             if (data == null) {
-                return ByteSegment.empty(true);
+                return ByteChunk.empty(true);
             }
-            return ByteSegment.of(data, false);
+            return ByteChunk.of(data, false);
         }
 
         @Override
@@ -587,10 +587,10 @@ final class ByteReaderBack {
         }
     }
 
-    private static abstract class InMemoryReader implements ByteReader {
+    private static abstract class InMemoryReader implements ByteInput {
 
         @Override
-        public @Nonnull ByteSegment available(int len) throws IllegalArgumentException, IORuntimeException {
+        public @Nonnull ByteChunk available(int len) throws IllegalArgumentException, IORuntimeException {
             return read(len);
         }
 
@@ -655,19 +655,19 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteSegment read(int len) throws IllegalArgumentException {
+        public @Nonnull ByteChunk read(int len) throws IllegalArgumentException {
             IOChecker.checkLen(len);
             if (len == 0) {
-                return ByteSegment.empty(false);
+                return ByteChunk.empty(false);
             }
             if (pos == end) {
-                return ByteSegment.empty(true);
+                return ByteChunk.empty(true);
             }
             int remaining = end - pos;
             int actualLen = Math.min(remaining, len);
             ByteBuffer data = ByteBuffer.wrap(src, pos, actualLen).slice();
             pos += actualLen;
-            return ByteSegment.of(data, remaining <= len);
+            return ByteChunk.of(data, remaining <= len);
         }
 
         @Override
@@ -831,7 +831,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteSegment available() throws IORuntimeException {
+        public @Nonnull ByteChunk available() throws IORuntimeException {
             return read(end - pos);
         }
 
@@ -869,13 +869,13 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteSegment read(int len) throws IllegalArgumentException, IORuntimeException {
+        public @Nonnull ByteChunk read(int len) throws IllegalArgumentException, IORuntimeException {
             IOChecker.checkLen(len);
             if (len == 0) {
-                return ByteSegment.empty(false);
+                return ByteChunk.empty(false);
             }
             if (!src.hasRemaining()) {
-                return ByteSegment.empty(true);
+                return ByteChunk.empty(true);
             }
             int pos = src.position();
             int limit = src.limit();
@@ -884,7 +884,7 @@ final class ByteReaderBack {
             ByteBuffer data = src.slice();
             src.position(newPos);
             src.limit(limit);
-            return ByteSegment.of(data, newPos >= limit);
+            return ByteChunk.of(data, newPos >= limit);
         }
 
         @Override
@@ -963,7 +963,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteSegment available() throws IORuntimeException {
+        public @Nonnull ByteChunk available() throws IORuntimeException {
             return read(src.remaining());
         }
 
@@ -991,15 +991,15 @@ final class ByteReaderBack {
         }
     }
 
-    private static final class LimitedReader implements ByteReader {
+    private static final class LimitedReader implements ByteInput {
 
-        private final @Nonnull ByteReader src;
+        private final @Nonnull ByteInput src;
         private final long limit;
 
         private long pos = 0;
         private long mark = 0;
 
-        private LimitedReader(@Nonnull ByteReader src, long limit) {
+        private LimitedReader(@Nonnull ByteInput src, long limit) {
             this.src = src;
             this.limit = limit;
         }
@@ -1010,7 +1010,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteSegment read(int len) throws IllegalArgumentException, IORuntimeException {
+        public @Nonnull ByteChunk read(int len) throws IllegalArgumentException, IORuntimeException {
             return read(len, false);
         }
 
@@ -1154,12 +1154,12 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteSegment available(int len) throws IllegalArgumentException, IORuntimeException {
+        public @Nonnull ByteChunk available(int len) throws IllegalArgumentException, IORuntimeException {
             return read(len, true);
         }
 
         @Override
-        public @Nonnull ByteSegment available() throws IORuntimeException {
+        public @Nonnull ByteChunk available() throws IORuntimeException {
             return available(MathKit.safeInt(limit - pos));
         }
 
@@ -1280,16 +1280,16 @@ final class ByteReaderBack {
             return readSize;
         }
 
-        private @Nonnull ByteSegment read(int len, boolean available) throws IllegalArgumentException, IORuntimeException {
+        private @Nonnull ByteChunk read(int len, boolean available) throws IllegalArgumentException, IORuntimeException {
             IOChecker.checkLen(len);
             if (len == 0) {
-                return ByteSegment.empty(false);
+                return ByteChunk.empty(false);
             }
             if (pos >= limit) {
-                return ByteSegment.empty(true);
+                return ByteChunk.empty(true);
             }
             int maxLen = (int) Math.min(len, limit - pos);
-            ByteSegment segment = available ? src.available(maxLen) : src.read(maxLen);
+            ByteChunk segment = available ? src.available(maxLen) : src.read(maxLen);
             pos += segment.data().remaining();
             if (!segment.end()) {
                 if (pos >= limit) {
@@ -1322,12 +1322,12 @@ final class ByteReaderBack {
         }
     }
 
-    private static final class AsInputStream extends DoReadStream {
+    private static final class AsInputStream extends AbstractInputStream {
 
-        private final @Nonnull ByteReader in;
+        private final @Nonnull ByteInput in;
         private byte[] oneByte;
 
-        private AsInputStream(@Nonnull ByteReader in) {
+        private AsInputStream(@Nonnull ByteInput in) {
             this.in = in;
         }
 
@@ -1399,6 +1399,6 @@ final class ByteReaderBack {
         }
     }
 
-    private ByteReaderBack() {
+    private ByteInputBack() {
     }
 }

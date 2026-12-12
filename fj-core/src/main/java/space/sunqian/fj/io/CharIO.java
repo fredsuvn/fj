@@ -5,6 +5,7 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
 
 import java.io.Reader;
+import java.io.Writer;
 import java.nio.CharBuffer;
 
 /**
@@ -13,7 +14,27 @@ import java.nio.CharBuffer;
  * @author sunqian
  */
 @ThreadSafe
-public interface CharIOOperator {
+public interface CharIO {
+
+    /**
+     * Returns the default {@link CharIO} instance.
+     *
+     * @return the default {@link CharIO} instance
+     */
+    static @Nonnull CharIO defaultIO() {
+        return CharIOBack.defaultIO();
+    }
+
+    /**
+     * Returns a new {@link CharIO} instance with the given buffer size.
+     *
+     * @param bufferSize the given buffer size, must be {@code > 0}
+     * @return a new {@link CharIO} instance with the given buffer size
+     * @throws IllegalArgumentException if the buffer size is not positive
+     */
+    static @Nonnull CharIO of(int bufferSize) throws IllegalArgumentException {
+        return CharIOBack.of(bufferSize);
+    }
 
     /**
      * Returns the buffer size for I/O operations.
@@ -412,4 +433,64 @@ public interface CharIOOperator {
         IOChecker.checkLen(len);
         return IOKit.readTo0(src, dst, len, IOChecker.availableChecker());
     }
+
+    /**
+     * Writes all chars to the given appendable.
+     *
+     * @param src the given chars
+     * @param dst the destination appendable
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    default void write(char @Nonnull [] src, @Nonnull Appendable dst) throws IORuntimeException {
+        CharIOBack.write(src, 0, src.length, dst);
+    }
+
+    /**
+     * Writes a range of chars to the given appendable.
+     *
+     * @param src the given chars
+     * @param off the start offset
+     * @param len the number of chars to write
+     * @param dst the destination appendable
+     * @throws IndexOutOfBoundsException if the range is out of bounds
+     * @throws IORuntimeException        if an I/O error occurs
+     */
+    default void write(
+        char @Nonnull [] src, int off, int len, @Nonnull Appendable dst
+    ) throws IndexOutOfBoundsException, IORuntimeException {
+        CharIOBack.write(src, off, len, dst);
+    }
+
+    /**
+     * Writes all chars to the given writer.
+     *
+     * @param src the given chars
+     * @param dst the destination writer
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    default void write(char @Nonnull [] src, @Nonnull Writer dst) throws IORuntimeException {
+        CharIOBack.write(src, 0, src.length, dst);
+    }
+
+    /**
+     * Writes the given string to the given appendable.
+     *
+     * @param src the given string
+     * @param dst the destination appendable
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    default void write(@Nonnull String src, @Nonnull Appendable dst) throws IORuntimeException {
+        CharIOBack.write(src, dst);
+    }
+
+    /**
+     * Writes the given string to the given writer.
+     *
+     * @param src the given string
+     * @param dst the destination writer
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    default void write(@Nonnull String src, @Nonnull Writer dst) throws IORuntimeException {
+        CharIOBack.write(src, dst);
+      }
 }

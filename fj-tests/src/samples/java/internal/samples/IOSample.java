@@ -1,13 +1,12 @@
 package internal.samples;
 
-import space.sunqian.fj.io.ByteIOOperator;
-import space.sunqian.fj.io.ByteReader;
-import space.sunqian.fj.io.ByteSegment;
-import space.sunqian.fj.io.CharIOOperator;
-import space.sunqian.fj.io.CharReader;
-import space.sunqian.fj.io.CharSegment;
+import space.sunqian.fj.io.ByteChunk;
+import space.sunqian.fj.io.ByteIO;
+import space.sunqian.fj.io.ByteInput;
+import space.sunqian.fj.io.CharChunk;
+import space.sunqian.fj.io.CharIO;
+import space.sunqian.fj.io.CharInput;
 import space.sunqian.fj.io.IOKit;
-import space.sunqian.fj.io.IOOperator;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -23,10 +22,10 @@ import java.nio.charset.StandardCharsets;
  * Use Cases:
  * <ul>
  *   <li>
- *     ByteReader and CharReader usage for reading data
+ *     ByteInput and CharInput usage for reading data
  *   </li>
  *   <li>
- *     ByteIOOperator and CharIOOperator usage for advanced IO operations
+ *     ByteIO and CharIO usage for advanced IO operations
  *   </li>
  *   <li>
  *     BytesBuilder and CharsBuilder usage for building data
@@ -36,48 +35,48 @@ import java.nio.charset.StandardCharsets;
  * Key Classes:
  * <ul>
  *   <li>
- *     {@link ByteReader}: Byte reader for reading byte data from various sources
+ *     {@link ByteInput}: Byte reader for reading byte data from various sources
  *   </li>
  *   <li>
- *     {@link CharReader}: Char reader for reading character data from various sources
+ *     {@link CharInput}: Char reader for reading character data from various sources
  *   </li>
  *   <li>
- *     {@link ByteIOOperator}: Byte IO operator for advanced byte operations like transfer
+ *     {@link ByteIO}: Byte IO operator for advanced byte operations like transfer
  *   </li>
  *   <li>
- *     {@link CharIOOperator}: Char IO operator for advanced character operations like transfer
+ *     {@link CharIO}: Char IO operator for advanced character operations like transfer
  *   </li>
  * </ul>
  */
 public class IOSample {
 
     public static void main(String[] args) throws Exception {
-        demonstrateByteReader();
-        demonstrateCharReader();
-        demonstrateByteIOOperator();
-        demonstrateCharIOOperator();
+        demonstrateByteInput();
+        demonstrateCharInput();
+        demonstrateByteIO();
+        demonstrateCharIO();
     }
 
     /**
-     * Demonstrates ByteReader usage for reading byte data.
+     * Demonstrates ByteInput usage for reading byte data.
      */
-    public static void demonstrateByteReader() {
-        System.out.println("=== ByteReader Usage ===");
+    public static void demonstrateByteInput() {
+        System.out.println("=== ByteInput Usage ===");
 
         try {
             // Create sample byte data
-            byte[] sampleData = "Hello, ByteReader!\nThis is a test with multiple lines.\nLine 3 here.\n".getBytes(StandardCharsets.UTF_8);
+            byte[] sampleData = "Hello, ByteInput!\nThis is a test with multiple lines.\nLine 3 here.\n".getBytes(StandardCharsets.UTF_8);
             ByteArrayInputStream inputStream = new ByteArrayInputStream(sampleData);
 
-            // Create ByteReader from input stream
-            ByteReader byteReader = ByteReader.from(inputStream);
+            // Create ByteInput from input stream
+            ByteInput byteInput = ByteInput.from(inputStream);
 
             // Example 1: Read all data at once
             System.out.println("Example 1: Read all data at once");
             byte[] buffer = new byte[1024];
             int totalRead = 0;
             int read;
-            while ((read = byteReader.readTo(buffer)) != -1) {
+            while ((read = byteInput.readTo(buffer)) != -1) {
                 System.out.write(buffer, 0, read);
                 totalRead += read;
             }
@@ -85,12 +84,12 @@ public class IOSample {
 
             // Reset input stream for next example
             inputStream.reset();
-            byteReader = ByteReader.from(inputStream);
+            byteInput = ByteInput.from(inputStream);
 
             // Example 2: Read with specified length
             System.out.println("\nExample 2: Read with specified length");
-            ByteSegment segment = byteReader.read(20);
-            byte[] segmentData = segment.array();
+            ByteChunk chunk = byteInput.read(20);
+            byte[] segmentData = chunk.array();
             System.out.println("Read segment: " + new String(segmentData, StandardCharsets.UTF_8));
 
         } catch (Exception e) {
@@ -99,25 +98,25 @@ public class IOSample {
     }
 
     /**
-     * Demonstrates CharReader usage for reading character data.
+     * Demonstrates CharInput usage for reading character data.
      */
-    public static void demonstrateCharReader() {
-        System.out.println("\n=== CharReader Usage ===");
+    public static void demonstrateCharInput() {
+        System.out.println("\n=== CharInput Usage ===");
 
         try {
             // Create sample char data
-            String sampleData = "Hello, CharReader!\nThis is a test with multiple lines.\nLine 3 here.\n";
+            String sampleData = "Hello, CharInput!\nThis is a test with multiple lines.\nLine 3 here.\n";
             StringReader reader = new StringReader(sampleData);
 
-            // Create CharReader from string reader
-            CharReader charReader = CharReader.from(reader);
+            // Create CharInput from string reader
+            CharInput charInput = CharInput.from(reader);
 
             // Example 1: Read all data at once
             System.out.println("Example 1: Read all data at once");
             char[] buffer = new char[1024];
             int totalRead = 0;
             int read;
-            while ((read = charReader.readTo(buffer)) != -1) {
+            while ((read = charInput.readTo(buffer)) != -1) {
                 System.out.print(new String(buffer, 0, read));
                 totalRead += read;
             }
@@ -125,12 +124,12 @@ public class IOSample {
 
             // Reset reader for next example
             reader.reset();
-            charReader = CharReader.from(reader);
+            charInput = CharInput.from(reader);
 
             // Example 2: Read with specified length
             System.out.println("\nExample 2: Read with specified length");
-            CharSegment segment = charReader.read(20);
-            char[] segmentData = segment.array();
+            CharChunk chunk = charInput.read(20);
+            char[] segmentData = chunk.array();
             System.out.println("Read segment: " + new String(segmentData));
 
         } catch (Exception e) {
@@ -139,23 +138,23 @@ public class IOSample {
     }
 
     /**
-     * Demonstrates ByteIOOperator usage for advanced byte operations.
+     * Demonstrates ByteIO usage for advanced byte operations.
      */
-    public static void demonstrateByteIOOperator() {
-        System.out.println("\n=== ByteIOOperator Usage ===");
+    public static void demonstrateByteIO() {
+        System.out.println("\n=== ByteIO Usage ===");
 
         try {
             // Create sample byte data
-            byte[] sampleData = "Hello, ByteIOOperator!\nThis is a test.\n".getBytes(StandardCharsets.UTF_8);
+            byte[] sampleData = "Hello, ByteIO!\nThis is a test.\n".getBytes(StandardCharsets.UTF_8);
             ByteArrayInputStream inputStream = new ByteArrayInputStream(sampleData);
             ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
-            // Create ByteIOOperator
-            ByteIOOperator byteIOOperator = IOOperator.get(IOKit.bufferSize());
+            // Create ByteIO
+            ByteIO byteIO = ByteIO.of(IOKit.bufferSize());
 
             // Example 1: Transfer data from input to output
             System.out.println("Example 1: Transfer data from input to output");
-            long transferred = byteIOOperator.readTo(inputStream, outputStream);
+            long transferred = byteIO.readTo(inputStream, outputStream);
             System.out.println("Transferred " + transferred + " bytes");
             System.out.println("Transferred data: " + outputStream.toString(StandardCharsets.UTF_8));
 
@@ -169,23 +168,23 @@ public class IOSample {
     }
 
     /**
-     * Demonstrates CharIOOperator usage for advanced character operations.
+     * Demonstrates CharIO usage for advanced character operations.
      */
-    public static void demonstrateCharIOOperator() {
-        System.out.println("\n=== CharIOOperator Usage ===");
+    public static void demonstrateCharIO() {
+        System.out.println("\n=== CharIO Usage ===");
 
         try {
             // Create sample char data
-            String sampleData = "Hello, CharIOOperator!\nThis is a test.\n";
+            String sampleData = "Hello, CharIO!\nThis is a test.\n";
             StringReader reader = new StringReader(sampleData);
             StringWriter writer = new StringWriter();
 
-            // Create CharIOOperator
-            CharIOOperator charIOOperator = IOOperator.get(IOKit.bufferSize());
+            // Create CharIO
+            CharIO charIO = CharIO.of(IOKit.bufferSize());
 
             // Example 1: Transfer data from reader to writer
             System.out.println("Example 1: Transfer data from reader to writer");
-            long transferred = charIOOperator.readTo(reader, writer);
+            long transferred = charIO.readTo(reader, writer);
             System.out.println("Transferred " + transferred + " chars");
             System.out.println("Transferred data: " + writer.toString());
 

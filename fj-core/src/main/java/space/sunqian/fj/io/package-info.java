@@ -5,15 +5,16 @@
  * <ul>
  *     <li>{@link IOKit}</li>
  *     <li>{@link BufferKit}</li>
+ *     <li>{@link FileKit}</li>
  * </ul>
- * The {@code IOKit} is based on the core I/O operator interface: {@link IOOperator}.
+ * Core IO operations are provided by {@link ByteIO} and {@link CharIO}.
  * In addition, this package provides convenient data reading interfaces to simplify the complexity of reading.
- * Here are data reading related interfaces:
+ * Here are the data reading related interfaces:
  * <ul>
- *     <li>{@link ByteReader}</li>
- *     <li>{@link CharReader}</li>
- *     <li>{@link ByteSegment}</li>
- *     <li>{@link CharSegment}</li>
+ *     <li>{@link ByteInput}</li>
+ *     <li>{@link CharInput}</li>
+ *     <li>{@link ByteChunk}</li>
+ *     <li>{@link CharChunk}</li>
  * </ul>
  * This package also provides data transformation interfaces that can be used for complex data transformations:
  * <ul>
@@ -24,15 +25,14 @@
  * </ul>
  * These abstract classes are used to implement IO streams with minimal effort.
  * <ul>
- *     <li>{@link DoReadStream}</li>
- *     <li>{@link DoReadReader}</li>
- *     <li>{@link DoWriteStream}</li>
- *     <li>{@link DoWriteWriter}</li>
+ *     <li>{@link AbstractInputStream}</li>
+ *     <li>{@link AbstractReader}</li>
+ *     <li>{@link AbstractOutputStream}</li>
+ *     <li>{@link AbstractWriter}</li>
  * </ul>
  * Subpackages:
  * <ul>
- *     <li>{@link space.sunqian.fs.io.file}</li>
- *     <li>{@link space.sunqian.fs.io.communicate}</li>
+ *     <li>{@link space.sunqian.fj.io.communicate}</li>
  * </ul>
  */
 package space.sunqian.fj.io;

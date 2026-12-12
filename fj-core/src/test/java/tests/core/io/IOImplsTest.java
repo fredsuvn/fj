@@ -1,21 +1,20 @@
 package tests.core.io;
 
-import static internal.test.FjTester.*;
-
-import internal.test.io.scripted.ScriptedOp;
 import internal.test.io.scripted.ScriptedInputStream;
+import internal.test.io.scripted.ScriptedOp;
 import internal.test.io.scripted.ScriptedReader;
+import internal.test.io.tester.IOTester;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.lang.MRef;
-import space.sunqian.fj.io.ByteReader;
-import space.sunqian.fj.io.CharReader;
-import space.sunqian.fj.io.DoReadReader;
-import space.sunqian.fj.io.DoReadStream;
-import space.sunqian.fj.io.DoWriteStream;
-import space.sunqian.fj.io.DoWriteWriter;
+import space.sunqian.fj.io.ByteInput;
+import space.sunqian.fj.io.CharInput;
+import space.sunqian.fj.io.AbstractReader;
+import space.sunqian.fj.io.AbstractInputStream;
+import space.sunqian.fj.io.AbstractOutputStream;
+import space.sunqian.fj.io.AbstractWriter;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
 
@@ -23,6 +22,8 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.CharArrayReader;
 import java.io.CharArrayWriter;
+import java.io.FilterOutputStream;
+import java.io.FilterWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -36,7 +37,18 @@ import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CharsetEncoder;
 import java.nio.charset.CoderResult;
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicReference;
 
+import static internal.test.FjTester.randomBytes;
+import static internal.test.FjTester.randomChars;
+import static internal.test.io.tester.IOTester.closeable;
+import static internal.test.io.tester.IOTester.dataSize;
+import static internal.test.io.tester.IOTester.exactAvailable;
+import static internal.test.io.tester.IOTester.exactReady;
+import static internal.test.io.tester.IOTester.negativeSkipThrows;
+import static internal.test.io.tester.IOTester.nullStringWriteThrows;
+import static internal.test.io.tester.IOTester.offsets;
+import static internal.test.io.tester.IOTester.resetWithoutMarkThrows;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -64,8 +76,8 @@ public class IOImplsTest {
         // limited
         testLimitedInputStream();
 
-        // ByteReader
-        testByteReaderAsInputStream();
+        // ByteInput
+        testByteInputAsInputStreamError();
     }
 
     private void testEmptyInputStream() throws Exception {
@@ -101,10 +113,10 @@ public class IOImplsTest {
         );
     }
 
-    private void testByteReaderAsInputStream() throws Exception {
+    private void testByteInputAsInputStreamError() throws Exception {
         ScriptedInputStream tin = new ScriptedInputStream(new byte[0]);
         tin.nextOp(ScriptedOp.ioException(), 99);
-        ByteReader reader = ByteReader.from(tin);
+        ByteInput reader = ByteInput.from(tin);
         InputStream in = reader.asInputStream();
         assertThrows(IOException.class, in::read);
         assertThrows(IOException.class, () -> in.read(new byte[10]));
@@ -116,9 +128,12 @@ public class IOImplsTest {
     private void testInputStream(int dataSize) throws Exception {
         {
             // bytes
-            byte[] data = randomBytes(dataSize);
-            testInputStream(IOKit.newInputStream(data), data, true, false, false);
-            data = randomBytes(dataSize + 12);
+            IOTester.testInputStream(
+                data -> IOKit.newInputStream(data),
+                dataSize(dataSize), exactAvailable(true), closeable(false), resetWithoutMarkThrows(false)
+            );
+            assertThrows(IOException.class, () -> IOKit.newInputStream(new byte[1]).reset());
+            byte[] data = randomBytes(dataSize + 12);
             testInputStream(
                 IOKit.newInputStream(data, 6, dataSize),
                 Arrays.copyOfRange(data, 6, data.length - 6),
@@ -127,79 +142,84 @@ public class IOImplsTest {
         }
         {
             // buffer
-            byte[] data = randomBytes(dataSize);
-            ByteBuffer buffer = ByteBuffer.wrap(data);
-            InputStream bufferIn = IOKit.newInputStream(buffer);
-            testInputStream(bufferIn, data, true, false, false);
-        }
-        {
-            // file
-            byte[] data = randomBytes(dataSize + 6);
-            RandomAccessFile raf = new FakeFile(data);
-            InputStream rafIn = IOKit.newInputStream(raf, 6);
-            testInputStream(rafIn, Arrays.copyOfRange(data, 6, data.length), true, true, false);
-            rafIn.mark(66);
-            // assertThrows(IORuntimeException.class, () -> rafIn.mark(66));
-        }
-        {
-            // chars
-            char[] chars = randomChars(dataSize, '0', '9');
-            byte[] charBytes = new String(chars).getBytes(CharsKit.UTF_8);
-            InputStream charsIn = IOKit.newInputStream(new CharArrayReader(chars));
-            testInputStream(charsIn, charBytes, false, false, false);
-            assertThrows(IOException.class, charsIn::read);
-            // chinese: '\u4e00' - '\u9fff'
-            chars = randomChars(dataSize, '\u4e00', '\u4e01');
-            charBytes = new String(chars).getBytes(CharsKit.UTF_8);
-            charsIn = IOKit.newInputStream(new CharArrayReader(chars));
-            testInputStream(charsIn, charBytes, false, false, false);
-            assertThrows(IOException.class, charsIn::read);
-            // emoji: "\uD83D\uDD1E"
-            for (int i = 0; i < chars.length; i += 2) {
-                chars[i] = '\uD83D';
-                chars[i + 1] = '\uDD1E';
-            }
-            charBytes = new String(chars).getBytes(CharsKit.UTF_8);
-            charsIn = IOKit.newInputStream(new CharArrayReader(chars));
-            testInputStream(charsIn, charBytes, false, false, false);
-            assertThrows(IOException.class, charsIn::read);
-            // error: U+DD88
-            charsIn = IOKit.newInputStream(new CharArrayReader(chars), new ErrorCharset());
-            assertThrows(IOException.class, charsIn::read);
-        }
-        {
-            // limited
-            byte[] data = randomBytes(dataSize);
-            testInputStream(
-                IOKit.limitedInputStream(IOKit.newInputStream(data), data.length), data,
-                true, false, false
+            IOTester.testInputStream(
+                data -> IOKit.newInputStream(ByteBuffer.wrap(data)),
+                dataSize(dataSize), exactAvailable(true), closeable(false), resetWithoutMarkThrows(false)
             );
-            testInputStream(
-                IOKit.limitedInputStream(
-                    IOKit.newInputStream(data), data.length * 2),
-                data,
-                true, false, false
-            );
-            testInputStream(
-                IOKit.limitedInputStream(
-                    IOKit.newInputStream(data), data.length - 5),
-                Arrays.copyOf(data, data.length - 5),
-                true, false, false
-            );
+            assertThrows(IOException.class, () -> IOKit.newInputStream(ByteBuffer.wrap(new byte[1])).reset());
         }
-        {
-            // ByteReader
-            byte[] data = randomBytes(dataSize);
-            ByteReader reader = ByteReader.from(data);
-            testInputStream(reader.asInputStream(), data, false, false, true);
-            data = randomBytes(dataSize + 12);
-            reader = ByteReader.from(data, 6, dataSize);
-            testInputStream(
-                reader.asInputStream(),
-                Arrays.copyOfRange(data, 6, data.length - 6),
-                false, false, true
-            );
+        testInputStreamFile(dataSize);
+        testInputStreamChars(dataSize);
+        testInputStreamLimited(dataSize);
+        testByteInputAsInputStream(dataSize);
+    }
+
+    private void testInputStreamFile(int dataSize) throws Exception {
+        byte[] data = randomBytes(dataSize + 6);
+        RandomAccessFile raf = new FakeFile(data);
+        InputStream rafIn = IOKit.newInputStream(raf, 6);
+        testInputStream(rafIn, Arrays.copyOfRange(data, 6, data.length), true, true, false);
+        rafIn.mark(66);
+        // assertThrows(IORuntimeException.class, () -> rafIn.mark(66));
+    }
+
+    private void testInputStreamChars(int dataSize) throws Exception {
+        char[] chars = randomChars(dataSize, '0', '9');
+        byte[] charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        InputStream charsIn = IOKit.newInputStream(new CharArrayReader(chars));
+        testInputStream(charsIn, charBytes, false, false, false);
+        assertThrows(IOException.class, charsIn::read);
+        // chinese: '\u4e00' - '\u9fff'
+        chars = randomChars(dataSize, '\u4e00', '\u4e01');
+        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        charsIn = IOKit.newInputStream(new CharArrayReader(chars));
+        testInputStream(charsIn, charBytes, false, false, false);
+        assertThrows(IOException.class, charsIn::read);
+        // emoji: "\uD83D\uDD1E"
+        for (int i = 0; i < chars.length; i += 2) {
+            chars[i] = '\uD83D';
+            chars[i + 1] = '\uDD1E';
         }
+        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        charsIn = IOKit.newInputStream(new CharArrayReader(chars));
+        testInputStream(charsIn, charBytes, false, false, false);
+        assertThrows(IOException.class, charsIn::read);
+        // error: U+DD88
+        charsIn = IOKit.newInputStream(new CharArrayReader(chars), new ErrorCharset());
+        assertThrows(IOException.class, charsIn::read);
+    }
+
+    private void testInputStreamLimited(int dataSize) throws Exception {
+        byte[] data = randomBytes(dataSize);
+        testInputStream(
+            IOKit.limitedInputStream(IOKit.newInputStream(data), data.length), data,
+            true, false, false
+        );
+        testInputStream(
+            IOKit.limitedInputStream(
+                IOKit.newInputStream(data), data.length * 2),
+            data,
+            true, false, false
+        );
+        testInputStream(
+            IOKit.limitedInputStream(
+                IOKit.newInputStream(data), data.length - 5),
+            Arrays.copyOf(data, data.length - 5),
+            true, false, false
+        );
+    }
+
+    private void testByteInputAsInputStream(int dataSize) throws Exception {
+        byte[] data = randomBytes(dataSize);
+        ByteInput reader = ByteInput.from(data);
+        testInputStream(reader.asInputStream(), data, false, false, true);
+        data = randomBytes(dataSize + 12);
+        reader = ByteInput.from(data, 6, dataSize);
+        testInputStream(
+            reader.asInputStream(),
+            Arrays.copyOfRange(data, 6, data.length - 6),
+            false, false, true
+        );
     }
 
     public static void testInputStream(
@@ -401,10 +421,10 @@ public class IOImplsTest {
             );
         }
         {
-            // CharReader
+            // CharInput
             ScriptedReader tin = new ScriptedReader(new char[0]);
             tin.nextOp(ScriptedOp.ioException(), 99);
-            CharReader reader = CharReader.from(tin);
+            CharInput reader = CharInput.from(tin);
             Reader in = reader.asReader();
             assertThrows(IOException.class, in::read);
             assertThrows(IOException.class, () -> in.read(new char[10]));
@@ -418,9 +438,14 @@ public class IOImplsTest {
     private void testReader(int dataSize) throws Exception {
         {
             // chars
-            char[] data = randomChars(dataSize);
-            testReader(IOKit.newReader(data), data, true, false, false);
-            data = randomChars(dataSize + 12);
+            IOTester.testReader(
+                data -> IOKit.newReader(data),
+                dataSize(dataSize), exactReady(false), closeable(false), resetWithoutMarkThrows(false),
+                negativeSkipThrows(true)
+            );
+            assertThrows(IOException.class, () -> IOKit.newReader(new char[1]).reset());
+            assertTrue(IOKit.newReader(new char[1]).ready());
+            char[] data = randomChars(dataSize + 12);
             testReader(
                 IOKit.newReader(data, 6, dataSize),
                 Arrays.copyOfRange(data, 6, data.length - 6),
@@ -429,9 +454,14 @@ public class IOImplsTest {
         }
         {
             // string
-            char[] data = randomChars(dataSize);
-            testReader(IOKit.newReader(new String(data)), data, true, false, false);
-            data = randomChars(dataSize + 12);
+            IOTester.testReader(
+                data -> IOKit.newReader(new String(data)),
+                dataSize(dataSize), exactReady(false), closeable(false), resetWithoutMarkThrows(false),
+                negativeSkipThrows(true)
+            );
+            assertThrows(IOException.class, () -> IOKit.newReader("1").reset());
+            assertTrue(IOKit.newReader("1").ready());
+            char[] data = randomChars(dataSize + 12);
             testReader(
                 IOKit.newReader(new String(data), 6, data.length - 6),
                 Arrays.copyOfRange(data, 6, data.length - 6),
@@ -440,82 +470,87 @@ public class IOImplsTest {
         }
         {
             // buffer
-            char[] data = randomChars(dataSize);
-            CharBuffer buffer = CharBuffer.wrap(data);
-            Reader bufferIn = IOKit.newReader(buffer);
-            testReader(bufferIn, data, true, false, false);
-        }
-        {
-            // bytes
-            char[] chars = randomChars(dataSize, '0', '9');
-            byte[] charBytes = new String(chars).getBytes(CharsKit.UTF_8);
-            Reader charsIn = IOKit.newReader(IOKit.newInputStream(charBytes));
-            testReader(charsIn, chars, false, false, false);
-            assertThrows(IOException.class, charsIn::read);
-            // chinese: '\u4e00' - '\u9fff'
-            chars = randomChars(dataSize, '\u4e00', '\u4e01');
-            charBytes = new String(chars).getBytes(CharsKit.UTF_8);
-            charsIn = IOKit.newReader(IOKit.newInputStream(charBytes));
-            testReader(charsIn, chars, false, false, false);
-            assertThrows(IOException.class, charsIn::read);
-            // emoji: "\uD83D\uDD1E"
-            for (int i = 0; i < chars.length; i += 2) {
-                chars[i] = '\uD83D';
-                chars[i + 1] = '\uDD1E';
-            }
-            charBytes = new String(chars).getBytes(CharsKit.UTF_8);
-            charsIn = IOKit.newReader(IOKit.newInputStream(charBytes));
-            testReader(charsIn, chars, false, false, false);
-            assertThrows(IOException.class, charsIn::read);
-            // error: 0xC1
-            charsIn = IOKit.newReader(IOKit.newInputStream(charBytes), new ErrorCharset());
-            assertThrows(IOException.class, charsIn::read);
-            // 1 byte -> 3 char
-            byte[] fakeBytes = randomBytes(dataSize);
-            char[] fakeChars = new char[fakeBytes.length * 3];
-            for (int i = 0; i < fakeBytes.length; i++) {
-                fakeChars[i * 3] = (char) fakeBytes[i];
-                fakeChars[i * 3 + 1] = (char) fakeBytes[i];
-                fakeChars[i * 3 + 2] = (char) fakeBytes[i];
-            }
-            charsIn = IOKit.newReader(IOKit.newInputStream(fakeBytes), new ByteToNCharCharset(3));
-            testReader(charsIn, fakeChars, false, false, false);
-            assertThrows(IOException.class, charsIn::read);
-        }
-        {
-            // limited
-            char[] data = randomChars(dataSize);
-            ;
-            testReader(
-                IOKit.limitedReader(IOKit.newReader(data), data.length), data,
-                true, false, false
+            IOTester.testReader(
+                data -> IOKit.newReader(CharBuffer.wrap(data)),
+                dataSize(dataSize), exactReady(false), closeable(false), resetWithoutMarkThrows(false),
+                negativeSkipThrows(true)
             );
-            testReader(
-                IOKit.limitedReader(
-                    IOKit.newReader(data), data.length * 2),
-                data,
-                true, false, false
-            );
-            testReader(
-                IOKit.limitedReader(
-                    IOKit.newReader(data), data.length - 5),
-                Arrays.copyOf(data, data.length - 5),
-                true, false, false
-            );
+            assertThrows(IOException.class, () -> IOKit.newReader(CharBuffer.wrap(new char[1])).reset());
+            assertTrue(IOKit.newReader(CharBuffer.wrap(new char[1])).ready());
         }
-        {
-            // CharReader
-            char[] data = randomChars(dataSize);
-            CharReader reader = CharReader.from(data);
-            testReader(reader.asReader(), data, false, false, true);
-            data = randomChars(dataSize + 12);
-            reader = CharReader.from(data, 6, dataSize);
-            testReader(
-                reader.asReader(),
-                Arrays.copyOfRange(data, 6, data.length - 6),
-                false, false, true
-            );
+        testReaderCharset(dataSize);
+        testReaderLimited(dataSize);
+        testCharInputAsReader(dataSize);
+    }
+
+    private void testReaderCharset(int dataSize) throws Exception {
+        char[] chars = randomChars(dataSize, '0', '9');
+        byte[] charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        Reader charsIn = IOKit.newReader(IOKit.newInputStream(charBytes));
+        testReader(charsIn, chars, false, false, false);
+        assertThrows(IOException.class, charsIn::read);
+        // chinese: '\u4e00' - '\u9fff'
+        chars = randomChars(dataSize, '\u4e00', '\u4e01');
+        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        charsIn = IOKit.newReader(IOKit.newInputStream(charBytes));
+        testReader(charsIn, chars, false, false, false);
+        assertThrows(IOException.class, charsIn::read);
+        // emoji: "\uD83D\uDD1E"
+        for (int i = 0; i < chars.length; i += 2) {
+            chars[i] = '\uD83D';
+            chars[i + 1] = '\uDD1E';
         }
+        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        charsIn = IOKit.newReader(IOKit.newInputStream(charBytes));
+        testReader(charsIn, chars, false, false, false);
+        assertThrows(IOException.class, charsIn::read);
+        // error: 0xC1
+        charsIn = IOKit.newReader(IOKit.newInputStream(charBytes), new ErrorCharset());
+        assertThrows(IOException.class, charsIn::read);
+        // 1 byte -> 3 char
+        byte[] fakeBytes = randomBytes(dataSize);
+        char[] fakeChars = new char[fakeBytes.length * 3];
+        for (int i = 0; i < fakeBytes.length; i++) {
+            fakeChars[i * 3] = (char) fakeBytes[i];
+            fakeChars[i * 3 + 1] = (char) fakeBytes[i];
+            fakeChars[i * 3 + 2] = (char) fakeBytes[i];
+        }
+        charsIn = IOKit.newReader(IOKit.newInputStream(fakeBytes), new ByteToNCharCharset(3));
+        testReader(charsIn, fakeChars, false, false, false);
+        assertThrows(IOException.class, charsIn::read);
+    }
+
+    private void testReaderLimited(int dataSize) throws Exception {
+        char[] data = randomChars(dataSize);
+        testReader(
+            IOKit.limitedReader(IOKit.newReader(data), data.length), data,
+            true, false, false
+        );
+        testReader(
+            IOKit.limitedReader(
+                IOKit.newReader(data), data.length * 2),
+            data,
+            true, false, false
+        );
+        testReader(
+            IOKit.limitedReader(
+                IOKit.newReader(data), data.length - 5),
+            Arrays.copyOf(data, data.length - 5),
+            true, false, false
+        );
+    }
+
+    private void testCharInputAsReader(int dataSize) throws Exception {
+        char[] data = randomChars(dataSize);
+        CharInput reader = CharInput.from(data);
+        testReader(reader.asReader(), data, false, false, true);
+        data = randomChars(dataSize + 12);
+        reader = CharInput.from(data, 6, dataSize);
+        testReader(
+            reader.asReader(),
+            Arrays.copyOfRange(data, 6, data.length - 6),
+            false, false, true
+        );
     }
 
     public static void testReader(
@@ -742,92 +777,88 @@ public class IOImplsTest {
     private void testOutputStream(int dataSize) throws Exception {
         {
             // bytes
+            testByteArrayOutputStream(dataSize);
             byte[] data = randomBytes(dataSize);
-            byte[] dst = new byte[data.length];
-            OutputStream out = IOKit.newOutputStream(dst);
-            testOutputStream(out, data, true, false);
-            assertArrayEquals(dst, data);
-            dst = new byte[data.length + 10];
-            out = IOKit.newOutputStream(dst, 5, data.length);
+            byte[] dst = new byte[data.length + 10];
+            OutputStream out = IOKit.newOutputStream(dst, 5, data.length);
             testOutputStream(out, data, true, false);
             assertArrayEquals(Arrays.copyOfRange(dst, 5, dst.length - 5), data);
         }
         {
             // buffer
-            byte[] data = randomBytes(dataSize);
-            ByteBuffer dst = ByteBuffer.allocate(data.length);
-            OutputStream out = IOKit.newOutputStream(dst);
-            testOutputStream(out, data, true, false);
-            assertEquals(dst.flip(), ByteBuffer.wrap(data));
+            testByteBufferOutputStream(dataSize);
         }
-        {
-            // file
-            byte[] data = randomBytes(dataSize);
-            BytesBuilder builder = new BytesBuilder();
-            RandomAccessFile raf = new FakeFile(builder);
-            OutputStream out = IOKit.newOutputStream(raf, 6);
-            testOutputStream(out, data, false, true);
-            assertArrayEquals(builder.toByteArray(), data);
+        testOutputStreamFile(dataSize);
+        testOutputStreamChars(dataSize);
+        testOutputStreamLimited(dataSize);
+    }
+
+    private void testOutputStreamFile(int dataSize) throws Exception {
+        byte[] data = randomBytes(dataSize);
+        BytesBuilder builder = new BytesBuilder();
+        RandomAccessFile raf = new FakeFile(builder);
+        OutputStream out = IOKit.newOutputStream(raf, 6);
+        testOutputStream(out, data, false, true);
+        assertArrayEquals(builder.toByteArray(), data);
+    }
+
+    private void testOutputStreamChars(int dataSize) throws Exception {
+        CharArrayWriter builder = new CharArrayWriter();
+        char[] chars = randomChars(dataSize, '0', '9');
+        byte[] charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        OutputStream out = IOKit.newOutputStream(builder);
+        testOutputStream(out, charBytes, false, true);
+        assertArrayEquals(builder.toCharArray(), chars);
+        // chinese: '\u4e00' - '\u9fff'
+        builder.reset();
+        chars = randomChars(dataSize, '\u4e00', '\u4e01');
+        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        out = IOKit.newOutputStream(builder);
+        testOutputStream(out, charBytes, false, true);
+        assertArrayEquals(builder.toCharArray(), chars);
+        // emoji: "\uD83D\uDD1E"
+        builder.reset();
+        for (int i = 0; i < chars.length; i += 2) {
+            chars[i] = '\uD83D';
+            chars[i + 1] = '\uDD1E';
         }
-        {
-            // chars
-            CharArrayWriter builder = new CharArrayWriter();
-            char[] chars = randomChars(dataSize, '0', '9');
-            byte[] charBytes = new String(chars).getBytes(CharsKit.UTF_8);
-            OutputStream out = IOKit.newOutputStream(builder);
-            testOutputStream(out, charBytes, false, true);
-            assertArrayEquals(builder.toCharArray(), chars);
-            // chinese: '\u4e00' - '\u9fff'
-            builder.reset();
-            chars = randomChars(dataSize, '\u4e00', '\u4e01');
-            charBytes = new String(chars).getBytes(CharsKit.UTF_8);
-            out = IOKit.newOutputStream(builder);
-            testOutputStream(out, charBytes, false, true);
-            assertArrayEquals(builder.toCharArray(), chars);
-            // emoji: "\uD83D\uDD1E"
-            builder.reset();
-            for (int i = 0; i < chars.length; i += 2) {
-                chars[i] = '\uD83D';
-                chars[i + 1] = '\uDD1E';
-            }
-            charBytes = new String(chars).getBytes(CharsKit.UTF_8);
-            out = IOKit.newOutputStream(builder);
-            testOutputStream(out, charBytes, false, true);
-            assertArrayEquals(builder.toCharArray(), chars);
-            // fake charset
-            builder.reset();
-            byte[] fakeBytes = randomBytes(dataSize);
-            char[] fakeChars = new char[fakeBytes.length * 2];
-            for (int i = 0; i < fakeBytes.length; i++) {
-                fakeChars[i * 2] = (char) fakeBytes[i];
-                fakeChars[i * 2 + 1] = (char) fakeBytes[i];
-            }
-            out = IOKit.newOutputStream(builder, new ByteToNCharCharset(2));
-            testOutputStream(out, fakeBytes, false, true);
-            assertArrayEquals(builder.toCharArray(), fakeChars);
-            // error: 0xC1
-            builder.reset();
-            OutputStream errOut = IOKit.newOutputStream(builder, new ErrorCharset());
-            assertThrows(IOException.class, () -> errOut.write(new byte[10]));
+        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        out = IOKit.newOutputStream(builder);
+        testOutputStream(out, charBytes, false, true);
+        assertArrayEquals(builder.toCharArray(), chars);
+        // fake charset
+        builder.reset();
+        byte[] fakeBytes = randomBytes(dataSize);
+        char[] fakeChars = new char[fakeBytes.length * 2];
+        for (int i = 0; i < fakeBytes.length; i++) {
+            fakeChars[i * 2] = (char) fakeBytes[i];
+            fakeChars[i * 2 + 1] = (char) fakeBytes[i];
         }
-        {
-            // limited
-            byte[] data = randomBytes(dataSize);
-            BytesBuilder builder = new BytesBuilder();
-            testOutputStream(
-                IOKit.limitedOutputStream(builder, data.length),
-                data,
-                true, false
-            );
-            assertArrayEquals(builder.toByteArray(), data);
-            builder.reset();
-            testOutputStream(
-                IOKit.limitedOutputStream(builder, data.length - 5),
-                Arrays.copyOf(data, data.length - 5),
-                true, false
-            );
-            assertArrayEquals(builder.toByteArray(), Arrays.copyOf(data, data.length - 5));
-        }
+        out = IOKit.newOutputStream(builder, new ByteToNCharCharset(2));
+        testOutputStream(out, fakeBytes, false, true);
+        assertArrayEquals(builder.toCharArray(), fakeChars);
+        // error: 0xC1
+        builder.reset();
+        OutputStream errOut = IOKit.newOutputStream(builder, new ErrorCharset());
+        assertThrows(IOException.class, () -> errOut.write(new byte[10]));
+    }
+
+    private void testOutputStreamLimited(int dataSize) throws Exception {
+        byte[] data = randomBytes(dataSize);
+        BytesBuilder builder = new BytesBuilder();
+        testOutputStream(
+            IOKit.limitedOutputStream(builder, data.length),
+            data,
+            true, false
+        );
+        assertArrayEquals(builder.toByteArray(), data);
+        builder.reset();
+        testOutputStream(
+            IOKit.limitedOutputStream(builder, data.length - 5),
+            Arrays.copyOf(data, data.length - 5),
+            true, false
+        );
+        assertArrayEquals(builder.toByteArray(), Arrays.copyOf(data, data.length - 5));
     }
 
     private void testOutputStream(OutputStream out, byte[] data, boolean limited, boolean close) throws Exception {
@@ -881,7 +912,7 @@ public class IOImplsTest {
 
     @Test
     public void testWriter() throws Exception {
-        testWriter(128);
+        testWriter(256);
         testWriter(256);
         testWriter(512);
         testWriter(1024);
@@ -899,75 +930,67 @@ public class IOImplsTest {
     private void testWriter(int dataSize) throws Exception {
         {
             // chars
+            testCharArrayWriter(dataSize);
             char[] data = randomChars(dataSize);
-            ;
-            char[] dst = new char[data.length];
-            Writer out = IOKit.newWriter(dst);
-            testWriter(out, data, true, false);
-            assertArrayEquals(dst, data);
-            dst = new char[data.length + 10];
-            out = IOKit.newWriter(dst, 5, data.length);
+            char[] dst = new char[data.length + 10];
+            Writer out = IOKit.newWriter(dst, 5, data.length);
             testWriter(out, data, true, false);
             assertArrayEquals(Arrays.copyOfRange(dst, 5, dst.length - 5), data);
         }
         {
             // buffer
-            char[] data = randomChars(dataSize);
-            ;
-            CharBuffer dst = CharBuffer.allocate(data.length);
-            Writer out = IOKit.newWriter(dst);
-            testWriter(out, data, true, false);
-            assertEquals(dst.flip(), CharBuffer.wrap(data));
+            testCharBufferWriter(dataSize);
         }
-        {
-            // bytes
-            BytesBuilder builder = new BytesBuilder();
-            char[] chars = randomChars(dataSize, '0', '9');
-            byte[] charBytes = new String(chars).getBytes(CharsKit.UTF_8);
-            Writer out = IOKit.newWriter(builder);
-            testWriter(out, chars, false, true);
-            assertArrayEquals(builder.toByteArray(), charBytes);
-            // chinese: '\u4e00' - '\u9fff'
-            builder.reset();
-            chars = randomChars(dataSize, '\u4e00', '\u4e01');
-            charBytes = new String(chars).getBytes(CharsKit.UTF_8);
-            out = IOKit.newWriter(builder);
-            testWriter(out, chars, false, true);
-            assertArrayEquals(builder.toByteArray(), charBytes);
-            // emoji: "\uD83D\uDD1E"
-            builder.reset();
-            for (int i = 0; i < chars.length; i += 2) {
-                chars[i] = '\uD83D';
-                chars[i + 1] = '\uDD1E';
-            }
-            charBytes = new String(chars).getBytes(CharsKit.UTF_8);
-            out = IOKit.newWriter(builder);
-            testWriter(out, chars, false, true);
-            assertArrayEquals(builder.toByteArray(), charBytes);
-            // error: U+DD88
-            builder.reset();
-            Writer errOut = IOKit.newWriter(builder, new ErrorCharset());
-            assertThrows(IOException.class, () -> errOut.write(new char[10]));
+        testWriterChars(dataSize);
+        testWriterLimited(dataSize);
+    }
+
+    private void testWriterChars(int dataSize) throws Exception {
+        BytesBuilder builder = new BytesBuilder();
+        char[] chars = randomChars(dataSize, '0', '9');
+        byte[] charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        Writer out = IOKit.newWriter(builder);
+        testWriter(out, chars, false, true);
+        assertArrayEquals(builder.toByteArray(), charBytes);
+        // chinese: '\u4e00' - '\u9fff'
+        builder.reset();
+        chars = randomChars(dataSize, '\u4e00', '\u4e01');
+        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        out = IOKit.newWriter(builder);
+        testWriter(out, chars, false, true);
+        assertArrayEquals(builder.toByteArray(), charBytes);
+        // emoji: "\uD83D\uDD1E"
+        builder.reset();
+        for (int i = 0; i < chars.length; i += 2) {
+            chars[i] = '\uD83D';
+            chars[i + 1] = '\uDD1E';
         }
-        {
-            // limited
-            char[] data = randomChars(dataSize);
-            ;
-            CharArrayWriter builder = new CharArrayWriter();
-            testWriter(
-                IOKit.limitedWriter(builder, data.length),
-                data,
-                true, false
-            );
-            assertArrayEquals(builder.toCharArray(), data);
-            builder.reset();
-            testWriter(
-                IOKit.limitedWriter(builder, data.length - 5),
-                Arrays.copyOf(data, data.length - 5),
-                true, false
-            );
-            assertArrayEquals(builder.toCharArray(), Arrays.copyOf(data, data.length - 5));
-        }
+        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        out = IOKit.newWriter(builder);
+        testWriter(out, chars, false, true);
+        assertArrayEquals(builder.toByteArray(), charBytes);
+        // error: U+DD88
+        builder.reset();
+        Writer errOut = IOKit.newWriter(builder, new ErrorCharset());
+        assertThrows(IOException.class, () -> errOut.write(new char[10]));
+    }
+
+    private void testWriterLimited(int dataSize) throws Exception {
+        char[] data = randomChars(dataSize);
+        CharArrayWriter builder = new CharArrayWriter();
+        testWriter(
+            IOKit.limitedWriter(builder, data.length),
+            data,
+            true, false
+        );
+        assertArrayEquals(builder.toCharArray(), data);
+        builder.reset();
+        testWriter(
+            IOKit.limitedWriter(builder, data.length - 5),
+            Arrays.copyOf(data, data.length - 5),
+            true, false
+        );
+        assertArrayEquals(builder.toCharArray(), Arrays.copyOf(data, data.length - 5));
     }
 
     private void testWriter(Writer out, char[] data, boolean limited, boolean close) throws Exception {
@@ -1056,10 +1079,90 @@ public class IOImplsTest {
         }
     }
 
+    private static void testByteArrayOutputStream(int size) throws Exception {
+        AtomicReference<byte[]> target = new AtomicReference<>();
+        AtomicReference<CountingOutputStream> counter = new AtomicReference<>();
+        IOTester.testOutputStream(
+            () -> {
+                byte[] array = new byte[size];
+                CountingOutputStream out = new CountingOutputStream(IOKit.newOutputStream(array));
+                target.set(array);
+                counter.set(out);
+                return out;
+            },
+            () -> Arrays.copyOf(target.get(), counter.get().count()),
+            dataSize(size), offsets(0), closeable(false)
+        );
+        OutputStream full = IOKit.newOutputStream(new byte[1]);
+        full.write(1);
+        assertThrows(IOException.class, () -> full.write(1));
+    }
+
+    private static void testByteBufferOutputStream(int size) throws Exception {
+        AtomicReference<ByteBuffer> target = new AtomicReference<>();
+        IOTester.testOutputStream(
+            () -> {
+                ByteBuffer buffer = ByteBuffer.allocate(size);
+                target.set(buffer);
+                return IOKit.newOutputStream(buffer);
+            },
+            () -> {
+                ByteBuffer copy = target.get().duplicate();
+                copy.flip();
+                byte[] array = new byte[copy.remaining()];
+                copy.get(array);
+                return array;
+            },
+            dataSize(size), offsets(0), closeable(false)
+        );
+        OutputStream full = IOKit.newOutputStream(ByteBuffer.allocate(1));
+        full.write(1);
+        assertThrows(IOException.class, () -> full.write(1));
+    }
+
+    private static void testCharArrayWriter(int size) throws Exception {
+        AtomicReference<char[]> target = new AtomicReference<>();
+        AtomicReference<CountingWriter> counter = new AtomicReference<>();
+        IOTester.testWriter(
+            () -> {
+                char[] array = new char[size];
+                CountingWriter writer = new CountingWriter(IOKit.newWriter(array));
+                target.set(array);
+                counter.set(writer);
+                return writer;
+            },
+            () -> new String(target.get(), 0, counter.get().count()),
+            dataSize(size), offsets(0), closeable(false), nullStringWriteThrows(true)
+        );
+        Writer full = IOKit.newWriter(new char[1]);
+        full.write('a');
+        assertThrows(IOException.class, () -> full.write('b'));
+    }
+
+    private static void testCharBufferWriter(int size) throws Exception {
+        AtomicReference<CharBuffer> target = new AtomicReference<>();
+        IOTester.testWriter(
+            () -> {
+                CharBuffer buffer = CharBuffer.allocate(size);
+                target.set(buffer);
+                return IOKit.newWriter(buffer);
+            },
+            () -> {
+                CharBuffer copy = target.get().duplicate();
+                copy.flip();
+                return copy.toString();
+            },
+            dataSize(size), offsets(0), closeable(false), nullStringWriteThrows(true)
+        );
+        Writer full = IOKit.newWriter(CharBuffer.allocate(1));
+        full.write('a');
+        assertThrows(IOException.class, () -> full.write('b'));
+    }
+
     @Test
-    public void testDoImpls() throws Exception {
+    public void testDoImplementations() throws Exception {
         {
-            class In extends DoReadStream {
+            class In extends AbstractInputStream {
 
                 @Override
                 protected int doRead(byte @Nonnull [] b, int off, int len) {
@@ -1078,7 +1181,7 @@ public class IOImplsTest {
             assertThrows(IndexOutOfBoundsException.class, () -> new In().read(new byte[1], 0, 2));
         }
         {
-            class In extends DoReadReader {
+            class In extends AbstractReader {
 
                 @Override
                 protected int doRead(char @Nonnull [] b, int off, int len) {
@@ -1102,7 +1205,7 @@ public class IOImplsTest {
         }
         {
             MRef<Integer> v = MRef.of(0);
-            class Out extends DoWriteStream {
+            class Out extends AbstractOutputStream {
 
                 @Override
                 protected void doWrite(byte @Nonnull [] b, int off, int len) {
@@ -1124,7 +1227,7 @@ public class IOImplsTest {
         }
         {
             MRef<Integer> v = MRef.of(0);
-            class Out extends DoWriteWriter {
+            class Out extends AbstractWriter {
 
                 @Override
                 protected void doWrite(char @Nonnull [] b, int off, int len) {
@@ -1169,11 +1272,67 @@ public class IOImplsTest {
     }
 
     @Test
-    public void testSpecial() throws Exception {
+    public void testSingletons() throws Exception {
         assertSame(IOKit.emptyInputStream(), IOKit.emptyInputStream());
         assertSame(IOKit.emptyReader(), IOKit.emptyReader());
         assertSame(IOKit.nullOutputStream(), IOKit.nullOutputStream());
         assertSame(IOKit.nullWriter(), IOKit.nullWriter());
+    }
+
+    private static final class CountingOutputStream extends FilterOutputStream {
+
+        private int count;
+
+        private CountingOutputStream(OutputStream out) {
+            super(out);
+        }
+
+        @Override
+        public void write(int b) throws IOException {
+            out.write(b);
+            count++;
+        }
+
+        @Override
+        public void write(byte[] b, int off, int len) throws IOException {
+            out.write(b, off, len);
+            count += len;
+        }
+
+        private int count() {
+            return count;
+        }
+    }
+
+    private static final class CountingWriter extends FilterWriter {
+
+        private int count;
+
+        private CountingWriter(Writer out) {
+            super(out);
+        }
+
+        @Override
+        public void write(int c) throws IOException {
+            super.write(c);
+            count++;
+        }
+
+        @Override
+        public void write(char[] cbuf, int off, int len) throws IOException {
+            super.write(cbuf, off, len);
+            count += len;
+        }
+
+        @Override
+        public void write(String str, int off, int len) throws IOException {
+            super.write(str, off, len);
+            count += len;
+        }
+
+        private int count() {
+            return count;
+        }
     }
 
     private static final class ErrorCharset extends Charset {

@@ -9,7 +9,8 @@ import space.sunqian.fj.base.option.Option;
 import space.sunqian.fj.base.option.OptionKit;
 import space.sunqian.fj.base.string.NameMapper;
 import space.sunqian.fj.collect.ArrayKit;
-import space.sunqian.fj.io.IOOperator;
+import space.sunqian.fj.io.ByteIO;
+import space.sunqian.fj.io.CharIO;
 import space.sunqian.fj.object.builder.BuilderManager;
 import space.sunqian.fj.object.meta.MapMetaIntrospector;
 import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
@@ -99,9 +100,14 @@ public enum ConvertOption {
     INCLUDE_CLASS,
 
     /**
-     * Key of {@link #ioOperator(IOOperator)}.
+     * Key of {@link #byteIO(ByteIO)}.
      */
-    IO_OPERATOR,
+    BYTE_IO,
+
+    /**
+     * Key of {@link #charIO(CharIO)}.
+     */
+    CHAR_IO,
 
     /**
      * Key of {@link #charset(Charset)}.
@@ -429,31 +435,56 @@ public enum ConvertOption {
     }
 
     /**
-     * Returns an option to specify the {@link IOOperator} if needed.
+     * Returns an option to specify the {@link ByteIO} if needed.
      * <p>
-     * By default, the {@link IOOperator#defaultOperator()} is used.
+     * By default, the {@link ByteIO#defaultIO()} is used.
      *
-     * @param ioOperator the {@link IOOperator} to be specified
-     * @return an option to specify the {@link IOOperator} if needed
+     * @param byteIO the {@link ByteIO} to be specified
+     * @return an option to specify the {@link ByteIO} if needed
      */
-    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull IOOperator> ioOperator(
-        @Nonnull IOOperator ioOperator
-    ) {
-        return Option.of(IO_OPERATOR, ioOperator);
+    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull ByteIO> byteIO(@Nonnull ByteIO byteIO) {
+        return Option.of(BYTE_IO, byteIO);
     }
 
     /**
-     * Returns the specified {@link IOOperator} from the given options, or {@link IOOperator#defaultOperator()} if the
-     * given options does not contain a {@link ConvertOption#IO_OPERATOR}.
+     * Returns the specified {@link ByteIO} from the given options, or {@link ByteIO#defaultIO()} if the given options
+     * does not contain a {@link ConvertOption#BYTE_IO}.
      *
      * @param options the given options
-     * @return the specified {@link IOOperator} from the given options, or {@link IOOperator#defaultOperator()} if the
-     * given options does not contain a {@link ConvertOption#IO_OPERATOR}
+     * @return the specified {@link ByteIO} from the given options, or {@link ByteIO#defaultIO()} if the given options
+     * does not contain a {@link ConvertOption#BYTE_IO}
      */
-    public static @Nonnull IOOperator getIOOperator(@Nonnull Option<?, ?> @Nonnull [] options) {
+    public static @Nonnull ByteIO getByteIO(@Nonnull Option<?, ?> @Nonnull [] options) {
         return Fj.nonnull(
-            OptionKit.findValue(ConvertOption.IO_OPERATOR, options),
-            IOOperator.defaultOperator()
+            OptionKit.findValue(ConvertOption.BYTE_IO, options),
+            ByteIO.defaultIO()
+        );
+    }
+
+    /**
+     * Returns an option to specify the {@link CharIO} if needed.
+     * <p>
+     * By default, the {@link CharIO#defaultIO()} is used.
+     *
+     * @param charIO the {@link CharIO} to be specified
+     * @return an option to specify the {@link CharIO} if needed
+     */
+    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull CharIO> charIO(@Nonnull CharIO charIO) {
+        return Option.of(CHAR_IO, charIO);
+    }
+
+    /**
+     * Returns the specified {@link CharIO} from the given options, or {@link CharIO#defaultIO()} if the given options
+     * does not contain a {@link ConvertOption#CHAR_IO}.
+     *
+     * @param options the given options
+     * @return the specified {@link CharIO} from the given options, or {@link CharIO#defaultIO()} if the given options
+     * does not contain a {@link ConvertOption#CHAR_IO}
+     */
+    public static @Nonnull CharIO getCharIO(@Nonnull Option<?, ?> @Nonnull [] options) {
+        return Fj.nonnull(
+            OptionKit.findValue(ConvertOption.CHAR_IO, options),
+            CharIO.defaultIO()
         );
     }
 

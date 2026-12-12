@@ -21,7 +21,7 @@ import java.nio.charset.Charset;
  *
  * @author sunqian
  */
-public class BufferKit {
+public final class BufferKit {
 
     /**
      * Returns the actual start index (inclusive) of the backing array in the given buffer.

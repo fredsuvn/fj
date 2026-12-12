@@ -11,8 +11,8 @@ import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.ByteProcessor;
-import space.sunqian.fj.io.ByteReader;
-import space.sunqian.fj.io.ByteSegment;
+import space.sunqian.fj.io.ByteInput;
+import space.sunqian.fj.io.ByteChunk;
 import space.sunqian.fj.io.ByteTransformer;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
@@ -341,7 +341,7 @@ public class ByteProcessorTest {
             // exception
             ScriptedInputStream err = new ScriptedInputStream(new byte[0]);
             err.nextOp(ScriptedOp.ioException(), 99);
-            ByteReader reader = ByteReader.from(err);
+            ByteInput reader = ByteInput.from(err);
             assertThrows(IOException.class, () ->
                 ByteProcessor.from(reader).transformer(ByteTransformer.empty()).asInputStream().read());
             assertThrows(IOException.class, () ->
@@ -454,18 +454,18 @@ public class ByteProcessorTest {
         }
         {
             // reader
-            ByteSegment readData = ByteProcessor.from(data).readBlockSize(readBlockSize)
-                .asByteReader().read(data.length + 1);
+            ByteChunk readData = ByteProcessor.from(data).readBlockSize(readBlockSize)
+                .asByteInput().read(data.length + 1);
             assertArrayEquals(readData.array(), data);
             assertTrue(readData.end());
             readData = ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                .asByteReader().read(limitedData.length + 1);
+                .asByteInput().read(limitedData.length + 1);
             assertArrayEquals(readData.array(), limitedData);
             assertTrue(readData.end());
             readData = ByteProcessor.from(data).readBlockSize(readBlockSize)
                 .transformer(timesTransformer(readBlockSize, endCount))
                 .transformer(timesTransformer(readBlockSize, endCount))
-                .asByteReader().read(timesData.length + 1);
+                .asByteInput().read(timesData.length + 1);
             assertArrayEquals(readData.array(), timesData);
             assertTrue(readData.end());
             assertEquals(2, endCount.get());
@@ -473,7 +473,7 @@ public class ByteProcessorTest {
             readData = ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
                 .transformer(timesTransformer(readBlockSize, endCount))
                 .transformer(timesTransformer(readBlockSize, endCount))
-                .asByteReader().read(limitedTimesData.length + 1);
+                .asByteInput().read(limitedTimesData.length + 1);
             assertArrayEquals(readData.array(), limitedTimesData);
             assertTrue(readData.end());
             assertEquals(2, endCount.get());
@@ -729,7 +729,7 @@ public class ByteProcessorTest {
                         }
                         return null;
                     }))
-                    .toCharEncoder(CharsKit.defaultCharset())
+                    .toCharDecoder(CharsKit.defaultCharset())
                     .toString(),
                 str
             );

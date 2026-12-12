@@ -10,14 +10,14 @@ import java.nio.CharBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
-final class CharProcessorImpl implements CharProcessor {
+final class CharProcessorBack implements CharProcessor {
 
-    private final @Nonnull CharReader src;
+    private final @Nonnull CharInput src;
     private long readLimit = -1;
     private int readBlockSize = IOKit.bufferSize();
     private @Nullable List<CharTransformer> transformers = null;
 
-    CharProcessorImpl(@Nonnull CharReader src) {
+    CharProcessorBack(@Nonnull CharInput src) {
         this.src = src;
     }
 
@@ -48,7 +48,7 @@ final class CharProcessorImpl implements CharProcessor {
     public long processTo(@Nonnull Appendable dst) throws IORuntimeException {
         try {
             if (transformers == null) {
-                CharReader reader = readLimit < 0 ? src : src.limit(readLimit);
+                CharInput reader = readLimit < 0 ? src : src.limit(readLimit);
                 return reader.readTo(dst);
             }
             return encode(dst, transformers);
@@ -62,7 +62,7 @@ final class CharProcessorImpl implements CharProcessor {
         try {
             Writer out = IOKit.newWriter(dst);
             if (transformers == null) {
-                CharReader reader = readLimit < 0 ? src : src.limit(readLimit);
+                CharInput reader = readLimit < 0 ? src : src.limit(readLimit);
                 return reader.readTo(out);
             }
             return encode(out, transformers);
@@ -76,7 +76,7 @@ final class CharProcessorImpl implements CharProcessor {
         Writer out = IOKit.newWriter(dst, off, dst.length - off);
         try {
             if (transformers == null) {
-                CharReader reader = readLimit < 0 ? src : src.limit(readLimit);
+                CharInput reader = readLimit < 0 ? src : src.limit(readLimit);
                 return reader.readTo(out);
             }
             return encode(out, transformers);
@@ -90,7 +90,7 @@ final class CharProcessorImpl implements CharProcessor {
         try {
             Writer out = IOKit.newWriter(dst);
             if (transformers == null) {
-                CharReader reader = readLimit < 0 ? src : src.limit(readLimit);
+                CharInput reader = readLimit < 0 ? src : src.limit(readLimit);
                 return reader.readTo(out);
             }
             return encode(out, transformers);
@@ -105,10 +105,10 @@ final class CharProcessorImpl implements CharProcessor {
     }
 
     private long encode(@Nonnull Object dst, @Nonnull List<@Nonnull CharTransformer> transformers) throws Exception {
-        CharReader reader = readLimit < 0 ? src : src.limit(readLimit);
+        CharInput reader = readLimit < 0 ? src : src.limit(readLimit);
         long count = 0;
         while (true) {
-            CharSegment block = reader.read(readBlockSize);
+            CharChunk block = reader.read(readBlockSize);
             CharBuffer data = block.data();
             count += data.remaining();
             boolean end = block.end();
@@ -138,7 +138,7 @@ final class CharProcessorImpl implements CharProcessor {
 
     @Override
     public @Nonnull Reader asReader() {
-        CharReader reader = readLimit < 0 ? src : src.limit(readLimit);
+        CharInput reader = readLimit < 0 ? src : src.limit(readLimit);
         if (transformers == null) {
             return reader.asReader();
         }
@@ -146,33 +146,33 @@ final class CharProcessorImpl implements CharProcessor {
     }
 
     @Override
-    public @Nonnull CharReader asCharReader() {
+    public @Nonnull CharInput asCharInput() {
         if (transformers == null) {
             return readLimit < 0 ? src : src.limit(readLimit);
         }
-        return CharReader.from(asReader());
+        return CharInput.from(asReader());
     }
 
     private static final class EncoderReader extends Reader {
 
-        private final @Nonnull CharReader reader;
+        private final @Nonnull CharInput reader;
         private final int readBlockSize;
         private final @Nonnull List<@Nonnull CharTransformer> transformers;
 
-        private @Nullable CharSegment nextSeg = null;
+        private @Nullable CharChunk nextSeg = null;
         private boolean closed = false;
 
         private EncoderReader(
-            @Nonnull CharReader reader, int readBlockSize, @Nonnull List<@Nonnull CharTransformer> transformers
+            @Nonnull CharInput reader, int readBlockSize, @Nonnull List<@Nonnull CharTransformer> transformers
         ) {
             this.reader = reader;
             this.readBlockSize = readBlockSize;
             this.transformers = transformers;
         }
 
-        private @Nonnull CharSegment nextSeg() throws IOException {
+        private @Nonnull CharChunk nextSeg() throws IOException {
             try {
-                CharSegment next;
+                CharChunk next;
                 do {
                     next = next();
                 } while (next == null);
@@ -182,8 +182,8 @@ final class CharProcessorImpl implements CharProcessor {
             }
         }
 
-        private @Nullable CharSegment next() throws Exception {
-            CharSegment block = reader.read(readBlockSize);
+        private @Nullable CharChunk next() throws Exception {
+            CharChunk block = reader.read(readBlockSize);
             CharBuffer data = block.data();
             boolean end = block.end();
             for (CharTransformer transformer : transformers) {
@@ -198,7 +198,7 @@ final class CharProcessorImpl implements CharProcessor {
             if (data == block.data()) {
                 return block;
             }
-            return CharSegment.of(data, end);
+            return CharChunk.of(data, end);
         }
 
         @Override
@@ -208,14 +208,14 @@ final class CharProcessorImpl implements CharProcessor {
                 if (nextSeg == null) {
                     nextSeg = nextSeg();
                 }
-                if (nextSeg == CharSegment.empty(true)) {
+                if (nextSeg == CharChunk.empty(true)) {
                     return -1;
                 }
                 if (nextSeg.data().hasRemaining()) {
                     return nextSeg.data().get();
                 }
                 if (nextSeg.end()) {
-                    nextSeg = CharSegment.empty(true);
+                    nextSeg = CharChunk.empty(true);
                     return -1;
                 }
                 nextSeg = null;
@@ -255,7 +255,7 @@ final class CharProcessorImpl implements CharProcessor {
                 if (nextSeg == null) {
                     nextSeg = nextSeg();
                 }
-                if (nextSeg == CharSegment.empty(true)) {
+                if (nextSeg == CharChunk.empty(true)) {
                     break;
                 }
                 CharBuffer data = nextSeg.data();
@@ -270,7 +270,7 @@ final class CharProcessorImpl implements CharProcessor {
                     continue;
                 }
                 if (nextSeg.end()) {
-                    nextSeg = CharSegment.empty(true);
+                    nextSeg = CharChunk.empty(true);
                     break;
                 }
                 nextSeg = null;

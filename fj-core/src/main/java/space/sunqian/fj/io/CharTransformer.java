@@ -35,7 +35,7 @@ public interface CharTransformer {
         @Nonnull CharTransformer transformer, int size
     ) throws IllegalArgumentException {
         IOChecker.checkSize(size);
-        return new CharProcessorImpl.FixedSizeHandler(transformer, size);
+        return new CharProcessorBack.FixedSizeHandler(transformer, size);
     }
 
     /**
@@ -61,7 +61,7 @@ public interface CharTransformer {
         @Nonnull CharTransformer transformer, int size
     ) throws IllegalArgumentException {
         IOChecker.checkSize(size);
-        return new CharProcessorImpl.MultipleSizeHandler(transformer, size);
+        return new CharProcessorBack.MultipleSizeHandler(transformer, size);
     }
 
     /**
@@ -77,7 +77,7 @@ public interface CharTransformer {
      * @return a {@link CharTransformer} wrapper that wraps the given transformer to support buffering unconsumed data
      */
     static @Nonnull CharTransformer withBuffered(@Nonnull CharTransformer transformer) {
-        return new CharProcessorImpl.BufferedHandler(transformer);
+        return new CharProcessorBack.BufferedHandler(transformer);
     }
 
     /**
@@ -86,7 +86,7 @@ public interface CharTransformer {
      * @return an empty {@link CharTransformer} which does nothing but only returns the input data directly
      */
     static @Nonnull CharTransformer empty() {
-        return CharProcessorImpl.EmptyHandler.INST;
+        return CharProcessorBack.EmptyHandler.INST;
     }
 
     /**

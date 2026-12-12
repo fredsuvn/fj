@@ -16,7 +16,7 @@ import space.sunqian.fj.collect.MapGenerator;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.io.BufferKit;
-import space.sunqian.fj.io.IOOperator;
+import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.object.builder.BuilderManager;
 import space.sunqian.fj.object.builder.BuilderOperator;
 import space.sunqian.fj.object.convert.ConvertOption;
@@ -67,7 +67,7 @@ import java.util.function.IntFunction;
  * <tr>
  *     <td rowspan="6">{@link String}, {@link CharSequence}</td>
  *     <td>{@link InputStream}, {@link ReadableByteChannel}, {@link Reader}, {@link ByteBuffer}, {@code byte[]}</td>
- *     <td>Using {@link ConvertOption#ioOperator(IOOperator)} and {@link ConvertOption#charset(Charset)}
+ *     <td>Using {@link ConvertOption#byteIO(ByteIO)} and {@link ConvertOption#charset(Charset)}
  *     to decode to string.</td>
  * </tr>
  * <tr>
@@ -506,15 +506,15 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
             if (src instanceof ByteBuffer) {
                 return BufferKit.string((ByteBuffer) src, ConvertOption.getCharset(options));
             }
-            // IOOperator ioOperator = ConvertOption.getIOOperator(options);
+            // ByteIO byteIO = ConvertOption.getByteIO(options);
             if (src instanceof Reader) {
-                return ConvertOption.getIOOperator(options).string((Reader) src);
+                return ConvertOption.getCharIO(options).string((Reader) src);
             }
             if (src instanceof InputStream) {
-                return ConvertOption.getIOOperator(options).string((InputStream) src, ConvertOption.getCharset(options));
+                return ConvertOption.getByteIO(options).string((InputStream) src, ConvertOption.getCharset(options));
             }
             if (src instanceof ReadableByteChannel) {
-                return ConvertOption.getIOOperator(options).string((ReadableByteChannel) src, ConvertOption.getCharset(options));
+                return ConvertOption.getByteIO(options).string((ReadableByteChannel) src, ConvertOption.getCharset(options));
             }
             return src.toString();
         }

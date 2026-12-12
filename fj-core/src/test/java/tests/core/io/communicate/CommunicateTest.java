@@ -8,7 +8,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.io.BufferKit;
-import space.sunqian.fj.io.IOOperator;
+import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.IORuntimeException;
 import space.sunqian.fj.io.communicate.AbstractChannelContext;
 import space.sunqian.fj.io.communicate.ChannelContext;
@@ -89,12 +89,12 @@ public class CommunicateTest {
         {
             // abstract
             ByteChannel bc = new ByteChannelImpl();
-            IOOperator ioOperator = IOOperator.defaultOperator();
+            ByteIO byteIO = ByteIO.defaultIO();
             ChannelContext<ByteChannel> ic = new AbstractChannelContext<ByteChannel>(bc) {
 
                 @Override
-                protected @Nonnull IOOperator ioOperator() {
-                    return ioOperator;
+                protected @Nonnull ByteIO byteIO() {
+                    return byteIO;
                 }
             };
             testChannelContext(ic, reader, writer, data);

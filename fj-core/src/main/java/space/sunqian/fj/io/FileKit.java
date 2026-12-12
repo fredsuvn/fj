@@ -1,8 +1,7 @@
-package space.sunqian.fj.io.file;
+package space.sunqian.fj.io;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.io.IORuntimeException;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,7 +13,7 @@ import java.nio.file.attribute.FileAttribute;
  *
  * @author sunqian
  */
-public class FileKit {
+public final class FileKit {
 
     /**
      * Returns the path to the system's temporary directory.

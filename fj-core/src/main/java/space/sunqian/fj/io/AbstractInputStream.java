@@ -6,15 +6,14 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * This class provides a convenient method to implement {@link InputStream#read(byte[])} and
- * {@link InputStream#read(byte[], int, int)}: {@link #doRead(byte[], int, int)}, which is invoked by
- * {@link #read(byte[])} and {@link #read(byte[], int, int)}, and the invoking generates that the parameters passed to
- * the {@link #doRead(byte[], int, int)} will never cause the {@link IndexOutOfBoundsException}. Therefore, when
- * implementing {@link #doRead(byte[], int, int)}, there is no need to check bounds on the passed parameters.
+ * This class simplifies the implementation of {@link InputStream#read(byte[])} and
+ * {@link InputStream#read(byte[], int, int)}. Both methods validate the bounds and then delegate to
+ * {@link #doRead(byte[], int, int)}, so an implementation of {@link #doRead(byte[], int, int)} does not need to
+ * validate the passed bounds again.
  *
  * @author sunqian
  */
-public abstract class DoReadStream extends InputStream {
+public abstract class AbstractInputStream extends InputStream {
 
     /**
      * Implementation for {@link #read(byte[])} and {@link #read(byte[], int, int)}, and no need to check bounds on the

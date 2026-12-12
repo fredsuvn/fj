@@ -47,7 +47,7 @@ public interface ByteProcessor {
      * @return a new {@link ByteProcessor} whose data source is the specified input stream
      */
     static @Nonnull ByteProcessor from(@Nonnull InputStream src) {
-        return new ByteProcessorImpl(ByteReader.from(src));
+        return new ByteProcessorBack(ByteInput.from(src));
     }
 
     /**
@@ -57,7 +57,7 @@ public interface ByteProcessor {
      * @return a new {@link ByteProcessor} whose data source is the specified array
      */
     static @Nonnull ByteProcessor from(byte @Nonnull [] src) {
-        return new ByteProcessorImpl(ByteReader.from(src));
+        return new ByteProcessorBack(ByteInput.from(src));
     }
 
     /**
@@ -72,7 +72,7 @@ public interface ByteProcessor {
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      */
     static @Nonnull ByteProcessor from(byte @Nonnull [] src, int off, int len) throws IndexOutOfBoundsException {
-        return new ByteProcessorImpl(ByteReader.from(src, off, len));
+        return new ByteProcessorBack(ByteInput.from(src, off, len));
     }
 
     /**
@@ -82,17 +82,17 @@ public interface ByteProcessor {
      * @return a new {@link ByteProcessor} whose data source is the specified buffer
      */
     static @Nonnull ByteProcessor from(@Nonnull ByteBuffer src) {
-        return new ByteProcessorImpl(ByteReader.from(src));
+        return new ByteProcessorBack(ByteInput.from(src));
     }
 
     /**
-     * Returns a new {@link ByteProcessor} whose data source is the specified {@link ByteReader}.
+     * Returns a new {@link ByteProcessor} whose data source is the specified {@link ByteInput}.
      *
-     * @param src the specified {@link ByteReader}
-     * @return a new {@link ByteProcessor} whose data source is the specified {@link ByteReader}
+     * @param src the specified {@link ByteInput}
+     * @return a new {@link ByteProcessor} whose data source is the specified {@link ByteInput}
      */
-    static @Nonnull ByteProcessor from(@Nonnull ByteReader src) {
-        return new ByteProcessorImpl(src);
+    static @Nonnull ByteProcessor from(@Nonnull ByteInput src) {
+        return new ByteProcessorBack(src);
     }
 
     /**
@@ -132,7 +132,7 @@ public interface ByteProcessor {
      * as follows:
      * <pre>{@code
      * while (true) {
-     *     ByteSegment block = readNextBlock(blockSize, readLimit);
+     *     ByteChunk block = readNextBlock(blockSize, readLimit);
      *     ByteBuffer data = block.data();
      *     boolean end = block.end();
      *     for (ByteTransformer transformer : transformers) {
@@ -151,7 +151,7 @@ public interface ByteProcessor {
      * }</pre>
      * <p>
      * The block size is typically determined by {@link #readBlockSize(int)}. And the data blocks are typically read by
-     * {@link ByteReader#read(int)}, thus, their content may be shared with the data source. Changes to the data blocks
+     * {@link ByteInput#read(int)}, thus, their content may be shared with the data source. Changes to the data blocks
      * may be reflected in the data source.
      * <p>
      * Normally, for the data block passed to the transformer, the unconsumed portion is ignored by the processor and
@@ -367,8 +367,8 @@ public interface ByteProcessor {
     InputStream asInputStream();
 
     /**
-     * Returns this {@link ByteProcessor} as a {@link ByteReader}. The status and data source of this processor are
-     * shared with the returned {@link ByteReader}, and the returned {@link ByteReader}'s content represents the
+     * Returns this {@link ByteProcessor} as a {@link ByteInput}. The status and data source of this processor are
+     * shared with the returned {@link ByteInput}, and the returned {@link ByteInput}'s content represents the
      * processing result.
      * <p>
      * The result's support is as follows:
@@ -380,10 +380,10 @@ public interface ByteProcessor {
      * <p>
      * This is a terminal method.
      *
-     * @return this {@link ByteProcessor} as a {@link ByteReader}
+     * @return this {@link ByteProcessor} as a {@link ByteInput}
      */
     @Nonnull
-    ByteReader asByteReader();
+    ByteInput asByteInput();
 
     /**
      * Converts this {@link ByteProcessor} to a {@link CharProcessor} with the specified charset.
@@ -393,7 +393,7 @@ public interface ByteProcessor {
      * @param charset the specified charset
      * @return a new {@link CharProcessor} converted from this {@link ByteProcessor} with the specified charset
      */
-    default @Nonnull CharProcessor toCharEncoder(@Nonnull Charset charset) {
+    default @Nonnull CharProcessor toCharDecoder(@Nonnull Charset charset) {
         return CharProcessor.from(IOKit.newReader(asInputStream(), charset));
     }
 }

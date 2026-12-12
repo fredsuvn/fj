@@ -18,7 +18,27 @@ import java.nio.charset.Charset;
  * @author sunqian
  */
 @ThreadSafe
-public interface ByteIOOperator {
+public interface ByteIO {
+
+    /**
+     * Returns the default {@link ByteIO} instance.
+     *
+     * @return the default {@link ByteIO} instance
+     */
+    static @Nonnull ByteIO defaultIO() {
+        return ByteIOBack.defaultIO();
+    }
+
+    /**
+     * Returns a new {@link ByteIO} instance with the given buffer size.
+     *
+     * @param bufferSize the given buffer size, must be {@code > 0}
+     * @return a new {@link ByteIO} instance with the given buffer size
+     * @throws IllegalArgumentException if the buffer size is not positive
+     */
+    static @Nonnull ByteIO of(int bufferSize) throws IllegalArgumentException {
+        return ByteIOBack.of(bufferSize);
+    }
 
     /**
      * Returns the buffer size for I/O operations.
@@ -877,7 +897,9 @@ public interface ByteIOOperator {
      * channel and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
-    default long availableTo(@Nonnull ReadableByteChannel src, @Nonnull WritableByteChannel dst) throws IORuntimeException {
+    default long availableTo(
+        @Nonnull ReadableByteChannel src, @Nonnull WritableByteChannel dst
+    ) throws IORuntimeException {
         return IOKit.readTo0(src, dst, bufferSize(), IOChecker.availableChecker());
     }
 
@@ -1061,4 +1083,114 @@ public interface ByteIOOperator {
         }
         return BufferKit.string(bytes, charset);
     }
+
+    /**
+     * Writes all bytes to the given output stream.
+     *
+     * @param src the given bytes
+     * @param dst the destination output stream
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    default void write(byte @Nonnull [] src, @Nonnull OutputStream dst) throws IORuntimeException {
+        ByteIOBack.write(src, 0, src.length, dst);
+    }
+
+    /**
+     * Writes a range of bytes to the given output stream.
+     *
+     * @param src    the given bytes
+     * @param off    the start offset
+     * @param len    the number of bytes to write
+     * @param dst    the destination output stream
+     * @throws IndexOutOfBoundsException if the range is out of bounds
+     * @throws IORuntimeException        if an I/O error occurs
+     */
+    default void write(
+        byte @Nonnull [] src, int off, int len, @Nonnull OutputStream dst
+    ) throws IndexOutOfBoundsException, IORuntimeException {
+        ByteIOBack.write(src, off, len, dst);
+    }
+
+    /**
+     * Writes the remaining bytes of the given buffer to the given output stream.
+     *
+     * @param src the given buffer
+     * @param dst the destination output stream
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    default void write(@Nonnull ByteBuffer src, @Nonnull OutputStream dst) throws IORuntimeException {
+        ByteIOBack.write(src, dst);
+    }
+
+    /**
+     * Writes all bytes to the given writable channel.
+     *
+     * @param src the given bytes
+     * @param dst the destination channel
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    default void write(byte @Nonnull [] src, @Nonnull WritableByteChannel dst) throws IORuntimeException {
+        ByteIOBack.write(ByteBuffer.wrap(src), dst);
+    }
+
+    /**
+     * Writes the remaining bytes of the given buffer to the given writable channel.
+     *
+     * @param src the given buffer
+     * @param dst the destination channel
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    default void write(@Nonnull ByteBuffer src, @Nonnull WritableByteChannel dst) throws IORuntimeException {
+        ByteIOBack.write(src, dst);
+    }
+
+    /**
+     * Writes the given string encoded with the default charset to the given output stream.
+     *
+     * @param src the given string
+     * @param dst the destination output stream
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    default void write(@Nonnull String src, @Nonnull OutputStream dst) throws IORuntimeException {
+        write(src, CharsKit.defaultCharset(), dst);
+    }
+
+    /**
+     * Writes the given string encoded with the given charset to the given output stream.
+     *
+     * @param src     the given string
+     * @param charset the charset
+     * @param dst     the destination output stream
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    default void write(
+        @Nonnull String src, @Nonnull Charset charset, @Nonnull OutputStream dst
+    ) throws IORuntimeException {
+        ByteIOBack.write(src, charset, dst);
+    }
+
+    /**
+     * Writes the given string encoded with the default charset to the given writable channel.
+     *
+     * @param src the given string
+     * @param dst the destination channel
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    default void write(@Nonnull String src, @Nonnull WritableByteChannel dst) throws IORuntimeException {
+        write(src, CharsKit.defaultCharset(), dst);
+    }
+
+    /**
+     * Writes the given string encoded with the given charset to the given writable channel.
+     *
+     * @param src     the given string
+     * @param charset the charset
+     * @param dst     the destination channel
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    default void write(
+        @Nonnull String src, @Nonnull Charset charset, @Nonnull WritableByteChannel dst
+    ) throws IORuntimeException {
+        ByteIOBack.write(src, charset, dst);
+      }
 }

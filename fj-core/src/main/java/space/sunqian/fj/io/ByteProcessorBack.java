@@ -12,14 +12,14 @@ import java.nio.channels.WritableByteChannel;
 import java.util.ArrayList;
 import java.util.List;
 
-final class ByteProcessorImpl implements ByteProcessor {
+final class ByteProcessorBack implements ByteProcessor {
 
-    private final @Nonnull ByteReader src;
+    private final @Nonnull ByteInput src;
     private long readLimit = -1;
     private int readBlockSize = IOKit.bufferSize();
     private @Nullable List<ByteTransformer> transformers = null;
 
-    ByteProcessorImpl(@Nonnull ByteReader src) {
+    ByteProcessorBack(@Nonnull ByteInput src) {
         this.src = src;
     }
 
@@ -50,7 +50,7 @@ final class ByteProcessorImpl implements ByteProcessor {
     public long processTo(@Nonnull OutputStream dst) throws IORuntimeException {
         try {
             if (transformers == null) {
-                ByteReader reader = readLimit < 0 ? src : src.limit(readLimit);
+                ByteInput reader = readLimit < 0 ? src : src.limit(readLimit);
                 return reader.readTo(dst);
             }
             return process(dst, transformers);
@@ -63,7 +63,7 @@ final class ByteProcessorImpl implements ByteProcessor {
     public long processTo(@Nonnull WritableByteChannel dst) throws IORuntimeException {
         try {
             if (transformers == null) {
-                ByteReader reader = readLimit < 0 ? src : src.limit(readLimit);
+                ByteInput reader = readLimit < 0 ? src : src.limit(readLimit);
                 return reader.readTo(dst);
             }
             return process(dst, transformers);
@@ -77,7 +77,7 @@ final class ByteProcessorImpl implements ByteProcessor {
         try {
             OutputStream out = IOKit.newOutputStream(dst);
             if (transformers == null) {
-                ByteReader reader = readLimit < 0 ? src : src.limit(readLimit);
+                ByteInput reader = readLimit < 0 ? src : src.limit(readLimit);
                 return reader.readTo(out);
             }
             return process(out, transformers);
@@ -91,7 +91,7 @@ final class ByteProcessorImpl implements ByteProcessor {
         OutputStream out = IOKit.newOutputStream(dst, off, dst.length - off);
         try {
             if (transformers == null) {
-                ByteReader reader = readLimit < 0 ? src : src.limit(readLimit);
+                ByteInput reader = readLimit < 0 ? src : src.limit(readLimit);
                 return reader.readTo(out);
             }
             return process(out, transformers);
@@ -105,7 +105,7 @@ final class ByteProcessorImpl implements ByteProcessor {
         try {
             OutputStream out = IOKit.newOutputStream(dst);
             if (transformers == null) {
-                ByteReader reader = readLimit < 0 ? src : src.limit(readLimit);
+                ByteInput reader = readLimit < 0 ? src : src.limit(readLimit);
                 return reader.readTo(out);
             }
             return process(out, transformers);
@@ -120,10 +120,10 @@ final class ByteProcessorImpl implements ByteProcessor {
     }
 
     private long process(@Nonnull Object dst, @Nonnull List<@Nonnull ByteTransformer> transformers) throws Exception {
-        ByteReader reader = readLimit < 0 ? src : src.limit(readLimit);
+        ByteInput reader = readLimit < 0 ? src : src.limit(readLimit);
         long count = 0;
         while (true) {
-            ByteSegment block = reader.read(readBlockSize);
+            ByteChunk block = reader.read(readBlockSize);
             ByteBuffer data = block.data();
             count += data.remaining();
             boolean end = block.end();
@@ -155,7 +155,7 @@ final class ByteProcessorImpl implements ByteProcessor {
 
     @Override
     public @Nonnull InputStream asInputStream() {
-        ByteReader reader = readLimit < 0 ? src : src.limit(readLimit);
+        ByteInput reader = readLimit < 0 ? src : src.limit(readLimit);
         if (transformers == null) {
             return reader.asInputStream();
         }
@@ -163,33 +163,33 @@ final class ByteProcessorImpl implements ByteProcessor {
     }
 
     @Override
-    public @Nonnull ByteReader asByteReader() {
+    public @Nonnull ByteInput asByteInput() {
         if (transformers == null) {
             return readLimit < 0 ? src : src.limit(readLimit);
         }
-        return ByteReader.from(asInputStream());
+        return ByteInput.from(asInputStream());
     }
 
     private static final class EncoderInputStream extends InputStream {
 
-        private final @Nonnull ByteReader reader;
+        private final @Nonnull ByteInput reader;
         private final int readBlockSize;
         private final @Nonnull List<@Nonnull ByteTransformer> transformers;
 
-        private @Nullable ByteSegment nextSeg = null;
+        private @Nullable ByteChunk nextSeg = null;
         private boolean closed = false;
 
         private EncoderInputStream(
-            @Nonnull ByteReader reader, int readBlockSize, @Nonnull List<@Nonnull ByteTransformer> transformers
+            @Nonnull ByteInput reader, int readBlockSize, @Nonnull List<@Nonnull ByteTransformer> transformers
         ) {
             this.reader = reader;
             this.readBlockSize = readBlockSize;
             this.transformers = transformers;
         }
 
-        private @Nonnull ByteSegment nextSeg() throws IOException {
+        private @Nonnull ByteChunk nextSeg() throws IOException {
             try {
-                ByteSegment next;
+                ByteChunk next;
                 do {
                     next = next();
                 } while (next == null);
@@ -199,8 +199,8 @@ final class ByteProcessorImpl implements ByteProcessor {
             }
         }
 
-        private @Nullable ByteSegment next() throws Exception {
-            ByteSegment block = reader.read(readBlockSize);
+        private @Nullable ByteChunk next() throws Exception {
+            ByteChunk block = reader.read(readBlockSize);
             ByteBuffer data = block.data();
             boolean end = block.end();
             for (ByteTransformer transformer : transformers) {
@@ -215,7 +215,7 @@ final class ByteProcessorImpl implements ByteProcessor {
             if (data == block.data()) {
                 return block;
             }
-            return ByteSegment.of(data, end);
+            return ByteChunk.of(data, end);
         }
 
         @Override
@@ -225,14 +225,14 @@ final class ByteProcessorImpl implements ByteProcessor {
                 if (nextSeg == null) {
                     nextSeg = nextSeg();
                 }
-                if (nextSeg == ByteSegment.empty(true)) {
+                if (nextSeg == ByteChunk.empty(true)) {
                     return -1;
                 }
                 if (nextSeg.data().hasRemaining()) {
                     return nextSeg.data().get() & 0xff;
                 }
                 if (nextSeg.end()) {
-                    nextSeg = ByteSegment.empty(true);
+                    nextSeg = ByteChunk.empty(true);
                     return -1;
                 }
                 nextSeg = null;
@@ -269,7 +269,7 @@ final class ByteProcessorImpl implements ByteProcessor {
                 if (nextSeg == null) {
                     nextSeg = nextSeg();
                 }
-                if (nextSeg == ByteSegment.empty(true)) {
+                if (nextSeg == ByteChunk.empty(true)) {
                     break;
                 }
                 ByteBuffer data = nextSeg.data();
@@ -284,7 +284,7 @@ final class ByteProcessorImpl implements ByteProcessor {
                     continue;
                 }
                 if (nextSeg.end()) {
-                    nextSeg = ByteSegment.empty(true);
+                    nextSeg = ByteChunk.empty(true);
                     break;
                 }
                 nextSeg = null;

@@ -411,4 +411,29 @@ public class ScriptedInputStreamTest {
             in.close();
         }
     }
+    @Test
+    public void testMaxReadSize() throws Exception {
+        byte[] bytes = {1, 2, 3};
+        {
+            ScriptedInputStream in = new ScriptedInputStream(bytes);
+            assertEquals(3, in.read(new byte[3]));
+        }
+        {
+            ScriptedInputStream in = new ScriptedInputStream(bytes).maxReadSize(1);
+            assertEquals(1, in.read(new byte[3]));
+            assertEquals(1, in.read(new byte[3]));
+            assertEquals(1, in.read(new byte[3]));
+            assertEquals(-1, in.read(new byte[3]));
+        }
+        {
+            ScriptedInputStream in = new ScriptedInputStream(bytes).maxReadSize(2);
+            assertEquals(2, in.read(new byte[3]));
+            assertEquals(1, in.read(new byte[3]));
+        }
+        {
+            assertThrows(IllegalArgumentException.class, () -> new ScriptedInputStream(bytes).maxReadSize(0));
+            assertThrows(IllegalArgumentException.class, () -> new ScriptedInputStream(bytes).maxReadSize(-1));
+        }
+    }
+
 }

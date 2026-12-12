@@ -3,6 +3,7 @@ package tests.core.io;
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
+import internal.test.io.scripted.ScriptedOutputStream;
 import internal.test.throwing.ThrowingAppender;
 import internal.test.throwing.ThrowingOutputStream;
 import org.junit.jupiter.api.Test;
@@ -371,17 +372,18 @@ public class BufferTest {
             assertEquals(BufferKit.readTo(src, dst, readSize), actualReadSize(totalSize, readSize));
             assertArrayEquals(builder.toByteArray(), Arrays.copyOf(data, actualLen));
             assertEquals(src.position(), actualLen);
-            // write one byte channel
-            dst = new OneByteWritableChannel(builder);
+            // short-write channel
+            ScriptedOutputStream shortOut = new ScriptedOutputStream();
+            dst = Channels.newChannel(shortOut);
             src.clear();
-            builder.reset();
             assertEquals(BufferKit.readTo(src, dst), totalSize == 0 ? -1 : totalSize);
-            assertArrayEquals(builder.toByteArray(), data);
+            assertArrayEquals(shortOut.toByteArray(), data);
             assertEquals(src.position(), src.limit());
             src.clear();
-            builder.reset();
+            shortOut = new ScriptedOutputStream();
+            dst = Channels.newChannel(shortOut);
             assertEquals(BufferKit.readTo(src, dst, readSize), actualReadSize(totalSize, readSize));
-            assertArrayEquals(builder.toByteArray(), Arrays.copyOf(data, actualLen));
+            assertArrayEquals(shortOut.toByteArray(), Arrays.copyOf(data, actualLen));
             assertEquals(src.position(), actualLen);
         }
         {

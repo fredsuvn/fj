@@ -35,7 +35,7 @@ public interface ByteTransformer {
         @Nonnull ByteTransformer transformer, int size
     ) throws IllegalArgumentException {
         IOChecker.checkSize(size);
-        return new ByteProcessorImpl.FixedSizeHandler(transformer, size);
+        return new ByteProcessorBack.FixedSizeHandler(transformer, size);
     }
 
     /**
@@ -61,7 +61,7 @@ public interface ByteTransformer {
         @Nonnull ByteTransformer transformer, int size
     ) throws IllegalArgumentException {
         IOChecker.checkSize(size);
-        return new ByteProcessorImpl.MultipleSizeHandler(transformer, size);
+        return new ByteProcessorBack.MultipleSizeHandler(transformer, size);
     }
 
     /**
@@ -77,7 +77,7 @@ public interface ByteTransformer {
      * @return a {@link ByteTransformer} wrapper that wraps the given transformer to support buffering unconsumed data
      */
     static @Nonnull ByteTransformer withBuffered(@Nonnull ByteTransformer transformer) {
-        return new ByteProcessorImpl.BufferedHandler(transformer);
+        return new ByteProcessorBack.BufferedHandler(transformer);
     }
 
     /**
@@ -86,7 +86,7 @@ public interface ByteTransformer {
      * @return an empty {@link ByteTransformer} which does nothing but only returns the input data directly
      */
     static @Nonnull ByteTransformer empty() {
-        return ByteProcessorImpl.EmptyHandler.INST;
+        return ByteProcessorBack.EmptyHandler.INST;
     }
 
     /**

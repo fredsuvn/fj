@@ -387,4 +387,29 @@ public class ScriptedReaderTest {
             in.close();
         }
     }
+    @Test
+    public void testMaxReadSize() throws Exception {
+        char[] chars = {'a', 'b', 'c'};
+        {
+            ScriptedReader reader = new ScriptedReader(chars);
+            assertEquals(3, reader.read(new char[3]));
+        }
+        {
+            ScriptedReader reader = new ScriptedReader(chars).maxReadSize(1);
+            assertEquals(1, reader.read(new char[3]));
+            assertEquals(1, reader.read(new char[3]));
+            assertEquals(1, reader.read(new char[3]));
+            assertEquals(-1, reader.read(new char[3]));
+        }
+        {
+            ScriptedReader reader = new ScriptedReader(chars).maxReadSize(2);
+            assertEquals(2, reader.read(new char[3]));
+            assertEquals(1, reader.read(new char[3]));
+        }
+        {
+            assertThrows(IllegalArgumentException.class, () -> new ScriptedReader(chars).maxReadSize(0));
+            assertThrows(IllegalArgumentException.class, () -> new ScriptedReader(chars).maxReadSize(-1));
+        }
+    }
+
 }

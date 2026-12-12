@@ -16,6 +16,7 @@ public class ScriptedReader extends Reader {
 
     private final @Nonnull Reader in;
     private final @Nonnull ScriptedOps scriptedOps = new ScriptedOps();
+    private int maxReadSize = Integer.MAX_VALUE;
     private boolean marked;
     private boolean closed;
 
@@ -26,6 +27,24 @@ public class ScriptedReader extends Reader {
      */
     public ScriptedReader(char @Nonnull [] data) {
         this.in = new CharArrayReader(data);
+    }
+
+    /**
+     * Sets the maximum number of chars returned by one array read operation.
+     * <p>
+     * The default is unlimited. A value of {@code 1} makes the reader return at most one char per array read, which
+     * is useful for testing short-read handling.
+     *
+     * @param maxReadSize the maximum number of chars to return, must be {@code > 0}
+     * @return this reader itself
+     * @throws IllegalArgumentException if {@code maxReadSize <= 0}
+     */
+    public @Nonnull ScriptedReader maxReadSize(int maxReadSize) throws IllegalArgumentException {
+        if (maxReadSize <= 0) {
+            throw new IllegalArgumentException("maxReadSize must be positive");
+        }
+        this.maxReadSize = maxReadSize;
+        return this;
     }
 
     /**
@@ -86,7 +105,7 @@ public class ScriptedReader extends Reader {
             }
             return op.kind() == ScriptedOp.Kind.READ_ZERO ? 0 : -1;
         }
-        return in.read(b, off, len);
+        return in.read(b, off, Math.min(len, maxReadSize));
     }
 
     @Override

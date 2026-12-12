@@ -10,8 +10,8 @@ import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.CharProcessor;
-import space.sunqian.fj.io.CharReader;
-import space.sunqian.fj.io.CharSegment;
+import space.sunqian.fj.io.CharInput;
+import space.sunqian.fj.io.CharChunk;
 import space.sunqian.fj.io.CharTransformer;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
@@ -299,7 +299,7 @@ public class CharProcessorTest {
             // exception
             ScriptedReader err = new ScriptedReader(new char[0]);
             err.nextOp(ScriptedOp.ioException(), 99);
-            CharReader reader = CharReader.from(err);
+            CharInput reader = CharInput.from(err);
             assertThrows(IOException.class, () ->
                 CharProcessor.from(reader).transformer(CharTransformer.empty()).asReader().read());
             assertThrows(IOException.class, () ->
@@ -412,18 +412,18 @@ public class CharProcessorTest {
         }
         {
             // reader
-            CharSegment readData = CharProcessor.from(data).readBlockSize(readBlockSize)
-                .asCharReader().read(data.length + 1);
+            CharChunk readData = CharProcessor.from(data).readBlockSize(readBlockSize)
+                .asCharInput().read(data.length + 1);
             assertArrayEquals(readData.array(), data);
             assertTrue(readData.end());
             readData = CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                .asCharReader().read(limitedData.length + 1);
+                .asCharInput().read(limitedData.length + 1);
             assertArrayEquals(readData.array(), limitedData);
             assertTrue(readData.end());
             readData = CharProcessor.from(data).readBlockSize(readBlockSize)
                 .transformer(timesTransformer(readBlockSize, endCount))
                 .transformer(timesTransformer(readBlockSize, endCount))
-                .asCharReader().read(timesData.length + 1);
+                .asCharInput().read(timesData.length + 1);
             assertArrayEquals(readData.array(), timesData);
             assertTrue(readData.end());
             assertEquals(2, endCount.get());
@@ -431,7 +431,7 @@ public class CharProcessorTest {
             readData = CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
                 .transformer(timesTransformer(readBlockSize, endCount))
                 .transformer(timesTransformer(readBlockSize, endCount))
-                .asCharReader().read(limitedTimesData.length + 1);
+                .asCharInput().read(limitedTimesData.length + 1);
             assertArrayEquals(readData.array(), limitedTimesData);
             assertTrue(readData.end());
             assertEquals(2, endCount.get());
