@@ -75,7 +75,7 @@ public class DataMapTest {
                 } else {
                     cls = TypeKit.getRawClass(parameters[i]);
                 }
-                args[i] = FjTester.mock(cls);
+                args[i] = FjTester.dummy(cls);
             }
             try {
                 method.invoke(dataMap, args);

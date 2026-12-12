@@ -34,7 +34,7 @@ public class BufferTest {
     @Test
     public void testIndex() {
         byte[] bytes = new byte[100];
-        ByteBuffer buffer = FjTester.copyPadding(bytes);
+        ByteBuffer buffer = FjTester.copyWithPadding(bytes, 10);
         buffer.get();
         assertEquals(10, buffer.arrayOffset());
         assertEquals(1, buffer.position());

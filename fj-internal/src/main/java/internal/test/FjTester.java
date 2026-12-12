@@ -6,7 +6,6 @@ import org.mockito.Mockito;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 
-import java.io.IOException;
 import java.io.PrintStream;
 import java.lang.reflect.Array;
 import java.lang.reflect.InvocationTargetException;
@@ -17,9 +16,6 @@ import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.CharBuffer;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Objects;
@@ -30,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Test helpers used across the modules: reflective assertions, random data, buffer copies, output, files and mocks.
+ * Test helpers used across the modules: reflective assertions, random data, buffer copies, output and dummies.
  * <p>
  * The helpers are deliberately kept in one class: they are small and used from many tests, so a single entry point is
  * easier to find than several utility classes. The source separates them into sections with comments.
@@ -39,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 public final class FjTester {
 
-    private static final @Nonnull ThreadLocal<@Nonnull PrintStream> localPrinter =
+    private static final @Nonnull ThreadLocal<@Nonnull PrintStream> printer =
         ThreadLocal.withInitial(() -> System.out);
 
     /**
@@ -259,11 +255,24 @@ public final class FjTester {
      * @param printer the printer
      */
     public static void setTesterPrinter(@Nullable PrintStream printer) {
-        localPrinter.set(printer == null ? System.out : printer);
+        FjTester.printer.set(printer == null ? System.out : printer);
     }
 
     private static PrintStream getTesterPrinter() {
-        return localPrinter.get();
+        return printer.get();
+    }
+
+    /**
+     * Prints the message using the given format and arguments. This method has the same format effect as
+     * {@link PrintStream#printf(String, Object...)}.
+     *
+     * @param format the format
+     * @param args   the arguments
+     */
+    public static void printf(@Nonnull String format, @Nullable Object @Nonnull ... args) {
+        PrintStream out = getTesterPrinter();
+        out.printf(format, args);
+        out.flush();
     }
 
     /**
@@ -276,9 +285,9 @@ public final class FjTester {
         for (Object o : message) {
             sb.append(o);
         }
-        PrintStream printer = getTesterPrinter();
-        printer.print(sb);
-        printer.flush();
+        PrintStream out = getTesterPrinter();
+        out.print(sb);
+        out.flush();
     }
 
     /**
@@ -292,9 +301,9 @@ public final class FjTester {
         for (Object o : message) {
             sb.append(o);
         }
-        PrintStream printer = getTesterPrinter();
-        printer.println(sb);
-        printer.flush();
+        PrintStream out = getTesterPrinter();
+        out.println(sb);
+        out.flush();
     }
 
     /**
@@ -315,24 +324,31 @@ public final class FjTester {
      * Returns a buffer backed by the middle of an extended array. The extended array is longer than and copied from the
      * given array, with the copied data positioned in the middle (not occupying the start or end of the extended
      * array). The returned buffer contains the portion of the extended array that holds the copied data. The buffer's
-     * position is 0, and its limit and capacity is length of the given array.
+     * position is 0, and its limit and capacity are the length of the given array.
      *
-     * @param array the given array
+     * @param array   the given array
+     * @param padding the number of elements added before and after the copied data
      * @return a buffer backed by the middle of an extended array
+     * @throws IllegalArgumentException if the padding is negative
+     * @throws ArithmeticException      if the extended length overflows
      */
-    public static @Nonnull ByteBuffer copyPadding(byte @Nonnull [] array) {
-        byte[] back = new byte[array.length + 20];
-        System.arraycopy(array, 0, back, 10, array.length);
-        return ByteBuffer.wrap(back, 10, array.length).slice();
+    public static @Nonnull ByteBuffer copyWithPadding(byte @Nonnull [] array, int padding) {
+        if (padding < 0) {
+            throw new IllegalArgumentException("padding must not be negative");
+        }
+        int length = Math.addExact(array.length, Math.multiplyExact(padding, 2));
+        byte[] back = new byte[length];
+        System.arraycopy(array, 0, back, padding, array.length);
+        return ByteBuffer.wrap(back, padding, array.length).slice();
     }
 
     /**
-     * Returns a direct buffer whose content are copied from the given array.
+     * Returns a direct buffer whose content is copied from the given array.
      *
      * @param array the given array
-     * @return a direct buffer whose content are copied from the given array
+     * @return a direct buffer whose content is copied from the given array
      */
-    public static @Nonnull ByteBuffer copyDirect(byte @Nonnull [] array) {
+    public static @Nonnull ByteBuffer directBuffer(byte @Nonnull [] array) {
         ByteBuffer buffer = ByteBuffer.allocateDirect(array.length);
         buffer.put(array);
         buffer.flip();
@@ -340,12 +356,12 @@ public final class FjTester {
     }
 
     /**
-     * Returns a heap buffer whose content are copied from the given array.
+     * Returns a heap buffer whose content is copied from the given array.
      *
      * @param array the given array
-     * @return a heap buffer whose content are copied from the given array
+     * @return a heap buffer whose content is copied from the given array
      */
-    public static @Nonnull ByteBuffer copyHeap(byte @Nonnull [] array) {
+    public static @Nonnull ByteBuffer heapBuffer(byte @Nonnull [] array) {
         ByteBuffer buffer = ByteBuffer.allocate(array.length);
         buffer.put(array);
         buffer.flip();
@@ -353,31 +369,31 @@ public final class FjTester {
     }
 
     /**
-     * Returns a direct buffer whose content are copied from the given buffer.
+     * Returns a direct buffer whose content is copied from the given buffer.
      *
      * @param buffer the given buffer
-     * @return a direct buffer whose content are copied from the given buffer
+     * @return a direct buffer whose content is copied from the given buffer
      */
-    public static @Nonnull ByteBuffer copyDirect(@Nonnull ByteBuffer buffer) {
+    public static @Nonnull ByteBuffer copyToDirect(@Nonnull ByteBuffer buffer) {
         return copyBuffer(buffer, true);
     }
 
     /**
-     * Returns a heap buffer whose content are copied from the given buffer.
+     * Returns a heap buffer whose content is copied from the given buffer.
      *
      * @param buffer the given buffer
-     * @return a heap buffer whose content are copied from the given buffer
+     * @return a heap buffer whose content is copied from the given buffer
      */
-    public static @Nonnull ByteBuffer copyHeap(@Nonnull ByteBuffer buffer) {
+    public static @Nonnull ByteBuffer copyToHeap(@Nonnull ByteBuffer buffer) {
         return copyBuffer(buffer, false);
     }
 
     /**
-     * Returns a buffer whose content are copied from the given buffer. The returned buffer is direct if, and only if
+     * Returns a buffer whose remaining content is copied from the given buffer. The returned buffer is direct if, and
      * the given buffer is direct. The position of the given buffer will not be changed.
      *
      * @param buffer the given buffer
-     * @return a buffer whose content are copied from the given buffer
+     * @return a buffer whose remaining content is copied from the given buffer
      */
     public static @Nonnull ByteBuffer copyBuffer(@Nonnull ByteBuffer buffer) {
         return copyBuffer(buffer, buffer.isDirect());
@@ -394,13 +410,13 @@ public final class FjTester {
     }
 
     /**
-     * Returns a new array whose content are copied from the given buffer. The position of the given buffer will not be
-     * changed.
+     * Returns a new array whose remaining content is copied from the given buffer. The position of the given buffer
+     * will not be changed.
      *
      * @param buffer the given buffer
-     * @return a new array whose content are copied from the given buffer
+     * @return a new array whose remaining content is copied from the given buffer
      */
-    public static byte @Nonnull [] copyBytes(@Nonnull ByteBuffer buffer) {
+    public static byte @Nonnull [] toByteArray(@Nonnull ByteBuffer buffer) {
         byte[] array = new byte[buffer.remaining()];
         int pos = buffer.position();
         buffer.get(array);
@@ -412,38 +428,45 @@ public final class FjTester {
      * Returns a buffer backed by the middle of an extended array. The extended array is longer than and copied from the
      * given array, with the copied data positioned in the middle (not occupying the start or end of the extended
      * array). The returned buffer contains the portion of the extended array that holds the copied data. The buffer's
-     * position is 0, and its limit and capacity is length of the given array.
+     * position is 0, and its limit and capacity are the length of the given array.
      *
-     * @param array the given array
+     * @param array   the given array
+     * @param padding the number of elements added before and after the copied data
      * @return a buffer backed by the middle of an extended array
+     * @throws IllegalArgumentException if the padding is negative
+     * @throws ArithmeticException      if the extended length overflows
      */
-    public static @Nonnull CharBuffer copyPadding(char @Nonnull [] array) {
-        char[] back = new char[array.length + 20];
-        System.arraycopy(array, 0, back, 10, array.length);
-        return CharBuffer.wrap(back, 10, array.length).slice();
+    public static @Nonnull CharBuffer copyWithPadding(char @Nonnull [] array, int padding) {
+        if (padding < 0) {
+            throw new IllegalArgumentException("padding must not be negative");
+        }
+        int length = Math.addExact(array.length, Math.multiplyExact(padding, 2));
+        char[] back = new char[length];
+        System.arraycopy(array, 0, back, padding, array.length);
+        return CharBuffer.wrap(back, padding, array.length).slice();
     }
 
     /**
-     * Returns a direct buffer whose content are copied from the given array.
+     * Returns a direct buffer whose content is copied from the given array.
      *
      * @param array the given array
-     * @return a direct buffer whose content are copied from the given array
+     * @return a direct buffer whose content is copied from the given array
      */
-    public static @Nonnull CharBuffer copyDirect(char @Nonnull [] array) {
+    public static @Nonnull CharBuffer directBuffer(char @Nonnull [] array) {
         CharBuffer buffer =
-            ByteBuffer.allocateDirect(array.length * 2).order(ByteOrder.BIG_ENDIAN).asCharBuffer();
+            ByteBuffer.allocateDirect(Math.multiplyExact(array.length, 2)).order(ByteOrder.BIG_ENDIAN).asCharBuffer();
         buffer.put(array);
         buffer.flip();
         return buffer;
     }
 
     /**
-     * Returns a heap buffer whose content are copied from the given array.
+     * Returns a heap buffer whose content is copied from the given array.
      *
      * @param array the given array
-     * @return a heap buffer whose content are copied from the given array
+     * @return a heap buffer whose content is copied from the given array
      */
-    public static @Nonnull CharBuffer copyHeap(char @Nonnull [] array) {
+    public static @Nonnull CharBuffer heapBuffer(char @Nonnull [] array) {
         CharBuffer buffer = CharBuffer.allocate(array.length);
         buffer.put(array);
         buffer.flip();
@@ -451,31 +474,31 @@ public final class FjTester {
     }
 
     /**
-     * Returns a direct buffer whose content are copied from the given buffer.
+     * Returns a direct buffer whose content is copied from the given buffer.
      *
      * @param buffer the given buffer
-     * @return a direct buffer whose content are copied from the given buffer
+     * @return a direct buffer whose content is copied from the given buffer
      */
-    public static @Nonnull CharBuffer copyDirect(@Nonnull CharBuffer buffer) {
+    public static @Nonnull CharBuffer copyToDirect(@Nonnull CharBuffer buffer) {
         return copyBuffer(buffer, true);
     }
 
     /**
-     * Returns a heap buffer whose content are copied from the given buffer.
+     * Returns a heap buffer whose content is copied from the given buffer.
      *
      * @param buffer the given buffer
-     * @return a heap buffer whose content are copied from the given buffer
+     * @return a heap buffer whose content is copied from the given buffer
      */
-    public static @Nonnull CharBuffer copyHeap(@Nonnull CharBuffer buffer) {
+    public static @Nonnull CharBuffer copyToHeap(@Nonnull CharBuffer buffer) {
         return copyBuffer(buffer, false);
     }
 
     /**
-     * Returns a buffer whose content are copied from the given buffer. The returned buffer is direct if, and only if
+     * Returns a buffer whose remaining content is copied from the given buffer. The returned buffer is direct if, and
      * the given buffer is direct. The position of the given buffer will not be changed.
      *
      * @param buffer the given buffer
-     * @return a buffer whose content are copied from the given buffer
+     * @return a buffer whose remaining content is copied from the given buffer
      */
     public static @Nonnull CharBuffer copyBuffer(@Nonnull CharBuffer buffer) {
         return copyBuffer(buffer, buffer.isDirect());
@@ -483,8 +506,8 @@ public final class FjTester {
 
     private static @Nonnull CharBuffer copyBuffer(@Nonnull CharBuffer buffer, boolean direct) {
         if (direct) {
-            char[] chars = copyChars(buffer);
-            ByteBuffer bb = ByteBuffer.allocateDirect(chars.length * 2);
+            char[] chars = toCharArray(buffer);
+            ByteBuffer bb = ByteBuffer.allocateDirect(Math.multiplyExact(chars.length, 2));
             CharBuffer ret = bb.asCharBuffer();
             ret.put(chars);
             ret.flip();
@@ -499,13 +522,13 @@ public final class FjTester {
     }
 
     /**
-     * Returns a new array whose content are copied from the given buffer. The position of the given buffer will not be
-     * changed.
+     * Returns a new array whose remaining content is copied from the given buffer. The position of the given buffer
+     * will not be changed.
      *
      * @param buffer the given buffer
-     * @return a new array whose content are copied from the given buffer
+     * @return a new array whose remaining content is copied from the given buffer
      */
-    public static char @Nonnull [] copyChars(@Nonnull CharBuffer buffer) {
+    public static char @Nonnull [] toCharArray(@Nonnull CharBuffer buffer) {
         char[] array = new char[buffer.remaining()];
         int pos = buffer.position();
         buffer.get(array);
@@ -514,33 +537,23 @@ public final class FjTester {
     }
 
     /**
-     * Creates a new file with the specified path and data.
+     * Returns a dummy value for the given type, usable as an argument for a reflective invocation.
      *
-     * @param path the specified path
-     * @param data the specified data
-     * @throws IllegalStateException if the file already exists
-     */
-    public static void newFile(@Nonnull Path path, byte @Nonnull [] data) {
-        try {
-            Files.write(path, data, StandardOpenOption.CREATE_NEW);
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    /**
-     * Mocks a class, including private types.
+     * <p>Primitives and their wrappers return zero, {@link String} returns an empty string, an array returns an empty
+     * array, an enum returns its first constant, {@link Collection} returns an empty list, and {@link IntFunction}
+     * returns an array factory. Any other non-final class or interface returns a {@link Mockito} mock; a final class,
+     * {@code void} and a {@link Number} subtype without a listed default return {@code null}.
      *
-     * @param clazz the class to mock
-     * @param <T>   the type of the class
-     * @return the mocked instance, or {@code null} if the given class is final
+     * @param clazz the type of the dummy value
+     * @param <T>   the type
+     * @return the dummy value, or {@code null} if the type has no dummy value
      */
     @SuppressWarnings("unchecked")
-    public static <T> @Nullable T mock(@Nonnull Class<T> clazz) {
-        return (T) mock0(clazz);
+    public static <T> @Nullable T dummy(@Nonnull Class<T> clazz) {
+        return (T) dummy0(clazz);
     }
 
-    private static Object mock0(@Nonnull Class<?> clazz) {
+    private static Object dummy0(@Nonnull Class<?> clazz) {
         if (clazz.isPrimitive() || Number.class.isAssignableFrom(clazz)) {
             if (Objects.equals(clazz, int.class) || Objects.equals(clazz, Integer.class)) {
                 return 0;

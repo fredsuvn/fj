@@ -78,10 +78,10 @@ public class DataListTest {
                     if (methodName.equals("set") || methodName.equals("get") || methodName.equals("add") || methodName.equals("remove") || methodName.equals("listIterator")) {
                         args[i] = 0; // Use index of the first element
                     } else {
-                        args[i] = FjTester.mock(parameters[i]);
+                        args[i] = FjTester.dummy(parameters[i]);
                     }
                 } else {
-                    args[i] = FjTester.mock(parameters[i]);
+                    args[i] = FjTester.dummy(parameters[i]);
                 }
             }
             try {

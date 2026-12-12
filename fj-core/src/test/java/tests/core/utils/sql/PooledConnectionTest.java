@@ -31,7 +31,7 @@
 //     // private static final String DB_PASSWORD = "";
 //
 //     @Test
-//     public void testConnectionWrapperFunctionality() throws Exception {
+//     public void testConnectionWrapperfunctionality() throws Exception {
 //         // Create pool with mocked connection factory
 //         SimpleSqlConnectionPool pool = SimpleSqlConnectionPool.newBuilder()
 //             .driverClassName("DB_DRIVER")
@@ -41,9 +41,9 @@
 //             .coreSize(2)
 //             .maxSize(3)
 //             .idleTimeout(Duration.ofSeconds(10))
-//             .connectionFactory(
+//             .connectionfactory(
 //                 (driverClassName, url, username, password) ->
-//                     FjTester.mock(Connection.class))
+//                     FjTester.dummy(Connection.class))
 //             .build();
 //
 //         // Get connection and verify it's not closed
@@ -59,7 +59,7 @@
 //             Parameter[] parameters = method.getParameters();
 //             Object[] args = new Object[parameters.length];
 //             for (int i = 0; i < parameters.length; i++) {
-//                 args[i] = FjTester.mock(parameters[i].getType());
+//                 args[i] = FjTester.dummy(parameters[i].getType());
 //             }
 //             method.invoke(conn, args);
 //             argsList.add(args);

@@ -12,28 +12,26 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
-import java.nio.channels.FileChannel;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.function.IntFunction;
 
 import static internal.test.FjTester.copyBuffer;
-import static internal.test.FjTester.copyBytes;
-import static internal.test.FjTester.copyChars;
-import static internal.test.FjTester.copyDirect;
-import static internal.test.FjTester.copyHeap;
-import static internal.test.FjTester.copyPadding;
+import static internal.test.FjTester.toByteArray;
+import static internal.test.FjTester.toCharArray;
+import static internal.test.FjTester.directBuffer;
+import static internal.test.FjTester.copyToDirect;
+import static internal.test.FjTester.heapBuffer;
+import static internal.test.FjTester.copyToHeap;
+import static internal.test.FjTester.copyWithPadding;
 import static internal.test.FjTester.invokeEquals;
 import static internal.test.FjTester.invokeThrows;
-import static internal.test.FjTester.mock;
-import static internal.test.FjTester.newFile;
+import static internal.test.FjTester.dummy;
 import static internal.test.FjTester.print;
 import static internal.test.FjTester.printFor;
 import static internal.test.FjTester.println;
+import static internal.test.FjTester.printf;
 import static internal.test.FjTester.randomBytes;
 import static internal.test.FjTester.randomChars;
 import static internal.test.FjTester.setTesterPrinter;
@@ -69,30 +67,12 @@ public class FjTesterTest {
     }
 
     @Test
-    public void testFile() throws Exception {
-        Path path = Paths.get("src", "test", "resources", "test.test");
-        path.toFile().delete();
-        byte[] data = {'1', '2', '3'};
-        newFile(path, data);
-        assertThrows(IllegalStateException.class, () -> newFile(path, data));
-        try (FileChannel fc = FileChannel.open(path, StandardOpenOption.READ)) {
-            ByteBuffer buffer = ByteBuffer.allocate(data.length + 1);
-            for (int i = 0; i >= 0; ) {
-                i = fc.read(buffer);
-            }
-            buffer.flip();
-            assertArrayEquals(Arrays.copyOf(buffer.array(), data.length), data);
-        }
-        path.toFile().delete();
-    }
-
-    @Test
     public void testCopyByteBuffer() {
         {
             // padding
             byte[] bytes = new byte[1024];
             Arrays.fill(bytes, (byte) 66);
-            ByteBuffer bb = copyPadding(bytes);
+            ByteBuffer bb = copyWithPadding(bytes, 10);
             assertEquals(10, bb.arrayOffset());
             assertEquals(0, bb.position());
             assertEquals(bb.limit(), bytes.length);
@@ -102,26 +82,26 @@ public class FjTesterTest {
             // bytes copy
             byte[] bytes = new byte[1024];
             Arrays.fill(bytes, (byte) 66);
-            ByteBuffer directBuffer = copyDirect(bytes);
+            ByteBuffer directBuffer = directBuffer(bytes);
             assertEquals(directBuffer, ByteBuffer.wrap(bytes));
             assertTrue(directBuffer.isDirect());
-            ByteBuffer heapBuffer = copyHeap(bytes);
+            ByteBuffer heapBuffer = heapBuffer(bytes);
             assertEquals(heapBuffer, ByteBuffer.wrap(bytes));
             assertFalse(heapBuffer.isDirect());
-            assertArrayEquals(bytes, copyBytes(ByteBuffer.wrap(bytes)));
+            assertArrayEquals(bytes, toByteArray(ByteBuffer.wrap(bytes)));
         }
         {
             // buffer copy
             byte[] bytes = new byte[1024];
             Arrays.fill(bytes, (byte) 66);
             ByteBuffer buffer = ByteBuffer.wrap(bytes);
-            ByteBuffer directBuffer = copyDirect(buffer);
+            ByteBuffer directBuffer = copyToDirect(buffer);
             assertEquals(directBuffer, ByteBuffer.wrap(bytes));
             assertTrue(directBuffer.isDirect());
-            ByteBuffer heapBuffer = copyHeap(buffer);
+            ByteBuffer heapBuffer = copyToHeap(buffer);
             assertEquals(heapBuffer, ByteBuffer.wrap(bytes));
             assertFalse(heapBuffer.isDirect());
-            assertArrayEquals(bytes, copyBytes(ByteBuffer.wrap(bytes)));
+            assertArrayEquals(bytes, toByteArray(ByteBuffer.wrap(bytes)));
         }
         {
             // copy buffer
@@ -130,10 +110,18 @@ public class FjTesterTest {
             ByteBuffer copyHeap = copyBuffer(ByteBuffer.wrap(bytes));
             assertFalse(copyHeap.isDirect());
             assertEquals(copyHeap, ByteBuffer.wrap(bytes));
-            ByteBuffer copyDirect = copyBuffer(copyDirect(bytes));
+            ByteBuffer copyDirect = copyBuffer(directBuffer(bytes));
             assertTrue(copyDirect.isDirect());
-            assertEquals(copyDirect, copyDirect(bytes));
+            assertEquals(copyDirect, directBuffer(bytes));
         }
+    }
+
+    @Test
+    public void testCopyWithPaddingValidation() {
+        assertThrows(IllegalArgumentException.class, () -> copyWithPadding(new byte[0], -1));
+        assertThrows(IllegalArgumentException.class, () -> copyWithPadding(new char[0], -1));
+        assertThrows(ArithmeticException.class, () -> copyWithPadding(new byte[0], Integer.MAX_VALUE));
+        assertThrows(ArithmeticException.class, () -> copyWithPadding(new char[0], Integer.MAX_VALUE));
     }
 
     @Test
@@ -142,7 +130,7 @@ public class FjTesterTest {
             // padding
             char[] chars = new char[1024];
             Arrays.fill(chars, (char) 66);
-            CharBuffer bb = copyPadding(chars);
+            CharBuffer bb = copyWithPadding(chars, 10);
             assertEquals(10, bb.arrayOffset());
             assertEquals(0, bb.position());
             assertEquals(bb.limit(), chars.length);
@@ -152,26 +140,26 @@ public class FjTesterTest {
             // chars copy
             char[] chars = new char[1024];
             Arrays.fill(chars, (char) 66);
-            CharBuffer directBuffer = copyDirect(chars);
+            CharBuffer directBuffer = directBuffer(chars);
             assertEquals(directBuffer, CharBuffer.wrap(chars));
             assertTrue(directBuffer.isDirect());
-            CharBuffer heapBuffer = copyHeap(chars);
+            CharBuffer heapBuffer = heapBuffer(chars);
             assertEquals(heapBuffer, CharBuffer.wrap(chars));
             assertFalse(heapBuffer.isDirect());
-            assertArrayEquals(chars, copyChars(CharBuffer.wrap(chars)));
+            assertArrayEquals(chars, toCharArray(CharBuffer.wrap(chars)));
         }
         {
             // buffer copy
             char[] chars = new char[1024];
             Arrays.fill(chars, (char) 66);
             CharBuffer buffer = CharBuffer.wrap(chars);
-            CharBuffer directBuffer = copyDirect(buffer);
+            CharBuffer directBuffer = copyToDirect(buffer);
             assertEquals(directBuffer, CharBuffer.wrap(chars));
             assertTrue(directBuffer.isDirect());
-            CharBuffer heapBuffer = copyHeap(buffer);
+            CharBuffer heapBuffer = copyToHeap(buffer);
             assertEquals(heapBuffer, CharBuffer.wrap(chars));
             assertFalse(heapBuffer.isDirect());
-            assertArrayEquals(chars, copyChars(CharBuffer.wrap(chars)));
+            assertArrayEquals(chars, toCharArray(CharBuffer.wrap(chars)));
         }
         {
             // copy buffer
@@ -180,9 +168,9 @@ public class FjTesterTest {
             CharBuffer copyHeap = copyBuffer(CharBuffer.wrap(chars));
             assertFalse(copyHeap.isDirect());
             assertEquals(copyHeap, CharBuffer.wrap(chars));
-            CharBuffer copyDirect = copyBuffer(copyDirect(chars));
+            CharBuffer copyDirect = copyBuffer(directBuffer(chars));
             assertTrue(copyDirect.isDirect());
-            assertEquals(copyDirect, copyDirect(chars));
+            assertEquals(copyDirect, directBuffer(chars));
         }
     }
 
@@ -246,51 +234,51 @@ public class FjTesterTest {
     }
 
     @Test
-    public void testMock() {
+    public void testDummy() {
         // Test primitive types and wrapper classes
-        assertEquals(0, mock(int.class));
-        assertEquals(0, mock(Integer.class));
-        assertEquals(0L, mock(Long.class));
-        assertEquals(0L, mock(long.class));
-        assertEquals(0.0f, mock(Float.class));
-        assertEquals(0.0f, mock(float.class));
-        assertEquals(0.0d, mock(Double.class));
-        assertEquals(0.0d, mock(double.class));
-        assertEquals((char) 0, mock(char.class));
-        assertEquals((char) 0, mock(Character.class));
-        assertFalse(mock(boolean.class));
-        assertFalse(mock(Boolean.class));
-        assertEquals((byte) 0, mock(byte.class));
-        assertEquals((byte) 0, mock(Byte.class));
-        assertEquals((short) 0, mock(short.class));
-        assertEquals((short) 0, mock(Short.class));
+        assertEquals(0, dummy(int.class));
+        assertEquals(0, dummy(Integer.class));
+        assertEquals(0L, dummy(Long.class));
+        assertEquals(0L, dummy(long.class));
+        assertEquals(0.0f, dummy(Float.class));
+        assertEquals(0.0f, dummy(float.class));
+        assertEquals(0.0d, dummy(Double.class));
+        assertEquals(0.0d, dummy(double.class));
+        assertEquals((char) 0, dummy(char.class));
+        assertEquals((char) 0, dummy(Character.class));
+        assertFalse(dummy(boolean.class));
+        assertFalse(dummy(Boolean.class));
+        assertEquals((byte) 0, dummy(byte.class));
+        assertEquals((byte) 0, dummy(Byte.class));
+        assertEquals((short) 0, dummy(short.class));
+        assertEquals((short) 0, dummy(Short.class));
 
         // Test number types
-        assertEquals(BigDecimal.ZERO, mock(BigDecimal.class));
-        assertEquals(BigInteger.ZERO, mock(BigInteger.class));
+        assertEquals(BigDecimal.ZERO, dummy(BigDecimal.class));
+        assertEquals(BigInteger.ZERO, dummy(BigInteger.class));
 
         // Test other types
-        assertNull(mock(void.class));
-        assertInstanceOf(Object.class, mock(Object.class));
-        assertInstanceOf(String.class, mock(String.class));
+        assertNull(dummy(void.class));
+        assertInstanceOf(Object.class, dummy(Object.class));
+        assertInstanceOf(String.class, dummy(String.class));
 
         // Test array types
-        assertInstanceOf(int[].class, mock(int[].class));
-        assertArrayEquals(new Object[0], mock(Object[].class));
+        assertInstanceOf(int[].class, dummy(int[].class));
+        assertArrayEquals(new Object[0], dummy(Object[].class));
 
         // Test enum types
-        assertInstanceOf(TestEnum.class, mock(TestEnum.class));
+        assertInstanceOf(TestEnum.class, dummy(TestEnum.class));
         // Test empty enum type
-        assertNull(mock(EmptyEnum.class));
+        assertNull(dummy(EmptyEnum.class));
 
         // Test collection types
-        assertEquals(Collections.emptyList(), mock(Collection.class));
+        assertEquals(Collections.emptyList(), dummy(Collection.class));
 
         // Test functional interfaces
-        assertArrayEquals(new Object[0], (Object[]) mock(IntFunction.class).apply(0));
+        assertArrayEquals(new Object[0], (Object[]) dummy(IntFunction.class).apply(0));
 
         // Test final classes
-        assertNull(mock(C.class));
+        assertNull(dummy(C.class));
     }
 
     public enum TestEnum {
@@ -324,12 +312,14 @@ public class FjTesterTest {
             print("hello");
             println(" world");
             printFor("title", "hello world");
+            printf("value %d", 1);
             printer.flush();
         } finally {
             setTesterPrinter(null);
         }
         assertEquals(
-            "hello world" + System.lineSeparator() + "title: hello world" + System.lineSeparator(),
+            "hello world" + System.lineSeparator() + "title: hello world" + System.lineSeparator()
+                + "value 1",
             out.toString("UTF-8")
         );
     }
