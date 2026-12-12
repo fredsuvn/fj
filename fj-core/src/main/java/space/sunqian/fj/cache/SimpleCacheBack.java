@@ -1,6 +1,7 @@
 package space.sunqian.fj.cache;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.lang.MRef;
@@ -34,7 +35,7 @@ final class SimpleCacheBack {
         return new StrongCache<>();
     }
 
-    static <K, V> @Nonnull SimpleCache<K, V> ofMap(@Nonnull Map<K, V> map) {
+    static <K, V> @Nonnull SimpleCache<K, V> ofMap(@Nonnull @ThreadSafe Map<K, V> map) {
         return new MapCache<>(map);
     }
 
@@ -43,13 +44,6 @@ final class SimpleCacheBack {
         if (v == value) {
             map.remove(key);
         }
-
-        // map.computeIfPresent(key, (k, old) -> {
-        //     if (old == value) {
-        //         return null;
-        //     }
-        //     return old;
-        // });
     }
 
     private static abstract class ReferenceCache<K, V> extends AbstractSimpleCache<K, V> {
@@ -76,7 +70,7 @@ final class SimpleCacheBack {
     private static final class WeakCache<K, V> extends ReferenceCache<K, V> {
 
         @Override
-        protected @Nonnull Value<K> generate(@Nonnull K key, @Nonnull Object value) {
+        protected @Nonnull Value<K> wrapValue(@Nonnull K key, @Nonnull Object value) {
             return new WeakValue(key, value);
         }
 
@@ -95,12 +89,12 @@ final class SimpleCacheBack {
             }
 
             @Override
-            public @Nullable Object refValue() {
+            public @Nullable Object rawValue() {
                 return get();
             }
 
             @Override
-            public void invalid() {
+            public void invalidate() {
                 enqueue();
             }
         }
@@ -109,7 +103,7 @@ final class SimpleCacheBack {
     private static final class SoftCache<K, V> extends ReferenceCache<K, V> {
 
         @Override
-        protected @Nonnull Value<K> generate(@Nonnull K key, @Nonnull Object value) {
+        protected @Nonnull Value<K> wrapValue(@Nonnull K key, @Nonnull Object value) {
             return new SoftValue(key, value);
         }
 
@@ -128,12 +122,12 @@ final class SimpleCacheBack {
             }
 
             @Override
-            public @Nullable Object refValue() {
+            public @Nullable Object rawValue() {
                 return get();
             }
 
             @Override
-            public void invalid() {
+            public void invalidate() {
                 enqueue();
             }
         }
@@ -142,7 +136,7 @@ final class SimpleCacheBack {
     private static final class PhantomCache<K, V> extends ReferenceCache<K, V> {
 
         @Override
-        protected @Nonnull Value<K> generate(@Nonnull K key, @Nonnull Object value) {
+        protected @Nonnull Value<K> wrapValue(@Nonnull K key, @Nonnull Object value) {
             return new PhantomValue(key, value);
         }
 
@@ -161,12 +155,12 @@ final class SimpleCacheBack {
             }
 
             @Override
-            public @Nullable Object refValue() {
+            public @Nullable Object rawValue() {
                 return get();
             }
 
             @Override
-            public void invalid() {
+            public void invalidate() {
                 enqueue();
             }
         }
@@ -183,7 +177,7 @@ final class SimpleCacheBack {
         }
 
         @Override
-        protected @Nonnull Value<K> generate(@Nonnull K key, @Nonnull Object value) {
+        protected @Nonnull Value<K> wrapValue(@Nonnull K key, @Nonnull Object value) {
             return new StrongValue(key, value);
         }
 
@@ -203,12 +197,12 @@ final class SimpleCacheBack {
             }
 
             @Override
-            public @Nullable Object refValue() {
+            public @Nullable Object rawValue() {
                 return value;
             }
 
             @Override
-            public void invalid() {
+            public void invalidate() {
                 value = null;
                 compareAndRemove(cacheMap, key(), StrongValue.this);
             }
@@ -230,7 +224,7 @@ final class SimpleCacheBack {
         }
 
         @Override
-        public @Nullable Ref<V> getVal(@Nonnull K key) {
+        public @Nullable Ref<V> getRef(@Nonnull K key) {
             MRef<Object> var = MRef.of(null);
             V v = cacheMap.computeIfAbsent(key, k -> {
                 var.set(NONE);
@@ -248,7 +242,7 @@ final class SimpleCacheBack {
         }
 
         @Override
-        public @Nullable Ref<V> getVal(
+        public @Nullable Ref<V> getRef(
             @Nonnull K key,
             @Nonnull Function<? super @Nonnull K, ? extends @Nullable Ref<? extends V>> loader
         ) {

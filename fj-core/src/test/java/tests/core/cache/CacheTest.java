@@ -1,8 +1,5 @@
 package tests.core.cache;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -21,6 +18,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
+import static internal.test.FjTester.printFor;
+import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
@@ -48,22 +47,22 @@ public class CacheTest {
     private void testMapCacheBasicOperations(SimpleCache<Integer, Integer> cache) throws Exception {
         // get/put with non-null values
         assertNull(cache.get(1));
-        assertNull(cache.getVal(1));
+        assertNull(cache.getRef(1));
         cache.put(1, 1);
         assertEquals(
             MapKit.toMap(1, 1),
             cache.copyEntries()
         );
         assertEquals(1, cache.get(1));
-        assertEquals(1, cache.getVal(1).get());
+        assertEquals(1, cache.getRef(1).get());
         cache.put(1, 2);
         assertEquals(
             MapKit.toMap(1, 2),
             cache.copyEntries()
         );
         assertEquals(2, cache.get(1));
-        assertEquals(2, cache.getVal(1).get());
-        assertNull(cache.getVal(2));
+        assertEquals(2, cache.getRef(1).get());
+        assertNull(cache.getRef(2));
 
         // copyEntries
         assertNotSame(
@@ -74,10 +73,10 @@ public class CacheTest {
         // remove
         cache.remove(0);
         assertNull(cache.get(0));
-        assertNull(cache.getVal(0));
+        assertNull(cache.getRef(0));
         cache.remove(1);
         assertNull(cache.get(1));
-        assertNull(cache.getVal(1));
+        assertNull(cache.getRef(1));
         assertEquals(0, cache.size());
         assertEquals(
             MapKit.toMap(),
@@ -85,16 +84,16 @@ public class CacheTest {
         );
 
         // producer
-        assertNull(cache.getVal(2));
+        assertNull(cache.getRef(2));
         assertEquals(2, cache.get(2, k -> 2));
         assertEquals(2, cache.get(2));
         assertEquals(2, cache.get(2, k -> 3));
-        assertNull(cache.getVal(3));
-        assertEquals(3, cache.getVal(3, k -> Ref.of(3)).get());
+        assertNull(cache.getRef(3));
+        assertEquals(3, cache.getRef(3, k -> Ref.of(3)).get());
         assertEquals(3, cache.get(3));
-        assertEquals(3, cache.getVal(3, k -> Ref.of(4)).get());
-        assertNull(cache.getVal(4, k -> null));
-        assertNull(cache.getVal(4));
+        assertEquals(3, cache.getRef(3, k -> Ref.of(4)).get());
+        assertNull(cache.getRef(4, k -> null));
+        assertNull(cache.getRef(4));
         assertEquals(2, cache.size());
         assertEquals(
             MapKit.toMap(2, 2, 3, 3),
@@ -102,12 +101,12 @@ public class CacheTest {
         );
 
         // clear
-        assertNotNull(cache.getVal(2));
+        assertNotNull(cache.getRef(2));
         cache.clear();
-        assertNull(cache.getVal(1));
-        assertNull(cache.getVal(2));
-        assertNull(cache.getVal(3));
-        assertNull(cache.getVal(4));
+        assertNull(cache.getRef(1));
+        assertNull(cache.getRef(2));
+        assertNull(cache.getRef(3));
+        assertNull(cache.getRef(4));
         assertEquals(0, cache.size());
         assertEquals(
             MapKit.toMap(),
@@ -122,26 +121,26 @@ public class CacheTest {
     private void testCacheBasicOperations(SimpleCache<Integer, Integer> cache) throws Exception {
         // get/put
         assertNull(cache.get(1));
-        assertNull(cache.getVal(1));
+        assertNull(cache.getRef(1));
         cache.put(1, 1);
         assertEquals(
             MapKit.toMap(1, 1),
             cache.copyEntries()
         );
         assertEquals(1, cache.get(1));
-        assertEquals(1, cache.getVal(1).get());
+        assertEquals(1, cache.getRef(1).get());
         cache.put(1, 2);
         assertEquals(
             MapKit.toMap(1, 2),
             cache.copyEntries()
         );
         assertEquals(2, cache.get(1));
-        assertEquals(2, cache.getVal(1).get());
-        assertNull(cache.getVal(2));
+        assertEquals(2, cache.getRef(1).get());
+        assertNull(cache.getRef(2));
         cache.put(1, null);
         assertNull(cache.get(1));
-        assertNotNull(cache.getVal(1));
-        assertNull(cache.getVal(1).get());
+        assertNotNull(cache.getRef(1));
+        assertNull(cache.getRef(1).get());
         assertEquals(1, cache.size());
         assertEquals(
             MapKit.toMap(1, null),
@@ -157,10 +156,10 @@ public class CacheTest {
         // remove
         cache.remove(0);
         assertNull(cache.get(0));
-        assertNull(cache.getVal(0));
+        assertNull(cache.getRef(0));
         cache.remove(1);
         assertNull(cache.get(1));
-        assertNull(cache.getVal(1));
+        assertNull(cache.getRef(1));
         assertEquals(0, cache.size());
         assertEquals(
             MapKit.toMap(),
@@ -168,16 +167,16 @@ public class CacheTest {
         );
 
         // producer
-        assertNull(cache.getVal(2));
+        assertNull(cache.getRef(2));
         assertEquals(2, cache.get(2, k -> 2));
         assertEquals(2, cache.get(2));
         assertEquals(2, cache.get(2, k -> 3));
-        assertNull(cache.getVal(3));
-        assertEquals(3, cache.getVal(3, k -> Ref.of(3)).get());
+        assertNull(cache.getRef(3));
+        assertEquals(3, cache.getRef(3, k -> Ref.of(3)).get());
         assertEquals(3, cache.get(3));
-        assertEquals(3, cache.getVal(3, k -> Ref.of(4)).get());
-        assertNull(cache.getVal(4, k -> null));
-        assertNull(cache.getVal(4));
+        assertEquals(3, cache.getRef(3, k -> Ref.of(4)).get());
+        assertNull(cache.getRef(4, k -> null));
+        assertNull(cache.getRef(4));
         assertEquals(2, cache.size());
         assertEquals(
             MapKit.toMap(2, 2, 3, 3),
@@ -185,12 +184,12 @@ public class CacheTest {
         );
 
         // clear
-        assertNotNull(cache.getVal(2));
+        assertNotNull(cache.getRef(2));
         cache.clear();
-        assertNull(cache.getVal(1));
-        assertNull(cache.getVal(2));
-        assertNull(cache.getVal(3));
-        assertNull(cache.getVal(4));
+        assertNull(cache.getRef(1));
+        assertNull(cache.getRef(2));
+        assertNull(cache.getRef(3));
+        assertNull(cache.getRef(4));
         assertEquals(0, cache.size());
         assertEquals(
             MapKit.toMap(),
@@ -213,7 +212,7 @@ public class CacheTest {
             }
 
             @Override
-            protected @Nonnull Value<Object> generate(@Nonnull Object key, @Nonnull Object value) {
+            protected @Nonnull Value<Object> wrapValue(@Nonnull Object key, @Nonnull Object value) {
                 return new Value<Object>() {
                     @Override
                     public @Nonnull Object key() {
@@ -221,7 +220,7 @@ public class CacheTest {
                     }
 
                     @Override
-                    public @Nullable Object refValue() {
+                    public @Nullable Object rawValue() {
                         if (getAndToggle(bv)) {
                             return hello;
                         }
@@ -229,7 +228,7 @@ public class CacheTest {
                     }
 
                     @Override
-                    public void invalid() {
+                    public void invalidate() {
                     }
                 };
             }
@@ -237,7 +236,7 @@ public class CacheTest {
         XCache xc = new XCache();
         xc.put(1, 1);
         assertSame(hello, xc.get(1, k -> 2));
-        assertSame(hello, xc.getVal(1, k -> Ref.of(2)).get());
+        assertSame(hello, xc.getRef(1, k -> Ref.of(2)).get());
     }
 
     @Test
@@ -246,23 +245,23 @@ public class CacheTest {
         SimpleCache<Integer, Integer> cache = SimpleCache.ofPhantom();
         cache.put(1, 1);
         assertNull(cache.get(1));
-        assertNull(cache.getVal(1));
+        assertNull(cache.getRef(1));
         assertEquals(
             MapKit.toMap(),
             cache.copyEntries()
         );
 
         // producer
-        assertNull(cache.getVal(2));
+        assertNull(cache.getRef(2));
         assertEquals(2, cache.get(2, k -> 2));
         assertEquals(3, cache.get(2, k -> 3));
         assertNull(cache.get(2));
-        assertNull(cache.getVal(2));
-        assertNull(cache.getVal(3));
-        assertEquals(2, cache.getVal(3, k -> Ref.of(2)).get());
-        assertEquals(3, cache.getVal(3, k -> Ref.of(3)).get());
+        assertNull(cache.getRef(2));
+        assertNull(cache.getRef(3));
+        assertEquals(2, cache.getRef(3, k -> Ref.of(2)).get());
+        assertEquals(3, cache.getRef(3, k -> Ref.of(3)).get());
         assertNull(cache.get(3));
-        assertNull(cache.getVal(3));
+        assertNull(cache.getRef(3));
         assertEquals(
             MapKit.toMap(),
             cache.copyEntries()
@@ -292,8 +291,8 @@ public class CacheTest {
         cache.clean();
         assertEquals(6, cache.get(6, k -> 6));
         assertNull(cache.get(7, k -> null));
-        assertEquals(8, cache.getVal(8, k -> Ref.of(8)).get());
-        assertNull(cache.getVal(9, k -> null));
+        assertEquals(8, cache.getRef(8, k -> Ref.of(8)).get());
+        assertNull(cache.getRef(9, k -> null));
     }
 
     // Test for out of memory.
@@ -354,4 +353,16 @@ public class CacheTest {
         ref.set(!value);
         return value;
     }
+
+    @Test
+    public void testSentinelValue() {
+        String sentinel = "(╯‵□′)╯︵┻━┻";
+        SimpleCache<Integer, String> cache = SimpleCache.ofStrong();
+        cache.put(1, sentinel);
+        assertEquals(sentinel, cache.get(1));
+        assertSame(sentinel, cache.getRef(1).get());
+        assertEquals(sentinel, cache.getRef(2, k -> Ref.of(sentinel)).get());
+        assertEquals(sentinel, cache.getRef(3, k -> Ref.of(sentinel)).get());
+    }
+
 }

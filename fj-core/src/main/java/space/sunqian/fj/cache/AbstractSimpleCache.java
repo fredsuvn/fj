@@ -12,13 +12,13 @@ import java.util.function.Function;
 
 /**
  * This is a skeletal implementation of {@link SimpleCache} to minimize the effort required to implement the interface.
- * To implement a cache, just need to override the {@link #generate(Object, Object)} and {@link #clean()}.
+ * To implement a cache, just need to override the {@link #wrapValue(Object, Object)} and {@link #clean()}.
  * <p>
  * This implementation is based on an underlying {@link Map}, which is a protected field: {@link #cacheMap}, which
  * should be initialized in the constructor {@link #AbstractSimpleCache(Map)}. The type of {@link #cacheMap}'s value is
  * {@link Value}, which wraps the actual value to be cached. Every time this cache is invoked, {@link #clean()} is
  * executed to clear expired values. Therefore, it is necessary to correctly implement the storage and invalidation
- * behavior of cached data in {@link #generate(Object, Object)} and {@link #clean()}.
+ * behavior of cached data in {@link #wrapValue(Object, Object)} and {@link #clean()}.
  *
  * @param <K> the key type
  * @param <V> the value type
@@ -26,12 +26,12 @@ import java.util.function.Function;
  */
 public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
 
-    private static final @Nonnull Object NULL_VAL = "(╯‵□′)╯︵┻━┻";
+    private static final @Nonnull Object NO_VALUE = new Object();
 
     /**
      * The underlying cache map, which is used to store the cache value.
      */
-    protected final @Nonnull Map<K, Value<K>> cacheMap;
+    protected final @Nonnull Map<K, @Nonnull Value<K>> cacheMap;
 
     /**
      * Constructs with the specified map as the underlying cache map.
@@ -49,7 +49,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
      * @param value the given cache value which is masked and non-null
      * @return the cache value wrapper
      */
-    protected abstract @Nonnull Value<K> generate(@Nonnull K key, @Nonnull Object value);
+    protected abstract @Nonnull Value<K> wrapValue(@Nonnull K key, @Nonnull Object value);
 
     @Override
     public @Nullable V get(@Nonnull K key) {
@@ -58,7 +58,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
         if (cv == null) {
             return null;
         }
-        @Nullable Object raw = cv.refValue();
+        @Nullable Object raw = cv.rawValue();
         if (raw == null) {
             return null;
         }
@@ -66,13 +66,13 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
     }
 
     @Override
-    public @Nullable Ref<@Nullable V> getVal(@Nonnull K key) {
+    public @Nullable Ref<@Nullable V> getRef(@Nonnull K key) {
         clean();
         @Nullable Value<K> cv = cacheMap.get(key);
         if (cv == null) {
             return null;
         }
-        @Nullable Object raw = cv.refValue();
+        @Nullable Object raw = cv.rawValue();
         if (raw == null) {
             return null;
         }
@@ -84,7 +84,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
         clean();
         @Nullable Value<K> cv = cacheMap.get(key);
         if (cv != null) {
-            @Nullable Object raw = cv.refValue();
+            @Nullable Object raw = cv.rawValue();
             if (raw != null) {
                 return unmaskRawValue(raw);
             }
@@ -92,7 +92,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
         MRef<V> value = MRef.of(null);
         cacheMap.compute(key, (k, old) -> {
             if (old != null) {
-                @Nullable Object raw = old.refValue();
+                @Nullable Object raw = old.rawValue();
                 if (raw != null) {
                     value.set(unmaskRawValue(raw));
                     return old;
@@ -100,20 +100,20 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
             }
             @Nullable V newV = loader.apply(key);
             value.set(newV);
-            return generate(key, maskValue(newV));
+            return wrapValue(key, maskValue(newV));
         });
         return Fj.as(value.get());
     }
 
     @Override
-    public @Nullable Ref<V> getVal(
+    public @Nullable Ref<V> getRef(
         @Nonnull K key,
         @Nonnull Function<? super @Nonnull K, ? extends @Nullable Ref<? extends @Nullable V>> loader
     ) {
         clean();
         @Nullable Value<K> cv = cacheMap.get(key);
         if (cv != null) {
-            @Nullable Object raw = cv.refValue();
+            @Nullable Object raw = cv.rawValue();
             if (raw != null) {
                 return Ref.of(unmaskRawValue(raw));
             }
@@ -121,7 +121,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
         MRef<Object> value = MRef.of(null);
         cacheMap.compute(key, (k, old) -> {
             if (old != null) {
-                @Nullable Object raw = old.refValue();
+                @Nullable Object raw = old.rawValue();
                 if (raw != null) {
                     value.set(unmaskRawValue(raw));
                     return old;
@@ -129,16 +129,15 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
             }
             @Nullable Ref<? extends V> newV = loader.apply(key);
             if (newV == null) {
-                value.set(NULL_VAL);
+                value.set(NO_VALUE);
                 return null;
             }
             @Nullable V nv = newV.get();
             value.set(nv);
-            return generate(key, maskValue(nv));
+            return wrapValue(key, maskValue(nv));
         });
         @Nullable Object v = value.get();
-        // if (v == NULL_VAL) {
-        if (NULL_VAL.equals(v)) {
+        if (v == NO_VALUE) {
             return null;
         }
         return Ref.of(Fj.as(v));
@@ -147,10 +146,10 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
     @Override
     public void put(@Nonnull K key, @Nullable V value) {
         clean();
-        Value<K> newValue = generate(key, maskValue(value));
+        Value<K> newValue = wrapValue(key, maskValue(value));
         @Nullable Value<K> old = cacheMap.put(key, newValue);
         if (old != null) {
-            old.invalid();
+            old.invalidate();
         }
     }
 
@@ -159,7 +158,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
         clean();
         @Nullable Value<K> old = cacheMap.remove(key);
         if (old != null) {
-            old.invalid();
+            old.invalidate();
         }
     }
 
@@ -172,7 +171,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
     @Override
     public void clear() {
         cacheMap.forEach((k, v) -> {
-            v.invalid();
+            v.invalidate();
         });
         clean();
     }
@@ -182,7 +181,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
         clean();
         Map<K, V> map = new LinkedHashMap<>(size());
         cacheMap.forEach((k, v) -> {
-            Object raw = v.refValue();
+            Object raw = v.rawValue();
             if (raw != null) {
                 map.put(k, unmaskRawValue(raw));
             }
@@ -222,16 +221,17 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
         K key();
 
         /**
-         * Returns the actual value to be cached, may be {@code null} if the value is invalid.
+         * Returns the raw cached value. A cached {@code null} is represented by a private marker, so this method
+         * returns {@code null} only when this value is invalid.
          *
-         * @return the actual value to be cached, may be {@code null} if the value is invalid
+         * @return the raw cached value, or {@code null} if this value is invalid
          */
         @Nullable
-        Object refValue();
+        Object rawValue();
 
         /**
          * Invalidates the cache value, the actual cached value should be cleared.
          */
-        void invalid();
+        void invalidate();
     }
 }

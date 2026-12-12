@@ -16,7 +16,7 @@ import java.util.function.Function;
 public interface CacheFunction<K, V> {
 
     /**
-     * Create a new {@link CacheFunction} using {@link Map#computeIfAbsent(Object, Function)} of the given map to
+     * Creates a new {@link CacheFunction} using {@link Map#computeIfAbsent(Object, Function)} of the given map to
      * implement the cache function. This method is equivalent to {@link SimpleCache#ofMap(Map)}.
      *
      * @param map the given map to cache the value
@@ -29,7 +29,7 @@ public interface CacheFunction<K, V> {
     }
 
     /**
-     * Get the value associated with the key from the current cache. If the key is not found, the loader function will
+     * Gets the value associated with the key from the current cache. If the key is not found, the loader function will
      * be called to produce a new value, and the new value will be cached in the current cache.
      *
      * @param key    the key
