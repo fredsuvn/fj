@@ -1,6 +1,5 @@
 // package tests.core.utils.sql;
 //
-// import internal.annotation.J17Also;
 // import internal.test.FjTester;
 // import org.junit.jupiter.api.Test;
 // import space.sunqian.fs.utils.sql.SimpleSqlConnectionPool;
@@ -22,7 +21,6 @@
 // import static org.junit.jupiter.api.Assertions.assertThrows;
 // import static org.junit.jupiter.api.Assertions.assertTrue;
 //
-// @J17Also
 // public class PooledConnectionTest {
 //
 //     // private static final String DB_DRIVER = "org.h2.Driver";

@@ -2,8 +2,6 @@ package tests.core.base.number;
 
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
-
-import internal.annotation.J17Also;
 import internal.test.throwing.ThrowingNumber;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.number.NumberException;
@@ -169,8 +167,6 @@ public class NumberTest {
             formatter.format(number)
         );
     }
-
-    @J17Also
     @Test
     public void testCharSequenceToNumber() {
         // Test positive numbers

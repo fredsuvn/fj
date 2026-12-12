@@ -1,6 +1,4 @@
 package tests.core.dynamic.proxy;
-
-import internal.annotation.J17Also;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -190,8 +188,6 @@ public class JdkProxyTest {
             }
         };
     }
-
-    @J17Also
     @Test
     public void testInvokeSuper() throws Exception {
         ProxyMaker proxyMaker = ProxyMaker.byJdk();

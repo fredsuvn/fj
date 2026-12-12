@@ -1,6 +1,5 @@
 // package tests.core.utils.sql;
 //
-// import internal.annotation.J17Only;
 // import lombok.AllArgsConstructor;
 // import lombok.Data;
 // import lombok.EqualsAndHashCode;
@@ -19,7 +18,6 @@
 //
 // import static org.junit.jupiter.api.Assertions.assertEquals;
 //
-// @J17Only
 // public class SqlBuilderTest {
 //
 //     @Test

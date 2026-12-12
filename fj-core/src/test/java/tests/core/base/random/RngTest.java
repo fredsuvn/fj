@@ -2,8 +2,6 @@ package tests.core.base.random;
 
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
-
-import internal.annotation.J17Also;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.math.MathKit;
@@ -25,8 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
-@J17Also
 public class RngTest {
 
     @Test

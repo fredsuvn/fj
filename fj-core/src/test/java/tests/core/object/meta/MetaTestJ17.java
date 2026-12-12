@@ -1,6 +1,6 @@
 package tests.core.object.meta;
 
-import internal.annotation.J17Only;
+import internal.annotation.RequireJdk;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@J17Only
+@RequireJdk(17)
 public class MetaTestJ17 {
 
     private InfoRecord<Integer> infoRecord;

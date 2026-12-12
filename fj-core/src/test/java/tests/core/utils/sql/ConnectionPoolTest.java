@@ -1,6 +1,5 @@
 // package tests.core.utils.sql;
 //
-// import internal.annotation.J17Only;
 // import org.junit.jupiter.api.Test;
 // import space.sunqian.fs.Fs;
 // import space.sunqian.fs.base.value.IntVar;
@@ -25,7 +24,6 @@
 // import static org.junit.jupiter.api.Assertions.assertThrows;
 // import static org.junit.jupiter.api.Assertions.assertTrue;
 //
-// @J17Only
 // public class ConnectionPoolTest {
 //
 //     private static final String DB_DRIVER = "org.h2.Driver";

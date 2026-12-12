@@ -2,8 +2,6 @@ package tests.core.net;
 
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
-
-import internal.annotation.J17Also;
 import internal.test.throwing.ThrowingCharset;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.servlet.ServletContextHandler;
@@ -45,8 +43,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
-@J17Also
 public class HttpTest {
 
     private static final String TEST_URL = "https://www.baidu.com/s";

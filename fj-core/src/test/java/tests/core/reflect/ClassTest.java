@@ -2,8 +2,6 @@ package tests.core.reflect;
 
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
-
-import internal.annotation.J17Also;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.UnknownPrimitiveTypeException;
@@ -109,8 +107,6 @@ public class ClassTest {
         assertEquals("", ClassKit.newInstance(constructor));
         assertNull(ClassKit.newInstance(ErrorConstructor.class.getConstructor()));
     }
-
-    @J17Also
     @Test
     public void testArrayClass() throws Exception {
         // class:

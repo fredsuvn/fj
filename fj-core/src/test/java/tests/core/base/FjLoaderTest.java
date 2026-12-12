@@ -1,6 +1,4 @@
 package tests.core.base;
-
-import internal.annotation.J17Also;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.base.exception.UnknownTypeException;
@@ -13,8 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class FjLoaderTest {
-
-    @J17Also
     @Test
     public void testLoadImplByJvm() {
         int jvmVersion = JvmKit.javaMajorVersion();

@@ -1,6 +1,6 @@
 package tests.core.utils.sql;
 
-import internal.annotation.J17Only;
+import internal.annotation.RequireJdk;
 import lombok.Data;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@J17Only
+@RequireJdk(11)
 public class SqlKitTest {
 
     // private static final String DB_DRIVER = "org.h2.Driver";

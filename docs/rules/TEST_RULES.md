@@ -167,10 +167,11 @@ public static class FooData {
 
 ### 3.1 Version-dependent tests
 
-Tag version-specific tests, for example `@J17Only` and `@J17Also`.
+Use `@RequireJdk` with the minimum JDK feature version. The test runs on that version and later, and is skipped on
+an older JDK. Tests without a version requirement need no annotation: the JDK 8 and JDK 17 test tasks run all tests.
 
 ```java
-@J17Only
+@RequireJdk(17)
 public class FooTest {
 }
 ```
