@@ -1,5 +1,7 @@
 package tests.core.di;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
@@ -10,7 +12,6 @@ import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.di.DIAspectHandler;
 import space.sunqian.fj.di.DIComponent;
@@ -93,12 +94,12 @@ public class DIContainerTest {
 
     @Test
     public void testDependencyOrder() throws Exception {
-        testDependencyOrderWithTypes(ListKit.list(Dep1.class, Dep2.class, Dep3.class));
-        testDependencyOrderWithTypes(ListKit.list(Dep1.class, Dep3.class, Dep2.class));
-        testDependencyOrderWithTypes(ListKit.list(Dep2.class, Dep1.class, Dep3.class));
-        testDependencyOrderWithTypes(ListKit.list(Dep2.class, Dep3.class, Dep1.class));
-        testDependencyOrderWithTypes(ListKit.list(Dep3.class, Dep1.class, Dep2.class));
-        testDependencyOrderWithTypes(ListKit.list(Dep3.class, Dep2.class, Dep1.class));
+        testDependencyOrderWithTypes(ArrayKit.list(Dep1.class, Dep2.class, Dep3.class));
+        testDependencyOrderWithTypes(ArrayKit.list(Dep1.class, Dep3.class, Dep2.class));
+        testDependencyOrderWithTypes(ArrayKit.list(Dep2.class, Dep1.class, Dep3.class));
+        testDependencyOrderWithTypes(ArrayKit.list(Dep2.class, Dep3.class, Dep1.class));
+        testDependencyOrderWithTypes(ArrayKit.list(Dep3.class, Dep1.class, Dep2.class));
+        testDependencyOrderWithTypes(ArrayKit.list(Dep3.class, Dep2.class, Dep1.class));
     }
 
     @Test
@@ -232,7 +233,7 @@ public class DIContainerTest {
                 new TypeRef<Generic<String>>() {}.type(), new TypeRef<Generic<Integer>>() {}.type(),
                 NeedExecution.class, NeedExecution2.class, NeedExecution3.class
             )
-            .componentTypes(ListKit.list(NeedExecution.class, NeedExecution2.class, NeedExecution3.class))
+            .componentTypes(ArrayKit.list(NeedExecution.class, NeedExecution2.class, NeedExecution3.class))
             .componentAnnotation(TestRes.class)
             .postConstructAnnotation(TestPost.class)
             .preDestroyAnnotation(TestPre.class)
@@ -250,7 +251,7 @@ public class DIContainerTest {
         assertThrows(DIException.class, container1::initialize);
         assertEquals(
             postList,
-            ListKit.list(NeedExecution.class.getName(), NeedExecution2.class.getName(), NeedExecution3.class.getName())
+            ArrayKit.list(NeedExecution.class.getName(), NeedExecution2.class.getName(), NeedExecution3.class.getName())
         );
     }
 
@@ -325,7 +326,7 @@ public class DIContainerTest {
         assertTrue(container1.isShutdown());
         assertEquals(
             preList,
-            ListKit.list(NeedExecution.class.getName(), NeedExecution2.class.getName(), NeedExecution3.class.getName())
+            ArrayKit.list(NeedExecution.class.getName(), NeedExecution2.class.getName(), NeedExecution3.class.getName())
         );
         assertThrows(DIException.class, container1::initialize);
         assertThrows(DIException.class, container1::shutdown);
@@ -335,7 +336,7 @@ public class DIContainerTest {
         return DIContainer.newBuilder()
             .componentTypes(SubService2.class, AspectHandler2.class)
             .parentContainers(container1)
-            .parentContainers(ListKit.list(container1))
+            .parentContainers(ArrayKit.list(container1))
             .build();
     }
 
@@ -343,7 +344,7 @@ public class DIContainerTest {
         container2.initialize();
         assertEquals(
             postList,
-            ListKit.list(SubService2.class.getName())
+            ArrayKit.list(SubService2.class.getName())
         );
         Map<Type, DIComponent> c2Components = container2.components();
         Map<Type, DIComponent> c1Components = container1.components();
@@ -367,7 +368,7 @@ public class DIContainerTest {
         assertEquals(subService2.subService2(), subService.subService() + "[" + AspectHandler2.class.getName() + "]");
         ServiceAaa serviceAaa = container2.getObject(ServiceAaa.class);
         assertEquals("A", serviceAaa.getLocalName());
-        assertEquals(container2.parentContainers(), ListKit.list(container1));
+        assertEquals(container2.parentContainers(), ArrayKit.list(container1));
     }
 
     private void testContainer2Shutdown(DIContainer container2) {
@@ -375,7 +376,7 @@ public class DIContainerTest {
         container2.shutdown();
         assertEquals(
             preList,
-            ListKit.list(SubService2.class.getName())
+            ArrayKit.list(SubService2.class.getName())
         );
     }
 
@@ -408,8 +409,8 @@ public class DIContainerTest {
         assertEquals(1, dep2.preDestroyDependencies().size());
         assertEquals(dep1, dep2.preDestroyDependencies().get(0));
         container.shutdown();
-        assertEquals(Dep.postList, ListKit.list(1, 2, 3));
-        assertEquals(Dep.destroyList, ListKit.list(1, 2, 3));
+        assertEquals(Dep.postList, ArrayKit.list(1, 2, 3));
+        assertEquals(Dep.destroyList, ArrayKit.list(1, 2, 3));
     }
 
     private void testDIExceptionConstructors() {

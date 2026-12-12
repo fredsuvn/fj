@@ -1,12 +1,13 @@
 package tests.core.base.string;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.exception.UnreachablePointException;
 import space.sunqian.fj.base.string.StringView;
-import space.sunqian.fj.collect.ListKit;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -21,12 +22,12 @@ public class StringViewTest {
     @Test
     public void testStringView() throws Exception {
         String fullString = "0123456789";
-        List<String> strings = ListKit.list("012", "345", "678", "9");
+        List<String> strings = ArrayKit.list("012", "345", "678", "9");
         testStringView(fullString, strings);
-        testStringView(fullString, ListKit.list("01", "23", "45", "67", "89"));
-        testStringView(fullString, ListKit.list("0", "1", "2", "3", "4", "5", "6", "7", "8", "9"));
-        testStringView(fullString, ListKit.list("0", "1", "2", "3", "", "4", "", "5", "", "6", "7", "8", "9"));
-        testStringView(fullString, ListKit.list("0", "1", "2", "3", "", "4", "", "5678", "", "", "9", "", ""));
+        testStringView(fullString, ArrayKit.list("01", "23", "45", "67", "89"));
+        testStringView(fullString, ArrayKit.list("0", "1", "2", "3", "4", "5", "6", "7", "8", "9"));
+        testStringView(fullString, ArrayKit.list("0", "1", "2", "3", "", "4", "", "5", "", "6", "7", "8", "9"));
+        testStringView(fullString, ArrayKit.list("0", "1", "2", "3", "", "4", "", "5678", "", "", "9", "", ""));
         StringView sv = StringView.of(strings);
         assertThrows(IndexOutOfBoundsException.class, () -> sv.charAt(-1));
         assertThrows(IndexOutOfBoundsException.class, () -> sv.subSequence(-1, 5));

@@ -19,7 +19,6 @@ import space.sunqian.fj.base.number.NumberKit;
 import space.sunqian.fj.base.option.Option;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.ArrayKit;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.io.IOOperator;
@@ -108,7 +107,7 @@ public class ConvertTest {
             "one", "1",
             "two", 2,
             "array", new long[]{1, 2, 3},
-            "list", ListKit.list("1", "2", "3")
+            "list", ArrayKit.list("1", "2", "3")
         );
         C expected = new C(1, "2", new int[]{1, 2, 3}, SetKit.toSet(1, 2, 3));
 
@@ -118,13 +117,13 @@ public class ConvertTest {
         C target2 = converter.convert(map, new TypeRef<Map<String, ?>>() {}.type(), C.class);
         assertEquals(expected, target2);
 
-        List<? extends String> strList = ListKit.list("1", "2", "3");
+        List<? extends String> strList = ArrayKit.list("1", "2", "3");
         assertArrayEquals(
             new int[]{1, 2, 3},
             converter.convert(strList, new TypeRef<List<? extends String>>() {}.type(), int[].class)
         );
 
-        List<? super String> superList = ListKit.list("1", "2", "3");
+        List<? super String> superList = ArrayKit.list("1", "2", "3");
         assertArrayEquals(
             new int[]{1, 2, 3},
             converter.convert(superList, new TypeRef<List<? super String>>() {}.type(), new TypeRef<int[]>() {})
@@ -135,7 +134,7 @@ public class ConvertTest {
         class X<T extends String> {}
         assertEquals(111, converter.convert("111", X.class.getTypeParameters()[0], int.class));
 
-        List<?> nullList = ListKit.list((Object) null);
+        List<?> nullList = ArrayKit.list((Object) null);
         assertArrayEquals(
             new Object[]{null},
             converter.convert(nullList, new TypeRef<List<?>>() {}.type(), Object[].class)
@@ -163,14 +162,14 @@ public class ConvertTest {
     @Test
     public void testComplexConvert() {
         Date now = new Date();
-        CA ca = new CA("1", ListKit.list("1", "2", "3"), createA("1", "2", "3"), DateKit.format(now));
+        CA ca = new CA("1", ArrayKit.list("1", "2", "3"), createA("1", "2", "3"), DateKit.format(now));
         assertEquals(
             ObjectConverter.defaultConverter().convert(ca, CB.class,
                 ConvertOption.objectCopier(ObjectCopier.defaultCopier()),
                 ConvertOption.dateFormatter(DateFormatter.defaultFormatter()),
                 ConvertOption.ioOperator(IOOperator.defaultOperator())
             ),
-            new CB(1, ListKit.list(1, 2, 3), new B(1L, 2L, 3L), DateKit.parse(ca.date, LocalDateTime.class))
+            new CB(1, ArrayKit.list(1, 2, 3), new B(1L, 2L, 3L), DateKit.parse(ca.date, LocalDateTime.class))
         );
     }
 
@@ -180,7 +179,7 @@ public class ConvertTest {
         ObjectConverter converterOps = converter.withDefaultOptions(ConvertOption.ignoreNull(true));
 
         assertEquals(Collections.emptyList(), converter.defaultOptions());
-        assertEquals(ListKit.list(ConvertOption.ignoreNull(true)), converterOps.defaultOptions());
+        assertEquals(ArrayKit.list(ConvertOption.ignoreNull(true)), converterOps.defaultOptions());
 
         DataObject source = new DataObject("code", null);
         Map<String, Object> dst1 = converter.convert(source, new TypeRef<Map<String, Object>>() {});
@@ -204,16 +203,16 @@ public class ConvertTest {
     @Test
     public void testCollections() {
         assertEquals(
-            ListKit.list(1, 2),
+            ArrayKit.list(1, 2),
             ObjectConverter.defaultConverter().convert(
-                ListKit.list("1", "2"),
+                ArrayKit.list("1", "2"),
                 new TypeRef<List<Integer>>() {}.type()
             )
         );
         assertEquals(
-            ListKit.list(new MapObject(1L), new MapObject(2L)),
+            ArrayKit.list(new MapObject(1L), new MapObject(2L)),
             ObjectConverter.defaultConverter().convert(
-                ListKit.list(MapKit.toMap("longNum", "1"), MapKit.toMap("longNum", "2")),
+                ArrayKit.list(MapKit.toMap("longNum", "1"), MapKit.toMap("longNum", "2")),
                 new TypeRef<List<MapObject>>() {}.type()
             )
         );
@@ -380,7 +379,7 @@ public class ConvertTest {
 
         Map<String, String> map3 = converter.convert(a, new TypeRef<Map<String, String>>() {},
             ConvertOption.builderManager(BuilderManager.newManager(
-                ListKit.list(BuilderManager.defaultManager().asHandler()),
+                ArrayKit.list(BuilderManager.defaultManager().asHandler()),
                 SimpleCache.ofSoft()
             ))
         );
@@ -472,7 +471,7 @@ public class ConvertTest {
         Date now = new Date();
         DateFormatter nowFormat = DateFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String nowStr = nowFormat.format(now);
-        List<String> strList = ListKit.list("1", "2", "3");
+        List<String> strList = ArrayKit.list("1", "2", "3");
 
         String[] strArray = new String[]{"1", "2", "3"};
         assertArrayEquals(new int[]{1, 2, 3}, converter.convert(strArray, int[].class));
@@ -487,7 +486,7 @@ public class ConvertTest {
             new String[]{nowStr, nowStr, nowStr}
         );
 
-        List<Date> dateList = ListKit.list(now, now, now);
+        List<Date> dateList = ArrayKit.list(now, now, now);
         assertArrayEquals(Fj.as(converter.convert(
                 dateList, new TypeRef<List<Date>>() {}.type(), String[].class, ConvertOption.dateFormatter(nowFormat))),
             new String[]{nowStr, nowStr, nowStr}
@@ -506,7 +505,7 @@ public class ConvertTest {
         Date now = new Date();
         DateFormatter nowFormat = DateFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String nowStr = nowFormat.format(now);
-        List<String> strList = ListKit.list("1", "2", "3");
+        List<String> strList = ArrayKit.list("1", "2", "3");
 
         String[] strArray = new String[]{"1", "2", "3"};
         GenericArrayType intsType = TypeKit.arrayType(Integer.class);
@@ -523,7 +522,7 @@ public class ConvertTest {
             new String[]{nowStr, nowStr, nowStr}
         );
 
-        List<Date> dateList = ListKit.list(now, now, now);
+        List<Date> dateList = ArrayKit.list(now, now, now);
         assertArrayEquals((String[]) converter.convert(
                 dateList, new TypeRef<List<Date>>() {}.type(), stringsType, ConvertOption.dateFormatter(nowFormat)),
             new String[]{nowStr, nowStr, nowStr}
@@ -542,28 +541,28 @@ public class ConvertTest {
         Date now = new Date();
         DateFormatter nowFormat = DateFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String nowStr = nowFormat.format(now);
-        List<String> strList = ListKit.list("1", "2", "3");
+        List<String> strList = ArrayKit.list("1", "2", "3");
 
         String[] strArray = new String[]{"1", "2", "3"};
         Type intsType = new TypeRef<List<Integer>>() {}.type();
-        assertEquals(converter.convert(strArray, intsType), ListKit.list(1, 2, 3));
-        assertEquals(converter.convert(strList, Set.class, List.class), ListKit.list("1", "2", "3"));
-        assertEquals(converter.convert(strList, new TypeRef<List<String>>() {}.type(), intsType), ListKit.list(1, 2, 3));
-        assertEquals(converter.convert(new IterableString(strList), intsType), ListKit.list(1, 2, 3));
+        assertEquals(converter.convert(strArray, intsType), ArrayKit.list(1, 2, 3));
+        assertEquals(converter.convert(strList, Set.class, List.class), ArrayKit.list("1", "2", "3"));
+        assertEquals(converter.convert(strList, new TypeRef<List<String>>() {}.type(), intsType), ArrayKit.list(1, 2, 3));
+        assertEquals(converter.convert(new IterableString(strList), intsType), ArrayKit.list(1, 2, 3));
 
         Type stringsType = new TypeRef<List<String>>() {}.type();
         Date[] dateArray = new Date[]{now, now, now};
         assertEquals(converter.convert(dateArray, stringsType, ConvertOption.dateFormatter(nowFormat)),
-            ListKit.list(nowStr, nowStr, nowStr));
+            ArrayKit.list(nowStr, nowStr, nowStr));
 
-        List<Date> dateList = ListKit.list(now, now, now);
+        List<Date> dateList = ArrayKit.list(now, now, now);
         assertEquals(converter.convert(
                 dateList, new TypeRef<List<Date>>() {}.type(), stringsType, ConvertOption.dateFormatter(nowFormat)),
-            ListKit.list(nowStr, nowStr, nowStr)
+            ArrayKit.list(nowStr, nowStr, nowStr)
         );
         assertEquals(converter.convert(
                 new IterableDate(dateList), new TypeRef<Iterable<Date>>() {}.type(), stringsType, ConvertOption.dateFormatter(nowFormat)),
-            ListKit.list(nowStr, nowStr, nowStr)
+            ArrayKit.list(nowStr, nowStr, nowStr)
         );
 
         assertThrows(UnsupportedObjectConvertException.class, () -> converter.convert("", intsType));
@@ -584,9 +583,9 @@ public class ConvertTest {
     }
 
     private void testToList() {
-        assertEquals(ListKit.list("code", "name"),
+        assertEquals(ArrayKit.list("code", "name"),
             ObjectConverter.defaultConverter().convert(new String[]{"code", "name"}, new TypeRef<LinkedList<String>>() {}));
-        assertEquals(ListKit.list("code", "name"),
+        assertEquals(ArrayKit.list("code", "name"),
             ObjectConverter.defaultConverter().convert(new String[]{"code", "name"}, new TypeRef<CopyOnWriteArrayList<String>>() {}));
         assertEquals(SetKit.toSet("code", "name"),
             ObjectConverter.defaultConverter().convert(new String[]{"code", "name"}, new TypeRef<TreeSet<String>>() {}));

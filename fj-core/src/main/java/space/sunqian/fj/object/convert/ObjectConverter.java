@@ -1,12 +1,13 @@
 package space.sunqian.fj.object.convert;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.option.Option;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.object.builder.BuilderManager;
 import space.sunqian.fj.object.convert.handlers.AssignableConvertHandler;
 import space.sunqian.fj.object.convert.handlers.CommonConvertHandler;
@@ -78,7 +79,7 @@ public interface ObjectConverter {
      * @return a new {@link ObjectConverter} with the given handlers
      */
     static @Nonnull ObjectConverter newConverter(@Nonnull @RetainedParam Handler @Nonnull ... handlers) {
-        return newConverter(ListKit.list(handlers));
+        return newConverter(ArrayKit.list(handlers));
     }
 
     /**
@@ -288,7 +289,7 @@ public interface ObjectConverter {
      * @return a new {@link ObjectConverter} of which default options are the given options
      */
     default @Nonnull ObjectConverter withDefaultOptions(@Nonnull Option<?, ?> @Nonnull ... defaultOptions) {
-        return newConverter(handlers(), ListKit.list(defaultOptions));
+        return newConverter(handlers(), ArrayKit.list(defaultOptions));
     }
 
     /**

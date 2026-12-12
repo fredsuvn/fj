@@ -40,7 +40,7 @@
 //             preparedSql.preparedSql()
 //         );
 //         assertEquals(
-//             ListKit.list("Alice", 25, now),
+//             ArrayKit.list("Alice", 25, now),
 //             preparedSql.parameters()
 //         );
 //     }
@@ -68,18 +68,18 @@
 //             batchSql.batchParameters()
 //         );
 //
-//         batchSql.parameters(ListKit.list("Alice", 25, now));
-//         batchSql.batchParameters(ListKit.list(
-//             ListKit.list("Bob", 30, now),
-//             ListKit.list("Charlie", 35, now),
-//             ListKit.list("David", 40, now)
+//         batchSql.parameters(ArrayKit.list("Alice", 25, now));
+//         batchSql.batchParameters(ArrayKit.list(
+//             ArrayKit.list("Bob", 30, now),
+//             ArrayKit.list("Charlie", 35, now),
+//             ArrayKit.list("David", 40, now)
 //         ));
 //         assertEquals(
-//             ListKit.list(
-//                 ListKit.list("Alice", 25, now),
-//                 ListKit.list("Bob", 30, now),
-//                 ListKit.list("Charlie", 35, now),
-//                 ListKit.list("David", 40, now)
+//             ArrayKit.list(
+//                 ArrayKit.list("Alice", 25, now),
+//                 ArrayKit.list("Bob", 30, now),
+//                 ArrayKit.list("Charlie", 35, now),
+//                 ArrayKit.list("David", 40, now)
 //             ),
 //             batchSql.batchParameters()
 //         );
@@ -87,7 +87,7 @@
 //
 //     @Test
 //     public void testSqlBuilderWithListParameters() throws Exception {
-//         List<String> ids = ListKit.list("1", "2", "3");
+//         List<String> ids = ArrayKit.list("1", "2", "3");
 //         assertEquals(
 //             "select * from `user` where id in (?,?,?)",
 //             SqlBuilder.newBuilder()

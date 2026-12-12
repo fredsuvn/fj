@@ -8,10 +8,10 @@
  * Utilities:
  * <ul>
  *     <li>{@link CollectKit}: conversions between iterables, iterators and enumerations;</li>
- *     <li>{@link ListKit}: list creation and read-only views;</li>
+ *     <li>{@link ListKit}: list creation and conversion;</li>
  *     <li>{@link SetKit}: set creation;</li>
  *     <li>{@link MapKit}: map creation and chain resolution;</li>
- *     <li>{@link ArrayKit}: array creation, search and conversion;</li>
+ *     <li>{@link ArrayKit}: array creation, search and conversion, and array-backed list views;</li>
  *     <li>{@link StreamKit}: streams over arrays and iterables, and suppliers over streams.</li>
  * </ul>
  * Interfaces:

@@ -47,14 +47,14 @@ final class CollectBack {
 
         static {
             CLASS_MAP = new HashMap<>();
-            CLASS_MAP.put(Map.class, size -> new HashMap<>());
-            CLASS_MAP.put(AbstractMap.class, size -> new HashMap<>());
-            CLASS_MAP.put(HashMap.class, size -> new HashMap<>());
-            CLASS_MAP.put(LinkedHashMap.class, size -> new LinkedHashMap<>());
+            CLASS_MAP.put(Map.class, HashMap::new);
+            CLASS_MAP.put(AbstractMap.class, HashMap::new);
+            CLASS_MAP.put(HashMap.class, HashMap::new);
+            CLASS_MAP.put(LinkedHashMap.class, LinkedHashMap::new);
             CLASS_MAP.put(TreeMap.class, size -> new TreeMap<>());
-            CLASS_MAP.put(ConcurrentMap.class, size -> new ConcurrentHashMap<>());
-            CLASS_MAP.put(ConcurrentHashMap.class, size -> new ConcurrentHashMap<>());
-            CLASS_MAP.put(Hashtable.class, size -> new Hashtable<>());
+            CLASS_MAP.put(ConcurrentMap.class, ConcurrentHashMap::new);
+            CLASS_MAP.put(ConcurrentHashMap.class, ConcurrentHashMap::new);
+            CLASS_MAP.put(Hashtable.class, Hashtable::new);
             CLASS_MAP.put(ConcurrentSkipListMap.class, size -> new ConcurrentSkipListMap<>());
         }
     }
@@ -65,12 +65,12 @@ final class CollectBack {
 
         static {
             CLASS_MAP = new HashMap<>();
-            CLASS_MAP.put(Iterable.class, size -> new HashSet<>());
-            CLASS_MAP.put(Collection.class, size -> new HashSet<>());
-            CLASS_MAP.put(Set.class, size -> new HashSet<>());
-            CLASS_MAP.put(AbstractSet.class, size -> new HashSet<>());
-            CLASS_MAP.put(HashSet.class, size -> new HashSet<>());
-            CLASS_MAP.put(LinkedHashSet.class, size -> new LinkedHashSet<>());
+            CLASS_MAP.put(Iterable.class, HashSet::new);
+            CLASS_MAP.put(Collection.class, HashSet::new);
+            CLASS_MAP.put(Set.class, HashSet::new);
+            CLASS_MAP.put(AbstractSet.class, HashSet::new);
+            CLASS_MAP.put(HashSet.class, HashSet::new);
+            CLASS_MAP.put(LinkedHashSet.class, LinkedHashSet::new);
             CLASS_MAP.put(TreeSet.class, size -> new TreeSet<>());
             CLASS_MAP.put(CopyOnWriteArraySet.class, size -> new CopyOnWriteArraySet<>());
             CLASS_MAP.put(ConcurrentSkipListSet.class, size -> new ConcurrentSkipListSet<>());
@@ -83,11 +83,11 @@ final class CollectBack {
 
         static {
             CLASS_MAP = new HashMap<>();
-            CLASS_MAP.put(Iterable.class, size -> new ArrayList<>());
-            CLASS_MAP.put(Collection.class, size -> new ArrayList<>());
-            CLASS_MAP.put(List.class, size -> new ArrayList<>());
-            CLASS_MAP.put(AbstractList.class, size -> new ArrayList<>());
-            CLASS_MAP.put(ArrayList.class, size -> new ArrayList<>());
+            CLASS_MAP.put(Iterable.class, ArrayList::new);
+            CLASS_MAP.put(Collection.class, ArrayList::new);
+            CLASS_MAP.put(List.class, ArrayList::new);
+            CLASS_MAP.put(AbstractList.class, ArrayList::new);
+            CLASS_MAP.put(ArrayList.class, ArrayList::new);
             CLASS_MAP.put(LinkedList.class, size -> new LinkedList<>());
             CLASS_MAP.put(CopyOnWriteArrayList.class, size -> new CopyOnWriteArrayList<>());
         }

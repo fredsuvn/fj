@@ -1,5 +1,7 @@
 package space.sunqian.fj.third.protobuf;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import com.google.protobuf.Message;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -20,7 +22,7 @@ import java.lang.reflect.Type;
  * <pre>{@code
  * BuilderManager manager = ...;
  * BuilderManager protoManager = BuilderManager.newManager(
- *     ListKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
+ *     ArrayKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
  *     SimpleCache.ofSoft()
  * );
  * }</pre>

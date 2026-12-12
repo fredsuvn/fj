@@ -1,6 +1,5 @@
 package tests.core;
 
-import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
 import lombok.AllArgsConstructor;
@@ -24,9 +23,8 @@ import java.io.InputStream;
 import java.lang.reflect.Type;
 import java.time.Duration;
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
@@ -268,17 +266,27 @@ public class FjTest {
         Integer[] array = {1, 2, 3, 4};
         assertSame(Fj.array(array), array);
         assertEquals(Fj.list(array), Arrays.asList(array));
-        assertEquals(Fj.toArrayList(array), Arrays.asList(array));
-        assertEquals(Fj.toLinkedList(array), Arrays.asList(array));
+        assertEquals(Fj.asList(array), Arrays.asList(array));
+        assertEquals(Fj.toList(array), Arrays.asList(array));
+        {
+            Integer[] writable = {1, 2};
+            List<Integer> view = Fj.asList(writable);
+            view.set(0, 3);
+            assertEquals(3, writable[0]);
+            assertThrows(UnsupportedOperationException.class, () -> view.add(4));
+        }
+        {
+            Integer[] source = {1, 2};
+            List<Integer> copy = Fj.toList(source);
+            source[0] = 3;
+            assertEquals(1, copy.get(0));
+            assertThrows(UnsupportedOperationException.class, () -> copy.set(0, 4));
+        }
         assertEquals(Fj.toSet(array), new LinkedHashSet<>(Arrays.asList(array)));
-        assertEquals(Fj.toHashSet(array), new HashSet<>(Arrays.asList(array)));
-        assertEquals(Fj.toLinkedHashSet(array), new LinkedHashSet<>(Arrays.asList(array)));
         Map<Integer, Integer> map = new LinkedHashMap<>();
         map.put(1, 2);
         map.put(3, 4);
         assertEquals(Fj.toMap(1, 2, 3, 4), map);
-        assertEquals(Fj.toHashMap(1, 2, 3, 4), new HashMap<>(map));
-        assertEquals(Fj.toLinkedHashMap(1, 2, 3, 4), map);
         assertEquals(Fj.stream(1, 2, 3).collect(Collectors.toList()), Fj.list(1, 2, 3));
         assertEquals(Fj.stream(Fj.list(1, 2, 3)).collect(Collectors.toList()), Fj.list(1, 2, 3));
     }

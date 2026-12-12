@@ -1,5 +1,7 @@
 package tests.core.object.meta;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import internal.annotation.RequireJdk;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.object.meta.DataMetaException;
 import space.sunqian.fj.object.meta.ObjectMeta;
 import space.sunqian.fj.object.meta.PropertyMeta;
@@ -108,7 +109,7 @@ public class MetaTestJ17 {
         assertEquals(Nonnull.class, a1.annotationType());
         assertNull(prop1.annotations().annotation(Nullable.class));
         assertEquals(Collections.emptyList(), prop1.fieldAnnotations().annotations());
-        assertEquals(ListKit.list(a1), prop1.getterAnnotations().annotations());
+        assertEquals(ArrayKit.list(a1), prop1.getterAnnotations().annotations());
         assertEquals(Collections.emptyList(), prop1.setterAnnotations().annotations());
     }
 
@@ -120,7 +121,7 @@ public class MetaTestJ17 {
         assertEquals(Nullable.class, a2.annotationType());
         assertNull(prop2.annotations().annotation(Nonnull.class));
         assertEquals(Collections.emptyList(), prop2.fieldAnnotations().annotations());
-        assertEquals(ListKit.list(a2), prop2.getterAnnotations().annotations());
+        assertEquals(ArrayKit.list(a2), prop2.getterAnnotations().annotations());
         assertEquals(Collections.emptyList(), prop2.setterAnnotations().annotations());
     }
 
@@ -132,7 +133,7 @@ public class MetaTestJ17 {
         assertEquals(Nonnull.class, a3.annotationType());
         assertNull(prop3.annotations().annotation(Nullable.class));
         assertEquals(Collections.emptyList(), prop3.fieldAnnotations().annotations());
-        assertEquals(ListKit.list(a3), prop3.getterAnnotations().annotations());
+        assertEquals(ArrayKit.list(a3), prop3.getterAnnotations().annotations());
         assertEquals(Collections.emptyList(), prop3.setterAnnotations().annotations());
     }
 

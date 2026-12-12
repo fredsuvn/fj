@@ -1,5 +1,7 @@
 package tests.core.object.convert;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
@@ -14,7 +16,6 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.exception.UnreachablePointException;
 import space.sunqian.fj.base.option.Option;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConvertException;
@@ -76,7 +77,7 @@ public class CopierTest {
         ObjectCopier copierOps = copier.withDefaultOptions(ConvertOption.ignoreNull(true));
 
         assertEquals(Collections.emptyList(), copier.defaultOptions());
-        assertEquals(ListKit.list(ConvertOption.ignoreNull(true)), copierOps.defaultOptions());
+        assertEquals(ArrayKit.list(ConvertOption.ignoreNull(true)), copierOps.defaultOptions());
 
         ClsA source = new ClsA("1", null, "3");
         Map<String, Object> dst1 = new HashMap<>();

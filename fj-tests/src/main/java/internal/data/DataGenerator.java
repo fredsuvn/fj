@@ -1,5 +1,7 @@
 package internal.data;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import space.sunqian.fj.collect.ListKit;
 
 import java.math.BigDecimal;
@@ -22,7 +24,7 @@ public class DataGenerator {
         data.setBb1(new BigDecimal("5.0"));
         data.setLa1(new long[]{1L, 2L});
         data.setBa1(new BigDecimal[]{new BigDecimal("1.0"), new BigDecimal("2.0")});
-        data.setSa1(ListKit.list("a", "b"));
+        data.setSa1(ArrayKit.list("a", "b"));
         data.setI2(1);
         data.setL2(2L);
         data.setStr2("hellohellohellohellohellohellohellohellohellohellohellohellohellohellohellohellohellohellohellohellohellohello");
@@ -31,7 +33,7 @@ public class DataGenerator {
         data.setBb2(new BigDecimal("5.0"));
         data.setLa2(new long[]{1L, 2L});
         data.setBa2(new BigDecimal[]{new BigDecimal("1.0"), new BigDecimal("2.0")});
-        data.setSa2(ListKit.list("a", "b"));
+        data.setSa2(ArrayKit.list("a", "b"));
         data.setI3(1);
         data.setL3(2L);
         data.setStr3("hello");
@@ -40,7 +42,7 @@ public class DataGenerator {
         data.setBb3(new BigDecimal("5555555555555555555555555555555555555555555555555.5555555555555555555555555555555"));
         data.setLa3(new long[]{1L, 2L});
         data.setBa3(new BigDecimal[]{new BigDecimal("1.0"), new BigDecimal("2.0")});
-        data.setSa3(ListKit.list("a", "b"));
+        data.setSa3(ArrayKit.list("a", "b"));
 
         try {
             Date d = new Date();
@@ -69,7 +71,7 @@ public class DataGenerator {
         map.put("bb1", new BigDecimal("5.0"));
         map.put("la1", new long[]{1L, 2L});
         map.put("ba1", new BigDecimal[]{new BigDecimal("1.0"), new BigDecimal("2.0")});
-        map.put("sa1", ListKit.list("a", "b"));
+        map.put("sa1", ArrayKit.list("a", "b"));
         map.put("i2", 1);
         map.put("l2", 2L);
         map.put("str2", "hellohellohellohellohellohellohellohellohellohellohellohellohellohellohellohellohellohellohellohellohellohello");
@@ -78,7 +80,7 @@ public class DataGenerator {
         map.put("bb2", new BigDecimal("5.0"));
         map.put("la2", new long[]{1L, 2L});
         map.put("ba2", new BigDecimal[]{new BigDecimal("1.0"), new BigDecimal("2.0")});
-        map.put("sa2", ListKit.list("a", "b"));
+        map.put("sa2", ArrayKit.list("a", "b"));
         map.put("i3", 1);
         map.put("l3", 2L);
         map.put("str3", "hello");
@@ -87,7 +89,7 @@ public class DataGenerator {
         map.put("bb3", new BigDecimal("5555555555555555555555555555555555555555555555555.5555555555555555555555555555555"));
         map.put("la3", new long[]{1L, 2L});
         map.put("ba3", new BigDecimal[]{new BigDecimal("1.0"), new BigDecimal("2.0")});
-        map.put("sa3", ListKit.list("a", "b"));
+        map.put("sa3", ArrayKit.list("a", "b"));
 
         try {
             Date d = new Date();

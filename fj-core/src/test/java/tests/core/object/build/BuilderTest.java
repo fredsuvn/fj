@@ -12,7 +12,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.cache.SimpleCache;
-import space.sunqian.fj.collect.ListKit;
+import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.object.ObjectException;
 import space.sunqian.fj.object.builder.BuilderManager;
 import space.sunqian.fj.object.builder.BuilderOperator;
@@ -53,7 +53,7 @@ public class BuilderTest {
         assertSame(BuilderManager.defaultManager(), BuilderManager.defaultManager());
         assertNotEquals(
             BuilderManager.defaultManager(),
-            BuilderManager.newManager(ListKit.list(BuilderManager.defaultManager().asHandler()), SimpleCache.ofSoft())
+            BuilderManager.newManager(ArrayKit.list(BuilderManager.defaultManager().asHandler()), SimpleCache.ofSoft())
         );
         // Test default manager
         BuilderOperator builder = BuilderOperator.of(Info.class);
@@ -70,7 +70,7 @@ public class BuilderTest {
         };
         assertThrows(ObjectException.class, () -> {
             BuilderManager
-                .newManager(ListKit.list(exceptionHandler), SimpleCache.ofSoft())
+                .newManager(ArrayKit.list(exceptionHandler), SimpleCache.ofSoft())
                 .getOperator(Info.class);
         });
     }
@@ -84,13 +84,13 @@ public class BuilderTest {
             }
         };
         BuilderOperator builder = BuilderManager
-            .newManager(ListKit.list(nullHandler), SimpleCache.ofSoft())
+            .newManager(ArrayKit.list(nullHandler), SimpleCache.ofSoft())
             .getOperator(Info.class);
         assertNull(builder);
 
         // Test cached manager
         BuilderManager manager = BuilderManager.newManager(
-            ListKit.list(BuilderManager.defaultManager().asHandler()),
+            ArrayKit.list(BuilderManager.defaultManager().asHandler()),
             SimpleCache.ofStrong()
         );
 
@@ -165,7 +165,7 @@ public class BuilderTest {
                 return BuilderManager.defaultManager().asHandler().newOperator(target);
             }
         }
-        List<BuilderManager.Handler> handlers = ListKit.list(new HandlerImpl());
+        List<BuilderManager.Handler> handlers = ArrayKit.list(new HandlerImpl());
         class Impl implements BuilderManager, BuilderManager.Handler {
 
             @Override

@@ -1,10 +1,11 @@
 package space.sunqian.fj.di;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.collect.CollectKit;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.annotation.Annotation;
@@ -190,11 +191,11 @@ public interface DIContainer {
     class Builder {
 
         private static final @Nonnull List<@Nonnull String> RESOURCE_ANNOTATIONS =
-            ListKit.list("javax.annotation.Resource", "jakarta.annotation.Resource");
+            ArrayKit.list("javax.annotation.Resource", "jakarta.annotation.Resource");
         private static final @Nonnull List<@Nonnull String> POST_CONSTRUCT_ANNOTATIONS =
-            ListKit.list("javax.annotation.PostConstruct", "jakarta.annotation.PostConstruct");
+            ArrayKit.list("javax.annotation.PostConstruct", "jakarta.annotation.PostConstruct");
         private static final @Nonnull List<@Nonnull String> PRE_DESTROY_ANNOTATIONS =
-            ListKit.list("javax.annotation.PreDestroy", "jakarta.annotation.PreDestroy");
+            ArrayKit.list("javax.annotation.PreDestroy", "jakarta.annotation.PreDestroy");
 
         private final @Nonnull Collection<Type> componentTypes = new LinkedHashSet<>();
         private final @Nonnull Collection<@Nonnull DIContainer> parentContainers = new LinkedHashSet<>();

@@ -2,10 +2,12 @@ package tests.core.collect;
 
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.collect.SetKit;
+import space.sunqian.fj.reflect.TypeRef;
 
 import java.util.AbstractSet;
 import java.util.Arrays;
 import java.util.Collection;
+import java.lang.reflect.Type;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -51,6 +53,9 @@ public class SetTest {
         assertInstanceOf(CopyOnWriteArraySet.class, SetKit.newSet(CopyOnWriteArraySet.class, 10));
         assertInstanceOf(ConcurrentSkipListSet.class, SetKit.newSet(ConcurrentSkipListSet.class, 10));
         assertNull(SetKit.newSet(Object.class, 10));
+        assertInstanceOf(HashSet.class, SetKit.newSet(new TypeRef<HashSet<String>>() {}.type(), 10));
+        assertThrows(IllegalArgumentException.class, () -> SetKit.newSet(HashSet.class, -1));
+        assertNull(SetKit.newSet(new Type() {}, 10));
     }
 
     @Test

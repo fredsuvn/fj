@@ -1,5 +1,7 @@
 package tests.core.net;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
 import internal.test.throwing.ThrowingCharset;
@@ -10,7 +12,6 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.net.NetException;
@@ -71,9 +72,9 @@ public class HttpTest {
                     headers.put(headerName, list);
                 }
                 assertTrue(headers.containsKey("X-HEADER"));
-                assertEquals(headers.get("X-HEADER"), ListKit.list("hello!"));
+                assertEquals(headers.get("X-HEADER"), ArrayKit.list("hello!"));
                 assertTrue(headers.containsKey("X-HEADER2"));
-                assertEquals(headers.get("X-HEADER2"), ListKit.list("hello2-1!", "hello2-2!"));
+                assertEquals(headers.get("X-HEADER2"), ArrayKit.list("hello2-1!", "hello2-2!"));
                 String respBody = "no-body".equals(msg) ? null : "hello, world2!";
                 if ("no-code".equals(msg)) {
                     resp.setStatus(999, "Unknown");
@@ -366,7 +367,7 @@ public class HttpTest {
             .url("http://localhost:" + httpServer.getURI().getPort())
             .headers(MapKit.toMap(
                 "X-HEADER", Collections.singletonList("hello!"),
-                "X-HEADER2", ListKit.list("hello2-1!", "hello2-2!")
+                "X-HEADER2", ArrayKit.list("hello2-1!", "hello2-2!")
             ));
     }
 

@@ -4,6 +4,7 @@ import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
+import space.sunqian.fj.reflect.TypeKit;
 
 import java.lang.reflect.Type;
 import java.util.AbstractSet;
@@ -22,7 +23,7 @@ import java.util.concurrent.CopyOnWriteArraySet;
  *
  * @author sunqian
  */
-public class SetKit {
+public final class SetKit {
 
     /**
      * Returns a new immutable set containing the elements of the given array, added in array order with duplicates
@@ -115,8 +116,12 @@ public class SetKit {
      * @param initialCapacity the initial capacity
      * @param <T>             the type of the set elements
      * @return a new set instance, or {@code null} if the given set type is unsupported
+     * @throws IllegalArgumentException if the initial capacity is negative
      */
     public static <T> @Nullable Set<T> newSet(@Nonnull Type setType, int initialCapacity) {
+        if (initialCapacity < 0) {
+            throw new IllegalArgumentException("initialCapacity must not be negative");
+        }
         SetGenerator<T> generator = setGenerator(setType);
         if (generator == null) {
             return null;
@@ -145,7 +150,11 @@ public class SetKit {
      * {@code null} if the given set type is unsupported
      */
     public static <T> @Nullable SetGenerator<T> setGenerator(@Nonnull Type setType) {
-        return Fj.as(CollectBack.setGenerator(setType));
+        Class<?> rawClass = TypeKit.getRawClass(setType);
+        if (rawClass == null) {
+            return null;
+        }
+        return Fj.as(CollectBack.setGenerator(rawClass));
     }
 
     private SetKit() {

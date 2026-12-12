@@ -1,7 +1,7 @@
 package space.sunqian.fj.collect;
 
-import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Unmodifiable;
 
 import java.io.Serializable;
 import java.util.AbstractList;
@@ -43,40 +43,40 @@ final class ListBack {
         return new DoubleArrayList(array);
     }
 
-    static <T> @Nonnull @Immutable List<T> immutableList(T @Nonnull [] array) {
-        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new ImmutableList<>(array);
+    static <T> @Nonnull @Unmodifiable List<T> unmodifiableList(T @Nonnull [] array) {
+        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new UnmodifiableList<>(array);
     }
 
-    static @Nonnull @Immutable List<@Nonnull Boolean> immutableList(boolean @Nonnull [] array) {
-        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new BooleanImmutableList(array);
+    static @Nonnull @Unmodifiable List<@Nonnull Boolean> unmodifiableList(boolean @Nonnull [] array) {
+        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new BooleanUnmodifiableList(array);
     }
 
-    static @Nonnull @Immutable List<@Nonnull Byte> immutableList(byte @Nonnull [] array) {
-        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new ByteImmutableList(array);
+    static @Nonnull @Unmodifiable List<@Nonnull Byte> unmodifiableList(byte @Nonnull [] array) {
+        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new ByteUnmodifiableList(array);
     }
 
-    static @Nonnull @Immutable List<@Nonnull Short> immutableList(short @Nonnull [] array) {
-        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new ShortImmutableList(array);
+    static @Nonnull @Unmodifiable List<@Nonnull Short> unmodifiableList(short @Nonnull [] array) {
+        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new ShortUnmodifiableList(array);
     }
 
-    static @Nonnull @Immutable List<@Nonnull Character> immutableList(char @Nonnull [] array) {
-        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new CharImmutableList(array);
+    static @Nonnull @Unmodifiable List<@Nonnull Character> unmodifiableList(char @Nonnull [] array) {
+        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new CharUnmodifiableList(array);
     }
 
-    static @Nonnull @Immutable List<@Nonnull Integer> immutableList(int @Nonnull [] array) {
-        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new IntImmutableList(array);
+    static @Nonnull @Unmodifiable List<@Nonnull Integer> unmodifiableList(int @Nonnull [] array) {
+        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new IntUnmodifiableList(array);
     }
 
-    static @Nonnull @Immutable List<@Nonnull Long> immutableList(long @Nonnull [] array) {
-        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new LongImmutableList(array);
+    static @Nonnull @Unmodifiable List<@Nonnull Long> unmodifiableList(long @Nonnull [] array) {
+        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new LongUnmodifiableList(array);
     }
 
-    static @Nonnull @Immutable List<@Nonnull Float> immutableList(float @Nonnull [] array) {
-        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new FloatImmutableList(array);
+    static @Nonnull @Unmodifiable List<@Nonnull Float> unmodifiableList(float @Nonnull [] array) {
+        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new FloatUnmodifiableList(array);
     }
 
-    static @Nonnull @Immutable List<@Nonnull Double> immutableList(double @Nonnull [] array) {
-        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new DoubleImmutableList(array);
+    static @Nonnull @Unmodifiable List<@Nonnull Double> unmodifiableList(double @Nonnull [] array) {
+        return ArrayKit.isEmpty(array) ? Collections.emptyList() : new DoubleUnmodifiableList(array);
     }
 
     @SafeVarargs
@@ -304,13 +304,13 @@ final class ListBack {
         }
     }
 
-    @Immutable
-    private static final class ImmutableList<T>
+    @Unmodifiable
+    private static final class UnmodifiableList<T>
         extends AbstractList<T> implements RandomAccess, Serializable {
 
         private final T[] array;
 
-        private ImmutableList(T[] array) {
+        private UnmodifiableList(T[] array) {
             this.array = array;
         }
 
@@ -325,13 +325,13 @@ final class ListBack {
         }
     }
 
-    @Immutable
-    private static final class BooleanImmutableList
+    @Unmodifiable
+    private static final class BooleanUnmodifiableList
         extends AbstractList<Boolean> implements RandomAccess, Serializable {
 
         private final boolean[] array;
 
-        private BooleanImmutableList(boolean[] array) {
+        private BooleanUnmodifiableList(boolean[] array) {
             this.array = array;
         }
 
@@ -346,13 +346,13 @@ final class ListBack {
         }
     }
 
-    @Immutable
-    private static final class ByteImmutableList
+    @Unmodifiable
+    private static final class ByteUnmodifiableList
         extends AbstractList<Byte> implements RandomAccess, Serializable {
 
         private final byte[] array;
 
-        private ByteImmutableList(byte[] array) {
+        private ByteUnmodifiableList(byte[] array) {
             this.array = array;
         }
 
@@ -367,13 +367,13 @@ final class ListBack {
         }
     }
 
-    @Immutable
-    private static final class ShortImmutableList
+    @Unmodifiable
+    private static final class ShortUnmodifiableList
         extends AbstractList<Short> implements RandomAccess, Serializable {
 
         private final short[] array;
 
-        private ShortImmutableList(short[] array) {
+        private ShortUnmodifiableList(short[] array) {
             this.array = array;
         }
 
@@ -388,13 +388,13 @@ final class ListBack {
         }
     }
 
-    @Immutable
-    private static final class CharImmutableList
+    @Unmodifiable
+    private static final class CharUnmodifiableList
         extends AbstractList<Character> implements RandomAccess, Serializable {
 
         private final char[] array;
 
-        private CharImmutableList(char[] array) {
+        private CharUnmodifiableList(char[] array) {
             this.array = array;
         }
 
@@ -409,13 +409,13 @@ final class ListBack {
         }
     }
 
-    @Immutable
-    private static final class IntImmutableList
+    @Unmodifiable
+    private static final class IntUnmodifiableList
         extends AbstractList<Integer> implements RandomAccess, Serializable {
 
         private final int[] array;
 
-        private IntImmutableList(int[] array) {
+        private IntUnmodifiableList(int[] array) {
             this.array = array;
         }
 
@@ -430,13 +430,13 @@ final class ListBack {
         }
     }
 
-    @Immutable
-    private static final class LongImmutableList
+    @Unmodifiable
+    private static final class LongUnmodifiableList
         extends AbstractList<Long> implements RandomAccess, Serializable {
 
         private final long[] array;
 
-        private LongImmutableList(long[] array) {
+        private LongUnmodifiableList(long[] array) {
             this.array = array;
         }
 
@@ -451,13 +451,13 @@ final class ListBack {
         }
     }
 
-    @Immutable
-    private static final class FloatImmutableList
+    @Unmodifiable
+    private static final class FloatUnmodifiableList
         extends AbstractList<Float> implements RandomAccess, Serializable {
 
         private final float[] array;
 
-        private FloatImmutableList(float[] array) {
+        private FloatUnmodifiableList(float[] array) {
             this.array = array;
         }
 
@@ -472,13 +472,13 @@ final class ListBack {
         }
     }
 
-    @Immutable
-    private static final class DoubleImmutableList
+    @Unmodifiable
+    private static final class DoubleUnmodifiableList
         extends AbstractList<Double> implements RandomAccess, Serializable {
 
         private final double[] array;
 
-        private DoubleImmutableList(double[] array) {
+        private DoubleUnmodifiableList(double[] array) {
             this.array = array;
         }
 
@@ -570,7 +570,6 @@ final class ListBack {
             int x = index;
             int i = 0;
             for (List<T> list : lists) {
-                // List<T> list = lists.get(i);
                 if (x < list.size()) {
                     return ((long) i << 32) | (x & 0x00000000ffffffffL);
                 } else {

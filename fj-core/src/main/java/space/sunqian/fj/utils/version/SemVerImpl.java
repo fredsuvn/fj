@@ -1,8 +1,9 @@
 package space.sunqian.fj.utils.version;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.collect.ListKit;
 
 import java.util.Arrays;
 import java.util.List;
@@ -150,7 +151,7 @@ final class SemVerImpl implements SemVer {
 
         private PreReleaseImpl(@Nonnull Object @Nonnull [] identifiers) {
             this.identifiers = identifiers;
-            this.identifierList = ListKit.list(identifiers);
+            this.identifierList = ArrayKit.list(identifiers);
         }
 
         @Override
@@ -219,7 +220,7 @@ final class SemVerImpl implements SemVer {
 
         BuildMetaImpl(@Nonnull String @Nonnull [] identifiers) {
             this.identifiers = identifiers;
-            this.identifierList = ListKit.list(identifiers);
+            this.identifierList = ArrayKit.list(identifiers);
         }
 
         @Override

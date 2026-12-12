@@ -1,11 +1,12 @@
 package space.sunqian.fj.object.annotation;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.collect.ListKit;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
@@ -85,7 +86,7 @@ public interface AnnotationGroup {
      * @return the combined {@link AnnotationGroup} from the given {@link AnnotationGroup} array
      */
     static @Nonnull AnnotationGroup combine(@Nonnull AnnotationGroup @Nonnull ... annotationGroups) {
-        return combine(ListKit.list(annotationGroups));
+        return combine(ArrayKit.list(annotationGroups));
     }
 
     /**

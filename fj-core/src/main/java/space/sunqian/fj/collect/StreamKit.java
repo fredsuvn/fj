@@ -22,7 +22,7 @@ import java.util.stream.StreamSupport;
  *
  * @author sunqian
  */
-public class StreamKit {
+public final class StreamKit {
 
     /**
      * Returns a {@link Stream} from the given elements.
@@ -47,9 +47,6 @@ public class StreamKit {
      * @return a {@link Stream} from the given iterable
      */
     public static <T> @Nonnull Stream<T> stream(@Nonnull Iterable<T> elements) {
-        if (CollectKit.isEmpty(elements)) {
-            return Stream.empty();
-        }
         if (elements instanceof Collection) {
             return ((Collection<T>) elements).stream();
         }

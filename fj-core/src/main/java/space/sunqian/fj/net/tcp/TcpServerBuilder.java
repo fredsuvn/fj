@@ -1,11 +1,12 @@
 package space.sunqian.fj.net.tcp;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.Checker;
 import space.sunqian.fj.base.function.CheckedRunnable;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IOOperator;
 import space.sunqian.fj.io.communicate.AbstractChannelContext;
@@ -281,7 +282,7 @@ public class TcpServerBuilder {
 
         @Override
         public @Nonnull List<NetServer.@Nonnull Worker> workers() {
-            return ListKit.list(workers);
+            return ArrayKit.list(workers);
         }
 
         @Override

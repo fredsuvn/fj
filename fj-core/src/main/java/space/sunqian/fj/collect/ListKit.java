@@ -5,6 +5,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
+import space.sunqian.fj.reflect.TypeKit;
 
 import java.lang.reflect.Type;
 import java.util.AbstractList;
@@ -21,116 +22,18 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *
  * @author sunqian
  */
-public class ListKit {
+public final class ListKit {
 
     /**
-     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
-     * backing array write through to it. The returned list is serializable and
-     * implements {@link RandomAccess}.
+     * Returns a new immutable list containing the elements of the given array.
      *
      * @param array the given array
      * @param <T>   the type of elements
-     * @return a read-only list backed by the given array
+     * @return a new immutable list containing the elements of the given array
      */
     @SafeVarargs
-    public static <T> @Nonnull List<T> list(T @Nonnull @RetainedParam ... array) {
-        return ListBack.immutableList(array);
-    }
-
-    /**
-     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
-     * backing array write through to it. The returned list is serializable and
-     * implements {@link RandomAccess}.
-     *
-     * @param array the given array
-     * @return a read-only list backed by the given array
-     */
-    public static @Nonnull List<@Nonnull Boolean> booleanList(boolean @Nonnull @RetainedParam ... array) {
-        return ListBack.immutableList(array);
-    }
-
-    /**
-     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
-     * backing array write through to it. The returned list is serializable and
-     * implements {@link RandomAccess}.
-     *
-     * @param array the given array
-     * @return a read-only list backed by the given array
-     */
-    public static @Nonnull List<@Nonnull Byte> byteList(byte @Nonnull @RetainedParam ... array) {
-        return ListBack.immutableList(array);
-    }
-
-    /**
-     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
-     * backing array write through to it. The returned list is serializable and
-     * implements {@link RandomAccess}.
-     *
-     * @param array the given array
-     * @return a read-only list backed by the given array
-     */
-    public static @Nonnull List<@Nonnull Short> shortList(short @Nonnull @RetainedParam ... array) {
-        return ListBack.immutableList(array);
-    }
-
-    /**
-     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
-     * backing array write through to it. The returned list is serializable and
-     * implements {@link RandomAccess}.
-     *
-     * @param array the given array
-     * @return a read-only list backed by the given array
-     */
-    public static @Nonnull List<@Nonnull Character> charList(char @Nonnull @RetainedParam ... array) {
-        return ListBack.immutableList(array);
-    }
-
-    /**
-     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
-     * backing array write through to it. The returned list is serializable and
-     * implements {@link RandomAccess}.
-     *
-     * @param array the given array
-     * @return a read-only list backed by the given array
-     */
-    public static @Nonnull List<@Nonnull Integer> intList(int @Nonnull @RetainedParam ... array) {
-        return ListBack.immutableList(array);
-    }
-
-    /**
-     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
-     * backing array write through to it. The returned list is serializable and
-     * implements {@link RandomAccess}.
-     *
-     * @param array the given array
-     * @return a read-only list backed by the given array
-     */
-    public static @Nonnull List<@Nonnull Long> longList(long @Nonnull @RetainedParam ... array) {
-        return ListBack.immutableList(array);
-    }
-
-    /**
-     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
-     * backing array write through to it. The returned list is serializable and
-     * implements {@link RandomAccess}.
-     *
-     * @param array the given array
-     * @return a read-only list backed by the given array
-     */
-    public static @Nonnull List<@Nonnull Float> floatList(float @Nonnull @RetainedParam ... array) {
-        return ListBack.immutableList(array);
-    }
-
-    /**
-     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
-     * backing array write through to it. The returned list is serializable and
-     * implements {@link RandomAccess}.
-     *
-     * @param array the given array
-     * @return a read-only list backed by the given array
-     */
-    public static @Nonnull List<@Nonnull Double> doubleList(double @Nonnull @RetainedParam ... array) {
-        return ListBack.immutableList(array);
+    public static <T> @Nonnull @Immutable List<T> toList(T @Nonnull ... array) {
+        return ArrayKit.list(array.clone());
     }
 
     /**
@@ -166,7 +69,7 @@ public class ListKit {
      */
     public static <T> @Nonnull @Immutable List<T> toList(@Nonnull Iterable<? extends T> it) {
         Object[] array = CollectKit.toArray(it);
-        List<Object> list = list(array);
+        List<Object> list = ArrayKit.list(array);
         return Fj.as(list);
     }
 
@@ -211,7 +114,7 @@ public class ListKit {
      * @return a composite view of multiple lists
      */
     @SafeVarargs
-    public static <T> @Nonnull List<T> compositeView(@Nonnull List<T> @Nonnull ... lists) {
+    public static <T> @Nonnull List<T> compositeView(@Nonnull List<T> @Nonnull @RetainedParam ... lists) {
         return ListBack.compositeList(lists);
     }
 
@@ -227,7 +130,7 @@ public class ListKit {
      * @param <T>   the type of elements
      * @return a composite view of multiple lists
      */
-    public static <T> @Nonnull List<T> compositeView(@Nonnull List<@Nonnull List<T>> lists) {
+    public static <T> @Nonnull List<T> compositeView(@Nonnull @RetainedParam List<@Nonnull List<T>> lists) {
         return ListBack.compositeList(lists);
     }
 
@@ -239,8 +142,12 @@ public class ListKit {
      * @param initialCapacity the initial capacity
      * @param <T>             the type of the list elements
      * @return a new list instance, or {@code null} if the given list type is unsupported
+     * @throws IllegalArgumentException if the initial capacity is negative
      */
     public static <T> @Nullable List<T> newList(@Nonnull Type listType, int initialCapacity) {
+        if (initialCapacity < 0) {
+            throw new IllegalArgumentException("initialCapacity must not be negative");
+        }
         ListGenerator<T> generator = listGenerator(listType);
         if (generator == null) {
             return null;
@@ -267,7 +174,11 @@ public class ListKit {
      * {@code null} if the given list type is unsupported
      */
     public static <T> @Nullable ListGenerator<T> listGenerator(@Nonnull Type listType) {
-        return Fj.as(CollectBack.listGenerator(listType));
+        Class<?> rawClass = TypeKit.getRawClass(listType);
+        if (rawClass == null) {
+            return null;
+        }
+        return Fj.as(CollectBack.listGenerator(rawClass));
     }
 
     private ListKit() {

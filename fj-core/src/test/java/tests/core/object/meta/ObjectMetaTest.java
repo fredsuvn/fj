@@ -1,5 +1,7 @@
 package tests.core.object.meta;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
@@ -13,7 +15,6 @@ import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.cache.SimpleCache;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.object.annotation.AnnotationGroup;
@@ -370,7 +371,7 @@ public class ObjectMetaTest {
         testAnnotationProp6(meta);
 
         assertEquals(
-            ListKit.list(
+            ArrayKit.list(
                 Ann00.class, Ann02.class, Ann03.class, Ann01.class
             ),
             meta.annotations().annotations().stream().map(Annotation::annotationType).collect(Collectors.toList())
@@ -384,7 +385,7 @@ public class ObjectMetaTest {
         assertNotNull(a1);
         assertEquals(Nonnull.class, a1.annotationType());
         assertNull(prop1.annotations().annotation(Nullable.class));
-        assertEquals(ListKit.list(a1), prop1.fieldAnnotations().annotations());
+        assertEquals(ArrayKit.list(a1), prop1.fieldAnnotations().annotations());
         assertEquals(Collections.emptyList(), prop1.getterAnnotations().annotations());
         assertEquals(Collections.emptyList(), prop1.setterAnnotations().annotations());
     }
@@ -397,7 +398,7 @@ public class ObjectMetaTest {
         assertEquals(Nonnull.class, a2.annotationType());
         assertNull(prop2.annotations().annotation(Nullable.class));
         assertEquals(Collections.emptyList(), prop2.fieldAnnotations().annotations());
-        assertEquals(ListKit.list(a2), prop2.getterAnnotations().annotations());
+        assertEquals(ArrayKit.list(a2), prop2.getterAnnotations().annotations());
         assertEquals(Collections.emptyList(), prop2.setterAnnotations().annotations());
     }
 
@@ -410,7 +411,7 @@ public class ObjectMetaTest {
         assertNull(prop3.annotations().annotation(Nullable.class));
         assertEquals(Collections.emptyList(), prop3.fieldAnnotations().annotations());
         assertEquals(Collections.emptyList(), prop3.getterAnnotations().annotations());
-        assertEquals(ListKit.list(a3), prop3.setterAnnotations().annotations());
+        assertEquals(ArrayKit.list(a3), prop3.setterAnnotations().annotations());
     }
 
     private void testAnnotationProp4(ObjectMeta meta) {

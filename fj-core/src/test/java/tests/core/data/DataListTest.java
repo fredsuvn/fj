@@ -1,5 +1,7 @@
 package tests.core.data;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
@@ -113,11 +115,11 @@ public class DataListTest {
 
     private void testEqualityOperations() {
         assertEquals(
-            DataList.wrap(ListKit.list(2222, 4444)),
+            DataList.wrap(ArrayKit.list(2222, 4444)),
             dataList
         );
-        assertTrue(dataList.contentEquals(ListKit.list(2222, 4444)));
-        assertTrue(dataList.equals(ListKit.list(2222, 4444)));
+        assertTrue(dataList.contentEquals(ArrayKit.list(2222, 4444)));
+        assertTrue(dataList.equals(ArrayKit.list(2222, 4444)));
         assertFalse(dataList.equals(""));
     }
 

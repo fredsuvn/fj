@@ -16,7 +16,7 @@ import java.util.List;
  *
  * @author sunqian
  */
-public class CollectKit {
+public final class CollectKit {
 
     /**
      * Returns whether the given iterable is null or empty.

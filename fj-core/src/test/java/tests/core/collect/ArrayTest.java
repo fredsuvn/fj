@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.collect.ArrayKit;
 
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -252,6 +253,83 @@ public class ArrayTest {
     }
 
     @Test
+    public void testUnmodifiableList() {
+        // Test string array
+        String[] stringArray = {"hello", "world", "java", "tests", "array"};
+        List<String> stringList = ArrayKit.list(stringArray);
+        assertEquals(5, stringList.size());
+        assertEquals("java", stringList.get(2));
+        assertThrows(UnsupportedOperationException.class, () -> stringList.set(2, "modified"));
+
+        // Test int array
+        int[] intArray = {1, 2, 3, 4, 5};
+        List<Integer> intList = ArrayKit.intList(intArray);
+        assertEquals(5, intList.size());
+        assertEquals(3, intList.get(2));
+        assertThrows(UnsupportedOperationException.class, () -> intList.set(2, 10));
+
+        // Test long array
+        long[] longArray = {10L, 20L, 30L, 40L, 50L};
+        List<Long> longList = ArrayKit.longList(longArray);
+        assertEquals(5, longList.size());
+        assertEquals(30L, longList.get(2));
+        assertThrows(UnsupportedOperationException.class, () -> longList.set(2, 100L));
+
+        // Test float array
+        float[] floatArray = {1.5f, 2.5f, 3.5f, 4.5f, 5.5f};
+        List<Float> floatList = ArrayKit.floatList(floatArray);
+        assertEquals(5, floatList.size());
+        assertEquals(3.5f, floatList.get(2));
+        assertThrows(UnsupportedOperationException.class, () -> floatList.set(2, 10.5f));
+
+        // Test double array
+        double[] doubleArray = {1.5, 2.5, 3.5, 4.5, 5.5};
+        List<Double> doubleList = ArrayKit.doubleList(doubleArray);
+        assertEquals(5, doubleList.size());
+        assertEquals(3.5, doubleList.get(2));
+        assertThrows(UnsupportedOperationException.class, () -> doubleList.set(2, 10.5));
+
+        // Test boolean array
+        boolean[] booleanArray = {true, false, true, false, true};
+        List<Boolean> booleanList = ArrayKit.booleanList(booleanArray);
+        assertEquals(5, booleanList.size());
+        assertEquals(true, booleanList.get(2));
+        assertThrows(UnsupportedOperationException.class, () -> booleanList.set(2, false));
+
+        // Test byte array
+        byte[] byteArray = {1, 2, 3, 4, 5};
+        List<Byte> byteList = ArrayKit.byteList(byteArray);
+        assertEquals(5, byteList.size());
+        assertEquals((byte) 3, byteList.get(2));
+        assertThrows(UnsupportedOperationException.class, () -> byteList.set(2, (byte) 10));
+
+        // Test short array
+        short[] shortArray = {100, 200, 300, 400, 500};
+        List<Short> shortList = ArrayKit.shortList(shortArray);
+        assertEquals(5, shortList.size());
+        assertEquals((short) 300, shortList.get(2));
+        assertThrows(UnsupportedOperationException.class, () -> shortList.set(2, (short) 1000));
+
+        // Test char array
+        char[] charArray = {'a', 'b', 'c', 'd', 'e'};
+        List<Character> charList = ArrayKit.charList(charArray);
+        assertEquals(5, charList.size());
+        assertEquals('c', charList.get(2));
+        assertThrows(UnsupportedOperationException.class, () -> charList.set(2, 'z'));
+
+        // empty
+        assertEquals(ArrayKit.list(new Object[0]), Collections.emptyList());
+        assertEquals(ArrayKit.intList(new int[0]), Collections.emptyList());
+        assertEquals(ArrayKit.longList(new long[0]), Collections.emptyList());
+        assertEquals(ArrayKit.floatList(new float[0]), Collections.emptyList());
+        assertEquals(ArrayKit.doubleList(new double[0]), Collections.emptyList());
+        assertEquals(ArrayKit.booleanList(new boolean[0]), Collections.emptyList());
+        assertEquals(ArrayKit.byteList(new byte[0]), Collections.emptyList());
+        assertEquals(ArrayKit.shortList(new short[0]), Collections.emptyList());
+        assertEquals(ArrayKit.charList(new char[0]), Collections.emptyList());
+    }
+
+    @Test
     public void testAsList() {
         // Test string array
         String[] stringArray = {"hello", "world", "java", "tests", "array"};
@@ -344,6 +422,12 @@ public class ArrayTest {
         assertArrayEquals(ArrayKit.map(chars, c -> c == null ? null : (int) c), asciiValues);
         Integer[] asciiValues2 = {null, 98, null, 99};
         assertArrayEquals(ArrayKit.map(chars, c -> c == null ? null : (c == 'a' ? null : (int) c)), asciiValues2);
+        int[] calls = {0};
+        ArrayKit.map(chars, c -> {
+            calls[0]++;
+            return c;
+        });
+        assertEquals(chars.length, calls[0]);
         assertThrows(UnsupportedOperationException.class, () -> ArrayKit.map(chars, c -> null));
     }
 

@@ -1,12 +1,13 @@
 package tests.core.object.meta;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.cache.SimpleCache;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.object.meta.DataMetaException;
 import space.sunqian.fj.object.meta.MapMeta;
 import space.sunqian.fj.object.meta.MapMetaIntrospector;
@@ -153,7 +154,7 @@ public class MapMetaTest {
         {
             // Test handlers
             List<MapMetaIntrospector.Handler> handlers =
-                ListKit.list(MapMetaIntrospector.defaultIntrospector().asHandler());
+                ArrayKit.list(MapMetaIntrospector.defaultIntrospector().asHandler());
             MapMetaIntrospector introspector = MapMetaIntrospector.newIntrospector(SimpleCache.ofStrong(), handlers);
             assertSame(handlers, introspector.handlers());
         }

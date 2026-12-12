@@ -1,5 +1,7 @@
 package tests.core.third.protobuf;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
@@ -10,7 +12,6 @@ import lombok.NoArgsConstructor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.cache.SimpleCache;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.object.builder.BuilderManager;
@@ -112,8 +113,8 @@ public class ProtobufTest {
         builderSchema.getProperty("float").setValue(builder, 2.1f);
         builderSchema.getProperty("double").setValue(builder, 2.2);
         builderSchema.getProperty("siMap").setValue(builder, MapKit.toMap("siMap", 2));
-        builderSchema.getProperty("iList").setValue(builder, ListKit.list(2));
-        builderSchema.getProperty("strList").setValue(builder, ListKit.list("newStrList"));
+        builderSchema.getProperty("iList").setValue(builder, ArrayKit.list(2));
+        builderSchema.getProperty("strList").setValue(builder, ArrayKit.list("newStrList"));
         builderSchema.getProperty("xEnum").setValue(builder, xEnum.E2);
         Data message2 = builder.build();
 
@@ -132,8 +133,8 @@ public class ProtobufTest {
         assertEquals(2.1f, message2.getFloat());
         assertEquals(2.2, message2.getDouble());
         assertEquals(message2.getSiMapMap(), MapKit.toMap("siMap", 2));
-        assertEquals(message2.getIListList(), ListKit.list(2));
-        assertEquals(message2.getStrListList(), ListKit.list("newStrList"));
+        assertEquals(message2.getIListList(), ArrayKit.list(2));
+        assertEquals(message2.getStrListList(), ArrayKit.list("newStrList"));
         assertEquals(xEnum.E2, message2.getXEnum());
     }
 
@@ -410,7 +411,7 @@ public class ProtobufTest {
             PropertyMeta iList = schema.getProperty("iList");
             assertNotNull(iList);
             assertEquals(iList.type(), new TypeRef<List<Integer>>() {}.type());
-            assertEquals(iList.getValue(inst), ListKit.list(1));
+            assertEquals(iList.getValue(inst), ArrayKit.list(1));
             assertTrue(iList.isReadable());
             assertEquals(iList.isWritable(), writable);
             assertNotNull(iList.getterMethod());
@@ -428,7 +429,7 @@ public class ProtobufTest {
             PropertyMeta strList = schema.getProperty("strList");
             assertNotNull(strList);
             assertEquals(strList.type(), new TypeRef<List<String>>() {}.type());
-            assertEquals(strList.getValue(inst), ListKit.list("strList"));
+            assertEquals(strList.getValue(inst), ArrayKit.list("strList"));
             assertTrue(strList.isReadable());
             assertEquals(strList.isWritable(), writable);
             assertNotNull(strList.getterMethod());
@@ -465,7 +466,7 @@ public class ProtobufTest {
     public void testBuilderHandlerForType() {
         BuilderManager manager = BuilderManager.defaultManager();
         BuilderManager protoManager = BuilderManager.newManager(
-            ListKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
+            ArrayKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
             SimpleCache.ofSoft()
         );
 
@@ -484,7 +485,7 @@ public class ProtobufTest {
     public void testBuilderHandlerWithJavaToPb() {
         BuilderManager manager = BuilderManager.defaultManager();
         BuilderManager protoManager = BuilderManager.newManager(
-            ListKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
+            ArrayKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
             SimpleCache.ofSoft()
         );
         ObjectMetaIntrospector parser = ObjectMetaIntrospector.newIntrospector(
@@ -507,7 +508,7 @@ public class ProtobufTest {
     public void testBuilderHandlerWithPbToJava() {
         BuilderManager manager = BuilderManager.defaultManager();
         BuilderManager protoManager = BuilderManager.newManager(
-            ListKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
+            ArrayKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
             SimpleCache.ofSoft()
         );
         ObjectMetaIntrospector parser = ObjectMetaIntrospector.newIntrospector(
@@ -533,7 +534,7 @@ public class ProtobufTest {
     public void testBuilderHandlerWithJavaToPbBuilder() {
         BuilderManager manager = BuilderManager.defaultManager();
         BuilderManager protoManager = BuilderManager.newManager(
-            ListKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
+            ArrayKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
             SimpleCache.ofSoft()
         );
         ObjectMetaIntrospector parser = ObjectMetaIntrospector.newIntrospector(
@@ -556,7 +557,7 @@ public class ProtobufTest {
     public void testBuilderHandlerWithPbBuilderToJava() {
         BuilderManager manager = BuilderManager.defaultManager();
         BuilderManager protoManager = BuilderManager.newManager(
-            ListKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
+            ArrayKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
             SimpleCache.ofSoft()
         );
         ObjectMetaIntrospector parser = ObjectMetaIntrospector.newIntrospector(
@@ -581,7 +582,7 @@ public class ProtobufTest {
     public void testBuilderHandlerWithJavaToJava() {
         BuilderManager manager = BuilderManager.defaultManager();
         BuilderManager protoManager = BuilderManager.newManager(
-            ListKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
+            ArrayKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
             SimpleCache.ofSoft()
         );
         ObjectMetaIntrospector parser = ObjectMetaIntrospector.newIntrospector(
@@ -628,8 +629,8 @@ public class ProtobufTest {
         ObjectConverter converter = ObjectConverter
             .newConverter(ProtobufConvertHandler.getInstance(), defaultConverter.asHandler());
 
-        ProtocolStringList psList = converter.convert(ListKit.list("1", "2", "3"), ProtocolStringList.class);
-        assertEquals(psList, ListKit.list("1", "2", "3"));
+        ProtocolStringList psList = converter.convert(ArrayKit.list("1", "2", "3"), ProtocolStringList.class);
+        assertEquals(psList, ArrayKit.list("1", "2", "3"));
     }
 
     @Test
@@ -660,7 +661,7 @@ public class ProtobufTest {
         assertThrows(UnsupportedObjectConvertException.class, () ->
             cvt2.convert(str, ByteString.class));
         assertThrows(UnsupportedObjectConvertException.class, () ->
-            cvt2.convert(ListKit.list("1", "2", "3"), ProtocolStringList.class));
+            cvt2.convert(ArrayKit.list("1", "2", "3"), ProtocolStringList.class));
     }
 
     @lombok.Data

@@ -1,6 +1,5 @@
 package space.sunqian.fj.collect;
 
-import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.lang.Slice;
 
 /**
@@ -25,12 +24,4 @@ import space.sunqian.fj.base.lang.Slice;
  * @author sunqian
  */
 public interface ArraySlice<A> extends Slice<A> {
-
-    /**
-     * Returns the source array of the slice.
-     *
-     * @return the source array of the slice
-     */
-    @Nonnull
-    A source();
 }

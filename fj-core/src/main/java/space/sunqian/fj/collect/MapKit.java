@@ -4,7 +4,9 @@ import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.OutParam;
+import space.sunqian.annotation.Unmodifiable;
 import space.sunqian.fj.Fj;
+import space.sunqian.fj.reflect.TypeKit;
 
 import java.lang.reflect.Type;
 import java.util.AbstractMap;
@@ -21,14 +23,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /**
  * Utilities for {@link Map}.
  *
  * @author sunqian
  */
-public class MapKit {
+public final class MapKit {
 
     /**
      * Returns whether the given map is null or empty.
@@ -46,9 +47,9 @@ public class MapKit {
     /**
      * Returns a new immutable map containing the entries of the given array.
      * <p>
- * Every two elements of the array form a key-value pair: {@code array[0]} and {@code array[1]} are the first pair,
- * {@code array[2]} and {@code array[3]} are the second pair, and so on. If the array has an odd length, the last key
- * is paired with {@code null}.
+     * Every two elements of the array form a key-value pair: {@code array[0]} and {@code array[1]} are the first pair,
+     * {@code array[2]} and {@code array[3]} are the second pair, and so on. If the array has an odd length, the last
+     * key is paired with {@code null}.
      * <p>
      * The behavior of this method is equivalent to:
      * <pre>{@code
@@ -67,9 +68,9 @@ public class MapKit {
     /**
      * Returns a new {@link HashMap} initialized with the given array.
      * <p>
- * Every two elements of the array form a key-value pair: {@code array[0]} and {@code array[1]} are the first pair,
- * {@code array[2]} and {@code array[3]} are the second pair, and so on. If the array has an odd length, the last key
- * is paired with {@code null}.
+     * Every two elements of the array form a key-value pair: {@code array[0]} and {@code array[1]} are the first pair,
+     * {@code array[2]} and {@code array[3]} are the second pair, and so on. If the array has an odd length, the last
+     * key is paired with {@code null}.
      *
      * @param array the given array
      * @param <K>   the key type
@@ -83,9 +84,9 @@ public class MapKit {
     /**
      * Returns a new {@link LinkedHashMap} initialized with the given array
      * <p>
- * Every two elements of the array form a key-value pair: {@code array[0]} and {@code array[1]} are the first pair,
- * {@code array[2]} and {@code array[3]} are the second pair, and so on. If the array has an odd length, the last key
- * is paired with {@code null}.
+     * Every two elements of the array form a key-value pair: {@code array[0]} and {@code array[1]} are the first pair,
+     * {@code array[2]} and {@code array[3]} are the second pair, and so on. If the array has an odd length, the last
+     * key is paired with {@code null}.
      *
      * @param array the given array
      * @param <K>   the key type
@@ -99,9 +100,9 @@ public class MapKit {
     /**
      * Returns a new immutable map containing the entries of the given iterable.
      * <p>
- * Every two elements of the iterable form a key-value pair: {@code it[0]} and {@code it[1]} are the first pair,
- * {@code it[2]} and {@code it[3]} are the second pair, and so on. If the iterable has an odd length, the last key
- * is paired with {@code null}.
+     * Every two elements of the iterable form a key-value pair: {@code it[0]} and {@code it[1]} are the first pair,
+     * {@code it[2]} and {@code it[3]} are the second pair, and so on. If the iterable has an odd length, the last key
+     * is paired with {@code null}.
      *
      * @param it  the given iterable
      * @param <K> the key type
@@ -114,18 +115,9 @@ public class MapKit {
     }
 
     /**
-     * Returns a new immutable map containing the entries of the given map, with keys and values mapped from the
-     * old types to the new types. The behavior is equivalent to:
-     * <pre>{@code
-     * return Collections.unmodifiableMap(
-     *     map.entrySet().stream().collect(Collectors.toMap(
-     *         entry -> keyMapper.apply(entry.getKey()),
-     *         entry -> valueMapper.apply(entry.getValue()),
-     *         (v1, v2) -> v2,
-     *         LinkedHashMap::new
-     *     ))
-     * );
-     * }</pre>
+     * Returns a new immutable map containing the entries of the given map, with keys and values mapped from the old
+     * types to the new types. The mapped entries are collected in encounter order; a later entry replaces an earlier
+     * entry with the same mapped key. Mapped keys and values may be {@code null}.
      *
      * @param map         the given map
      * @param keyMapper   the key mapper
@@ -141,22 +133,19 @@ public class MapKit {
         @Nonnull Function<? super KO, ? extends KN> keyMapper,
         @Nonnull Function<? super VO, ? extends VN> valueMapper
     ) {
-        return Collections.unmodifiableMap(
-            map.entrySet().stream().collect(Collectors.toMap(
-                entry -> keyMapper.apply(entry.getKey()),
-                entry -> valueMapper.apply(entry.getValue()),
-                (v1, v2) -> v2,
-                LinkedHashMap::new
-            ))
-        );
+        Map<KN, VN> result = new LinkedHashMap<>(map.size());
+        for (Map.Entry<KO, VO> entry : map.entrySet()) {
+            result.put(keyMapper.apply(entry.getKey()), valueMapper.apply(entry.getValue()));
+        }
+        return Collections.unmodifiableMap(result);
     }
 
     /**
      * Returns a new {@link HashMap} initialized with the given iterable.
      * <p>
- * Every two elements of the iterable form a key-value pair: {@code it[0]} and {@code it[1]} are the first pair,
- * {@code it[2]} and {@code it[3]} are the second pair, and so on. If the iterable has an odd length, the last key
- * is paired with {@code null}.
+     * Every two elements of the iterable form a key-value pair: {@code it[0]} and {@code it[1]} are the first pair,
+     * {@code it[2]} and {@code it[3]} are the second pair, and so on. If the iterable has an odd length, the last key
+     * is paired with {@code null}.
      *
      * @param it  the given iterable
      * @param <K> the key type
@@ -171,9 +160,9 @@ public class MapKit {
     /**
      * Returns a new {@link LinkedHashMap} initialized with the given iterable.
      * <p>
- * Every two elements of the iterable form a key-value pair: {@code it[0]} and {@code it[1]} are the first pair,
- * {@code it[2]} and {@code it[3]} are the second pair, and so on. If the iterable has an odd length, the last key
- * is paired with {@code null}.
+     * Every two elements of the iterable form a key-value pair: {@code it[0]} and {@code it[1]} are the first pair,
+     * {@code it[2]} and {@code it[3]} are the second pair, and so on. If the iterable has an odd length, the last key
+     * is paired with {@code null}.
      *
      * @param it  the given iterable
      * @param <K> the key type
@@ -188,9 +177,9 @@ public class MapKit {
     /**
      * Adds the entries of the given array to the given map and returns the given map.
      * <p>
- * Every two elements of the array form a key-value pair: {@code array[0]} and {@code array[1]} are the first pair,
- * {@code array[2]} and {@code array[3]} are the second pair, and so on. If the array has an odd length, the last key
- * is paired with {@code null}.
+     * Every two elements of the array form a key-value pair: {@code array[0]} and {@code array[1]} are the first pair,
+     * {@code array[2]} and {@code array[3]} are the second pair, and so on. If the array has an odd length, the last
+     * key is paired with {@code null}.
      *
      * @param map   the given map
      * @param array the given array
@@ -219,9 +208,9 @@ public class MapKit {
     /**
      * Adds the entries of the given iterable to the given map and returns the given map.
      * <p>
- * Every two elements of the iterable form a key-value pair: {@code it[0]} and {@code it[1]} are the first pair,
- * {@code it[2]} and {@code it[3]} are the second pair, and so on. If the iterable has an odd length, the last key
- * is paired with {@code null}.
+     * Every two elements of the iterable form a key-value pair: {@code it[0]} and {@code it[1]} are the first pair,
+     * {@code it[2]} and {@code it[3]} are the second pair, and so on. If the iterable has an odd length, the last key
+     * is paired with {@code null}.
      *
      * @param map the given map
      * @param it  the given iterable
@@ -285,23 +274,8 @@ public class MapKit {
      * @param <V>   the value type
      * @return a new immutable {@link Map.Entry} with the given key and value
      */
-    public static <K, V> Map.@Nonnull Entry<K, V> entry(K key, V value) {
-        return new Map.Entry<K, V>() {
-            @Override
-            public K getKey() {
-                return key;
-            }
-
-            @Override
-            public V getValue() {
-                return value;
-            }
-
-            @Override
-            public V setValue(V value) {
-                throw new UnsupportedOperationException();
-            }
-        };
+    public static <K, V> @Unmodifiable Map.@Nonnull Entry<K, V> newEntry(K key, V value) {
+        return new AbstractMap.SimpleImmutableEntry<>(key, value);
     }
 
     /**
@@ -313,8 +287,12 @@ public class MapKit {
      * @param <K>             the type of the map keys
      * @param <V>             the type of the map values
      * @return a new map instance, or {@code null} if the given map type is unsupported
+     * @throws IllegalArgumentException if the initial capacity is negative
      */
     public static <K, V> @Nullable Map<K, V> newMap(@Nonnull Type mapType, int initialCapacity) {
+        if (initialCapacity < 0) {
+            throw new IllegalArgumentException("initialCapacity must not be negative");
+        }
         MapGenerator<K, V> generator = mapGenerator(mapType);
         if (generator == null) {
             return null;
@@ -323,8 +301,8 @@ public class MapKit {
     }
 
     /**
-     * Returns an instance of {@link MapGenerator} that creates a new map instance with the given map type. If the
-     * given map type is unsupported, returns {@code null}. The supported map types are:
+     * Returns an instance of {@link MapGenerator} that creates a new map instance with the given map type. If the given
+     * map type is unsupported, returns {@code null}. The supported map types are:
      * <ul>
      *     <li>{@link Map}</li>
      *     <li>{@link AbstractMap}</li>
@@ -344,7 +322,11 @@ public class MapKit {
      * {@code null} if the given map type is unsupported
      */
     public static <K, V> @Nullable MapGenerator<K, V> mapGenerator(@Nonnull Type mapType) {
-        return Fj.as(CollectBack.mapGenerator(mapType));
+        Class<?> rawClass = TypeKit.getRawClass(mapType);
+        if (rawClass == null) {
+            return null;
+        }
+        return Fj.as(CollectBack.mapGenerator(rawClass));
     }
 
     private MapKit() {

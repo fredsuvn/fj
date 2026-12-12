@@ -1,12 +1,13 @@
 package space.sunqian.fj.object.meta;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.cache.CacheFunction;
 import space.sunqian.fj.cache.SimpleCache;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.object.meta.handlers.CommonMapMetaHandler;
 
 import java.lang.reflect.Type;
@@ -36,7 +37,7 @@ final class MapMetaBack {
 
         private static final @Nonnull MapMetaIntrospector DEFAULT = new MapMetaIntrospectorImpl(
             GLOBAL_CACHE,
-            ListKit.list(CommonMapMetaHandler.getInstance())
+            ArrayKit.list(CommonMapMetaHandler.getInstance())
         );
 
         private final @Nonnull CacheFunction<@Nonnull Type, @Nonnull MapMeta> cache;

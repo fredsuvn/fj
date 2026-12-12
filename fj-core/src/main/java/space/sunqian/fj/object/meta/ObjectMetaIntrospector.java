@@ -1,12 +1,13 @@
 package space.sunqian.fj.object.meta;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.cache.CacheFunction;
 import space.sunqian.fj.cache.SimpleCache;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.object.annotation.AnnotationGroup;
 import space.sunqian.fj.object.meta.handlers.AbstractObjectMetaHandler;
 import space.sunqian.fj.object.meta.handlers.CommonObjectMetaHandler;
@@ -63,7 +64,7 @@ public interface ObjectMetaIntrospector {
         @Nonnull CacheFunction<@Nonnull Type, @Nonnull ObjectMeta> cacheFunction,
         @Nonnull Handler @Nonnull @RetainedParam ... handlers
     ) {
-        return newIntrospector(cacheFunction, ListKit.list(handlers));
+        return newIntrospector(cacheFunction, ArrayKit.list(handlers));
     }
 
     /**

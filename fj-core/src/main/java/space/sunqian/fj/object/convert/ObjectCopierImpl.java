@@ -1,12 +1,13 @@
 package space.sunqian.fj.object.convert;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.option.Option;
 import space.sunqian.fj.base.option.OptionKit;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.object.convert.handlers.CommonCopierHandler;
 import space.sunqian.fj.object.meta.DataMetaException;
 import space.sunqian.fj.object.meta.MapMeta;
@@ -24,7 +25,7 @@ import java.util.Objects;
 final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
 
     static final @Nonnull ObjectCopier DEFAULT = new ObjectCopierImpl(
-        ListKit.list(CommonCopierHandler.getInstance()),
+        ArrayKit.list(CommonCopierHandler.getInstance()),
         Collections.emptyList()
     );
 

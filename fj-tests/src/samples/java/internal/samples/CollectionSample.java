@@ -102,7 +102,7 @@ public class CollectionSample {
         System.out.println("\n=== List Operations ===");
 
         // Create list
-        List<String> list = ListKit.list("a", "b", "c", "d");
+        List<String> list = ArrayKit.list("a", "b", "c", "d");
         System.out.println("Original list: " + list);
 
         // Check if list is empty
@@ -118,7 +118,7 @@ public class CollectionSample {
         System.out.println("Index of 'c': " + list.indexOf("c"));
 
         // Create immutable list
-        List<String> immutableList = ListKit.list("a", "b", "c", "d");
+        List<String> immutableList = ArrayKit.list("a", "b", "c", "d");
         System.out.println("Immutable list: " + immutableList);
 
         // Create ArrayList
@@ -219,7 +219,7 @@ public class CollectionSample {
         System.out.println("Filtered fruits (length > 5): " + filteredFruits);
 
         // Stream from iterable
-        List<Integer> numbers = ListKit.list(1, 2, 3, 4, 5);
+        List<Integer> numbers = ArrayKit.list(1, 2, 3, 4, 5);
         System.out.println("Original numbers: " + numbers);
 
         int sum = StreamKit.stream(numbers)

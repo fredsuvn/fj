@@ -1,12 +1,13 @@
 package space.sunqian.fj.object.convert;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.base.option.Option;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.object.annotation.DatePattern;
 import space.sunqian.fj.object.annotation.NumberPattern;
 import space.sunqian.fj.object.builder.BuilderManager;
@@ -66,7 +67,7 @@ public interface ObjectCopier {
      * @return a default implementation of {@link ObjectCopier} with the given handlers
      */
     static @Nonnull ObjectCopier newCopier(@Nonnull @RetainedParam Handler @Nonnull ... handlers) {
-        return newCopier(ListKit.list(handlers));
+        return newCopier(ArrayKit.list(handlers));
     }
 
     /**
@@ -236,7 +237,7 @@ public interface ObjectCopier {
      * @return a new {@link ObjectCopier} of which default options are the given options
      */
     default @Nonnull ObjectCopier withDefaultOptions(@Nonnull Option<?, ?> @Nonnull ... defaultOptions) {
-        return newCopier(handlers(), ListKit.list(defaultOptions));
+        return newCopier(handlers(), ArrayKit.list(defaultOptions));
     }
 
     /**

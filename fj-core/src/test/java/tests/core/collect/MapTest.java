@@ -3,7 +3,9 @@ package tests.core.collect;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.collect.MapKit;
+import space.sunqian.fj.reflect.TypeRef;
 
+import java.lang.reflect.Type;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -76,6 +78,9 @@ public class MapTest {
         assertInstanceOf(Hashtable.class, MapKit.newMap(Hashtable.class, 10));
         assertInstanceOf(ConcurrentSkipListMap.class, MapKit.newMap(ConcurrentSkipListMap.class, 10));
         assertNull(MapKit.newMap(Object.class, 10));
+        assertInstanceOf(HashMap.class, MapKit.newMap(new TypeRef<HashMap<String, String>>() {}.type(), 10));
+        assertThrows(IllegalArgumentException.class, () -> MapKit.newMap(HashMap.class, -1));
+        assertNull(MapKit.newMap(new Type() {}, 10));
     }
 
     @Test
@@ -118,6 +123,11 @@ public class MapTest {
             Object::toString
         );
         assertEquals(strMap2, MapKit.toMap(Arrays.asList("1", "2", "3", "6")));
+        Map<Integer, String> nullValueMap = new LinkedHashMap<>();
+        nullValueMap.put(1, null);
+        Map<String, String> mappedNullValue = MapKit.toMap(nullValueMap, Object::toString, v -> v);
+        assertTrue(mappedNullValue.containsKey("1"));
+        assertNull(mappedNullValue.get("1"));
         assertThrows(UnsupportedOperationException.class, () -> strMap2.put("", ""));
     }
 
@@ -173,9 +183,11 @@ public class MapTest {
 
     @Test
     public void testEntry() {
-        Map.Entry<String, String> entry = MapKit.entry("1", "2");
+        Map.Entry<String, String> entry = MapKit.newEntry("1", "2");
         assertEquals("1", entry.getKey());
         assertEquals("2", entry.getValue());
         assertThrows(UnsupportedOperationException.class, () -> entry.setValue("3"));
+        assertEquals(entry, MapKit.newEntry("1", "2"));
+        assertEquals(entry.hashCode(), MapKit.newEntry("1", "2").hashCode());
     }
 }

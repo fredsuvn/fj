@@ -4,6 +4,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.OutParam;
 import space.sunqian.annotation.RetainedParam;
+import space.sunqian.annotation.Unmodifiable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.function.IndexedDoublePredicate;
 import space.sunqian.fj.base.function.IndexedIntPredicate;
@@ -21,7 +22,7 @@ import java.util.function.Function;
  *
  * @author sunqian
  */
-public class ArrayKit {
+public final class ArrayKit {
 
     /**
      * Returns whether the given array is null or empty.
@@ -277,7 +278,8 @@ public class ArrayKit {
             R r = mapper.apply(source[i]);
             if (r != null) {
                 R[] dest = newArray(r.getClass(), source.length);
-                map0(source, dest, i, mapper);
+                dest[i] = r;
+                map0(source, dest, i + 1, mapper);
                 return dest;
             }
         }
@@ -475,8 +477,8 @@ public class ArrayKit {
     }
 
     /**
-     * Returns the first index of the element which equals the specified value at the given array. If the element is
-     * {@code true}, the passed argument is 1, otherwise 0. If none of the elements found, returns -1.
+     * Returns the first index of the element which equals the specified value at the given array. If none of the
+     * elements found, returns -1.
      *
      * @param array the given array
      * @param value the specified value
@@ -795,8 +797,8 @@ public class ArrayKit {
     }
 
     /**
-     * Returns the last index of the element which equals the specified value at the given array. If the element is
-     * {@code true}, the passed argument is 1, otherwise 0. If none of the elements found, returns -1.
+     * Returns the last index of the element which equals the specified value at the given array. If none of the
+     * elements found, returns -1.
      * <p>
      * It is the reverse order method of the {@link #indexOf(boolean[], boolean)}.
      *
@@ -1139,6 +1141,106 @@ public class ArrayKit {
         return elements;
     }
 
+    /**
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and implements {@link RandomAccess}.
+     *
+     * @param array the given array
+     * @param <T>   the type of elements
+     * @return a read-only list backed by the given array
+     */
+    @SafeVarargs
+    public static <T> @Nonnull @Unmodifiable List<T> list(T @Nonnull @RetainedParam ... array) {
+        return ListBack.unmodifiableList(array);
+    }
+
+    /**
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and implements {@link RandomAccess}.
+     *
+     * @param array the given array
+     * @return a read-only list backed by the given array
+     */
+    public static @Nonnull @Unmodifiable List<@Nonnull Boolean> booleanList(boolean @Nonnull @RetainedParam ... array) {
+        return ListBack.unmodifiableList(array);
+    }
+
+    /**
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and implements {@link RandomAccess}.
+     *
+     * @param array the given array
+     * @return a read-only list backed by the given array
+     */
+    public static @Nonnull @Unmodifiable List<@Nonnull Byte> byteList(byte @Nonnull @RetainedParam ... array) {
+        return ListBack.unmodifiableList(array);
+    }
+
+    /**
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and implements {@link RandomAccess}.
+     *
+     * @param array the given array
+     * @return a read-only list backed by the given array
+     */
+    public static @Nonnull @Unmodifiable List<@Nonnull Short> shortList(short @Nonnull @RetainedParam ... array) {
+        return ListBack.unmodifiableList(array);
+    }
+
+    /**
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and implements {@link RandomAccess}.
+     *
+     * @param array the given array
+     * @return a read-only list backed by the given array
+     */
+    public static @Nonnull @Unmodifiable List<@Nonnull Character> charList(char @Nonnull @RetainedParam ... array) {
+        return ListBack.unmodifiableList(array);
+    }
+
+    /**
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and implements {@link RandomAccess}.
+     *
+     * @param array the given array
+     * @return a read-only list backed by the given array
+     */
+    public static @Nonnull @Unmodifiable List<@Nonnull Integer> intList(int @Nonnull @RetainedParam ... array) {
+        return ListBack.unmodifiableList(array);
+    }
+
+    /**
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and implements {@link RandomAccess}.
+     *
+     * @param array the given array
+     * @return a read-only list backed by the given array
+     */
+    public static @Nonnull @Unmodifiable List<@Nonnull Long> longList(long @Nonnull @RetainedParam ... array) {
+        return ListBack.unmodifiableList(array);
+    }
+
+    /**
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and implements {@link RandomAccess}.
+     *
+     * @param array the given array
+     * @return a read-only list backed by the given array
+     */
+    public static @Nonnull @Unmodifiable List<@Nonnull Float> floatList(float @Nonnull @RetainedParam ... array) {
+        return ListBack.unmodifiableList(array);
+    }
+
+    /**
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the
+     * backing array write through to it. The returned list is serializable and implements {@link RandomAccess}.
+     *
+     * @param array the given array
+     * @return a read-only list backed by the given array
+     */
+    public static @Nonnull @Unmodifiable List<@Nonnull Double> doubleList(double @Nonnull @RetainedParam ... array) {
+        return ListBack.unmodifiableList(array);
+    }
     /**
      * Returns a fixed-size list backed by the given array. Changes to the returned list "write through" to the array,
      * and vice versa. The returned list is serializable and implements {@link RandomAccess}.

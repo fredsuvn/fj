@@ -4,6 +4,7 @@ import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
+import space.sunqian.annotation.Unmodifiable;
 import space.sunqian.fj.base.exception.AwaitingException;
 import space.sunqian.fj.base.function.BooleanCallable;
 import space.sunqian.fj.base.function.CheckedRunnable;
@@ -31,14 +32,8 @@ import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Type;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -991,50 +986,50 @@ public class Fj {
     }
 
     /**
-     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the backing
-     * array write through to it. The returned list is serializable and
-     * implements {@link RandomAccess}.
+     * Returns a read-only list backed by the given array. The list itself cannot be modified, but changes to the array
+     * write through to it. The returned list is serializable and implements {@link RandomAccess}.
      * <p>
-     * This method is a shortcut to the {@link ListKit#list(Object[])}.
+     * This method is a shortcut to the {@link ArrayKit#list(Object[])}.
      *
      * @param array the given array
      * @param <T>   the component type
      * @return a read-only list backed by the given array
-     * @see ListKit
+     * @see ArrayKit
      */
     @SafeVarargs
-    public static <T> @Nonnull List<T> list(T @Nonnull @RetainedParam ... array) {
-        return ListKit.list(array);
+    public static <T> @Nonnull @Unmodifiable List<T> list(T @Nonnull @RetainedParam ... array) {
+        return ArrayKit.list(array);
     }
 
     /**
-     * Returns a new {@link ArrayList} initialing with the given array.
+     * Returns a fixed-size list backed by the given array. Changes to the returned list "write through" to the array,
+     * and vice versa.
      * <p>
-     * This method is a shortcut to the {@link ListKit#toArrayList(Object[])}.
+     * This method is a shortcut to the {@link ArrayKit#asList(Object[])}.
      *
      * @param array the given array
      * @param <T>   the component type
-     * @return a new {@link ArrayList} initialing with the given array
-     * @see ListKit
+     * @return a fixed-size list backed by the given array
+     * @see ArrayKit
      */
     @SafeVarargs
-    public static <T> @Nonnull ArrayList<T> toArrayList(T @Nonnull ... array) {
-        return ListKit.toArrayList(array);
+    public static <T> @Nonnull List<T> asList(T @Nonnull @RetainedParam ... array) {
+        return ArrayKit.asList(array);
     }
 
     /**
-     * Returns a new {@link LinkedList} initialing with the given array.
+     * Returns a new immutable list containing the elements of the given array.
      * <p>
-     * This method is a shortcut to the {@link ListKit#toLinkedList(Object[])}.
+     * This method is a shortcut to the {@link ListKit#toList(Object[])}.
      *
      * @param array the given array
      * @param <T>   the component type
-     * @return a new {@link LinkedList} initialing with the given array
+     * @return a new immutable list containing the elements of the given array
      * @see ListKit
      */
     @SafeVarargs
-    public static <T> @Nonnull LinkedList<T> toLinkedList(T @Nonnull ... array) {
-        return ListKit.toLinkedList(array);
+    public static <T> @Nonnull @Immutable List<T> toList(T @Nonnull ... array) {
+        return ListKit.toList(array);
     }
 
     /**
@@ -1057,36 +1052,6 @@ public class Fj {
     }
 
     /**
-     * Returns a new {@link HashSet} initialing with the given array.
-     * <p>
-     * This method is a shortcut to the {@link SetKit#toHashSet(Object[])}.
-     *
-     * @param array the given array
-     * @param <T>   the component type
-     * @return a new {@link HashSet} initialing with the given array
-     * @see SetKit
-     */
-    @SafeVarargs
-    public static <T> @Nonnull HashSet<T> toHashSet(T @Nonnull ... array) {
-        return SetKit.toHashSet(array);
-    }
-
-    /**
-     * Returns a new {@link LinkedHashSet} initialing with the given array.
-     * <p>
-     * This method is a shortcut to the {@link SetKit#toLinkedHashSet(Object[])}.
-     *
-     * @param array the given array
-     * @param <T>   the component type
-     * @return a new {@link LinkedHashSet} initialing with the given array
-     * @see SetKit
-     */
-    @SafeVarargs
-    public static <T> @Nonnull LinkedHashSet<T> toLinkedHashSet(T @Nonnull ... array) {
-        return SetKit.toLinkedHashSet(array);
-    }
-
-    /**
      * Returns a new immutable map of which content is added from the given array.
      * <p>
      * Every two elements of the array form a key-value pair, that means, the {@code array[0]} and {@code array[1]} will
@@ -1104,51 +1069,11 @@ public class Fj {
      * @param array the given array
      * @param <K>   the key type
      * @param <V>   the value type
-     * @return a new {@link HashMap} initialing with the given array
+     * @return a new immutable map initialized with the given array
      * @see MapKit
      */
     public static <K, V> @Nonnull @Immutable Map<K, V> toMap(Object @Nonnull ... array) {
         return MapKit.toMap(array);
-    }
-
-    /**
-     * Returns a new {@link HashMap} initialing with the given array.
-     * <p>
-     * Every two elements of the array form a key-value pair, that means, the {@code array[0]} and {@code array[1]} will
-     * be the first key-value pair, the {@code array[2]} and {@code array[3]} will be the second key-value pair, and so
-     * on. If the length of the array is odd and the last key cannot match the value, then the last pair will be the
-     * key-{@code null} pair to put.
-     * <p>
-     * This method is a shortcut to the {@link MapKit#toHashMap(Object[])}.
-     *
-     * @param array the given array
-     * @param <K>   the key type
-     * @param <V>   the value type
-     * @return a new {@link HashMap} initialing with the given array
-     * @see MapKit
-     */
-    public static <K, V> @Nonnull HashMap<K, V> toHashMap(Object @Nonnull ... array) {
-        return MapKit.toHashMap(array);
-    }
-
-    /**
-     * Returns a new {@link LinkedHashMap} initialing with the given array
-     * <p>
-     * Every two elements of the array form a key-value pair, that means, the {@code array[0]} and {@code array[1]} will
-     * be the first key-value pair, the {@code array[2]} and {@code array[3]} will be the second key-value pair, and so
-     * on. If the length of the array is odd and the last key cannot match the value, then the last pair will be the
-     * key-{@code null} pair to put.
-     * <p>
-     * This method is a shortcut to the {@link MapKit#toLinkedHashMap(Object[])}.
-     *
-     * @param array the given array
-     * @param <K>   the key type
-     * @param <V>   the value type
-     * @return a new {@link HashMap} initialing with the given array
-     * @see MapKit
-     */
-    public static <K, V> @Nonnull LinkedHashMap<K, V> toLinkedHashMap(Object @Nonnull ... array) {
-        return MapKit.toLinkedHashMap(array);
     }
 
     /**

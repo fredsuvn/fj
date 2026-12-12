@@ -1,8 +1,9 @@
 package tests.core.utils.eventbus;
 
+import space.sunqian.fj.collect.ArrayKit;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.lang.MRef;
-import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.utils.eventbus.EventBus;
 import space.sunqian.fj.utils.eventbus.EventBusException;
@@ -84,7 +85,7 @@ public class EventBusTest {
 
         Consumer<String> strConsumer = strVar::set;
         eventBus.register(MapKit.toMap(
-            String.class, ListKit.list(strConsumer)
+            String.class, ArrayKit.list(strConsumer)
         ));
 
         eventBus.post("666");
@@ -110,7 +111,7 @@ public class EventBusTest {
 
         eventBus.register(Integer.class, iConsumer1);
         eventBus.register(Integer.class, iConsumer2);
-        eventBus.register(MapKit.toMap(String.class, ListKit.list(strConsumer)));
+        eventBus.register(MapKit.toMap(String.class, ArrayKit.list(strConsumer)));
 
         // Unregister iConsumer1
         eventBus.unregister(iConsumer1);
@@ -120,7 +121,7 @@ public class EventBusTest {
         assertEquals(6, iCounter.get());
 
         // Unregister all consumers
-        eventBus.unregister(ListKit.list(iConsumer2, strConsumer));
+        eventBus.unregister(ArrayKit.list(iConsumer2, strConsumer));
         eventBus.post(3);
         eventBus.post("666");
         eventBus.post(8L);
