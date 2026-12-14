@@ -44,7 +44,29 @@ public void copyTo(@Nonnull InputStream src, @Nonnull Path target) {
 }
 ```
 
-### 2.2 Annotations
+### 2.2 Naming
+
+A name describes what the type, method or variable actually does. A name that promises behaviour the code does not
+implement is a defect, not a wording problem: the caller reads the name and calls it expecting that behaviour. Name the
+element after the role it actually plays, and rename it as part of the fix.
+
+```java
+// defect: the interface is named for reading, but every method writes.
+public interface Reader {
+
+    void write(byte @Nonnull [] data);
+}
+```
+
+```java
+// named for the role it plays
+public interface Writer {
+
+    void write(byte @Nonnull [] data);
+}
+```
+
+### 2.3 Annotations
 
 An annotation is a promise about the annotated element: the implementation keeps it, and a precondition it implies is
 documented with the member.
@@ -62,7 +84,7 @@ public final class Cache {
 }
 ```
 
-### 2.3 package-info
+### 2.4 package-info
 
 The package documentation lists the types the package actually has and illustrates it with an example that still holds.
 
@@ -78,7 +100,7 @@ The package documentation lists the types the package actually has and illustrat
 package space.sunqian.fj.foo;
 ```
 
-### 2.4 Boundaries
+### 2.5 Boundaries
 
 Empty input, null, out-of-range index, extreme value and overflow are checked, together with the error each one produces.
 
@@ -89,7 +111,7 @@ public @Nonnull String first(@Nonnull String[] values) {
 }
 ```
 
-### 2.5 Concurrency
+### 2.6 Concurrency
 
 A type shared between threads is checked for the safety its annotation claims: no unsynchronized mutable state, no
 publication without a happens-before edge.
@@ -106,7 +128,7 @@ public final class Counter {
 }
 ```
 
-### 2.6 Resources
+### 2.7 Resources
 
 Every stream, channel, connection and process is released on the success path and on the failure path.
 
@@ -119,7 +141,7 @@ public void write(@Nonnull Path path, byte @Nonnull [] data) throws IOException 
 }
 ```
 
-### 2.7 Failure atomicity
+### 2.8 Failure atomicity
 
 Ask what remains when an operation fails halfway: nothing, a documented partial result, or an inconsistent state. A
 transactional operation rolls back.
@@ -133,7 +155,7 @@ public void save(@Nonnull List<@Nonnull String> rows) throws IOException {
 }
 ```
 
-### 2.8 Duplication and leftovers
+### 2.9 Duplication and leftovers
 
 The same logic written twice, a class that has grown into a subsystem of its own, and code that is dead or left over
 from an earlier name are defects of the change.
@@ -145,7 +167,7 @@ from an earlier name are defects of the change.
 // }
 ```
 
-### 2.9 Tests
+### 2.10 Tests
 
 A test must fail when the behaviour is wrong. The expected value comes from the specification or an external fact, never
 from the code under test, and no data is made up to let an assertion pass.

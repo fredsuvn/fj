@@ -122,24 +122,26 @@ public final class MFoo extends Foo {
 }
 ```
 
-### 1.5 Class and method names
+### 1.5 Names describe behaviour
 
-Do not write the name of a class or method as a string literal when the corresponding `Class` or `Method` object is
-available: use `Foo.class.getName()`, `method.getName()` and so on, so that renaming the type or method updates the
-code automatically.
+A name states what the type, method or variable actually does. It follows the role the element plays: not a role the
+element was once planned for, not the way it currently happens to be implemented, and not the single caller that uses
+it. A name that contradicts the behaviour costs every reader a look at the body to find out what it means, and it
+cannot be repaired by documenting the mismatch.
 
 ```java
-// preferred
-new StackTraceElement(Foo.class.getName(), method.getName(), "Foo.java", 1);
+// preferred: the name states the role the type plays
+public interface Writer {
 
-// avoid
-new StackTraceElement("com.example.Foo", "bar", "Foo.java", 1);
+    void write(@Nonnull String text);
+}
+
+// avoid: the name states a role the type does not play
+public interface Reader {
+
+    void write(@Nonnull String text);
+}
 ```
-
-A reflective lookup such as `Foo.class.getMethod("bar")` needs the name as a key; keep that literal next to the
-declaration it refers to.
-
-### 1.6 Method names
 
 A method that searches, computes or creates names the action with a verb: `findByName`, `merge`, `of`. A noun is
 reserved for an accessor that reads a stored property without noticeable cost, such as a record component or
@@ -152,6 +154,34 @@ public static @Nullable Foo findByName(@Nonnull Collection<Foo> values, @Nonnull
 // preferred: a stored property
 public @Nonnull String name();
 ```
+
+### 1.6 Avoid hard-coding
+
+Avoid writing in the code a value that the code can derive from an object it already has. A class or method name is
+the common case: when the corresponding `Class` or `Method` object is available, use `Foo.class.getName()` or
+`method.getName()`, so that renaming the type or method updates the code automatically.
+
+```java
+// preferred
+new StackTraceElement(Foo.class.getName(), method.getName(), "Foo.java", 1);
+
+// avoid
+new StackTraceElement("com.example.Foo", "bar", "Foo.java", 1);
+```
+
+The same rule covers a name that is derived from a type — an internal name, a package name, a resource path. Compute
+it from the `Class` object instead of writing the expected result:
+
+```java
+// preferred: the internal name is computed from the type
+private static final @Nonnull String NAME = Foo.class.getName().replace('.', '/');
+
+// avoid: the same name written out by hand
+private static final @Nonnull String NAME = "com/example/Foo";
+```
+
+A reflective lookup such as `Foo.class.getMethod("bar")` needs the name as a key; keep that literal next to the
+declaration it refers to.
 
 ### 1.7 Factory names and toString format
 
