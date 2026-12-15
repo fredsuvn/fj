@@ -387,7 +387,9 @@ public final class Base64Kit {
          * @return the original string
          * @throws Base64Exception if any error occurs
          */
-        default @Nonnull String decodeToString(@Nonnull String base64, @Nonnull Charset charset) throws Base64Exception {
+        default @Nonnull String decodeToString(
+            @Nonnull String base64, @Nonnull Charset charset
+        ) throws Base64Exception {
             byte[] src = decode(base64);
             return new String(src, charset);
         }

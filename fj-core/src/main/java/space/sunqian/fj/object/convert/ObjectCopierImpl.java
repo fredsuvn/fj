@@ -238,7 +238,16 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
     }
 
     @Override
-    public boolean copyProperty(@Nonnull Object srcKey, @Nullable Object srcValue, @Nonnull Map<Object, Object> src, @Nonnull MapMeta srcMeta, @Nonnull Map<Object, Object> dst, @Nonnull MapMeta dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+    public boolean copyProperty(
+        @Nonnull Object srcKey,
+        @Nullable Object srcValue,
+        @Nonnull Map<Object, Object> src,
+        @Nonnull MapMeta srcMeta,
+        @Nonnull Map<Object, Object> dst,
+        @Nonnull MapMeta dstMeta,
+        @Nonnull ObjectConverter converter,
+        @Nonnull Option<?, ?> @Nonnull ... options
+    ) throws Exception {
         boolean goon = true;
         for (Handler handler : handlers) {
             goon = handler.copyProperty(
@@ -252,7 +261,16 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
     }
 
     @Override
-    public boolean copyProperty(@Nonnull Object srcKey, @Nullable Object srcValue, @Nonnull Map<Object, Object> src, @Nonnull MapMeta srcMeta, @Nonnull Object dst, @Nonnull ObjectMeta dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+    public boolean copyProperty(
+        @Nonnull Object srcKey,
+        @Nullable Object srcValue,
+        @Nonnull Map<Object, Object> src,
+        @Nonnull MapMeta srcMeta,
+        @Nonnull Object dst,
+        @Nonnull ObjectMeta dstMeta,
+        @Nonnull ObjectConverter converter,
+        @Nonnull Option<?, ?> @Nonnull ... options
+    ) throws Exception {
         boolean goon = true;
         for (Handler handler : handlers) {
             goon = handler.copyProperty(
@@ -266,7 +284,16 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
     }
 
     @Override
-    public boolean copyProperty(@Nonnull String srcPropertyName, @Nonnull PropertyMeta srcProperty, @Nonnull Object src, @Nonnull ObjectMeta srcMeta, @Nonnull Map<Object, Object> dst, @Nonnull MapMeta dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+    public boolean copyProperty(
+        @Nonnull String srcPropertyName,
+        @Nonnull PropertyMeta srcProperty,
+        @Nonnull Object src,
+        @Nonnull ObjectMeta srcMeta,
+        @Nonnull Map<Object, Object> dst,
+        @Nonnull MapMeta dstMeta,
+        @Nonnull ObjectConverter converter,
+        @Nonnull Option<?, ?> @Nonnull ... options
+    ) throws Exception {
         boolean goon = true;
         for (Handler handler : handlers) {
             goon = handler.copyProperty(
@@ -280,7 +307,16 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
     }
 
     @Override
-    public boolean copyProperty(@Nonnull String srcPropertyName, @Nonnull PropertyMeta srcProperty, @Nonnull Object src, @Nonnull ObjectMeta srcMeta, @Nonnull Object dst, @Nonnull ObjectMeta dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+    public boolean copyProperty(
+        @Nonnull String srcPropertyName,
+        @Nonnull PropertyMeta srcProperty,
+        @Nonnull Object src,
+        @Nonnull ObjectMeta srcMeta,
+        @Nonnull Object dst,
+        @Nonnull ObjectMeta dstMeta,
+        @Nonnull ObjectConverter converter,
+        @Nonnull Option<?, ?> @Nonnull ... options
+    ) throws Exception {
         boolean goon = true;
         for (Handler handler : handlers) {
             goon = handler.copyProperty(

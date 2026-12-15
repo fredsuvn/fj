@@ -244,6 +244,7 @@
 //     }
 //
 //     private static boolean isWhitespace(int c) {
-//         return c == (' ' & 0x0000ffff) || c == ('\t' & 0x0000ffff) || c == ('\r' & 0x0000ffff) || c == ('\n' & 0x0000ffff);
+//         return c == (' ' & 0x0000ffff) || c == ('\t' & 0x0000ffff)
+//             || c == ('\r' & 0x0000ffff) || c == ('\n' & 0x0000ffff);
 //     }
 // }

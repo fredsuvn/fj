@@ -55,7 +55,8 @@ public final class SystemKeys {
      * <p>
      * This is a standard key.
      */
-    public static final @Nonnull String JAVA_SPECIFICATION_MAINTENANCE_VERSION = "java.specification.maintenance.version";
+    public static final @Nonnull String JAVA_SPECIFICATION_MAINTENANCE_VERSION =
+        "java.specification.maintenance.version";
 
     /**
      * java.vm.specification.vendor: Java Virtual Machine specification vendor.

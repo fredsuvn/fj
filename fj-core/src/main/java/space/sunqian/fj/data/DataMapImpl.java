@@ -165,7 +165,9 @@ final class DataMapImpl implements DataMap {
     }
 
     @Override
-    public Object computeIfPresent(String key, @Nonnull BiFunction<? super String, ? super Object, ?> remappingFunction) {
+    public Object computeIfPresent(
+        String key, @Nonnull BiFunction<? super String, ? super Object, ?> remappingFunction
+    ) {
         return delegate.computeIfPresent(key, remappingFunction);
     }
 
@@ -175,7 +177,9 @@ final class DataMapImpl implements DataMap {
     }
 
     @Override
-    public Object merge(String key, @Nonnull Object value, @Nonnull BiFunction<? super Object, ? super Object, ?> remappingFunction) {
+    public Object merge(
+        String key, @Nonnull Object value, @Nonnull BiFunction<? super Object, ? super Object, ?> remappingFunction
+    ) {
         return delegate.merge(key, value, remappingFunction);
     }
 

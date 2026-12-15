@@ -334,7 +334,9 @@ final class DIContainerImpl implements DIContainer {
                     postConstruct(component, unprocessed, processed);
                 } catch (Exception e) {
                     unprocessed.remove(component);
-                    throw new DIInitializeException(component, e, new ArrayList<>(processed), new ArrayList<>(unprocessed));
+                    throw new DIInitializeException(
+                        component, e, new ArrayList<>(processed), new ArrayList<>(unprocessed)
+                    );
                 }
             }
         } finally {
@@ -380,7 +382,9 @@ final class DIContainerImpl implements DIContainer {
                     preDestroy(component, unprocessed, processed);
                 } catch (Exception e) {
                     unprocessed.remove(component);
-                    throw new DIShutdownException(component, e, new ArrayList<>(processed), new ArrayList<>(unprocessed));
+                    throw new DIShutdownException(
+                        component, e, new ArrayList<>(processed), new ArrayList<>(unprocessed)
+                    );
                 }
             }
         } finally {

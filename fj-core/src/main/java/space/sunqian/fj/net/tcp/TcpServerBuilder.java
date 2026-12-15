@@ -133,8 +133,8 @@ public class TcpServerBuilder {
 
     // /**
     //  * Sets the timeout for underlying {@link NetSelector#select(long)}, in milliseconds. This timeout must
-    //  * {@code >= 0}, and will affect the triggering interval of {@link TcpServerHandler#channelLoop(TcpContext)}. If it
-    //  * is {@code 0}, there may be a large interval or even never triggering.
+    //  * {@code >= 0}, and will affect the triggering interval of {@link TcpServerHandler#channelLoop(TcpContext)}. If
+    //  * it is {@code 0}, there may be a large interval or even never triggering.
     //  *
     //  * @param selectTimeout the timeout for underlying {@link NetSelector#select(long)}, in milliseconds, must
     //  *                      {@code >= 0}

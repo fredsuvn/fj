@@ -224,7 +224,9 @@ public enum ConvertOption {
      * {@link ObjectMetaIntrospector#defaultIntrospector()} if the given options does not contain a
      * {@link ConvertOption#OBJECT_META_INTROSPECTOR}
      */
-    public static @Nonnull ObjectMetaIntrospector getObjectMetaIntrospector(@Nonnull Option<?, ?> @Nonnull ... options) {
+    public static @Nonnull ObjectMetaIntrospector getObjectMetaIntrospector(
+        @Nonnull Option<?, ?> @Nonnull ... options
+    ) {
         return Fj.nonnull(
             OptionKit.findValue(ConvertOption.OBJECT_META_INTROSPECTOR, options),
             ObjectMetaIntrospector.defaultIntrospector()

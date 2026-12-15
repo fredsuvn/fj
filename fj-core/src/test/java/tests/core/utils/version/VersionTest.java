@@ -1,4 +1,4 @@
-package tests.core.base.version;
+package tests.core.utils.version;
 
 import space.sunqian.fj.collect.ArrayKit;
 

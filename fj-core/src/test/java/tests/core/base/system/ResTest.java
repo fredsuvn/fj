@@ -1,4 +1,4 @@
-package tests.core.base.res;
+package tests.core.base.system;
 
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.system.ResKit;

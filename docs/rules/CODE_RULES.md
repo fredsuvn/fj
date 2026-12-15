@@ -488,6 +488,9 @@ public final class Foo implements Runnable {
 Indent with 4 spaces and keep lines within 120 columns. Parameter annotations may stand on their own line or sit
 inline with the type.
 
+Generated code is exempt from the line limit. A generated file carries the marker `// GENERATED:` on its first line,
+before the `package` declaration, and the generator owns its formatting.
+
 ```java
 public static void copy(
     @Nonnull Foo src,

@@ -1,3 +1,4 @@
+// GENERATED: arity dispatch table, do not edit by hand; formatting is exempt
 package space.sunqian.fj.invoke;
 
 import space.sunqian.annotation.Nullable;

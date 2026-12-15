@@ -84,8 +84,9 @@ public interface PropertyMeta extends PropertyMetaBase {
     AnnotationGroup annotations();
 
     // /**
-    //  * Finds and returns the annotation of the specified type on getter method, setter method or backing field of this
-    //  * property, the searching order is that order. If the annotation is not found, {@code null} will be returned.
+    //  * Finds and returns the annotation of the specified type on getter method, setter method or backing field of
+    //  * this property, the searching order is that order. If the annotation is not found, {@code null} will be
+    //  * returned.
     //  *
     //  * @param annotationType the specified annotation type
     //  * @return the annotation of the specified type on this property, or {@code null} if not found

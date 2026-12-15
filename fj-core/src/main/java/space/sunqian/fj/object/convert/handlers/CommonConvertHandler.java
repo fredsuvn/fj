@@ -308,7 +308,9 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
                 ArrayOperator targetOperator = ArrayOperator.of(target);
                 for (int i = 0; i < length; i++) {
                     Object srcElement = srcOperator.get(src, i);
-                    Object targetElement = converter.convert(srcElement, srcComponentType, targetComponentType, options);
+                    Object targetElement = converter.convert(
+                        srcElement, srcComponentType, targetComponentType, options
+                    );
                     targetOperator.set(newArray, i, targetElement);
                 }
                 return newArray;
@@ -357,7 +359,9 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
                 Class<?> srcComponentType = srcClass.getComponentType();
                 for (int i = 0; i < size; i++) {
                     Object srcElement = srcOperator.get(src, i);
-                    Object targetElement = converter.convert(srcElement, srcComponentType, targetComponentType, options);
+                    Object targetElement = converter.convert(
+                        srcElement, srcComponentType, targetComponentType, options
+                    );
                     newCollection.add(targetElement);
                 }
                 return newCollection;
@@ -514,7 +518,9 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
                 return ConvertOption.getByteIO(options).string((InputStream) src, ConvertOption.getCharset(options));
             }
             if (src instanceof ReadableByteChannel) {
-                return ConvertOption.getByteIO(options).string((ReadableByteChannel) src, ConvertOption.getCharset(options));
+                return ConvertOption.getByteIO(options).string(
+                    (ReadableByteChannel) src, ConvertOption.getCharset(options)
+                );
             }
             return src.toString();
         }

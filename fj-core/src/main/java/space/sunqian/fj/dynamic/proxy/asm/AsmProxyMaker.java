@@ -74,7 +74,8 @@ public class AsmProxyMaker implements ProxyMaker {
         AsmProxyException::new
     );
     private static final @Nonnull String INVOKER_INVOKE_SUPER_DESCRIPTOR = JvmKit.toDescriptor(INVOKER_INVOKE_SUPER);
-    private static final @Nonnull String @Nullable [] INVOKER_INVOKE_SUPER_EXCEPTIONS = JvmKit.toExceptions(INVOKER_INVOKE_SUPER);
+    private static final @Nonnull String @Nullable [] INVOKER_INVOKE_SUPER_EXCEPTIONS =
+        JvmKit.toExceptions(INVOKER_INVOKE_SUPER);
 
     @Override
     public @Nonnull ProxySpec make(

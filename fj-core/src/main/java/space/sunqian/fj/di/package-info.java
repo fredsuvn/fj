@@ -96,16 +96,22 @@
  *         }
  *
  *         @Override
- *         public void beforeInvoking(@Nonnull Method method, Object @Nonnull [] args, @Nonnull Object target) throws Throwable {
+ *         public void beforeInvoking(
+ *             @Nonnull Method method, Object @Nonnull [] args, @Nonnull Object target
+ *         ) throws Throwable {
  *         }
  *
  *         @Override
- *         public @Nullable Object afterReturning(@Nullable Object result, @Nonnull Method method, Object @Nonnull [] args, @Nonnull Object target) throws Throwable {
+ *         public @Nullable Object afterReturning(
+ *             @Nullable Object result, @Nonnull Method method, Object @Nonnull [] args, @Nonnull Object target
+ *         ) throws Throwable {
  *             return result + "[proxied]";
  *         }
  *
  *         @Override
- *         public @Nullable Object afterThrowing(@Nonnull Throwable ex, @Nonnull Method method, Object @Nonnull [] args, @Nonnull Object target) {
+ *         public @Nullable Object afterThrowing(
+ *             @Nonnull Throwable ex, @Nonnull Method method, Object @Nonnull [] args, @Nonnull Object target
+ *         ) {
  *             return null;
  *         }
  *     }

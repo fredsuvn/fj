@@ -80,7 +80,9 @@ final class MapMetaBack {
         }
 
         @Override
-        public @Nullable MapMeta introspect(@Nonnull Type type, @Nonnull MapMetaIntrospector introspector) throws Exception {
+        public @Nullable MapMeta introspect(
+            @Nonnull Type type, @Nonnull MapMetaIntrospector introspector
+        ) throws Exception {
             for (Handler handler : handlers) {
                 MapMeta mapMeta = handler.introspect(type, introspector);
                 if (mapMeta != null) {

@@ -35,7 +35,8 @@ final class ObjectMetaBack {
         return new ObjectMetaIntrospectorImpl(cache, handlers);
     }
 
-    private static final class ObjectMetaIntrospectorImpl implements ObjectMetaIntrospector, ObjectMetaIntrospector.Handler {
+    private static final class ObjectMetaIntrospectorImpl
+        implements ObjectMetaIntrospector, ObjectMetaIntrospector.Handler {
 
         private static final @Nonnull SimpleCache<@Nonnull Type, @Nonnull ObjectMeta> GLOBAL_CACHE =
             SimpleCache.ofSoft();
@@ -44,7 +45,8 @@ final class ObjectMetaBack {
             Fj.registerGlobalCache(GLOBAL_CACHE);
         }
 
-        private static final @Nonnull ObjectMetaBack.ObjectMetaIntrospectorImpl DEFAULT = new ObjectMetaIntrospectorImpl(
+        private static final @Nonnull ObjectMetaBack.ObjectMetaIntrospectorImpl DEFAULT =
+            new ObjectMetaIntrospectorImpl(
             GLOBAL_CACHE,
             FjLoader.loadInstances(
                 FjLoader.loadClassByDependent(

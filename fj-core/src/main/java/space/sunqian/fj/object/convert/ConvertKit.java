@@ -21,7 +21,8 @@ public final class ConvertKit {
 
     // /**
     //  * Returns a {@link Option} of {@link DateFormatter} for the given {@link DatePattern}. This method is based on a
-    //  * soft-reference cache (from {@link SimpleCache#ofSoft()}), so the same {@link Option} instance could be returned
+    //  * soft-reference cache (from {@link SimpleCache#ofSoft()}), so the same {@link Option} instance could be
+    //  * returned
     //  * for the same pattern and zone id.
     //  *
     //  * @param datePattern the pattern of the date formatter
@@ -41,7 +42,8 @@ public final class ConvertKit {
 
     // /**
     //  * Returns a {@link Option} of {@link DateFormatter} for the given pattern and zone id. This method is based on a
-    //  * soft-reference cache (from {@link SimpleCache#ofSoft()}), so the same {@link Option} instance could be returned
+    //  * soft-reference cache (from {@link SimpleCache#ofSoft()}), so the same {@link Option} instance could be
+    //  * returned
     //  * for the same pattern and zone id.
     //  *
     //  * @param pattern the pattern of the date formatter
@@ -56,9 +58,10 @@ public final class ConvertKit {
     // }
 
     // /**
-    //  * Returns a {@link Option} of {@link NumberFormatter} for the given {@link NumberPattern}. This method is based on
-    //  * a soft-reference cache (from {@link SimpleCache#ofSoft()}), so the same {@link Option} instance could be returned
-    //  * for the same pattern.
+    //  * Returns a {@link Option} of {@link NumberFormatter} for the given {@link NumberPattern}. This method is
+    //  * based on
+    //  * a soft-reference cache (from {@link SimpleCache#ofSoft()}), so the same {@link Option} instance could be
+    //  * returned for the same pattern.
     //  *
     //  * @param numberPattern the pattern of the number formatter
     //  * @return the {@link Option} of {@link NumberFormatter} for the given {@link NumberPattern}
@@ -71,7 +74,8 @@ public final class ConvertKit {
 
     // /**
     //  * Returns a {@link Option} of {@link NumberFormatter} for the given pattern. This method is based on a
-    //  * soft-reference cache (from {@link SimpleCache#ofSoft()}), so the same {@link Option} instance could be returned
+    //  * soft-reference cache (from {@link SimpleCache#ofSoft()}), so the same {@link Option} instance could be
+    //  * returned
     //  * for the same pattern.
     //  *
     //  * @param pattern the pattern of the number formatter
@@ -106,7 +110,8 @@ public final class ConvertKit {
             if (numberPattern == null) {
                 return defaultOptions;
             } else {
-                // Option<ConvertOption, NumberFormatter> numFormatter = ConvertKit.getNumFormatterOption(numberPattern);
+                // Option<ConvertOption, NumberFormatter> numFormatter =
+                //     ConvertKit.getNumFormatterOption(numberPattern);
                 return OptionKit.mergeOption(defaultOptions, numberPattern.option());
             }
         } else {
@@ -114,7 +119,8 @@ public final class ConvertKit {
             if (numberPattern == null) {
                 return OptionKit.mergeOption(defaultOptions, datePattern.option());
             } else {
-                // Option<ConvertOption, NumberFormatter> numFormatter = ConvertKit.getNumFormatterOption(numberPattern);
+                // Option<ConvertOption, NumberFormatter> numFormatter =
+                //     ConvertKit.getNumFormatterOption(numberPattern);
                 return OptionKit.mergeOptions(defaultOptions, datePattern.option(), numberPattern.option());
             }
         }

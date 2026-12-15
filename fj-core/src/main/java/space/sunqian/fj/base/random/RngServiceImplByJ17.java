@@ -228,7 +228,9 @@ enum RngServiceImplByJ17 implements RngService {
         }
 
         @Override
-        public @Nonnull IntStream ints(long size, int startInclusive, int endExclusive) throws IllegalArgumentException {
+        public @Nonnull IntStream ints(
+            long size, int startInclusive, int endExclusive
+        ) throws IllegalArgumentException {
             if (startInclusive == endExclusive) {
                 return IntStream.generate(() -> startInclusive).limit(size);
             }
@@ -262,7 +264,9 @@ enum RngServiceImplByJ17 implements RngService {
         }
 
         @Override
-        public @Nonnull LongStream longs(long size, long startInclusive, long endExclusive) throws IllegalArgumentException {
+        public @Nonnull LongStream longs(
+            long size, long startInclusive, long endExclusive
+        ) throws IllegalArgumentException {
             if (startInclusive == endExclusive) {
                 return LongStream.generate(() -> startInclusive).limit(size);
             }
@@ -270,7 +274,9 @@ enum RngServiceImplByJ17 implements RngService {
         }
 
         @Override
-        public @Nonnull LongSupplier longSupplier(long startInclusive, long endExclusive) throws IllegalArgumentException {
+        public @Nonnull LongSupplier longSupplier(
+            long startInclusive, long endExclusive
+        ) throws IllegalArgumentException {
             if (startInclusive == endExclusive) {
                 return () -> startInclusive;
             }
@@ -283,7 +289,9 @@ enum RngServiceImplByJ17 implements RngService {
         }
 
         @Override
-        public @Nonnull DoubleStream doubles(double startInclusive, double endExclusive) throws IllegalArgumentException {
+        public @Nonnull DoubleStream doubles(
+            double startInclusive, double endExclusive
+        ) throws IllegalArgumentException {
             if (startInclusive == endExclusive) {
                 return DoubleStream.generate(() -> startInclusive);
             }
@@ -296,7 +304,9 @@ enum RngServiceImplByJ17 implements RngService {
         }
 
         @Override
-        public @Nonnull DoubleStream doubles(long size, double startInclusive, double endExclusive) throws IllegalArgumentException {
+        public @Nonnull DoubleStream doubles(
+            long size, double startInclusive, double endExclusive
+        ) throws IllegalArgumentException {
             if (startInclusive == endExclusive) {
                 return DoubleStream.generate(() -> startInclusive).limit(size);
             }
@@ -304,7 +314,9 @@ enum RngServiceImplByJ17 implements RngService {
         }
 
         @Override
-        public @Nonnull DoubleSupplier doubleSupplier(double startInclusive, double endExclusive) throws IllegalArgumentException {
+        public @Nonnull DoubleSupplier doubleSupplier(
+            double startInclusive, double endExclusive
+        ) throws IllegalArgumentException {
             if (startInclusive == endExclusive) {
                 return () -> startInclusive;
             }

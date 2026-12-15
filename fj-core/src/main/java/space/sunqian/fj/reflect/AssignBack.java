@@ -95,7 +95,9 @@ final class AssignBack {
         return false;
     }
 
-    private static boolean isAssignable(@Nonnull Class<?> assigned, @Nonnull ParameterizedType assignee, boolean rawCompatible) {
+    private static boolean isAssignable(
+        @Nonnull Class<?> assigned, @Nonnull ParameterizedType assignee, boolean rawCompatible
+    ) {
         Type assigneeRaw = assignee.getRawType();
         if (!(assigneeRaw instanceof Class<?>)) {
             return false;
@@ -103,7 +105,9 @@ final class AssignBack {
         return assigned.isAssignableFrom((Class<?>) assigneeRaw);
     }
 
-    private static boolean isAssignable(@Nonnull Class<?> assigned, @Nonnull GenericArrayType assignee, boolean rawCompatible) {
+    private static boolean isAssignable(
+        @Nonnull Class<?> assigned, @Nonnull GenericArrayType assignee, boolean rawCompatible
+    ) {
         if (!assigned.isArray()) {
             return false;
         }
@@ -112,7 +116,9 @@ final class AssignBack {
         return isAssignable(assignedComponent, assigneeComponent, rawCompatible);
     }
 
-    private static boolean isAssignable(@Nonnull ParameterizedType assigned, @Nonnull Class<?> assignee, boolean rawCompatible) {
+    private static boolean isAssignable(
+        @Nonnull ParameterizedType assigned, @Nonnull Class<?> assignee, boolean rawCompatible
+    ) {
         if (!rawCompatible) {
             return false;
         }
@@ -137,7 +143,9 @@ final class AssignBack {
         return true;
     }
 
-    private static boolean isAssignable(@Nonnull ParameterizedType assigned, @Nonnull ParameterizedType assignee, boolean rawCompatible) {
+    private static boolean isAssignable(
+        @Nonnull ParameterizedType assigned, @Nonnull ParameterizedType assignee, boolean rawCompatible
+    ) {
         Type assignedRaw = assigned.getRawType();
         if (!(assignedRaw instanceof Class<?>)) {
             return false;
@@ -170,7 +178,9 @@ final class AssignBack {
         return true;
     }
 
-    private static boolean isAssignableParameterizedArgs(@Nonnull WildcardType assignedArg, @Nonnull Type assigneeArg, boolean rawCompatible) {
+    private static boolean isAssignableParameterizedArgs(
+        @Nonnull WildcardType assignedArg, @Nonnull Type assigneeArg, boolean rawCompatible
+    ) {
         Type assignedUpper = TypeKit.getUpperBound(assignedArg);
         if (!isAssignable(assignedUpper, assigneeArg, rawCompatible)) {
             return false;
@@ -192,7 +202,9 @@ final class AssignBack {
         return isAssignable(assigned, assigneeUpper, rawCompatible);
     }
 
-    private static boolean isAssignable(@Nonnull Type assigned, @Nonnull TypeVariable<?> assignee, boolean rawCompatible) {
+    private static boolean isAssignable(
+        @Nonnull Type assigned, @Nonnull TypeVariable<?> assignee, boolean rawCompatible
+    ) {
         Type[] assigneeUppers = assignee.getBounds();
         for (Type assigneeUpper : assigneeUppers) {
             if (isAssignable(assigned, assigneeUpper, rawCompatible)) {
@@ -202,7 +214,9 @@ final class AssignBack {
         return false;
     }
 
-    private static boolean isAssignable(@Nonnull GenericArrayType assigned, @Nonnull Class<?> assignee, boolean rawCompatible) {
+    private static boolean isAssignable(
+        @Nonnull GenericArrayType assigned, @Nonnull Class<?> assignee, boolean rawCompatible
+    ) {
         if (!assignee.isArray()) {
             return false;
         }
@@ -211,11 +225,15 @@ final class AssignBack {
         return isAssignable(assignedComponent, assigneeComponent, rawCompatible);
     }
 
-    private static boolean isAssignable(@Nonnull GenericArrayType assigned, @Nonnull ParameterizedType assignee, boolean rawCompatible) {
+    private static boolean isAssignable(
+        @Nonnull GenericArrayType assigned, @Nonnull ParameterizedType assignee, boolean rawCompatible
+    ) {
         return false;
     }
 
-    private static boolean isAssignable(@Nonnull GenericArrayType assigned, @Nonnull GenericArrayType assignee, boolean rawCompatible) {
+    private static boolean isAssignable(
+        @Nonnull GenericArrayType assigned, @Nonnull GenericArrayType assignee, boolean rawCompatible
+    ) {
         Type assignedComponent = assigned.getGenericComponentType();
         Type assigneeComponent = assignee.getGenericComponentType();
         return isAssignable(assignedComponent, assigneeComponent, rawCompatible);

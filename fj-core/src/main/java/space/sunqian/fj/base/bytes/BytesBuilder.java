@@ -73,7 +73,9 @@ public final class BytesBuilder extends OutputStream {
             "initialSegmentListCapacity must be -1 or > 0"
         );
         this.segmentCapacity = initialSegmentCapacity;
-        this.segmentList = initialSegmentListCapacity == -1 ? new ArrayList<>() : new ArrayList<>(initialSegmentListCapacity);
+        this.segmentList = initialSegmentListCapacity == -1
+            ? new ArrayList<>()
+            : new ArrayList<>(initialSegmentListCapacity);
     }
 
     /**
@@ -180,7 +182,9 @@ public final class BytesBuilder extends OutputStream {
      * @return this builder
      * @throws IndexOutOfBoundsException if the offset or length is out of bounds
      */
-    public @Nonnull BytesBuilder append(byte @Nonnull [] bytes, int offset, int length) throws IndexOutOfBoundsException {
+    public @Nonnull BytesBuilder append(
+        byte @Nonnull [] bytes, int offset, int length
+    ) throws IndexOutOfBoundsException {
         write(bytes, offset, length);
         return this;
     }

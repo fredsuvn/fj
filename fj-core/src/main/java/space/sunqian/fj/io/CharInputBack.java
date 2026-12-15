@@ -13,22 +13,22 @@ import java.nio.CharBuffer;
 
 final class CharInputBack {
 
-    static @Nonnull CharInput of(@Nonnull Reader src, int bufSize) throws IllegalArgumentException {
+    static @Nonnull CharInput from(@Nonnull Reader src, int bufSize) throws IllegalArgumentException {
         IOChecker.checkBufSize(bufSize);
         return new CharStreamReader(src, bufSize);
     }
 
-    static @Nonnull CharInput of(char @Nonnull [] src, int off, int len) throws IndexOutOfBoundsException {
+    static @Nonnull CharInput from(char @Nonnull [] src, int off, int len) throws IndexOutOfBoundsException {
         IOChecker.checkOffLen(off, len, src.length);
         return new CharArrayReader(src, off, len);
     }
 
-    static @Nonnull CharInput of(@Nonnull CharSequence src, int start, int end) throws IndexOutOfBoundsException {
+    static @Nonnull CharInput from(@Nonnull CharSequence src, int start, int end) throws IndexOutOfBoundsException {
         IOChecker.checkStartEnd(start, end, src.length());
         return new CharSequenceReader(src, start, end);
     }
 
-    static @Nonnull CharInput of(@Nonnull CharBuffer src) {
+    static @Nonnull CharInput from(@Nonnull CharBuffer src) {
         return new CharBufferReader(src);
     }
 
@@ -1054,7 +1054,9 @@ final class CharInputBack {
             return readSize;
         }
 
-        private @Nonnull CharChunk read(int len, boolean available) throws IllegalArgumentException, IORuntimeException {
+        private @Nonnull CharChunk read(
+            int len, boolean available
+        ) throws IllegalArgumentException, IORuntimeException {
             IOChecker.checkLen(len);
             if (len == 0) {
                 return CharChunk.empty(false);

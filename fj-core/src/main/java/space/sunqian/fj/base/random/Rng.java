@@ -397,7 +397,9 @@ public interface Rng extends IntSupplier, LongSupplier, DoubleSupplier {
      * {@code [startInclusive, endExclusive)}, and the stream size is limited by the given size
      * @throws IllegalArgumentException if {@code size < 0} or {@code startInclusive > endExclusive}
      */
-    default @Nonnull LongStream longs(long size, long startInclusive, long endExclusive) throws IllegalArgumentException {
+    default @Nonnull LongStream longs(
+        long size, long startInclusive, long endExclusive
+    ) throws IllegalArgumentException {
         return longs(startInclusive, endExclusive).limit(size);
     }
 
@@ -473,7 +475,9 @@ public interface Rng extends IntSupplier, LongSupplier, DoubleSupplier {
      * {@code [startInclusive, endExclusive)}, and the stream size is limited by the given size
      * @throws IllegalArgumentException if {@code size < 0} or {@code startInclusive > endExclusive}
      */
-    default @Nonnull DoubleStream doubles(long size, double startInclusive, double endExclusive) throws IllegalArgumentException {
+    default @Nonnull DoubleStream doubles(
+        long size, double startInclusive, double endExclusive
+    ) throws IllegalArgumentException {
         return doubles(startInclusive, endExclusive).limit(size);
     }
 

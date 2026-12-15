@@ -38,7 +38,8 @@ final class InvocableBack {
 
     private static final class Cache {
 
-        private static final @Nonnull SimpleCache<@Nonnull Tuple2<Object, Object>, @Nonnull Invocable> CACHE = SimpleCache.ofSoft();
+        private static final @Nonnull SimpleCache<@Nonnull Tuple2<Object, Object>, @Nonnull Invocable> CACHE =
+            SimpleCache.ofSoft();
 
         static {
             Fj.registerGlobalCache(CACHE);

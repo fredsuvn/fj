@@ -76,7 +76,9 @@ public final class CharsBuilder extends Writer {
             "initialSegmentListCapacity must be -1 or > 0"
         );
         this.segmentCapacity = initialSegmentCapacity;
-        this.segmentList = initialSegmentListCapacity == -1 ? new ArrayList<>() : new ArrayList<>(initialSegmentListCapacity);
+        this.segmentList = initialSegmentListCapacity == -1
+            ? new ArrayList<>()
+            : new ArrayList<>(initialSegmentListCapacity);
     }
 
     /**

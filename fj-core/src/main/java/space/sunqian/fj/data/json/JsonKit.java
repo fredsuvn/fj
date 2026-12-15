@@ -69,7 +69,9 @@ public final class JsonKit {
      * @param channel the writable byte channel to write to
      * @throws IORuntimeException if an I/O error occurs
      */
-    public static void toJsonBytes(@Nullable Object data, @Nonnull WritableByteChannel channel) throws IORuntimeException {
+    public static void toJsonBytes(
+        @Nullable Object data, @Nonnull WritableByteChannel channel
+    ) throws IORuntimeException {
         JsonFormatter.defaultFormatter().formatTo(data, channel);
     }
 

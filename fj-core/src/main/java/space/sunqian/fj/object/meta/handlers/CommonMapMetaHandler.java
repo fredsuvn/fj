@@ -33,7 +33,9 @@ public class CommonMapMetaHandler implements MapMetaIntrospector.Handler {
     }
 
     @Override
-    public @Nullable MapMeta introspect(@Nonnull Type type, @Nonnull MapMetaIntrospector introspector) throws Exception {
+    public @Nullable MapMeta introspect(
+        @Nonnull Type type, @Nonnull MapMetaIntrospector introspector
+    ) throws Exception {
         return new MapMetaImpl(type, introspector);
     }
 

@@ -57,7 +57,9 @@ public class AsmAspectMaker implements AspectMaker {
     );
     private static final @Nonnull String AFTER_DESCRIPTOR = JvmKit.toDescriptor(AFTER_METHOD);
     private static final @Nonnull Method THROW_METHOD = Fj.uncheck(
-        () -> AspectHandler.class.getMethod("afterThrowing", Throwable.class, Method.class, Object[].class, Object.class),
+        () -> AspectHandler.class.getMethod(
+            "afterThrowing", Throwable.class, Method.class, Object[].class, Object.class
+        ),
         AsmAspectException::new
     );
     private static final @Nonnull String THROW_DESCRIPTOR = JvmKit.toDescriptor(THROW_METHOD);

@@ -1,4 +1,4 @@
-package tests.core.object.build;
+package tests.core.object.builder;
 
 import internal.test.FjTester;
 import static internal.test.FjTester.*;

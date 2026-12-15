@@ -170,7 +170,8 @@ public class CommonCopierHandler implements ObjectCopier.Handler {
             return false;
         }
         @SuppressWarnings("UnnecessaryLocalVariable")
-        String dstPropertyName = actualSrcPropertyName;// Fs.as(converter.convert(actualSrcPropertyName, String.class, String.class, options));
+        String dstPropertyName = actualSrcPropertyName;
+        // Fs.as(converter.convert(actualSrcPropertyName, String.class, String.class, options));
         PropertyMeta dstProperty = dstMeta.getProperty(dstPropertyName);
         if (dstProperty == null || !dstProperty.isWritable()) {
             return false;

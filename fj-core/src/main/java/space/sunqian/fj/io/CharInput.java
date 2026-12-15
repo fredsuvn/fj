@@ -47,7 +47,7 @@ public interface CharInput extends RuntimeCloseable {
      * @throws IllegalArgumentException if the given buffer size {@code <= 0}
      */
     static @Nonnull CharInput from(@Nonnull Reader src, int bufferSize) throws IllegalArgumentException {
-        return CharInputBack.of(src, bufferSize);
+        return CharInputBack.from(src, bufferSize);
     }
 
     /**
@@ -91,7 +91,7 @@ public interface CharInput extends RuntimeCloseable {
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      */
     static @Nonnull CharInput from(char @Nonnull [] src, int off, int len) throws IndexOutOfBoundsException {
-        return CharInputBack.of(src, off, len);
+        return CharInputBack.from(src, off, len);
     }
 
     /**
@@ -135,7 +135,7 @@ public interface CharInput extends RuntimeCloseable {
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      */
     static @Nonnull CharInput from(@Nonnull CharSequence src, int start, int end) throws IndexOutOfBoundsException {
-        return CharInputBack.of(src, start, end);
+        return CharInputBack.from(src, start, end);
     }
 
     /**
@@ -155,7 +155,7 @@ public interface CharInput extends RuntimeCloseable {
      * @return the given buffer as a new {@link CharInput}
      */
     static @Nonnull CharInput from(@Nonnull CharBuffer src) {
-        return CharInputBack.of(src);
+        return CharInputBack.from(src);
     }
 
     /**

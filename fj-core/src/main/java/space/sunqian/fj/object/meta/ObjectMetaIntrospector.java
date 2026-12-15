@@ -42,8 +42,8 @@ public interface ObjectMetaIntrospector {
      *     <li>{@link CommonObjectMetaHandler#getInstance()};</li>
      * </ul>
      * <p>
-     * Note the default {@link ObjectMetaIntrospector} is singleton, and will cache the returned {@link ObjectMeta} instances by a
-     * {@link SimpleCache} registered in {@link Fj#registerGlobalCache(SimpleCache)}.
+     * Note the default {@link ObjectMetaIntrospector} is singleton, and will cache the returned {@link ObjectMeta}
+     * instances by a {@link SimpleCache} registered in {@link Fj#registerGlobalCache(SimpleCache)}.
      *
      * @return the default {@link ObjectMetaIntrospector}
      * @see CommonObjectMetaHandler

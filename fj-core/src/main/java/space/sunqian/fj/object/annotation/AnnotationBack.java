@@ -192,7 +192,9 @@ final class AnnotationBack {
         }
 
         @Override
-        public <T extends Annotation, D extends AnnotationDetail<T>> @Nullable D detailFor(@Nonnull Class<T> annotationClass) {
+        public <T extends Annotation, D extends AnnotationDetail<T>> @Nullable D detailFor(
+            @Nonnull Class<T> annotationClass
+        ) {
             return null;
         }
 

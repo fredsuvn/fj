@@ -105,7 +105,9 @@ final class DateBack {
         }
 
         @Override
-        public <T> @Nonnull T parse(@Nonnull CharSequence dateString, @Nonnull Class<T> timeType) throws DateTimeException {
+        public <T> @Nonnull T parse(
+            @Nonnull CharSequence dateString, @Nonnull Class<T> timeType
+        ) throws DateTimeException {
             return Fj.as(parse0(dateString, timeType));
         }
 

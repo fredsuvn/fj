@@ -15,9 +15,10 @@
 // public interface MapType extends Type {
 //
 //     /**
-//      * Returns a new {@link MapType} instance for the specified {@code mapType}, {@code keyType}, and {@code valueType}.
-//      * The key type and value type of the {@code mapType} will be discarded. The raw type of the {@code mapType} will be
-//      * used as the {@code rawType} of the returned type. For examples:
+//      * Returns a new {@link MapType} instance for the specified {@code mapType}, {@code keyType}, and
+//      * {@code valueType}.
+//      * The key type and value type of the {@code mapType} will be discarded. The raw type of the {@code mapType}
+//      * will be used as the {@code rawType} of the returned type. For examples:
 //      * <table>
 //      *     <tr>
 //      *         <th>Map Type</th>

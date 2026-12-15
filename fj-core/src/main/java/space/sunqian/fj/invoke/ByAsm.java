@@ -23,7 +23,9 @@ final class ByAsm {
         () -> Invocable.class.getMethod("invokeDirectly", Object.class, Object[].class),
         InvocationException::new
     );
-    private static final @Nonnull String @Nonnull [] INVOKE_CHECKED_EXCEPTIONS = {JvmKit.toInternalName(Throwable.class)};
+    private static final @Nonnull String @Nonnull [] INVOKE_CHECKED_EXCEPTIONS = {
+        JvmKit.toInternalName(Throwable.class)
+    };
     private static final @Nonnull String INVOKE_CHECKED_DESC = JvmKit.toDescriptor(INVOKE_CHECKED);
 
     static @Nonnull Invocable newInvocable(@Nonnull Method method) {

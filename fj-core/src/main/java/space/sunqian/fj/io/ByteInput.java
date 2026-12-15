@@ -50,7 +50,7 @@ public interface ByteInput extends RuntimeCloseable {
      * @throws IllegalArgumentException if the given buffer size {@code <= 0}
      */
     static @Nonnull ByteInput from(@Nonnull InputStream src, int bufSize) throws IllegalArgumentException {
-        return ByteInputBack.of(src, bufSize);
+        return ByteInputBack.from(src, bufSize);
     }
 
     /**
@@ -86,7 +86,7 @@ public interface ByteInput extends RuntimeCloseable {
      * @throws IllegalArgumentException if the given buffer size {@code <= 0}
      */
     static @Nonnull ByteInput from(@Nonnull ReadableByteChannel src, int bufSize) throws IllegalArgumentException {
-        return ByteInputBack.of(src, bufSize);
+        return ByteInputBack.from(src, bufSize);
     }
 
     /**
@@ -130,7 +130,7 @@ public interface ByteInput extends RuntimeCloseable {
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      */
     static @Nonnull ByteInput from(byte @Nonnull [] src, int off, int len) throws IndexOutOfBoundsException {
-        return ByteInputBack.of(src, off, len);
+        return ByteInputBack.from(src, off, len);
     }
 
     /**
@@ -150,7 +150,7 @@ public interface ByteInput extends RuntimeCloseable {
      * @return the given buffer as a new {@link ByteInput}
      */
     static @Nonnull ByteInput from(@Nonnull ByteBuffer src) {
-        return ByteInputBack.of(src);
+        return ByteInputBack.from(src);
     }
 
     /**

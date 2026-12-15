@@ -28,8 +28,8 @@ import java.nio.charset.Charset;
  *         Setting methods: set the processing arguments to the current processor before a terminal method is invoked;
  *     </li>
  *     <li>
- *         Terminal methods: produce the processing result or side effect. Once a terminal method is invoked, the current
- *         processor will be invalid, any further operations of the current processor will be undefined;
+ *         Terminal methods: produce the processing result or side effect. Once a terminal method is invoked, the
+ *         current processor will be invalid, any further operations of the current processor will be undefined;
  *     </li>
  * </ul>
  * The processor is lazy, operations on the source data are only performed when a terminal method is invoked, and the

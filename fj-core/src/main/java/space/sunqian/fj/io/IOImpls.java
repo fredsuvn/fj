@@ -1466,7 +1466,9 @@ final class IOImpls {
         private boolean closed = false;
         private char @Nullable [] writeOneBuf;
 
-        private BytesWriter(@Nonnull OutputStream outputStream, @Nonnull CharsetEncoder encoder, int inBufferSize, int outBufferSize) {
+        private BytesWriter(
+            @Nonnull OutputStream outputStream, @Nonnull CharsetEncoder encoder, int inBufferSize, int outBufferSize
+        ) {
             this.outputStream = outputStream;
             this.encoder = encoder;
             this.inBuffer = CharBuffer.allocate(inBufferSize);
@@ -1475,7 +1477,9 @@ final class IOImpls {
             this.outBuffer.flip();
         }
 
-        private BytesWriter(@Nonnull OutputStream outputStream, @Nonnull Charset charset, int inBufferSize, int outBufferSize) {
+        private BytesWriter(
+            @Nonnull OutputStream outputStream, @Nonnull Charset charset, int inBufferSize, int outBufferSize
+        ) {
             this(
                 outputStream,
                 charset.newEncoder()
