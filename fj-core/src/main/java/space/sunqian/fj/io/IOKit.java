@@ -2767,15 +2767,13 @@ public final class IOKit {
      * Closes the given closeable object.
      *
      * @param closeable the given closeable object
-     * @throws IOException if an I/O error occurs
+     * @throws IORuntimeException if an I/O error occurs
      */
-    public static void close(@Nonnull AutoCloseable closeable) throws IOException {
+    public static void close(@Nonnull AutoCloseable closeable) throws IORuntimeException {
         try {
             closeable.close();
-        } catch (IOException e) {
-            throw e;
         } catch (Exception e) {
-            throw new IOException(e);
+            throw new IORuntimeException(e);
         }
     }
 
@@ -2783,10 +2781,14 @@ public final class IOKit {
      * Flushes the given flushable object.
      *
      * @param flushable the given flushable object
-     * @throws IOException if an I/O error occurs
+     * @throws IORuntimeException if an I/O error occurs
      */
-    public static void flush(@Nonnull Flushable flushable) throws IOException {
-        flushable.flush();
+    public static void flush(@Nonnull Flushable flushable) throws IORuntimeException {
+        try {
+            flushable.flush();
+        } catch (IOException e) {
+            throw new IORuntimeException(e);
+        }
     }
 
     /**

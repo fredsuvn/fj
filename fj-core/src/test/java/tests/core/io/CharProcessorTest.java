@@ -673,7 +673,7 @@ public class CharProcessorTest {
                         return null;
                     }))
                     .toByteEncoder(CharsKit.defaultCharset())
-                    .toString(CharsKit.defaultCharset()),
+                    .asString(CharsKit.defaultCharset()),
                 str
             );
             assertEquals(1, endCount.get());

@@ -447,7 +447,13 @@ public class TcpServerBuilder {
                 while (keys.hasNext()) {
                     SelectionKey key = keys.next();
                     keys.remove();
-                    TcpKit.channelRead(handler, (ClientImpl) key.attachment());
+                    ClientImpl client = (ClientImpl) key.attachment();
+                    if (key.isValid() && key.isWritable()) {
+                        client.flushWrites();
+                    }
+                    if (key.isValid() && key.isReadable()) {
+                        TcpKit.channelRead(handler, client);
+                    }
                 }
             }
 
@@ -493,8 +499,6 @@ public class TcpServerBuilder {
                 private final @Nonnull InetSocketAddress serverAddress;
                 private final @Nonnull ByteIO byteIO;
 
-                private volatile boolean closed = false;
-
                 private ClientImpl(@Nonnull SocketChannel channel, int bufSize) throws IllegalArgumentException {
                     super(channel);
                     this.clientAddress = (InetSocketAddress) Fj.uncheck(channel::getRemoteAddress, NetException::new);
@@ -513,22 +517,18 @@ public class TcpServerBuilder {
                 }
 
                 @Override
-                public synchronized void close() throws NetException {
-                    if (closed) {
-                        return;
-                    }
-                    Fj.uncheck(() -> {
-                        SocketChannel channel = channel();
-                        channel.close();
-                        selector.cancel(channel);
-                        TcpKit.channelClose(handler, this);
-                    }, NetException::new);
-                    closed = true;
+                protected @Nonnull ByteIO byteIO() {
+                    return byteIO;
                 }
 
                 @Override
-                protected @Nonnull ByteIO byteIO() {
-                    return byteIO;
+                protected @Nonnull NetSelector selector() {
+                    return WorkerImpl.this.selector;
+                }
+
+                @Override
+                protected void onClose() {
+                    TcpKit.channelClose(handler, this);
                 }
             }
         }

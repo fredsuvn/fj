@@ -127,16 +127,6 @@ public class TcpClientBuilder {
         }
 
         @Override
-        public synchronized void close() throws NetException {
-            Fj.uncheck(() -> {
-                SocketChannel client = channel();
-                client.close();
-                selector.cancel(client);
-                selector.close();
-            }, NetException::new);
-        }
-
-        @Override
         public @Nonnull InetSocketAddress remoteAddress() {
             return remoteAddress;
         }
@@ -166,10 +156,11 @@ public class TcpClientBuilder {
             Set<SelectionKey> selectedKeys = selector.selectedKeys();
             Iterator<SelectionKey> keys = selectedKeys.iterator();
             while (keys.hasNext()) {
-                // SelectionKey key = keys.next();
-                keys.next();
-                // ignored
+                SelectionKey key = keys.next();
                 keys.remove();
+                if (key.isValid() && key.isWritable()) {
+                    flushWrites();
+                }
             }
         }
 
@@ -181,6 +172,16 @@ public class TcpClientBuilder {
         @Override
         protected @Nonnull ByteIO byteIO() {
             return byteIO;
+        }
+
+        @Override
+        protected @Nonnull NetSelector selector() {
+            return selector;
+        }
+
+        @Override
+        protected void onClose() {
+            selector.close();
         }
     }
 }

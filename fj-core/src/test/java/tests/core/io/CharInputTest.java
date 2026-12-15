@@ -26,6 +26,7 @@ import java.util.function.Supplier;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -525,28 +526,28 @@ public class CharInputTest {
         {
             // limited
             CharInput reader1 = CharInput.from(new ZeroIn()).limit(11);
-            assertEquals(0, reader1.availableTo(IOKit.nullWriter()));
-            assertEquals(0, reader1.availableTo(IOKit.nullWriter(), 100));
-            assertEquals(0, reader1.availableTo(new char[1]));
-            assertEquals(0, reader1.availableTo(new char[1], 0, 1));
-            assertEquals(0, reader1.availableTo(CharBuffer.allocate(1)));
-            assertEquals(0, reader1.availableTo(CharBuffer.allocate(1), 1));
+            assertEquals(0, reader1.drainTo(IOKit.nullWriter()));
+            assertEquals(0, reader1.drainTo(IOKit.nullWriter(), 100));
+            assertEquals(0, reader1.drainTo(new char[1]));
+            assertEquals(0, reader1.drainTo(new char[1], 0, 1));
+            assertEquals(0, reader1.drainTo(CharBuffer.allocate(1)));
+            assertEquals(0, reader1.drainTo(CharBuffer.allocate(1), 1));
             // -1
             CharInput reader2 = CharInput.from(new CharArrayReader(new char[10])).limit(1);
-            assertEquals(1, reader2.availableTo(IOKit.nullWriter()));
-            assertEquals(-1, reader2.availableTo(IOKit.nullWriter()));
-            assertEquals(-1, reader2.availableTo(IOKit.nullWriter(), 1));
-            assertEquals(-1, reader2.availableTo(new char[1]));
-            assertEquals(-1, reader2.availableTo(new char[1], 0, 1));
-            assertEquals(-1, reader2.availableTo(CharBuffer.allocate(1)));
-            assertEquals(-1, reader2.availableTo(CharBuffer.allocate(1), 1));
+            assertEquals(1, reader2.drainTo(IOKit.nullWriter()));
+            assertEquals(-1, reader2.drainTo(IOKit.nullWriter()));
+            assertEquals(-1, reader2.drainTo(IOKit.nullWriter(), 1));
+            assertEquals(-1, reader2.drainTo(new char[1]));
+            assertEquals(-1, reader2.drainTo(new char[1], 0, 1));
+            assertEquals(-1, reader2.drainTo(CharBuffer.allocate(1)));
+            assertEquals(-1, reader2.drainTo(CharBuffer.allocate(1), 1));
             // 0
-            assertEquals(0, reader2.availableTo(IOKit.nullWriter(), 0));
-            assertEquals(0, reader2.availableTo(new char[0]));
-            assertEquals(0, reader2.availableTo(new char[1], 0, 0));
-            assertEquals(0, reader2.availableTo(CharBuffer.allocate(0)));
-            assertEquals(0, reader2.availableTo(CharBuffer.allocate(0), 1));
-            assertEquals(0, reader2.availableTo(CharBuffer.allocate(1), 0));
+            assertEquals(0, reader2.drainTo(IOKit.nullWriter(), 0));
+            assertEquals(0, reader2.drainTo(new char[0]));
+            assertEquals(0, reader2.drainTo(new char[1], 0, 0));
+            assertEquals(0, reader2.drainTo(CharBuffer.allocate(0)));
+            assertEquals(0, reader2.drainTo(CharBuffer.allocate(0), 1));
+            assertEquals(0, reader2.drainTo(CharBuffer.allocate(1), 0));
         }
     }
 
@@ -628,29 +629,29 @@ public class CharInputTest {
         {
             // available
             CharInput reader = supplier.get();
-            assertFalse(reader.available(0).end());
-            assertFalse(reader.available(0).data().hasRemaining());
+            assertFalse(reader.readAvailable(0).end());
+            assertFalse(reader.readAvailable(0).data().hasRemaining());
             if (preKnown) {
-                CharChunk s = reader.available();
+                CharChunk s = reader.readAvailable();
                 assertTrue(s.end());
                 assertArrayEquals(BufferKit.copyContent(s.data()), src);
-                assertTrue(reader.available(1).end());
+                assertTrue(reader.readAvailable(1).end());
             } else {
-                CharChunk s0 = reader.available();
+                CharChunk s0 = reader.readAvailable();
                 assertFalse(s0.end());
                 assertEquals(0, BufferKit.copyContent(s0.data()).length);
                 CharArrayWriter builder = new CharArrayWriter();
                 while (true) {
-                    CharChunk s1 = reader.available();
+                    CharChunk s1 = reader.readAvailable();
                     builder.append(s1.data());
-                    CharChunk s2 = reader.available(size);
+                    CharChunk s2 = reader.readAvailable(size);
                     builder.append(s2.data());
                     if (s2.end()) {
                         break;
                     }
                 }
                 assertArrayEquals(builder.toCharArray(), src);
-                CharChunk se = reader.available(size);
+                CharChunk se = reader.readAvailable(size);
                 assertTrue(se.end());
                 assertFalse(se.data().hasRemaining());
             }
@@ -659,9 +660,9 @@ public class CharInputTest {
             // to output stream
             CharArrayWriter builder = new CharArrayWriter();
             CharInput reader1 = supplier.get();
-            assertEquals(reader1.availableTo(builder), preKnown ? size : 0);
+            assertEquals(reader1.drainTo(builder), preKnown ? size : 0);
             while (true) {
-                long readSize = reader1.availableTo(builder);
+                long readSize = reader1.drainTo(builder);
                 if (readSize < 0) {
                     break;
                 }
@@ -669,9 +670,9 @@ public class CharInputTest {
             assertArrayEquals(builder.toCharArray(), src);
             builder.reset();
             CharInput reader2 = supplier.get();
-            assertEquals(reader2.availableTo(builder, size * 2L), preKnown ? size : 0);
+            assertEquals(reader2.drainTo(builder, size * 2L), preKnown ? size : 0);
             while (true) {
-                long readSize = reader2.availableTo(builder, size * 2L);
+                long readSize = reader2.drainTo(builder, size * 2L);
                 if (readSize < 0) {
                     break;
                 }
@@ -684,9 +685,9 @@ public class CharInputTest {
             char[] dst = new char[size * 2];
             int c = 0;
             CharInput reader1 = supplier.get();
-            assertEquals(reader1.availableTo(dst), preKnown ? size : 0);
+            assertEquals(reader1.drainTo(dst), preKnown ? size : 0);
             while (c < size) {
-                long readSize = reader1.availableTo(dst, c, size - c);
+                long readSize = reader1.drainTo(dst, c, size - c);
                 if (readSize < 0) {
                     break;
                 }
@@ -696,9 +697,9 @@ public class CharInputTest {
             dst = new char[size * 2];
             c = 0;
             CharInput reader2 = supplier.get();
-            assertEquals(reader2.availableTo(dst), preKnown ? size : 0);
+            assertEquals(reader2.drainTo(dst), preKnown ? size : 0);
             while (c < size) {
-                long readSize = reader2.availableTo(dst, c, size - c);
+                long readSize = reader2.drainTo(dst, c, size - c);
                 if (readSize < 0) {
                     break;
                 }
@@ -711,9 +712,9 @@ public class CharInputTest {
             CharBuffer dst = CharBuffer.allocate(size * 2);
             int c = 0;
             CharInput reader1 = supplier.get();
-            assertEquals(reader1.availableTo(dst), preKnown ? size : 0);
+            assertEquals(reader1.drainTo(dst), preKnown ? size : 0);
             while (c < size) {
-                long readSize = reader1.availableTo(dst, size * 2);
+                long readSize = reader1.drainTo(dst, size * 2);
                 if (readSize < 0) {
                     break;
                 }
@@ -724,9 +725,9 @@ public class CharInputTest {
             dst = CharBuffer.allocate(size * 2);
             c = 0;
             CharInput reader2 = supplier.get();
-            assertEquals(reader2.availableTo(dst), preKnown ? size : 0);
+            assertEquals(reader2.drainTo(dst), preKnown ? size : 0);
             while (c < size) {
-                long readSize = reader2.availableTo(dst, size * 2);
+                long readSize = reader2.drainTo(dst, size * 2);
                 if (readSize < 0) {
                     break;
                 }
@@ -910,6 +911,56 @@ public class CharInputTest {
     }
 
     @Test
+    public void testDrainToBranches() {
+        char[] data = randomChars(16, 'a', 'z');
+        {
+            CharArrayWriter out = new CharArrayWriter();
+            assertEquals(4, CharInput.from(data).drainTo(out, 4));
+            assertEquals(4, out.size());
+            CharBuffer buf = CharBuffer.allocate(4);
+            assertEquals(4, CharInput.from(data).drainTo(buf, 4));
+            assertEquals(4, buf.position());
+            buf = CharBuffer.allocate(4);
+            assertEquals(4, CharInput.from(data).drainTo(buf));
+            assertEquals(4, buf.position());
+        }
+        {
+            CharInput in1 = CharInput.from(data);
+            assertThrows(
+                IORuntimeException.class,
+                () -> in1.drainTo(CharBuffer.allocate(1).asReadOnlyBuffer())
+            );
+            CharInput in2 = CharInput.from(data);
+            assertThrows(
+                IORuntimeException.class,
+                () -> in2.drainTo(CharBuffer.allocate(1).asReadOnlyBuffer(), 1)
+            );
+        }
+        {
+            Reader src = new Reader() {
+
+                private boolean data = true;
+
+                @Override
+                public int read(char @Nonnull [] cbuf, int off, int len) {
+                    if (data) {
+                        data = false;
+                        cbuf[off] = 'a';
+                        cbuf[off + 1] = 'b';
+                        return 2;
+                    }
+                    return -1;
+                }
+
+                @Override
+                public void close() {
+                }
+            };
+            assertEquals(2, CharInput.from(src).drainTo(new char[10]));
+        }
+    }
+
+    @Test
     public void testCharsSegment() throws Exception {
         char[] chars = randomChars(64);
         CharInput reader = CharInput.from(chars);
@@ -923,6 +974,16 @@ public class CharInputTest {
         assertArrayEquals(segment.copyArray(), chars);
         assertNotSame(segment.copyArray(), chars);
         assertArrayEquals(segment.array(), chars);
+        assertArrayEquals(segment.array(), chars);
+        assertEquals(segment, CharChunk.of(CharBuffer.wrap(chars.clone()), segment.end()));
+        assertEquals(segment.hashCode(), CharChunk.of(CharBuffer.wrap(chars.clone()), segment.end()).hashCode());
+        assertNotEquals(segment, CharChunk.of(CharBuffer.wrap(chars.clone()), !segment.end()));
+        assertTrue(segment.equals(segment));
+        assertNotEquals(segment, CharChunk.of(CharBuffer.wrap(new char[0]), segment.end()));
+        assertFalse(CharChunk.empty(false).equals(CharChunk.empty(true)));
+        assertArrayEquals(new char[0], CharChunk.empty(false).readArray());
+        assertFalse(segment.equals(""));
+        assertArrayEquals(segment.readArray(), chars);
         assertArrayEquals(new char[0], segment.array());
     }
 
@@ -1032,49 +1093,49 @@ public class CharInputTest {
         {
             // reader
             CharInput reader = CharInput.from(new CharArrayReader(data));
-            assertEquals(0, reader.ready());
+            assertEquals(0, reader.available());
             reader.read();
-            assertEquals(0, reader.ready());
+            assertEquals(0, reader.available());
         }
         {
             // array
             CharInput reader = CharInput.from(data);
-            assertEquals(reader.ready(), size);
+            assertEquals(reader.available(), size);
             reader.read();
-            assertEquals(0, reader.ready());
+            assertEquals(0, reader.available());
         }
         {
             // string
             CharInput reader = CharInput.from(new String(data));
-            assertEquals(reader.ready(), size);
+            assertEquals(reader.available(), size);
             reader.read();
-            assertEquals(0, reader.ready());
+            assertEquals(0, reader.available());
         }
         {
             // buffer
             CharInput reader = CharInput.from(CharBuffer.wrap(data));
-            assertEquals(reader.ready(), size);
+            assertEquals(reader.available(), size);
             reader.read();
-            assertEquals(0, reader.ready());
+            assertEquals(0, reader.available());
         }
         {
             // limited
             CharInput reader1 = CharInput.from(data).limit(size);
-            assertEquals(reader1.ready(), size);
+            assertEquals(reader1.available(), size);
             reader1.read();
-            assertEquals(0, reader1.ready());
+            assertEquals(0, reader1.available());
             CharInput reader2 = CharInput.from(data).limit(size - 5);
-            assertEquals(reader2.ready(), size - 5);
+            assertEquals(reader2.available(), size - 5);
             reader2.read();
-            assertEquals(0, reader2.ready());
+            assertEquals(0, reader2.available());
             CharInput reader3 = CharInput.from(data).limit(size + 5);
-            assertEquals(reader3.ready(), size);
+            assertEquals(reader3.available(), size);
             reader3.read();
-            assertEquals(0, reader3.ready());
+            assertEquals(0, reader3.available());
             CharInput reader4 = CharInput.from(new CharArrayReader(data)).limit(size);
-            assertEquals(0, reader4.ready());
+            assertEquals(0, reader4.available());
             reader4.read();
-            assertEquals(0, reader4.ready());
+            assertEquals(0, reader4.available());
         }
     }
 

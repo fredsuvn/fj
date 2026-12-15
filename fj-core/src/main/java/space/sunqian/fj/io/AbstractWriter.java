@@ -37,7 +37,7 @@ public abstract class AbstractWriter extends Writer {
      * @throws IOException if an I/O error occurs
      */
     protected void doWrite(@Nonnull String str, int off, int len) throws IOException {
-        doWrite(str.toCharArray(), 0, str.length());
+        doWrite(str.toCharArray(), off, len);
     }
 
     @Override

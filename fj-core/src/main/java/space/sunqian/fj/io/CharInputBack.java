@@ -5,7 +5,6 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.math.MathKit;
 import space.sunqian.fj.base.string.StringKit;
-import space.sunqian.fj.io.IOChecker.ReadChecker;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -72,6 +71,23 @@ final class CharInputBack {
             return end;
         }
 
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof CharChunk)) {
+                return false;
+            }
+            CharChunk other = (CharChunk) obj;
+            return end == other.end() && data.equals(other.data());
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * data.hashCode() + Boolean.hashCode(end);
+        }
+
         @SuppressWarnings("MethodDoesntCallSuperMethod")
         @Override
         public @Nonnull CharChunk clone() {
@@ -86,7 +102,7 @@ final class CharInputBack {
         }
     }
 
-    private static final class CharStreamReader implements CharInput {
+    private static final class CharStreamReader extends AbstractCharInput {
 
         private final @Nonnull Reader src;
         private final int bufSize;
@@ -97,7 +113,7 @@ final class CharInputBack {
         }
 
         @Override
-        public int ready() {
+        public int available() {
             return 0;
         }
 
@@ -150,37 +166,7 @@ final class CharInputBack {
         }
 
         @Override
-        public long readTo(@Nonnull Appendable dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.endChecker());
-        }
-
-        @Override
-        public long readTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.endChecker());
-        }
-
-        @Override
-        public int readTo(char @Nonnull [] dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.endChecker());
-        }
-
-        @Override
-        public int readTo(char @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException, IORuntimeException {
-            return readTo(dst, off, len, IOChecker.endChecker());
-        }
-
-        @Override
-        public int readTo(@Nonnull CharBuffer dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.endChecker());
-        }
-
-        @Override
-        public int readTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.endChecker());
-        }
-
-        @Override
-        public @Nonnull CharChunk available(int len) throws IllegalArgumentException, IORuntimeException {
+        public @Nonnull CharChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
             IOChecker.checkLen(len);
             char[] data = IOKit.read0(src, len, bufSize, IOChecker.availableChecker());
             if (data == null) {
@@ -190,77 +176,12 @@ final class CharInputBack {
         }
 
         @Override
-        public @Nonnull CharChunk available() throws IORuntimeException {
+        public @Nonnull CharChunk readAvailable() throws IORuntimeException {
             char[] data = IOKit.read0(src, bufSize, IOChecker.availableChecker());
             if (data == null) {
                 return CharChunk.empty(true);
             }
             return CharChunk.of(CharBuffer.wrap(data), false);
-        }
-
-        @Override
-        public long availableTo(@Nonnull Appendable dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.availableChecker());
-        }
-
-        @Override
-        public long availableTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.availableChecker());
-        }
-
-        @Override
-        public int availableTo(char @Nonnull [] dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.availableChecker());
-        }
-
-        @Override
-        public int availableTo(
-            char @Nonnull [] dst, int off, int len
-        ) throws IndexOutOfBoundsException, IORuntimeException {
-            return readTo(dst, off, len, IOChecker.availableChecker());
-        }
-
-        @Override
-        public int availableTo(@Nonnull CharBuffer dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.availableChecker());
-        }
-
-        @Override
-        public int availableTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.availableChecker());
-        }
-
-        private long readTo(@Nonnull Appendable dst, ReadChecker readChecker) throws IORuntimeException {
-            return IOKit.readTo0(src, dst, bufSize, readChecker);
-        }
-
-        private long readTo(
-            @Nonnull Appendable dst, long len, ReadChecker readChecker
-        ) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            return IOKit.readTo0(src, dst, len, bufSize, readChecker);
-        }
-
-        private int readTo(char @Nonnull [] dst, ReadChecker readChecker) throws IORuntimeException {
-            return IOKit.readTo0(src, dst, 0, dst.length, readChecker);
-        }
-
-        private int readTo(
-            char @Nonnull [] dst, int off, int len, ReadChecker readChecker
-        ) throws IndexOutOfBoundsException, IORuntimeException {
-            IOChecker.checkOffLen(off, len, dst.length);
-            return IOKit.readTo0(src, dst, off, len, readChecker);
-        }
-
-        private int readTo(@Nonnull CharBuffer dst, ReadChecker readChecker) throws IORuntimeException {
-            return IOKit.readTo0(src, dst, dst.remaining(), readChecker);
-        }
-
-        private int readTo(
-            @Nonnull CharBuffer dst, int len, ReadChecker readChecker
-        ) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            return IOKit.readTo0(src, dst, len, readChecker);
         }
 
         @Override
@@ -301,46 +222,13 @@ final class CharInputBack {
         }
     }
 
-    private static abstract class InMemoryReader implements CharInput {
+    private static abstract class InMemoryReader extends AbstractCharInput {
 
         @Override
-        public @Nonnull CharChunk available(int len) throws IllegalArgumentException, IORuntimeException {
+        public @Nonnull CharChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
             return read(len);
         }
 
-        @Override
-        public long availableTo(@Nonnull Appendable dst) throws IORuntimeException {
-            return readTo(dst);
-        }
-
-        @Override
-        public long availableTo(
-            @Nonnull Appendable dst, long len
-        ) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len);
-        }
-
-        @Override
-        public int availableTo(char @Nonnull [] dst) throws IORuntimeException {
-            return readTo(dst);
-        }
-
-        @Override
-        public int availableTo(
-            char @Nonnull [] dst, int off, int len
-        ) throws IndexOutOfBoundsException, IORuntimeException {
-            return readTo(dst, off, len);
-        }
-
-        @Override
-        public int availableTo(@Nonnull CharBuffer dst) throws IORuntimeException {
-            return readTo(dst);
-        }
-
-        @Override
-        public int availableTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len);
-        }
     }
 
     private static final class CharArrayReader extends InMemoryReader {
@@ -358,7 +246,7 @@ final class CharInputBack {
         }
 
         @Override
-        public int ready() {
+        public int available() {
             return end - pos;
         }
 
@@ -404,108 +292,8 @@ final class CharInputBack {
         }
 
         @Override
-        public long readTo(@Nonnull Appendable dst) throws IORuntimeException {
-            if (end == pos) {
-                return -1;
-            }
-            try {
-                int remaining = end - pos;
-                IOKit.write(dst, src, pos, remaining);
-                pos += remaining;
-                return remaining;
-            } catch (Exception e) {
-                throw new IORuntimeException(e);
-            }
-        }
-
-        @Override
-        public long readTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (end == pos) {
-                return -1;
-            }
-            try {
-                int remaining = end - pos;
-                int actualLen = (int) Math.min(remaining, len);
-                IOKit.write(dst, src, pos, actualLen);
-                pos += actualLen;
-                return actualLen;
-            } catch (Exception e) {
-                throw new IORuntimeException(e);
-            }
-        }
-
-        @Override
-        public int readTo(char @Nonnull [] dst) {
-            return readTo0(dst, 0, dst.length);
-        }
-
-        @Override
-        public int readTo(char @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException {
-            IOChecker.checkOffLen(off, len, dst.length);
-            return readTo0(dst, off, len);
-        }
-
-        private int readTo0(char @Nonnull [] dst, int off, int len) {
-            if (len == 0) {
-                return 0;
-            }
-            if (end == pos) {
-                return -1;
-            }
-            int remaining = end - pos;
-            int copySize = Math.min(remaining, len);
-            System.arraycopy(src, pos, dst, off, copySize);
-            pos += copySize;
-            return copySize;
-        }
-
-        @Override
-        public int readTo(@Nonnull CharBuffer dst) throws IORuntimeException {
-            if (dst.remaining() == 0) {
-                return 0;
-            }
-            if (pos == end) {
-                return -1;
-            }
-            int remaining = end - pos;
-            int putSize = Math.min(remaining, dst.remaining());
-            return putTo0(dst, putSize);
-        }
-
-        @Override
-        public int readTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (dst.remaining() == 0) {
-                return 0;
-            }
-            if (pos == end) {
-                return -1;
-            }
-            int remaining = end - pos;
-            int putSize = MathKit.min(remaining, dst.remaining(), len);
-            return putTo0(dst, putSize);
-        }
-
-        @Override
-        public @Nonnull CharChunk available() throws IORuntimeException {
+        public @Nonnull CharChunk readAvailable() throws IORuntimeException {
             return read(end - pos);
-        }
-
-        private int putTo0(@Nonnull CharBuffer dst, int putSize) throws IORuntimeException {
-            try {
-                dst.put(src, pos, putSize);
-                pos += putSize;
-                return putSize;
-            } catch (Exception e) {
-                throw new IORuntimeException(e);
-            }
         }
 
         @Override
@@ -543,7 +331,7 @@ final class CharInputBack {
         }
 
         @Override
-        public int ready() {
+        public int available() {
             return endPos - pos;
         }
 
@@ -589,108 +377,8 @@ final class CharInputBack {
         }
 
         @Override
-        public long readTo(@Nonnull Appendable dst) throws IORuntimeException {
-            if (endPos == pos) {
-                return -1;
-            }
-            try {
-                int remaining = endPos - pos;
-                dst.append(src, pos, pos + remaining);
-                pos += remaining;
-                return remaining;
-            } catch (Exception e) {
-                throw new IORuntimeException(e);
-            }
-        }
-
-        @Override
-        public long readTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (endPos == pos) {
-                return -1;
-            }
-            try {
-                int remaining = endPos - pos;
-                int actualLen = (int) Math.min(remaining, len);
-                dst.append(src, pos, pos + actualLen);
-                pos += actualLen;
-                return actualLen;
-            } catch (Exception e) {
-                throw new IORuntimeException(e);
-            }
-        }
-
-        @Override
-        public int readTo(char @Nonnull [] dst) {
-            return readTo0(dst, 0, dst.length);
-        }
-
-        @Override
-        public int readTo(char @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException {
-            IOChecker.checkOffLen(off, len, dst.length);
-            return readTo0(dst, off, len);
-        }
-
-        private int readTo0(char @Nonnull [] dst, int off, int len) {
-            if (len == 0) {
-                return 0;
-            }
-            if (endPos == pos) {
-                return -1;
-            }
-            int remaining = endPos - pos;
-            int copySize = Math.min(remaining, len);
-            StringKit.charsCopy(src, pos, dst, off, copySize);
-            pos += copySize;
-            return copySize;
-        }
-
-        @Override
-        public int readTo(@Nonnull CharBuffer dst) throws IORuntimeException {
-            if (dst.remaining() == 0) {
-                return 0;
-            }
-            if (pos == endPos) {
-                return -1;
-            }
-            int remaining = endPos - pos;
-            int putSize = Math.min(remaining, dst.remaining());
-            return putTo0(dst, putSize);
-        }
-
-        @Override
-        public int readTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (dst.remaining() == 0) {
-                return 0;
-            }
-            if (pos == endPos) {
-                return -1;
-            }
-            int remaining = endPos - pos;
-            int putSize = MathKit.min(remaining, dst.remaining(), len);
-            return putTo0(dst, putSize);
-        }
-
-        @Override
-        public @Nonnull CharChunk available() throws IORuntimeException {
+        public @Nonnull CharChunk readAvailable() throws IORuntimeException {
             return read(endPos - pos);
-        }
-
-        private int putTo0(@Nonnull CharBuffer dst, int putSize) throws IORuntimeException {
-            try {
-                dst.put(CharBuffer.wrap(src, pos, pos + putSize));
-                pos += putSize;
-                return putSize;
-            } catch (Exception e) {
-                throw new IORuntimeException(e);
-            }
         }
 
         @Override
@@ -722,7 +410,7 @@ final class CharInputBack {
         }
 
         @Override
-        public int ready() {
+        public int available() {
             return src.remaining();
         }
 
@@ -771,39 +459,7 @@ final class CharInputBack {
         }
 
         @Override
-        public long readTo(@Nonnull Appendable dst) throws IORuntimeException {
-            return BufferKit.readTo(src, dst);
-        }
-
-        @Override
-        public long readTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            int actualLen = (int) Math.min(Integer.MAX_VALUE, len);
-            return BufferKit.readTo0(src, dst, actualLen);
-        }
-
-        @Override
-        public int readTo(char @Nonnull [] dst) throws IORuntimeException {
-            return BufferKit.readTo(src, dst);
-        }
-
-        @Override
-        public int readTo(char @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException, IORuntimeException {
-            return BufferKit.readTo(src, dst, off, len);
-        }
-
-        @Override
-        public int readTo(@Nonnull CharBuffer dst) throws IORuntimeException {
-            return BufferKit.readTo(src, dst);
-        }
-
-        @Override
-        public int readTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            return BufferKit.readTo(src, dst, len);
-        }
-
-        @Override
-        public @Nonnull CharChunk available() throws IORuntimeException {
+        public @Nonnull CharChunk readAvailable() throws IORuntimeException {
             return read(src.remaining());
         }
 
@@ -831,7 +487,7 @@ final class CharInputBack {
         }
     }
 
-    private static final class LimitedReader implements CharInput {
+    private static final class LimitedReader extends AbstractCharInput {
 
         private final @Nonnull CharInput src;
         private final long limit;
@@ -845,8 +501,8 @@ final class CharInputBack {
         }
 
         @Override
-        public int ready() throws IORuntimeException {
-            return Math.min(src.ready(), MathKit.safeInt(limit - pos));
+        public int available() throws IORuntimeException {
+            return Math.min(src.available(), MathKit.safeInt(limit - pos));
         }
 
         @Override
@@ -879,179 +535,13 @@ final class CharInputBack {
         }
 
         @Override
-        public long readTo(@Nonnull Appendable dst) throws IORuntimeException {
-            if (pos >= limit) {
-                return -1;
-            }
-            long readSize = src.readTo(dst, limit - pos);
-            if (readSize < 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public long readTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (pos >= limit) {
-                return -1;
-            }
-            int actualLen = (int) Math.min(len, limit - pos);
-            long readSize = src.readTo(dst, actualLen);
-            if (readSize < 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public int readTo(char @Nonnull [] dst) throws IORuntimeException {
-            return readTo(dst, 0, dst.length);
-        }
-
-        @Override
-        public int readTo(
-            char @Nonnull [] dst, int off, int len
-        ) throws IndexOutOfBoundsException, IORuntimeException {
-            IOChecker.checkOffLen(off, len, dst.length);
-            if (len == 0) {
-                return 0;
-            }
-            if (pos >= limit) {
-                return -1;
-            }
-            int actualLen = (int) Math.min(len, limit - pos);
-            int readSize = src.readTo(dst, off, actualLen);
-            if (readSize < 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public int readTo(@Nonnull CharBuffer dst) throws IORuntimeException {
-            return readTo(dst, dst.remaining());
-        }
-
-        @Override
-        public int readTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (!dst.hasRemaining()) {
-                return 0;
-            }
-            if (pos >= limit) {
-                return -1;
-            }
-            int actualLen = (int) Math.min(len, limit - pos);
-            actualLen = Math.min(actualLen, dst.remaining());
-            int readSize = src.readTo(dst, actualLen);
-            if (readSize < 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public @Nonnull CharChunk available(int len) throws IllegalArgumentException, IORuntimeException {
+        public @Nonnull CharChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
             return read(len, true);
         }
 
         @Override
-        public @Nonnull CharChunk available() throws IORuntimeException {
-            return available(MathKit.safeInt(limit - pos));
-        }
-
-        @Override
-        public long availableTo(@Nonnull Appendable dst) throws IORuntimeException {
-            if (pos >= limit) {
-                return -1;
-            }
-            long readSize = src.availableTo(dst, limit - pos);
-            if (readSize <= 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public long availableTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (pos >= limit) {
-                return -1;
-            }
-            int actualLen = (int) Math.min(len, limit - pos);
-            long readSize = src.availableTo(dst, actualLen);
-            if (readSize <= 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public int availableTo(char @Nonnull [] dst) throws IORuntimeException {
-            return availableTo(dst, 0, dst.length);
-        }
-
-        @Override
-        public int availableTo(
-            char @Nonnull [] dst, int off, int len
-        ) throws IndexOutOfBoundsException, IORuntimeException {
-            IOChecker.checkOffLen(off, len, dst.length);
-            if (len == 0) {
-                return 0;
-            }
-            if (pos >= limit) {
-                return -1;
-            }
-            int actualLen = (int) Math.min(len, limit - pos);
-            int readSize = src.availableTo(dst, off, actualLen);
-            if (readSize <= 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public int availableTo(@Nonnull CharBuffer dst) throws IORuntimeException {
-            return availableTo(dst, dst.remaining());
-        }
-
-        @Override
-        public int availableTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (!dst.hasRemaining()) {
-                return 0;
-            }
-            if (pos >= limit) {
-                return -1;
-            }
-            int actualLen = (int) Math.min(len, limit - pos);
-            actualLen = Math.min(actualLen, dst.remaining());
-            int readSize = src.availableTo(dst, actualLen);
-            if (readSize <= 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
+        public @Nonnull CharChunk readAvailable() throws IORuntimeException {
+            return readAvailable(MathKit.safeInt(limit - pos));
         }
 
         private @Nonnull CharChunk read(
@@ -1065,7 +555,7 @@ final class CharInputBack {
                 return CharChunk.empty(true);
             }
             int maxLen = (int) Math.min(len, limit - pos);
-            CharChunk segment = available ? src.available(maxLen) : src.read(maxLen);
+            CharChunk segment = available ? src.readAvailable(maxLen) : src.read(maxLen);
             pos += segment.data().remaining();
             if (!segment.end()) {
                 if (pos >= limit) {

@@ -843,6 +843,36 @@ public class IOImplsTest {
         assertThrows(IOException.class, () -> errOut.write(new byte[10]));
     }
 
+    @Test
+    public void testAppenderOutputStreamWithoutFlushOrClose() throws Exception {
+        StringBuilder builder = new StringBuilder();
+        Appendable appender = new Appendable() {
+
+            @Override
+            public Appendable append(CharSequence csq) {
+                builder.append(csq);
+                return this;
+            }
+
+            @Override
+            public Appendable append(CharSequence csq, int start, int end) {
+                builder.append(csq, start, end);
+                return this;
+            }
+
+            @Override
+            public Appendable append(char c) {
+                builder.append(c);
+                return this;
+            }
+        };
+        OutputStream out = IOKit.newOutputStream(appender, CharsKit.UTF_8);
+        out.write("abc".getBytes(CharsKit.UTF_8));
+        out.flush();
+        out.close();
+        assertEquals("abc", builder.toString());
+    }
+
     private void testOutputStreamLimited(int dataSize) throws Exception {
         byte[] data = randomBytes(dataSize);
         BytesBuilder builder = new BytesBuilder();

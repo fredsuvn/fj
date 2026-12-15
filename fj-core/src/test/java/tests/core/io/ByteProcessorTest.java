@@ -688,7 +688,12 @@ public class ByteProcessorTest {
             endCount.set(0);
         }
         {
-            // toString
+            ByteProcessor processor = ByteProcessor.from(data);
+            processor.toString();
+            assertEquals(str, processor.asString());
+        }
+        {
+            // asString
             assertEquals(
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
                     .transformer(ByteTransformer.withBuffered((d, e) -> {
@@ -698,7 +703,7 @@ public class ByteProcessorTest {
                         }
                         return null;
                     }))
-                    .toString(),
+                    .asString(),
                 str
             );
             assertEquals(1, endCount.get());
@@ -712,7 +717,7 @@ public class ByteProcessorTest {
                         }
                         return null;
                     }))
-                    .toString(CharsKit.defaultCharset()),
+                    .asString(CharsKit.defaultCharset()),
                 str
             );
             assertEquals(1, endCount.get());

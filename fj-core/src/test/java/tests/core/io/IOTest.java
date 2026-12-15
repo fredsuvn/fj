@@ -470,19 +470,19 @@ public class IOTest {
             // close
             IOKit.close((Closeable) () -> {
             });
-            assertThrows(IOException.class, () -> {
+            assertThrows(IORuntimeException.class, () -> {
                 IOKit.close((Closeable) () -> {
                     throw new IOException();
                 });
             });
             IOKit.close((AutoCloseable) () -> {
             });
-            assertThrows(IOException.class, () -> {
+            assertThrows(IORuntimeException.class, () -> {
                 IOKit.close((AutoCloseable) () -> {
                     throw new IOException();
                 });
             });
-            assertThrows(IOException.class, () -> {
+            assertThrows(IORuntimeException.class, () -> {
                 IOKit.close((AutoCloseable) () -> {
                     throw new Exception();
                 });
@@ -492,7 +492,7 @@ public class IOTest {
             // flush
             IOKit.flush((Flushable) () -> {
             });
-            assertThrows(IOException.class, () -> {
+            assertThrows(IORuntimeException.class, () -> {
                 IOKit.flush((Flushable) () -> {
                     throw new IOException();
                 });
@@ -918,6 +918,8 @@ public class IOTest {
             };
             writer.write("abc");
             assertArrayEquals(chars, result);
+            writer.write("abc", 1, 1);
+            assertEquals('b', result[0]);
         }
         {
             Writer writer = IOKit.newWriter(CharBuffer.allocate(1));

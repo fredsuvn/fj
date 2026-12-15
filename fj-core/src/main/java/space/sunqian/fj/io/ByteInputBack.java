@@ -5,15 +5,12 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.bytes.BytesKit;
 import space.sunqian.fj.base.math.MathKit;
-import space.sunqian.fj.io.IOChecker.ReadChecker;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
-import java.nio.channels.WritableByteChannel;
 
 final class ByteInputBack {
 
@@ -76,6 +73,23 @@ final class ByteInputBack {
             return end;
         }
 
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof ByteChunk)) {
+                return false;
+            }
+            ByteChunk other = (ByteChunk) obj;
+            return end == other.end() && data.equals(other.data());
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * data.hashCode() + Boolean.hashCode(end);
+        }
+
         @SuppressWarnings("MethodDoesntCallSuperMethod")
         @Override
         public @Nonnull ByteChunk clone() {
@@ -90,7 +104,7 @@ final class ByteInputBack {
         }
     }
 
-    private static final class ByteStreamReader implements ByteInput {
+    private static final class ByteStreamReader extends AbstractByteInput {
 
         private final @Nonnull InputStream src;
         private final int bufSize;
@@ -101,7 +115,7 @@ final class ByteInputBack {
         }
 
         @Override
-        public int ready() throws IORuntimeException {
+        public int available() throws IORuntimeException {
             try {
                 return src.available();
             } catch (IOException e) {
@@ -158,49 +172,7 @@ final class ByteInputBack {
         }
 
         @Override
-        public long readTo(@Nonnull OutputStream dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.endChecker());
-        }
-
-        @Override
-        public long readTo(@Nonnull OutputStream dst, long len) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.endChecker());
-        }
-
-        @Override
-        public long readTo(@Nonnull WritableByteChannel dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.endChecker());
-        }
-
-        @Override
-        public long readTo(
-            @Nonnull WritableByteChannel dst, long len
-        ) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.endChecker());
-        }
-
-        @Override
-        public int readTo(byte @Nonnull [] dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.endChecker());
-        }
-
-        @Override
-        public int readTo(byte @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException, IORuntimeException {
-            return readTo(dst, off, len, IOChecker.endChecker());
-        }
-
-        @Override
-        public int readTo(@Nonnull ByteBuffer dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.endChecker());
-        }
-
-        @Override
-        public int readTo(@Nonnull ByteBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.endChecker());
-        }
-
-        @Override
-        public @Nonnull ByteChunk available(int len) throws IllegalArgumentException, IORuntimeException {
+        public @Nonnull ByteChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
             IOChecker.checkLen(len);
             byte[] data = IOKit.read0(src, len, bufSize, IOChecker.availableChecker());
             if (data == null) {
@@ -210,106 +182,12 @@ final class ByteInputBack {
         }
 
         @Override
-        public @Nonnull ByteChunk available() throws IORuntimeException {
+        public @Nonnull ByteChunk readAvailable() throws IORuntimeException {
             byte[] data = IOKit.read0(src, bufSize, IOChecker.availableChecker());
             if (data == null) {
                 return ByteChunk.empty(true);
             }
             return ByteChunk.of(ByteBuffer.wrap(data), false);
-        }
-
-        @Override
-        public long availableTo(@Nonnull OutputStream dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.availableChecker());
-        }
-
-        @Override
-        public long availableTo(
-            @Nonnull OutputStream dst, long len
-        ) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.availableChecker());
-        }
-
-        @Override
-        public long availableTo(@Nonnull WritableByteChannel dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.availableChecker());
-        }
-
-        @Override
-        public long availableTo(
-            @Nonnull WritableByteChannel dst, long len
-        ) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.availableChecker());
-        }
-
-        @Override
-        public int availableTo(byte @Nonnull [] dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.availableChecker());
-        }
-
-        @Override
-        public int availableTo(
-            byte @Nonnull [] dst, int off, int len
-        ) throws IndexOutOfBoundsException, IORuntimeException {
-            return readTo(dst, off, len, IOChecker.availableChecker());
-        }
-
-        @Override
-        public int availableTo(@Nonnull ByteBuffer dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.availableChecker());
-        }
-
-        @Override
-        public int availableTo(@Nonnull ByteBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.availableChecker());
-        }
-
-        private long readTo(@Nonnull OutputStream dst, ReadChecker readChecker) throws IORuntimeException {
-            return IOKit.readTo0(src, dst, bufSize, readChecker);
-        }
-
-        private long readTo(
-            @Nonnull OutputStream dst, long len, ReadChecker readChecker
-        ) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            return IOKit.readTo0(src, dst, len, bufSize, readChecker);
-        }
-
-        private long readTo(@Nonnull WritableByteChannel dst, ReadChecker readChecker) throws IORuntimeException {
-            return IOKit.readTo0(src, dst, bufSize, readChecker);
-        }
-
-        private long readTo(
-            @Nonnull WritableByteChannel dst, long len, ReadChecker readChecker
-        ) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            return IOKit.readTo0(src, dst, len, bufSize, readChecker);
-        }
-
-        private int readTo(
-            byte @Nonnull [] dst, ReadChecker readChecker
-        ) throws IORuntimeException {
-            return IOKit.readTo0(src, dst, 0, dst.length, readChecker);
-        }
-
-        private int readTo(
-            byte @Nonnull [] dst, int off, int len, ReadChecker readChecker
-        ) throws IndexOutOfBoundsException, IORuntimeException {
-            IOChecker.checkOffLen(off, len, dst.length);
-            return IOKit.readTo0(src, dst, off, len, readChecker);
-        }
-
-        private int readTo(
-            @Nonnull ByteBuffer dst, ReadChecker readChecker
-        ) throws IORuntimeException {
-            return IOKit.readTo0(src, dst, dst.remaining(), readChecker);
-        }
-
-        private int readTo(
-            @Nonnull ByteBuffer dst, int len, ReadChecker readChecker
-        ) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            return IOKit.readTo0(src, dst, len, readChecker);
         }
 
         @Override
@@ -350,7 +228,7 @@ final class ByteInputBack {
         }
     }
 
-    private static final class ByteChannelReader implements ByteInput {
+    private static final class ByteChannelReader extends AbstractByteInput {
 
         private final @Nonnull ReadableByteChannel src;
         private final int bufSize;
@@ -361,7 +239,7 @@ final class ByteInputBack {
         }
 
         @Override
-        public int ready() {
+        public int available() {
             return 0;
         }
 
@@ -406,49 +284,7 @@ final class ByteInputBack {
         }
 
         @Override
-        public long readTo(@Nonnull OutputStream dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.endChecker());
-        }
-
-        @Override
-        public long readTo(@Nonnull OutputStream dst, long len) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.endChecker());
-        }
-
-        @Override
-        public long readTo(@Nonnull WritableByteChannel dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.endChecker());
-        }
-
-        @Override
-        public long readTo(
-            @Nonnull WritableByteChannel dst, long len
-        ) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.endChecker());
-        }
-
-        @Override
-        public int readTo(byte @Nonnull [] dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.endChecker());
-        }
-
-        @Override
-        public int readTo(byte @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException, IORuntimeException {
-            return readTo(dst, off, len, IOChecker.endChecker());
-        }
-
-        @Override
-        public int readTo(@Nonnull ByteBuffer dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.endChecker());
-        }
-
-        @Override
-        public int readTo(@Nonnull ByteBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.endChecker());
-        }
-
-        @Override
-        public @Nonnull ByteChunk available(int len) throws IllegalArgumentException, IORuntimeException {
+        public @Nonnull ByteChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
             IOChecker.checkLen(len);
             ByteBuffer data = IOKit.read0(src, len, bufSize, IOChecker.availableChecker());
             if (data == null) {
@@ -458,105 +294,12 @@ final class ByteInputBack {
         }
 
         @Override
-        public @Nonnull ByteChunk available() throws IORuntimeException {
+        public @Nonnull ByteChunk readAvailable() throws IORuntimeException {
             ByteBuffer data = IOKit.read0(src, bufSize, IOChecker.availableChecker());
             if (data == null) {
                 return ByteChunk.empty(true);
             }
             return ByteChunk.of(data, false);
-        }
-
-        @Override
-        public long availableTo(@Nonnull OutputStream dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.availableChecker());
-        }
-
-        @Override
-        public long availableTo(
-            @Nonnull OutputStream dst, long len
-        ) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.availableChecker());
-        }
-
-        @Override
-        public long availableTo(@Nonnull WritableByteChannel dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.availableChecker());
-        }
-
-        @Override
-        public long availableTo(
-            @Nonnull WritableByteChannel dst, long len
-        ) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.availableChecker());
-        }
-
-        @Override
-        public int availableTo(byte @Nonnull [] dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.availableChecker());
-        }
-
-        @Override
-        public int availableTo(
-            byte @Nonnull [] dst, int off, int len
-        ) throws IndexOutOfBoundsException, IORuntimeException {
-            return readTo(dst, off, len, IOChecker.availableChecker());
-        }
-
-        @Override
-        public int availableTo(@Nonnull ByteBuffer dst) throws IORuntimeException {
-            return readTo(dst, IOChecker.availableChecker());
-        }
-
-        @Override
-        public int availableTo(@Nonnull ByteBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len, IOChecker.availableChecker());
-        }
-
-        private long readTo(@Nonnull OutputStream dst, ReadChecker readChecker) throws IORuntimeException {
-            return IOKit.readTo0(src, dst, bufSize, readChecker);
-        }
-
-        private long readTo(
-            @Nonnull OutputStream dst, long len, ReadChecker readChecker
-        ) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            return IOKit.readTo0(src, dst, len, bufSize, readChecker);
-        }
-
-        private long readTo(@Nonnull WritableByteChannel dst, ReadChecker readChecker) throws IORuntimeException {
-            return IOKit.readTo0(src, dst, bufSize, readChecker);
-        }
-
-        private long readTo(
-            @Nonnull WritableByteChannel dst, long len, ReadChecker readChecker
-        ) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            return IOKit.readTo0(src, dst, len, bufSize, readChecker);
-        }
-
-        private int readTo(
-            byte @Nonnull [] dst, ReadChecker readChecker
-        ) throws IORuntimeException {
-            return IOKit.readTo0(src, ByteBuffer.wrap(dst, 0, dst.length), readChecker);
-        }
-
-        private int readTo(
-            byte @Nonnull [] dst, int off, int len, ReadChecker readChecker
-        ) throws IndexOutOfBoundsException, IORuntimeException {
-            return IOKit.readTo0(src, ByteBuffer.wrap(dst, off, len), readChecker);
-        }
-
-        private int readTo(
-            @Nonnull ByteBuffer dst, ReadChecker readChecker
-        ) throws IORuntimeException {
-            return IOKit.readTo0(src, dst, dst.remaining(), readChecker);
-        }
-
-        private int readTo(
-            @Nonnull ByteBuffer dst, int len, ReadChecker readChecker
-        ) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            return IOKit.readTo0(src, dst, len, readChecker);
         }
 
         @Override
@@ -589,58 +332,13 @@ final class ByteInputBack {
         }
     }
 
-    private static abstract class InMemoryReader implements ByteInput {
+    private static abstract class InMemoryReader extends AbstractByteInput {
 
         @Override
-        public @Nonnull ByteChunk available(int len) throws IllegalArgumentException, IORuntimeException {
+        public @Nonnull ByteChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
             return read(len);
         }
 
-        @Override
-        public long availableTo(@Nonnull OutputStream dst) throws IORuntimeException {
-            return readTo(dst);
-        }
-
-        @Override
-        public long availableTo(
-            @Nonnull OutputStream dst, long len
-        ) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len);
-        }
-
-        @Override
-        public long availableTo(@Nonnull WritableByteChannel dst) throws IORuntimeException {
-            return readTo(dst);
-        }
-
-        @Override
-        public long availableTo(
-            @Nonnull WritableByteChannel dst, long len
-        ) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len);
-        }
-
-        @Override
-        public int availableTo(byte @Nonnull [] dst) throws IORuntimeException {
-            return readTo(dst);
-        }
-
-        @Override
-        public int availableTo(
-            byte @Nonnull [] dst, int off, int len
-        ) throws IndexOutOfBoundsException, IORuntimeException {
-            return readTo(dst, off, len);
-        }
-
-        @Override
-        public int availableTo(@Nonnull ByteBuffer dst) throws IORuntimeException {
-            return readTo(dst);
-        }
-
-        @Override
-        public int availableTo(@Nonnull ByteBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            return readTo(dst, len);
-        }
     }
 
     private static final class ByteArrayReader extends InMemoryReader {
@@ -658,7 +356,7 @@ final class ByteInputBack {
         }
 
         @Override
-        public int ready() {
+        public int available() {
             return end - pos;
         }
 
@@ -708,138 +406,7 @@ final class ByteInputBack {
         }
 
         @Override
-        public long readTo(@Nonnull OutputStream dst) throws IORuntimeException {
-            if (pos == end) {
-                return -1;
-            }
-            try {
-                int remaining = end - pos;
-                dst.write(src, pos, remaining);
-                pos += remaining;
-                return remaining;
-            } catch (IOException e) {
-                throw new IORuntimeException(e);
-            }
-        }
-
-        @Override
-        public long readTo(@Nonnull OutputStream dst, long len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (pos == end) {
-                return -1;
-            }
-            try {
-                int remaining = end - pos;
-                int actualLen = (int) Math.min(remaining, len);
-                dst.write(src, pos, actualLen);
-                pos += actualLen;
-                return actualLen;
-            } catch (IOException e) {
-                throw new IORuntimeException(e);
-            }
-        }
-
-        @Override
-        public long readTo(@Nonnull WritableByteChannel dst) throws IORuntimeException {
-            if (pos == end) {
-                return -1;
-            }
-            int remaining = end - pos;
-            ByteBuffer buf = ByteBuffer.wrap(src, pos, remaining);
-            int ret = BufferKit.readTo(buf, dst);
-            pos += ret;
-            return ret;
-        }
-
-        @Override
-        public long readTo(
-            @Nonnull WritableByteChannel dst, long len
-        ) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (pos == end) {
-                return -1;
-            }
-            int remaining = end - pos;
-            int actualLen = (int) Math.min(remaining, len);
-            ByteBuffer buf = ByteBuffer.wrap(src, pos, actualLen);
-            int ret = BufferKit.readTo(buf, dst);
-            pos += ret;
-            return ret;
-        }
-
-        @Override
-        public int readTo(byte @Nonnull [] dst) {
-            return readTo0(dst, 0, dst.length);
-        }
-
-        @Override
-        public int readTo(byte @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException {
-            IOChecker.checkOffLen(off, len, dst.length);
-            return readTo0(dst, off, len);
-        }
-
-        private int readTo0(byte @Nonnull [] dst, int off, int len) {
-            if (len == 0) {
-                return 0;
-            }
-            if (pos == end) {
-                return -1;
-            }
-            int remaining = end - pos;
-            int copySize = Math.min(remaining, len);
-            System.arraycopy(src, pos, dst, off, copySize);
-            pos += copySize;
-            return copySize;
-        }
-
-        @Override
-        public int readTo(@Nonnull ByteBuffer dst) throws IORuntimeException {
-            if (dst.remaining() == 0) {
-                return 0;
-            }
-            if (pos == end) {
-                return -1;
-            }
-            int remaining = end - pos;
-            int putSize = Math.min(remaining, dst.remaining());
-            return putTo0(dst, putSize);
-        }
-
-        @Override
-        public int readTo(@Nonnull ByteBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (dst.remaining() == 0) {
-                return 0;
-            }
-            if (pos == end) {
-                return -1;
-            }
-            int remaining = end - pos;
-            int putSize = MathKit.min(remaining, dst.remaining(), len);
-            return putTo0(dst, putSize);
-        }
-
-        private int putTo0(@Nonnull ByteBuffer dst, int putSize) throws IORuntimeException {
-            try {
-                dst.put(src, pos, putSize);
-                pos += putSize;
-                return putSize;
-            } catch (Exception e) {
-                throw new IORuntimeException(e);
-            }
-        }
-
-        @Override
-        public @Nonnull ByteChunk available() throws IORuntimeException {
+        public @Nonnull ByteChunk readAvailable() throws IORuntimeException {
             return read(end - pos);
         }
 
@@ -872,7 +439,7 @@ final class ByteInputBack {
         }
 
         @Override
-        public int ready() {
+        public int available() {
             return src.remaining();
         }
 
@@ -925,53 +492,7 @@ final class ByteInputBack {
         }
 
         @Override
-        public long readTo(@Nonnull OutputStream dst) throws IORuntimeException {
-            return BufferKit.readTo(src, dst);
-        }
-
-        @Override
-        public long readTo(@Nonnull OutputStream dst, long len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            int actualLen = (int) Math.min(Integer.MAX_VALUE, len);
-            return BufferKit.readTo0(src, dst, actualLen);
-        }
-
-        @Override
-        public long readTo(@Nonnull WritableByteChannel dst) throws IORuntimeException {
-            return BufferKit.readTo(src, dst);
-        }
-
-        @Override
-        public long readTo(
-            @Nonnull WritableByteChannel dst, long len
-        ) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            int actualLen = (int) Math.min(Integer.MAX_VALUE, len);
-            return BufferKit.readTo0(src, dst, actualLen);
-        }
-
-        @Override
-        public int readTo(byte @Nonnull [] dst) {
-            return BufferKit.readTo(src, dst);
-        }
-
-        @Override
-        public int readTo(byte @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException {
-            return BufferKit.readTo(src, dst, off, len);
-        }
-
-        @Override
-        public int readTo(@Nonnull ByteBuffer dst) throws IORuntimeException {
-            return BufferKit.readTo(src, dst);
-        }
-
-        @Override
-        public int readTo(@Nonnull ByteBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            return BufferKit.readTo(src, dst, len);
-        }
-
-        @Override
-        public @Nonnull ByteChunk available() throws IORuntimeException {
+        public @Nonnull ByteChunk readAvailable() throws IORuntimeException {
             return read(src.remaining());
         }
 
@@ -999,7 +520,7 @@ final class ByteInputBack {
         }
     }
 
-    private static final class LimitedReader implements ByteInput {
+    private static final class LimitedReader extends AbstractByteInput {
 
         private final @Nonnull ByteInput src;
         private final long limit;
@@ -1013,8 +534,8 @@ final class ByteInputBack {
         }
 
         @Override
-        public int ready() throws IORuntimeException {
-            return Math.min(src.ready(), MathKit.safeInt(limit - pos));
+        public int available() throws IORuntimeException {
+            return Math.min(src.available(), MathKit.safeInt(limit - pos));
         }
 
         @Override
@@ -1047,245 +568,13 @@ final class ByteInputBack {
         }
 
         @Override
-        public long readTo(@Nonnull OutputStream dst) throws IORuntimeException {
-            if (pos >= limit) {
-                return -1;
-            }
-            long readSize = src.readTo(dst, limit - pos);
-            if (readSize < 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public long readTo(@Nonnull OutputStream dst, long len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (pos >= limit) {
-                return -1;
-            }
-            int actualLen = (int) Math.min(len, limit - pos);
-            long readSize = src.readTo(dst, actualLen);
-            if (readSize < 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public long readTo(@Nonnull WritableByteChannel dst) throws IORuntimeException {
-            if (pos >= limit) {
-                return -1;
-            }
-            long readSize = src.readTo(dst, limit - pos);
-            if (readSize < 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public long readTo(
-            @Nonnull WritableByteChannel dst, long len
-        ) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (pos >= limit) {
-                return -1;
-            }
-            int actualLen = (int) Math.min(len, limit - pos);
-            long readSize = src.readTo(dst, actualLen);
-            if (readSize < 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public int readTo(byte @Nonnull [] dst) throws IORuntimeException {
-            return readTo(dst, 0, dst.length);
-        }
-
-        @Override
-        public int readTo(
-            byte @Nonnull [] dst, int off, int len
-        ) throws IndexOutOfBoundsException, IORuntimeException {
-            IOChecker.checkOffLen(off, len, dst.length);
-            if (len == 0) {
-                return 0;
-            }
-            if (pos >= limit) {
-                return -1;
-            }
-            int actualLen = (int) Math.min(len, limit - pos);
-            int readSize = src.readTo(dst, off, actualLen);
-            if (readSize < 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public int readTo(@Nonnull ByteBuffer dst) throws IORuntimeException {
-            return readTo(dst, dst.remaining());
-        }
-
-        @Override
-        public int readTo(@Nonnull ByteBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (!dst.hasRemaining()) {
-                return 0;
-            }
-            if (pos >= limit) {
-                return -1;
-            }
-            int actualLen = (int) MathKit.min(len, limit - pos, dst.remaining());
-            int readSize = src.readTo(dst, actualLen);
-            if (readSize < 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public @Nonnull ByteChunk available(int len) throws IllegalArgumentException, IORuntimeException {
+        public @Nonnull ByteChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
             return read(len, true);
         }
 
         @Override
-        public @Nonnull ByteChunk available() throws IORuntimeException {
-            return available(MathKit.safeInt(limit - pos));
-        }
-
-        @Override
-        public long availableTo(@Nonnull OutputStream dst) throws IORuntimeException {
-            if (pos >= limit) {
-                return -1;
-            }
-            long readSize = src.availableTo(dst, limit - pos);
-            if (readSize <= 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public long availableTo(
-            @Nonnull OutputStream dst, long len
-        ) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (pos >= limit) {
-                return -1;
-            }
-            int actualLen = (int) Math.min(len, limit - pos);
-            long readSize = src.availableTo(dst, actualLen);
-            if (readSize <= 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public long availableTo(@Nonnull WritableByteChannel dst) throws IORuntimeException {
-            if (pos >= limit) {
-                return -1;
-            }
-            long readSize = src.availableTo(dst, limit - pos);
-            if (readSize <= 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public long availableTo(
-            @Nonnull WritableByteChannel dst, long len
-        ) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (pos >= limit) {
-                return -1;
-            }
-            int actualLen = (int) Math.min(len, limit - pos);
-            long readSize = src.availableTo(dst, actualLen);
-            if (readSize <= 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public int availableTo(byte @Nonnull [] dst) throws IORuntimeException {
-            return availableTo(dst, 0, dst.length);
-        }
-
-        @Override
-        public int availableTo(
-            byte @Nonnull [] dst, int off, int len
-        ) throws IndexOutOfBoundsException, IORuntimeException {
-            IOChecker.checkOffLen(off, len, dst.length);
-            if (len == 0) {
-                return 0;
-            }
-            if (pos >= limit) {
-                return -1;
-            }
-            int actualLen = (int) Math.min(len, limit - pos);
-            int readSize = src.availableTo(dst, off, actualLen);
-            if (readSize <= 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
-        }
-
-        @Override
-        public int availableTo(@Nonnull ByteBuffer dst) throws IORuntimeException {
-            return availableTo(dst, dst.remaining());
-        }
-
-        @Override
-        public int availableTo(@Nonnull ByteBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
-            if (len == 0) {
-                return 0;
-            }
-            if (!dst.hasRemaining()) {
-                return 0;
-            }
-            if (pos >= limit) {
-                return -1;
-            }
-            int actualLen = (int) MathKit.min(len, limit - pos, dst.remaining());
-            int readSize = src.availableTo(dst, actualLen);
-            if (readSize <= 0) {
-                return readSize;
-            }
-            pos += readSize;
-            return readSize;
+        public @Nonnull ByteChunk readAvailable() throws IORuntimeException {
+            return readAvailable(MathKit.safeInt(limit - pos));
         }
 
         private @Nonnull ByteChunk read(
@@ -1299,7 +588,7 @@ final class ByteInputBack {
                 return ByteChunk.empty(true);
             }
             int maxLen = (int) Math.min(len, limit - pos);
-            ByteChunk segment = available ? src.available(maxLen) : src.read(maxLen);
+            ByteChunk segment = available ? src.readAvailable(maxLen) : src.read(maxLen);
             pos += segment.data().remaining();
             if (!segment.end()) {
                 if (pos >= limit) {
@@ -1405,7 +694,7 @@ final class ByteInputBack {
 
         @Override
         public int available() {
-            return in.ready();
+            return in.available();
         }
     }
 

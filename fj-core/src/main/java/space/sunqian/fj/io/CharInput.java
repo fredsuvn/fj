@@ -167,7 +167,7 @@ public interface CharInput extends RuntimeCloseable {
      * @return the chars number this input is ready to be read, may be {@code 0}
      * @throws IORuntimeException if an I/O error occurs
      */
-    int ready() throws IORuntimeException;
+    int available() throws IORuntimeException;
 
     /**
      * Reads and returns the next specified length of data chunk. This method reads continuously until the read number
@@ -330,7 +330,7 @@ public interface CharInput extends RuntimeCloseable {
      * @throws IORuntimeException       if an I/O error occurs
      */
     @Nonnull
-    CharChunk available(int len) throws IllegalArgumentException, IORuntimeException;
+    CharChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException;
 
     /**
      * Reads and returns the next available data chunk. This method reads continuously until no data is immediately
@@ -344,7 +344,7 @@ public interface CharInput extends RuntimeCloseable {
      * @throws IORuntimeException if an I/O error occurs
      */
     @Nonnull
-    CharChunk available() throws IORuntimeException;
+    CharChunk readAvailable() throws IORuntimeException;
 
     /**
      * Reads available data into the specified appender, until no data is immediately available, returns the actual
@@ -359,7 +359,7 @@ public interface CharInput extends RuntimeCloseable {
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
-    long availableTo(@Nonnull Appendable dst) throws IORuntimeException;
+    long drainTo(@Nonnull Appendable dst) throws IORuntimeException;
 
     /**
      * Reads a specified length of data into the specified appender, until the read number reaches the specified length
@@ -377,7 +377,7 @@ public interface CharInput extends RuntimeCloseable {
      * @throws IllegalArgumentException if the specified length is illegal
      * @throws IORuntimeException       if an I/O error occurs
      */
-    long availableTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException;
+    long drainTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException;
 
     /**
      * Reads available data from this input into the destination array, until the read number reaches the array's
@@ -391,7 +391,7 @@ public interface CharInput extends RuntimeCloseable {
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
-    int availableTo(char @Nonnull [] dst) throws IORuntimeException;
+    int drainTo(char @Nonnull [] dst) throws IORuntimeException;
 
     /**
      * Reads a specified length of data from this input into the destination array, starting at the specified offset,
@@ -409,7 +409,7 @@ public interface CharInput extends RuntimeCloseable {
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
      */
-    int availableTo(char @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException, IORuntimeException;
+    int drainTo(char @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException, IORuntimeException;
 
     /**
      * Reads available data from this input into the destination buffer, until reaches the end of the buffer or no data
@@ -425,7 +425,7 @@ public interface CharInput extends RuntimeCloseable {
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
-    int availableTo(@Nonnull CharBuffer dst) throws IORuntimeException;
+    int drainTo(@Nonnull CharBuffer dst) throws IORuntimeException;
 
     /**
      * Reads a specified length of data from this input into the destination buffer, until the read number reaches the
@@ -444,7 +444,7 @@ public interface CharInput extends RuntimeCloseable {
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
      */
-    int availableTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException;
+    int drainTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException;
 
     /**
      * Returns whether this input supports the {@link #mark()} and {@link #reset()} methods.
@@ -493,9 +493,8 @@ public interface CharInput extends RuntimeCloseable {
      * @return this input as a new {@link CharInput} of which readable number is limited to the specified limit
      * @throws IllegalArgumentException if the limit argument is negative
      */
-    default @Nonnull CharInput limit(long limit) throws IllegalArgumentException {
-        return CharInputBack.limit(this, limit);
-    }
+    @Nonnull
+    CharInput limit(long limit) throws IllegalArgumentException;
 
     /**
      * Returns a {@link Reader} that represents this input. Its content and status are shared with this input.

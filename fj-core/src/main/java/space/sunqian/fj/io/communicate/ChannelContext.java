@@ -2,13 +2,14 @@ package space.sunqian.fj.io.communicate;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.io.IOKit;
+import space.sunqian.fj.io.RuntimeCloseable;
 
 import java.nio.channels.ByteChannel;
 
 /**
  * Represents context of an underlying channel (can be accessed by {@link #channel()}) for IO Communication. This
- * interface extends {@link ChannelReader} and {@link ChannelWriter}, providing a unified interface for reading and
- * writing data to the connected remote endpoint.
+ * interface extends {@link ChannelReader}, {@link ChannelWriter} and {@link RuntimeCloseable}, providing a unified
+ * interface for reading and writing data to the connected remote endpoint.
  * <p>
  * ChannelContext is typically used in callbacks of {@link ChannelHandler}. All callbacks triggered by events from the
  * same underlying channel will use the same {@link ChannelContext} instance, ensuring consistent access to
@@ -19,7 +20,8 @@ import java.nio.channels.ByteChannel;
  * @implNote The default I/O methods of this interface use {@link IOKit} to read and write data from the underlying
  * channel, inherited from {@link ChannelReader} and {@link ChannelWriter}.
  */
-public interface ChannelContext<C extends ByteChannel> extends ChannelReader<C>, ChannelWriter<C> {
+public interface ChannelContext<C extends ByteChannel> extends
+    ChannelReader<C>, ChannelWriter<C>, RuntimeCloseable {
 
     /**
      * Returns the underlying channel of this context.

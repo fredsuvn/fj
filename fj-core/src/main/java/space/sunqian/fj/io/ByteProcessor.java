@@ -322,10 +322,19 @@ public interface ByteProcessor {
      * @return the processing result as a new string
      * @throws IORuntimeException if an I/O error occurs
      * @see #toByteArray()
-     * @see #toString(Charset)
+     * @see #asString(Charset)
      */
     @Nonnull
-    String toString() throws IORuntimeException;
+    String asString() throws IORuntimeException;
+
+    /**
+     * Returns a short description of this processor. This method does not consume the data source.
+     *
+     * @return a short description of this processor
+     */
+    @Override
+    @Nonnull
+    String toString();
 
     /**
      * Starts the processing, and returns the result as a new string with the specified charset. This method is
@@ -343,7 +352,7 @@ public interface ByteProcessor {
      * @throws IORuntimeException if an I/O error occurs
      * @see #toByteArray()
      */
-    default @Nonnull String toString(@Nonnull Charset charset) throws IORuntimeException {
+    default @Nonnull String asString(@Nonnull Charset charset) throws IORuntimeException {
         return new String(toByteArray(), charset);
     }
 

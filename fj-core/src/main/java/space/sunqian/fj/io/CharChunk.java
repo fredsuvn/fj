@@ -10,7 +10,7 @@ import java.nio.CharBuffer;
  *
  * @author sunqian
  */
-public interface CharChunk extends Cloneable {
+public interface CharChunk {
 
     /**
      * Returns a new {@link CharChunk} with the given data and end flag.
@@ -55,13 +55,23 @@ public interface CharChunk extends Cloneable {
 
     /**
      * Returns the remaining data as a new char array from the {@link #data()}. This method never returns {@code null},
-     * but can return an empty array.
+     * but can return an empty array. The position of the {@link #data()} will not be changed.
+     *
+     * @return the remaining data as a new char array from the {@link #data()}
+     */
+    default char @Nonnull [] array() {
+        return BufferKit.copyContent(data());
+    }
+
+    /**
+     * Reads and returns the remaining data as a new char array from the {@link #data()}. This method never returns
+     * {@code null}, but can return an empty array.
      * <p>
      * The buffer's position increments by the actual read number.
      *
      * @return the remaining data as a new char array from the {@link #data()}
      */
-    default char @Nonnull [] array() {
+    default char @Nonnull [] readArray() {
         char[] ret = BufferKit.read(data());
         return ret == null ? new char[0] : ret;
     }

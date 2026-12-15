@@ -29,6 +29,8 @@
  *     <li>{@link AbstractReader}</li>
  *     <li>{@link AbstractOutputStream}</li>
  *     <li>{@link AbstractWriter}</li>
+ *     <li>{@link AbstractByteInput}</li>
+ *     <li>{@link AbstractCharInput}</li>
  * </ul>
  * Subpackages:
  * <ul>
@@ -36,4 +38,3 @@
  * </ul>
  */
 package space.sunqian.fj.io;
-

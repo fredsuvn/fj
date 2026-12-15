@@ -10,7 +10,7 @@ import java.nio.ByteBuffer;
  *
  * @author sunqian
  */
-public interface ByteChunk extends Cloneable {
+public interface ByteChunk {
 
     /**
      * Returns a new {@link ByteChunk} with the given data and end flag.
@@ -55,13 +55,23 @@ public interface ByteChunk extends Cloneable {
 
     /**
      * Returns the remaining data as a new byte array from the {@link #data()}. This method never returns {@code null},
-     * but can return an empty array.
+     * but can return an empty array. The position of the {@link #data()} will not be changed.
+     *
+     * @return the remaining data as a new byte array from the {@link #data()}
+     */
+    default byte @Nonnull [] array() {
+        return BufferKit.copyContent(data());
+    }
+
+    /**
+     * Reads and returns the remaining data as a new byte array from the {@link #data()}. This method never returns
+     * {@code null}, but can return an empty array.
      * <p>
      * The buffer's position increments by the actual read number.
      *
      * @return the remaining data as a new byte array from the {@link #data()}
      */
-    default byte @Nonnull [] array() {
+    default byte @Nonnull [] readArray() {
         byte[] ret = BufferKit.read(data());
         return ret == null ? new byte[0] : ret;
     }

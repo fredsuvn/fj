@@ -115,8 +115,13 @@ final class ByteProcessorBack implements ByteProcessor {
     }
 
     @Override
-    public @Nonnull String toString() {
+    public @Nonnull String asString() {
         return new String(toByteArray(), CharsKit.defaultCharset());
+    }
+
+    @Override
+    public @Nonnull String toString() {
+        return "ByteProcessor{readLimit=" + readLimit + ", readBlockSize=" + readBlockSize + "}";
     }
 
     private long process(@Nonnull Object dst, @Nonnull List<@Nonnull ByteTransformer> transformers) throws Exception {
