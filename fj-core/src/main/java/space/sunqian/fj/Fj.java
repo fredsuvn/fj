@@ -340,7 +340,7 @@ public final class Fj {
      *     T ret = action.call();
      *     return Ret.of(ret);
      * } catch (Throwable e) {
-     *     return Ret.of(e);
+     *     return Ret.ofThrowable(e);
      * }
      * }</pre>
      *
@@ -353,7 +353,7 @@ public final class Fj {
             T ret = action.call();
             return Ret.of(ret);
         } catch (Throwable e) {
-            return Ret.of(e);
+            return Ret.ofThrowable(e);
         }
     }
 

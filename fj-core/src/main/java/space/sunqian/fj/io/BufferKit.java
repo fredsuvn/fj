@@ -1058,7 +1058,7 @@ public final class BufferKit {
      * @throws IORuntimeException if an I/O error occurs
      */
     public static int process(
-        @Nonnull ByteBuffer src, @Nonnull ByteBuffer dst, @Nonnull ByteArrayOperator operator
+        @Nonnull ByteBuffer src, @Nonnull ByteBuffer dst, @Nonnull ByteArrayOps operator
     ) throws IORuntimeException {
         try {
             int len = src.remaining();
@@ -1133,7 +1133,7 @@ public final class BufferKit {
      * @throws IORuntimeException if an I/O error occurs
      */
     public static int process(
-        @Nonnull CharBuffer src, @Nonnull CharBuffer dst, @Nonnull CharArrayOperator operator
+        @Nonnull CharBuffer src, @Nonnull CharBuffer dst, @Nonnull CharArrayOps operator
     ) throws IORuntimeException {
         try {
             int len = src.remaining();

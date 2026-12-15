@@ -50,7 +50,7 @@
  *
  * <pre>{@code
  * Ret<String> ret = Ret.of("foo");
- * Ret<String> err = Ret.of(new IllegalStateException("boom"));
+ * Ret<String> err = Ret.ofThrowable(new IllegalStateException("boom"));
  * }</pre>
  *
  * <h2>Utilities</h2>

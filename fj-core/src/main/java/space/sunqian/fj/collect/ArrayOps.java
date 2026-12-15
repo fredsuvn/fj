@@ -7,16 +7,16 @@ import space.sunqian.annotation.Nonnull;
  *
  * @author sunqian
  */
-public interface ArrayOperator {
+public interface ArrayOps {
 
     /**
-     * Returns an {@code ArrayOperator} for the given array type.
+     * Returns an {@code ArrayOps} for the given array type.
      *
      * @param arrayType the array type
-     * @return an {@code ArrayOperator} for the given array type
+     * @return an {@code ArrayOps} for the given array type
      * @throws IllegalArgumentException if the given array type is not an array type
      */
-    static @Nonnull ArrayOperator of(@Nonnull Class<?> arrayType) throws IllegalArgumentException {
+    static @Nonnull ArrayOps of(@Nonnull Class<?> arrayType) throws IllegalArgumentException {
         return ArrayBack.operator(arrayType);
     }
 

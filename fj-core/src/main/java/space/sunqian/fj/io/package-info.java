@@ -22,6 +22,8 @@
  *     <li>{@link ByteTransformer}</li>
  *     <li>{@link CharProcessor}</li>
  *     <li>{@link CharTransformer}</li>
+ *     <li>{@link ByteArrayOps}</li>
+ *     <li>{@link CharArrayOps}</li>
  * </ul>
  * These abstract classes are used to implement IO streams with minimal effort.
  * <ul>

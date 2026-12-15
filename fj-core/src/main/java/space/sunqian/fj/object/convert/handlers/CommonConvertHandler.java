@@ -9,7 +9,7 @@ import space.sunqian.fj.base.number.NumberFormatter;
 import space.sunqian.fj.base.number.NumberKit;
 import space.sunqian.fj.base.option.Option;
 import space.sunqian.fj.collect.ArrayKit;
-import space.sunqian.fj.collect.ArrayOperator;
+import space.sunqian.fj.collect.ArrayOps;
 import space.sunqian.fj.collect.CollectKit;
 import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.collect.MapGenerator;
@@ -301,11 +301,11 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
             @SuppressWarnings("PatternVariableCanBeUsed")
             Class<?> srcClass = (Class<?>) srcType;
             if (srcClass.isArray()) {
-                ArrayOperator srcOperator = ArrayOperator.of(srcClass);
+                ArrayOps srcOperator = ArrayOps.of(srcClass);
                 int length = srcOperator.length(src);
                 Object newArray = ArrayKit.newArray(target.getComponentType(), length);
                 Class<?> srcComponentType = srcClass.getComponentType();
-                ArrayOperator targetOperator = ArrayOperator.of(target);
+                ArrayOps targetOperator = ArrayOps.of(target);
                 for (int i = 0; i < length; i++) {
                     Object srcElement = srcOperator.get(src, i);
                     Object targetElement = converter.convert(
@@ -332,7 +332,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
         }
         int size = srcCollection.size();
         Object newArray = ArrayKit.newArray(target.getComponentType(), size);
-        ArrayOperator targetOperator = ArrayOperator.of(target);
+        ArrayOps targetOperator = ArrayOps.of(target);
         int i = 0;
         for (Object srcElement : srcCollection) {
             Object targetElement = converter.convert(srcElement, srcComponentType, targetComponentType, options);
@@ -353,7 +353,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
             @SuppressWarnings("PatternVariableCanBeUsed")
             Class<?> srcClass = (Class<?>) srcType;
             if (srcClass.isArray()) {
-                ArrayOperator srcOperator = ArrayOperator.of(srcClass);
+                ArrayOps srcOperator = ArrayOps.of(srcClass);
                 int size = srcOperator.length(src);
                 Collection<Object> newCollection = collectionFunc.apply(size);
                 Class<?> srcComponentType = srcClass.getComponentType();

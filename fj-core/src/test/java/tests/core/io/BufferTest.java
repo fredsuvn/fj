@@ -11,8 +11,8 @@ import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.io.BufferKit;
-import space.sunqian.fj.io.ByteArrayOperator;
-import space.sunqian.fj.io.CharArrayOperator;
+import space.sunqian.fj.io.ByteArrayOps;
+import space.sunqian.fj.io.CharArrayOps;
 import space.sunqian.fj.io.IORuntimeException;
 
 import java.io.ByteArrayOutputStream;
@@ -582,7 +582,7 @@ public class BufferTest {
     }
 
     private void testByteProcess(int size) {
-        ByteArrayOperator operator = (src, srcOff, dst, dstOff, len) -> {
+        ByteArrayOps operator = (src, srcOff, dst, dstOff, len) -> {
             System.arraycopy(src, srcOff, dst, dstOff, len);
             System.arraycopy(src, srcOff, dst, dstOff + len, len);
             return len * 2;
@@ -637,7 +637,7 @@ public class BufferTest {
     }
 
     private void testCharProcess(int size) {
-        CharArrayOperator operator = (src, srcOff, dst, dstOff, len) -> {
+        CharArrayOps operator = (src, srcOff, dst, dstOff, len) -> {
             System.arraycopy(src, srcOff, dst, dstOff, len);
             System.arraycopy(src, srcOff, dst, dstOff + len, len);
             return len * 2;

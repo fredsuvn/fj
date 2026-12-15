@@ -1,16 +1,16 @@
 package tests.core.collect;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.collect.ArrayOperator;
+import space.sunqian.fj.collect.ArrayOps;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class ArrayOperatorTest {
+public class ArrayOpsTest {
 
     @Test
-    public void testBooleanArrayOperator() {
-        ArrayOperator operator = ArrayOperator.of(boolean[].class);
+    public void testBooleanArrayOps() {
+        ArrayOps operator = ArrayOps.of(boolean[].class);
         boolean[] array = new boolean[]{true};
         assertEquals(true, operator.get(array, 0));
         operator.set(array, 0, false);
@@ -23,8 +23,8 @@ public class ArrayOperatorTest {
     }
 
     @Test
-    public void testByteArrayOperator() {
-        ArrayOperator operator = ArrayOperator.of(byte[].class);
+    public void testByteArrayOps() {
+        ArrayOps operator = ArrayOps.of(byte[].class);
         byte[] array = new byte[]{6};
         assertEquals((byte) 6, operator.get(array, 0));
         operator.set(array, 0, (byte) 9);
@@ -37,8 +37,8 @@ public class ArrayOperatorTest {
     }
 
     @Test
-    public void testShortArrayOperator() {
-        ArrayOperator operator = ArrayOperator.of(short[].class);
+    public void testShortArrayOps() {
+        ArrayOps operator = ArrayOps.of(short[].class);
         short[] array = new short[]{6};
         assertEquals((short) 6, operator.get(array, 0));
         operator.set(array, 0, (short) 9);
@@ -51,8 +51,8 @@ public class ArrayOperatorTest {
     }
 
     @Test
-    public void testCharArrayOperator() {
-        ArrayOperator operator = ArrayOperator.of(char[].class);
+    public void testCharArrayOps() {
+        ArrayOps operator = ArrayOps.of(char[].class);
         char[] array = new char[]{6};
         assertEquals((char) 6, operator.get(array, 0));
         operator.set(array, 0, (char) 9);
@@ -65,8 +65,8 @@ public class ArrayOperatorTest {
     }
 
     @Test
-    public void testIntArrayOperator() {
-        ArrayOperator operator = ArrayOperator.of(int[].class);
+    public void testIntArrayOps() {
+        ArrayOps operator = ArrayOps.of(int[].class);
         int[] array = new int[]{6};
         assertEquals((int) 6, operator.get(array, 0));
         operator.set(array, 0, (int) 9);
@@ -79,8 +79,8 @@ public class ArrayOperatorTest {
     }
 
     @Test
-    public void testLongArrayOperator() {
-        ArrayOperator operator = ArrayOperator.of(long[].class);
+    public void testLongArrayOps() {
+        ArrayOps operator = ArrayOps.of(long[].class);
         long[] array = new long[]{6};
         assertEquals((long) 6, operator.get(array, 0));
         operator.set(array, 0, (long) 9);
@@ -93,8 +93,8 @@ public class ArrayOperatorTest {
     }
 
     @Test
-    public void testFloatArrayOperator() {
-        ArrayOperator operator = ArrayOperator.of(float[].class);
+    public void testFloatArrayOps() {
+        ArrayOps operator = ArrayOps.of(float[].class);
         float[] array = new float[]{6};
         assertEquals((float) 6, operator.get(array, 0));
         operator.set(array, 0, (float) 9);
@@ -107,8 +107,8 @@ public class ArrayOperatorTest {
     }
 
     @Test
-    public void testDoubleArrayOperator() {
-        ArrayOperator operator = ArrayOperator.of(double[].class);
+    public void testDoubleArrayOps() {
+        ArrayOps operator = ArrayOps.of(double[].class);
         double[] array = new double[]{6};
         assertEquals((double) 6, operator.get(array, 0));
         operator.set(array, 0, (double) 9);
@@ -121,8 +121,8 @@ public class ArrayOperatorTest {
     }
 
     @Test
-    public void testObjectArrayOperator() {
-        ArrayOperator operator = ArrayOperator.of(Object[].class);
+    public void testObjectArrayOps() {
+        ArrayOps operator = ArrayOps.of(Object[].class);
         Object[] array = new Object[]{6};
         assertEquals((Object) 6, operator.get(array, 0));
         operator.set(array, 0, (Object) 9);
@@ -136,6 +136,6 @@ public class ArrayOperatorTest {
 
     @Test
     public void testInvalidType() {
-        assertThrows(IllegalArgumentException.class, () -> ArrayOperator.of(String.class));
+        assertThrows(IllegalArgumentException.class, () -> ArrayOps.of(String.class));
     }
 }

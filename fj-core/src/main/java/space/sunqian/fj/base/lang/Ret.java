@@ -13,8 +13,8 @@ import java.util.function.Function;
  * returns the value, or delegates the error to the given handler.
  * <p>
  * Implementations may resolve their result lazily, for example when the call runs asynchronously. Equality is defined
- * by the implementation; the instances created by {@link #of(Object)} and {@link #of(Throwable)} compare their values
- * and errors.
+ * by the implementation; the instances created by {@link #of(Object)} and {@link #ofThrowable(Throwable)} compare
+ * their values and errors.
  *
  * @param <T> the type of the return value
  * @author sunqian
@@ -22,7 +22,8 @@ import java.util.function.Function;
 public interface Ret<T> {
 
     /**
-     * Returns a result holding the given return value.
+     * Returns a result holding the given return value. A {@link Throwable} passed as the value is held as a return
+     * value; use {@link #ofThrowable(Throwable)} to create a result holding an error.
      *
      * @param value the given return value
      * @param <T>   the type of the return value
@@ -33,13 +34,14 @@ public interface Ret<T> {
     }
 
     /**
-     * Returns a result holding the given error.
+     * Returns a result holding the given error. This method differs from {@link #of(Object)} in that the given
+     * throwable is held as an error instead of a return value.
      *
      * @param error the given error
      * @param <T>   the type of the return value
      * @return a result holding the given error
      */
-    static <T> @Nonnull Ret<T> of(@Nonnull Throwable error) {
+    static <T> @Nonnull Ret<T> ofThrowable(@Nonnull Throwable error) {
         return RetBack.ofError(error);
     }
 

@@ -2,7 +2,7 @@ package space.sunqian.fj.utils.codec;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.io.BufferKit;
-import space.sunqian.fj.io.ByteArrayOperator;
+import space.sunqian.fj.io.ByteArrayOps;
 import space.sunqian.fj.io.IORuntimeException;
 
 import java.nio.ByteBuffer;
@@ -59,7 +59,7 @@ public final class Base64Kit {
         return strict ? DecoderImpl.STRICT : DecoderImpl.LOOSE;
     }
 
-    private static final class EncoderImpl implements Encoder, ByteArrayOperator {
+    private static final class EncoderImpl implements Encoder, ByteArrayOps {
 
         private static final @Nonnull EncoderImpl BASE_PADDING = new EncoderImpl(false, true);
         private static final @Nonnull EncoderImpl BASE_NO_PADDING = new EncoderImpl(false, false);
@@ -154,7 +154,7 @@ public final class Base64Kit {
         }
     }
 
-    private static final class DecoderImpl implements Decoder, ByteArrayOperator {
+    private static final class DecoderImpl implements Decoder, ByteArrayOps {
 
         private static final @Nonnull DecoderImpl STRICT = new DecoderImpl(true);
         private static final @Nonnull DecoderImpl LOOSE = new DecoderImpl(false);

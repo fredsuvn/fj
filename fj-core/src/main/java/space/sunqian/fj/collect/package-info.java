@@ -16,7 +16,7 @@
  * </ul>
  * Interfaces:
  * <ul>
- *     <li>{@link ArrayOperator}: uniform element access to an array;</li>
+ *     <li>{@link ArrayOps}: uniform element access to an array;</li>
  *     <li>{@link ArraySlice}: a view of an array;</li>
  *     <li>{@link ListGenerator}: creates a list with a given initial capacity;</li>
  *     <li>{@link SetGenerator}: creates a set with a given initial capacity;</li>

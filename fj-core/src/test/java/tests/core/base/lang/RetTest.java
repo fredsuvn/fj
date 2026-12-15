@@ -21,7 +21,7 @@ public class RetTest {
     @Test
     public void testError() {
         IllegalStateException error = new IllegalStateException("boom");
-        Ret<String> ret = Ret.of(error);
+        Ret<String> ret = Ret.ofThrowable(error);
         assertThrows(WrappedException.class, ret::get);
         assertEquals("fallback", ret.get(e -> "fallback"));
         assertEquals("err:" + error, ret.toString());
@@ -36,12 +36,12 @@ public class RetTest {
         assertNotEquals(Ret.of("foo"), Ret.of("bar"));
         assertNotEquals(Ret.of("foo"), "foo");
         Throwable error = new IllegalStateException("boom");
-        Ret<String> errorRet = Ret.of(error);
+        Ret<String> errorRet = Ret.ofThrowable(error);
         assertEquals(errorRet, errorRet);
-        assertEquals(Ret.of(error), Ret.of(error));
-        assertEquals(Ret.of(error).hashCode(), Ret.of(error).hashCode());
-        assertNotEquals(Ret.of(error), Ret.of(new IllegalStateException("boom")));
-        assertNotEquals(Ret.of(error), Ret.of("foo"));
-        assertNotEquals(Ret.of("foo"), Ret.of(error));
+        assertEquals(Ret.ofThrowable(error), Ret.ofThrowable(error));
+        assertEquals(Ret.ofThrowable(error).hashCode(), Ret.ofThrowable(error).hashCode());
+        assertNotEquals(Ret.ofThrowable(error), Ret.ofThrowable(new IllegalStateException("boom")));
+        assertNotEquals(Ret.ofThrowable(error), Ret.of("foo"));
+        assertNotEquals(Ret.of("foo"), Ret.ofThrowable(error));
     }
 }

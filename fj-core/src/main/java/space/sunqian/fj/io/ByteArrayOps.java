@@ -8,11 +8,11 @@ import java.nio.ByteBuffer;
  * This interface defines a method for processing data from a source array and writing the result into a destination. It
  * is typically used to simplify the operation of processing between {@link ByteBuffer}s: there is no need to worry
  * about whether the {@link ByteBuffer} has an underlying array, some methods will automatically process it, such as
- * {@link BufferKit#process(ByteBuffer, ByteBuffer, ByteArrayOperator)}.
+ * {@link BufferKit#process(ByteBuffer, ByteBuffer, ByteArrayOps)}.
  *
  * @author sunqian
  */
-public interface ByteArrayOperator {
+public interface ByteArrayOps {
 
     /**
      * Processes the specified length of data from the source array starting at the specified offset, and writes the

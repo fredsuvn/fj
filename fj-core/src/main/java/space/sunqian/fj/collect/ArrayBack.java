@@ -4,38 +4,38 @@ import space.sunqian.annotation.Nonnull;
 
 final class ArrayBack {
 
-    static @Nonnull ArrayOperator operator(@Nonnull Class<?> arrayType) throws IllegalArgumentException {
+    static @Nonnull ArrayOps operator(@Nonnull Class<?> arrayType) throws IllegalArgumentException {
         if (!arrayType.isArray()) {
             throw new IllegalArgumentException("Not an array type: " + arrayType.getTypeName() + ".");
         }
         if (boolean[].class.equals(arrayType)) {
-            return BooleanArrayOperator.INST;
+            return BooleanArrayOps.INST;
         }
         if (byte[].class.equals(arrayType)) {
-            return ByteArrayOperator.INST;
+            return ByteArrayOps.INST;
         }
         if (short[].class.equals(arrayType)) {
-            return ShortArrayOperator.INST;
+            return ShortArrayOps.INST;
         }
         if (char[].class.equals(arrayType)) {
-            return CharArrayOperator.INST;
+            return CharArrayOps.INST;
         }
         if (int[].class.equals(arrayType)) {
-            return IntArrayOperator.INST;
+            return IntArrayOps.INST;
         }
         if (long[].class.equals(arrayType)) {
-            return LongArrayOperator.INST;
+            return LongArrayOps.INST;
         }
         if (float[].class.equals(arrayType)) {
-            return FloatArrayOperator.INST;
+            return FloatArrayOps.INST;
         }
         if (double[].class.equals(arrayType)) {
-            return DoubleArrayOperator.INST;
+            return DoubleArrayOps.INST;
         }
-        return ObjectArrayOperator.INST;
+        return ObjectArrayOps.INST;
     }
 
-    enum BooleanArrayOperator implements ArrayOperator {
+    enum BooleanArrayOps implements ArrayOps {
 
         INST;
 
@@ -55,7 +55,7 @@ final class ArrayBack {
         }
     }
 
-    enum ByteArrayOperator implements ArrayOperator {
+    enum ByteArrayOps implements ArrayOps {
 
         INST;
 
@@ -75,7 +75,7 @@ final class ArrayBack {
         }
     }
 
-    enum ShortArrayOperator implements ArrayOperator {
+    enum ShortArrayOps implements ArrayOps {
 
         INST;
 
@@ -95,7 +95,7 @@ final class ArrayBack {
         }
     }
 
-    enum CharArrayOperator implements ArrayOperator {
+    enum CharArrayOps implements ArrayOps {
 
         INST;
 
@@ -115,7 +115,7 @@ final class ArrayBack {
         }
     }
 
-    enum IntArrayOperator implements ArrayOperator {
+    enum IntArrayOps implements ArrayOps {
 
         INST;
 
@@ -135,7 +135,7 @@ final class ArrayBack {
         }
     }
 
-    enum LongArrayOperator implements ArrayOperator {
+    enum LongArrayOps implements ArrayOps {
 
         INST;
 
@@ -155,7 +155,7 @@ final class ArrayBack {
         }
     }
 
-    enum FloatArrayOperator implements ArrayOperator {
+    enum FloatArrayOps implements ArrayOps {
 
         INST;
 
@@ -175,7 +175,7 @@ final class ArrayBack {
         }
     }
 
-    enum DoubleArrayOperator implements ArrayOperator {
+    enum DoubleArrayOps implements ArrayOps {
 
         INST;
 
@@ -195,7 +195,7 @@ final class ArrayBack {
         }
     }
 
-    enum ObjectArrayOperator implements ArrayOperator {
+    enum ObjectArrayOps implements ArrayOps {
 
         INST;
 
