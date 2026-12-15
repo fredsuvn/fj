@@ -12,9 +12,9 @@
  * </ul>
  * Subpackages for http, tcp and udp:
  * <ul>
- *     <li>{@link space.sunqian.fs.net.http}</li>
- *     <li>{@link space.sunqian.fs.net.tcp}</li>
- *     <li>{@link space.sunqian.fs.net.udp}</li>
+ *     <li>{@link space.sunqian.fj.net.http}</li>
+ *     <li>{@link space.sunqian.fj.net.tcp}</li>
+ *     <li>{@link space.sunqian.fj.net.udp}</li>
  * </ul>
  */
 package space.sunqian.fj.net;

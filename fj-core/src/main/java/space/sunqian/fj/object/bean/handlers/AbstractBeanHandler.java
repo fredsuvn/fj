@@ -72,7 +72,7 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
             throw new UnsupportedOperationException("Not a Class or ParameterizedType: " + type + ".");
         }
         Method[] methods = rawType.getMethods();
-        Map<String, PropertyTypeBase> propertyInfoMap = new LinkedHashMap<>();
+        Map<String, PropertyAccessors> accessorsMap = new LinkedHashMap<>();
 
         // Builds property info for each method.
         for (Method method : methods) {
@@ -84,23 +84,23 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
                 continue;
             }
             String propertyName = accessorInfo.propertyName();
-            PropertyTypeBase propertyBase = propertyInfoMap.computeIfAbsent(propertyName, PropertyTypeBase::new);
+            PropertyAccessors accessors = accessorsMap.computeIfAbsent(propertyName, name -> new PropertyAccessors());
             if (accessorInfo.isGetter()) {
-                propertyBase.getterMethod = method;
-                propertyBase.getter = accessorInfo.accessor();
+                accessors.getterMethod = method;
+                accessors.getter = accessorInfo.accessor();
             } else {
-                propertyBase.setterMethod = method;
-                propertyBase.setter = accessorInfo.accessor();
+                accessors.setterMethod = method;
+                accessors.setter = accessorInfo.accessor();
             }
         }
 
         // Builds property base for each property info.
         Map<TypeVariable<?>, Type> typeParameterMapping = TypeKit.typeParametersMapping(context.objectType());
-        propertyInfoMap.forEach((propertyName, propertyBase) -> {
-            Method getterMethod = propertyBase.getterMethod;
+        accessorsMap.forEach((propertyName, accessors) -> {
+            Method getterMethod = accessors.getterMethod;
             Type propertyType = getterMethod == null ? null :
                 findActualType(getterMethod.getGenericReturnType(), typeParameterMapping);
-            Method setterMethod = propertyBase.setterMethod;
+            Method setterMethod = accessors.setterMethod;
             if (propertyType == null) {
                 propertyType = findActualType(
                     Fj.asNonnull(setterMethod).getGenericParameterTypes()[0], typeParameterMapping);
@@ -111,9 +111,15 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
             and the setter method will no longer be considered as the setter for this property.
              */
             Field field = findField(propertyName, rawType);
-            propertyBase.type = propertyType;
-            propertyBase.field = field;
-            context.propertyBaseMap().put(propertyName, propertyBase);
+            context.propertyBaseMap().put(propertyName, new PropertyTypeBase(
+                propertyName,
+                propertyType,
+                accessors.getterMethod,
+                accessors.getter,
+                accessors.setterMethod,
+                accessors.setter,
+                field
+            ));
         });
 
         // find all annotations on the type.
@@ -207,16 +213,29 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
     private static final class PropertyTypeBase implements space.sunqian.fj.object.bean.PropertyTypeBase {
 
         private final @Nonnull String name;
-        private @Nonnull Type type = Object.class;
-        private @Nullable Field field;
+        private final @Nonnull Type type;
+        private final @Nullable Field field;
+        private final @Nullable Method getterMethod;
+        private final @Nullable Invocable getter;
+        private final @Nullable Method setterMethod;
+        private final @Nullable Invocable setter;
 
-        private @Nullable Method getterMethod;
-        private @Nullable Invocable getter;
-        private @Nullable Method setterMethod;
-        private @Nullable Invocable setter;
-
-        private PropertyTypeBase(@Nonnull String name) {
+        private PropertyTypeBase(
+            @Nonnull String name,
+            @Nonnull Type type,
+            @Nullable Method getterMethod,
+            @Nullable Invocable getter,
+            @Nullable Method setterMethod,
+            @Nullable Invocable setter,
+            @Nullable Field field
+        ) {
             this.name = name;
+            this.type = type;
+            this.getterMethod = getterMethod;
+            this.getter = getter;
+            this.setterMethod = setterMethod;
+            this.setter = setter;
+            this.field = field;
         }
 
         @Override
@@ -253,5 +272,13 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
         public @Nullable Invocable setter() {
             return setter;
         }
+    }
+
+    private static final class PropertyAccessors {
+
+        private @Nullable Method getterMethod;
+        private @Nullable Invocable getter;
+        private @Nullable Method setterMethod;
+        private @Nullable Invocable setter;
     }
 }

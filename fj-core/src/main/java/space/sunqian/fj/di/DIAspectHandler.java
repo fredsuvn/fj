@@ -7,7 +7,7 @@ import java.lang.reflect.Type;
 
 /**
  * The aspect-oriented programming interface for {@link DIContainer}, extends {@link AspectHandler}. See
- * {@linkplain space.sunqian.fs.di DI documentation} for more information.
+ * {@linkplain space.sunqian.fj.di DI documentation} for more information.
  *
  * @author sunqian
  */

@@ -1,27 +1,27 @@
 /**
- * This package provides core interfaces and utilities for object conversion and copying. Using codes similar to the
- * following to convert object and copy object properties:
+ * Provides interfaces and utilities for object conversion and copying. For example:
  * <pre>{@code
- * // convert object
+ * // Convert an object:
  * ObjectConverter converter = ObjectConverter.defaultConverter();
- * converter.convert(src, target, options);
- * // copy object properties
+ * TargetType target = converter.convert(source, TargetType.class);
+ * // Copy properties:
  * ObjectCopier copier = ObjectCopier.defaultCopier();
- * copier.copyProperties(src, dst, options);
+ * copier.copyProperties(source, srcType, target, dstType);
  * }</pre>
- * The core interfaces in this package:
+ * Types:
  * <ul>
  *     <li>{@link ObjectConverter}</li>
- *     <li>{@link ObjectConverter.Handler}</li>
- *     <li>{@link AssignableConvertHandler}</li>
- *     <li>{@link CommonConvertHandler}</li>
  *     <li>{@link ObjectCopier}</li>
- *     <li>{@link ObjectCopier.Handler}</li>
- *     <li>{@link CommonCopierHandler}</li>
+ *     <li>{@link ConvertOption}</li>
+ *     <li>{@link ConvertKit}</li>
+ *     <li>{@link ObjectConvertException}</li>
+ *     <li>{@link UnsupportedObjectConvertException}</li>
+ *     <li>{@link ObjectCopyException}</li>
  * </ul>
+ * Handlers are defined in the handlers subpackage, such as {@link AssignableConvertHandler} and
+ * {@link CommonCopierHandler}.
  */
 package space.sunqian.fj.object.convert;
 
 import space.sunqian.fj.object.convert.handlers.AssignableConvertHandler;
-import space.sunqian.fj.object.convert.handlers.CommonConvertHandler;
 import space.sunqian.fj.object.convert.handlers.CommonCopierHandler;

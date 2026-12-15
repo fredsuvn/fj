@@ -7,20 +7,20 @@
  * </ul>
  * Sub-packages for specific functions:
  * <ul>
- *     <li>{@link space.sunqian.fs.base}</li>
- *     <li>{@link space.sunqian.fs.cache}</li>
+ *     <li>{@link space.sunqian.fj.base}</li>
+ *     <li>{@link space.sunqian.fj.cache}</li>
  *     <li>{@link space.sunqian.fj.collect}</li>
- *     <li>{@link space.sunqian.fs.concurrent}</li>
- *     <li>{@link space.sunqian.fs.data}</li>
- *     <li>{@link space.sunqian.fs.di}</li>
- *     <li>{@link space.sunqian.fs.dynamic}</li>
- *     <li>{@link space.sunqian.fs.invoke}</li>
- *     <li>{@link space.sunqian.fs.io}</li>
- *     <li>{@link space.sunqian.fs.net}</li>
- *     <li>{@link space.sunqian.fs.object}</li>
- *     <li>{@link space.sunqian.fs.reflect}</li>
- *     <li>{@link space.sunqian.fs.third}</li>
- *     <li>{@link space.sunqian.fs.utils}</li>
+ *     <li>{@link space.sunqian.fj.concurrent}</li>
+ *     <li>{@link space.sunqian.fj.data}</li>
+ *     <li>{@link space.sunqian.fj.di}</li>
+ *     <li>{@link space.sunqian.fj.dynamic}</li>
+ *     <li>{@link space.sunqian.fj.invoke}</li>
+ *     <li>{@link space.sunqian.fj.io}</li>
+ *     <li>{@link space.sunqian.fj.net}</li>
+ *     <li>{@link space.sunqian.fj.object}</li>
+ *     <li>{@link space.sunqian.fj.reflect}</li>
+ *     <li>{@link space.sunqian.fj.third}</li>
+ *     <li>{@link space.sunqian.fj.utils}</li>
  * </ul>
  */
 package space.sunqian.fj;

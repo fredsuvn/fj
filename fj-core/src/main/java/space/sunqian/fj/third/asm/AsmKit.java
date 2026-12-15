@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Utilities for <a href="https://asm.ow2.io/">ASM</a>. This class uses the built-in asm package:
- * {@code space.sunqian.fs.asm}.
+ * {@code space.sunqian.fj.asm}.
  *
  * @author sunqian
  */

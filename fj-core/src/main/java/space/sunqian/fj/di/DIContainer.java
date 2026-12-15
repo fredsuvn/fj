@@ -22,7 +22,7 @@ import java.util.Map;
  * This interface represents a DI container that manages the injection of dependencies into objects.
  * <p>
  * A DI container is typically created via {@link #newBuilder()}, which is used to configure the container's components
- * and behaviors. See {@linkplain space.sunqian.fs.di DI documentation} for more information.
+ * and behaviors. See {@linkplain space.sunqian.fj.di DI documentation} for more information.
  *
  * @author sunqian
  */
@@ -44,7 +44,7 @@ public interface DIContainer {
      * dependency relationships. If an exception occurs during the execution, an {@link DIInitializeException} will be
      * thrown and the initialization process will terminate immediately, successfully initialized components will not be
      * rolled back and the uninitialized components will not be initialized. See
-     * {@linkplain space.sunqian.fs.di DI documentation} for more information. A DI container can only initialize once
+     * {@linkplain space.sunqian.fj.di DI documentation} for more information. A DI container can only initialize once
      * and cannot re-initialize.
      * <p>
      * This method blocks current thread until the initialization operation is completed.
@@ -68,7 +68,7 @@ public interface DIContainer {
      * All {@code pre-destroy} methods of this DI container's components are executed sequentially according to their
      * dependency relationships. If an exception occurs during the execution, an {@link DIShutdownException} will be
      * thrown and the shutdown process will terminate immediately, successfully destroyed components will not be rolled
-     * back and the un-destroyed components will not be destroyed. See {@linkplain space.sunqian.fs.di DI documentation}
+     * back and the un-destroyed components will not be destroyed. See {@linkplain space.sunqian.fj.di DI documentation}
      * for more information. A DI container can only shut down once and cannot re-shutdown.
      * <p>
      * Sub-containers are not automatically shut down along with this container, but components that sub-containers

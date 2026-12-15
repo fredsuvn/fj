@@ -33,7 +33,7 @@ import java.util.Map;
 
 /**
  * The <a href="https://asm.ow2.io/">ASM</a> implementation for {@link ProxyMaker}. This implementation uses the
- * built-in asm package: {@code space.sunqian.fs.third.asm}.
+ * built-in asm package: {@code space.sunqian.fj.third.asm}.
  * <p>
  * This implementation uses inheritance to implement proxy, just like the keywords: {@code extends} and
  * {@code implements}. That means the superclass, which is the proxied class, cannot be {@code final} and must be

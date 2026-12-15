@@ -29,7 +29,7 @@ import java.util.Objects;
 
 /**
  * The <a href="https://asm.ow2.io/">ASM</a> implementation for {@link AspectMaker}. This implementation uses the
- * built-in asm package: {@code space.sunqian.fs.asm}.
+ * built-in asm package: {@code space.sunqian.fj.asm}.
  * <p>
  * This implementation uses inheritance to implement proxy, just like the keywords: {@code extends}. That means the
  * superclass, which is the advised class, cannot be {@code final} and must be inheritable, and must have an empty

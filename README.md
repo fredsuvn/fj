@@ -58,7 +58,7 @@ dependencies {
 import space.sunqian.fs.Fs;
 import space.sunqian.fs.object.convert.ObjectConverter;
 import space.sunqian.fs.object.convert.ObjectCopier;
-import space.sunqian.fs.object.meta.ObjectMeta;
+import space.sunqian.fj.object.bean.BeanType;
 
 public class App {
     public static void main(String[] args) {
@@ -76,7 +76,7 @@ public class App {
         Fs.copyProperties(source, target);
 
         // Object meta introspection
-        ObjectMeta meta = ObjectMeta.of(Person.class);
+        BeanType meta = BeanType.of(Person.class);
         System.out.println("Properties: " + meta.properties().keySet());
     }
 }
@@ -123,9 +123,9 @@ DataTo dataTo = ObjectConverter.defaultConverter()
 ObjectCopier.defaultCopier().copyProperties(source, target);
 
 // Object meta introspection
-ObjectMeta meta = ObjectMeta.of(Person.class);
+BeanType meta = BeanType.of(Person.class);
 meta.properties().forEach((name, prop) -> {
-    System.out.println(name + ": " + prop.type());
+    System.out.println(name + ": " + prop.genericType());
 });
 ```
 

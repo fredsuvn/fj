@@ -54,7 +54,7 @@ import java.util.List;
  *
  * @author sunqian
  * @implNote The default implementations of {@link ObjectConverter} support annotations defined in
- * {@link space.sunqian.fs.object.annotation}.
+ * {@link space.sunqian.fj.object.annotation}.
  */
 @ThreadSafe
 public interface ObjectConverter {

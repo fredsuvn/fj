@@ -1,4 +1,4 @@
-// package space.sunqian.fs.base.chars;
+// package space.sunqian.fj.base.chars;
 //
 // import space.sunqian.annotation.Nonnull;
 // import space.sunqian.annotation.Nullable;

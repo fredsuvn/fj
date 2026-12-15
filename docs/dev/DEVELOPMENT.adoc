@@ -271,13 +271,13 @@ _fj-core_ is organized into functional packages:
 
 ==== Object Manipulation Package
 
-The `space.sunqian.fs.object` package contains key components:
+The `space.sunqian.fj.object` package contains key components:
 
-* **meta**: Object metadata definition and introspection
-  * `ObjectMeta`: Object metadata for class introspection
-  * `MapMeta`: Map metadata for type-safe map operations
-  * `PropertyMeta`: Property metadata for individual fields
-  * `MetaKit`: Utility methods for metadata operations
+* **bean**: Object metadata definition and introspection
+  * `BeanType`: Object metadata for class introspection
+  * `MapType`: Map metadata for type-safe map operations
+  * `PropertyType`: Property metadata for individual fields
+  * `BeanKit`: Utility methods for metadata operations
 * **builder**: Object building with builder patterns
   * `BuilderManager`: Central manager for builder operations
   * `BuilderOperator`: Builder operator interface

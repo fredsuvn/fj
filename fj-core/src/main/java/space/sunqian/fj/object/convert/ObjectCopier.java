@@ -35,7 +35,7 @@ import java.util.Map;
  *
  * @author sunqian
  * @implNote The default implementations of {@link ObjectCopier} support adding annotations defined in
- * {@link space.sunqian.fs.object.annotation} on the source and destination properties (annotations on the destination
+ * {@link space.sunqian.fj.object.annotation} on the source and destination properties (annotations on the destination
  * override those on the source):
  * <ul>
  *     <li>{@link DatePattern}</li>
@@ -277,7 +277,7 @@ public interface ObjectCopier {
      *
      * @author sunqian
      * @implNote The default implementations of {@link Handler} support annotations defined in
-     * {@link space.sunqian.fs.object.annotation}.
+     * {@link space.sunqian.fj.object.annotation}.
      */
     interface Handler {
 

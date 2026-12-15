@@ -1,7 +1,7 @@
-// package space.sunqian.fs.data.json;
+// package space.sunqian.fj.data.json;
 //
 // import space.sunqian.annotation.Nonnull;
-// import space.sunqian.fs.base.chars.CharsKit;
+// import space.sunqian.fj.base.chars.CharsKit;
 //
 // import java.io.InputStream;
 // import java.io.Reader;
