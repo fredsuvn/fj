@@ -761,6 +761,13 @@ public class JsonTest {
         }
         String json2 = spaces2.toString() + "123.4.5";
         assertThrows(JsonDataParsingException.class, () -> JsonKit.parse(new StringReader(json2)));
+
+        StringBuilder spaces3 = new StringBuilder();
+        for (int i = 0; i < 254; i++) {
+            spaces3.append(' ');
+        }
+        String json3 = spaces3.toString() + "[123,456]";
+        assertEquals(JsonKit.parse("[123,456]"), JsonKit.parse(new StringReader(json3)));
     }
 
     private void testJsonDataNull() throws Exception {

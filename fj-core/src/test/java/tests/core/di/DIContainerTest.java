@@ -78,7 +78,7 @@ public class DIContainerTest {
     @Test
     public void testRootAspect() {
         DIContainer container = DIContainer.newBuilder()
-            .componentTypes(AspectService2.class, AspectHandler.class, InterServiceImpl.class, AspectService1Impl.class)
+            .componentTypes(AspectService2.class, TestAspectHandler.class, InterServiceImpl.class, AspectService1Impl.class)
             .componentAnnotation(TestRes.class)
             .build();
         container.initialize();
@@ -229,7 +229,7 @@ public class DIContainerTest {
         return DIContainer.newBuilder()
             .componentTypes(
                 Starter.class, ServiceAaa.class, ServiceBbb.class, InterServiceImpl.class,
-                AspectService1Impl.class, AspectHandler.class,
+                AspectService1Impl.class, TestAspectHandler.class,
                 new TypeRef<Generic<String>>() {}.type(), new TypeRef<Generic<Integer>>() {}.type(),
                 NeedExecution.class, NeedExecution2.class, NeedExecution3.class
             )
@@ -334,7 +334,7 @@ public class DIContainerTest {
 
     private DIContainer createContainer2(DIContainer container1) {
         return DIContainer.newBuilder()
-            .componentTypes(SubService2.class, AspectHandler2.class)
+            .componentTypes(SubService2.class, TestAspectHandler2.class)
             .parentContainers(container1)
             .parentContainers(ArrayKit.list(container1))
             .build();
@@ -356,7 +356,7 @@ public class DIContainerTest {
                 assertTrue(component.isLocal());
             } else if (component.instance() instanceof SubService2) {
                 assertTrue(component.isLocal());
-            } else if (component.instance() instanceof AspectHandler2) {
+            } else if (component.instance() instanceof TestAspectHandler2) {
                 assertTrue(component.isLocal());
             } else {
                 assertFalse(component.isLocal());
@@ -365,7 +365,7 @@ public class DIContainerTest {
         SubService subService = container2.getObject(SubService.class);
         assertEquals(subService.subService(), SubService.class.getName());
         SubService2 subService2 = container2.getObject(SubService2.class);
-        assertEquals(subService2.subService2(), subService.subService() + "[" + AspectHandler2.class.getName() + "]");
+        assertEquals(subService2.subService2(), subService.subService() + "[" + TestAspectHandler2.class.getName() + "]");
         ServiceAaa serviceAaa = container2.getObject(ServiceAaa.class);
         assertEquals("A", serviceAaa.getLocalName());
         assertEquals(container2.parentContainers(), ArrayKit.list(container1));
@@ -584,7 +584,7 @@ public class DIContainerTest {
         }
     }
 
-    public static class AspectHandler implements DIAspectHandler {
+    public static class TestAspectHandler implements DIAspectHandler {
 
         @TestRes
         private InterService interService;
@@ -694,7 +694,7 @@ public class DIContainerTest {
         }
     }
 
-    public static class AspectHandler2 implements DIAspectHandler {
+    public static class TestAspectHandler2 implements DIAspectHandler {
 
         @Override
         public boolean needsAspect(@Nonnull Type type) {
@@ -712,7 +712,7 @@ public class DIContainerTest {
 
         @Override
         public @Nullable Object afterReturning(@Nullable Object result, @Nonnull Method method, Object @Nonnull [] args, @Nonnull Object target) throws Throwable {
-            return result + "[" + AspectHandler2.class.getName() + "]";
+            return result + "[" + TestAspectHandler2.class.getName() + "]";
         }
 
         @Override

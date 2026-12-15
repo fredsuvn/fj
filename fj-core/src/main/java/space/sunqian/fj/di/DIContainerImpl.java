@@ -6,8 +6,7 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.OutParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.collect.ListKit;
-import space.sunqian.fj.dynamic.aspect.AspectMaker;
-import space.sunqian.fj.dynamic.aspect.AspectSpec;
+import space.sunqian.fj.dynamic.proxy.ProxyMaker;
 import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.invoke.InvocationException;
 import space.sunqian.fj.reflect.TypeKit;
@@ -80,14 +79,7 @@ final class DIContainerImpl implements DIContainer {
         doAop(fieldSetter, resMap, fieldSet);
         // rewrite fields
         for (ResField resField : fieldSet) {
-            boolean needsRewrite = false;
-            Object owner;
-            if (resField.owner.advisedInstance != null) {
-                needsRewrite = true;
-                owner = resField.owner.advisedInstance;
-            } else {
-                owner = resField.owner.instance;
-            }
+            boolean needsRewrite = resField.owner.advisedInstance != null;
             Res valueRes = getRes(resField.field.getGenericType(), resMap);
             Object value;
             if (valueRes.advisedInstance != null) {
@@ -97,7 +89,12 @@ final class DIContainerImpl implements DIContainer {
                 value = valueRes.instance;
             }
             if (needsRewrite) {
-                setField(fieldSetter, resField.field, owner, value);
+                setField(fieldSetter, resField.field, resField.owner.instance, value);
+                if (resField.owner.advisedInstance != null) {
+                    setField(
+                        fieldSetter, resField.field, resField.owner.advisedInstance, value
+                    );
+                }
             }
         }
         // components
@@ -269,7 +266,7 @@ final class DIContainerImpl implements DIContainer {
         if (aspects.isEmpty()) {
             return;
         }
-        AspectMaker aspectMaker = AspectMaker.byAsm();
+        ProxyMaker proxyMaker = ProxyMaker.byAsm();
         for (Res res : componentMap.values()) {
             if (!res.local) {
                 continue;
@@ -279,8 +276,11 @@ final class DIContainerImpl implements DIContainer {
             }
             for (DIAspectHandler aspect : aspects) {
                 if (aspect.needsAspect(res.type)) {
-                    AspectSpec spec = aspectMaker.make(Fj.asNonnull(res.descriptor).rawClass(), aspect);
-                    res.advisedInstance = spec.newInstance();
+                    res.advisedInstance = proxyMaker.make(
+                        Fj.asNonnull(res.descriptor).rawClass(),
+                        Collections.emptyList(),
+                        new DIAspectProxyHandler(aspect)
+                    ).newInstance(res.instance);
                     break;
                 }
             }

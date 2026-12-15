@@ -2,20 +2,21 @@ package internal.samples;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.dynamic.aspect.AspectHandler;
-import space.sunqian.fj.dynamic.aspect.AspectMaker;
+import space.sunqian.fj.di.DIAspectHandler;
+import space.sunqian.fj.di.DIContainer;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Type;
 
 /**
  * Sample: Aspect-Oriented Programming Usage
  * <p>
- * Purpose: Demonstrate how to use the aspect-oriented programming utilities provided by fj-core module.
+ * Purpose: Demonstrate how to use the aspect-oriented programming provided by fj-core module through the DI container.
  * <p>
  * Use Cases:
  * <ul>
  *   <li>
- *     Create aspect-enhanced classes
+ *     Create aspect-enhanced components
  *   </li>
  *   <li>
  *     Intercept method calls with before/after logic
@@ -28,10 +29,10 @@ import java.lang.reflect.Method;
  * Key Classes:
  * <ul>
  *   <li>
- *     {@link AspectMaker}: Creates aspect-enhanced classes using ASM
+ *     {@link DIContainer}: Creates and wraps aspect-enhanced components
  *   </li>
  *   <li>
- *     {@link AspectHandler}: Handles aspect interceptions
+ *     {@link DIAspectHandler}: Handles aspect interceptions
  *   </li>
  * </ul>
  */
@@ -47,35 +48,20 @@ public class AspectSample {
     public static void demonstrateAspectOrientedProgramming() {
         System.out.println("=== Aspect-Oriented Programming Demonstration ===");
 
-        // Create aspect-enhanced Hello class
-        Hello aspect = AspectMaker.byAsm().make(Hello.class, new AspectHandler() {
+        // Create a container with the aspect handler; the Hello component is wrapped by a proxy
+        DIContainer container = DIContainer.newBuilder()
+            .componentTypes(Hello.class, HelloAspectHandler.class)
+            .build()
+            .initialize();
 
-            @Override
-            public boolean needsAspect(@Nonnull Method method) {
-                return method.getName().equals("hello");
-            }
-
-            @Override
-            public void beforeInvoking(@Nonnull Method method, Object @Nonnull [] args, @Nonnull Object target) throws Throwable {
-                System.out.println("Aspect: Before invoking hello()");
-            }
-
-            @Override
-            public @Nonnull Object afterReturning(@Nullable Object result, @Nonnull Method method, Object @Nonnull [] args, @Nonnull Object target) throws Throwable {
-                System.out.println("Aspect: After returning from hello()");
-                return result + "[aspect]";
-            }
-
-            @Override
-            public @Nullable Object afterThrowing(@Nonnull Throwable ex, @Nonnull Method method, Object @Nonnull [] args, @Nonnull Object target) {
-                System.out.println("Aspect: After throwing exception");
-                return null;
-            }
-        }).newInstance();
+        // Get aspect-enhanced Hello component from the container
+        Hello aspect = container.getObject(Hello.class);
 
         // Call method on aspect-enhanced object
         String aspectResult = aspect.hello();
         System.out.println("Aspect result: " + aspectResult);
+
+        container.shutdown();
     }
 
     /**
@@ -86,6 +72,45 @@ public class AspectSample {
         public String hello() {
             System.out.println("Hello.hello() called");
             return "hello";
+        }
+    }
+
+    /**
+     * Sample aspect handler for Hello class.
+     */
+    public static class HelloAspectHandler implements DIAspectHandler {
+
+        @Override
+        public boolean needsAspect(@Nonnull Type type) {
+            return type.equals(Hello.class);
+        }
+
+        @Override
+        public boolean needsAspect(@Nonnull Method method) {
+            return method.getName().equals("hello");
+        }
+
+        @Override
+        public void beforeInvoking(
+            @Nonnull Method method, Object @Nonnull [] args, @Nonnull Object target
+        ) throws Throwable {
+            System.out.println("Aspect: Before invoking hello()");
+        }
+
+        @Override
+        public @Nullable Object afterReturning(
+            @Nullable Object result, @Nonnull Method method, Object @Nonnull [] args, @Nonnull Object target
+        ) throws Throwable {
+            System.out.println("Aspect: After returning from hello()");
+            return result + "[aspect]";
+        }
+
+        @Override
+        public @Nullable Object afterThrowing(
+            @Nonnull Throwable ex, @Nonnull Method method, Object @Nonnull [] args, @Nonnull Object target
+        ) {
+            System.out.println("Aspect: After throwing exception");
+            return null;
         }
     }
 }
