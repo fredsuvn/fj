@@ -11,6 +11,8 @@ import java.util.List;
 public interface ProxyApi {
 
     static ProxyApi createApi(String proxyType) throws Exception {
+        ProxyApi target = new ProxyApi() {
+        };
         return (ProxyApi) switch (proxyType) {
             case "fj-asm" -> ProxyMaker.byAsm().make(
                 null,
@@ -32,7 +34,7 @@ public interface ProxyApi {
                         return invoker.invokeSuper(proxy, args) + "[proxy]";
                     }
                 }
-            ).newInstance();
+            ).newInstance(target);
             case "fj-jdk" -> ProxyMaker.byJdk().make(
                 null,
                 List.of(ProxyApi.class),
@@ -53,7 +55,7 @@ public interface ProxyApi {
                         return invoker.invokeSuper(proxy, args) + "[proxy]";
                     }
                 }
-            ).newInstance();
+            ).newInstance(target);
             // case "byte-buddy" -> new ByteBuddy()
             //     .subclass(Object.class).implement(ProxyApi.class)
             //     .method(ElementMatchers.named("withPrimitive")

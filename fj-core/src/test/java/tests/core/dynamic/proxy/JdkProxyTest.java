@@ -1,4 +1,5 @@
 package tests.core.dynamic.proxy;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -13,6 +14,7 @@ import space.sunqian.fj.dynamic.proxy.jdk.JdkProxyMaker;
 import java.lang.reflect.Method;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -40,13 +42,14 @@ public class JdkProxyTest {
         assertEquals(spec.proxiedInterfaces(), Fj.list(InterA.class, InterB.class, InterC.class));
         assertEquals(spec.proxyHandler(), proxyHandler);
         assertNotNull(spec.proxyClass());
-        InterA a = spec.newInstance();
+        AllTarget target = new AllTarget();
+        InterA a = spec.newInstance(target);
         assertSame(result, a.aa("11", 11));
         assertEquals(1, counter.get());
-        InterB b = spec.newInstance();
+        InterB b = spec.newInstance(target);
         assertSame(result, b.bb("11", 11));
         assertEquals(2, counter.get());
-        InterC c = spec.newInstance();
+        InterC c = spec.newInstance(target);
         assertSame(result, c.cc("11", 11));
         assertEquals(3, counter.get());
         counter.set(0);
@@ -61,7 +64,7 @@ public class JdkProxyTest {
 
             @Override
             public @Nullable Object invoke(
-                @Nonnull Object proxy,
+                @Nonnull Object target,
                 @Nonnull Method method,
                 @Nonnull ProxyInvoker invoker,
                 @Nullable Object @Nonnull ... args
@@ -79,18 +82,8 @@ public class JdkProxyTest {
                 return "777";
             }
         }
-        Cls cls = new Cls();
-        ProxyHandler proxyHandler = createInvokeWithTargetHandler(counter, cls);
-        ProxySpec spec = proxyMaker.make(
-            null, Fj.list(InterA.class, InterB.class, InterC.class), proxyHandler
-        );
-        InterA pa2 = spec.newInstance();
-        assertEquals(pa2.aa("11", 11), cls.aa("11", 11));
-        counter.set(0);
-    }
-
-    private ProxyHandler createInvokeWithTargetHandler(MRef<Integer> counter, Object target) {
-        return new ProxyHandler() {
+        Cls target = new Cls();
+        ProxyHandler proxyHandler = new ProxyHandler() {
             @Override
             public boolean needsProxy(@Nonnull Method method) {
                 return true;
@@ -104,9 +97,15 @@ public class JdkProxyTest {
                 @Nullable Object @Nonnull ... args
             ) throws Throwable {
                 incrementAndGet(counter);
-                return invoker.invoke(target, args);
+                return invoker.invoke(proxy, args);
             }
         };
+        ProxySpec spec = proxyMaker.make(
+            null, Fj.list(InterA.class, InterB.class, InterC.class), proxyHandler
+        );
+        InterA pa2 = spec.newInstance(target);
+        assertEquals(target.aa("11", 11), pa2.aa("11", 11));
+        counter.set(0);
     }
 
     private void testFilteredMethods(ProxyMaker proxyMaker, MRef<Integer> counter) {
@@ -116,30 +115,8 @@ public class JdkProxyTest {
                 return "777";
             }
         }
-        Cls cls = new Cls();
-        ProxyHandler proxyHandler = createFilteredMethodsHandler(counter);
-        ProxySpec spec = proxyMaker.make(
-            null, Fj.list(InterA.class, InterB.class, InterC.class), proxyHandler
-        );
-        InterA paA = spec.newInstance();
-        InterB paB = spec.newInstance();
-        InterC paC = spec.newInstance();
-        assertThrows(StackOverflowError.class, () -> paA.aa("11", 11));
-        assertThrows(StackOverflowError.class, () -> paB.bb("11", 11));
-        assertThrows(StackOverflowError.class, () -> paC.cc("11", 11));
-        counter.set(0);
-        assertEquals(paA.filteredA(), cls.filteredA());
-        assertEquals(paB.filteredB(), cls.filteredB());
-        assertEquals(paC.filteredC(), cls.filteredC());
-        assertEquals(paA.filteredA(), cls.filteredA());
-        assertEquals(paB.filteredB(), cls.filteredB());
-        assertEquals(paC.filteredC(), cls.filteredC());
-        assertEquals(0, counter.get());
-        counter.set(0);
-    }
-
-    private ProxyHandler createFilteredMethodsHandler(MRef<Integer> counter) {
-        return new ProxyHandler() {
+        Cls target = new Cls();
+        ProxyHandler proxyHandler = new ProxyHandler() {
             @Override
             public boolean needsProxy(@Nonnull Method method) {
                 return !method.getName().startsWith("filtered");
@@ -156,21 +133,24 @@ public class JdkProxyTest {
                 return invoker.invoke(proxy, args);
             }
         };
+        ProxySpec spec = proxyMaker.make(
+            null, Fj.list(InterA.class, InterB.class, InterC.class), proxyHandler
+        );
+        InterA paA = spec.newInstance(target);
+        InterB paB = spec.newInstance(target);
+        InterC paC = spec.newInstance(target);
+        assertEquals(target.aa("11", 11), paA.aa("11", 11));
+        assertEquals(target.bb("11", 11), paB.bb("11", 11));
+        assertEquals(target.cc("11", 11), paC.cc("11", 11));
+        counter.set(0);
+        assertEquals(paA.filteredA(), target.filteredA());
+        assertEquals(paB.filteredB(), target.filteredB());
+        assertEquals(paC.filteredC(), target.filteredC());
+        assertEquals(0, counter.get());
     }
 
     private void testOverpassInterfaces(ProxyMaker proxyMaker, MRef<Integer> counter) {
-        ProxyHandler proxyHandler = createOverpassInterfacesHandler(counter);
-        ProxySpec spec = proxyMaker.make(
-            null, Fj.list(InterOverpass1.class, InterOverpass2.class, InterOverpass3.class), proxyHandler
-        );
-        InterOverpass1 po = spec.newInstance();
-        assertNull(po.ooi("11", 11));
-        assertEquals(1, counter.get());
-        counter.set(0);
-    }
-
-    private ProxyHandler createOverpassInterfacesHandler(MRef<Integer> counter) {
-        return new ProxyHandler() {
+        ProxyHandler proxyHandler = new ProxyHandler() {
             @Override
             public boolean needsProxy(@Nonnull Method method) {
                 return true;
@@ -187,12 +167,22 @@ public class JdkProxyTest {
                 return null;
             }
         };
+        ProxySpec spec = proxyMaker.make(
+            null, Fj.list(InterOverpass1.class, InterOverpass2.class, InterOverpass3.class), proxyHandler
+        );
+        InterOverpass1 target = new InterOverpass3() {
+        };
+        InterOverpass1 po = spec.newInstance(target);
+        assertNull(po.ooi("11", 11));
+        assertEquals(1, counter.get());
+        counter.set(0);
     }
+
     @Test
     public void testInvokeSuper() throws Exception {
         ProxyMaker proxyMaker = ProxyMaker.byJdk();
         MRef<Integer> counter = MRef.of(0);
-        SuperInter si = new SuperInter() {
+        SuperInter target = new SuperInter() {
             @Override
             public String si2() {
                 return "";
@@ -219,10 +209,10 @@ public class JdkProxyTest {
                 }
             }
         );
-        SuperInter psi = pc.newInstance();
-        assertEquals(psi.si1(), si.si1());
+        SuperInter psi = pc.newInstance(target);
+        assertEquals(target.si1(), psi.si1());
         assertEquals(1, counter.get());
-        assertThrows(AbstractMethodError.class, psi::si2);
+        assertEquals(target.si2(), psi.si2());
         assertEquals(2, counter.get());
         counter.set(0);
     }
@@ -273,15 +263,16 @@ public class JdkProxyTest {
                 }
             }
         );
+        SameTarget target = new SameTarget();
         assertEquals(0, counter.get());
-        SameMethodA sa = pc.newInstance();
+        SameMethodA sa = pc.newInstance(target);
         if (isA.get()) {
             assertEquals(66 * 2, sa.ss(66));
         } else {
             assertEquals(66 * 4, sa.ss(66));
         }
         assertEquals(1, counter.get());
-        SameMethodA sb = pc.newInstance();
+        SameMethodA sb = pc.newInstance(target);
         if (isA.get()) {
             assertEquals(66 * 2, sb.ss(66));
         } else {
@@ -292,11 +283,90 @@ public class JdkProxyTest {
     }
 
     @Test
+    public void testObjectMethods() {
+        ProxyMaker proxyMaker = ProxyMaker.byJdk();
+        AllTarget target = new AllTarget();
+        MRef<Integer> counter = MRef.of(0);
+        ProxySpec proxiedSpec = proxyMaker.make(
+            null, Fj.list(InterA.class),
+            new ProxyHandler() {
+                @Override
+                public boolean needsProxy(@Nonnull Method method) {
+                    return true;
+                }
+
+                @Override
+                public @Nullable Object invoke(
+                    @Nonnull Object proxy,
+                    @Nonnull Method method,
+                    @Nonnull ProxyInvoker invoker,
+                    @Nullable Object @Nonnull ... args
+                ) throws Throwable {
+                    incrementAndGet(counter);
+                    return invoker.invokeSuper(proxy, args);
+                }
+            }
+        );
+        InterA proxied = proxiedSpec.newInstance(target);
+        assertFalse(proxied.equals(""));
+        assertEquals(1, counter.get());
+        assertEquals(target.hashCode(), proxied.hashCode());
+        assertEquals(2, counter.get());
+        assertEquals(target.toString(), proxied.toString());
+        assertEquals(3, counter.get());
+        assertEquals(target.toString(), proxied.toString());
+        assertEquals(4, counter.get());
+        counter.set(0);
+
+        ProxySpec delegatedSpec = proxyMaker.make(
+            null, Fj.list(InterA.class),
+            new ProxyHandler() {
+                @Override
+                public boolean needsProxy(@Nonnull Method method) {
+                    return false;
+                }
+
+                @Override
+                public @Nullable Object invoke(
+                    @Nonnull Object proxy,
+                    @Nonnull Method method,
+                    @Nonnull ProxyInvoker invoker,
+                    @Nullable Object @Nonnull ... args
+                ) {
+                    throw new AssertionError();
+                }
+            }
+        );
+        InterA delegated = delegatedSpec.newInstance(target);
+        assertFalse(delegated.equals(""));
+        assertEquals(target.hashCode(), delegated.hashCode());
+        assertEquals(target.toString(), delegated.toString());
+        assertEquals(target.toString(), delegated.toString());
+        assertEquals(target.aa("1", 2), delegated.aa("1", 2));
+    }
+
+    @Test
     public void testException() {
         // JdkProxyMaker.JdkProxyException
         assertThrows(JdkProxyMaker.JdkProxyException.class, () -> {
             throw new JdkProxyMaker.JdkProxyException(new Exception());
         });
+    }
+
+    public static class AllTarget implements InterA, InterB, InterC<String> {
+
+        @Override
+        public String aa(String a0, int a1) {
+            return a0 + a1;
+        }
+    }
+
+    public static class SameTarget implements SameMethodA, SameMethodB {
+
+        @Override
+        public int ss(int i) {
+            return i;
+        }
     }
 
     public interface InterA {
@@ -366,6 +436,7 @@ public class JdkProxyTest {
     }
 
     public interface SameMethodB {
+
         default int ss(int i) {
             return i * 4;
         }

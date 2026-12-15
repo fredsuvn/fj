@@ -31,18 +31,19 @@ public interface ProxyHandler {
 
     /**
      * Defines the proxy behavior for the proxied method. When a proxied method is invoked on a proxy instance, this
-     * method will be called to handle the invocation.
+     * method will be called to handle the invocation. A method that is not proxied is invoked directly on the target
+     * object.
      *
-     * @param proxy   the proxy instance on which the method was invoked
+     * @param target  the target object the proxy instance delegates to
      * @param method  the proxied method being invoked
-     * @param invoker the invoker that can be used to invoke the original behavior (call {@code super})
+     * @param invoker the invoker that can be used to invoke the original behavior on the target
      * @param args    the arguments for the method invocation
      * @return the invocation result
      * @throws Throwable the bare exception thrown by the invocation, without any wrapping
      */
     @Nullable
     Object invoke(
-        @Nonnull Object proxy,
+        @Nonnull Object target,
         @Nonnull Method method,
         @Nonnull ProxyInvoker invoker,
         Object @Nonnull ... args

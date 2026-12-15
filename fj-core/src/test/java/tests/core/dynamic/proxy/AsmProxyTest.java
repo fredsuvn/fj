@@ -1,8 +1,5 @@
 package tests.core.dynamic.proxy;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -22,6 +19,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -30,153 +28,110 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class AsmProxyTest {
 
     @Test
-    public void testProxyClass() {
+    public void testProxyClass() throws Exception {
         MRef<Integer> counter = MRef.of(0);
         {
-            // InterA
+            // interface with abstract and default methods
             ProxySpec pc = generateProxy(null, Fj.list(InterA.class), counter);
-            InterA a = pc.newInstance();
-            testInterA(a, counter);
+            InterA target = new InterAImpl();
+            InterA proxy = pc.newInstance(target);
+            testObjectMethods(proxy, target, counter);
+            assertEquals(3, counter.get());
+            assertEquals(target.a1("a"), proxy.a1("a"));
+            assertEquals(4, counter.get());
+            assertEquals(target.a2(), proxy.a2());
+            assertEquals(5, counter.get());
             counter.set(0);
         }
         {
-            // InterB
-            ProxySpec pc = generateProxy(null, Fj.list(InterB.class), counter);
-            InterB b = pc.newInstance();
-            testInterB(b, counter);
+            // every parameter and return kind
+            ProxySpec pc = generateProxy(null, Fj.list(TypeInter.class), counter);
+            TypeImpl target = new TypeImpl();
+            TypeInter proxy = pc.newInstance(target);
+            assertEquals(target.echoBoolean(true), proxy.echoBoolean(true));
+            assertEquals(target.echoByte((byte) 1), proxy.echoByte((byte) 1));
+            assertEquals(target.echoChar('2'), proxy.echoChar('2'));
+            assertEquals(target.echoShort((short) 3), proxy.echoShort((short) 3));
+            assertEquals(target.echoInt(4), proxy.echoInt(4));
+            assertEquals(target.echoLong(5L), proxy.echoLong(5L));
+            assertEquals(target.echoFloat(6.0F), proxy.echoFloat(6.0F));
+            assertEquals(target.echoDouble(7.0), proxy.echoDouble(7.0));
+            assertEquals(target.echoString("8"), proxy.echoString("8"));
+            assertArrayEquals(target.echoIntArray(new int[]{1, 2}), proxy.echoIntArray(new int[]{1, 2}));
+            assertArrayEquals(
+                target.echoLongArray(new long[]{3L, 4L}), proxy.echoLongArray(new long[]{3L, 4L})
+            );
+            assertEquals("x", proxy.generic("x"));
+            assertEquals(
+                target.echoAll(true, (byte) 1, '2', (short) 3, 4, 5L, 6.0F, 7.0, "8"),
+                proxy.echoAll(true, (byte) 1, '2', (short) 3, 4, 5L, 6.0F, 7.0, "8")
+            );
             counter.set(0);
         }
         {
-            // InterC
-            ProxySpec pc = generateProxy(null, Fj.list(InterC.class), counter);
-            InterC c1 = pc.newInstance();
-            InterC<String> c2 = pc.newInstance();
-            testInterC(c1, c2, counter);
+            // class proxy with target state
+            ProxySpec pc = generateProxy(StateCls.class, Fj.list(), counter);
+            StateCls target = new StateCls("target");
+            StateCls proxy = pc.newInstance(target);
+            assertEquals(target.value(), proxy.value());
+            assertEquals("target", proxy.value());
+            testObjectMethods(proxy, target, counter);
             counter.set(0);
         }
         {
-            // InterD
-            ProxySpec pc1 = generateProxy(null, Fj.list(InterD.class), counter);
-            InterD d1 = pc1.newInstance();
-            testInterD(d1, new ClsD(), counter);
-            counter.set(0);
-            ProxySpec pc2 = generateProxy(ClsD.class, Fj.list(), counter);
-            InterD d2 = pc2.newInstance();
-            testInterD(d2, new ClsD(), counter);
-            counter.set(0);
-        }
-        {
-            // ClsA
-            ProxySpec pc = generateProxy(ClsA.class, Fj.list(), counter);
-            ClsA a = pc.newInstance();
-            testClsA(a, counter);
+            // class and interfaces
+            ProxySpec pc = generateProxy(CombinedCls.class, Fj.list(InterA.class), counter);
+            CombinedCls target = new CombinedCls();
+            CombinedCls proxy = pc.newInstance(target);
+            assertEquals(target.a1("a"), proxy.a1("a"));
+            assertEquals(target.a2(), ((InterA) proxy).a2());
+            testObjectMethods(proxy, target, counter);
             counter.set(0);
         }
         {
-            // ClsB
-            ProxySpec pc = generateProxy(ClsB.class, Fj.list(), counter);
-            ClsB b1 = pc.newInstance();
-            ClsB<String> b2 = pc.newInstance();
-            testClsB(b1, b2, counter);
-            counter.set(0);
-        }
-        {
-            // ClsC
-            ProxySpec pc = generateProxy(ClsC.class, Fj.list(), counter);
-            ClsC c = pc.newInstance();
-            testClsC(c, counter);
-            counter.set(0);
-        }
-        {
-            // ClsA, InterA, InterB, InterC
-            ProxySpec pc = generateProxy(ClsA.class, Fj.list(InterA.class, InterB.class, InterC.class), counter);
-            Object obj = pc.newInstance();
-            testClsA((ClsA) obj, counter);
-            counter.set(0);
-            testInterA((InterA) obj, counter);
-            counter.set(0);
-            testInterB((InterB) obj, counter);
-            counter.set(0);
-            testInterC((InterC) obj, (InterC<String>) obj, counter);
-            counter.set(0);
-        }
-        {
-            // SameMethod
+            // same method from different interfaces
+            MRef<Class<?>> invokedOwner = MRef.of(null);
             ProxyMaker proxyMaker = ProxyMaker.byAsm();
-            MRef<Boolean> isA = MRef.of(false);
             ProxySpec pc = proxyMaker.make(
                 null, Fj.list(SameMethodA.class, SameMethodB.class),
                 new ProxyHandler() {
 
-                    private boolean encounter = false;
-
                     @Override
                     public boolean needsProxy(@Nonnull Method method) {
-                        if (method.getDeclaringClass().equals(SameMethodA.class)) {
-                            if (encounter) {
-                                return true;
-                            } else {
-                                encounter = true;
-                            }
-                            isA.set(true);
-                            return true;
-                        }
-                        if (method.getDeclaringClass().equals(SameMethodB.class)) {
-                            if (encounter) {
-                                return true;
-                            } else {
-                                encounter = true;
-                            }
-                            isA.set(false);
-                            return true;
-                        }
-                        return false;
+                        return method.getDeclaringClass().equals(SameMethodA.class)
+                            || method.getDeclaringClass().equals(SameMethodB.class);
                     }
 
                     @Override
                     public @Nullable Object invoke(
-                        @Nonnull Object proxy,
+                        @Nonnull Object target,
                         @Nonnull Method method,
                         @Nonnull ProxyInvoker invoker,
                         @Nullable Object @Nonnull ... args
                     ) throws Throwable {
+                        invokedOwner.set(method.getDeclaringClass());
                         incrementAndGet(counter);
-                        return invoker.invokeSuper(proxy, args);
+                        return invoker.invokeSuper(target, args);
                     }
                 }
             );
-            SameMethodA sa = pc.newInstance();
-            assertFalse(sa.equals(""));
-            assertEquals(0, counter.get());
-            assertEquals(sa.hashCode(), Fj.id(sa));
-            assertEquals(0, counter.get());
-            assertEquals(sa.toString(), sa.getClass().getName() + '@' + Integer.toHexString(sa.hashCode()));
-            assertEquals(0, counter.get());
-            if (isA.get()) {
-                assertEquals(66 * 2, sa.ss(66));
-            } else {
-                assertEquals(66 * 4, sa.ss(66));
-            }
-            assertEquals(1, counter.get());
-            SameMethodA sb = pc.newInstance();
-            if (isA.get()) {
-                assertEquals(66 * 2, sb.ss(66));
-            } else {
-                assertEquals(66 * 4, sb.ss(66));
-            }
+            SameTarget target = new SameTarget();
+            SameMethodA proxy = pc.newInstance(target);
+            assertEquals(target.ss(66), proxy.ss(66));
+            assertEquals(66, proxy.ss(66));
             assertEquals(2, counter.get());
+            assertEquals(SameMethodA.class, invokedOwner.get());
             counter.set(0);
         }
         {
-            // test class
-            ProxySpec pc = generateProxy(ClsC.class, Fj.list(), counter);
-            Class<?> c = pc.proxyClass();
-            printFor("ASM proxy class: ", c);
-            Constructor<?>[] constructors = c.getConstructors();
+            // generated constructors
+            ProxySpec pc = generateProxy(StateCls.class, Fj.list(), counter);
+            Class<?> pcClass = pc.proxyClass();
+            Constructor<?>[] constructors = pcClass.getConstructors();
             assertEquals(1, constructors.length);
             assertEquals(
                 Fj.list(constructors[0].getParameterTypes()),
-                Fj.list(ProxyHandler.class, Method[].class)
+                Fj.list(StateCls.class, ProxyHandler.class, Method[].class)
             );
             assertTrue(Modifier.isPublic(constructors[0].getModifiers()));
             counter.set(0);
@@ -187,42 +142,40 @@ public class AsmProxyTest {
     public void testProxyInvoker() {
         {
             // invokeSuper
-            ProxyMaker proxyMaker = ProxyMaker.byAsm();
             MRef<Integer> counter = MRef.of(0);
-            ProxySpec pc = proxyMaker.make(
-                ClsA.class, Fj.list(DefaultInter.class),
-                new ProxyHandler() {
+            ProxyHandler handler = new ProxyHandler() {
 
-                    @Override
-                    public boolean needsProxy(@Nonnull Method method) {
-                        return method.getDeclaringClass().equals(ClsA.class)
-                            || method.getDeclaringClass().equals(DefaultInter.class);
-                    }
-
-                    @Override
-                    public @Nullable Object invoke(
-                        @Nonnull Object proxy,
-                        @Nonnull Method method,
-                        @Nonnull ProxyInvoker invoker,
-                        @Nullable Object @Nonnull ... args
-                    ) throws Throwable {
-                        getAndIncrement(counter);
-                        return invoker.invokeSuper(proxy, args);
-                    }
+                @Override
+                public boolean needsProxy(@Nonnull Method method) {
+                    return method.getDeclaringClass().equals(ClsA.class)
+                        || method.getDeclaringClass().equals(DefaultInter.class);
                 }
+
+                @Override
+                public @Nullable Object invoke(
+                    @Nonnull Object target,
+                    @Nonnull Method method,
+                    @Nonnull ProxyInvoker invoker,
+                    @Nullable Object @Nonnull ... args
+                ) throws Throwable {
+                    incrementAndGet(counter);
+                    return invoker.invokeSuper(target, args);
+                }
+            };
+            ProxySpec pc = ProxyMaker.byAsm().make(
+                ClsA.class, Fj.list(DefaultInter.class), handler
             );
-            class ClaAProxy extends ClsA implements DefaultInter {}
-            Object asmProxy = pc.newInstance();
-            ClaAProxy manProxy = new ClaAProxy();
-            assertEquals(0, counter.get());
-            assertEquals(((ClsA) asmProxy).a1("666"), manProxy.a1("666"));
+            class ClaAProxy extends ClsA implements DefaultInter {
+            }
+            ClaAProxy target = new ClaAProxy();
+            ClsA proxy = pc.newInstance(target);
+            assertEquals(target.a1("666"), proxy.a1("666"));
+            assertEquals(1, counter.get());
+            assertEquals(target.defaultInt(999), ((DefaultInter) proxy).defaultInt(999));
             assertEquals(2, counter.get());
-            assertEquals(((DefaultInter) asmProxy).defaultInt(999), manProxy.defaultInt(999));
-            assertEquals(3, counter.get());
         }
         {
             // invoke
-            ProxyMaker proxyMaker = ProxyMaker.byAsm();
             MRef<Integer> counter = MRef.of(0);
             class ClaAProxy extends ClsA implements DefaultInter {
                 @Override
@@ -235,8 +188,8 @@ public class AsmProxyTest {
                     return i + 1;
                 }
             }
-            ClaAProxy manProxy = new ClaAProxy();
-            ProxySpec pc = proxyMaker.make(
+            ClaAProxy target = new ClaAProxy();
+            ProxySpec pc = ProxyMaker.byAsm().make(
                 ClsA.class, Fj.list(DefaultInter.class),
                 new ProxyHandler() {
 
@@ -248,59 +201,28 @@ public class AsmProxyTest {
 
                     @Override
                     public @Nullable Object invoke(
-                        @Nonnull Object proxy,
+                        @Nonnull Object target,
                         @Nonnull Method method,
                         @Nonnull ProxyInvoker invoker,
                         @Nullable Object @Nonnull ... args
                     ) throws Throwable {
-                        getAndIncrement(counter);
-                        return invoker.invoke(manProxy, args);
+                        incrementAndGet(counter);
+                        return invoker.invoke(target, args);
                     }
                 }
             );
-            Object asmProxy = pc.newInstance();
-            assertEquals(0, counter.get());
-            assertEquals(((ClsA) asmProxy).a1("666"), manProxy.a1("666"));
-            assertEquals("666888", ((ClsA) asmProxy).a1("666"));
+            ClsA proxy = pc.newInstance(target);
+            assertEquals(target.a1("666"), proxy.a1("666"));
+            assertEquals("cls:666888", proxy.a1("666"));
             assertEquals(2, counter.get());
-            assertEquals(((DefaultInter) asmProxy).defaultInt(999), manProxy.defaultInt(999));
+            assertEquals(target.defaultInt(999), ((DefaultInter) proxy).defaultInt(999));
             assertEquals(3, counter.get());
-            assertEquals(999 + 1, ((DefaultInter) asmProxy).defaultInt(999));
+            assertEquals(1000, ((DefaultInter) proxy).defaultInt(999));
             assertEquals(4, counter.get());
         }
         {
-            // stack overflow
-            ProxyMaker proxyMaker = ProxyMaker.byAsm();
-            ProxySpec pc = proxyMaker.make(
-                ClsA.class, Fj.list(DefaultInter.class),
-                new ProxyHandler() {
-
-                    @Override
-                    public boolean needsProxy(@Nonnull Method method) {
-                        return method.getDeclaringClass().equals(ClsA.class)
-                            || method.getDeclaringClass().equals(DefaultInter.class);
-                    }
-
-                    @Override
-                    public @Nullable Object invoke(
-                        @Nonnull Object proxy,
-                        @Nonnull Method method,
-                        @Nonnull ProxyInvoker invoker,
-                        @Nullable Object @Nonnull ... args
-                    ) throws Throwable {
-                        return invoker.invoke(proxy, args);
-                    }
-                }
-            );
-            ClsA asmProxy1 = pc.newInstance();
-            assertThrows(StackOverflowError.class, () -> asmProxy1.a1(""));
-            DefaultInter asmProxy2 = pc.newInstance();
-            assertThrows(StackOverflowError.class, () -> asmProxy2.defaultInt(1));
-        }
-        {
             // throws directly
-            ProxyMaker proxyMaker = ProxyMaker.byAsm();
-            ProxySpec pc1 = proxyMaker.make(
+            ProxySpec pc1 = ProxyMaker.byAsm().make(
                 ClsA.class, Fj.list(DefaultInter.class),
                 new ProxyHandler() {
 
@@ -312,7 +234,7 @@ public class AsmProxyTest {
 
                     @Override
                     public @Nullable Object invoke(
-                        @Nonnull Object proxy,
+                        @Nonnull Object target,
                         @Nonnull Method method,
                         @Nonnull ProxyInvoker invoker,
                         @Nullable Object @Nonnull ... args
@@ -321,11 +243,14 @@ public class AsmProxyTest {
                     }
                 }
             );
-            ClsA a1 = pc1.newInstance();
+            class ClaAProxy extends ClsA implements DefaultInter {
+            }
+            ClaAProxy target = new ClaAProxy();
+            ClsA a1 = pc1.newInstance(target);
             assertThrows(ProxyTestException.class, () -> a1.a1(""));
-            DefaultInter s1 = pc1.newInstance();
+            DefaultInter s1 = pc1.newInstance(target);
             assertThrows(ProxyTestException.class, () -> s1.defaultInt(1));
-            ProxySpec pc2 = proxyMaker.make(
+            ProxySpec pc2 = ProxyMaker.byAsm().make(
                 ClsA.class, Fj.list(DefaultInter.class),
                 new ProxyHandler() {
 
@@ -337,25 +262,22 @@ public class AsmProxyTest {
 
                     @Override
                     public @Nullable Object invoke(
-                        @Nonnull Object proxy,
+                        @Nonnull Object target,
                         @Nonnull Method method,
                         @Nonnull ProxyInvoker invoker,
                         @Nullable Object @Nonnull ... args
                     ) throws Throwable {
-                        return invoker.invokeSuper(proxy, args);
+                        return invoker.invokeSuper(target, args);
                     }
                 }
             );
-            ClsA a2 = pc2.newInstance();
-            assertThrows(ProxyTestException.class, a2::throwClsEx);
-            DefaultInter s2 = pc1.newInstance();
-            assertThrows(ProxyTestException.class, () -> s2.defaultInt(1));
+            ClsA a2 = pc2.newInstance(target);
+            assertThrows(ProxyTestException.class, a2::throwEx);
         }
         {
-            // indirect super: A extends B extends C: A super-> C
-            ProxyMaker proxyMaker = ProxyMaker.byAsm();
+            // class and interface methods
             ClsD cd = new ClsD();
-            ProxySpec pc1 = proxyMaker.make(
+            ProxySpec pc1 = ProxyMaker.byAsm().make(
                 ClsD.class, Fj.list(),
                 new ProxyHandler() {
 
@@ -366,48 +288,19 @@ public class AsmProxyTest {
 
                     @Override
                     public @Nullable Object invoke(
-                        @Nonnull Object proxy,
+                        @Nonnull Object target,
                         @Nonnull Method method,
                         @Nonnull ProxyInvoker invoker,
                         @Nullable Object @Nonnull ... args
                     ) throws Throwable {
-                        return invoker.invoke(cd, args);
+                        return invoker.invoke(target, args);
                     }
                 }
             );
-            ClsD cdp = pc1.newInstance();
-            assertEquals(
-                cdp.b3(true, (byte) 1, (short) 2, (char) 3, 4, 5, 6, 7, "8"),
-                cd.b3(true, (byte) 1, (short) 2, (char) 3, 4, 5, 6, 7, "8")
-            );
-            ClsE ce = new ClsE();
-            ProxySpec pc2 = proxyMaker.make(
-                ClsE.class, Fj.list(),
-                new ProxyHandler() {
-
-                    @Override
-                    public boolean needsProxy(@Nonnull Method method) {
-                        return true;
-                    }
-
-                    @Override
-                    public @Nullable Object invoke(
-                        @Nonnull Object proxy,
-                        @Nonnull Method method,
-                        @Nonnull ProxyInvoker invoker,
-                        @Nullable Object @Nonnull ... args
-                    ) throws Throwable {
-                        return invoker.invoke(ce, args);
-                    }
-                }
-            );
-            ClsE cep = pc2.newInstance();
-            assertEquals(
-                cep.b3(true, (byte) 1, (short) 2, (char) 3, 4, 5, 6, 7, "8"),
-                ce.b3(true, (byte) 1, (short) 2, (char) 3, 4, 5, 6, 7, "8")
-            );
+            ClsD cdp = pc1.newInstance(cd);
+            assertEquals(cdp.b3(), cd.b3());
             InterE ie = new ClsE();
-            ProxySpec pc3 = proxyMaker.make(
+            ProxySpec pc3 = ProxyMaker.byAsm().make(
                 null, Fj.list(InterE.class),
                 new ProxyHandler() {
 
@@ -418,20 +311,18 @@ public class AsmProxyTest {
 
                     @Override
                     public @Nullable Object invoke(
-                        @Nonnull Object proxy,
+                        @Nonnull Object target,
                         @Nonnull Method method,
                         @Nonnull ProxyInvoker invoker,
                         @Nullable Object @Nonnull ... args
                     ) throws Throwable {
-                        return invoker.invoke(ie, args);
+                        return invoker.invokeSuper(target, args);
                     }
                 }
             );
-            InterE iep = pc3.newInstance();
-            assertEquals(
-                iep.b3(true, (byte) 1, (short) 2, (char) 3, 4, 5, 6, 7, "8"),
-                ie.b3(true, (byte) 1, (short) 2, (char) 3, 4, 5, 6, 7, "8")
-            );
+            InterE iep = pc3.newInstance(ie);
+            assertEquals(iep.ooi(), ie.ooi());
+            assertEquals(iep.defaultInt(5), ie.defaultInt(5));
         }
         {
             // invoke filtered
@@ -449,38 +340,69 @@ public class AsmProxyTest {
 
                     @Override
                     public @Nullable Object invoke(
-                        @Nonnull Object proxy,
+                        @Nonnull Object target,
                         @Nonnull Method method,
                         @Nonnull ProxyInvoker invoker,
                         @Nullable Object @Nonnull ... args
                     ) throws Throwable {
-                        return invoker.invoke(proxy, args);
+                        return invoker.invoke(target, args);
                     }
                 }
             );
-            F f = new F();
-            ClsA ca = pc.newInstance();
-            assertThrows(StackOverflowError.class, () -> ca.a1(""));
-            assertEquals(ca.filteredA(), f.filteredA());
-            InterC ic = pc.newInstance();
-            assertThrows(StackOverflowError.class, () -> ic.c1(""));
-            assertEquals(ic.filteredC(), f.filteredC());
+            F target = new F();
+            ClsA ca = pc.newInstance(target);
+            assertEquals(target.a1("a"), ca.a1("a"));
+            assertEquals(target.filteredA(), ca.filteredA());
+            InterC<String> ic = pc.newInstance(target);
+            assertEquals(target.c1("c"), ic.c1("c"));
+            assertEquals(target.filteredC(), ic.filteredC());
         }
+    }
+
+    @Test
+    public void testAllDelegated() {
+        ProxySpec pc = ProxyMaker.byAsm().make(
+            null, Fj.list(InterA.class),
+            new ProxyHandler() {
+
+                @Override
+                public boolean needsProxy(@Nonnull Method method) {
+                    return false;
+                }
+
+                @Override
+                public @Nullable Object invoke(
+                    @Nonnull Object target,
+                    @Nonnull Method method,
+                    @Nonnull ProxyInvoker invoker,
+                    @Nullable Object @Nonnull ... args
+                ) {
+                    throw new AssertionError();
+                }
+            }
+        );
+        InterA target = new InterAImpl();
+        InterA proxy = pc.newInstance(target);
+        assertEquals(target.a1("a"), proxy.a1("a"));
+        assertEquals(target.a2(), proxy.a2());
+        assertFalse(proxy.equals(""));
+        assertEquals(target.hashCode(), proxy.hashCode());
+        assertEquals(target.toString(), proxy.toString());
     }
 
     @Test
     public void testBigParameters() throws Exception {
         MRef<Integer> counter = MRef.of(0);
         ProxySpec pc = generateProxy(LotsOfMethods.class, Fj.list(), counter);
-        LotsOfMethods proxy = pc.newInstance();
-        LotsOfMethods inst = new LotsOfMethods();
-        List<Method> methods = Fj.stream(inst.getClass().getMethods())
+        LotsOfMethods target = new LotsOfMethods();
+        LotsOfMethods proxy = pc.newInstance(target);
+        List<Method> methods = Fj.stream(target.getClass().getMethods())
             .filter(m -> m.getName().startsWith("instanceMethod") && m.getParameterCount() > 0)
             .collect(Collectors.toList());
         for (Method method : methods) {
             assertEquals(
-                method.invoke(proxy, LotsOfMethods.buildArgsForLotsOfMethods(method)),
-                method.invoke(inst, LotsOfMethods.buildArgsForLotsOfMethods(method))
+                method.invoke(target, LotsOfMethods.buildArgsForLotsOfMethods(method)),
+                method.invoke(proxy, LotsOfMethods.buildArgsForLotsOfMethods(method))
             );
         }
         counter.set(0);
@@ -490,7 +412,7 @@ public class AsmProxyTest {
     public void testOverpass() {
         ProxyMaker proxyMaker = ProxyMaker.byAsm();
         ProxySpec pc = proxyMaker.make(
-            ClsOverpass3.class, Fj.list(InterOverpass3.class),
+            ClsOverpass3.class, Fj.list(InterOverpass2.class),
             new ProxyHandler() {
 
                 @Override
@@ -500,185 +422,48 @@ public class AsmProxyTest {
 
                 @Override
                 public @Nullable Object invoke(
-                    @Nonnull Object proxy,
+                    @Nonnull Object target,
                     @Nonnull Method method,
                     @Nonnull ProxyInvoker invoker,
                     @Nullable Object @Nonnull ... args
                 ) throws Throwable {
-                    return invoker.invokeSuper(proxy, args);
+                    return invoker.invokeSuper(target, args);
                 }
             }
         );
-        ClsOverpass3 pc3 = pc.newInstance();
-        ClsOverpass3 c3 = new ClsOverpass3();
-        assertEquals(pc3.ooc(), c3.ooc());
-        InterOverpass2 pi3 = pc.newInstance();
-        InterOverpass2 i3 = new InterOverpass2() {};
-        assertEquals(pi3.ooi(), i3.ooi());
+        ClsOverpass3 target = new ClsOverpass3();
+        ClsOverpass3 proxy = pc.newInstance(target);
+        assertEquals(target.ooc(), proxy.ooc());
+        ProxySpec ipc = proxyMaker.make(
+            null, Fj.list(InterOverpass2.class),
+            new ProxyHandler() {
+
+                @Override
+                public boolean needsProxy(@Nonnull Method method) {
+                    return true;
+                }
+
+                @Override
+                public @Nullable Object invoke(
+                    @Nonnull Object target,
+                    @Nonnull Method method,
+                    @Nonnull ProxyInvoker invoker,
+                    @Nullable Object @Nonnull ... args
+                ) throws Throwable {
+                    return invoker.invokeSuper(target, args);
+                }
+            }
+        );
+        InterOverpass2 itarget = new InterOverpass2() {
+        };
+        InterOverpass2 iproxy = ipc.newInstance(itarget);
+        assertEquals(itarget.ooi(), iproxy.ooi());
     }
 
     @Test
     public void testException() {
         assertThrows(AsmProxyMaker.AsmProxyException.class, () ->
             ProxyMaker.byAsm().make(null, Fj.list(), null));
-    }
-
-    private void testInterA(InterA obj, MRef<Integer> counter) {
-        testObjectMethods(obj, counter, 1);
-        assertThrows(AbstractMethodError.class, obj::a1);
-        assertEquals(6, counter.get());
-        assertThrows(AbstractMethodError.class, obj::a2);
-        assertEquals(7, counter.get());
-        assertThrows(AbstractMethodError.class, obj::a3);
-        assertEquals(8, counter.get());
-        assertThrows(AbstractMethodError.class, obj::a4);
-        assertEquals(9, counter.get());
-        assertThrows(AbstractMethodError.class, obj::a5);
-        assertEquals(10, counter.get());
-        assertThrows(AbstractMethodError.class, obj::a6);
-        assertEquals(11, counter.get());
-        assertThrows(AbstractMethodError.class, obj::a7);
-        assertEquals(12, counter.get());
-        assertThrows(AbstractMethodError.class, obj::a8);
-        assertEquals(13, counter.get());
-        assertThrows(AbstractMethodError.class, obj::a9);
-        assertEquals(14, counter.get());
-        assertThrows(AbstractMethodError.class, obj::a10);
-        assertEquals(15, counter.get());
-        assertThrows(AbstractMethodError.class, obj::a11);
-        assertEquals(16, counter.get());
-    }
-
-    private void testObjectMethods(Object obj, MRef<Integer> counter, int expectedCounter) {
-        assertFalse(obj.equals(""));
-        assertEquals(expectedCounter, counter.get());
-        assertEquals(obj.hashCode(), Fj.id(obj));
-        assertEquals(expectedCounter + 1, counter.get());
-        assertEquals(obj.toString(), obj.getClass().getName() + '@' + Integer.toHexString(obj.hashCode()));
-        assertEquals(expectedCounter + 4, counter.get());
-    }
-
-    private void testInterB(InterB obj, MRef<Integer> counter) {
-        testObjectMethods(obj, counter, 1);
-        assertThrows(AbstractMethodError.class, () -> obj.b1(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"));
-        assertEquals(6, counter.get());
-        assertThrows(AbstractMethodError.class, () -> obj.b2(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"));
-        assertEquals(7, counter.get());
-        assertThrows(AbstractMethodError.class, () -> obj.b3(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"));
-        assertEquals(8, counter.get());
-        assertThrows(AbstractMethodError.class, () -> obj.b4(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"));
-        assertEquals(9, counter.get());
-        assertThrows(AbstractMethodError.class, () -> obj.b5(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"));
-        assertEquals(10, counter.get());
-        assertThrows(AbstractMethodError.class, () -> obj.b6(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"));
-        assertEquals(11, counter.get());
-        assertThrows(AbstractMethodError.class, () -> obj.b7(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"));
-        assertEquals(12, counter.get());
-        assertThrows(AbstractMethodError.class, () -> obj.b8(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"));
-        assertEquals(13, counter.get());
-        assertThrows(AbstractMethodError.class, () -> obj.b9(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"));
-        assertEquals(14, counter.get());
-        assertThrows(AbstractMethodError.class, () -> obj.b10(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"));
-        assertEquals(15, counter.get());
-        assertThrows(AbstractMethodError.class, () -> obj.b11(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"));
-        assertEquals(16, counter.get());
-    }
-
-    private void testInterD(InterD obj, ClsD cd, MRef<Integer> counter) {
-        testObjectMethods(obj, counter, 1);
-        assertEquals(
-            obj.b2(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"),
-            cd.b2(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8")
-        );
-        assertEquals(6, counter.get());
-        assertEquals(
-            obj.b3(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"),
-            cd.b3(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8")
-        );
-        assertEquals(7, counter.get());
-        assertEquals(
-            obj.b4(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"),
-            cd.b4(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8")
-        );
-        assertEquals(8, counter.get());
-        assertEquals(
-            obj.b5(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"),
-            cd.b5(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8")
-        );
-        assertEquals(9, counter.get());
-        assertEquals(
-            obj.b6(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"),
-            cd.b6(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8")
-        );
-        assertEquals(10, counter.get());
-        assertEquals(
-            obj.b7(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"),
-            cd.b7(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8")
-        );
-        assertEquals(11, counter.get());
-        assertEquals(
-            obj.b8(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"),
-            cd.b8(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8")
-        );
-        assertEquals(12, counter.get());
-        assertEquals(
-            obj.b9(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"),
-            cd.b9(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8")
-        );
-        assertEquals(13, counter.get());
-        assertEquals(
-            obj.b10(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"),
-            cd.b10(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8")
-        );
-        assertEquals(14, counter.get());
-        assertEquals(
-            obj.b11(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"),
-            cd.b11(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8")
-        );
-        assertEquals(15, counter.get());
-        obj.b1(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8");
-        assertEquals(16, counter.get());
-    }
-
-    private void testInterC(InterC obj1, InterC<String> obj2, MRef<Integer> counter) {
-        testObjectMethods(obj1, counter, 1);
-        assertEquals("aaa", obj1.c1("aaa"));
-        assertEquals(6, counter.get());
-        counter.set(0);
-        testObjectMethods(obj2, counter, 1);
-        String c2Str = obj2.c1("bbb");
-        assertEquals("bbb", c2Str);
-        assertEquals(6, counter.get());
-    }
-
-    private void testClsA(ClsA obj, MRef<Integer> counter) {
-        testObjectMethods(obj, counter, 1);
-        assertEquals("aaa", obj.a1("aaa"));
-        assertEquals(7, counter.get());
-    }
-
-    private void testClsB(ClsB obj1, ClsB<String> obj2, MRef<Integer> counter) {
-        testObjectMethods(obj1, counter, 1);
-        assertEquals("aaa", obj1.b1("aaa"));
-        assertEquals(7, counter.get());
-        counter.set(0);
-        testObjectMethods(obj2, counter, 1);
-        String c2Str = obj2.b1("bbb");
-        assertEquals("bbb", c2Str);
-        assertEquals(7, counter.get());
-    }
-
-    private void testClsC(ClsC obj, MRef<Integer> counter) {
-        testObjectMethods(obj, counter, 1);
-        assertEquals("aaa", obj.b1("aaa"));
-        assertEquals(6, counter.get());
-        ClsB<String> b1 = Fj.as(obj);
-        assertEquals("bbb", b1.b1("bbb"));
-        assertEquals(7, counter.get());
-        ClsB<Object> b2 = Fj.as(obj);
-        Object b2Result = b2.b1("bbb");
-        assertEquals("bbb", b2Result);
-        assertEquals(8, counter.get());
     }
 
     private ProxySpec generateProxy(Class<?> superclass, List<Class<?>> interfaces, MRef<Integer> counter) {
@@ -692,14 +477,13 @@ public class AsmProxyTest {
 
             @Override
             public @Nullable Object invoke(
-                @Nonnull Object proxy,
+                @Nonnull Object target,
                 @Nonnull Method method,
                 @Nonnull ProxyInvoker invoker,
                 @Nullable Object @Nonnull ... args
             ) throws Throwable {
-                // printFor("proxy method: " + method);
                 incrementAndGet(counter);
-                return invoker.invokeSuper(proxy, args);
+                return invoker.invokeSuper(target, args);
             }
         };
         ProxySpec spec = proxyMaker.make(superclass, interfaces, proxyHandler);
@@ -709,202 +493,11 @@ public class AsmProxyTest {
         return spec;
     }
 
-    public interface InterA {
-
-        void a1();
-
-        boolean a2();
-
-        byte a3();
-
-        short a4();
-
-        char a5();
-
-        int a6();
-
-        long a7();
-
-        float a8();
-
-        double a9();
-
-        String a10();
-
-        <T> T a11();
+    private void testObjectMethods(Object proxy, Object target, MRef<Integer> counter) {
+        assertFalse(proxy.equals(""));
+        assertEquals(target.hashCode(), proxy.hashCode());
+        assertEquals(target.toString(), proxy.toString());
     }
-
-    public interface InterB {
-
-        void b1(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8);
-
-        boolean b2(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8);
-
-        byte b3(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8);
-
-        short b4(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8);
-
-        char b5(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8);
-
-        int b6(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8);
-
-        long b7(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8);
-
-        float b8(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8);
-
-        double b9(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8);
-
-        String b10(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8);
-
-        <T> T b11(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, T a8);
-    }
-
-    public interface InterC<T> {
-
-        default String filteredC() {
-            return "filteredC";
-        }
-
-        default T c1(T a0) {
-            return a0;
-        }
-    }
-
-    public interface InterD {
-
-        default void b1(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-        }
-
-        default boolean b2(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return true;
-        }
-
-        default byte b3(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 1;
-        }
-
-        default short b4(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 2;
-        }
-
-        default char b5(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 3;
-        }
-
-        default int b6(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 4;
-        }
-
-        default long b7(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 5;
-        }
-
-        default float b8(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 6;
-        }
-
-        default double b9(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 7;
-        }
-
-        default String b10(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return "8";
-        }
-
-        default <T> T b11(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, T a8) {
-            return a8;
-        }
-    }
-
-    public interface InterE extends InterD {
-    }
-
-    public static class ClsA {
-
-        public String filteredA() {
-            return "filteredA";
-        }
-
-        public String a1(String a0) {
-            return cp(a0);
-        }
-
-        protected String cp(String a0) {
-            return a0;
-        }
-
-        public void throwClsEx() {
-            throw new ProxyTestException();
-        }
-
-        private void testModifierFilter() {
-            // test modifier filter in ProxyKit
-        }
-    }
-
-    public static class ClsB<T> {
-        public T b1(T a0) {
-            return cp(a0);
-        }
-
-        protected T cp(T a0) {
-            return a0;
-        }
-    }
-
-    public static class ClsC extends ClsB<String> {
-        @Override
-        public String b1(String a0) {
-            return super.b1(a0);
-        }
-    }
-
-    public static class ClsD implements InterD {
-    }
-
-    public static class ClsE implements InterE {
-    }
-
-    public interface DefaultInter {
-        default int defaultInt(int i) {
-            return i;
-        }
-    }
-
-    public interface SameMethodA {
-
-        default int ss(int i) {
-            return i * 2;
-        }
-    }
-
-    public interface SameMethodB {
-        default int ss(int i) {
-            return i * 4;
-        }
-    }
-
-    public interface InterOverpass1 {
-        default String ooi() {
-            return "ooi";
-        }
-    }
-
-    public interface InterOverpass2 extends InterOverpass1 {
-    }
-
-    public interface InterOverpass3 extends InterOverpass2 {
-    }
-
-    public static class ClsOverpass1 {
-        public String ooc() {
-            return "ooc";
-        }
-    }
-
-    public static class ClsOverpass2 extends ClsOverpass1 {}
-
-    public static class ClsOverpass3 extends ClsOverpass2 {}
 
     @Test
     public void testSimple() {
@@ -928,14 +521,14 @@ public class AsmProxyTest {
 
             @Override
             public @Nullable Object invoke(
-                @Nonnull Object proxy, @Nonnull Method method, @Nonnull ProxyInvoker invoker, @Nullable Object @Nonnull ... args
+                @Nonnull Object target, @Nonnull Method method, @Nonnull ProxyInvoker invoker, @Nullable Object @Nonnull ... args
             ) throws Throwable {
                 try {
-                    beforeInvoking(method, args, proxy);
-                    Object ret = invoker.invokeSuper(proxy, args);
-                    return afterReturning(ret, method, args, proxy);
+                    beforeInvoking(method, args, target);
+                    Object ret = invoker.invokeSuper(target, args);
+                    return afterReturning(ret, method, args, target);
                 } catch (Throwable ex) {
-                    return afterThrowing(ex, method, args, proxy);
+                    return afterThrowing(ex, method, args, target);
                 }
             }
 
@@ -977,7 +570,7 @@ public class AsmProxyTest {
 
     private void testStringMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
-        SimpleCls sc = spec.newInstance();
+        SimpleCls sc = spec.newInstance(new SimpleCls());
         assertEquals(0, count.get());
         assertEquals(
             "atrue234567.08.0",
@@ -996,7 +589,7 @@ public class AsmProxyTest {
 
     private void testVoidMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
-        SimpleCls sc = spec.newInstance();
+        SimpleCls sc = spec.newInstance(new SimpleCls());
         assertEquals(0, count.get());
         Object[] result = new Object[1];
         sc.getVoid("a", true, (byte) 2, '3', (short) 4, 5, 6L, 7.0f, 8.0d, result);
@@ -1019,7 +612,7 @@ public class AsmProxyTest {
 
     private void testBooleanMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
-        SimpleCls sc = spec.newInstance();
+        SimpleCls sc = spec.newInstance(new SimpleCls());
         assertEquals(0, count.get());
         assertEquals(
             true,
@@ -1037,7 +630,7 @@ public class AsmProxyTest {
 
     private void testLongMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
-        SimpleCls sc = spec.newInstance();
+        SimpleCls sc = spec.newInstance(new SimpleCls());
         assertEquals(0, count.get());
         assertEquals(
             6L,
@@ -1055,7 +648,7 @@ public class AsmProxyTest {
 
     private void testDoubleMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
-        SimpleCls sc = spec.newInstance();
+        SimpleCls sc = spec.newInstance(new SimpleCls());
         assertEquals(0, count.get());
         assertEquals(
             8.0,
@@ -1073,7 +666,7 @@ public class AsmProxyTest {
 
     private void testThrowMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
-        SimpleCls sc = spec.newInstance();
+        SimpleCls sc = spec.newInstance(new SimpleCls());
         assertEquals(0, count.get());
         Object[] result = new Object[1];
         assertEquals(
@@ -1099,16 +692,245 @@ public class AsmProxyTest {
 
             @Override
             public @Nullable Object invoke(
-                @Nonnull Object proxy, @Nonnull Method method, @Nonnull ProxyInvoker invoker, @Nullable Object @Nonnull ... args) {
+                @Nonnull Object target, @Nonnull Method method, @Nonnull ProxyInvoker invoker, @Nullable Object @Nonnull ... args) {
                 throw new ProxyTestException("hello!");
             }
         });
-        SimpleCls sc2 = spec2.newInstance();
+        SimpleCls sc2 = spec2.newInstance(new SimpleCls());
         ProxyTestException ex = assertThrows(ProxyTestException.class, () ->
             sc2.throwDouble("a", true, (byte) 2, '3', (short) 4, 5, 6L, 7.0f, 8.0d, null)
         );
         assertEquals("hello!", ex.getMessage());
     }
+
+    public interface InterA {
+
+        String a1(String a0);
+
+        default String a2() {
+            return "a2";
+        }
+    }
+
+    public static class InterAImpl implements InterA {
+
+        @Override
+        public String a1(String a0) {
+            return "a1:" + a0;
+        }
+    }
+
+    public interface TypeInter {
+
+        boolean echoBoolean(boolean v);
+
+        byte echoByte(byte v);
+
+        char echoChar(char v);
+
+        short echoShort(short v);
+
+        int echoInt(int v);
+
+        long echoLong(long v);
+
+        float echoFloat(float v);
+
+        double echoDouble(double v);
+
+        String echoString(String v);
+
+        int[] echoIntArray(int[] v);
+
+        long[] echoLongArray(long[] v);
+
+        <T> T generic(T v);
+
+        String echoAll(
+            boolean b, byte y, char c, short s, int i, long l, float f, double d, String str
+        );
+    }
+
+    public static class TypeImpl implements TypeInter {
+
+        @Override
+        public boolean echoBoolean(boolean v) {
+            return v;
+        }
+
+        @Override
+        public byte echoByte(byte v) {
+            return v;
+        }
+
+        @Override
+        public char echoChar(char v) {
+            return v;
+        }
+
+        @Override
+        public short echoShort(short v) {
+            return v;
+        }
+
+        @Override
+        public int echoInt(int v) {
+            return v;
+        }
+
+        @Override
+        public long echoLong(long v) {
+            return v;
+        }
+
+        @Override
+        public float echoFloat(float v) {
+            return v;
+        }
+
+        @Override
+        public double echoDouble(double v) {
+            return v;
+        }
+
+        @Override
+        public String echoString(String v) {
+            return v;
+        }
+
+        @Override
+        public int[] echoIntArray(int[] v) {
+            return v;
+        }
+
+        @Override
+        public long[] echoLongArray(long[] v) {
+            return v;
+        }
+
+        @Override
+        public <T> T generic(T v) {
+            return v;
+        }
+
+        @Override
+        public String echoAll(
+            boolean b, byte y, char c, short s, int i, long l, float f, double d, String str
+        ) {
+            return "" + b + y + c + s + i + l + f + d + str;
+        }
+    }
+
+    public static class ClsA {
+
+        public String a1(String a0) {
+            return "cls:" + a0;
+        }
+
+        public String filteredA() {
+            return "filteredA";
+        }
+
+        protected String cp(String a0) {
+            return a0;
+        }
+
+        public void throwEx() {
+            throw new ProxyTestException();
+        }
+    }
+
+    public static class StateCls {
+
+        private final String value;
+
+        public StateCls() {
+            this("default");
+        }
+
+        public StateCls(String value) {
+            this.value = value;
+        }
+
+        public String value() {
+            return value;
+        }
+    }
+
+    public static class CombinedCls extends ClsA implements InterA {
+    }
+
+    public interface InterC<T> {
+
+        default String filteredC() {
+            return "filteredC";
+        }
+
+        default T c1(T a0) {
+            return a0;
+        }
+    }
+
+    public interface DefaultInter {
+        default int defaultInt(int i) {
+            return i;
+        }
+    }
+
+    public static class ClsD implements DefaultInter {
+        public String b3() {
+            return "b3";
+        }
+    }
+
+    public interface InterE extends DefaultInter {
+        default String ooi() {
+            return "ooi";
+        }
+    }
+
+    public static class ClsE implements InterE {
+    }
+
+    public interface SameMethodA {
+
+        default int ss(int i) {
+            return i * 2;
+        }
+    }
+
+    public interface SameMethodB {
+
+        default int ss(int i) {
+            return i * 4;
+        }
+    }
+
+    public static class SameTarget implements SameMethodA, SameMethodB {
+        @Override
+        public int ss(int i) {
+            return i;
+        }
+    }
+
+    public interface InterOverpass1 {
+        default String ooi() {
+            return "ooi";
+        }
+    }
+
+    public interface InterOverpass2 extends InterOverpass1 {
+    }
+
+    public static class ClsOverpass1 {
+        public String ooc() {
+            return "ooc";
+        }
+    }
+
+    public static class ClsOverpass2 extends ClsOverpass1 {}
+
+    public static class ClsOverpass3 extends ClsOverpass2 {}
 
     public static class SimpleCls {
         public String getString(String a, boolean p1, byte p2, char p3, short p4, int p5, long p6, float p7, double p8) {
@@ -1158,5 +980,4 @@ public class AsmProxyTest {
         ref.set(value + 1);
         return value;
     }
-
 }

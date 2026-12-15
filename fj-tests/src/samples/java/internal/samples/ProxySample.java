@@ -51,7 +51,8 @@ public class ProxySample {
     public static void demonstrateDynamicProxy() {
         System.out.println("=== Dynamic Proxy Demonstration ===");
 
-        // Create dynamic proxy for Hello class
+        // Create dynamic proxy for Hello class, wrapping a target instance
+        Hello target = new Hello();
         Hello proxy = ProxyMaker.byAsm().make(Hello.class, Collections.emptyList(), new ProxyHandler() {
 
             @Override
@@ -68,7 +69,7 @@ public class ProxySample {
                 System.out.println("Proxy: After invoking hello()");
                 return result + "[proxy]";
             }
-        }).newInstance();
+        }).newInstance(target);
 
         // Call method on proxy
         String proxyResult = proxy.hello();

@@ -12,6 +12,7 @@ import space.sunqian.fj.dynamic.proxy.ProxySpec;
 
 import java.lang.reflect.Method;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -27,7 +28,13 @@ public class ProxyTest {
         String result = "ssssssss";
         ProxyHandler handler = createProxyHandler(result);
         ProxySpec spec = maker.make(null, Fj.list(InterA.class), handler);
-        InterA proxy = spec.newInstance();
+        InterA target = new InterA() {
+            @Override
+            public String a1() {
+                return "a1-target";
+            }
+        };
+        InterA proxy = spec.newInstance(target);
         testProxyBehavior(proxy, result);
     }
 
@@ -51,7 +58,7 @@ public class ProxyTest {
     }
 
     private void testProxyBehavior(InterA proxy, String result) {
-        assertThrows(AbstractMethodError.class, proxy::a1);
+        assertEquals("a1-target", proxy.a1());
         assertSame(proxy.a2(), result);
     }
 

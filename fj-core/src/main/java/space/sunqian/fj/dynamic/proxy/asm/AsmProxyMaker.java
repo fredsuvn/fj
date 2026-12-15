@@ -10,7 +10,6 @@ import space.sunqian.fj.asm.FieldVisitor;
 import space.sunqian.fj.asm.Label;
 import space.sunqian.fj.asm.MethodVisitor;
 import space.sunqian.fj.asm.Opcodes;
-import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.base.system.JvmKit;
 import space.sunqian.fj.dynamic.DynamicClassLoader;
 import space.sunqian.fj.dynamic.proxy.ProxyException;
@@ -19,7 +18,6 @@ import space.sunqian.fj.dynamic.proxy.ProxyInvoker;
 import space.sunqian.fj.dynamic.proxy.ProxyKit;
 import space.sunqian.fj.dynamic.proxy.ProxyMaker;
 import space.sunqian.fj.dynamic.proxy.ProxySpec;
-import space.sunqian.fj.reflect.ClassKit;
 import space.sunqian.fj.third.asm.AsmKit;
 
 import java.lang.reflect.Constructor;
@@ -35,10 +33,12 @@ import java.util.Map;
  * The <a href="https://asm.ow2.io/">ASM</a> implementation for {@link ProxyMaker}. This implementation uses the
  * built-in asm package: {@code space.sunqian.fj.third.asm}.
  * <p>
- * This implementation uses inheritance to implement proxy, just like the keywords: {@code extends} and
- * {@code implements}. That means the superclass, which is the proxied class, cannot be {@code final} and must be
- * inheritable, and must have an empty constructor to ensure that the {@link ProxySpec#newInstance()} can execute
- * correctly.
+ * This implementation generates a proxy class which extends the proxied class (or {@link Object} if the proxied class
+ * is {@code null}) and implements the proxied interfaces, just like the keywords: {@code extends} and
+ * {@code implements}. That means the proxied class cannot be {@code final} and must be inheritable, and must have an
+ * empty constructor to ensure that the {@link ProxySpec#newInstance(Object)} can execute correctly. A proxy instance
+ * wraps the target object passed to {@link ProxySpec#newInstance(Object)} and delegates proxiable method invocations to
+ * it.
  * <p>
  * When the {@link #make(Class, List, ProxyHandler)} is called, and if there are methods with the same name and JVM
  * descriptor, this implementation only passes the first one encountered to the
@@ -57,7 +57,7 @@ public class AsmProxyMaker implements ProxyMaker {
     private static final @Nonnull String HANDLER_DESCRIPTOR = JvmKit.toDescriptor(ProxyHandler.class);
     private static final @Nonnull String METHODS_DESCRIPTOR = JvmKit.toDescriptor(Method[].class);
     private static final @Nonnull String INVOKER_SIMPLE_NAME = "AsmInvoker";
-    private static final @Nonnull String SUPER_INVOKER_NAME_PREFIX = "access$super$";
+    private static final @Nonnull String TARGET_FIELD_NAME = "target";
     private static final @Nonnull Method HANDLER_INVOKE = Fj.uncheck(
         () -> ProxyHandler.class.getMethod("invoke", Object.class, Method.class, ProxyInvoker.class, Object[].class),
         AsmProxyException::new
@@ -92,6 +92,8 @@ public class AsmProxyMaker implements ProxyMaker {
             // proxy class's superclass, which is the proxied class
             Class<?> proxySuperClass = proxiedClass == null ? Object.class : proxiedClass;
             String proxySuperName = JvmKit.toInternalName(proxySuperClass);
+            // target type descriptor
+            String targetDescriptor = JvmKit.toDescriptor(proxySuperClass);
             // proxy class's interfaces, which is the proxied interfaces
             String[] proxyInterfaces = {};
             if (!interfaces.isEmpty()) {
@@ -100,40 +102,61 @@ public class AsmProxyMaker implements ProxyMaker {
             // ProxyInvoker's class internal name (inner class's simple name)
             String invokerSimpleName = INVOKER_SIMPLE_NAME;
             String invokerName = proxyName + "$" + invokerSimpleName;
-            // proxied methods
-            Map<Method, ProxyMethodInfo> proxiedMethodMap = new LinkedHashMap<>();
+            // all proxiable methods, and whether each method needs proxy
+            Map<Method, Boolean> needsProxyMap = new LinkedHashMap<>();
+            ProxyHandler recordingHandler = new ProxyHandler() {
+
+                @Override
+                public boolean needsProxy(@Nonnull Method method) {
+                    needsProxyMap.put(method, proxyHandler.needsProxy(method));
+                    return true;
+                }
+
+                @Override
+                public @Nullable Object invoke(
+                    @Nonnull Object proxy,
+                    @Nonnull Method method,
+                    @Nonnull ProxyInvoker invoker,
+                    @Nullable Object @Nonnull ... args
+                ) throws Throwable {
+                    return proxyHandler.invoke(proxy, method, invoker, args);
+                }
+            };
+            List<ProxyMethodInfo> proxyMethods = new ArrayList<>();
+            List<ProxyMethodInfo> delegatedMethods = new ArrayList<>();
             Map<Class<?>, List<Method>> proxiableMethods = ProxyKit.getProxiableMethods(
                 proxiedClass,
                 interfaces,
-                proxyHandler
+                recordingHandler
             );
-            MRef<Integer> methodCount = MRef.of(0);
-            proxiableMethods.forEach((type, methods) -> {
+            for (Map.Entry<Class<?>, List<Method>> entry : proxiableMethods.entrySet()) {
+                Class<?> type = entry.getKey();
                 String ownerName = JvmKit.toInternalName(type);
-                for (Method method : methods) {
-                    int methodIndex = methodCount.get();
-                    methodCount.set(methodIndex + 1);
-                    proxiedMethodMap.put(
+                for (Method method : entry.getValue()) {
+                    ProxyMethodInfo pmInfo = buildProxyMethodInfo(
                         method,
-                        buildProxyMethodInfo(
-                            method,
-                            ownerName,
-                            proxyDescriptor,
-                            type.isInterface(),
-                            methodIndex
-                        )
+                        ownerName,
+                        type.isInterface()
                     );
+                    if (Boolean.TRUE.equals(needsProxyMap.get(method))) {
+                        proxyMethods.add(pmInfo);
+                    } else {
+                        delegatedMethods.add(pmInfo);
+                    }
                 }
-            });
+            }
             ProxyClassInfo pcInfo = new ProxyClassInfo(
                 proxyName,
                 proxyDescriptor,
+                targetDescriptor,
                 proxySuperName,
                 proxyInterfaces,
                 invokerSimpleName,
                 invokerName,
-                new ArrayList<>(proxiedMethodMap.values())
+                proxyMethods,
+                delegatedMethods
             );
+
             byte[] proxyClassBytes = generateProxyClass(pcInfo);
             byte[] invokerClassBytes = generateInvokerClass(pcInfo);
             // using new class loader to help collect unused classes
@@ -145,7 +168,8 @@ public class AsmProxyMaker implements ProxyMaker {
                 proxySuperClass,
                 interfaces,
                 proxyHandler,
-                proxiedMethodMap.keySet().toArray(new Method[0])
+                recordingHandler,
+                proxyMethods.stream().map(pmInfo -> pmInfo.method).toArray(Method[]::new)
             );
         } catch (Exception e) {
             throw new AsmProxyException(e);
@@ -155,26 +179,17 @@ public class AsmProxyMaker implements ProxyMaker {
     private @Nonnull ProxyMethodInfo buildProxyMethodInfo(
         @Nonnull Method method,
         @Nonnull String ownerName,
-        @Nonnull String proxyDescriptor,
-        boolean isInterface,
-        int methodIndex
+        boolean isInterface
     ) {
         String descriptor = JvmKit.toDescriptor(method);
         String signature = JvmKit.toSignature(method);
         String[] exceptions = JvmKit.toExceptions(method);
-        String superInvokerName = SUPER_INVOKER_NAME_PREFIX + methodIndex;// access$001
-        String superInvokerDescriptor = descriptor.replace("(", "(" + proxyDescriptor);
-        String superInvokerSignature =
-            signature == null ? null : signature.replace("(", "(" + proxyDescriptor);
         return new ProxyMethodInfo(
             method,
             ownerName,
             descriptor,
             signature,
             exceptions,
-            superInvokerName,
-            superInvokerDescriptor,
-            superInvokerSignature,
             isInterface
         );
     }
@@ -195,6 +210,16 @@ public class AsmProxyMaker implements ProxyMaker {
             pcInfo.innerSimpleName,
             Opcodes.ACC_PRIVATE
         );
+        {
+            FieldVisitor visitor = classWriter.visitField(
+                Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL,
+                TARGET_FIELD_NAME,
+                pcInfo.targetDescriptor,
+                null,
+                null
+            );
+            visitor.visitEnd();
+        }
         {
             FieldVisitor visitor = classWriter.visitField(
                 Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL,
@@ -229,7 +254,7 @@ public class AsmProxyMaker implements ProxyMaker {
             MethodVisitor visitor = classWriter.visitMethod(
                 Opcodes.ACC_PUBLIC,
                 AsmKit.CONSTRUCTOR_NAME,
-                "(" + HANDLER_DESCRIPTOR + METHODS_DESCRIPTOR + ")V",
+                "(" + pcInfo.targetDescriptor + HANDLER_DESCRIPTOR + METHODS_DESCRIPTOR + ")V",
                 null,
                 null
             );
@@ -243,12 +268,17 @@ public class AsmProxyMaker implements ProxyMaker {
             );
             visitor.visitVarInsn(Opcodes.ALOAD, 0);
             visitor.visitVarInsn(Opcodes.ALOAD, 1);
+            visitor.visitFieldInsn(
+                Opcodes.PUTFIELD, pcInfo.proxyName, TARGET_FIELD_NAME, pcInfo.targetDescriptor
+            );
+            visitor.visitVarInsn(Opcodes.ALOAD, 0);
+            visitor.visitVarInsn(Opcodes.ALOAD, 2);
             visitor.visitFieldInsn(Opcodes.PUTFIELD, pcInfo.proxyName, "handler", HANDLER_DESCRIPTOR);
             visitor.visitVarInsn(Opcodes.ALOAD, 0);
-            visitor.visitVarInsn(Opcodes.ALOAD, 2);
+            visitor.visitVarInsn(Opcodes.ALOAD, 3);
             visitor.visitFieldInsn(Opcodes.PUTFIELD, pcInfo.proxyName, "methods", METHODS_DESCRIPTOR);
             visitor.visitVarInsn(Opcodes.ALOAD, 0);
-            visitor.visitVarInsn(Opcodes.ALOAD, 2);
+            visitor.visitVarInsn(Opcodes.ALOAD, 3);
             visitor.visitInsn(Opcodes.ARRAYLENGTH);
             visitor.visitTypeInsn(Opcodes.ANEWARRAY, INVOKER_NAME);
             visitor.visitFieldInsn(Opcodes.PUTFIELD, pcInfo.proxyName, "invokers", INVOKERS_DESCRIPTOR);
@@ -257,10 +287,12 @@ public class AsmProxyMaker implements ProxyMaker {
             visitor.visitEnd();
         }
         int i = 0;
-        for (ProxyMethodInfo pmInfo : pcInfo.methods) {
+        for (ProxyMethodInfo pmInfo : pcInfo.proxiedMethods) {
             generateProxyMethod(classWriter, pcInfo, pmInfo, i);
-            generateSuperInvoker(classWriter, pmInfo);
             i++;
+        }
+        for (ProxyMethodInfo pmInfo : pcInfo.delegatedMethods) {
+            generateDelegatedMethod(classWriter, pcInfo, pmInfo);
         }
         classWriter.visitEnd();
         return classWriter.toByteArray();
@@ -317,8 +349,11 @@ public class AsmProxyMaker implements ProxyMaker {
         // get handler
         visitor.visitVarInsn(Opcodes.ALOAD, 0);
         visitor.visitFieldInsn(Opcodes.GETFIELD, pcInfo.proxyName, "handler", HANDLER_DESCRIPTOR);
-        // get this
+        // get target
         visitor.visitVarInsn(Opcodes.ALOAD, 0);
+        visitor.visitFieldInsn(
+            Opcodes.GETFIELD, pcInfo.proxyName, TARGET_FIELD_NAME, pcInfo.targetDescriptor
+        );
         // get methods[i]
         visitor.visitVarInsn(Opcodes.ALOAD, 0);
         visitor.visitFieldInsn(Opcodes.GETFIELD, pcInfo.proxyName, "methods", METHODS_DESCRIPTOR);
@@ -356,25 +391,30 @@ public class AsmProxyMaker implements ProxyMaker {
         visitor.visitEnd();
     }
 
-    private void generateSuperInvoker(
+    private void generateDelegatedMethod(
         @Nonnull ClassWriter classWriter,
+        @Nonnull ProxyClassInfo pcInfo,
         @Nonnull ProxyMethodInfo pmInfo
     ) {
         MethodVisitor visitor = classWriter.visitMethod(
-            Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC,
-            pmInfo.superInvokerName,
-            pmInfo.superInvokerDescriptor,
-            pmInfo.superInvokerSignature,
+            Opcodes.ACC_PUBLIC,
+            pmInfo.method.getName(),
+            pmInfo.descriptor,
+            pmInfo.signature,
             pmInfo.exceptions
         );
+        // target.method(params);
         visitor.visitVarInsn(Opcodes.ALOAD, 0);
+        visitor.visitFieldInsn(
+            Opcodes.GETFIELD, pcInfo.proxyName, TARGET_FIELD_NAME, pcInfo.targetDescriptor
+        );
         int pIndex = 1;
         for (Parameter parameter : pmInfo.method.getParameters()) {
             AsmKit.visitLoad(visitor, parameter.getType(), pIndex);
             pIndex += AsmKit.varSize(parameter.getType());
         }
-        visitor.visitMethodInsn(
-            Opcodes.INVOKESPECIAL,
+        AsmKit.invokeVirtual(
+            visitor,
             pmInfo.ownerName,
             pmInfo.method.getName(),
             pmInfo.descriptor,
@@ -449,101 +489,81 @@ public class AsmProxyMaker implements ProxyMaker {
             visitor.visitMaxs(0, 0);
             visitor.visitEnd();
         }
-        {
-            // invoke(Object inst, Object... args);
-            MethodVisitor visitor = classWriter.visitMethod(
-                Opcodes.ACC_PUBLIC | Opcodes.ACC_VARARGS,
-                INVOKER_INVOKE.getName(),
-                INVOKER_INVOKE_DESCRIPTOR,
-                null,
-                INVOKER_INVOKE_EXCEPTIONS
-            );
-            // get index;
-            visitor.visitVarInsn(Opcodes.ALOAD, 0);
-            visitor.visitFieldInsn(Opcodes.GETFIELD, pcInfo.innerName, "index", "I");
-            // switch (index) {}
-            Label[] labels = new Label[pcInfo.methods.size()];
-            for (int i = 0; i < labels.length; i++) {
-                labels[i] = new Label();
-            }
-            Label labelLast = new Label();
-            visitor.visitTableSwitchInsn(0, pcInfo.methods.size() - 1, labelLast, labels);
-            int i = 0;
-            for (ProxyMethodInfo pmInfo : pcInfo.methods) {
-                Method method = pmInfo.method;
-                String methodOwnerName = pmInfo.ownerName;
-                if (ClassKit.isProtected(method)) {
-                    methodOwnerName = pcInfo.proxyName;
-                }
-                visitor.visitLabel(labels[i++]);
-                visitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
-                // get outer
-                visitor.visitVarInsn(Opcodes.ALOAD, 1);
-                visitor.visitTypeInsn(Opcodes.CHECKCAST, methodOwnerName);
-                // loads args
-                loadParameters(visitor, pmInfo.method);
-                // return outer.invoke(args0, args1...);
-                AsmKit.invokeVirtual(
-                    visitor, methodOwnerName, method.getName(), pmInfo.descriptor, pmInfo.isInterface
-                );
-                Class<?> returnType = AsmKit.wrapToObject(visitor, method.getReturnType());
-                AsmKit.visitReturn(visitor, returnType, false, true);
-            }
-            visitor.visitLabel(labelLast);
-            visitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
-            visitor.visitInsn(Opcodes.ACONST_NULL);
-            visitor.visitInsn(Opcodes.ARETURN);
-            visitor.visitMaxs(0, 0);
-            visitor.visitEnd();
-        }
-        {
-            // invokeSuper(Object inst, Object... args);
-            MethodVisitor visitor = classWriter.visitMethod(
-                Opcodes.ACC_PUBLIC | Opcodes.ACC_VARARGS,
-                INVOKER_INVOKE_SUPER.getName(),
-                INVOKER_INVOKE_SUPER_DESCRIPTOR,
-                null,
-                INVOKER_INVOKE_SUPER_EXCEPTIONS
-            );
-            // get index;
-            visitor.visitVarInsn(Opcodes.ALOAD, 0);
-            visitor.visitFieldInsn(Opcodes.GETFIELD, pcInfo.innerName, "index", "I");
-            // switch (index) {}
-            Label[] labels = new Label[pcInfo.methods.size()];
-            for (int i = 0; i < labels.length; i++) {
-                labels[i] = new Label();
-            }
-            Label labelLast = new Label();
-            visitor.visitTableSwitchInsn(0, pcInfo.methods.size() - 1, labelLast, labels);
-            int i = 0;
-            for (ProxyMethodInfo pmInfo : pcInfo.methods) {
-                visitor.visitLabel(labels[i++]);
-                visitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
-                // get outer
-                visitor.visitVarInsn(Opcodes.ALOAD, 1);
-                visitor.visitTypeInsn(Opcodes.CHECKCAST, pcInfo.proxyName);
-                // loads args
-                loadParameters(visitor, pmInfo.method);
-                // return outer.invoke(inst, args0, args1...);
-                visitor.visitMethodInsn(
-                    Opcodes.INVOKESTATIC,
-                    pcInfo.proxyName,
-                    pmInfo.superInvokerName,//"access$001",
-                    pmInfo.superInvokerDescriptor,
-                    false
-                );
-                Class<?> returnType = AsmKit.wrapToObject(visitor, pmInfo.method.getReturnType());
-                AsmKit.visitReturn(visitor, returnType, false, true);
-            }
-            visitor.visitLabel(labelLast);
-            visitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
-            visitor.visitInsn(Opcodes.ACONST_NULL);
-            visitor.visitInsn(Opcodes.ARETURN);
-            visitor.visitMaxs(0, 0);
-            visitor.visitEnd();
-        }
+        generateInvokerMethod(
+            classWriter,
+            pcInfo,
+            INVOKER_INVOKE.getName(),
+            INVOKER_INVOKE_DESCRIPTOR,
+            INVOKER_INVOKE_EXCEPTIONS
+        );
+        generateInvokerMethod(
+            classWriter,
+            pcInfo,
+            INVOKER_INVOKE_SUPER.getName(),
+            INVOKER_INVOKE_SUPER_DESCRIPTOR,
+            INVOKER_INVOKE_SUPER_EXCEPTIONS
+        );
         classWriter.visitEnd();
         return classWriter.toByteArray();
+    }
+
+    private void generateInvokerMethod(
+        @Nonnull ClassWriter classWriter,
+        @Nonnull ProxyClassInfo pcInfo,
+        @Nonnull String name,
+        @Nonnull String descriptor,
+        @Nonnull String @Nullable [] exceptions
+    ) {
+        MethodVisitor visitor = classWriter.visitMethod(
+            Opcodes.ACC_PUBLIC | Opcodes.ACC_VARARGS,
+            name,
+            descriptor,
+            null,
+            exceptions
+        );
+        if (pcInfo.proxiedMethods.isEmpty()) {
+            visitor.visitInsn(Opcodes.ACONST_NULL);
+            visitor.visitInsn(Opcodes.ARETURN);
+            visitor.visitMaxs(0, 0);
+            visitor.visitEnd();
+            return;
+        }
+        // get index;
+        visitor.visitVarInsn(Opcodes.ALOAD, 0);
+        visitor.visitFieldInsn(Opcodes.GETFIELD, pcInfo.innerName, "index", "I");
+        // switch (index) {}
+        Label[] labels = new Label[pcInfo.proxiedMethods.size()];
+        for (int i = 0; i < labels.length; i++) {
+            labels[i] = new Label();
+        }
+        Label labelLast = new Label();
+        visitor.visitTableSwitchInsn(0, pcInfo.proxiedMethods.size() - 1, labelLast, labels);
+        int i = 0;
+        for (ProxyMethodInfo pmInfo : pcInfo.proxiedMethods) {
+            visitor.visitLabel(labels[i++]);
+            visitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+            // get instance
+            visitor.visitVarInsn(Opcodes.ALOAD, 1);
+            visitor.visitTypeInsn(Opcodes.CHECKCAST, pmInfo.ownerName);
+            // loads args
+            loadParameters(visitor, pmInfo.method);
+            // return inst.invoke(args0, args1...);
+            AsmKit.invokeVirtual(
+                visitor,
+                pmInfo.ownerName,
+                pmInfo.method.getName(),
+                pmInfo.descriptor,
+                pmInfo.isInterface
+            );
+            Class<?> returnType = AsmKit.wrapToObject(visitor, pmInfo.method.getReturnType());
+            AsmKit.visitReturn(visitor, returnType, false, true);
+        }
+        visitor.visitLabel(labelLast);
+        visitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+        visitor.visitInsn(Opcodes.ACONST_NULL);
+        visitor.visitInsn(Opcodes.ARETURN);
+        visitor.visitMaxs(0, 0);
+        visitor.visitEnd();
     }
 
     private void loadParameters(@Nonnull MethodVisitor visitor, @Nonnull Executable executable) {
@@ -563,28 +583,34 @@ public class AsmProxyMaker implements ProxyMaker {
 
         private final @Nonnull String proxyName;
         private final @Nonnull String proxyDescriptor;
+        private final @Nonnull String targetDescriptor;
         private final @Nonnull String proxySuperName;
         private final @Nonnull String @Nullable [] proxyInterfaces;
         private final @Nonnull String innerSimpleName;
         private final @Nonnull String innerName;
-        private final @Nonnull List<@Nonnull ProxyMethodInfo> methods;
+        private final @Nonnull List<@Nonnull ProxyMethodInfo> proxiedMethods;
+        private final @Nonnull List<@Nonnull ProxyMethodInfo> delegatedMethods;
 
         private ProxyClassInfo(
             @Nonnull String proxyName,
             @Nonnull String proxyDescriptor,
+            @Nonnull String targetDescriptor,
             @Nonnull String proxySuperName,
             @Nonnull String @Nullable [] proxyInterfaces,
             @Nonnull String innerSimpleName,
             @Nonnull String innerName,
-            @Nonnull List<@Nonnull ProxyMethodInfo> methods
+            @Nonnull List<@Nonnull ProxyMethodInfo> proxiedMethods,
+            @Nonnull List<@Nonnull ProxyMethodInfo> delegatedMethods
         ) {
             this.proxyName = proxyName;
             this.proxyDescriptor = proxyDescriptor;
+            this.targetDescriptor = targetDescriptor;
             this.proxySuperName = proxySuperName;
             this.proxyInterfaces = proxyInterfaces;
             this.innerSimpleName = innerSimpleName;
             this.innerName = innerName;
-            this.methods = methods;
+            this.proxiedMethods = proxiedMethods;
+            this.delegatedMethods = delegatedMethods;
         }
     }
 
@@ -596,9 +622,6 @@ public class AsmProxyMaker implements ProxyMaker {
         private final @Nonnull String descriptor;
         private final @Nullable String signature;
         private final @Nonnull String @Nullable [] exceptions;
-        private final @Nonnull String superInvokerName;
-        private final @Nonnull String superInvokerDescriptor;
-        private final @Nullable String superInvokerSignature;
         private final boolean isInterface;
 
         private ProxyMethodInfo(
@@ -607,9 +630,6 @@ public class AsmProxyMaker implements ProxyMaker {
             @Nonnull String descriptor,
             @Nullable String signature,
             @Nonnull String @Nullable [] exceptions,
-            @Nonnull String superInvokerName,
-            @Nonnull String superInvokerDescriptor,
-            @Nullable String superInvokerSignature,
             boolean isInterface
         ) {
             this.method = method;
@@ -617,9 +637,6 @@ public class AsmProxyMaker implements ProxyMaker {
             this.descriptor = descriptor;
             this.signature = signature;
             this.exceptions = exceptions;
-            this.superInvokerName = superInvokerName;
-            this.superInvokerDescriptor = superInvokerDescriptor;
-            this.superInvokerSignature = superInvokerSignature;
             this.isInterface = isInterface;
         }
     }
@@ -631,6 +648,7 @@ public class AsmProxyMaker implements ProxyMaker {
         private final @Nonnull Class<?> proxiedClass;
         private final @Nonnull List<@Nonnull Class<?>> proxiedInterfaces;
         private final @Nonnull ProxyHandler proxyHandler;
+        private final @Nonnull ProxyHandler handler;
         private final @Nonnull Method @Nonnull [] methods;
 
         private AsmProxySpec(
@@ -638,20 +656,24 @@ public class AsmProxyMaker implements ProxyMaker {
             @Nonnull Class<?> proxiedClass,
             @Nonnull List<@Nonnull Class<?>> proxiedInterfaces,
             @Nonnull ProxyHandler proxyHandler,
+            @Nonnull ProxyHandler handler,
             @Nonnull Method @Nonnull [] methods
         ) {
             this.proxyClass = proxyClass;
             this.proxiedClass = proxiedClass;
             this.proxiedInterfaces = proxiedInterfaces;
             this.proxyHandler = proxyHandler;
+            this.handler = handler;
             this.methods = methods;
         }
 
         @Override
-        public <T> @Nonnull T newInstance() throws AsmProxyException {
+        public <T> @Nonnull T newInstance(@Nonnull Object target) throws AsmProxyException {
             return Fj.uncheck(() -> {
-                Constructor<?> constructor = proxyClass.getConstructor(ProxyHandler.class, Method[].class);
-                return Fj.as(constructor.newInstance(proxyHandler, methods));
+                Constructor<?> constructor = proxyClass.getConstructor(
+                    proxiedClass, ProxyHandler.class, Method[].class
+                );
+                return Fj.as(constructor.newInstance(target, handler, methods));
             }, AsmProxyException::new);
         }
 

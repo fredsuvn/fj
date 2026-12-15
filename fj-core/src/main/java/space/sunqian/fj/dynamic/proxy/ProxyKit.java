@@ -23,8 +23,8 @@ public final class ProxyKit {
 
     /**
      * Returns a map that contains all proxiable methods of the given class and interfaces. Its keys are the specified
-     * proxied types, and the values are the proxiable methods under that type. A proxiable method is public or
-     * protected, and non-static and non-final. If there are methods with the same name and same JVM descriptor, only
+     * proxied types, and the values are the proxiable methods under that type. A proxiable method is public, and
+     * non-static and non-final. If there are methods with the same name and same JVM descriptor, only
      * the first one encountered is added into the map.
      * <p>
      * This method is a helpful method for the {@link ProxyMaker} implementations.
@@ -65,7 +65,7 @@ public final class ProxyKit {
 
     /**
      * Returns whether the given method is proxiable. A proxiable method cannot be static, final, or synthetic, and
-     * should be public or protected.
+     * must be public.
      *
      * @param method the method to be checked
      * @return whether the given method is proxiable
@@ -78,7 +78,7 @@ public final class ProxyKit {
         if (Modifier.isStatic(mod) || Modifier.isFinal(mod)) {
             return false;
         }
-        return Modifier.isPublic(mod) || Modifier.isProtected(mod);
+        return Modifier.isPublic(mod);
     }
 
     private static void putProxiableMethod(

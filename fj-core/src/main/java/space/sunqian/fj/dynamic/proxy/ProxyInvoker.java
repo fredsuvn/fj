@@ -30,13 +30,13 @@ public interface ProxyInvoker {
     Object invoke(@Nonnull Object inst, @Nullable Object @Nonnull ... args) throws Throwable;
 
     /**
-     * Invokes the {@code super} of the bound proxy method, which actually is the proxied method, with the specified
-     * instance and arguments.
+     * Invokes the original behavior of the bound proxy method with the specified instance and arguments.
      * <p>
-     * The invocation behavior of this method is equivalent to the JVM instruction: {@code INVOKESPECIAL}. Therefore,
-     * this method expects a proxy instance to be passed in.
+     * The proxy is an object proxy, so the original behavior is the implementation on the target instance. This method
+     * expects the target object to be passed in, which is the first argument of
+     * {@link ProxyHandler#invoke(Object, Method, ProxyInvoker, Object...)}.
      *
-     * @param inst the specified instance, which is expected to be a proxy instance
+     * @param inst the specified instance, which is expected to be the target object
      * @param args the specified arguments
      * @return the invocation result
      * @throws Throwable the bare exception thrown by the invocation, without any wrapping

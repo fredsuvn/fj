@@ -9,6 +9,7 @@ import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.dynamic.proxy.ProxyException;
 import space.sunqian.fj.dynamic.proxy.ProxyHandler;
 import space.sunqian.fj.dynamic.proxy.ProxyInvoker;
+import space.sunqian.fj.dynamic.proxy.ProxyKit;
 import space.sunqian.fj.dynamic.proxy.ProxyMaker;
 import space.sunqian.fj.dynamic.proxy.ProxySpec;
 import space.sunqian.fj.invoke.Invocable;
@@ -18,7 +19,6 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +26,8 @@ import java.util.Map;
 /**
  * JDK dynamic proxy implementation for {@link ProxyMaker}.
  * <p>
- * This implementation uses {@link Proxy} to implement proxy, and that means it only supports proxy interfaces.
+ * This implementation uses {@link java.lang.reflect.Proxy} to implement proxy, and that means it only supports proxy
+ * interfaces.
  *
  * @author sunqian
  */
@@ -34,6 +35,7 @@ import java.util.Map;
 public class JdkProxyMaker implements ProxyMaker {
 
     private static final @Nonnull Object @Nonnull [] EMPTY_ARGS = {};
+    private static final @Nonnull Object PROTOTYPE_TARGET = new Object();
 
     @Override
     public @Nonnull ProxySpec make(
@@ -43,6 +45,16 @@ public class JdkProxyMaker implements ProxyMaker {
     ) throws ProxyException {
         Map<Method, MRef<ProxyInvoker>> proxiedMethods = new HashMap<>();
         Map<Method, MRef<Invocable>> unproxiedMethods = new HashMap<>();
+        for (Method method : Object.class.getMethods()) {
+            if (!ProxyKit.isProxiable(method)) {
+                continue;
+            }
+            if (proxyHandler.needsProxy(method)) {
+                proxiedMethods.put(method, MRef.of(null));
+            } else {
+                unproxiedMethods.put(method, MRef.of(null));
+            }
+        }
         for (Class<?> anInterface : interfaces) {
             Method[] methods = anInterface.getMethods();
             for (Method method : methods) {
@@ -56,39 +68,54 @@ public class JdkProxyMaker implements ProxyMaker {
                 }
             }
         }
-        InvocationHandler invocationHandler = makeInvocationHandler(
-            proxyHandler,
-            new HashMap<>(proxiedMethods),
-            new HashMap<>(unproxiedMethods)
+        Map<Method, MRef<ProxyInvoker>> proxiedMap = new HashMap<>(proxiedMethods);
+        Map<Method, MRef<Invocable>> unproxiedMap = new HashMap<>(unproxiedMethods);
+        Class<?> proxyClass = JdkService.INST.getProxyClass(
+            interfaces,
+            new JdkInvocationHandler(proxyHandler, proxiedMap, unproxiedMap, PROTOTYPE_TARGET)
         );
-        Class<?> proxyClass = JdkService.INST.getProxyClass(interfaces, invocationHandler);
-        return new JdkProxySpec(proxyClass, interfaces, proxyHandler, invocationHandler);
+        return new JdkProxySpec(proxyClass, interfaces, proxyHandler, proxiedMap, unproxiedMap);
     }
 
-    private static @Nonnull InvocationHandler makeInvocationHandler(
-        @Nonnull ProxyHandler methodHandler,
-        @Nonnull Map<@Nonnull Method, @Nonnull MRef<ProxyInvoker>> proxiedMap,
-        @Nonnull Map<@Nonnull Method, @Nonnull MRef<Invocable>> unproxiedMap
-    ) {
-        return (proxy, method, args) -> {
+    private static final class JdkInvocationHandler implements InvocationHandler {
+
+        private final @Nonnull ProxyHandler methodHandler;
+        private final @Nonnull Map<@Nonnull Method, @Nonnull MRef<ProxyInvoker>> proxiedMap;
+        private final @Nonnull Map<@Nonnull Method, @Nonnull MRef<Invocable>> unproxiedMap;
+        private final @Nonnull Object target;
+
+        private JdkInvocationHandler(
+            @Nonnull ProxyHandler methodHandler,
+            @Nonnull Map<@Nonnull Method, @Nonnull MRef<ProxyInvoker>> proxiedMap,
+            @Nonnull Map<@Nonnull Method, @Nonnull MRef<Invocable>> unproxiedMap,
+            @Nonnull Object target
+        ) {
+            this.methodHandler = methodHandler;
+            this.proxiedMap = proxiedMap;
+            this.unproxiedMap = unproxiedMap;
+            this.target = target;
+        }
+
+        @Override
+        public @Nullable Object invoke(Object proxy, @Nonnull Method method, @Nullable Object[] args) throws Throwable {
             Object[] nonnullArgs = Fj.nonnull(args, EMPTY_ARGS);
             MRef<ProxyInvoker> invokerVar = proxiedMap.get(method);
             if (invokerVar == null) {
-                @Nonnull MRef<Invocable> invocableVar = unproxiedMap.get(method);
+                MRef<Invocable> invocableVar = Fj.asNonnull(unproxiedMap.get(method));
                 Invocable invocable = invocableVar.get();
                 if (invocable == null) {
-                    invocable = buildSuperInvoker(method);
+                    invocable = Invocable.of(method);
                     invocableVar.set(invocable);
                 }
-                return invocable.invokeDirectly(proxy, nonnullArgs);
+                return invocable.invokeDirectly(target, nonnullArgs);
             }
             @Nullable ProxyInvoker invoker = invokerVar.get();
             if (invoker == null) {
                 invoker = new JdkInvoker(method);
                 invokerVar.set(invoker);
             }
-            return methodHandler.invoke(proxy, method, invoker, nonnullArgs);
-        };
+            return methodHandler.invoke(target, method, invoker, nonnullArgs);
+        }
     }
 
     private static final class JdkInvoker implements ProxyInvoker {
@@ -98,7 +125,6 @@ public class JdkProxyMaker implements ProxyMaker {
 
         private JdkInvoker(Method method) throws Exception {
             this.virtualInvoker = Invocable.of(method);
-            // if (method.is)
             this.superInvoker = buildSuperInvoker(method);
         }
 
@@ -118,22 +144,31 @@ public class JdkProxyMaker implements ProxyMaker {
         private final @Nonnull Class<?> proxyClass;
         private final @Nonnull List<@Nonnull Class<?>> proxiedInterfaces;
         private final @Nonnull ProxyHandler proxyHandler;
-        private final @Nonnull InvocationHandler invocationHandler;
+        private final @Nonnull Map<@Nonnull Method, @Nonnull MRef<ProxyInvoker>> proxiedMethods;
+        private final @Nonnull Map<@Nonnull Method, @Nonnull MRef<Invocable>> unproxiedMethods;
 
         private JdkProxySpec(
             @Nonnull Class<?> proxyClass,
             @Nonnull List<@Nonnull Class<?>> proxiedInterfaces,
             @Nonnull ProxyHandler proxyHandler,
-            @Nonnull InvocationHandler invocationHandler
+            @Nonnull Map<@Nonnull Method, @Nonnull MRef<ProxyInvoker>> proxiedMethods,
+            @Nonnull Map<@Nonnull Method, @Nonnull MRef<Invocable>> unproxiedMethods
         ) {
             this.proxyClass = proxyClass;
             this.proxiedInterfaces = proxiedInterfaces;
             this.proxyHandler = proxyHandler;
-            this.invocationHandler = invocationHandler;
+            this.proxiedMethods = proxiedMethods;
+            this.unproxiedMethods = unproxiedMethods;
         }
 
         @Override
-        public <T> @Nonnull T newInstance() throws JdkProxyException {
+        public <T> @Nonnull T newInstance(@Nonnull Object target) throws JdkProxyException {
+            InvocationHandler invocationHandler = new JdkInvocationHandler(
+                proxyHandler,
+                proxiedMethods,
+                unproxiedMethods,
+                target
+            );
             return Fj.uncheck(() -> {
                 Constructor<?> constructor = proxyClass.getConstructor(InvocationHandler.class);
                 return Fj.as(constructor.newInstance(invocationHandler));
@@ -163,11 +198,12 @@ public class JdkProxyMaker implements ProxyMaker {
 
     private static @Nonnull Invocable buildSuperInvoker(@Nonnull Method method) throws Exception {
         if (Modifier.isAbstract(method.getModifiers())) {
-            return (inst, args) -> {
-                throw new AbstractMethodError(method.toString());
-            };
+            return Invocable.of(method);
         }
-        return JdkService.INST.getDefaultMethodInvocable(method);
+        if (method.getDeclaringClass().isInterface()) {
+            return JdkService.INST.getDefaultMethodInvocable(method);
+        }
+        return Invocable.of(method);
     }
 
     /**

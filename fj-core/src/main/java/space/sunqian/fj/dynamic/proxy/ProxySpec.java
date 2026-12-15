@@ -12,13 +12,14 @@ import java.util.List;
 public interface ProxySpec {
 
     /**
-     * Creates and returns a new instance of the proxy class.
+     * Creates and returns a new instance of the proxy class, which delegates to the given target object.
      *
-     * @param <T> the type of the instance
+     * @param target the target object the proxy instance delegates to
+     * @param <T>    the type of the instance
      * @return a new instance of the proxy class
      * @throws ProxyException if any problem occurs
      */
-    <T> @Nonnull T newInstance() throws ProxyException;
+    <T> @Nonnull T newInstance(@Nonnull Object target) throws ProxyException;
 
     /**
      * Returns the proxy class defined by this specification.
