@@ -3,7 +3,7 @@ package internal.samples;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.convert.ObjectCopier;
-import space.sunqian.fj.object.meta.ObjectMeta;
+import space.sunqian.fj.object.bean.BeanType;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -42,7 +42,7 @@ import java.util.Map;
  *     {@link ObjectCopier}: Main class for object property copying
  *   </li>
  *   <li>
- *     {@link ObjectMeta}: Object meta for type information
+ *     {@link BeanType}: Object meta for type information
  *   </li>
  *   <li>
  *     {@link Fj}: Core utility class with object-related methods

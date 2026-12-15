@@ -16,7 +16,7 @@ import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.object.convert.ObjectConverter;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.io.InputStream;
@@ -326,7 +326,7 @@ public class FjTest {
     public void testShortcutWithGetProperty() {
         MapProps mapProps = new MapProps(111L);
         assertEquals(111L, Fj.getValue(mapProps, "longNum"));
-        assertEquals(111L, Fj.getValue(mapProps, "longNum", ObjectMetaIntrospector.defaultIntrospector()));
+        assertEquals(111L, Fj.getValue(mapProps, "longNum", BeanIntrospector.defaultIntrospector()));
     }
 
     private void printProcess(String title, Process process) {

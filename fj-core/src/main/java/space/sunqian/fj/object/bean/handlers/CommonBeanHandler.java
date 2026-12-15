@@ -1,37 +1,37 @@
-package space.sunqian.fj.object.meta.handlers;
+package space.sunqian.fj.object.bean.handlers;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.invoke.Invocable;
-import space.sunqian.fj.object.meta.ObjectMeta;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.BeanIntrospector;
 
 import java.lang.reflect.Method;
 import java.util.Objects;
 
 /**
- * This is a common implementation of {@link ObjectMetaIntrospector.Handler} which basically follows the <a
+ * This is a common implementation of {@link BeanIntrospector.Handler} which basically follows the <a
  * href="https://www.oracle.com/java/technologies/javase/javabeans-spec.html">JavaBeans</a> style, inheriting from
- * {@link AbstractObjectMetaHandler} and overriding the
- * {@link AbstractObjectMetaHandler#introspectAccessor(Method, ObjectMetaIntrospector.Context)} method.
+ * {@link AbstractBeanHandler} and overriding the
+ * {@link AbstractBeanHandler#introspectAccessor(Method, BeanIntrospector.Context)} method.
  * <p>
  * This implementation resolves {@code getXxx} or {@code isXxx} methods as getters, and {@code setXxx} methods as
- * setters, according to lower camel case naming conventions. It always creates new instance of {@link ObjectMeta} on
- * {@link #introspect(ObjectMetaIntrospector.Context)}, and it is the default handler of
- * {@link ObjectMetaIntrospector}.
+ * setters, according to lower camel case naming conventions. It always creates new instance of {@link BeanType} on
+ * {@link #introspect(BeanIntrospector.Context)}, and it is the default handler of
+ * {@link BeanIntrospector}.
  * <p>
  * Using {@link #getInstance()} can get a same one instance of this handler.
  *
  * @author sunqian
  */
-public class CommonObjectMetaHandler extends AbstractObjectMetaHandler {
+public class CommonBeanHandler extends AbstractBeanHandler {
 
-    private static final @Nonnull CommonObjectMetaHandler INST = new CommonObjectMetaHandler();
+    private static final @Nonnull CommonBeanHandler INST = new CommonBeanHandler();
 
     /**
      * Returns a same one instance of this handler.
      */
-    public static @Nonnull CommonObjectMetaHandler getInstance() {
+    public static @Nonnull CommonBeanHandler getInstance() {
         return INST;
     }
 
@@ -39,7 +39,7 @@ public class CommonObjectMetaHandler extends AbstractObjectMetaHandler {
     @Override
     protected @Nullable AccessorInfo introspectAccessor(
         @Nonnull Method method,
-        ObjectMetaIntrospector.@Nonnull Context context
+        BeanIntrospector.@Nonnull Context context
     ) {
         int parameterCount = method.getParameterCount();
         switch (parameterCount) {

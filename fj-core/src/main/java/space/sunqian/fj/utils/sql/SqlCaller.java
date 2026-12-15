@@ -2,7 +2,7 @@ package space.sunqian.fj.utils.sql;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.object.convert.ObjectConverter;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanIntrospector;
 
 import java.sql.Connection;
 
@@ -37,7 +37,7 @@ public interface SqlCaller {
      * @return the default bean introspector used by this {@link SqlCaller}
      */
     @Nonnull
-    ObjectMetaIntrospector beanIntrospector();
+    BeanIntrospector beanIntrospector();
 
     /**
      * Returns the default object converter used by this {@link SqlCaller}.

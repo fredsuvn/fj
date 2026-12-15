@@ -12,9 +12,9 @@ import space.sunqian.fj.object.annotation.DatePattern;
 import space.sunqian.fj.object.annotation.NumberPattern;
 import space.sunqian.fj.object.builder.BuilderManager;
 import space.sunqian.fj.object.convert.handlers.CommonCopierHandler;
-import space.sunqian.fj.object.meta.MapMeta;
-import space.sunqian.fj.object.meta.ObjectMeta;
-import space.sunqian.fj.object.meta.PropertyMeta;
+import space.sunqian.fj.object.bean.MapMeta;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.PropertyType;
 
 import java.lang.reflect.Type;
 import java.util.Collections;
@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * This interface is used to copy properties from one object to another. The properties can come from a {@link Map} or a
- * non-map object that can be introspected to {@link MapMeta} and {@link ObjectMeta}.
+ * non-map object that can be introspected to {@link MapMeta} and {@link BeanType}.
  * <p>
  * A {@link ObjectCopier} contains a list of {@link Handler}s to sequentially attempt copy. The copy logic iterates over
  * each handler in the {@link #handlers()} and, based on its return value, decides whether to complete the copy.
@@ -100,7 +100,7 @@ public interface ObjectCopier {
 
     /**
      * Copy properties from the given source object to the given destination object. The object can be a {@link Map} or
-     * a non-map object which can be introspected to {@link ObjectMeta}.
+     * a non-map object which can be introspected to {@link BeanType}.
      * <p>
      * The copy options parameter can be empty, in which case the default options will be used. Otherwise, the copy
      * operation uses the options merged from the default and copy options, where copy options override defaults for the
@@ -119,7 +119,7 @@ public interface ObjectCopier {
 
     /**
      * Copy properties from the given source object to the given destination object. The object can be a {@link Map} or
-     * a non-map object which can be introspected to {@link ObjectMeta}.
+     * a non-map object which can be introspected to {@link BeanType}.
      * <p>
      * The copy options parameter can be empty, in which case the default options will be used. Otherwise, the copy
      * operation uses the options merged from the default and copy options, where copy options override defaults for the
@@ -142,7 +142,7 @@ public interface ObjectCopier {
 
     /**
      * Copy properties from the given source object to the given destination object. The object can be a {@link Map} or
-     * a non-map object which can be introspected to {@link ObjectMeta}.
+     * a non-map object which can be introspected to {@link BeanType}.
      * <p>
      * The copy options parameter can be empty, in which case the default options will be used. Otherwise, the copy
      * operation uses the options merged from the default and copy options, where copy options override defaults for the
@@ -174,7 +174,7 @@ public interface ObjectCopier {
 
     /**
      * Copy properties from the given source object to the given destination object. The object can be a {@link Map} or
-     * a non-map object which can be introspected to {@link ObjectMeta}.
+     * a non-map object which can be introspected to {@link BeanType}.
      * <p>
      * The copy options parameter can be empty, in which case the default options will be used. Otherwise, the copy
      * operation uses the options merged from the default and copy options, where copy options override defaults for the
@@ -257,15 +257,15 @@ public interface ObjectCopier {
      *         from source map entry to destination map entry;
      *     </li>
      *     <li>
-     *         {@link #copyProperty(Object, Object, Map, MapMeta, Object, ObjectMeta, ObjectConverter, Option[])}:
+     *         {@link #copyProperty(Object, Object, Map, MapMeta, Object, BeanType, ObjectConverter, Option[])}:
      *         from source map entry to destination object property;
      *     </li>
      *     <li>
-     *         {@link #copyProperty(String, PropertyMeta, Object, ObjectMeta, Map, MapMeta, ObjectConverter, Option[])}:
+     *         {@link #copyProperty(String, PropertyType, Object, BeanType, Map, MapMeta, ObjectConverter, Option[])}:
      *         from source object property to destination map entry;
      *     </li>
      *     <li>
-     *         {@link #copyProperty(String, PropertyMeta, Object, ObjectMeta, Map, MapMeta, ObjectConverter, Option[])}:
+     *         {@link #copyProperty(String, PropertyType, Object, BeanType, Map, MapMeta, ObjectConverter, Option[])}:
      *         from source object property to destination object property;
      *     </li>
      * </ul>
@@ -328,7 +328,7 @@ public interface ObjectCopier {
             @Nonnull Map<Object, Object> src,
             @Nonnull MapMeta srcMeta,
             @Nonnull Object dst,
-            @Nonnull ObjectMeta dstMeta,
+            @Nonnull BeanType dstMeta,
             @Nonnull ObjectConverter converter,
             @Nonnull Option<?, ?> @Nonnull ... options
         ) throws Exception;
@@ -351,9 +351,9 @@ public interface ObjectCopier {
          */
         boolean copyProperty(
             @Nonnull String srcPropertyName,
-            @Nonnull PropertyMeta srcProperty,
+            @Nonnull PropertyType srcProperty,
             @Nonnull Object src,
-            @Nonnull ObjectMeta srcMeta,
+            @Nonnull BeanType srcMeta,
             @Nonnull Map<Object, Object> dst,
             @Nonnull MapMeta dstMeta,
             @Nonnull ObjectConverter converter,
@@ -378,11 +378,11 @@ public interface ObjectCopier {
          */
         boolean copyProperty(
             @Nonnull String srcPropertyName,
-            @Nonnull PropertyMeta srcProperty,
+            @Nonnull PropertyType srcProperty,
             @Nonnull Object src,
-            @Nonnull ObjectMeta srcMeta,
+            @Nonnull BeanType srcMeta,
             @Nonnull Object dst,
-            @Nonnull ObjectMeta dstMeta,
+            @Nonnull BeanType dstMeta,
             @Nonnull ObjectConverter converter,
             @Nonnull Option<?, ?> @Nonnull ... options
         ) throws Exception;

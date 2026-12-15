@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.meta.handlers;
+package space.sunqian.fj.object.bean.handlers;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -6,7 +6,7 @@ import space.sunqian.fj.Fj;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.object.annotation.AnnotationGroup;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.reflect.TypeKit;
 
 import java.lang.reflect.Field;
@@ -21,18 +21,18 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * This is a skeletal implementation of {@link ObjectMetaIntrospector.Handler} to minimize the effort required to
+ * This is a skeletal implementation of {@link BeanIntrospector.Handler} to minimize the effort required to
  * implement the interface.
  * <p>
  * This class uses {@link Class#getMethods()} to find out all accessible methods without synthetic methods, passes each
- * of them to {@link #introspectAccessor(Method, ObjectMetaIntrospector.Context)} to introspect property meta info. And,
- * uses {@link #introspectAnnotations(Class, ObjectMetaIntrospector.Context)} to introspect the annotations on the type
+ * of them to {@link #introspectAccessor(Method, BeanIntrospector.Context)} to introspect property meta info. And,
+ * uses {@link #introspectAnnotations(Class, BeanIntrospector.Context)} to introspect the annotations on the type
  * declaration. The subclasses only needs to implement the
- * {@link #introspectAccessor(Method, ObjectMetaIntrospector.Context)}.
+ * {@link #introspectAccessor(Method, BeanIntrospector.Context)}.
  *
  * @author sunqian
  */
-public abstract class AbstractObjectMetaHandler implements ObjectMetaIntrospector.Handler {
+public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
 
     private static @Nonnull Type findActualType(
         @Nonnull Type type,
@@ -65,14 +65,14 @@ public abstract class AbstractObjectMetaHandler implements ObjectMetaIntrospecto
     }
 
     @Override
-    public boolean introspect(ObjectMetaIntrospector.@Nonnull Context context) throws Exception {
+    public boolean introspect(BeanIntrospector.@Nonnull Context context) throws Exception {
         Type type = context.objectType();
         Class<?> rawType = TypeKit.getRawClass(type);
         if (rawType == null) {
             throw new UnsupportedOperationException("Not a Class or ParameterizedType: " + type + ".");
         }
         Method[] methods = rawType.getMethods();
-        Map<String, PropertyMetaBase> propertyInfoMap = new LinkedHashMap<>();
+        Map<String, PropertyTypeBase> propertyInfoMap = new LinkedHashMap<>();
 
         // Builds property info for each method.
         for (Method method : methods) {
@@ -84,7 +84,7 @@ public abstract class AbstractObjectMetaHandler implements ObjectMetaIntrospecto
                 continue;
             }
             String propertyName = accessorInfo.propertyName();
-            PropertyMetaBase propertyBase = propertyInfoMap.computeIfAbsent(propertyName, PropertyMetaBase::new);
+            PropertyTypeBase propertyBase = propertyInfoMap.computeIfAbsent(propertyName, PropertyTypeBase::new);
             if (accessorInfo.isGetter()) {
                 propertyBase.getterMethod = method;
                 propertyBase.getter = accessorInfo.accessor();
@@ -135,7 +135,7 @@ public abstract class AbstractObjectMetaHandler implements ObjectMetaIntrospecto
      */
     protected abstract @Nullable AccessorInfo introspectAccessor(
         @Nonnull Method method,
-        ObjectMetaIntrospector.@Nonnull Context context
+        BeanIntrospector.@Nonnull Context context
     );
 
     /**
@@ -152,7 +152,7 @@ public abstract class AbstractObjectMetaHandler implements ObjectMetaIntrospecto
      */
     protected @Nonnull AnnotationGroup introspectAnnotations(
         Class<?> rawType,
-        ObjectMetaIntrospector.@Nonnull Context context
+        BeanIntrospector.@Nonnull Context context
     ) {
         List<AnnotationGroup> annotations = new ArrayList<>();
         searchAnnotations(rawType, annotations);
@@ -204,7 +204,7 @@ public abstract class AbstractObjectMetaHandler implements ObjectMetaIntrospecto
         boolean isGetter();
     }
 
-    private static final class PropertyMetaBase implements space.sunqian.fj.object.meta.PropertyMetaBase {
+    private static final class PropertyTypeBase implements space.sunqian.fj.object.bean.PropertyTypeBase {
 
         private final @Nonnull String name;
         private @Nonnull Type type = Object.class;
@@ -215,7 +215,7 @@ public abstract class AbstractObjectMetaHandler implements ObjectMetaIntrospecto
         private @Nullable Method setterMethod;
         private @Nullable Invocable setter;
 
-        private PropertyMetaBase(@Nonnull String name) {
+        private PropertyTypeBase(@Nonnull String name) {
             this.name = name;
         }
 
@@ -225,7 +225,7 @@ public abstract class AbstractObjectMetaHandler implements ObjectMetaIntrospecto
         }
 
         @Override
-        public @Nonnull Type type() {
+        public @Nonnull Type genericType() {
             return type;
         }
 

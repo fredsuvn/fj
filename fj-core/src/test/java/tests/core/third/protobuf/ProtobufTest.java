@@ -19,9 +19,9 @@ import space.sunqian.fj.object.builder.BuilderOperator;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.convert.UnsupportedObjectConvertException;
-import space.sunqian.fj.object.meta.ObjectMeta;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
-import space.sunqian.fj.object.meta.PropertyMeta;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.reflect.TypeRef;
 import space.sunqian.fj.third.protobuf.ProtobufBuilderHandler;
 import space.sunqian.fj.third.protobuf.ProtobufConvertHandler;
@@ -43,15 +43,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ProtobufTest {
 
-    private ObjectMetaIntrospector protoParser;
+    private BeanIntrospector protoParser;
     private Data.Builder builder;
     private Data message;
-    private ObjectMeta builderSchema;
-    private ObjectMeta messageSchema;
+    private BeanType builderSchema;
+    private BeanType messageSchema;
 
     @BeforeEach
     public void setUp() {
-        protoParser = ObjectMetaIntrospector.newIntrospector(SimpleCache.ofSoft(), ProtobufMetaHandler.getInstance());
+        protoParser = BeanIntrospector.newIntrospector(SimpleCache.ofSoft(), ProtobufMetaHandler.getInstance());
         builder = Data.newBuilder()
             .setStr("str")
             .setI32(1)
@@ -83,7 +83,7 @@ public class ProtobufTest {
     @Test
     public void testSchemaHandlerForBuilder() throws Exception {
         printFor("Builder", builderSchema);
-        assertEquals(Data.Builder.class, builderSchema.type());
+        assertEquals(Data.Builder.class, builderSchema.genericType());
         assertEquals(Data.Builder.class, builderSchema.rawType());
         testSchemaProperties(builderSchema, builder, true);
     }
@@ -91,7 +91,7 @@ public class ProtobufTest {
     @Test
     public void testSchemaHandlerForMessage() throws Exception {
         printFor("Message", messageSchema);
-        assertEquals(Data.class, messageSchema.type());
+        assertEquals(Data.class, messageSchema.genericType());
         assertEquals(Data.class, messageSchema.rawType());
         testSchemaProperties(messageSchema, message, false);
     }
@@ -142,13 +142,13 @@ public class ProtobufTest {
     public void testSchemaHandlerForNonProtobufTypes() throws Exception {
         // error
         class T<T> {}
-        ObjectMeta NonClassSchema = protoParser.introspect(T.class.getTypeParameters()[0]);
+        BeanType NonClassSchema = protoParser.introspect(T.class.getTypeParameters()[0]);
         assertEquals(0, NonClassSchema.properties().size());
-        ObjectMeta NonProtoSchema = protoParser.introspect(String.class);
+        BeanType NonProtoSchema = protoParser.introspect(String.class);
         assertEquals(0, NonProtoSchema.properties().size());
     }
 
-    private void testSchemaProperties(ObjectMeta schema, Object inst, boolean writable) throws Exception {
+    private void testSchemaProperties(BeanType schema, Object inst, boolean writable) throws Exception {
         assertEquals(
             schema.properties().keySet(),
             SetKit.toSet("str", "i32", "u64", "f32", "f64", "sf32", "sf64", "sint32", "sint64", "bytes", "bool",
@@ -156,9 +156,9 @@ public class ProtobufTest {
         );
         {
             // str
-            PropertyMeta str = schema.getProperty("str");
+            PropertyType str = schema.getProperty("str");
             assertNotNull(str);
-            assertEquals(String.class, str.type());
+            assertEquals(String.class, str.genericType());
             assertEquals("str", str.getValue(inst));
             assertTrue(str.isReadable());
             assertEquals(str.isWritable(), writable);
@@ -174,9 +174,9 @@ public class ProtobufTest {
         }
         {
             // i32
-            PropertyMeta i32 = schema.getProperty("i32");
+            PropertyType i32 = schema.getProperty("i32");
             assertNotNull(i32);
-            assertEquals(int.class, i32.type());
+            assertEquals(int.class, i32.genericType());
             assertEquals(1, i32.getValue(inst));
             assertTrue(i32.isReadable());
             assertEquals(i32.isWritable(), writable);
@@ -192,9 +192,9 @@ public class ProtobufTest {
         }
         {
             // u64
-            PropertyMeta u64 = schema.getProperty("u64");
+            PropertyType u64 = schema.getProperty("u64");
             assertNotNull(u64);
-            assertEquals(long.class, u64.type());
+            assertEquals(long.class, u64.genericType());
             assertEquals(2L, u64.getValue(inst));
             assertTrue(u64.isReadable());
             assertEquals(u64.isWritable(), writable);
@@ -210,9 +210,9 @@ public class ProtobufTest {
         }
         {
             // f32
-            PropertyMeta f32 = schema.getProperty("f32");
+            PropertyType f32 = schema.getProperty("f32");
             assertNotNull(f32);
-            assertEquals(int.class, f32.type());
+            assertEquals(int.class, f32.genericType());
             assertEquals(3, f32.getValue(inst));
             assertTrue(f32.isReadable());
             assertEquals(f32.isWritable(), writable);
@@ -228,9 +228,9 @@ public class ProtobufTest {
         }
         {
             // f64
-            PropertyMeta f64 = schema.getProperty("f64");
+            PropertyType f64 = schema.getProperty("f64");
             assertNotNull(f64);
-            assertEquals(long.class, f64.type());
+            assertEquals(long.class, f64.genericType());
             assertEquals(4L, f64.getValue(inst));
             assertTrue(f64.isReadable());
             assertEquals(f64.isWritable(), writable);
@@ -246,9 +246,9 @@ public class ProtobufTest {
         }
         {
             // sf32
-            PropertyMeta sf32 = schema.getProperty("sf32");
+            PropertyType sf32 = schema.getProperty("sf32");
             assertNotNull(sf32);
-            assertEquals(int.class, sf32.type());
+            assertEquals(int.class, sf32.genericType());
             assertEquals(5, sf32.getValue(inst));
             assertTrue(sf32.isReadable());
             assertEquals(sf32.isWritable(), writable);
@@ -264,9 +264,9 @@ public class ProtobufTest {
         }
         {
             // sf64
-            PropertyMeta sf64 = schema.getProperty("sf64");
+            PropertyType sf64 = schema.getProperty("sf64");
             assertNotNull(sf64);
-            assertEquals(long.class, sf64.type());
+            assertEquals(long.class, sf64.genericType());
             assertEquals(6L, sf64.getValue(inst));
             assertTrue(sf64.isReadable());
             assertEquals(sf64.isWritable(), writable);
@@ -282,9 +282,9 @@ public class ProtobufTest {
         }
         {
             // sint32
-            PropertyMeta sint32 = schema.getProperty("sint32");
+            PropertyType sint32 = schema.getProperty("sint32");
             assertNotNull(sint32);
-            assertEquals(int.class, sint32.type());
+            assertEquals(int.class, sint32.genericType());
             assertEquals(7, sint32.getValue(inst));
             assertTrue(sint32.isReadable());
             assertEquals(sint32.isWritable(), writable);
@@ -300,9 +300,9 @@ public class ProtobufTest {
         }
         {
             // sint64
-            PropertyMeta sint64 = schema.getProperty("sint64");
+            PropertyType sint64 = schema.getProperty("sint64");
             assertNotNull(sint64);
-            assertEquals(long.class, sint64.type());
+            assertEquals(long.class, sint64.genericType());
             assertEquals(8L, sint64.getValue(inst));
             assertTrue(sint64.isReadable());
             assertEquals(sint64.isWritable(), writable);
@@ -318,9 +318,9 @@ public class ProtobufTest {
         }
         {
             // bytes
-            PropertyMeta bytes = schema.getProperty("bytes");
+            PropertyType bytes = schema.getProperty("bytes");
             assertNotNull(bytes);
-            assertEquals(ByteString.class, bytes.type());
+            assertEquals(ByteString.class, bytes.genericType());
             assertEquals(bytes.getValue(inst), ByteString.copyFromUtf8("bytes"));
             assertTrue(bytes.isReadable());
             assertEquals(bytes.isWritable(), writable);
@@ -336,9 +336,9 @@ public class ProtobufTest {
         }
         {
             // bool
-            PropertyMeta bool = schema.getProperty("bool");
+            PropertyType bool = schema.getProperty("bool");
             assertNotNull(bool);
-            assertEquals(boolean.class, bool.type());
+            assertEquals(boolean.class, bool.genericType());
             assertEquals(true, bool.getValue(inst));
             assertTrue(bool.isReadable());
             assertEquals(bool.isWritable(), writable);
@@ -354,9 +354,9 @@ public class ProtobufTest {
         }
         {
             // float
-            PropertyMeta floatProp = schema.getProperty("float");
+            PropertyType floatProp = schema.getProperty("float");
             assertNotNull(floatProp);
-            assertEquals(float.class, floatProp.type());
+            assertEquals(float.class, floatProp.genericType());
             assertEquals(1.1f, floatProp.getValue(inst));
             assertTrue(floatProp.isReadable());
             assertEquals(floatProp.isWritable(), writable);
@@ -372,9 +372,9 @@ public class ProtobufTest {
         }
         {
             // double
-            PropertyMeta doubleProp = schema.getProperty("double");
+            PropertyType doubleProp = schema.getProperty("double");
             assertNotNull(doubleProp);
-            assertEquals(double.class, doubleProp.type());
+            assertEquals(double.class, doubleProp.genericType());
             assertEquals(1.2, doubleProp.getValue(inst));
             assertTrue(doubleProp.isReadable());
             assertEquals(doubleProp.isWritable(), writable);
@@ -390,9 +390,9 @@ public class ProtobufTest {
         }
         {
             // siMap
-            PropertyMeta siMap = schema.getProperty("siMap");
+            PropertyType siMap = schema.getProperty("siMap");
             assertNotNull(siMap);
-            assertEquals(siMap.type(), new TypeRef<Map<String, Integer>>() {}.type());
+            assertEquals(siMap.genericType(), new TypeRef<Map<String, Integer>>() {}.type());
             assertEquals(siMap.getValue(inst), MapKit.toMap("siMap", 1));
             assertTrue(siMap.isReadable());
             assertEquals(siMap.isWritable(), writable);
@@ -408,9 +408,9 @@ public class ProtobufTest {
         }
         {
             // iList
-            PropertyMeta iList = schema.getProperty("iList");
+            PropertyType iList = schema.getProperty("iList");
             assertNotNull(iList);
-            assertEquals(iList.type(), new TypeRef<List<Integer>>() {}.type());
+            assertEquals(iList.genericType(), new TypeRef<List<Integer>>() {}.type());
             assertEquals(iList.getValue(inst), ArrayKit.list(1));
             assertTrue(iList.isReadable());
             assertEquals(iList.isWritable(), writable);
@@ -426,9 +426,9 @@ public class ProtobufTest {
         }
         {
             // strList
-            PropertyMeta strList = schema.getProperty("strList");
+            PropertyType strList = schema.getProperty("strList");
             assertNotNull(strList);
-            assertEquals(strList.type(), new TypeRef<List<String>>() {}.type());
+            assertEquals(strList.genericType(), new TypeRef<List<String>>() {}.type());
             assertEquals(strList.getValue(inst), ArrayKit.list("strList"));
             assertTrue(strList.isReadable());
             assertEquals(strList.isWritable(), writable);
@@ -444,9 +444,9 @@ public class ProtobufTest {
         }
         {
             // xEnum
-            PropertyMeta xEnum = schema.getProperty("xEnum");
+            PropertyType xEnum = schema.getProperty("xEnum");
             assertNotNull(xEnum);
-            assertEquals(xEnum.class, xEnum.type());
+            assertEquals(xEnum.class, xEnum.genericType());
             assertEquals(xEnum.getValue(inst), tests.core.protobuf.xEnum.E1);
             assertTrue(xEnum.isReadable());
             assertEquals(xEnum.isWritable(), writable);
@@ -488,10 +488,10 @@ public class ProtobufTest {
             ArrayKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
             SimpleCache.ofSoft()
         );
-        ObjectMetaIntrospector parser = ObjectMetaIntrospector.newIntrospector(
+        BeanIntrospector parser = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(),
             new ProtobufMetaHandler(),
-            ObjectMetaIntrospector.defaultIntrospector().asHandler()
+            BeanIntrospector.defaultIntrospector().asHandler()
         );
 
         // java to pb
@@ -511,10 +511,10 @@ public class ProtobufTest {
             ArrayKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
             SimpleCache.ofSoft()
         );
-        ObjectMetaIntrospector parser = ObjectMetaIntrospector.newIntrospector(
+        BeanIntrospector parser = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(),
             new ProtobufMetaHandler(),
-            ObjectMetaIntrospector.defaultIntrospector().asHandler()
+            BeanIntrospector.defaultIntrospector().asHandler()
         );
 
         // pb to java
@@ -537,10 +537,10 @@ public class ProtobufTest {
             ArrayKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
             SimpleCache.ofSoft()
         );
-        ObjectMetaIntrospector parser = ObjectMetaIntrospector.newIntrospector(
+        BeanIntrospector parser = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(),
             new ProtobufMetaHandler(),
-            ObjectMetaIntrospector.defaultIntrospector().asHandler()
+            BeanIntrospector.defaultIntrospector().asHandler()
         );
 
         // java to pb.Builder
@@ -560,10 +560,10 @@ public class ProtobufTest {
             ArrayKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
             SimpleCache.ofSoft()
         );
-        ObjectMetaIntrospector parser = ObjectMetaIntrospector.newIntrospector(
+        BeanIntrospector parser = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(),
             new ProtobufMetaHandler(),
-            ObjectMetaIntrospector.defaultIntrospector().asHandler()
+            BeanIntrospector.defaultIntrospector().asHandler()
         );
 
         // pb.Builder to java
@@ -585,10 +585,10 @@ public class ProtobufTest {
             ArrayKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),
             SimpleCache.ofSoft()
         );
-        ObjectMetaIntrospector parser = ObjectMetaIntrospector.newIntrospector(
+        BeanIntrospector parser = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(),
             new ProtobufMetaHandler(),
-            ObjectMetaIntrospector.defaultIntrospector().asHandler()
+            BeanIntrospector.defaultIntrospector().asHandler()
         );
 
         // java to java

@@ -3,7 +3,7 @@ package space.sunqian.fj.utils.sql;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.object.meta.ObjectMeta;
+import space.sunqian.fj.object.bean.BeanType;
 
 import java.util.Map;
 
@@ -88,5 +88,5 @@ public interface SqlBeanMapping {
      * @return the type of the mapped Java bean
      */
     @Nonnull
-    ObjectMeta beanType();
+    BeanType beanType();
 }

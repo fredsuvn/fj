@@ -3,7 +3,7 @@ package space.sunqian.fj.utils.sql;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.object.convert.ObjectConverter;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.sql.ResultSet;
@@ -30,7 +30,7 @@ public interface SqlQueryResult extends SqlExecutionResult {
     /**
      * Returns the first row of the result set as an object of the specified type.
      * <p>
-     * This method will use the preset default {@link ObjectMetaIntrospector} and {@link ObjectConverter} for
+     * This method will use the preset default {@link BeanIntrospector} and {@link ObjectConverter} for
      * introspection and conversion.
      *
      * @param type the type of the object to be returned
@@ -43,7 +43,7 @@ public interface SqlQueryResult extends SqlExecutionResult {
     /**
      * Returns the first row of the result set as an object of the specified type.
      * <p>
-     * This method will use the preset default {@link ObjectMetaIntrospector} and {@link ObjectConverter} for
+     * This method will use the preset default {@link BeanIntrospector} and {@link ObjectConverter} for
      * introspection and conversion.
      *
      * @param typeRef the type reference of the object to be returned

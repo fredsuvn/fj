@@ -1,10 +1,10 @@
-package space.sunqian.fj.object.meta.handlers;
+package space.sunqian.fj.object.bean.handlers;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.object.meta.MapMeta;
-import space.sunqian.fj.object.meta.MapMetaIntrospector;
-import space.sunqian.fj.object.meta.MetaKit;
+import space.sunqian.fj.object.bean.MapMeta;
+import space.sunqian.fj.object.bean.MapMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanKit;
 import space.sunqian.fj.reflect.ReflectionException;
 import space.sunqian.fj.reflect.TypeKit;
 
@@ -63,7 +63,7 @@ public class CommonMapMetaHandler implements MapMetaIntrospector.Handler {
         }
 
         @Override
-        public @Nonnull Type type() {
+        public @Nonnull Type genericType() {
             return type;
         }
 
@@ -85,17 +85,17 @@ public class CommonMapMetaHandler implements MapMetaIntrospector.Handler {
         @SuppressWarnings("EqualsWhichDoesntCheckParameterClass")
         @Override
         public boolean equals(Object o) {
-            return MetaKit.equals(this, o);
+            return BeanKit.equals(this, o);
         }
 
         @Override
         public int hashCode() {
-            return MetaKit.hashCode(this);
+            return BeanKit.hashCode(this);
         }
 
         @Override
         public @Nonnull String toString() {
-            return MetaKit.toString(this);
+            return BeanKit.toString(this);
         }
     }
 }

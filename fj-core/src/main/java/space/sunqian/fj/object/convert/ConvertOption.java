@@ -12,8 +12,8 @@ import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.CharIO;
 import space.sunqian.fj.object.builder.BuilderManager;
-import space.sunqian.fj.object.meta.MapMetaIntrospector;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.object.bean.MapMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanIntrospector;
 
 import java.nio.charset.Charset;
 import java.util.Map;
@@ -60,7 +60,7 @@ public enum ConvertOption {
     NEW_INSTANCE_MODE,
 
     /**
-     * Key of {@link #objectMetaIntrospector(ObjectMetaIntrospector)}.
+     * Key of {@link #objectMetaIntrospector(BeanIntrospector)}.
      */
     OBJECT_META_INTROSPECTOR,
 
@@ -201,35 +201,35 @@ public enum ConvertOption {
     }
 
     /**
-     * Returns an option to specify the {@link ObjectMetaIntrospector}.
+     * Returns an option to specify the {@link BeanIntrospector}.
      * <p>
-     * By default, {@link ObjectMetaIntrospector#defaultIntrospector()} is used.
+     * By default, {@link BeanIntrospector#defaultIntrospector()} is used.
      *
-     * @param objectMetaIntrospector the specified {@link ObjectMetaIntrospector}
-     * @return an option to specify the {@link ObjectMetaIntrospector}
+     * @param objectMetaIntrospector the specified {@link BeanIntrospector}
+     * @return an option to specify the {@link BeanIntrospector}
      */
-    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull ObjectMetaIntrospector> objectMetaIntrospector(
-        @Nonnull ObjectMetaIntrospector objectMetaIntrospector
+    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull BeanIntrospector> objectMetaIntrospector(
+        @Nonnull BeanIntrospector objectMetaIntrospector
     ) {
         return Option.of(OBJECT_META_INTROSPECTOR, objectMetaIntrospector);
     }
 
     /**
-     * Returns the specified {@link ObjectMetaIntrospector} from the given options, or
-     * {@link ObjectMetaIntrospector#defaultIntrospector()} if the given options does not contain a
+     * Returns the specified {@link BeanIntrospector} from the given options, or
+     * {@link BeanIntrospector#defaultIntrospector()} if the given options does not contain a
      * {@link ConvertOption#OBJECT_META_INTROSPECTOR}.
      *
      * @param options the given options
-     * @return the specified {@link ObjectMetaIntrospector} from the given options, or
-     * {@link ObjectMetaIntrospector#defaultIntrospector()} if the given options does not contain a
+     * @return the specified {@link BeanIntrospector} from the given options, or
+     * {@link BeanIntrospector#defaultIntrospector()} if the given options does not contain a
      * {@link ConvertOption#OBJECT_META_INTROSPECTOR}
      */
-    public static @Nonnull ObjectMetaIntrospector getObjectMetaIntrospector(
+    public static @Nonnull BeanIntrospector getObjectMetaIntrospector(
         @Nonnull Option<?, ?> @Nonnull ... options
     ) {
         return Fj.nonnull(
             OptionKit.findValue(ConvertOption.OBJECT_META_INTROSPECTOR, options),
-            ObjectMetaIntrospector.defaultIntrospector()
+            BeanIntrospector.defaultIntrospector()
         );
     }
 

@@ -1,11 +1,11 @@
-package space.sunqian.fj.object.meta.handlers;
+package space.sunqian.fj.object.bean.handlers;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.FjLoader;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanIntrospector;
 
 /**
- * This implementation of {@link ObjectMetaIntrospector.Handler} is used to introspect {@code record} classes, and it is
+ * This implementation of {@link BeanIntrospector.Handler} is used to introspect {@code record} classes, and it is
  * automatically loaded if the current JVM version supports {@code record} classes (typically JVM version 16 or
  * higher).
  * <p>
@@ -13,12 +13,12 @@ import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
  *
  * @author sunqian
  */
-public class RecordMetaHandler implements ObjectMetaIntrospector.Handler {
+public class RecordMetaHandler implements BeanIntrospector.Handler {
 
     private static final @Nonnull RecordMetaHandler INST = new RecordMetaHandler();
 
-    private static final ObjectMetaIntrospector.@Nonnull Handler HANDLER = FjLoader.loadImplByJvm(
-        RecordMetaHandler.class, ObjectMetaIntrospector.Handler.class, 16
+    private static final BeanIntrospector.@Nonnull Handler HANDLER = FjLoader.loadImplByJvm(
+        RecordMetaHandler.class, BeanIntrospector.Handler.class, 16
     );
 
     /**
@@ -31,7 +31,7 @@ public class RecordMetaHandler implements ObjectMetaIntrospector.Handler {
     }
 
     @Override
-    public boolean introspect(ObjectMetaIntrospector.@Nonnull Context context) throws Exception {
+    public boolean introspect(BeanIntrospector.@Nonnull Context context) throws Exception {
         return HANDLER.introspect(context);
     }
 }

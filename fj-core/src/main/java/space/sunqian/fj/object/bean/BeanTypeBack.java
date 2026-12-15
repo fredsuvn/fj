@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.meta;
+package space.sunqian.fj.object.bean;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -9,8 +9,8 @@ import space.sunqian.fj.cache.CacheFunction;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.object.annotation.AnnotationGroup;
-import space.sunqian.fj.object.meta.handlers.CommonObjectMetaHandler;
-import space.sunqian.fj.object.meta.handlers.RecordMetaHandler;
+import space.sunqian.fj.object.bean.handlers.CommonBeanHandler;
+import space.sunqian.fj.object.bean.handlers.RecordMetaHandler;
 import space.sunqian.fj.third.ThirdKit;
 
 import java.lang.reflect.Field;
@@ -22,31 +22,31 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-final class ObjectMetaBack {
+final class BeanTypeBack {
 
-    static @Nonnull ObjectMetaIntrospector defaultIntrospector() {
-        return ObjectMetaIntrospectorImpl.DEFAULT;
+    static @Nonnull BeanIntrospector defaultIntrospector() {
+        return BeanIntrospectorImpl.DEFAULT;
     }
 
-    static @Nonnull ObjectMetaIntrospector newIntrospector(
-        @Nonnull CacheFunction<@Nonnull Type, @Nonnull ObjectMeta> cache,
-        @Nonnull @RetainedParam List<ObjectMetaIntrospector.@Nonnull Handler> handlers
+    static @Nonnull BeanIntrospector newIntrospector(
+        @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cache,
+        @Nonnull @RetainedParam List<BeanIntrospector.@Nonnull Handler> handlers
     ) {
-        return new ObjectMetaIntrospectorImpl(cache, handlers);
+        return new BeanIntrospectorImpl(cache, handlers);
     }
 
-    private static final class ObjectMetaIntrospectorImpl
-        implements ObjectMetaIntrospector, ObjectMetaIntrospector.Handler {
+    private static final class BeanIntrospectorImpl
+        implements BeanIntrospector, BeanIntrospector.Handler {
 
-        private static final @Nonnull SimpleCache<@Nonnull Type, @Nonnull ObjectMeta> GLOBAL_CACHE =
+        private static final @Nonnull SimpleCache<@Nonnull Type, @Nonnull BeanType> GLOBAL_CACHE =
             SimpleCache.ofSoft();
 
         static {
             Fj.registerGlobalCache(GLOBAL_CACHE);
         }
 
-        private static final @Nonnull ObjectMetaBack.ObjectMetaIntrospectorImpl DEFAULT =
-            new ObjectMetaIntrospectorImpl(
+        private static final @Nonnull BeanTypeBack.BeanIntrospectorImpl DEFAULT =
+            new BeanIntrospectorImpl(
             GLOBAL_CACHE,
             FjLoader.loadInstances(
                 FjLoader.loadClassByDependent(
@@ -56,15 +56,15 @@ final class ObjectMetaBack {
                 FjLoader.supplyByDependent(
                     RecordMetaHandler::getInstance, RecordMetaHandler.class.getName() + "ImplByJ16"
                 ),
-                CommonObjectMetaHandler.getInstance()
+                CommonBeanHandler.getInstance()
             )
         );
 
-        private final @Nonnull CacheFunction<@Nonnull Type, @Nonnull ObjectMeta> cache;
+        private final @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cache;
         private final @Nonnull List<@Nonnull Handler> handlers;
 
-        private ObjectMetaIntrospectorImpl(
-            @Nonnull CacheFunction<@Nonnull Type, @Nonnull ObjectMeta> cache,
+        private BeanIntrospectorImpl(
+            @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cache,
             @Nonnull @RetainedParam List<@Nonnull Handler> handlers
         ) {
             this.handlers = handlers;
@@ -72,12 +72,12 @@ final class ObjectMetaBack {
         }
 
         @Override
-        public @Nonnull ObjectMeta introspect(@Nonnull Type type) throws DataMetaException {
+        public @Nonnull BeanType introspect(@Nonnull Type type) throws BeanException {
             return cache.get(type, this::introspect0);
         }
 
-        private @Nonnull ObjectMeta introspect0(@Nonnull Type type) throws DataMetaException {
-            return ObjectMetaIntrospector.super.introspect(type);
+        private @Nonnull BeanType introspect0(@Nonnull Type type) throws BeanException {
+            return BeanIntrospector.super.introspect(type);
         }
 
         @Override
@@ -101,13 +101,13 @@ final class ObjectMetaBack {
         }
     }
 
-    private ObjectMetaBack() {
+    private BeanTypeBack() {
     }
 
-    static final class MetaBuilder implements ObjectMetaIntrospector.Context {
+    static final class MetaBuilder implements BeanIntrospector.Context {
 
         private final @Nonnull Type type;
-        private final @Nonnull Map<@Nonnull String, @Nonnull PropertyMetaBase> properties = new LinkedHashMap<>();
+        private final @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeBase> properties = new LinkedHashMap<>();
         private final @Nonnull List<@Nonnull AnnotationGroup> annotations = new ArrayList<>();
 
         MetaBuilder(@Nonnull Type type) {
@@ -120,7 +120,7 @@ final class ObjectMetaBack {
         }
 
         @Override
-        public @Nonnull Map<@Nonnull String, @Nonnull PropertyMetaBase> propertyBaseMap() {
+        public @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeBase> propertyBaseMap() {
             return properties;
         }
 
@@ -130,43 +130,43 @@ final class ObjectMetaBack {
         }
 
         @Nonnull
-        ObjectMeta build(@Nonnull ObjectMetaIntrospector introspector) {
-            return new ObjectMetaImpl(introspector, type, properties, annotations);
+        BeanType build(@Nonnull BeanIntrospector introspector) {
+            return new BeanTypeImpl(introspector, type, properties, annotations);
         }
 
-        private static final class ObjectMetaImpl implements ObjectMeta {
+        private static final class BeanTypeImpl implements BeanType {
 
-            private final @Nonnull ObjectMetaIntrospector introspector;
+            private final @Nonnull BeanIntrospector introspector;
             private final @Nonnull Type type;
-            private final @Nonnull Map<@Nonnull String, @Nonnull PropertyMeta> properties;
+            private final @Nonnull Map<@Nonnull String, @Nonnull PropertyType> properties;
             private final @Nonnull AnnotationGroup annotations;
 
-            private ObjectMetaImpl(
-                @Nonnull ObjectMetaIntrospector introspector,
+            private BeanTypeImpl(
+                @Nonnull BeanIntrospector introspector,
                 @Nonnull Type type,
-                @Nonnull Map<@Nonnull String, @Nonnull PropertyMetaBase> propBases,
+                @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeBase> propBases,
                 @Nonnull List<@Nonnull AnnotationGroup> annotations
             ) {
                 this.introspector = introspector;
                 this.type = type;
-                Map<@Nonnull String, @Nonnull PropertyMeta> props = new LinkedHashMap<>();
-                propBases.forEach((name, propBase) -> props.put(name, new PropertyMetaImpl(propBase)));
+                Map<@Nonnull String, @Nonnull PropertyType> props = new LinkedHashMap<>();
+                propBases.forEach((name, propBase) -> props.put(name, new PropertyTypeImpl(propBase)));
                 this.properties = Collections.unmodifiableMap(props);
                 this.annotations = AnnotationGroup.combine(annotations);
             }
 
             @Override
-            public @Nonnull ObjectMetaIntrospector introspector() {
+            public @Nonnull BeanIntrospector introspector() {
                 return introspector;
             }
 
             @Override
-            public @Nonnull Type type() {
+            public @Nonnull Type genericType() {
                 return type;
             }
 
             @Override
-            public @Nonnull Map<@Nonnull String, @Nonnull PropertyMeta> properties() {
+            public @Nonnull Map<@Nonnull String, @Nonnull PropertyType> properties() {
                 return properties;
             }
 
@@ -178,20 +178,20 @@ final class ObjectMetaBack {
             @SuppressWarnings("EqualsWhichDoesntCheckParameterClass")
             @Override
             public boolean equals(Object o) {
-                return MetaKit.equals(this, o);
+                return BeanKit.equals(this, o);
             }
 
             @Override
             public int hashCode() {
-                return MetaKit.hashCode(this);
+                return BeanKit.hashCode(this);
             }
 
             @Override
             public @Nonnull String toString() {
-                return MetaKit.toString(this);
+                return BeanKit.toString(this);
             }
 
-            private final class PropertyMetaImpl implements PropertyMeta {
+            private final class PropertyTypeImpl implements PropertyType {
 
                 private final @Nonnull String name;
                 private final @Nonnull Type type;
@@ -207,9 +207,9 @@ final class ObjectMetaBack {
                 private final @Nonnull AnnotationGroup fieldAnnotations;
                 private final @Nonnull AnnotationGroup annotations;
 
-                private PropertyMetaImpl(@Nonnull PropertyMetaBase propertyBase) {
+                private PropertyTypeImpl(@Nonnull PropertyTypeBase propertyBase) {
                     this.name = propertyBase.name();
-                    this.type = propertyBase.type();
+                    this.type = propertyBase.genericType();
                     this.getterMethod = propertyBase.getterMethod();
                     this.setterMethod = propertyBase.setterMethod();
                     this.field = propertyBase.field();
@@ -225,8 +225,8 @@ final class ObjectMetaBack {
                 }
 
                 @Override
-                public @Nonnull ObjectMeta owner() {
-                    return ObjectMetaImpl.this;
+                public @Nonnull BeanType owner() {
+                    return BeanTypeImpl.this;
                 }
 
                 @Override
@@ -235,7 +235,7 @@ final class ObjectMetaBack {
                 }
 
                 @Override
-                public @Nonnull Type type() {
+                public @Nonnull Type genericType() {
                     return type;
                 }
 
@@ -292,17 +292,17 @@ final class ObjectMetaBack {
                 @SuppressWarnings("EqualsWhichDoesntCheckParameterClass")
                 @Override
                 public boolean equals(Object o) {
-                    return MetaKit.equals(this, o);
+                    return BeanKit.equals(this, o);
                 }
 
                 @Override
                 public int hashCode() {
-                    return MetaKit.hashCode(this);
+                    return BeanKit.hashCode(this);
                 }
 
                 @Override
                 public @Nonnull String toString() {
-                    return MetaKit.toString(this);
+                    return BeanKit.toString(this);
                 }
             }
         }

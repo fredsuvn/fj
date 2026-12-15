@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.meta;
+package space.sunqian.fj.object.bean;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -11,7 +11,7 @@ import java.lang.reflect.Type;
  *
  * @author sunqian
  */
-public class DataMetaException extends ObjectException {
+public class BeanException extends ObjectException {
 
     private static String toMessage(@Nonnull Type type) {
         return "Introspection data meta failed: " + type.getTypeName() + "[" + type.getClass().getName() + "].";
@@ -20,7 +20,7 @@ public class DataMetaException extends ObjectException {
     /**
      * Empty constructor.
      */
-    public DataMetaException() {
+    public BeanException() {
         super();
     }
 
@@ -29,7 +29,7 @@ public class DataMetaException extends ObjectException {
      *
      * @param message the message
      */
-    public DataMetaException(@Nullable String message) {
+    public BeanException(@Nullable String message) {
         super(message);
     }
 
@@ -39,7 +39,7 @@ public class DataMetaException extends ObjectException {
      * @param message the message
      * @param cause   the cause
      */
-    public DataMetaException(@Nullable String message, @Nullable Throwable cause) {
+    public BeanException(@Nullable String message, @Nullable Throwable cause) {
         super(message, cause);
     }
 
@@ -48,7 +48,7 @@ public class DataMetaException extends ObjectException {
      *
      * @param cause the cause
      */
-    public DataMetaException(@Nullable Throwable cause) {
+    public BeanException(@Nullable Throwable cause) {
         super(cause);
     }
 
@@ -57,7 +57,7 @@ public class DataMetaException extends ObjectException {
      *
      * @param type the type to be introspected
      */
-    public DataMetaException(@Nonnull Type type) {
+    public BeanException(@Nonnull Type type) {
         this(toMessage(type));
     }
 
@@ -67,7 +67,7 @@ public class DataMetaException extends ObjectException {
      * @param type  the type to be introspected
      * @param cause the cause
      */
-    public DataMetaException(@Nonnull Type type, @Nullable Throwable cause) {
+    public BeanException(@Nonnull Type type, @Nullable Throwable cause) {
         this(toMessage(type), cause);
     }
 }

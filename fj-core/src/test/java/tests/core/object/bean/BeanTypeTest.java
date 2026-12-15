@@ -1,4 +1,4 @@
-package tests.core.object.meta;
+package tests.core.object.bean;
 
 import space.sunqian.fj.collect.ArrayKit;
 
@@ -18,13 +18,13 @@ import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.object.annotation.AnnotationGroup;
-import space.sunqian.fj.object.meta.DataMetaException;
-import space.sunqian.fj.object.meta.MetaKit;
-import space.sunqian.fj.object.meta.ObjectMeta;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
-import space.sunqian.fj.object.meta.PropertyMeta;
-import space.sunqian.fj.object.meta.PropertyMetaBase;
-import space.sunqian.fj.object.meta.handlers.CommonObjectMetaHandler;
+import space.sunqian.fj.object.bean.BeanException;
+import space.sunqian.fj.object.bean.BeanKit;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.bean.PropertyType;
+import space.sunqian.fj.object.bean.PropertyTypeBase;
+import space.sunqian.fj.object.bean.handlers.CommonBeanHandler;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.annotation.Annotation;
@@ -50,10 +50,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class ObjectMetaTest {
+public class BeanTypeTest {
 
     private TestData<CharSequence, String> testDataInstance;
-    private ObjectMeta testDataMeta;
+    private BeanType testDataMeta;
     private Field strField;
     private Field iField;
     private Field strArrayField;
@@ -77,7 +77,7 @@ public class ObjectMetaTest {
     @BeforeEach
     public void setUp() throws Exception {
         Type type = new TypeRef<TestData<CharSequence, String>>() {}.type();
-        testDataMeta = ObjectMeta.of(type);
+        testDataMeta = BeanType.of(type);
         testDataInstance = new TestData<>();
 
         strField = TestData.class.getDeclaredField("str");
@@ -106,8 +106,8 @@ public class ObjectMetaTest {
 
     @Test
     public void testObjectMetaBasicProperties() throws Exception {
-        assertSame(testDataMeta.introspector(), ObjectMetaIntrospector.defaultIntrospector());
-        assertEquals(testDataMeta.type(), new TypeRef<TestData<CharSequence, String>>() {}.type());
+        assertSame(testDataMeta.introspector(), BeanIntrospector.defaultIntrospector());
+        assertEquals(testDataMeta.genericType(), new TypeRef<TestData<CharSequence, String>>() {}.type());
         assertEquals(TestData.class, testDataMeta.rawType());
         assertTrue(testDataMeta.isObjectMeta());
         assertFalse(testDataMeta.isMapMeta());
@@ -117,12 +117,12 @@ public class ObjectMetaTest {
             testDataMeta.properties().keySet(),
             SetKit.toSet("str", "i", "strArray", "t", "UU", "class", "b", "bb", "BB")
         );
-        printFor("ObjectMeta toString", testDataMeta);
+        printFor("BeanType toString", testDataMeta);
         assertEquals(
             testDataMeta.toString(),
-            testDataMeta.type().getTypeName() + "{" +
+            testDataMeta.genericType().getTypeName() + "{" +
                 testDataMeta.properties().values().stream()
-                    .map(PropertyMeta::toString)
+                    .map(PropertyType::toString)
                     .collect(Collectors.joining(", "))
                 + "}"
         );
@@ -139,7 +139,7 @@ public class ObjectMetaTest {
 
     @Test
     public void testObjectMetaPropertyStr() throws Exception {
-        PropertyMeta str = testDataMeta.getProperty("str");
+        PropertyType str = testDataMeta.getProperty("str");
         verifyPropertyBasic(str, testDataMeta, "str", String.class, String.class);
         assertEquals(str.field(), strField);
         assertEquals(str.getterMethod(), strGetter);
@@ -153,7 +153,7 @@ public class ObjectMetaTest {
 
     @Test
     public void testObjectMetaPropertyI() throws Exception {
-        PropertyMeta i = testDataMeta.getProperty("i");
+        PropertyType i = testDataMeta.getProperty("i");
         verifyPropertyBasic(i, testDataMeta, "i", int.class, int.class);
         assertEquals(i.field(), iField);
         assertEquals(i.getterMethod(), iGetter);
@@ -161,18 +161,18 @@ public class ObjectMetaTest {
         assertTrue(i.isReadable());
         assertEquals(0, i.getValue(testDataInstance));
         assertFalse(i.isWritable());
-        assertThrows(DataMetaException.class, () -> i.setValue(testDataInstance, 1));
+        assertThrows(BeanException.class, () -> i.setValue(testDataInstance, 1));
     }
 
     @Test
     public void testObjectMetaPropertyStrArray() throws Exception {
-        PropertyMeta strArray = testDataMeta.getProperty("strArray");
+        PropertyType strArray = testDataMeta.getProperty("strArray");
         verifyPropertyBasic(strArray, testDataMeta, "strArray", String[].class, String[].class);
         assertEquals(strArray.field(), strArrayField);
         assertNull(strArray.getterMethod());
         assertEquals(strArray.setterMethod(), strArraySetter);
         assertFalse(strArray.isReadable());
-        assertThrows(DataMetaException.class, () -> strArray.getValue(testDataInstance));
+        assertThrows(BeanException.class, () -> strArray.getValue(testDataInstance));
         assertTrue(strArray.isWritable());
         strArray.setValue(testDataInstance, new String[]{"hello"});
         assertArrayEquals(new String[]{"hello"}, testDataInstance.strArray);
@@ -180,7 +180,7 @@ public class ObjectMetaTest {
 
     @Test
     public void testObjectMetaPropertyT() throws Exception {
-        PropertyMeta t = testDataMeta.getProperty("t");
+        PropertyType t = testDataMeta.getProperty("t");
         verifyPropertyBasic(t, testDataMeta, "t", CharSequence.class, CharSequence.class);
         assertEquals(t.field(), tField);
         assertEquals(t.getterMethod(), tGetter);
@@ -194,7 +194,7 @@ public class ObjectMetaTest {
 
     @Test
     public void testObjectMetaPropertyUU() throws Exception {
-        PropertyMeta UU = testDataMeta.getProperty("UU");
+        PropertyType UU = testDataMeta.getProperty("UU");
         verifyPropertyBasic(UU, testDataMeta, "UU", String.class, String.class);
         assertNull(UU.field());
         assertEquals(UU.getterMethod(), uGetter);
@@ -208,10 +208,10 @@ public class ObjectMetaTest {
 
     @Test
     public void testObjectMetaPropertyClass() throws Exception {
-        PropertyMeta classProp = testDataMeta.getProperty("class");
+        PropertyType classProp = testDataMeta.getProperty("class");
         assertSame(classProp.owner(), testDataMeta);
         assertEquals("class", classProp.name());
-        assertEquals(classProp.type(), new TypeRef<Class<?>>() {}.type());
+        assertEquals(classProp.genericType(), new TypeRef<Class<?>>() {}.type());
         assertEquals(Class.class, classProp.rawType());
         assertNull(classProp.field());
         assertEquals(classProp.getterMethod(), classGetter);
@@ -223,37 +223,37 @@ public class ObjectMetaTest {
 
     @Test
     public void testObjectMetaPropertyB() throws Exception {
-        PropertyMeta b = testDataMeta.getProperty("b");
+        PropertyType b = testDataMeta.getProperty("b");
         verifyBooleanProperty(b, testDataMeta, "b", bField, bGetter, testDataInstance);
     }
 
     @Test
     public void testObjectMetaPropertyBb() throws Exception {
-        PropertyMeta bb = testDataMeta.getProperty("bb");
+        PropertyType bb = testDataMeta.getProperty("bb");
         verifyBooleanProperty(bb, testDataMeta, "bb", bbField, bbGetter, testDataInstance);
     }
 
     @Test
     public void testObjectMetaPropertyBB() throws Exception {
-        PropertyMeta BB = testDataMeta.getProperty("BB");
+        PropertyType BB = testDataMeta.getProperty("BB");
         verifyBooleanProperty(BB, testDataMeta, "BB", BBField, BBGetter, testDataInstance);
     }
 
     @Test
     public void testObjectMetaErrorType() {
-        assertThrows(DataMetaException.class, () -> ObjectMeta.of(TestData.class.getTypeParameters()[0]));
+        assertThrows(BeanException.class, () -> BeanType.of(TestData.class.getTypeParameters()[0]));
     }
 
     @Test
     public void testObjectMetaRawType() {
-        ObjectMeta raw = ObjectMeta.of(TestData.class);
-        assertEquals(raw.getProperty("t").type(), TestData.class.getTypeParameters()[0]);
-        assertEquals(raw.getProperty("UU").type(), TestData.class.getTypeParameters()[1]);
+        BeanType raw = BeanType.of(TestData.class);
+        assertEquals(raw.getProperty("t").genericType(), TestData.class.getTypeParameters()[0]);
+        assertEquals(raw.getProperty("UU").genericType(), TestData.class.getTypeParameters()[1]);
     }
 
     @Test
     public void testObjectMetaPublicField() throws Exception {
-        ObjectMeta publicFieldMeta = ObjectMeta.of(ForPublicFiled.class);
+        BeanType publicFieldMeta = BeanType.of(ForPublicFiled.class);
         assertEquals(
             ForPublicFiled.class.getField("publicField"),
             publicFieldMeta.getProperty("publicField").field()
@@ -262,24 +262,24 @@ public class ObjectMetaTest {
 
     @Test
     public void testObjectMetaEqualHashCode() throws Exception {
-        ObjectMeta a1 = ObjectMeta.of(A.class);
-        ObjectMeta a2 = ObjectMeta.of(A.class);
-        ObjectMeta b1 = ObjectMeta.of(B.class);
-        ObjectMetaIntrospector introspector2 = ObjectMetaIntrospector.newIntrospector(
-            SimpleCache.ofStrong(), new CommonObjectMetaHandler()
+        BeanType a1 = BeanType.of(A.class);
+        BeanType a2 = BeanType.of(A.class);
+        BeanType b1 = BeanType.of(B.class);
+        BeanIntrospector introspector2 = BeanIntrospector.newIntrospector(
+            SimpleCache.ofStrong(), new CommonBeanHandler()
         );
-        ObjectMeta a3 = introspector2.introspect(A.class);
+        BeanType a3 = introspector2.introspect(A.class);
         assertEquals(a1, a1);
         assertFalse(a1.equals(""));
         assertEquals(a1, a2);
         assertFalse(a1.equals(b1));
         assertFalse(a1.equals(a3));
 
-        PropertyMeta ap1 = a1.getProperty("class");
-        PropertyMeta appp = a1.getProperty("pp");
-        PropertyMeta ap2 = a2.getProperty("class");
-        PropertyMeta bp1 = b1.getProperty("class");
-        PropertyMeta ap3 = a3.getProperty("class");
+        PropertyType ap1 = a1.getProperty("class");
+        PropertyType appp = a1.getProperty("pp");
+        PropertyType ap2 = a2.getProperty("class");
+        PropertyType bp1 = b1.getProperty("class");
+        PropertyType ap3 = a3.getProperty("class");
         assertTrue(ap1.equals(ap1));
         assertEquals(ap1, ap2);
         assertFalse(ap1.equals(appp));
@@ -288,7 +288,7 @@ public class ObjectMetaTest {
         assertFalse(ap1.equals(ap3));
 
         int result = 1;
-        result = 31 * result + a1.type().hashCode();
+        result = 31 * result + a1.genericType().hashCode();
         result = 31 * result + a1.introspector().hashCode();
         assertEquals(a1.hashCode(), result);
 
@@ -299,70 +299,70 @@ public class ObjectMetaTest {
 
         {
             // Test different introspector
-            ObjectMetaIntrospector softIntrospector = ObjectMetaIntrospector.newIntrospector(
+            BeanIntrospector softIntrospector = BeanIntrospector.newIntrospector(
                 SimpleCache.ofSoft(),
-                ObjectMetaIntrospector.defaultIntrospector().asHandler()
+                BeanIntrospector.defaultIntrospector().asHandler()
             );
-            ObjectMeta om = softIntrospector.introspect(A.class);
+            BeanType om = softIntrospector.introspect(A.class);
             assertNotEquals(a1, om);
-            ObjectMetaIntrospector phantomIntrospector = ObjectMetaIntrospector.newIntrospector(
+            BeanIntrospector phantomIntrospector = BeanIntrospector.newIntrospector(
                 SimpleCache.ofPhantom(),
-                ObjectMetaIntrospector.defaultIntrospector().asHandler()
+                BeanIntrospector.defaultIntrospector().asHandler()
             );
-            ObjectMeta op1 = phantomIntrospector.introspect(A.class);
-            ObjectMeta op2 = phantomIntrospector.introspect(A.class);
+            BeanType op1 = phantomIntrospector.introspect(A.class);
+            BeanType op2 = phantomIntrospector.introspect(A.class);
             assertEquals(op1, op2);
         }
 
         {
             // Test same owner instance
-            PropertyMeta p1 = new TestPropertyMeta(a1, "prop");
-            PropertyMeta p2 = new TestPropertyMeta(a1, "prop");
-            assertTrue(MetaKit.equals(p1, p2));
+            PropertyType p1 = new TestPropertyMeta(a1, "prop");
+            PropertyType p2 = new TestPropertyMeta(a1, "prop");
+            assertTrue(BeanKit.equals(p1, p2));
         }
     }
 
     @Test
     public void testObjectMetaIntrospector() throws Exception {
-        assertSame(ObjectMetaIntrospector.defaultIntrospector(), ObjectMetaIntrospector.defaultIntrospector());
-        testObjectMetaIntrospectorWithHandler(ObjectMetaIntrospector.defaultIntrospector());
+        assertSame(BeanIntrospector.defaultIntrospector(), BeanIntrospector.defaultIntrospector());
+        testObjectMetaIntrospectorWithHandler(BeanIntrospector.defaultIntrospector());
     }
 
-    private void testObjectMetaIntrospectorWithHandler(ObjectMetaIntrospector introspector) throws Exception {
-        ObjectMetaIntrospector preIntrospector = ObjectMetaIntrospector.newIntrospector(
+    private void testObjectMetaIntrospectorWithHandler(BeanIntrospector introspector) throws Exception {
+        BeanIntrospector preIntrospector = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(), new PreHandler(), introspector.asHandler()
         );
-        ObjectMeta preMeta = preIntrospector.introspect(Object.class);
-        assertEquals(Object.class, preMeta.type());
+        BeanType preMeta = preIntrospector.introspect(Object.class);
+        assertEquals(Object.class, preMeta.genericType());
         assertEquals(0, preMeta.properties().size());
 
-        ObjectMetaIntrospector lastIntrospector = ObjectMetaIntrospector.newIntrospector(
+        BeanIntrospector lastIntrospector = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(), introspector.asHandler(), new LastHandler()
         );
-        ObjectMeta lastMeta = lastIntrospector.introspect(Object.class);
-        assertEquals(Object.class, lastMeta.type());
+        BeanType lastMeta = lastIntrospector.introspect(Object.class);
+        assertEquals(Object.class, lastMeta.genericType());
         assertEquals(lastMeta.properties().keySet(), SetKit.toSet("class", "test"));
 
-        ObjectMetaIntrospector asPreIntrospector = ObjectMetaIntrospector.newIntrospector(SimpleCache.ofSoft(), preIntrospector.asHandler());
-        ObjectMeta asPreMeta = asPreIntrospector.introspect(Object.class);
-        assertEquals(Object.class, asPreMeta.type());
+        BeanIntrospector asPreIntrospector = BeanIntrospector.newIntrospector(SimpleCache.ofSoft(), preIntrospector.asHandler());
+        BeanType asPreMeta = asPreIntrospector.introspect(Object.class);
+        assertEquals(Object.class, asPreMeta.genericType());
         assertEquals(0, asPreMeta.properties().size());
 
-        ObjectMetaIntrospector asLastIntrospector = ObjectMetaIntrospector.newIntrospector(SimpleCache.ofSoft(), lastIntrospector.asHandler());
-        ObjectMeta asLastMeta = asLastIntrospector.introspect(Object.class);
-        assertEquals(Object.class, asLastMeta.type());
+        BeanIntrospector asLastIntrospector = BeanIntrospector.newIntrospector(SimpleCache.ofSoft(), lastIntrospector.asHandler());
+        BeanType asLastMeta = asLastIntrospector.introspect(Object.class);
+        assertEquals(Object.class, asLastMeta.genericType());
         assertEquals(asLastMeta.properties().keySet(), SetKit.toSet("class", "test"));
     }
 
     @Test
     public void testObjectMetaCachedIntrospector() {
-        ObjectMetaIntrospector objectIntrospector = ObjectMetaIntrospector.newIntrospector(SimpleCache.ofStrong(), ObjectMetaIntrospector.defaultIntrospector().asHandler());
+        BeanIntrospector objectIntrospector = BeanIntrospector.newIntrospector(SimpleCache.ofStrong(), BeanIntrospector.defaultIntrospector().asHandler());
         assertSame(objectIntrospector.introspect(A.class), objectIntrospector.introspect(A.class));
     }
 
     @Test
     public void testObjectMetaAnnotation() {
-        ObjectMeta meta = ObjectMeta.of(ForAnnotation.class);
+        BeanType meta = BeanType.of(ForAnnotation.class);
         testAnnotationProp1(meta);
         testAnnotationProp2(meta);
         testAnnotationProp3(meta);
@@ -378,8 +378,8 @@ public class ObjectMetaTest {
         );
     }
 
-    private void testAnnotationProp1(ObjectMeta meta) {
-        PropertyMeta prop1 = meta.getProperty("prop1");
+    private void testAnnotationProp1(BeanType meta) {
+        PropertyType prop1 = meta.getProperty("prop1");
         assertNotNull(prop1);
         Nonnull a1 = prop1.annotations().annotation(Nonnull.class);
         assertNotNull(a1);
@@ -390,8 +390,8 @@ public class ObjectMetaTest {
         assertEquals(Collections.emptyList(), prop1.setterAnnotations().annotations());
     }
 
-    private void testAnnotationProp2(ObjectMeta meta) {
-        PropertyMeta prop2 = meta.getProperty("prop2");
+    private void testAnnotationProp2(BeanType meta) {
+        PropertyType prop2 = meta.getProperty("prop2");
         assertNotNull(prop2);
         Nonnull a2 = prop2.annotations().annotation(Nonnull.class);
         assertNotNull(a2);
@@ -402,8 +402,8 @@ public class ObjectMetaTest {
         assertEquals(Collections.emptyList(), prop2.setterAnnotations().annotations());
     }
 
-    private void testAnnotationProp3(ObjectMeta meta) {
-        PropertyMeta prop3 = meta.getProperty("prop3");
+    private void testAnnotationProp3(BeanType meta) {
+        PropertyType prop3 = meta.getProperty("prop3");
         assertNotNull(prop3);
         Nonnull a3 = prop3.annotations().annotation(Nonnull.class);
         assertNotNull(a3);
@@ -414,8 +414,8 @@ public class ObjectMetaTest {
         assertEquals(ArrayKit.list(a3), prop3.setterAnnotations().annotations());
     }
 
-    private void testAnnotationProp4(ObjectMeta meta) {
-        PropertyMeta prop4 = meta.getProperty("prop4");
+    private void testAnnotationProp4(BeanType meta) {
+        PropertyType prop4 = meta.getProperty("prop4");
         assertNotNull(prop4);
         assertNull(prop4.annotations().annotation(Nonnull.class));
         assertNull(prop4.annotations().annotation(Nullable.class));
@@ -424,8 +424,8 @@ public class ObjectMetaTest {
         assertEquals(Collections.emptyList(), prop4.setterAnnotations().annotations());
     }
 
-    private void testAnnotationProp5(ObjectMeta meta) {
-        PropertyMeta prop5 = meta.getProperty("prop5");
+    private void testAnnotationProp5(BeanType meta) {
+        PropertyType prop5 = meta.getProperty("prop5");
         assertNotNull(prop5);
         assertNull(prop5.annotations().annotation(Nonnull.class));
         assertNull(prop5.annotations().annotation(Nullable.class));
@@ -434,8 +434,8 @@ public class ObjectMetaTest {
         assertEquals(Collections.emptyList(), prop5.setterAnnotations().annotations());
     }
 
-    private void testAnnotationProp6(ObjectMeta meta) {
-        PropertyMeta prop6 = meta.getProperty("prop6");
+    private void testAnnotationProp6(BeanType meta) {
+        PropertyType prop6 = meta.getProperty("prop6");
         assertNotNull(prop6);
         assertNull(prop6.annotations().annotation(Nonnull.class));
         assertNull(prop6.annotations().annotation(Nullable.class));
@@ -444,14 +444,14 @@ public class ObjectMetaTest {
         assertEquals(Collections.emptyList(), prop6.setterAnnotations().annotations());
     }
 
-    private void verifyPropertyBasic(PropertyMeta property, ObjectMeta owner, String name, Type expectedType, Class<?> expectedRawType) {
+    private void verifyPropertyBasic(PropertyType property, BeanType owner, String name, Type expectedType, Class<?> expectedRawType) {
         assertSame(property.owner(), owner);
         assertEquals(name, property.name());
-        assertEquals(expectedType, property.type());
+        assertEquals(expectedType, property.genericType());
         assertEquals(expectedRawType, property.rawType());
     }
 
-    private void verifyBooleanProperty(PropertyMeta property, ObjectMeta owner, String name, Field field, Method getter, TestData<CharSequence, String> instance) throws Exception {
+    private void verifyBooleanProperty(PropertyType property, BeanType owner, String name, Field field, Method getter, TestData<CharSequence, String> instance) throws Exception {
         verifyPropertyBasic(property, owner, name, boolean.class, boolean.class);
         assertEquals(property.field(), field);
         assertEquals(property.getterMethod(), getter);
@@ -461,9 +461,9 @@ public class ObjectMetaTest {
         assertFalse(property.isWritable());
     }
 
-    private static class PreHandler implements ObjectMetaIntrospector.Handler {
+    private static class PreHandler implements BeanIntrospector.Handler {
         @Override
-        public boolean introspect(@Nonnull ObjectMetaIntrospector.Context context) throws Exception {
+        public boolean introspect(@Nonnull BeanIntrospector.Context context) throws Exception {
             if (context.objectType().equals(Object.class)) {
                 return false;
             }
@@ -471,18 +471,18 @@ public class ObjectMetaTest {
         }
     }
 
-    private static class LastHandler implements ObjectMetaIntrospector.Handler {
+    private static class LastHandler implements BeanIntrospector.Handler {
         @Override
-        public boolean introspect(@Nonnull ObjectMetaIntrospector.Context context) throws Exception {
+        public boolean introspect(@Nonnull BeanIntrospector.Context context) throws Exception {
             if (context.objectType().equals(Object.class)) {
-                context.propertyBaseMap().put("test", new PropertyMetaBase() {
+                context.propertyBaseMap().put("test", new PropertyTypeBase() {
                     @Override
                     public @Nonnull String name() {
                         return "test";
                     }
 
                     @Override
-                    public @Nonnull Type type() {
+                    public @Nonnull Type genericType() {
                         return null;
                     }
 
@@ -677,18 +677,18 @@ public class ObjectMetaTest {
     public @interface Ann03 {
     }
 
-    private static final class TestPropertyMeta implements PropertyMeta {
+    private static final class TestPropertyMeta implements PropertyType {
 
-        private final ObjectMeta owner;
+        private final BeanType owner;
         private final String name;
 
-        public TestPropertyMeta(ObjectMeta owner, String name) {
+        public TestPropertyMeta(BeanType owner, String name) {
             this.owner = owner;
             this.name = name;
         }
 
         @Override
-        public @Nonnull ObjectMeta owner() {
+        public @Nonnull BeanType owner() {
             return owner;
         }
 
@@ -723,7 +723,7 @@ public class ObjectMetaTest {
         }
 
         @Override
-        public @Nonnull Type type() {
+        public @Nonnull Type genericType() {
             return null;
         }
 

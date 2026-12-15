@@ -12,9 +12,9 @@ import space.sunqian.fj.object.annotation.DatePatternDetail;
 import space.sunqian.fj.object.annotation.NumberPattern;
 import space.sunqian.fj.object.annotation.NumberPatternDetail;
 import space.sunqian.fj.object.convert.ObjectConverter;
-import space.sunqian.fj.object.meta.ObjectMeta;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
-import space.sunqian.fj.object.meta.PropertyMeta;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.bean.PropertyType;
 
 import java.io.InputStream;
 import java.lang.reflect.Type;
@@ -36,14 +36,14 @@ final class JsonFormatterBack {
 
     static @Nonnull JsonFormatterImpl newFormatter(boolean ignoreNullValue) {
         return newFormatter(
-            ObjectMetaIntrospector.defaultIntrospector(),
+            BeanIntrospector.defaultIntrospector(),
             ObjectConverter.defaultConverter(),
             ignoreNullValue
         );
     }
 
     static @Nonnull JsonFormatterImpl newFormatter(
-        @Nonnull ObjectMetaIntrospector objectParser,
+        @Nonnull BeanIntrospector objectParser,
         @Nonnull ObjectConverter objectConverter,
         boolean ignoreNullValue
     ) {
@@ -112,12 +112,12 @@ final class JsonFormatterBack {
             });
         }
 
-        private final @Nonnull ObjectMetaIntrospector objectIntrospector;
+        private final @Nonnull BeanIntrospector objectIntrospector;
         private final @Nonnull ObjectConverter objectConverter;
         private final boolean ignoreNullValue;
 
         JsonFormatterImpl(
-            @Nonnull ObjectMetaIntrospector objectIntrospector,
+            @Nonnull BeanIntrospector objectIntrospector,
             @Nonnull ObjectConverter objectConverter,
             boolean ignoreNullValue
         ) {
@@ -235,7 +235,7 @@ final class JsonFormatterBack {
         }
 
         private void writeObject(@Nonnull Object object, @Nonnull Appendable appender) throws Exception {
-            ObjectMeta meta = objectIntrospector.introspect(object.getClass());
+            BeanType meta = objectIntrospector.introspect(object.getClass());
             appender.append('{');
             boolean[] isFirst = {true};
             meta.properties().forEach((key, property) -> {
@@ -297,7 +297,7 @@ final class JsonFormatterBack {
         }
 
         private void writeProperty(
-            @Nonnull PropertyMeta property, @Nullable Object value, @Nonnull Appendable appender
+            @Nonnull PropertyType property, @Nullable Object value, @Nonnull Appendable appender
         ) throws Exception {
             writeString(property.name(), appender);
             appender.append(':');

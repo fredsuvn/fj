@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.meta;
+package space.sunqian.fj.object.bean;
 
 import space.sunqian.fj.collect.ArrayKit;
 
@@ -8,7 +8,7 @@ import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.cache.CacheFunction;
 import space.sunqian.fj.cache.SimpleCache;
-import space.sunqian.fj.object.meta.handlers.CommonMapMetaHandler;
+import space.sunqian.fj.object.bean.handlers.CommonMapMetaHandler;
 
 import java.lang.reflect.Type;
 import java.util.List;
@@ -52,19 +52,19 @@ final class MapMetaBack {
         }
 
         @Override
-        public @Nonnull MapMeta introspect(@Nonnull Type type) throws DataMetaException {
+        public @Nonnull MapMeta introspect(@Nonnull Type type) throws BeanException {
             return cache.get(type, this::introspect0);
         }
 
-        private @Nonnull MapMeta introspect0(@Nonnull Type type) throws DataMetaException {
+        private @Nonnull MapMeta introspect0(@Nonnull Type type) throws BeanException {
             MapMeta mapMeta;
             try {
                 mapMeta = introspect(type, this);
             } catch (Exception e) {
-                throw new DataMetaException(e);
+                throw new BeanException(e);
             }
             if (mapMeta == null) {
-                throw new DataMetaException(type);
+                throw new BeanException(type);
             }
             return mapMeta;
         }

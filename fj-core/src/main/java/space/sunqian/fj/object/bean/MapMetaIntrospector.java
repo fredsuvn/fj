@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.meta;
+package space.sunqian.fj.object.bean;
 
 import space.sunqian.fj.collect.ArrayKit;
 
@@ -9,7 +9,7 @@ import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.cache.CacheFunction;
 import space.sunqian.fj.cache.SimpleCache;
-import space.sunqian.fj.object.meta.handlers.CommonMapMetaHandler;
+import space.sunqian.fj.object.bean.handlers.CommonMapMetaHandler;
 
 import java.lang.reflect.Type;
 import java.util.List;
@@ -75,10 +75,10 @@ public interface MapMetaIntrospector {
      *
      * @param type the given type
      * @return the introspected {@link MapMeta}
-     * @throws DataMetaException if the given type is not a {@link Map} type, or any other error occurs
+     * @throws BeanException if the given type is not a {@link Map} type, or any other error occurs
      */
     @Nonnull
-    MapMeta introspect(@Nonnull Type type) throws DataMetaException;
+    MapMeta introspect(@Nonnull Type type) throws BeanException;
 
     /**
      * Returns all handlers of this {@link MapMetaIntrospector}.

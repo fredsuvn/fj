@@ -4,8 +4,8 @@
 // import space.sunqian.annotation.Nullable;
 // import space.sunqian.fs.Fs;
 // import space.sunqian.fs.object.convert.ObjectConverter;
-// import space.sunqian.fs.object.meta.ObjectMetaIntrospector;
-// import space.sunqian.fs.object.meta.PropertyMeta;
+// import space.sunqian.fs.object.meta.BeanIntrospector;
+// import space.sunqian.fs.object.meta.PropertyType;
 // import space.sunqian.fs.reflect.TypeRef;
 //
 // import java.sql.Connection;
@@ -16,7 +16,7 @@
 //
 // final class SqlCallerBack {
 //
-//     static @Nullable ColumnMeta toColumnMeta(@Nonnull PropertyMeta propertyMeta) {
+//     static @Nullable ColumnMeta toColumnMeta(@Nonnull PropertyType propertyMeta) {
 //         String columnName = SqlKit.getAnnotatedColumnName(propertyMeta);
 //         if (columnName == null) {
 //             return null;
@@ -25,7 +25,7 @@
 //     }
 //
 //     static @Nullable Condition toCondition(
-//         @Nonnull PropertyMeta propertyMeta,
+//         @Nonnull PropertyType propertyMeta,
 //         @Nonnull Object object,
 //         boolean ignoreNulls
 //     ) {
@@ -44,9 +44,9 @@
 //     static class ColumnMeta {
 //
 //         private final @Nonnull String columnName;
-//         private final @Nonnull PropertyMeta propertyMeta;
+//         private final @Nonnull PropertyType propertyMeta;
 //
-//         ColumnMeta(@Nonnull String columnName, @Nonnull PropertyMeta propertyMeta) {
+//         ColumnMeta(@Nonnull String columnName, @Nonnull PropertyType propertyMeta) {
 //             this.columnName = columnName;
 //             this.propertyMeta = propertyMeta;
 //         }
@@ -55,7 +55,7 @@
 //             return columnName;
 //         }
 //
-//         public @Nonnull PropertyMeta propertyMeta() {
+//         public @Nonnull PropertyType propertyMeta() {
 //             return propertyMeta;
 //         }
 //     }
@@ -64,10 +64,10 @@
 //     static class Condition {
 //
 //         private final @Nonnull String columnName;
-//         private final @Nonnull PropertyMeta propertyMeta;
+//         private final @Nonnull PropertyType propertyMeta;
 //         private final @Nullable Object value;
 //
-//         Condition(@Nonnull String columnName, @Nonnull PropertyMeta propertyMeta, @Nullable Object value) {
+//         Condition(@Nonnull String columnName, @Nonnull PropertyType propertyMeta, @Nullable Object value) {
 //             this.columnName = columnName;
 //             this.propertyMeta = propertyMeta;
 //             this.value = value;
@@ -81,7 +81,7 @@
 //             return value;
 //         }
 //
-//         public @Nonnull PropertyMeta propertyMeta() {
+//         public @Nonnull PropertyType propertyMeta() {
 //             return propertyMeta;
 //         }
 //     }
@@ -89,12 +89,12 @@
 //     private static final class SqlCallImpl implements SqlCaller {
 //
 //         private final @Nonnull SqlConnectionPool connectionPool;
-//         private final @Nonnull ObjectMetaIntrospector objectMetaIntrospector;
+//         private final @Nonnull BeanIntrospector objectMetaIntrospector;
 //         private final @Nonnull ObjectConverter objectConverter;
 //
 //         private SqlCallImpl(
 //             @Nonnull SqlConnectionPool connectionPool,
-//             @Nonnull ObjectMetaIntrospector objectMetaIntrospector,
+//             @Nonnull BeanIntrospector objectMetaIntrospector,
 //             @Nonnull ObjectConverter objectConverter
 //         ) {
 //             this.connectionPool = connectionPool;
@@ -108,7 +108,7 @@
 //         }
 //
 //         @Override
-//         public @Nonnull ObjectMetaIntrospector objectMetaIntrospector() {
+//         public @Nonnull BeanIntrospector objectMetaIntrospector() {
 //             return objectMetaIntrospector;
 //         }
 //

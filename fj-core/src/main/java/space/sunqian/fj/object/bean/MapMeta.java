@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.meta;
+package space.sunqian.fj.object.bean;
 
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
@@ -25,9 +25,9 @@ public interface MapMeta extends DataMeta {
      * @param type the given type to be introspected
      * @return the {@link MapMeta} introspected from the given type using
      * {@link MapMetaIntrospector#defaultIntrospector()}
-     * @throws DataMetaException if the given type is not a {@link Map} type, or any other error occurs
+     * @throws BeanException if the given type is not a {@link Map} type, or any other error occurs
      */
-    static @Nonnull MapMeta of(@Nonnull Type type) throws DataMetaException {
+    static @Nonnull MapMeta of(@Nonnull Type type) throws BeanException {
         return MapMetaIntrospector.defaultIntrospector().introspect(type);
     }
 
@@ -75,11 +75,11 @@ public interface MapMeta extends DataMeta {
     boolean equals(Object other);
 
     /**
-     * Returns the hash code of this {@link MapMeta}. The hash code is generated via {@link #type()} and
+     * Returns the hash code of this {@link MapMeta}. The hash code is generated via {@link #genericType()} and
      * {@link #introspector()} like following codes:
      * <pre>{@code
      * int result = 1;
-     * result = 31 * result + type().hashCode();
+     * result = 31 * result + genericType().hashCode();
      * result = 31 * result + introspector().hashCode();
      * return result;
      * }</pre>
@@ -91,7 +91,7 @@ public interface MapMeta extends DataMeta {
     /**
      * Returns a string representation of this {@link MapMeta}. The string is generated like following codes:
      * <pre>{@code
-     * return type().getTypeName();
+     * return genericType().getTypeName();
      * }</pre>
      *
      * @return a string representation of this {@link MapMeta}

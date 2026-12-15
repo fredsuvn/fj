@@ -5,7 +5,7 @@ import lombok.EqualsAndHashCode;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.string.NameMapper;
-import space.sunqian.fj.object.meta.ObjectMeta;
+import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.utils.sql.SqlBeanMapper;
 import space.sunqian.fj.utils.sql.SqlBeanMapping;
 import space.sunqian.fj.utils.sql.SqlColumnInfo;
@@ -68,7 +68,7 @@ public class SqlBeanMapperTest {
         SqlBeanMapper sqlBeanMapper = SqlBeanMapper.defaultMapper();
         {
             // Person
-            ObjectMeta personType = ObjectMeta.of(Person.class);
+            BeanType personType = BeanType.of(Person.class);
             SqlBeanMapping personMapping = sqlBeanMapper.toBeanMapping(personType);
             // name
             assertEquals("PERSON", personMapping.targetName());
@@ -77,7 +77,7 @@ public class SqlBeanMapperTest {
         }
         {
             // PersonExt
-            ObjectMeta personType = ObjectMeta.of(PersonExt.class);
+            BeanType personType = BeanType.of(PersonExt.class);
             SqlBeanMapping personMapping = sqlBeanMapper.toBeanMapping(personType);
             // name
             assertEquals("PERSON_EXTENSION", personMapping.targetName());
@@ -86,7 +86,7 @@ public class SqlBeanMapperTest {
         }
         {
             // No table annotation
-            ObjectMeta beanType = ObjectMeta.of(NoTableAnnotation.class);
+            BeanType beanType = BeanType.of(NoTableAnnotation.class);
             SqlBeanMapping beanMapping = sqlBeanMapper.toBeanMapping(beanType);
             // name
             assertEquals("NO_TABLE_ANNOTATION", beanMapping.targetName());
@@ -95,7 +95,7 @@ public class SqlBeanMapperTest {
         }
         {
             // Multi primary keys
-            ObjectMeta beanType = ObjectMeta.of(MultiPrimaryKeys.class);
+            BeanType beanType = BeanType.of(MultiPrimaryKeys.class);
             SqlBeanMapping beanMapping = sqlBeanMapper.toBeanMapping(beanType);
             // name
             assertEquals("MULTI_PRIMARY_KEYS", beanMapping.targetName());
@@ -151,7 +151,7 @@ public class SqlBeanMapperTest {
                 },
                 null
             );
-            SqlBeanMapping xMapping = sqlBeanMapper.toBeanMapping(ObjectMeta.of(XTable.class));
+            SqlBeanMapping xMapping = sqlBeanMapper.toBeanMapping(BeanType.of(XTable.class));
             assertEquals("X_TABLE", xMapping.targetName());
             assertEquals(1, xMapping.propertyMappingCount());
             // XTable has only one property
@@ -169,11 +169,11 @@ public class SqlBeanMapperTest {
                 pt -> null,
                 null
             );
-            assertThrows(SqlRuntimeException.class, () -> sqlBeanMapper.toBeanMapping(ObjectMeta.of(XTable.class)));
+            assertThrows(SqlRuntimeException.class, () -> sqlBeanMapper.toBeanMapping(BeanType.of(XTable.class)));
         }
     }
 
-    private void testPersonMapping(@Nonnull ObjectMeta personType, @Nonnull SqlBeanMapping personMapping) {
+    private void testPersonMapping(@Nonnull BeanType personType, @Nonnull SqlBeanMapping personMapping) {
         // bean
         assertEquals(personType, personMapping.beanType());
         // columns

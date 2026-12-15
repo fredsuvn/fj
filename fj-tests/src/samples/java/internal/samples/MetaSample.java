@@ -1,7 +1,7 @@
 package internal.samples;
 
-import space.sunqian.fj.object.meta.ObjectMeta;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.BeanIntrospector;
 
 /**
  * Sample: Object Meta Usage
@@ -24,10 +24,10 @@ import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
  * Key Classes:
  * <ul>
  *   <li>
- *     {@link ObjectMeta}: Represents the meta of an object
+ *     {@link BeanType}: Represents the meta of an object
  *   </li>
  *   <li>
- *     {@link ObjectMetaIntrospector}: Introspects the object meta from classes
+ *     {@link BeanIntrospector}: Introspects the object meta from classes
  *   </li>
  * </ul>
  */
@@ -45,13 +45,13 @@ public class MetaSample {
 
         try {
             // Introspect the object's meta from a class
-            ObjectMeta meta = ObjectMetaIntrospector.defaultIntrospector().introspect(Person.class);
+            BeanType meta = BeanIntrospector.defaultIntrospector().introspect(Person.class);
             System.out.println("Introspected meta for Person class: " + meta);
 
             // Access meta properties
             System.out.println("Number of properties: " + meta.properties().size());
             meta.properties().forEach((name, property) -> {
-                System.out.println("Property: " + name + ", Type: " + property.type());
+                System.out.println("Property: " + name + ", Type: " + property.genericType());
             });
 
             // Create an instance and set properties

@@ -6,8 +6,8 @@ import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.string.NameMapper;
 import space.sunqian.fj.cache.SimpleCache;
-import space.sunqian.fj.object.meta.ObjectMeta;
-import space.sunqian.fj.object.meta.PropertyMeta;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.utils.sql.annotation.SqlColumn;
 import space.sunqian.fj.utils.sql.annotation.SqlTable;
 
@@ -60,7 +60,7 @@ public interface SqlBeanMapper {
     static @Nonnull SqlBeanMapper of(
         @Nonnull TableResolver tableResolver,
         @Nonnull ColumnResolver columnResolver,
-        @Nullable SimpleCache<@Nonnull ObjectMeta, @Nonnull SqlBeanMapping> cache
+        @Nullable SimpleCache<@Nonnull BeanType, @Nonnull SqlBeanMapping> cache
     ) {
         return SqlBeanMapperBack.newMapper(tableResolver, columnResolver, cache);
     }
@@ -122,7 +122,7 @@ public interface SqlBeanMapper {
      * @throws SqlRuntimeException if the bean can not be mapped to the target SQL structure
      */
     @Nonnull
-    SqlBeanMapping toBeanMapping(@Nonnull ObjectMeta beanType) throws SqlRuntimeException;
+    SqlBeanMapping toBeanMapping(@Nonnull BeanType beanType) throws SqlRuntimeException;
 
     /**
      * Resolves the info about a SQL table, view, or query result set for a Java bean type.
@@ -139,7 +139,7 @@ public interface SqlBeanMapper {
          * SQL structure
          */
         @Nullable
-        SqlTableInfo resolve(@Nonnull ObjectMeta beanType);
+        SqlTableInfo resolve(@Nonnull BeanType beanType);
     }
 
     /**
@@ -156,6 +156,6 @@ public interface SqlBeanMapper {
          * @return the SQL column info, or {@code null} if the property can not be mapped to a column
          */
         @Nullable
-        SqlColumnInfo resolve(@Nonnull PropertyMeta propertyType);
+        SqlColumnInfo resolve(@Nonnull PropertyType propertyType);
     }
 }

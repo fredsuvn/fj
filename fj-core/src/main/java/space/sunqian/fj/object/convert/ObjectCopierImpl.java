@@ -9,12 +9,12 @@ import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.option.Option;
 import space.sunqian.fj.base.option.OptionKit;
 import space.sunqian.fj.object.convert.handlers.CommonCopierHandler;
-import space.sunqian.fj.object.meta.DataMetaException;
-import space.sunqian.fj.object.meta.MapMeta;
-import space.sunqian.fj.object.meta.MapMetaIntrospector;
-import space.sunqian.fj.object.meta.ObjectMeta;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
-import space.sunqian.fj.object.meta.PropertyMeta;
+import space.sunqian.fj.object.bean.BeanException;
+import space.sunqian.fj.object.bean.MapMeta;
+import space.sunqian.fj.object.bean.MapMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.bean.PropertyType;
 
 import java.lang.reflect.Type;
 import java.util.Collections;
@@ -60,19 +60,19 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
                     MapMeta dstMeta = introspectMap((Map<?, ?>) dst, srcIntrospector, dstType, actualOptions);
                     mapToMap(Fj.as(src), srcMeta, Fj.as(dst), dstMeta, converter, actualOptions);
                 } else {
-                    ObjectMetaIntrospector dstIntrospector = ConvertOption.getObjectMetaIntrospector(actualOptions);
-                    ObjectMeta dstMeta = introspectObject(dst, dstIntrospector, dstType, actualOptions);
+                    BeanIntrospector dstIntrospector = ConvertOption.getObjectMetaIntrospector(actualOptions);
+                    BeanType dstMeta = introspectObject(dst, dstIntrospector, dstType, actualOptions);
                     mapToObject(Fj.as(src), srcMeta, dst, dstMeta, converter, actualOptions);
                 }
             } else {
-                ObjectMetaIntrospector srcIntrospector = ConvertOption.getObjectMetaIntrospector(actualOptions);
-                ObjectMeta srcMeta = introspectObject(src, srcIntrospector, srcType, actualOptions);
+                BeanIntrospector srcIntrospector = ConvertOption.getObjectMetaIntrospector(actualOptions);
+                BeanType srcMeta = introspectObject(src, srcIntrospector, srcType, actualOptions);
                 if (dst instanceof Map) {
                     MapMetaIntrospector dstIntrospector = ConvertOption.getMapMetaIntrospector(actualOptions);
                     MapMeta dstMeta = introspectMap((Map<?, ?>) dst, dstIntrospector, dstType, actualOptions);
                     objectToMap(src, srcMeta, Fj.as(dst), dstMeta, converter, actualOptions);
                 } else {
-                    ObjectMeta dstMeta = introspectObject(dst, srcIntrospector, dstType, actualOptions);
+                    BeanType dstMeta = introspectObject(dst, srcIntrospector, dstType, actualOptions);
                     objectToObject(src, srcMeta, dst, dstMeta, converter, actualOptions);
                 }
             }
@@ -83,15 +83,15 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
         }
     }
 
-    private @Nonnull ObjectMeta introspectObject(
+    private @Nonnull BeanType introspectObject(
         @Nonnull Object object,
-        @Nonnull ObjectMetaIntrospector introspector,
+        @Nonnull BeanIntrospector introspector,
         @Nonnull Type type,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) {
         try {
             return introspector.introspect(type);
-        } catch (DataMetaException e) {
+        } catch (BeanException e) {
             if (ConvertOption.isStrictSourceTypeMode(options)) {
                 throw e;
             }
@@ -111,7 +111,7 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
     ) {
         try {
             return introspector.introspect(type);
-        } catch (DataMetaException e) {
+        } catch (BeanException e) {
             if (ConvertOption.isStrictSourceTypeMode(options)) {
                 throw e;
             }
@@ -169,7 +169,7 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
         @Nonnull Map<Object, Object> src,
         @Nonnull MapMeta srcMeta,
         @Nonnull Object dst,
-        @Nonnull ObjectMeta dstMeta,
+        @Nonnull BeanType dstMeta,
         @Nonnull ObjectConverter converter,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) {
@@ -191,7 +191,7 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
 
     void objectToMap(
         @Nonnull Object src,
-        @Nonnull ObjectMeta srcMeta,
+        @Nonnull BeanType srcMeta,
         @Nonnull Map<Object, Object> dst,
         @Nonnull MapMeta dstMeta,
         @Nonnull ObjectConverter converter,
@@ -215,9 +215,9 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
 
     void objectToObject(
         @Nonnull Object src,
-        @Nonnull ObjectMeta srcMeta,
+        @Nonnull BeanType srcMeta,
         @Nonnull Object dst,
-        @Nonnull ObjectMeta dstMeta,
+        @Nonnull BeanType dstMeta,
         @Nonnull ObjectConverter converter,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) {
@@ -267,7 +267,7 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
         @Nonnull Map<Object, Object> src,
         @Nonnull MapMeta srcMeta,
         @Nonnull Object dst,
-        @Nonnull ObjectMeta dstMeta,
+        @Nonnull BeanType dstMeta,
         @Nonnull ObjectConverter converter,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) throws Exception {
@@ -286,9 +286,9 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
     @Override
     public boolean copyProperty(
         @Nonnull String srcPropertyName,
-        @Nonnull PropertyMeta srcProperty,
+        @Nonnull PropertyType srcProperty,
         @Nonnull Object src,
-        @Nonnull ObjectMeta srcMeta,
+        @Nonnull BeanType srcMeta,
         @Nonnull Map<Object, Object> dst,
         @Nonnull MapMeta dstMeta,
         @Nonnull ObjectConverter converter,
@@ -309,11 +309,11 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
     @Override
     public boolean copyProperty(
         @Nonnull String srcPropertyName,
-        @Nonnull PropertyMeta srcProperty,
+        @Nonnull PropertyType srcProperty,
         @Nonnull Object src,
-        @Nonnull ObjectMeta srcMeta,
+        @Nonnull BeanType srcMeta,
         @Nonnull Object dst,
-        @Nonnull ObjectMeta dstMeta,
+        @Nonnull BeanType dstMeta,
         @Nonnull ObjectConverter converter,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) throws Exception {

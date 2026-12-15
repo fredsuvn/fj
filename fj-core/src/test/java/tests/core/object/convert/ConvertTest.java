@@ -30,8 +30,8 @@ import space.sunqian.fj.object.convert.ObjectConvertException;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.convert.ObjectCopier;
 import space.sunqian.fj.object.convert.UnsupportedObjectConvertException;
-import space.sunqian.fj.object.meta.MapMetaIntrospector;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.object.bean.MapMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.reflect.TypeKit;
 import space.sunqian.fj.reflect.TypeRef;
 
@@ -747,16 +747,16 @@ public class ConvertTest {
 
     private void testObjectIntrospectorOptions() {
         assertSame(
-            ObjectMetaIntrospector.defaultIntrospector(),
+            BeanIntrospector.defaultIntrospector(),
             ConvertOption.getObjectMetaIntrospector(ConvertOption.ignoreNull(true))
         );
         assertNotEquals(
-            ObjectMetaIntrospector.defaultIntrospector(),
-            ConvertOption.getObjectMetaIntrospector(ConvertOption.objectMetaIntrospector(ObjectMetaIntrospector.newIntrospector(SimpleCache.ofSoft(), Collections.emptyList())))
+            BeanIntrospector.defaultIntrospector(),
+            ConvertOption.getObjectMetaIntrospector(ConvertOption.objectMetaIntrospector(BeanIntrospector.newIntrospector(SimpleCache.ofSoft(), Collections.emptyList())))
         );
         assertSame(
-            ObjectMetaIntrospector.defaultIntrospector(),
-            ConvertOption.getObjectMetaIntrospector(ConvertOption.objectMetaIntrospector(ObjectMetaIntrospector.defaultIntrospector()))
+            BeanIntrospector.defaultIntrospector(),
+            ConvertOption.getObjectMetaIntrospector(ConvertOption.objectMetaIntrospector(BeanIntrospector.defaultIntrospector()))
         );
     }
 

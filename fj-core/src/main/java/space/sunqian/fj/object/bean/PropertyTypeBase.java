@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.meta;
+package space.sunqian.fj.object.bean;
 
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
@@ -12,13 +12,13 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 
 /**
- * This interface provides the base info for {@link PropertyMeta}, typically used in the introspection process of
- * {@link ObjectMeta}.
+ * This interface provides the base info for {@link PropertyType}, typically used in the introspection process of
+ * {@link BeanType}.
  *
  * @author sunqian
  */
 @Immutable
-public interface PropertyMetaBase {
+public interface PropertyTypeBase {
 
     /**
      * Returns the name of this property.
@@ -34,18 +34,18 @@ public interface PropertyMetaBase {
      * @return the type of this property
      */
     @Nonnull
-    Type type();
+    Type genericType();
 
     /**
      * Returns the raw type of this property. The default implementation is:
      * <pre>{@code
-     * return Kit.nonnull(TypeKit.getRawClass(type()), Object.class);
+     * return Kit.nonnull(TypeKit.getRawClass(genericType()), Object.class);
      * }</pre>
      *
      * @return the raw type of this property
      */
     default @Nonnull Class<?> rawType() {
-        return Fj.nonnull(TypeKit.getRawClass(type()), Object.class);
+        return Fj.nonnull(TypeKit.getRawClass(genericType()), Object.class);
     }
 
     /**

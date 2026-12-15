@@ -1,4 +1,4 @@
-package tests.core.object.meta;
+package tests.core.object.bean;
 
 import space.sunqian.fj.collect.ArrayKit;
 
@@ -12,9 +12,9 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.object.meta.DataMetaException;
-import space.sunqian.fj.object.meta.ObjectMeta;
-import space.sunqian.fj.object.meta.PropertyMeta;
+import space.sunqian.fj.object.bean.BeanException;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Method;
@@ -29,15 +29,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @RequireJdk(17)
-public class MetaTestJ17 {
+public class BeanTypeTestJ17 {
 
     private InfoRecord<Integer> infoRecord;
-    private ObjectMeta recordMeta;
+    private BeanType recordMeta;
 
     @BeforeEach
     public void setUp() throws Exception {
         infoRecord = new InfoRecord<>("hello", 18, List.of("friend1", "friend2"), 6);
-        recordMeta = ObjectMeta.of(new TypeRef<InfoRecord<Integer>>() {}.type());
+        recordMeta = BeanType.of(new TypeRef<InfoRecord<Integer>>() {}.type());
     }
 
     @Test
@@ -49,26 +49,26 @@ public class MetaTestJ17 {
 
     @Test
     public void testRecordMetaPropertyName() throws Exception {
-        PropertyMeta recordName = recordMeta.properties().get("name");
+        PropertyType recordName = recordMeta.properties().get("name");
         verifyRecordProperty(recordName, "name", String.class, "hello", InfoRecord.class.getMethod("name"));
     }
 
     @Test
     public void testRecordMetaPropertyAge() throws Exception {
-        PropertyMeta recordAge = recordMeta.properties().get("age");
+        PropertyType recordAge = recordMeta.properties().get("age");
         verifyRecordProperty(recordAge, "age", int.class, 18, InfoRecord.class.getMethod("age"));
     }
 
     @Test
     public void testRecordMetaPropertyFriends() throws Exception {
-        PropertyMeta recordFriends = recordMeta.properties().get("friends");
+        PropertyType recordFriends = recordMeta.properties().get("friends");
         List<String> expectedFriends = List.of("friend1", "friend2");
         verifyRecordProperty(recordFriends, "friends", new TypeRef<List<String>>() {}.type(), expectedFriends, InfoRecord.class.getMethod("friends"));
     }
 
     @Test
     public void testRecordMetaPropertyT() throws Exception {
-        PropertyMeta recordT = recordMeta.properties().get("t");
+        PropertyType recordT = recordMeta.properties().get("t");
         verifyRecordProperty(recordT, "t", InfoRecord.class.getTypeParameters()[0], 6, InfoRecord.class.getMethod("t"));
     }
 
@@ -89,20 +89,20 @@ public class MetaTestJ17 {
 
     @Test
     public void testRecordMetaErrorType() {
-        assertThrows(DataMetaException.class, () -> ObjectMeta.of(InfoRecord.class.getTypeParameters()[0]));
+        assertThrows(BeanException.class, () -> BeanType.of(InfoRecord.class.getTypeParameters()[0]));
     }
 
     @Test
     public void testAnnotation() {
-        ObjectMeta meta = ObjectMeta.of(ForAnnotation.class);
+        BeanType meta = BeanType.of(ForAnnotation.class);
         testAnnotationProp1(meta);
         testAnnotationProp2(meta);
         testAnnotationProp3(meta);
         testAnnotationProp4(meta);
     }
 
-    private void testAnnotationProp1(ObjectMeta meta) {
-        PropertyMeta prop1 = meta.getProperty("prop1");
+    private void testAnnotationProp1(BeanType meta) {
+        PropertyType prop1 = meta.getProperty("prop1");
         assertNotNull(prop1);
         Nonnull a1 = prop1.annotations().annotation(Nonnull.class);
         assertNotNull(a1);
@@ -113,8 +113,8 @@ public class MetaTestJ17 {
         assertEquals(Collections.emptyList(), prop1.setterAnnotations().annotations());
     }
 
-    private void testAnnotationProp2(ObjectMeta meta) {
-        PropertyMeta prop2 = meta.getProperty("prop2");
+    private void testAnnotationProp2(BeanType meta) {
+        PropertyType prop2 = meta.getProperty("prop2");
         assertNotNull(prop2);
         Nullable a2 = prop2.annotations().annotation(Nullable.class);
         assertNotNull(a2);
@@ -125,8 +125,8 @@ public class MetaTestJ17 {
         assertEquals(Collections.emptyList(), prop2.setterAnnotations().annotations());
     }
 
-    private void testAnnotationProp3(ObjectMeta meta) {
-        PropertyMeta prop3 = meta.getProperty("prop3");
+    private void testAnnotationProp3(BeanType meta) {
+        PropertyType prop3 = meta.getProperty("prop3");
         assertNotNull(prop3);
         Nonnull a3 = prop3.annotations().annotation(Nonnull.class);
         assertNotNull(a3);
@@ -137,8 +137,8 @@ public class MetaTestJ17 {
         assertEquals(Collections.emptyList(), prop3.setterAnnotations().annotations());
     }
 
-    private void testAnnotationProp4(ObjectMeta meta) {
-        PropertyMeta prop4 = meta.getProperty("prop4");
+    private void testAnnotationProp4(BeanType meta) {
+        PropertyType prop4 = meta.getProperty("prop4");
         assertNotNull(prop4);
         assertNull(prop4.annotations().annotation(Nonnull.class));
         assertNull(prop4.annotations().annotation(Nullable.class));
@@ -147,9 +147,9 @@ public class MetaTestJ17 {
         assertEquals(Collections.emptyList(), prop4.setterAnnotations().annotations());
     }
 
-    private void verifyRecordProperty(PropertyMeta property, String expectedName, Object expectedType, Object expectedValue, Method expectedGetter) throws Exception {
+    private void verifyRecordProperty(PropertyType property, String expectedName, Object expectedType, Object expectedValue, Method expectedGetter) throws Exception {
         assertEquals(expectedName, property.name());
-        assertEquals(expectedType, property.type());
+        assertEquals(expectedType, property.genericType());
         assertTrue(property.isReadable());
         assertFalse(property.isWritable());
         assertEquals(expectedGetter, property.getterMethod());

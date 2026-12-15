@@ -1,10 +1,10 @@
-package space.sunqian.fj.object.meta.handlers;
+package space.sunqian.fj.object.bean.handlers;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.invoke.Invocable;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
-import space.sunqian.fj.object.meta.PropertyMetaBase;
+import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.bean.PropertyTypeBase;
 import space.sunqian.fj.reflect.TypeKit;
 
 import java.lang.reflect.Field;
@@ -12,12 +12,12 @@ import java.lang.reflect.Method;
 import java.lang.reflect.RecordComponent;
 import java.lang.reflect.Type;
 
-enum RecordMetaHandlerImplByJ16 implements ObjectMetaIntrospector.Handler {
+enum RecordMetaHandlerImplByJ16 implements BeanIntrospector.Handler {
 
     INST;
 
     @Override
-    public boolean introspect(ObjectMetaIntrospector.@Nonnull Context context) throws Exception {
+    public boolean introspect(BeanIntrospector.@Nonnull Context context) throws Exception {
         var type = context.objectType();
         var rawClass = TypeKit.getRawClass(type);
         if (rawClass == null) {
@@ -41,7 +41,7 @@ enum RecordMetaHandlerImplByJ16 implements ObjectMetaIntrospector.Handler {
         return false;
     }
 
-    private static final class RecordMetaBase implements PropertyMetaBase {
+    private static final class RecordMetaBase implements PropertyTypeBase {
 
         private final @Nonnull String name;
         private final @Nonnull Type type;
@@ -66,7 +66,7 @@ enum RecordMetaHandlerImplByJ16 implements ObjectMetaIntrospector.Handler {
         }
 
         @Override
-        public @Nonnull Type type() {
+        public @Nonnull Type genericType() {
             return type;
         }
 

@@ -9,9 +9,9 @@ import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.UnsupportedEnvException;
 import space.sunqian.fj.base.string.StringKit;
 import space.sunqian.fj.invoke.Invocable;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
-import space.sunqian.fj.object.meta.PropertyMeta;
-import space.sunqian.fj.object.meta.PropertyMetaBase;
+import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.bean.PropertyType;
+import space.sunqian.fj.object.bean.PropertyTypeBase;
 import space.sunqian.fj.reflect.TypeKit;
 import space.sunqian.fj.reflect.TypeRef;
 
@@ -25,25 +25,25 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * {@link ObjectMetaIntrospector.Handler} implementation for
+ * {@link BeanIntrospector.Handler} implementation for
  * <a href="https://github.com/protocolbuffers/protobuf">Protocol Buffers</a>, can be quickly used through similar
  * codes:
  * <pre>{@code
- * ObjectMetaIntrospector introspector = ...;
- * ObjectMetaIntrospector protoIntrospector = ObjectMetaIntrospector.rewIntrospector(
+ * BeanIntrospector introspector = ...;
+ * BeanIntrospector protoIntrospector = BeanIntrospector.rewIntrospector(
  *     cache,
  *     ProtobufMetaHandler.getInstance(),
  *     introspector.asHandler()
  * );
  * }</pre>
  * To use this class, the protobuf package {@code com.google.protobuf} must in the runtime environment. And in this
- * environment, the {@link ObjectMetaIntrospector#defaultIntrospector()} will automatically load this handler.
+ * environment, the {@link BeanIntrospector#defaultIntrospector()} will automatically load this handler.
  * <p>
  * Note:
  * <ul>
  *     <li>
  *         When {@link ProtocolStringList} is used as a property type, it will be mapped to {@code List<String>}, but
- *         the type of the instance returned by {@link PropertyMeta#getValue(Object)} is still
+ *         the type of the instance returned by {@link PropertyType#getValue(Object)} is still
  *         {@link ProtocolStringList};
  *     </li>
  *     <li>
@@ -54,7 +54,7 @@ import java.util.Objects;
  *
  * @author sunqian
  */
-public class ProtobufMetaHandler implements ObjectMetaIntrospector.Handler {
+public class ProtobufMetaHandler implements BeanIntrospector.Handler {
 
     private static final @Nonnull ProtobufMetaHandler INST = new ProtobufMetaHandler();
 
@@ -80,7 +80,7 @@ public class ProtobufMetaHandler implements ObjectMetaIntrospector.Handler {
     }
 
     @Override
-    public boolean introspect(@Nonnull ObjectMetaIntrospector.Context context) throws Exception {
+    public boolean introspect(@Nonnull BeanIntrospector.Context context) throws Exception {
         Class<?> rawType = TypeKit.getRawClass(context.objectType());
         if (rawType == null) {
             return true;
@@ -101,13 +101,13 @@ public class ProtobufMetaHandler implements ObjectMetaIntrospector.Handler {
         Method getDescriptorMethod = rawType.getMethod("getDescriptor");
         Descriptors.Descriptor descriptor = (Descriptors.Descriptor) getDescriptorMethod.invoke(null);
         for (Descriptors.FieldDescriptor field : descriptor.getFields()) {
-            PropertyMetaBase propertyMetaBase = buildProperty(field, rawType, isBuilder);
+            PropertyTypeBase propertyMetaBase = buildProperty(field, rawType, isBuilder);
             context.propertyBaseMap().put(propertyMetaBase.name(), propertyMetaBase);
         }
         return false;
     }
 
-    private @Nonnull PropertyMetaBase buildProperty(
+    private @Nonnull PropertyTypeBase buildProperty(
         @Nonnull Descriptors.FieldDescriptor field,
         @Nonnull Class<?> rawClass,
         boolean isBuilder
@@ -126,7 +126,7 @@ public class ProtobufMetaHandler implements ObjectMetaIntrospector.Handler {
                 Method putAllMethod = rawClass.getMethod("putAll" + StringKit.capitalize(rawName), Map.class);
                 setter = new MapSetter(clearMethod, putAllMethod);
             }
-            return new PropertyMetaBaseImpl(
+            return new PropertyTypeBaseImpl(
                 rawName,
                 getterMethod.getGenericReturnType(),
                 getterMethod,
@@ -151,7 +151,7 @@ public class ProtobufMetaHandler implements ObjectMetaIntrospector.Handler {
                 Method addAllMethod = rawClass.getMethod("addAll" + StringKit.capitalize(rawName), Iterable.class);
                 setter = new ListSetter(clearMethod, addAllMethod);
             }
-            return new PropertyMetaBaseImpl(
+            return new PropertyTypeBaseImpl(
                 rawName,
                 type,
                 getterMethod,
@@ -171,7 +171,7 @@ public class ProtobufMetaHandler implements ObjectMetaIntrospector.Handler {
             setterMethod = rawClass.getMethod("set" + StringKit.capitalize(rawName), TypeKit.getRawClass(type));
             setter = Invocable.of(setterMethod);
         }
-        return new PropertyMetaBaseImpl(
+        return new PropertyTypeBaseImpl(
             rawName,
             type,
             getterMethod,
@@ -229,7 +229,7 @@ public class ProtobufMetaHandler implements ObjectMetaIntrospector.Handler {
         }
     }
 
-    private static final class PropertyMetaBaseImpl implements PropertyMetaBase {
+    private static final class PropertyTypeBaseImpl implements PropertyTypeBase {
 
         private final @Nonnull String name;
         private final @Nonnull Type type;
@@ -238,7 +238,7 @@ public class ProtobufMetaHandler implements ObjectMetaIntrospector.Handler {
         private final @Nonnull Invocable getter;
         private final @Nullable Invocable setter;
 
-        private PropertyMetaBaseImpl(
+        private PropertyTypeBaseImpl(
             @Nonnull String name,
             @Nonnull Type type,
             @Nullable Method getterMethod,
@@ -260,7 +260,7 @@ public class ProtobufMetaHandler implements ObjectMetaIntrospector.Handler {
         }
 
         @Override
-        public @Nonnull Type type() {
+        public @Nonnull Type genericType() {
             return type;
         }
 

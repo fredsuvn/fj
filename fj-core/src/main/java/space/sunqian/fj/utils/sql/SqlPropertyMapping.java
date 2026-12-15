@@ -2,7 +2,7 @@ package space.sunqian.fj.utils.sql;
 
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.object.meta.PropertyMeta;
+import space.sunqian.fj.object.bean.PropertyType;
 
 /**
  * Represents a mapping from a Java bean property to a column of a SQL table, view, or query result set.
@@ -48,5 +48,5 @@ public interface SqlPropertyMapping {
      * @return the type of the mapped property
      */
     @Nonnull
-    PropertyMeta propertyType();
+    PropertyType propertyType();
 }

@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.object.convert.ObjectConverter;
-import space.sunqian.fj.object.meta.ObjectMeta;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.utils.sql.SqlBeanMapper;
 import space.sunqian.fj.utils.sql.SqlBeanMapping;
 import space.sunqian.fj.utils.sql.SqlKit;
@@ -57,7 +57,7 @@ public class SqlKitTest {
     private static final String DB_PASSWORD = "";
 
     // Bean utils:
-    private static final ObjectMetaIntrospector INTROSPECTOR = ObjectMetaIntrospector.defaultIntrospector();
+    private static final BeanIntrospector INTROSPECTOR = BeanIntrospector.defaultIntrospector();
     private static final ObjectConverter CONVERTER = ObjectConverter.defaultConverter();
 
     // SQL bean mappings:
@@ -74,13 +74,13 @@ public class SqlKitTest {
     private static Connection connection;
 
     private static @Nonnull SqlBeanMapping toBeanMapping(@Nonnull Class<?> type) {
-        ObjectMeta beanType = INTROSPECTOR.introspect(type);
+        BeanType beanType = INTROSPECTOR.introspect(type);
         return SqlBeanMapper.defaultMapper().toBeanMapping(beanType);
     }
 
     @SuppressWarnings("SameParameterValue")
     private static @Nonnull SqlBeanMapping toBeanMappingNoTableName(@Nonnull Class<?> type) {
-        ObjectMeta beanType = INTROSPECTOR.introspect(type);
+        BeanType beanType = INTROSPECTOR.introspect(type);
         return SqlBeanMapper.of(
             bt -> () -> null,
             pt -> null,

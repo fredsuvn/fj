@@ -31,7 +31,7 @@ import space.sunqian.fj.io.IORuntimeException;
 import space.sunqian.fj.object.annotation.DatePattern;
 import space.sunqian.fj.object.annotation.NumberPattern;
 import space.sunqian.fj.object.convert.ObjectConverter;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.reflect.TypeRef;
 import tests.core.object.convert.ConvertTest;
 
@@ -96,7 +96,7 @@ public class JsonTest {
         );
         testFormattingAndParsing(
             JsonFormatter.newFormatter(
-                ObjectMetaIntrospector.defaultIntrospector(),
+                BeanIntrospector.defaultIntrospector(),
                 ObjectConverter.defaultConverter(),
                 false
             ),

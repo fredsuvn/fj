@@ -1,4 +1,4 @@
-package tests.core.object.meta;
+package tests.core.object.bean;
 
 import space.sunqian.fj.collect.ArrayKit;
 
@@ -8,9 +8,9 @@ import static internal.test.FjTester.*;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.cache.SimpleCache;
-import space.sunqian.fj.object.meta.DataMetaException;
-import space.sunqian.fj.object.meta.MapMeta;
-import space.sunqian.fj.object.meta.MapMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanException;
+import space.sunqian.fj.object.bean.MapMeta;
+import space.sunqian.fj.object.bean.MapMetaIntrospector;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Type;
@@ -36,9 +36,9 @@ public class MapMetaTest {
         printFor("MapMeta toString", meta);
         assertEquals(
             meta.toString(),
-            meta.type().getTypeName()
+            meta.genericType().getTypeName()
         );
-        assertThrows(DataMetaException.class, () -> MapMeta.of(String.class));
+        assertThrows(BeanException.class, () -> MapMeta.of(String.class));
     }
 
     @Test
@@ -58,7 +58,7 @@ public class MapMetaTest {
         assertNotEquals(m4, m1);
 
         int result = 1;
-        result = 31 * result + m1.type().hashCode();
+        result = 31 * result + m1.genericType().hashCode();
         result = 31 * result + m1.introspector().hashCode();
         assertEquals(m1.hashCode(), result);
 
@@ -93,9 +93,9 @@ public class MapMetaTest {
         printFor("MapMeta toString", meta);
         assertEquals(
             meta.toString(),
-            meta.type().getTypeName()
+            meta.genericType().getTypeName()
         );
-        assertThrows(DataMetaException.class, () -> introspector.introspect(String.class));
+        assertThrows(BeanException.class, () -> introspector.introspect(String.class));
         testMapMetaEqualityWithIntrospector(introspector);
     }
 
@@ -115,7 +115,7 @@ public class MapMetaTest {
         assertNotEquals(m4, m1);
 
         int result = 1;
-        result = 31 * result + m1.type().hashCode();
+        result = 31 * result + m1.genericType().hashCode();
         result = 31 * result + m1.introspector().hashCode();
         assertEquals(m1.hashCode(), result);
     }
@@ -128,7 +128,7 @@ public class MapMetaTest {
 
     private void verifyMapMetaBasic(MapMeta meta, Class<?> expectedType, Class<?> expectedKeyType, Class<?> expectedValueType) {
         assertSame(meta.introspector(), MapMetaIntrospector.defaultIntrospector());
-        assertEquals(expectedType, meta.type());
+        assertEquals(expectedType, meta.genericType());
         assertEquals(expectedType, meta.rawType());
         assertTrue(meta.isMapMeta());
         assertFalse(meta.isObjectMeta());
@@ -139,7 +139,7 @@ public class MapMetaTest {
     }
 
     private void verifyMapMetaWithIntrospector(MapMeta meta, Class<?> expectedType, Class<?> expectedKeyType, Class<?> expectedValueType, MapMetaIntrospector expectedIntrospector) {
-        assertEquals(expectedType, meta.type());
+        assertEquals(expectedType, meta.genericType());
         assertEquals(expectedType, meta.rawType());
         assertTrue(meta.isMapMeta());
         assertFalse(meta.isObjectMeta());
@@ -164,20 +164,20 @@ public class MapMetaTest {
                 throw new RuntimeException("errHandler");
             };
             MapMetaIntrospector errIntrospector = MapMetaIntrospector.newIntrospector(SimpleCache.ofStrong(), errHandler);
-            DataMetaException de = assertThrows(DataMetaException.class, () -> errIntrospector.introspect(Map.class));
+            BeanException de = assertThrows(BeanException.class, () -> errIntrospector.introspect(Map.class));
             assertEquals("errHandler", de.getCause().getMessage());
         }
         {
             // Test return null
             MapMetaIntrospector.Handler nullHandler = (type, introspector) -> null;
             MapMetaIntrospector nullIntrospector = MapMetaIntrospector.newIntrospector(SimpleCache.ofStrong(), nullHandler);
-            assertThrows(DataMetaException.class, () -> nullIntrospector.introspect(Map.class));
+            assertThrows(BeanException.class, () -> nullIntrospector.introspect(Map.class));
         }
     }
 
     private static class CustomMapMetaIntrospector implements MapMetaIntrospector {
         @Override
-        public @Nonnull MapMeta introspect(@Nonnull Type type) throws DataMetaException {
+        public @Nonnull MapMeta introspect(@Nonnull Type type) throws BeanException {
             return new MapMeta() {
                 @Override
                 public @Nonnull MapMetaIntrospector introspector() {
@@ -195,7 +195,7 @@ public class MapMetaTest {
                 }
 
                 @Override
-                public @Nonnull Type type() {
+                public @Nonnull Type genericType() {
                     return type;
                 }
             };

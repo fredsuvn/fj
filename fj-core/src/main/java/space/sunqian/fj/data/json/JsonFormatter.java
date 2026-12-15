@@ -9,7 +9,7 @@ import space.sunqian.fj.data.CharDataFormatter;
 import space.sunqian.fj.data.DataFormattingException;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.object.convert.ObjectConverter;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanIntrospector;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -30,7 +30,7 @@ import java.nio.channels.WritableByteChannel;
 public interface JsonFormatter extends ByteDataFormatter<Object>, CharDataFormatter<Object> {
 
     /**
-     * Returns the default {@link JsonFormatter}, which uses {@link ObjectMetaIntrospector#defaultIntrospector()} and
+     * Returns the default {@link JsonFormatter}, which uses {@link BeanIntrospector#defaultIntrospector()} and
      * {@link ObjectConverter#defaultConverter()} to introspect and convert objects, and doesn't ignore the properties
      * of which values are {@code null}, or {@code null} values of map, when formatting.
      * <p>
@@ -44,7 +44,7 @@ public interface JsonFormatter extends ByteDataFormatter<Object>, CharDataFormat
     }
 
     /**
-     * Returns the default {@link JsonFormatter}, which uses {@link ObjectMetaIntrospector#defaultIntrospector()} and
+     * Returns the default {@link JsonFormatter}, which uses {@link BeanIntrospector#defaultIntrospector()} and
      * {@link ObjectConverter#defaultConverter()} to pars and convert objects, and does ignore the properties of which
      * values are {@code null}, or {@code null} values of map, when formatting.
      * <p>
@@ -58,21 +58,21 @@ public interface JsonFormatter extends ByteDataFormatter<Object>, CharDataFormat
     }
 
     /**
-     * Returns a new {@link JsonFormatter} with the specified {@link ObjectMetaIntrospector} and {@link ObjectConverter}
+     * Returns a new {@link JsonFormatter} with the specified {@link BeanIntrospector} and {@link ObjectConverter}
      * to parse and convert objects.
      * <p>
      * The returned formatter will format {@code byte[]}/{@link ByteBuffer} as Base64 string, and it is the only way to
      * format binary data.
      *
-     * @param objectParser    the specified {@link ObjectMetaIntrospector}
+     * @param objectParser    the specified {@link BeanIntrospector}
      * @param objectConverter the specified {@link ObjectConverter}
      * @param ignoreNullValue whether to ignore the properties of which values are {@code null}, or {@code null} values
      *                        of map, when formatting
-     * @return a new {@link JsonFormatter} with the specified {@link ObjectMetaIntrospector} and {@link ObjectConverter}
+     * @return a new {@link JsonFormatter} with the specified {@link BeanIntrospector} and {@link ObjectConverter}
      * to parse and convert objects
      */
     static @Nonnull JsonFormatter newFormatter(
-        @Nonnull ObjectMetaIntrospector objectParser,
+        @Nonnull BeanIntrospector objectParser,
         @Nonnull ObjectConverter objectConverter,
         boolean ignoreNullValue
     ) {

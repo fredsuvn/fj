@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.meta;
+package space.sunqian.fj.object.bean;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -8,50 +8,50 @@ import java.util.stream.Collectors;
 
 /**
  * Utilities for object meta info, including map meta info ({@link MapMeta}) and non-map object meta info
- * ({@link ObjectMeta}).
+ * ({@link BeanType}).
  *
  * @author sunqian
  */
-public final class MetaKit {
+public final class BeanKit {
 
     /**
-     * The implementation of {@link ObjectMeta#equals(Object)}, and it works in conjunction with
-     * {@link #hashCode(ObjectMeta)}.
+     * The implementation of {@link BeanType#equals(Object)}, and it works in conjunction with
+     * {@link #hashCode(BeanType)}.
      *
-     * @param objectMeta the compared {@link ObjectMeta}
-     * @param other      the other {@link ObjectMeta}
-     * @return whether the compared {@link ObjectMeta} is equal to other {@link ObjectMeta}
+     * @param objectMeta the compared {@link BeanType}
+     * @param other      the other {@link BeanType}
+     * @return whether the compared {@link BeanType} is equal to other {@link BeanType}
      */
-    public static boolean equals(@Nonnull ObjectMeta objectMeta, @Nullable Object other) {
+    public static boolean equals(@Nonnull BeanType objectMeta, @Nullable Object other) {
         if (objectMeta == other) {
             return true;
         }
-        if (!(other instanceof ObjectMeta)) {
+        if (!(other instanceof BeanType)) {
             return false;
         }
         @SuppressWarnings("PatternVariableCanBeUsed")
-        ObjectMeta otherMeta = (ObjectMeta) other;
-        return Objects.equals(objectMeta.type(), otherMeta.type())
+        BeanType otherMeta = (BeanType) other;
+        return Objects.equals(objectMeta.genericType(), otherMeta.genericType())
             && Objects.equals(objectMeta.introspector(), otherMeta.introspector());
     }
 
     /**
-     * The implementation of {@link PropertyMeta#equals(Object)}, and it works in conjunction with
-     * {@link #hashCode(PropertyMeta)}.
+     * The implementation of {@link PropertyType#equals(Object)}, and it works in conjunction with
+     * {@link #hashCode(PropertyType)}.
      *
-     * @param propertyMeta the compared {@link PropertyMeta}
-     * @param other        the other {@link PropertyMeta}
-     * @return whether the compared {@link PropertyMeta} is equal to other {@link PropertyMeta}
+     * @param propertyMeta the compared {@link PropertyType}
+     * @param other        the other {@link PropertyType}
+     * @return whether the compared {@link PropertyType} is equal to other {@link PropertyType}
      */
-    public static boolean equals(@Nonnull PropertyMeta propertyMeta, @Nullable Object other) {
+    public static boolean equals(@Nonnull PropertyType propertyMeta, @Nullable Object other) {
         if (propertyMeta == other) {
             return true;
         }
-        if (!(other instanceof PropertyMeta)) {
+        if (!(other instanceof PropertyType)) {
             return false;
         }
         @SuppressWarnings("PatternVariableCanBeUsed")
-        PropertyMeta otherProperty = (PropertyMeta) other;
+        PropertyType otherProperty = (PropertyType) other;
         return Objects.equals(propertyMeta.name(), otherProperty.name())
             && Objects.equals(propertyMeta.owner(), otherProperty.owner());
     }
@@ -73,32 +73,32 @@ public final class MetaKit {
         }
         @SuppressWarnings("PatternVariableCanBeUsed")
         MapMeta otherMeta = (MapMeta) other;
-        return Objects.equals(mapMeta.type(), otherMeta.type())
+        return Objects.equals(mapMeta.genericType(), otherMeta.genericType())
             && Objects.equals(mapMeta.introspector(), otherMeta.introspector());
     }
 
     /**
-     * The implementation of {@link ObjectMeta#hashCode()}, and it works in conjunction with
-     * {@link #equals(ObjectMeta, Object)}.
+     * The implementation of {@link BeanType#hashCode()}, and it works in conjunction with
+     * {@link #equals(BeanType, Object)}.
      *
-     * @param objectMeta the {@link ObjectMeta} to be hashed
-     * @return the hash code of the {@link ObjectMeta}
+     * @param objectMeta the {@link BeanType} to be hashed
+     * @return the hash code of the {@link BeanType}
      */
-    public static int hashCode(@Nonnull ObjectMeta objectMeta) {
+    public static int hashCode(@Nonnull BeanType objectMeta) {
         int result = 1;
-        result = 31 * result + objectMeta.type().hashCode();
+        result = 31 * result + objectMeta.genericType().hashCode();
         result = 31 * result + objectMeta.introspector().hashCode();
         return result;
     }
 
     /**
-     * The implementation of {@link PropertyMeta#hashCode()}, and it works in conjunction with
-     * {@link #equals(PropertyMeta, Object)}.
+     * The implementation of {@link PropertyType#hashCode()}, and it works in conjunction with
+     * {@link #equals(PropertyType, Object)}.
      *
-     * @param propertyMeta the {@link PropertyMeta} to be hashed
-     * @return the hash code of the {@link PropertyMeta}
+     * @param propertyMeta the {@link PropertyType} to be hashed
+     * @return the hash code of the {@link PropertyType}
      */
-    public static int hashCode(@Nonnull PropertyMeta propertyMeta) {
+    public static int hashCode(@Nonnull PropertyType propertyMeta) {
         int result = 1;
         result = 31 * result + propertyMeta.name().hashCode();
         result = 31 * result + propertyMeta.owner().hashCode();
@@ -114,33 +114,33 @@ public final class MetaKit {
      */
     public static int hashCode(@Nonnull MapMeta mapMeta) {
         int result = 1;
-        result = 31 * result + mapMeta.type().hashCode();
+        result = 31 * result + mapMeta.genericType().hashCode();
         result = 31 * result + mapMeta.introspector().hashCode();
         return result;
     }
 
     /**
-     * The implementation of {@link ObjectMeta#toString()}.
+     * The implementation of {@link BeanType#toString()}.
      *
-     * @param objectMeta the {@link ObjectMeta} to be string
-     * @return a string representation of given {@link ObjectMeta}
+     * @param objectMeta the {@link BeanType} to be string
+     * @return a string representation of given {@link BeanType}
      */
-    public static @Nonnull String toString(@Nonnull ObjectMeta objectMeta) {
-        return objectMeta.type().getTypeName() + "{" +
+    public static @Nonnull String toString(@Nonnull BeanType objectMeta) {
+        return objectMeta.genericType().getTypeName() + "{" +
             objectMeta.properties().values().stream()
-                .map(PropertyMeta::toString)
+                .map(PropertyType::toString)
                 .collect(Collectors.joining(", "))
             + "}";
     }
 
     /**
-     * The implementation of {@link PropertyMeta#toString()}.
+     * The implementation of {@link PropertyType#toString()}.
      *
-     * @param property the {@link PropertyMeta} to be string
-     * @return a string representation of given {@link PropertyMeta}
+     * @param property the {@link PropertyType} to be string
+     * @return a string representation of given {@link PropertyType}
      */
-    public static @Nonnull String toString(@Nonnull PropertyMeta property) {
-        return property.name() + ": " + property.type().getTypeName();
+    public static @Nonnull String toString(@Nonnull PropertyType property) {
+        return property.name() + ": " + property.genericType().getTypeName();
     }
 
     /**
@@ -150,9 +150,9 @@ public final class MetaKit {
      * @return a string representation of given {@link MapMeta}
      */
     public static @Nonnull String toString(@Nonnull MapMeta mapMeta) {
-        return mapMeta.type().getTypeName();
+        return mapMeta.genericType().getTypeName();
     }
 
-    private MetaKit() {
+    private BeanKit() {
     }
 }

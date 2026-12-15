@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.meta;
+package space.sunqian.fj.object.bean;
 
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
@@ -10,10 +10,10 @@ import java.lang.reflect.Type;
 import java.util.Map;
 
 /**
- * Top interface of {@link MapMeta} and {@link ObjectMeta}, presents the meta info of a data object.
+ * Top interface of {@link MapMeta} and {@link BeanType}, presents the meta info of a data object.
  * <p>
  * A data object may be an instance of {@link Map} which can be introspected by {@link MapMetaIntrospector}, or a
- * non-map object which can be introspected by {@link ObjectMetaIntrospector}.
+ * non-map object which can be introspected by {@link BeanIntrospector}.
  *
  * @author sunqian
  */
@@ -27,18 +27,18 @@ public interface DataMeta {
      * @return the type of the data object described by this {@link DataMeta}
      */
     @Nonnull
-    Type type();
+    Type genericType();
 
     /**
-     * Returns the raw type of the {@link #type()}. The default implementation is:
+     * Returns the raw type of the {@link #genericType()}. The default implementation is:
      * <pre>{@code
-     * return Kit.nonnull(TypeKit.getRawClass(type()), Object.class);
+     * return Kit.nonnull(TypeKit.getRawClass(genericType()), Object.class);
      * }</pre>
      *
-     * @return the raw type of the {@link #type()}
+     * @return the raw type of the {@link #genericType()}
      */
     default @Nonnull Class<?> rawType() {
-        return Fj.nonnull(TypeKit.getRawClass(type()), Object.class);
+        return Fj.nonnull(TypeKit.getRawClass(genericType()), Object.class);
     }
 
     /**
@@ -59,19 +59,19 @@ public interface DataMeta {
     }
 
     /**
-     * Returns whether this meta is an instance of {@link ObjectMeta}.
+     * Returns whether this meta is an instance of {@link BeanType}.
      *
-     * @return whether this meta is an instance of {@link ObjectMeta}.
+     * @return whether this meta is an instance of {@link BeanType}.
      */
     boolean isObjectMeta();
 
     /**
-     * Returns this instance as an instance of {@link ObjectMeta}.
+     * Returns this instance as an instance of {@link BeanType}.
      *
-     * @return this instance as an instance of{@link ObjectMeta}
-     * @throws ClassCastException if this meta is not an instance of {@link ObjectMeta}
+     * @return this instance as an instance of{@link BeanType}
+     * @throws ClassCastException if this meta is not an instance of {@link BeanType}
      */
-    default @Nonnull ObjectMeta asObjectMeta() throws ClassCastException {
-        return (ObjectMeta) this;
+    default @Nonnull BeanType asObjectMeta() throws ClassCastException {
+        return (BeanType) this;
     }
 }

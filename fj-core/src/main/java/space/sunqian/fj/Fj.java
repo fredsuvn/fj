@@ -26,8 +26,8 @@ import space.sunqian.fj.object.convert.ObjectConvertException;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.convert.ObjectCopier;
 import space.sunqian.fj.object.convert.UnsupportedObjectConvertException;
-import space.sunqian.fj.object.meta.ObjectMeta;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Type;
@@ -641,7 +641,7 @@ public final class Fj {
 
     /**
      * Copy properties from the given source object to the given destination object. The object can be a {@link Map} or
-     * a non-map object which can be introspected to {@link ObjectMeta}.
+     * a non-map object which can be introspected to {@link BeanType}.
      * <p>
      * The copy options parameter can be empty, in which case the default options will be used. Otherwise, the copy
      * operation uses the options merged from the default and copy options, where copy options override defaults for the
@@ -663,7 +663,7 @@ public final class Fj {
 
     /**
      * Copy properties from the given source object to the given destination object. The object can be a {@link Map} or
-     * a non-map object which can be introspected to {@link ObjectMeta}.
+     * a non-map object which can be introspected to {@link BeanType}.
      * <p>
      * The copy options parameter can be empty, in which case the default options will be used. Otherwise, the copy
      * operation uses the options merged from the default and copy options, where copy options override defaults for the
@@ -689,7 +689,7 @@ public final class Fj {
 
     /**
      * Copy properties from the given source object to the given destination object. The object can be a {@link Map} or
-     * a non-map object which can be introspected to {@link ObjectMeta}.
+     * a non-map object which can be introspected to {@link BeanType}.
      * <p>
      * The copy options parameter can be empty, in which case the default options will be used. Otherwise, the copy
      * operation uses the options merged from the default and copy options, where copy options override defaults for the
@@ -723,7 +723,7 @@ public final class Fj {
 
     /**
      * Copy properties from the given source object to the given destination object. The object can be a {@link Map} or
-     * a non-map object which can be introspected to {@link ObjectMeta}.
+     * a non-map object which can be introspected to {@link BeanType}.
      * <p>
      * The copy options parameter can be empty, in which case the default options will be used. Otherwise, the copy
      * operation uses the options merged from the default and copy options, where copy options override defaults for the
@@ -950,7 +950,7 @@ public final class Fj {
      * This method supports nested property access using dot notation (e.g., "parent.child.property"). If any part of
      * the property path is not found or is {@code null}, this method returns {@code null}.
      * <p>
-     * This method is a shortcut to the {@link ObjectKit#getPropertyValue(Object, String, ObjectMetaIntrospector)}.
+     * This method is a shortcut to the {@link ObjectKit#getPropertyValue(Object, String, BeanIntrospector)}.
      *
      * @param obj          the given object
      * @param propertyName the specified property name
@@ -961,7 +961,7 @@ public final class Fj {
     public static @Nullable Object getValue(
         @Nullable Object obj,
         @Nonnull String propertyName,
-        @Nonnull ObjectMetaIntrospector objectParser
+        @Nonnull BeanIntrospector objectParser
     ) {
         return ObjectKit.getPropertyValue(obj, propertyName, objectParser);
     }

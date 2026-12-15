@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.meta;
+package space.sunqian.fj.object.bean;
 
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
@@ -7,23 +7,23 @@ import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.object.annotation.AnnotationGroup;
 
 /**
- * This interface represents the property meta info of {@link ObjectMeta}. It is very similar to the simple property of
+ * This interface represents the property meta info of {@link BeanType}. It is very similar to the simple property of
  * <a href="https://www.oracle.com/java/technologies/javase/javabeans-spec.html">JavaBeans</a>.
  * <p>
- * Two {@link PropertyMeta}s are considered equal if, and only if both their names and owners are equal.
+ * Two {@link PropertyType}s are considered equal if, and only if both their names and owners are equal.
  *
  * @author sunqian
  */
 @Immutable
-public interface PropertyMeta extends PropertyMetaBase {
+public interface PropertyType extends PropertyTypeBase {
 
     /**
-     * Returns the owner {@link ObjectMeta} of this property.
+     * Returns the owner {@link BeanType} of this property.
      *
-     * @return the owner {@link ObjectMeta} of this property
+     * @return the owner {@link BeanType} of this property
      */
     @Nonnull
-    ObjectMeta owner();
+    BeanType owner();
 
     /**
      * Returns whether this property is readable.
@@ -136,12 +136,12 @@ public interface PropertyMeta extends PropertyMetaBase {
      *
      * @param inst the specified instance
      * @return the property value of the specified instance
-     * @throws DataMetaException if this property is not readable
+     * @throws BeanException if this property is not readable
      */
-    default @Nullable Object getValue(@Nonnull Object inst) throws DataMetaException {
+    default @Nullable Object getValue(@Nonnull Object inst) throws BeanException {
         Invocable getter = getter();
         if (getter == null) {
-            throw new DataMetaException("The property is not readable: " + name() + ".");
+            throw new BeanException("The property is not readable: " + name() + ".");
         }
         return getter.invoke(inst);
     }
@@ -151,27 +151,27 @@ public interface PropertyMeta extends PropertyMetaBase {
      *
      * @param inst  the specified instance
      * @param value the property value
-     * @throws DataMetaException if this property is not writable
+     * @throws BeanException if this property is not writable
      */
-    default void setValue(@Nonnull Object inst, @Nullable Object value) throws DataMetaException {
+    default void setValue(@Nonnull Object inst, @Nullable Object value) throws BeanException {
         Invocable setter = setter();
         if (setter == null) {
-            throw new DataMetaException("The property is not writable: " + name() + ".");
+            throw new BeanException("The property is not writable: " + name() + ".");
         }
         setter.invoke(inst, value);
     }
 
     /**
-     * Returns whether this {@link PropertyMeta} is equal to the other {@link PropertyMeta}. They are considered equal
+     * Returns whether this {@link PropertyType} is equal to the other {@link PropertyType}. They are considered equal
      * if, and only if both their names and owners are equal.
      *
-     * @param other the other {@link PropertyMeta}
-     * @return whether this {@link PropertyMeta} is equal to the other {@link PropertyMeta}
+     * @param other the other {@link PropertyType}
+     * @return whether this {@link PropertyType} is equal to the other {@link PropertyType}
      */
     boolean equals(Object other);
 
     /**
-     * Returns the hash code of this {@link PropertyMeta}. The hash code is generated via {@link #name()} and
+     * Returns the hash code of this {@link PropertyType}. The hash code is generated via {@link #name()} and
      * {@link #owner()} like following codes:
      * <pre>{@code
      * int result = 1;
@@ -180,17 +180,17 @@ public interface PropertyMeta extends PropertyMetaBase {
      * return result;
      * }</pre>
      *
-     * @return the hash code of this {@link PropertyMeta}
+     * @return the hash code of this {@link PropertyType}
      */
     int hashCode();
 
     /**
-     * Returns a string representation of this {@link PropertyMeta}. The string is generated like following codes:
+     * Returns a string representation of this {@link PropertyType}. The string is generated like following codes:
      * <pre>{@code
-     * return name() + ": " + type().getTypeName();
+     * return name() + ": " + genericType().getTypeName();
      * }</pre>
      *
-     * @return a string representation of this {@link PropertyMeta}
+     * @return a string representation of this {@link PropertyType}
      */
     @Nonnull
     String toString();

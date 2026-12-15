@@ -3,9 +3,9 @@ package space.sunqian.fj.object;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.exception.UnknownArrayTypeException;
-import space.sunqian.fj.object.meta.ObjectMeta;
-import space.sunqian.fj.object.meta.ObjectMetaIntrospector;
-import space.sunqian.fj.object.meta.PropertyMeta;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.bean.PropertyType;
 
 import java.util.Arrays;
 import java.util.Map;
@@ -222,10 +222,10 @@ public final class ObjectKit {
      * This method supports nested property access using dot notation (e.g., "parent.child.property"). If any part of
      * the property path is not found or is {@code null}, this method returns {@code null}.
      * <p>
-     * Note this method use {@link ObjectMetaIntrospector#defaultIntrospector()} to introspect object meta info, it is
+     * Note this method use {@link BeanIntrospector#defaultIntrospector()} to introspect object meta info, it is
      * equivalent to:
      * <pre>{@code
-     * ObjectKit.getPropertyValue(object, propertyName, ObjectMetaIntrospector.defaultIntrospector());
+     * ObjectKit.getPropertyValue(object, propertyName, BeanIntrospector.defaultIntrospector());
      * }</pre>
      *
      * @param object       the given object from which to retrieve the property value
@@ -236,7 +236,7 @@ public final class ObjectKit {
         @Nullable Object object,
         @Nonnull String propertyName
     ) {
-        return getPropertyValue(object, propertyName, ObjectMetaIntrospector.defaultIntrospector());
+        return getPropertyValue(object, propertyName, BeanIntrospector.defaultIntrospector());
     }
 
     /**
@@ -253,7 +253,7 @@ public final class ObjectKit {
     public static @Nullable Object getPropertyValue(
         @Nullable Object object,
         @Nonnull String propertyName,
-        @Nonnull ObjectMetaIntrospector introspector
+        @Nonnull BeanIntrospector introspector
     ) {
         if (object == null) {
             return null;
@@ -274,7 +274,7 @@ public final class ObjectKit {
     private static @Nullable Object getPropertyValue0(
         @Nullable Object object,
         @Nonnull String propertyName,
-        @Nonnull ObjectMetaIntrospector introspector
+        @Nonnull BeanIntrospector introspector
     ) {
         if (object == null) {
             return null;
@@ -282,8 +282,8 @@ public final class ObjectKit {
         if (object instanceof Map<?, ?>) {
             return ((Map<?, ?>) object).get(propertyName);
         }
-        ObjectMeta meta = introspector.introspect(object.getClass());
-        PropertyMeta property = meta.getProperty(propertyName);
+        BeanType meta = introspector.introspect(object.getClass());
+        PropertyType property = meta.getProperty(propertyName);
         if (property == null) {
             return null;
         }
