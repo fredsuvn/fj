@@ -18,7 +18,7 @@ public class RecordMetaHandler implements ObjectMetaIntrospector.Handler {
     private static final @Nonnull RecordMetaHandler INST = new RecordMetaHandler();
 
     private static final ObjectMetaIntrospector.@Nonnull Handler HANDLER = FjLoader.loadImplByJvm(
-        RecordMetaHandler.class, 16
+        RecordMetaHandler.class, ObjectMetaIntrospector.Handler.class, 16
     );
 
     /**

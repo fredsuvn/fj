@@ -221,6 +221,29 @@ Foo.newFoo(true);
 A `toString` writes a value container as `[a, b]`, an interval or a slice as `[a, b)`, a key-value pair as `[k: v]`, and
 a result as `[v]` for a value or `[err: e]` for an error. The Javadoc of every `toString` states the exact format.
 
+### 1.8 Versioned implementations
+
+A service whose implementation differs per JDK feature version selects it on the interface:
+
+```java
+public interface FooService {
+
+    @Nonnull FooService INST = FjLoader.loadImplByJvm(FooService.class, 17);
+
+    void run();
+}
+```
+
+The arguments are the JDK feature versions that have a dedicated implementation. Version 8 is never listed: the
+unsuffixed `FooServiceImpl` is the JDK 8 implementation. At runtime the loader picks the highest listed version that is
+not greater than the running JDK, tries the implementations from that version downwards, and ends with `FooServiceImpl`.
+A version whose class is missing or whose constant is not an instance of the service is skipped, so a broken entry
+degrades to a lower version instead of failing at class initialization.
+
+Every implementation is an enum with an `INST` constant, named `FooServiceImpl` or `FooServiceImplByJ<n>`, and
+implements the service interface. An `FooServiceImplByJ<n>` class is compiled by the `compileJava<n>` task with
+`--release n`, so an older JVM cannot load it; the version list therefore states availability, not preference.
+
 ## 2. Language-level contracts
 
 ### 2.1 Annotate nullness

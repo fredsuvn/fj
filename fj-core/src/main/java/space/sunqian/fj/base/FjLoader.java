@@ -2,6 +2,7 @@ package space.sunqian.fj.base;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.Internal;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.UnknownTypeException;
 import space.sunqian.fj.base.lang.EnumKit;
@@ -27,34 +28,89 @@ public class FjLoader {
      * This is a lib-internal method.
      *
      * @param serviceClass the service class
-     * @param highVersion  the high version
+     * @param versions     the JDK feature versions that have a dedicated implementation
      * @param <T>          the service type
      * @return the corresponding version of service implementation
      */
     public static <T> @Nonnull T loadImplByJvm(
-        @Nonnull Class<T> serviceClass, int highVersion
+        @Nonnull Class<T> serviceClass, int @Nonnull ... versions
     ) throws UnknownTypeException {
-        int majorVersion = JvmKit.javaMajorVersion();
-        String className;
-        if (majorVersion > 8) {
-            className = serviceClass.getName() + "ImplByJ" + highVersion;
-            T ret = loadImplByJvm(className);
-            if (ret != null) {
-                return ret;
-            }
-        }
-        className = serviceClass.getName() + "Impl";
-        T ret = loadImplByJvm(className);
-        if (ret != null) {
-            return ret;
-        }
-        throw new UnknownTypeException(className);
+        return loadImplByJvm(serviceClass, serviceClass, versions);
     }
 
-    private static <T> @Nullable T loadImplByJvm(String classImplName) {
-        Class<?> cls = ClassKit.classForName(classImplName);
+    /**
+     * Loads the implementation named after the given anchor class and checks it against the given service class.
+     * <p>
+     * This is a lib-internal method. It serves the case where the implementations are not named after their service
+     * interface but after a class that represents it.
+     *
+     * @param anchorClass  the class whose name the implementation names are derived from
+     * @param serviceClass the service class the implementation must be an instance of
+     * @param versions     the JDK feature versions that have a dedicated implementation
+     * @param <T>          the service type
+     * @return the corresponding version of service implementation
+     */
+    public static <T> @Nonnull T loadImplByJvm(
+        @Nonnull Class<?> anchorClass, @Nonnull Class<T> serviceClass, int @Nonnull ... versions
+    ) throws UnknownTypeException {
+        List<@Nonnull String> classNames = implClassNames(anchorClass, JvmKit.javaMajorVersion(), versions);
+        for (String className : classNames) {
+            T impl = loadImpl(serviceClass, className);
+            if (impl != null) {
+                return impl;
+            }
+        }
+        throw new UnknownTypeException(String.join(", ", classNames));
+    }
+
+    /**
+     * Returns the highest version in the given list that the given JVM can run, or {@code 8} when none applies.
+     * <p>
+     * This is a lib-internal method.
+     *
+     * @param majorVersion the major version of the running JVM
+     * @param versions     the JDK feature versions that have a dedicated implementation
+     * @return the selected version, {@code 8} for the unsuffixed implementation
+     */
+    @Internal
+    public static int selectVersion(int majorVersion, int @Nonnull ... versions) {
+        int selected = 8;
+        for (int version : versions) {
+            if (version > 8 && version <= majorVersion && version > selected) {
+                selected = version;
+            }
+        }
+        return selected;
+    }
+
+    private static <T> @Nonnull List<@Nonnull String> implClassNames(
+        @Nonnull Class<?> anchorClass, int majorVersion, int @Nonnull ... versions
+    ) {
+        List<Integer> applicable = new ArrayList<>(versions.length);
+        for (int version : versions) {
+            if (version > 8 && version <= majorVersion) {
+                applicable.add(version);
+            }
+        }
+        Collections.sort(applicable, Collections.reverseOrder());
+        List<String> classNames = new ArrayList<>(applicable.size() + 1);
+        for (int version : applicable) {
+            classNames.add(anchorClass.getName() + "ImplByJ" + version);
+        }
+        classNames.add(anchorClass.getName() + "Impl");
+        return classNames;
+    }
+
+    private static <T> @Nullable T loadImpl(@Nonnull Class<T> serviceClass, @Nonnull String className) {
+        Class<?> cls = ClassKit.classForName(className);
+        if (cls == null) {
+            return null;
+        }
         Enum<?> enumObj = EnumKit.findEnum(Fj.as(cls), "INST");
-        return Fj.as(enumObj);
+        if (enumObj == null || !serviceClass.isInstance(enumObj)) {
+            return null;
+        }
+        return serviceClass.cast(enumObj);
     }
 
     /**

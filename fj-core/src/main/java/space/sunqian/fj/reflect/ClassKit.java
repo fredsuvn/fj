@@ -444,7 +444,7 @@ public class ClassKit {
     public static @Nullable Class<?> classForName(@Nonnull String name, @Nullable ClassLoader loader) {
         try {
             return loader == null ? Class.forName(name) : Class.forName(name, true, loader);
-        } catch (Exception e) {
+        } catch (ClassNotFoundException | LinkageError e) {
             return null;
         }
     }
