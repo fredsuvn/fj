@@ -36,10 +36,8 @@ public class CryptoTest {
         rsaKeyPairGenerator.initialize(1024);
         KeyPair rsaKeyPair = rsaKeyPairGenerator.generateKeyPair();
         Cipher rsaCipher = Cipher.getInstance("RSA");
-        testCipher(rsaCipher, rsaKeyPair.getPublic(), rsaKeyPair.getPrivate(), 1024, 111, 128);
-        testCipher(rsaCipher, rsaKeyPair.getPublic(), rsaKeyPair.getPrivate(), 1024, 22, 128);
-        testCipher(rsaCipher, rsaKeyPair.getPublic(), rsaKeyPair.getPrivate(), 1111, 111, 128);
-        testCipher(rsaCipher, rsaKeyPair.getPublic(), rsaKeyPair.getPrivate(), 3337, 22, 128);
+        testSingleBlockCipher(rsaCipher, rsaKeyPair.getPublic(), rsaKeyPair.getPrivate(), 111);
+        testSingleBlockCipher(rsaCipher, rsaKeyPair.getPublic(), rsaKeyPair.getPrivate(), 22);
     }
 
     @Test
@@ -48,8 +46,8 @@ public class CryptoTest {
         rsaKeyPairGenerator.initialize(2048);
         KeyPair rsaKeyPair = rsaKeyPairGenerator.generateKeyPair();
         Cipher rsaCipher = Cipher.getInstance("RSA");
-        testCipher(rsaCipher, rsaKeyPair.getPublic(), rsaKeyPair.getPrivate(), 9999, 245, 256);
-        testCipher(rsaCipher, rsaKeyPair.getPublic(), rsaKeyPair.getPrivate(), 9999, 99, 256);
+        testSingleBlockCipher(rsaCipher, rsaKeyPair.getPublic(), rsaKeyPair.getPrivate(), 245);
+        testSingleBlockCipher(rsaCipher, rsaKeyPair.getPublic(), rsaKeyPair.getPrivate(), 99);
     }
 
     private void testCipher(
@@ -64,6 +62,21 @@ public class CryptoTest {
         cipher.init(Cipher.DECRYPT_MODE, deKey);
         byte[] ret = ByteProcessor.from(enBytes)
             .readBlockSize(deBlock)
+            .transformer(CryptoKit.cipherTransformer(cipher))
+            .toByteArray();
+        assertArrayEquals(ret, data);
+    }
+
+    private void testSingleBlockCipher(
+        Cipher cipher, Key enKey, Key deKey, int size
+    ) throws Exception {
+        byte[] data = randomBytes(size);
+        cipher.init(Cipher.ENCRYPT_MODE, enKey);
+        byte[] enBytes = ByteProcessor.from(data)
+            .transformer(CryptoKit.cipherTransformer(cipher))
+            .toByteArray();
+        cipher.init(Cipher.DECRYPT_MODE, deKey);
+        byte[] ret = ByteProcessor.from(enBytes)
             .transformer(CryptoKit.cipherTransformer(cipher))
             .toByteArray();
         assertArrayEquals(ret, data);

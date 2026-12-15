@@ -49,16 +49,16 @@ public class VersionTest {
         testVersionToString(v9, "1.0.0-alpha.beta+012abc.a--");
         testVersionToString(v10, "1.0.0-beta+012abc.a--");
 
-        testVersionHashCode(v1, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"alpha"}), null));
-        testVersionHashCode(v2, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"alpha", 1}), null));
-        testVersionHashCode(v3, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"alpha", "beta"}), null));
-        testVersionHashCode(v4, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"beta"}), null));
-        testVersionHashCode(v5, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"beta", 2}), null));
-        testVersionHashCode(v6, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"beta", 11}), null));
-        testVersionHashCode(v7, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"rc", 1}), null));
-        testVersionHashCode(v8, Objects.hash(1, 0, 0, null, null));
-        testVersionHashCode(v9, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"alpha", "beta"}), Arrays.hashCode(new String[]{"012abc", "a--"})));
-        testVersionHashCode(v10, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"beta"}), Arrays.hashCode(new String[]{"012abc", "a--"})));
+        testVersionHashCode(v1, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"alpha"})));
+        testVersionHashCode(v2, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"alpha", 1})));
+        testVersionHashCode(v3, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"alpha", "beta"})));
+        testVersionHashCode(v4, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"beta"})));
+        testVersionHashCode(v5, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"beta", 2})));
+        testVersionHashCode(v6, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"beta", 11})));
+        testVersionHashCode(v7, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"rc", 1})));
+        testVersionHashCode(v8, Objects.hash(1, 0, 0, null));
+        testVersionHashCode(v9, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"alpha", "beta"})));
+        testVersionHashCode(v10, Objects.hash(1, 0, 0, Arrays.hashCode(new Object[]{"beta"})));
 
         testVersionSorting(ListKit.toArrayList(v7, v4, v1, v3, v8, v6, v5, v2), ArrayKit.list(v1, v2, v3, v4, v5, v6, v7, v8));
         testVersionSorting(ListKit.toArrayList(v1, v2, v3, v4, v5, v6, v7, v8), ArrayKit.list(v1, v2, v3, v4, v5, v6, v7, v8));
@@ -66,6 +66,8 @@ public class VersionTest {
 
         testVersionEquality(v3, v9);
         testVersionEquality(v4, v10);
+        assertEquals(v3.hashCode(), v9.hashCode());
+        assertEquals(v4.hashCode(), v10.hashCode());
         testVersionInequality(v1, "1.0.0-alpha");
         testVersionInequality(v1, v2);
 
@@ -74,6 +76,7 @@ public class VersionTest {
         testVersionInequality(v9, v19);
         assertEquals(v3.preRelease(), v19.preRelease());
         assertEquals(v9.buildMeta(), v19.buildMeta());
+        assertEquals(v9.buildMeta().hashCode(), v19.buildMeta().hashCode());
         assertNotEquals(v1.preRelease(), v3.preRelease());
         assertFalse(v3.preRelease().equals("alpha.beta"));
         assertFalse(v9.buildMeta().equals("012abc.a--"));
@@ -97,10 +100,10 @@ public class VersionTest {
         testVersionToString(v3, "2.1.0");
         testVersionToString(v4, "2.1.1");
 
-        testVersionHashCode(v1, Objects.hash(1, 0, 0, null, null));
-        testVersionHashCode(v2, Objects.hash(2, 0, 0, null, null));
-        testVersionHashCode(v3, Objects.hash(2, 1, 0, null, null));
-        testVersionHashCode(v4, Objects.hash(2, 1, 1, null, null));
+        testVersionHashCode(v1, Objects.hash(1, 0, 0, null));
+        testVersionHashCode(v2, Objects.hash(2, 0, 0, null));
+        testVersionHashCode(v3, Objects.hash(2, 1, 0, null));
+        testVersionHashCode(v4, Objects.hash(2, 1, 1, null));
 
         testVersionSorting(ListKit.toArrayList(v4, v1, v3, v2), ArrayKit.list(v1, v2, v3, v4));
         testVersionSorting(ListKit.toArrayList(v1, v2, v3, v4), ArrayKit.list(v1, v2, v3, v4));

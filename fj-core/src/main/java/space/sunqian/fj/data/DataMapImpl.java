@@ -3,7 +3,6 @@ package space.sunqian.fj.data;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.lang.MRef;
 import space.sunqian.fj.base.option.Option;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.reflect.TypeRef;
@@ -19,8 +18,6 @@ import java.util.function.Function;
 final class DataMapImpl implements DataMap {
 
     private static final @Nonnull Type MAP_OBJECT_TYPE = new TypeRef<Map<String, ?>>() {}.type();
-    private static final @Nonnull Object NONE = new Object();
-
     private final @Nonnull Map<String, Object> delegate;
     private final @Nonnull ObjectConverter converter;
     private final @Nonnull Option<?, ?> @Nonnull [] defaultOptions;
@@ -38,17 +35,10 @@ final class DataMapImpl implements DataMap {
     @Override
     public <T> T get(@Nonnull String key, @Nonnull Type type, T defaultValue) throws DataException {
         try {
-            MRef<Object> var = MRef.of(NONE);
-            Object object = this.delegate.computeIfAbsent(
-                key,
-                k -> {
-                    var.set(defaultValue);
-                    return null;
-                }
-            );
-            if (var.get() != NONE) {
+            if (!this.delegate.containsKey(key)) {
                 return defaultValue;
             }
+            Object object = this.delegate.get(key);
             return Fj.as(converter.convert(object, type, defaultOptions));
         } catch (Exception e) {
             throw new DataException(e);

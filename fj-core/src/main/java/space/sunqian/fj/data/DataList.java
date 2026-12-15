@@ -2,6 +2,7 @@ package space.sunqian.fj.data;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.option.Option;
 import space.sunqian.fj.object.convert.ObjectConverter;
@@ -36,16 +37,22 @@ public interface DataList extends List<Object> {
     /**
      * Wraps the given {@link List} to a {@link DataList} with the {@link ObjectConverter#defaultConverter()} to use for
      * conversion values and empty options.
+     * <p>
+     * The returned {@link DataList} is a live view backed by the given list: any changes to the list are reflected in
+     * the {@link DataList} and vice versa.
      *
      * @param list the {@link List} to wrap
      * @return the wrapped {@link DataList}
      */
-    static @Nonnull DataList wrap(@Nonnull List<?> list) {
+    static @Nonnull DataList wrap(@Nonnull @RetainedParam List<?> list) {
         return wrap(list, ObjectConverter.defaultConverter(), Option.emptyOptions());
     }
 
     /**
      * Wraps the given {@link List} to a {@link DataList} with the given {@link ObjectConverter} and default options.
+     * <p>
+     * The returned {@link DataList} is a live view backed by the given list: any changes to the list are reflected in
+     * the {@link DataList} and vice versa.
      *
      * @param list           the {@link List} to wrap
      * @param converter      the {@link ObjectConverter} to use for conversion values
@@ -53,7 +60,7 @@ public interface DataList extends List<Object> {
      * @return the wrapped {@link DataList}
      */
     static @Nonnull DataList wrap(
-        @Nonnull List<?> list,
+        @Nonnull @RetainedParam List<?> list,
         @Nonnull ObjectConverter converter,
         @Nonnull Option<?, ?> @Nonnull ... defaultOptions
     ) {

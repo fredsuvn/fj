@@ -42,6 +42,7 @@ import java.io.OutputStream;
 import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
@@ -720,6 +721,48 @@ public class JsonTest {
         testJsonDataError();
     }
 
+    @Test
+    public void testJsonDataStringSerialization() {
+        JsonData stringData = JsonData.ofString("a\"b");
+        assertEquals("\"a\\\"b\"", stringData.toString());
+        StringBuilder appender = new StringBuilder();
+        stringData.writeTo(appender);
+        assertEquals("\"a\\\"b\"", appender.toString());
+        assertEquals(stringData, JsonKit.parse(stringData.toString()));
+        String json = "{\"a\":\"x\\\"y\",\"b\":[1,true,null]}";
+        assertEquals(JsonKit.parse(json), JsonKit.parse(JsonKit.parse(json).toString()));
+    }
+
+    @Test
+    public void testJsonDataToObject() {
+        JsonData data = JsonKit.parse("{\"s1\":\"v\"}");
+        DataTarget target = (DataTarget) data.toObject((Type) DataTarget.class);
+        assertEquals("v", target.getS1());
+
+        ObjectConverter custom = ObjectConverter.newConverter(
+            (src, srcType, targetType, converter, options) -> "custom"
+        );
+        assertEquals("custom", JsonKit.parse("\"abc\"").toObject(String.class, custom));
+        assertEquals("custom", JsonKit.parse("\"abc\"").toObject(new TypeRef<String>() {}, custom));
+    }
+
+    @Test
+    public void testParseReaderBufferBoundary() {
+        StringBuilder spaces1 = new StringBuilder();
+        for (int i = 0; i < 253; i++) {
+            spaces1.append(' ');
+        }
+        String json1 = spaces1.toString() + "123";
+        assertEquals(123, JsonKit.parse(new StringReader(json1)).asInt());
+
+        StringBuilder spaces2 = new StringBuilder();
+        for (int i = 0; i < 255; i++) {
+            spaces2.append(' ');
+        }
+        String json2 = spaces2.toString() + "123.4.5";
+        assertThrows(JsonDataParsingException.class, () -> JsonKit.parse(new StringReader(json2)));
+    }
+
     private void testJsonDataNull() throws Exception {
         JsonData data = JsonData.ofNull();
         assertSame(data, JsonData.ofNull());
@@ -870,7 +913,8 @@ public class JsonTest {
         assertThrows(JsonDataException.class, data::asDouble);
         assertThrows(JsonDataException.class, data::asBigDecimal);
         assertThrows(JsonDataException.class, data::asBoolean);
-        assertSame(value, data.asMap());
+        assertEquals(value, data.asMap());
+        assertThrows(UnsupportedOperationException.class, () -> data.asMap().put("x", "y"));
         assertEquals(value, data.asDataMap());
         assertThrows(JsonDataException.class, data::asDataList);
     }
@@ -897,7 +941,8 @@ public class JsonTest {
         assertThrows(JsonDataException.class, lData::asBigDecimal);
         assertThrows(JsonDataException.class, lData::asBoolean);
         assertThrows(JsonDataException.class, lData::asDataMap);
-        assertSame(list, lData.asList());
+        assertEquals(list, lData.asList());
+        assertThrows(UnsupportedOperationException.class, () -> lData.asList().add("x"));
         assertEquals(list, lData.asDataList());
 
         // Test array

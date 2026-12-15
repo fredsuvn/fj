@@ -23,6 +23,8 @@ import java.util.List;
  *         ([0-9A-Za-z-]).
  *     </li>
  * </ul>
+ * Build metadata does not figure into precedence or identity: two semantic versions that differ only in build metadata
+ * are equal.
  *
  * @author sunqian
  */
@@ -121,6 +123,9 @@ public interface SemVer extends Comparable<SemVer> {
 
     /**
      * Returns whether the current {@link SemVer} is equal to the given object.
+     * <p>
+     * Two semantic versions are equal if they have the same major, minor, patch and pre-release identifiers. Build
+     * metadata is not part of the identity.
      *
      * @param other the object to compare with
      * @return whether the current {@link SemVer} is equal to the given object

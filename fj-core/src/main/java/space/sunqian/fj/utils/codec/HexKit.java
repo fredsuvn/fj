@@ -1,16 +1,11 @@
 package space.sunqian.fj.utils.codec;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.base.exception.FjRuntimeException;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.ByteArrayOperator;
 import space.sunqian.fj.io.IORuntimeException;
 
 import java.nio.ByteBuffer;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 /**
@@ -81,14 +76,14 @@ public final class HexKit {
         }
 
         @Override
-        public byte @Nonnull [] encode(byte @Nonnull [] bytes) throws HexException {
+        public byte @Nonnull [] encode(byte @Nonnull [] bytes) throws CodecException {
             byte[] dst = new byte[bytes.length * 2];
             process(bytes, 0, dst, 0, bytes.length);
             return dst;
         }
 
         @Override
-        public byte @Nonnull [] encode(@Nonnull ByteBuffer buffer) throws HexException {
+        public byte @Nonnull [] encode(@Nonnull ByteBuffer buffer) throws CodecException {
             byte[] dst = new byte[buffer.remaining() * 2];
             ByteBuffer dstBuf = ByteBuffer.wrap(dst);
             BufferKit.process(buffer, dstBuf, this);
@@ -119,7 +114,7 @@ public final class HexKit {
         }
 
         @Override
-        public byte @Nonnull [] decode(byte @Nonnull [] bytes) throws HexException {
+        public byte @Nonnull [] decode(byte @Nonnull [] bytes) throws CodecException {
             checkLen(bytes.length);
             byte[] dst = new byte[bytes.length / 2];
             int actualLen = process(bytes, 0, dst, 0, bytes.length);
@@ -127,7 +122,7 @@ public final class HexKit {
         }
 
         @Override
-        public byte @Nonnull [] decode(@Nonnull ByteBuffer buffer) throws HexException {
+        public byte @Nonnull [] decode(@Nonnull ByteBuffer buffer) throws CodecException {
             checkLen(buffer.remaining());
             byte[] dst = new byte[buffer.remaining() / 2];
             ByteBuffer dstBuf = ByteBuffer.wrap(dst);
@@ -135,14 +130,14 @@ public final class HexKit {
                 int actualLen = BufferKit.process(buffer, dstBuf, this);
                 return actualLen == dst.length ? dst : Arrays.copyOfRange(dst, 0, actualLen);
             } catch (IORuntimeException e) {
-                throw (HexException) e.getCause();
+                throw (CodecException) e.getCause();
             }
         }
 
         @Override
         public int process(
             byte @Nonnull [] src, int srcOff, byte @Nonnull [] dst, int dstOff, int len
-        ) throws HexException {
+        ) throws CodecException {
             if (strict) {
                 return processStrict(src, srcOff, dst, dstOff, len);
             } else {
@@ -152,16 +147,16 @@ public final class HexKit {
 
         private int processStrict(
             byte @Nonnull [] src, int srcOff, byte @Nonnull [] dst, int dstOff, int len
-        ) throws HexException {
+        ) throws CodecException {
             for (int i = 0, j = dstOff; i < len; ) {
                 int bits1 = toDigit((char) src[i + srcOff]);
                 if (bits1 < 0) {
-                    throw new HexException(i, "The hex string contains invalid character at position: " + i + ".");
+                    throw new CodecException(i, "The hex string contains invalid character at position: " + i + ".");
                 }
                 i++;
                 int bits2 = toDigit((char) src[i + srcOff]);
                 if (bits2 < 0) {
-                    throw new HexException(i, "The hex string contains invalid character at position: " + i + ".");
+                    throw new CodecException(i, "The hex string contains invalid character at position: " + i + ".");
                 }
                 i++;
                 int bits = ((bits1 << 4) | bits2);
@@ -172,7 +167,7 @@ public final class HexKit {
 
         public int processLoose(
             byte @Nonnull [] src, int srcOff, byte @Nonnull [] dst, int dstOff, int len
-        ) throws HexException {
+        ) throws CodecException {
             int i = 0, j = dstOff, count = 0;
             int bits1 = -1;
             while (i < len) {
@@ -192,7 +187,7 @@ public final class HexKit {
                 i++;
             }
             if (bits1 >= 0) {
-                throw new HexException("The valid hex string is not a multiple of 2.");
+                throw new CodecException("The valid hex string is not a multiple of 2.");
             }
             return count;
         }
@@ -210,225 +205,12 @@ public final class HexKit {
             return -1;
         }
 
-        private void checkLen(int len) throws HexException {
+        private void checkLen(int len) throws CodecException {
             if (strict) {
                 if (len % 2 != 0) {
-                    throw new HexException("The length of hex string is not a multiple of 2.");
+                    throw new CodecException("The length of hex string is not a multiple of 2.");
                 }
             }
-        }
-    }
-
-    /**
-     * Encoder for Hex. The implementation should be immutable and thread-safe.
-     */
-    public interface Encoder {
-
-        /**
-         * Encodes the given bytes to hex string as byte array.
-         *
-         * @param bytes the given bytes to encode
-         * @return the hex string as byte array
-         * @throws HexException if any error occurs
-         */
-        byte @Nonnull [] encode(byte @Nonnull [] bytes) throws HexException;
-
-        /**
-         * Encodes the given buffer to hex string as byte array. The position of the given buffer will increment to its
-         * limit.
-         *
-         * @param buffer the given buffer to encode
-         * @return the hex string as byte array
-         * @throws HexException if any error occurs
-         */
-        byte @Nonnull [] encode(@Nonnull ByteBuffer buffer) throws HexException;
-
-        /**
-         * Encodes the given bytes to hex string.
-         *
-         * @param bytes the given bytes to encode
-         * @return the hex string
-         * @throws HexException if any error occurs
-         */
-        default @Nonnull String encodeToString(byte @Nonnull [] bytes) throws HexException {
-            byte[] dst = encode(bytes);
-            return new String(dst, StandardCharsets.ISO_8859_1);
-        }
-
-        /**
-         * Encodes the given buffer to hex string. The position of the given buffer will increment to its limit.
-         *
-         * @param buffer the given buffer to encode
-         * @return the hex string
-         * @throws HexException if any error occurs
-         */
-        default @Nonnull String encodeToString(@Nonnull ByteBuffer buffer) throws HexException {
-            byte[] dst = encode(buffer);
-            return new String(dst, StandardCharsets.ISO_8859_1);
-        }
-    }
-
-    /**
-     * Decoder for Hex. The implementation should be immutable and thread-safe.
-     */
-    public interface Decoder {
-
-        /**
-         * Decodes the given bytes of hex string to the original bytes.
-         *
-         * @param bytes the given bytes of hex string
-         * @return the original bytes
-         * @throws HexException if any error occurs
-         */
-        byte @Nonnull [] decode(byte @Nonnull [] bytes) throws HexException;
-
-        /**
-         * Decodes the given buffer of hex string to the original bytes. The position of the given buffer will increment
-         * to its limit.
-         *
-         * @param buffer the given buffer of hex string
-         * @return the original bytes
-         * @throws HexException if any error occurs
-         */
-        byte @Nonnull [] decode(@Nonnull ByteBuffer buffer) throws HexException;
-
-        /**
-         * Decodes the given hex string to the original bytes.
-         *
-         * @param hex the given hex string
-         * @return the original bytes
-         * @throws HexException if any error occurs
-         */
-        default byte @Nonnull [] decode(@Nonnull String hex) throws HexException {
-            byte[] src = hex.getBytes(StandardCharsets.ISO_8859_1);
-            return decode(src);
-        }
-
-        /**
-         * Decodes the given hex string to the original bytes, and then convert to string with the given charset.
-         *
-         * @param hex     the given hex string
-         * @param charset the charset to use
-         * @return the original string
-         * @throws HexException if any error occurs
-         */
-        default @Nonnull String decodeToString(@Nonnull String hex, @Nonnull Charset charset) throws HexException {
-            byte[] src = decode(hex);
-            return new String(src, charset);
-        }
-
-        /**
-         * Decodes the given hex string to the original bytes, and then convert to string with the
-         * {@link CharsKit#defaultCharset()}.
-         *
-         * @param hex the given hex string
-         * @return the original string decoded with the {@link CharsKit#defaultCharset()}
-         * @throws HexException if any error occurs
-         */
-        default @Nonnull String decodeToString(@Nonnull String hex) throws HexException {
-            return decodeToString(hex, CharsKit.defaultCharset());
-        }
-    }
-
-    /**
-     * Exception for hex encoding/decoding. The {@link #position()} returns the position where this exception occurs.
-     *
-     * @author sunqian
-     */
-    public static class HexException extends FjRuntimeException {
-
-        private final long position;
-
-        /**
-         * Empty constructor.
-         */
-        public HexException() {
-            super();
-            this.position = -1;
-        }
-
-        /**
-         * Constructs with the message.
-         *
-         * @param message the message
-         */
-        public HexException(@Nullable String message) {
-            super(message);
-            this.position = -1;
-        }
-
-        /**
-         * Constructs with the message and cause.
-         *
-         * @param message the message
-         * @param cause   the cause
-         */
-        public HexException(@Nullable String message, @Nullable Throwable cause) {
-            super(message, cause);
-            this.position = -1;
-        }
-
-        /**
-         * Constructs with the cause.
-         *
-         * @param cause the cause
-         */
-        public HexException(@Nullable Throwable cause) {
-            super(cause);
-            this.position = -1;
-        }
-
-        /**
-         * Empty with the position.
-         *
-         * @param position the position where this exception occurs
-         */
-        public HexException(long position) {
-            super();
-            this.position = position;
-        }
-
-        /**
-         * Constructs with the position and message.
-         *
-         * @param position the position where this exception occurs
-         * @param message  the message
-         */
-        public HexException(long position, @Nullable String message) {
-            super(message);
-            this.position = position;
-        }
-
-        /**
-         * Constructs with the position, message and cause.
-         *
-         * @param position the position where this exception occurs
-         * @param message  the message
-         * @param cause    the cause
-         */
-        public HexException(long position, @Nullable String message, @Nullable Throwable cause) {
-            super(message, cause);
-            this.position = position;
-        }
-
-        /**
-         * Constructs with the position and cause.
-         *
-         * @param position the position where this exception occurs
-         * @param cause    the cause
-         */
-        public HexException(long position, @Nullable Throwable cause) {
-            super(cause);
-            this.position = position;
-        }
-
-        /**
-         * Returns the position where this exception occurs, may be {@code -1} if the position is unknown.
-         *
-         * @return the position where this exception occurs, may be {@code -1} if the position is unknown
-         */
-        public long position() {
-            return position;
         }
     }
 

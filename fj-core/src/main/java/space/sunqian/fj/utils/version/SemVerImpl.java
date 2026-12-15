@@ -93,7 +93,7 @@ final class SemVerImpl implements SemVer {
 
     @Override
     public int hashCode() {
-        return Objects.hash(major, minor, patch, preRelease, buildMeta);
+        return Objects.hash(major, minor, patch, preRelease);
     }
 
     @Override

@@ -464,6 +464,12 @@ public class ProtobufTest {
 
     @Test
     public void testBuilderHandlerForType() {
+        assertTrue(
+            BuilderManager.defaultManager().handlers().stream()
+                .anyMatch(handler -> handler instanceof ProtobufBuilderHandler)
+        );
+        assertNotNull(BuilderManager.defaultManager().getOperator(PbSimple.Builder.class));
+
         BuilderManager manager = BuilderManager.defaultManager();
         BuilderManager protoManager = BuilderManager.newManager(
             ArrayKit.list(ProtobufBuilderHandler.getInstance(), manager.asHandler()),

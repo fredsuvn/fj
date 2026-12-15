@@ -328,10 +328,27 @@ public interface JsonData extends ByteData, CharData {
      * @param <T> the type of the object to be returned`
      * @return a new object of the specified class
      * @throws DataException if an error occurs during the conversion
-     * @implNote the default implementation uses {@link ObjectConverter#defaultConverter()} to convert types.
+     * @implNote the default implementation uses {@link ObjectConverter#defaultConverter()} to convert types, see
+     * {@link #toObject(Type, ObjectConverter)}.
      */
     default <T> @Nonnull T toObject(Class<T> cls) throws DataException {
-        return Fj.as(toObject((Type) cls));
+        return toObject(cls, ObjectConverter.defaultConverter());
+    }
+
+    /**
+     * Converts this {@link JsonData} to a new object of the specified class, using the given {@link ObjectConverter}.
+     * <p>
+     * This method supports {@code JSON Object}, {@code JSON Array}, {@code JSON String}, {@code JSON Number},
+     * {@code JSON Boolean}, but not {@code JSON Null}.
+     *
+     * @param cls       the specified class
+     * @param converter the converter to convert values
+     * @param <T>       the type of the object to be returned
+     * @return a new object of the specified class
+     * @throws DataException if an error occurs during the conversion
+     */
+    default <T> @Nonnull T toObject(Class<T> cls, @Nonnull ObjectConverter converter) throws DataException {
+        return Fj.as(toObject((Type) cls, converter));
     }
 
     /**
@@ -344,10 +361,29 @@ public interface JsonData extends ByteData, CharData {
      * @param <T>     the type of the object to be returned`
      * @return a new object of the specified class
      * @throws DataException if an error occurs during the conversion
-     * @implNote the default implementation uses {@link ObjectConverter#defaultConverter()} to convert types.
+     * @implNote the default implementation uses {@link ObjectConverter#defaultConverter()} to convert types, see
+     * {@link #toObject(TypeRef, ObjectConverter)}.
      */
     default <T> @Nonnull T toObject(TypeRef<T> typeRef) throws DataException {
-        return Fj.as(toObject(typeRef.type()));
+        return toObject(typeRef, ObjectConverter.defaultConverter());
+    }
+
+    /**
+     * Converts this {@link JsonData} to a new object of the specified class, using the given {@link ObjectConverter}.
+     * <p>
+     * This method supports {@code JSON Object}, {@code JSON Array}, {@code JSON String}, {@code JSON Number},
+     * {@code JSON Boolean}, but not {@code JSON Null}.
+     *
+     * @param typeRef   the reference of the specified class
+     * @param converter the converter to convert values
+     * @param <T>       the type of the object to be returned
+     * @return a new object of the specified class
+     * @throws DataException if an error occurs during the conversion
+     */
+    default <T> @Nonnull T toObject(
+        @Nonnull TypeRef<T> typeRef, @Nonnull ObjectConverter converter
+    ) throws DataException {
+        return Fj.as(toObject(typeRef.type(), converter));
     }
 
     /**
@@ -359,22 +395,38 @@ public interface JsonData extends ByteData, CharData {
      * @param type the specified type
      * @return a new object of the specified type
      * @throws DataException if an error occurs during the conversion
-     * @implNote the default implementation uses {@link ObjectConverter#defaultConverter()} to convert types.
+     * @implNote the default implementation uses {@link ObjectConverter#defaultConverter()} to convert types, see
+     * {@link #toObject(Type, ObjectConverter)}.
+     */
+    default @Nonnull Object toObject(Type type) throws DataException {
+        return toObject(type, ObjectConverter.defaultConverter());
+    }
+
+    /**
+     * Converts this {@link JsonData} to a new object of the specified type, using the given {@link ObjectConverter}.
+     * <p>
+     * This method supports {@code JSON Object}, {@code JSON Array}, {@code JSON String}, {@code JSON Number},
+     * {@code JSON Boolean}, but not {@code JSON Null}.
+     *
+     * @param type      the specified type
+     * @param converter the converter to convert values
+     * @return a new object of the specified type
+     * @throws DataException if an error occurs during the conversion
      */
     @SuppressWarnings("EnhancedSwitchMigration")
-    default @Nonnull Object toObject(Type type) throws DataException {
+    default @Nonnull Object toObject(Type type, @Nonnull ObjectConverter converter) throws DataException {
         JsonType jsonType = type();
         switch (jsonType) {
             case OBJECT:
-                return asDataMap().toObject(type);
+                return DataMap.wrap(asMap(), converter).toObject(type);
             case ARRAY:
-                return asDataList().toObject(type);
+                return DataList.wrap(asList(), converter).toObject(type);
             case STRING:
-                return ObjectConverter.defaultConverter().convert(asString(), type);
+                return converter.convert(asString(), type);
             case NUMBER:
-                return ObjectConverter.defaultConverter().convert(asNumber(), type);
+                return converter.convert(asNumber(), type);
             case BOOLEAN:
-                return ObjectConverter.defaultConverter().convert(asBoolean(), type);
+                return converter.convert(asBoolean(), type);
             default:
                 throw new JsonDataException("Unsupported JSON type: " + jsonType + ".");
         }

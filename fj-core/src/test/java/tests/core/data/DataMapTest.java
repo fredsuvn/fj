@@ -18,6 +18,7 @@ import space.sunqian.fj.reflect.TypeRef;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -55,6 +56,15 @@ public class DataMapTest {
         dataMap.put("str111", "1111");
         testToObjectWithClass();
         testToObjectWithTypeRef();
+    }
+
+    @Test
+    public void testDataMapPureRead() {
+        Map<String, Object> source = MapKit.toMap("k", "v");
+        DataMap readOnly = DataMap.wrap(Collections.unmodifiableMap(source));
+        assertEquals("v", readOnly.get("k", String.class, null));
+        assertNull(readOnly.get("missing", String.class, null));
+        assertEquals("d", readOnly.get("missing", String.class, "d"));
     }
 
     @Test

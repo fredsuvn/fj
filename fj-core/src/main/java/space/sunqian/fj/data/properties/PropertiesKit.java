@@ -24,7 +24,7 @@ public final class PropertiesKit {
      * @return the parsed {@link PropertiesData} object
      * @throws DataParsingException if an I/O error occurs while loading the properties
      */
-    static @Nonnull PropertiesData load(byte @Nonnull [] bytes) throws DataParsingException {
+    public static @Nonnull PropertiesData load(byte @Nonnull [] bytes) throws DataParsingException {
         return PropertiesParser.defaultParser().parse(bytes);
     }
 
@@ -37,7 +37,7 @@ public final class PropertiesKit {
      * @return the parsed {@link PropertiesData} object
      * @throws DataParsingException if an I/O error occurs while loading the properties
      */
-    static @Nonnull PropertiesData load(@Nonnull InputStream in) throws DataParsingException {
+    public static @Nonnull PropertiesData load(@Nonnull InputStream in) throws DataParsingException {
         return PropertiesParser.defaultParser().parse(in);
     }
 
@@ -50,7 +50,7 @@ public final class PropertiesKit {
      * @return the parsed {@link PropertiesData} object
      * @throws DataParsingException if an I/O error occurs while loading the properties
      */
-    static @Nonnull PropertiesData load(@Nonnull ReadableByteChannel channel) throws DataParsingException {
+    public static @Nonnull PropertiesData load(@Nonnull ReadableByteChannel channel) throws DataParsingException {
         return PropertiesParser.defaultParser().parse(channel);
     }
 
@@ -63,7 +63,7 @@ public final class PropertiesKit {
      * @return the parsed {@link PropertiesData} object
      * @throws DataParsingException if an I/O error occurs while loading the properties
      */
-    static @Nonnull PropertiesData load(char @Nonnull [] chars) throws DataParsingException {
+    public static @Nonnull PropertiesData load(char @Nonnull [] chars) throws DataParsingException {
         return PropertiesParser.defaultParser().parse(chars);
     }
 
@@ -76,7 +76,7 @@ public final class PropertiesKit {
      * @return the parsed {@link PropertiesData} object
      * @throws DataParsingException if an I/O error occurs while loading the properties
      */
-    static @Nonnull PropertiesData load(@Nonnull CharSequence charSequence) throws DataParsingException {
+    public static @Nonnull PropertiesData load(@Nonnull CharSequence charSequence) throws DataParsingException {
         return PropertiesParser.defaultParser().parse(charSequence);
     }
 
@@ -89,7 +89,7 @@ public final class PropertiesKit {
      * @return the parsed {@link PropertiesData} object
      * @throws DataParsingException if an I/O error occurs while loading the properties
      */
-    static @Nonnull PropertiesData load(@Nonnull Reader reader) throws DataParsingException {
+    public static @Nonnull PropertiesData load(@Nonnull Reader reader) throws DataParsingException {
         return PropertiesParser.defaultParser().parse(reader);
     }
 

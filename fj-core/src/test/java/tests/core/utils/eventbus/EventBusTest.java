@@ -53,7 +53,8 @@ public class EventBusTest {
         eventBus.register(Integer.class, iConsumer1);
         eventBus.register(Integer.class, iConsumer2);
 
-        assertThrows(EventBusException.class, () -> eventBus.post(3));
+        eventBus.post(3);
+        assertEquals(3, iCounter.get());
     }
 
     @Test
@@ -75,7 +76,7 @@ public class EventBusTest {
         eventBus.post(1, EventBus.DispatchMode.CHAIN);
         assertEquals(2, iCounter.get());
         eventBus.post(3, EventBus.DispatchMode.CHAIN);
-        assertEquals(2, iCounter.get());
+        assertEquals(5, iCounter.get());
     }
 
     @Test

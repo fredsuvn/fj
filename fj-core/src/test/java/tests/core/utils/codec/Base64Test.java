@@ -6,6 +6,7 @@ import static internal.test.FjTester.*;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.utils.codec.Base64Kit;
+import space.sunqian.fj.utils.codec.CodecException;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -51,25 +52,25 @@ public class Base64Test {
     }
 
     @Test
-    public void testBase64ExceptionHandling() {
-        Base64Kit.Base64Exception e;
+    public void testCodecExceptionHandling() {
+        CodecException e;
         String err1 = "+/%==";
-        e = assertThrows(Base64Kit.Base64Exception.class, () -> Base64Kit.decoder().decode(err1));
+        e = assertThrows(CodecException.class, () -> Base64Kit.decoder().decode(err1));
         assertEquals(2, e.position());
         String err2 = "+/+/=";
-        e = assertThrows(Base64Kit.Base64Exception.class, () -> Base64Kit.decoder().decode(err2));
+        e = assertThrows(CodecException.class, () -> Base64Kit.decoder().decode(err2));
         assertEquals(4, e.position());
         String err3 = "+/==0";
-        e = assertThrows(Base64Kit.Base64Exception.class, () -> Base64Kit.decoder().decode(err3));
+        e = assertThrows(CodecException.class, () -> Base64Kit.decoder().decode(err3));
         assertEquals(4, e.position());
         String err4 = "+/=0=";
-        e = assertThrows(Base64Kit.Base64Exception.class, () -> Base64Kit.decoder().decode(err4));
+        e = assertThrows(CodecException.class, () -> Base64Kit.decoder().decode(err4));
         assertEquals(3, e.position());
         String err5 = "+/=";
-        e = assertThrows(Base64Kit.Base64Exception.class, () -> Base64Kit.decoder().decode(err5));
+        e = assertThrows(CodecException.class, () -> Base64Kit.decoder().decode(err5));
         assertEquals(2, e.position());
         String err6 = "+/h==";
-        e = assertThrows(Base64Kit.Base64Exception.class, () -> Base64Kit.decoder().decode(err6));
+        e = assertThrows(CodecException.class, () -> Base64Kit.decoder().decode(err6));
         assertEquals(4, e.position());
     }
 
@@ -123,11 +124,11 @@ public class Base64Test {
             assertArrayEquals(Base64Kit.decoder(false).decode(defective), src);
             ByteBuffer defectiveBuf = ByteBuffer.wrap(defective.getBytes(StandardCharsets.ISO_8859_1));
             assertArrayEquals(Base64Kit.decoder(false).decode(defectiveBuf), src);
-            Base64Kit.Base64Exception e;
-            e = assertThrows(Base64Kit.Base64Exception.class, () -> Base64Kit.decoder().decode(defective));
+            CodecException e;
+            e = assertThrows(CodecException.class, () -> Base64Kit.decoder().decode(defective));
             assertEquals(e.position(), midIndex);
             defectiveBuf.clear();
-            e = assertThrows(Base64Kit.Base64Exception.class, () -> Base64Kit.decoder().decode(defectiveBuf));
+            e = assertThrows(CodecException.class, () -> Base64Kit.decoder().decode(defectiveBuf));
             assertEquals(e.position(), midIndex);
         }
         {
@@ -140,38 +141,38 @@ public class Base64Test {
     }
 
     @Test
-    public void testBase64Exception() {
-        Base64Kit.Base64Exception e;
-        e = assertThrows(Base64Kit.Base64Exception.class, () -> {
-            throw new Base64Kit.Base64Exception();
+    public void testCodecException() {
+        CodecException e;
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException();
         });
         assertEquals(-1, e.position());
-        e = assertThrows(Base64Kit.Base64Exception.class, () -> {
-            throw new Base64Kit.Base64Exception("");
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException("");
         });
         assertEquals(-1, e.position());
-        e = assertThrows(Base64Kit.Base64Exception.class, () -> {
-            throw new Base64Kit.Base64Exception("", new RuntimeException());
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException("", new RuntimeException());
         });
         assertEquals(-1, e.position());
-        e = assertThrows(Base64Kit.Base64Exception.class, () -> {
-            throw new Base64Kit.Base64Exception(new RuntimeException());
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException(new RuntimeException());
         });
         assertEquals(-1, e.position());
-        e = assertThrows(Base64Kit.Base64Exception.class, () -> {
-            throw new Base64Kit.Base64Exception(66);
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException(66);
         });
         assertEquals(66, e.position());
-        e = assertThrows(Base64Kit.Base64Exception.class, () -> {
-            throw new Base64Kit.Base64Exception(66, "");
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException(66, "");
         });
         assertEquals(66, e.position());
-        e = assertThrows(Base64Kit.Base64Exception.class, () -> {
-            throw new Base64Kit.Base64Exception(66, "", new RuntimeException());
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException(66, "", new RuntimeException());
         });
         assertEquals(66, e.position());
-        e = assertThrows(Base64Kit.Base64Exception.class, () -> {
-            throw new Base64Kit.Base64Exception(66, new RuntimeException());
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException(66, new RuntimeException());
         });
         assertEquals(66, e.position());
     }

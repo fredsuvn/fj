@@ -1,16 +1,11 @@
 package space.sunqian.fj.utils.codec;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.base.exception.FjRuntimeException;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.ByteArrayOperator;
 import space.sunqian.fj.io.IORuntimeException;
 
 import java.nio.ByteBuffer;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 /**
@@ -96,14 +91,14 @@ public final class Base64Kit {
         }
 
         @Override
-        public byte @Nonnull [] encode(byte @Nonnull [] bytes) throws Base64Exception {
+        public byte @Nonnull [] encode(byte @Nonnull [] bytes) throws CodecException {
             byte[] dst = new byte[getLength(bytes.length)];
             process(bytes, 0, dst, 0, bytes.length);
             return dst;
         }
 
         @Override
-        public byte @Nonnull [] encode(@Nonnull ByteBuffer buffer) throws Base64Exception {
+        public byte @Nonnull [] encode(@Nonnull ByteBuffer buffer) throws CodecException {
             byte[] dst = new byte[getLength(buffer.remaining())];
             ByteBuffer dstBuf = ByteBuffer.wrap(dst);
             BufferKit.process(buffer, dstBuf, this);
@@ -184,28 +179,28 @@ public final class Base64Kit {
         }
 
         @Override
-        public byte @Nonnull [] decode(byte @Nonnull [] bytes) throws Base64Exception {
+        public byte @Nonnull [] decode(byte @Nonnull [] bytes) throws CodecException {
             byte[] dst = new byte[getLength(bytes.length)];
             int actualLen = process(bytes, 0, dst, 0, bytes.length);
             return actualLen == dst.length ? dst : Arrays.copyOfRange(dst, 0, actualLen);
         }
 
         @Override
-        public byte @Nonnull [] decode(@Nonnull ByteBuffer buffer) throws Base64Exception {
+        public byte @Nonnull [] decode(@Nonnull ByteBuffer buffer) throws CodecException {
             byte[] dst = new byte[getLength(buffer.remaining())];
             ByteBuffer dstBuf = ByteBuffer.wrap(dst);
             try {
                 int actualLen = BufferKit.process(buffer, dstBuf, this);
                 return actualLen == dst.length ? dst : Arrays.copyOfRange(dst, 0, actualLen);
             } catch (IORuntimeException e) {
-                throw (Base64Exception) e.getCause();
+                throw (CodecException) e.getCause();
             }
         }
 
         @Override
         public int process(
             byte @Nonnull [] src, int srcOff, byte @Nonnull [] dst, int dstOff, int len
-        ) throws Base64Exception {
+        ) throws CodecException {
             int bits = 0;
             int shiftTo = 18;// must be 18, 12, 6, 0, -6.
             int i = 0;
@@ -233,19 +228,19 @@ public final class Base64Kit {
                         // end with xx==
                         i++;
                         if (i >= len) {
-                            throw new Base64Exception(
+                            throw new CodecException(
                                 i - 1, "This base64 string should end with '==' but only one '=' found.");
                         }
                         int cn = src[i + srcOff] & 0xff;
                         int bn = DICT[cn];
                         if (bn != -2) {
-                            throw new Base64Exception(
+                            throw new CodecException(
                                 i, "This base64 string should end with '==' but only one '=' found.");
                         }
                         dst[j++] = (byte) (bits >> 16);
                         i++;
                         if (i < len) {
-                            throw new Base64Exception(
+                            throw new CodecException(
                                 i, "This base64 string should end with '==' but more character found.");
                         }
                         shiftTo = 18;
@@ -256,18 +251,18 @@ public final class Base64Kit {
                         dst[j++] = (byte) (bits >> 8);
                         i++;
                         if (i < len) {
-                            throw new Base64Exception(
+                            throw new CodecException(
                                 i, "This base64 string should end with '=' but more character found.");
                         }
                         shiftTo = 18;
                         break;
                     }
-                    throw new Base64Exception(
+                    throw new CodecException(
                         i, "Base64 character '=' appeared in the wrong position.");
                 }
                 // Otherwise: -1
                 if (strict) {
-                    throw new Base64Exception(i);
+                    throw new CodecException(i);
                 }
                 i++;
             }
@@ -291,222 +286,6 @@ public final class Base64Kit {
                 return srcLen / 4 * 3 + 2;
             }
             return srcLen / 4 * 3 + 1;
-        }
-    }
-
-    /**
-     * Encoder for Base64. The implementation should be immutable and thread-safe.
-     */
-    public interface Encoder {
-
-        /**
-         * Encodes the given bytes to base64 string as byte array.
-         *
-         * @param bytes the given bytes to encode
-         * @return the base64 string as byte array
-         * @throws Base64Exception if any error occurs
-         */
-        byte @Nonnull [] encode(byte @Nonnull [] bytes) throws Base64Exception;
-
-        /**
-         * Encodes the given buffer to base64 string as byte array. The position of the given buffer will increment to
-         * its limit.
-         *
-         * @param buffer the given buffer to encode
-         * @return the base64 string as byte array
-         * @throws Base64Exception if any error occurs
-         */
-        byte @Nonnull [] encode(@Nonnull ByteBuffer buffer) throws Base64Exception;
-
-        /**
-         * Encodes the given bytes to base64 string.
-         *
-         * @param bytes the given bytes to encode
-         * @return the base64 string
-         * @throws Base64Exception if any error occurs
-         */
-        default @Nonnull String encodeToString(byte @Nonnull [] bytes) throws Base64Exception {
-            byte[] dst = encode(bytes);
-            return new String(dst, StandardCharsets.ISO_8859_1);
-        }
-
-        /**
-         * Encodes the given buffer to base64 string. The position of the given buffer will increment to its limit.
-         *
-         * @param buffer the given buffer to encode
-         * @return the base64 string
-         * @throws Base64Exception if any error occurs
-         */
-        default @Nonnull String encodeToString(@Nonnull ByteBuffer buffer) throws Base64Exception {
-            byte[] dst = encode(buffer);
-            return new String(dst, StandardCharsets.ISO_8859_1);
-        }
-    }
-
-    /**
-     * Decoder for Base64. The implementation should be immutable and thread-safe.
-     */
-    public interface Decoder {
-
-        /**
-         * Decodes the given bytes of base64 string to the original bytes.
-         *
-         * @param bytes the given bytes of base64 string
-         * @return the original bytes
-         * @throws Base64Exception if any error occurs
-         */
-        byte @Nonnull [] decode(byte @Nonnull [] bytes) throws Base64Exception;
-
-        /**
-         * Decodes the given buffer of base64 string to the original bytes. The position of the given buffer will
-         * increment to its limit.
-         *
-         * @param buffer the given buffer of base64 string
-         * @return the original bytes
-         * @throws Base64Exception if any error occurs
-         */
-        byte @Nonnull [] decode(@Nonnull ByteBuffer buffer) throws Base64Exception;
-
-        /**
-         * Decodes the given base64 string to the original bytes.
-         *
-         * @param base64 the given base64 string
-         * @return the original bytes
-         * @throws Base64Exception if any error occurs
-         */
-        default byte @Nonnull [] decode(@Nonnull String base64) throws Base64Exception {
-            byte[] src = base64.getBytes(StandardCharsets.ISO_8859_1);
-            return decode(src);
-        }
-
-        /**
-         * Decodes the given base64 string to the original bytes, and then convert to string with the given charset.
-         *
-         * @param base64  the given base64 string
-         * @param charset the charset to use
-         * @return the original string
-         * @throws Base64Exception if any error occurs
-         */
-        default @Nonnull String decodeToString(
-            @Nonnull String base64, @Nonnull Charset charset
-        ) throws Base64Exception {
-            byte[] src = decode(base64);
-            return new String(src, charset);
-        }
-
-        /**
-         * Decodes the given base64 string to the original bytes, and then convert to string with the
-         * {@link CharsKit#defaultCharset()}.
-         *
-         * @param base64 the given base64 string
-         * @return the original string decoded with the {@link CharsKit#defaultCharset()}
-         * @throws Base64Exception if any error occurs
-         */
-        default @Nonnull String decodeToString(@Nonnull String base64) throws Base64Exception {
-            return decodeToString(base64, CharsKit.defaultCharset());
-        }
-    }
-
-    /**
-     * Exception for base64 encoding/decoding. The {@link #position()} returns the position where this exception
-     * occurs.
-     *
-     * @author sunqian
-     */
-    public static class Base64Exception extends FjRuntimeException {
-
-        private final long position;
-
-        /**
-         * Empty constructor.
-         */
-        public Base64Exception() {
-            super();
-            this.position = -1;
-        }
-
-        /**
-         * Constructs with the message.
-         *
-         * @param message the message
-         */
-        public Base64Exception(@Nullable String message) {
-            super(message);
-            this.position = -1;
-        }
-
-        /**
-         * Constructs with the message and cause.
-         *
-         * @param message the message
-         * @param cause   the cause
-         */
-        public Base64Exception(@Nullable String message, @Nullable Throwable cause) {
-            super(message, cause);
-            this.position = -1;
-        }
-
-        /**
-         * Constructs with the cause.
-         *
-         * @param cause the cause
-         */
-        public Base64Exception(@Nullable Throwable cause) {
-            super(cause);
-            this.position = -1;
-        }
-
-        /**
-         * Empty with the position.
-         *
-         * @param position the position where this exception occurs
-         */
-        public Base64Exception(long position) {
-            super();
-            this.position = position;
-        }
-
-        /**
-         * Constructs with the position and message.
-         *
-         * @param position the position where this exception occurs
-         * @param message  the message
-         */
-        public Base64Exception(long position, @Nullable String message) {
-            super(message);
-            this.position = position;
-        }
-
-        /**
-         * Constructs with the position, message and cause.
-         *
-         * @param position the position where this exception occurs
-         * @param message  the message
-         * @param cause    the cause
-         */
-        public Base64Exception(long position, @Nullable String message, @Nullable Throwable cause) {
-            super(message, cause);
-            this.position = position;
-        }
-
-        /**
-         * Constructs with the position and cause.
-         *
-         * @param position the position where this exception occurs
-         * @param cause    the cause
-         */
-        public Base64Exception(long position, @Nullable Throwable cause) {
-            super(cause);
-            this.position = position;
-        }
-
-        /**
-         * Returns the position where this exception occurs, may be {@code -1} if the position is unknown.
-         *
-         * @return the position where this exception occurs, may be {@code -1} if the position is unknown
-         */
-        public long position() {
-            return position;
         }
     }
 

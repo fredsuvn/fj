@@ -17,8 +17,9 @@ public final class CryptoKit {
 
     /**
      * Returns a new {@link ByteTransformer} instance for the specified {@link Cipher}. The transformer uses
-     * {@link Cipher#doFinal(ByteBuffer, ByteBuffer)} to process the input data, and the input data is considered as a
-     * block that needs to be encoded/decoded.
+     * {@link Cipher#update(ByteBuffer, ByteBuffer)} to process each input segment, and uses
+     * {@link Cipher#doFinal(ByteBuffer, ByteBuffer)} when the {@code end} flag is {@code true}. So the input data is
+     * processed as a stream.
      * <p>
      * If the cipher requires a specified input length, try using {@link ByteProcessor#readBlockSize(int)} or
      * {@link ByteTransformer#withFixedSize(ByteTransformer, int)} to configure it.
@@ -32,7 +33,11 @@ public final class CryptoKit {
             public @Nonnull ByteBuffer transform(@Nonnull ByteBuffer data, boolean end) throws Exception {
                 int outputSize = cipher.getOutputSize(data.remaining());
                 ByteBuffer out = ByteBuffer.allocate(outputSize);
-                cipher.doFinal(data, out);
+                if (end) {
+                    cipher.doFinal(data, out);
+                } else {
+                    cipher.update(data, out);
+                }
                 out.flip();
                 return out;
             }

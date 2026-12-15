@@ -84,7 +84,13 @@ final class EventBusImpl implements EventBus {
         @Nonnull List<@Nonnull Consumer<@Nonnull Object>> consumerList
     ) {
         consumerList.forEach(consumer ->
-            executor.execute(() -> consumer.accept(event)));
+            executor.execute(() -> {
+                try {
+                    consumer.accept(event);
+                } catch (Exception ignored) {
+                    // subscriber failures are ignored by contract
+                }
+            }));
     }
 
     private void postChain(
@@ -95,8 +101,8 @@ final class EventBusImpl implements EventBus {
                 for (Consumer<Object> consumer : consumerList) {
                     try {
                         consumer.accept(event);
-                    } catch (Exception e) {
-                        break;
+                    } catch (Exception ignored) {
+                        // subscriber failures are ignored by contract
                     }
                 }
             }

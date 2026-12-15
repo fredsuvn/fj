@@ -11,6 +11,9 @@ import java.util.function.Consumer;
 /**
  * This is the event bus interface. It provides methods to register and unregister event subscribers with the specified
  * event type, and post methods to post events with the specified event type.
+ * <p>
+ * Subscribers are isolated: if a subscriber throws an exception, the exception is caught and ignored, and the other
+ * subscribers are still notified. This policy is the same for both dispatch modes.
  *
  * @author sunqian
  */
@@ -128,9 +131,10 @@ public interface EventBus {
         BROADCAST,
         /**
          * The chain dispatch mode: subscribers which subscribe the event type will receive the event in the order they
-         * are registered, and the event propagation can be prevented by any subscriber.
+         * are registered.
          * <p>
-         * In this mode, if a subscriber throws an exception, the event propagation will be stopped.
+         * In this mode, if a subscriber throws an exception, the exception is caught and ignored and the remaining
+         * subscribers are still called.
          */
         CHAIN
     }

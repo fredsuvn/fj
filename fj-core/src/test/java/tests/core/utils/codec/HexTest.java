@@ -7,6 +7,7 @@ import org.apache.commons.codec.binary.Hex;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.utils.codec.HexKit;
+import space.sunqian.fj.utils.codec.CodecException;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -39,48 +40,48 @@ public class HexTest {
     }
 
     @Test
-    public void testHexExceptionHandling() {
-        HexKit.HexException e;
+    public void testCodecExceptionHandling() {
+        CodecException e;
         byte[] errorLen = new byte[3];
-        e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(errorLen));
+        e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(errorLen));
         assertEquals(-1, e.position());
         byte[] errorChar = new byte[2];
         errorChar[0] = '0' - 1;
-        e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(errorChar));
+        e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(errorChar));
         assertEquals(0, e.position());
         errorChar[0] = '9' + 1;
-        e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(errorChar));
+        e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(errorChar));
         assertEquals(0, e.position());
         errorChar[0] = 'A' - 1;
-        e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(errorChar));
+        e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(errorChar));
         assertEquals(0, e.position());
         errorChar[0] = 'F' + 1;
-        e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(errorChar));
+        e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(errorChar));
         assertEquals(0, e.position());
         errorChar[0] = 'a' - 1;
-        e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(errorChar));
+        e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(errorChar));
         assertEquals(0, e.position());
         errorChar[0] = 'f' + 1;
-        e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(errorChar));
+        e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(errorChar));
         assertEquals(0, e.position());
         errorChar[0] = '0';
         errorChar[1] = '0' - 1;
-        e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(errorChar));
+        e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(errorChar));
         assertEquals(1, e.position());
         errorChar[1] = '9' + 1;
-        e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(errorChar));
+        e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(errorChar));
         assertEquals(1, e.position());
         errorChar[1] = 'A' - 1;
-        e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(errorChar));
+        e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(errorChar));
         assertEquals(1, e.position());
         errorChar[1] = 'F' + 1;
-        e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(errorChar));
+        e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(errorChar));
         assertEquals(1, e.position());
         errorChar[1] = 'a' - 1;
-        e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(errorChar));
+        e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(errorChar));
         assertEquals(1, e.position());
         errorChar[1] = 'f' + 1;
-        e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(errorChar));
+        e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(errorChar));
         assertEquals(1, e.position());
     }
 
@@ -130,10 +131,10 @@ public class HexTest {
             ByteBuffer lowerBuf2 = ByteBuffer.wrap(defectiveLower.getBytes(StandardCharsets.ISO_8859_1));
             assertArrayEquals(HexKit.decoder(false).decode(upperBuf2), src);
             assertArrayEquals(HexKit.decoder(false).decode(lowerBuf2), src);
-            HexKit.HexException e;
-            e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(defectiveUpper));
+            CodecException e;
+            e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(defectiveUpper));
             assertEquals(-1, e.position());
-            e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(defectiveLower));
+            e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(defectiveLower));
             assertEquals(-1, e.position());
             String defectiveUpper2 =
                 hexUpper.substring(0, midIndex) +
@@ -147,12 +148,12 @@ public class HexTest {
                     '%';
             ByteBuffer upperBuf3 = ByteBuffer.wrap(defectiveUpper2.getBytes(StandardCharsets.ISO_8859_1));
             ByteBuffer lowerBuf3 = ByteBuffer.wrap(defectiveLower2.getBytes(StandardCharsets.ISO_8859_1));
-            e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(upperBuf3));
+            e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(upperBuf3));
             assertEquals(e.position(), midIndex);
-            e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder().decode(lowerBuf3));
+            e = assertThrows(CodecException.class, () -> HexKit.decoder().decode(lowerBuf3));
             assertEquals(e.position(), midIndex);
             String upperTail = hexUpper + "A";
-            e = assertThrows(HexKit.HexException.class, () -> HexKit.decoder(false).decode(upperTail));
+            e = assertThrows(CodecException.class, () -> HexKit.decoder(false).decode(upperTail));
             assertEquals(-1, e.position());
         }
         {
@@ -165,38 +166,38 @@ public class HexTest {
     }
 
     @Test
-    public void testHexException() {
-        HexKit.HexException e;
-        e = assertThrows(HexKit.HexException.class, () -> {
-            throw new HexKit.HexException();
+    public void testCodecException() {
+        CodecException e;
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException();
         });
         assertEquals(-1, e.position());
-        e = assertThrows(HexKit.HexException.class, () -> {
-            throw new HexKit.HexException("");
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException("");
         });
         assertEquals(-1, e.position());
-        e = assertThrows(HexKit.HexException.class, () -> {
-            throw new HexKit.HexException("", new RuntimeException());
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException("", new RuntimeException());
         });
         assertEquals(-1, e.position());
-        e = assertThrows(HexKit.HexException.class, () -> {
-            throw new HexKit.HexException(new RuntimeException());
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException(new RuntimeException());
         });
         assertEquals(-1, e.position());
-        e = assertThrows(HexKit.HexException.class, () -> {
-            throw new HexKit.HexException(66);
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException(66);
         });
         assertEquals(66, e.position());
-        e = assertThrows(HexKit.HexException.class, () -> {
-            throw new HexKit.HexException(66, "");
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException(66, "");
         });
         assertEquals(66, e.position());
-        e = assertThrows(HexKit.HexException.class, () -> {
-            throw new HexKit.HexException(66, "", new RuntimeException());
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException(66, "", new RuntimeException());
         });
         assertEquals(66, e.position());
-        e = assertThrows(HexKit.HexException.class, () -> {
-            throw new HexKit.HexException(66, new RuntimeException());
+        e = assertThrows(CodecException.class, () -> {
+            throw new CodecException(66, new RuntimeException());
         });
         assertEquals(66, e.position());
     }

@@ -274,7 +274,7 @@ public interface PropertiesData extends ByteData, CharData {
      * @param name  the name of the property
      * @param value the value to set
      */
-    default void set(@Nonnull String name, @Nonnull Object value) {
+    default void set(@Nonnull String name, @Nonnull String value) {
         asMap().put(name, value);
     }
 

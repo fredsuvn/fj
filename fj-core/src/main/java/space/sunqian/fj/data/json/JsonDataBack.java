@@ -3,7 +3,6 @@ package space.sunqian.fj.data.json;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
-import space.sunqian.fj.Fj;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
@@ -11,6 +10,7 @@ import space.sunqian.fj.io.IORuntimeException;
 import java.io.OutputStream;
 import java.nio.channels.Channels;
 import java.nio.channels.WritableByteChannel;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -104,7 +104,7 @@ final class JsonDataBack {
         protected abstract void doWrite(@Nonnull Appendable appender) throws Exception;
     }
 
-    private static final class JsonNull implements DefaultData {
+    private static final class JsonNull extends AbsData {
 
         private static final @Nonnull JsonNull INST = new JsonNull();
 
@@ -114,13 +114,8 @@ final class JsonDataBack {
         }
 
         @Override
-        public void writeTo(@Nonnull Appendable appender) throws IORuntimeException {
+        public void doWrite(@Nonnull Appendable appender) {
             JsonKit.toJsonString(null, appender);
-        }
-
-        @Override
-        public @Nonnull String toString() {
-            return Fj.NULL_STRING;
         }
 
         @Override
@@ -142,7 +137,7 @@ final class JsonDataBack {
         }
     }
 
-    private static final class JsonBoolean implements DefaultData {
+    private static final class JsonBoolean extends AbsData {
 
         private static final @Nonnull JsonBoolean TRUE = new JsonBoolean(true);
         private static final @Nonnull JsonBoolean FALSE = new JsonBoolean(false);
@@ -164,13 +159,8 @@ final class JsonDataBack {
         }
 
         @Override
-        public void writeTo(@Nonnull Appendable appender) throws IORuntimeException {
+        public void doWrite(@Nonnull Appendable appender) {
             JsonKit.toJsonString(bool, appender);
-        }
-
-        @Override
-        public @Nonnull String toString() {
-            return Boolean.toString(bool);
         }
 
         @Override
@@ -212,9 +202,7 @@ final class JsonDataBack {
 
         @Override
         public void doWrite(@Nonnull Appendable appender) throws Exception {
-            appender.append("\"");
-            appender.append(string);
-            appender.append("\"");
+            JsonKit.toJsonString(string, appender);
         }
 
         @Override
@@ -256,7 +244,7 @@ final class JsonDataBack {
 
         @Override
         public void doWrite(@Nonnull Appendable appender) throws Exception {
-            appender.append(number.toString());
+            JsonKit.toJsonString(number, appender);
         }
 
         @Override
@@ -293,7 +281,7 @@ final class JsonDataBack {
 
         @Override
         public @Nonnull Map<String, Object> asMap() throws JsonDataException {
-            return dataMap;
+            return Collections.unmodifiableMap(dataMap);
         }
 
         @Override
@@ -339,7 +327,7 @@ final class JsonDataBack {
 
         @Override
         public @Nonnull List<@Nullable Object> asList() throws JsonDataException {
-            return dataList;
+            return Collections.unmodifiableList(dataList);
         }
 
         @Override
