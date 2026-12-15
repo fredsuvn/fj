@@ -14,6 +14,7 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.object.bean.BeanException;
 import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.MapType;
 import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.reflect.TypeRef;
 
@@ -42,8 +43,8 @@ public class BeanTypeTestJ17 {
 
     @Test
     public void testRecordMetaBasicProperties() {
-        assertTrue(recordMeta.isObjectMeta());
-        assertFalse(recordMeta.isMapMeta());
+        assertTrue(recordMeta instanceof BeanType);
+        assertFalse(recordMeta instanceof MapType);
         assertEquals(4, recordMeta.properties().size());
     }
 

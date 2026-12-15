@@ -10,7 +10,7 @@ import space.sunqian.fj.object.pool.ObjectPoolException;
 import space.sunqian.fj.object.pool.SimplePool;
 
 import java.time.Duration;
-import java.util.Collections;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -37,7 +37,7 @@ public class PoolTest {
         testCleanNoTimeout();
         testCleanError();
         testIllegalArguments();
-        testCloseAll();
+        testClose();
     }
 
     @Test
@@ -106,9 +106,8 @@ public class PoolTest {
         assertNull(pool.get());
         assertEquals(5, counter.get());
 
-        assertEquals(Collections.emptyList(), pool.unreleasedObjects());
         pool.clean();
-        pool.close();
+        Map<X, ? extends Throwable> unreleased = pool.close();
 
         assertTrue(pool.isClosed());
         assertEquals(0, pool.size());
@@ -116,10 +115,10 @@ public class PoolTest {
         assertThrows(ObjectPoolException.class, () -> pool.release(xs[2]));
         assertThrows(ObjectPoolException.class, pool::clean);
 
-        pool.close();
+        assertTrue(pool.close().isEmpty());
         assertTrue(pool.isClosed());
         assertEquals(0, pool.size());
-        assertEquals(SetKit.toSet(xs), SetKit.toSet(pool.unreleasedObjects()));
+        assertEquals(SetKit.toSet(xs), SetKit.toSet(unreleased.keySet()));
     }
 
     private void testInitFailed() {
@@ -141,7 +140,7 @@ public class PoolTest {
             .build();
 
         assertTrue(pool.isClosed());
-        assertEquals(Collections.emptyList(), pool.unreleasedObjects());
+        assertTrue(pool.close().isEmpty());
         assertNotNull(xs[0]);
         assertNotNull(xs[1]);
         assertNull(xs[2]);
@@ -168,7 +167,7 @@ public class PoolTest {
             .build();
 
         assertTrue(pool.isClosed());
-        assertEquals(SetKit.toSet(xs[0], xs[1]), SetKit.toSet(pool.unreleasedObjects()));
+        assertTrue(pool.close().isEmpty());
         assertNotNull(xs[0]);
         assertNotNull(xs[1]);
         assertNull(xs[2]);
@@ -197,7 +196,7 @@ public class PoolTest {
 
         assertTrue(pool.isClosed());
         assertEquals(0, pool.size());
-        assertEquals(SetKit.toSet(xs[0], xs[1]), SetKit.toSet(pool.unreleasedObjects()));
+        assertTrue(pool.close().isEmpty());
     }
 
     private void testValidatorFalse() {
@@ -276,7 +275,7 @@ public class PoolTest {
         assertThrows(ObjectPoolException.class, () -> pool.release(x));
         assertTrue(pool.isClosed());
         assertEquals(0, pool.size());
-        assertEquals(Collections.emptyList(), pool.unreleasedObjects());
+        assertTrue(pool.close().isEmpty());
     }
 
     private void testCleanNormal() throws Exception {
@@ -424,7 +423,7 @@ public class PoolTest {
         assertEquals(0, pool.idleSize());
         assertEquals(0, pool.activeSize());
         assertEquals(5, counter.get());
-        assertEquals(Collections.emptyList(), pool.unreleasedObjects());
+        assertTrue(pool.close().isEmpty());
     }
 
     private void testIllegalArguments() {
@@ -435,13 +434,16 @@ public class PoolTest {
         assertThrows(IllegalArgumentException.class, () -> SimplePool.newBuilder().build());
     }
 
-    private void testCloseAll() {
+    private void testClose() {
         class X {}
         {
             SimplePool<X> pool = SimplePool.newBuilder()
                 .supplier(() -> new X())
                 .build();
-            assertEquals(0, pool.closeAll().size());
+            Map<X, ? extends Throwable> unreleased = pool.close();
+            assertEquals(1, unreleased.size());
+            assertNull(unreleased.values().iterator().next());
+            assertTrue(pool.close().isEmpty());
         }
         {
             SimplePool<X> pool = SimplePool.newBuilder()
@@ -450,10 +452,12 @@ public class PoolTest {
                 .maxSize(5)
                 .destroyer(x -> {throw new XException();})
                 .build();
-            assertEquals(5, pool.closeAll().size());
-            pool.closeAll().forEach((x, e) -> {
+            Map<X, ? extends Throwable> unreleased = pool.close();
+            assertEquals(5, unreleased.size());
+            unreleased.forEach((x, e) -> {
                 assertInstanceOf(XException.class, e);
             });
+            assertTrue(pool.close().isEmpty());
         }
     }
 

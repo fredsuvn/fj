@@ -9,6 +9,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.io.ByteIO;
+import space.sunqian.fj.io.CharIO;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.chars.CharsKit;
@@ -30,7 +31,6 @@ import space.sunqian.fj.object.convert.ObjectConvertException;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.convert.ObjectCopier;
 import space.sunqian.fj.object.convert.UnsupportedObjectConvertException;
-import space.sunqian.fj.object.bean.MapMetaIntrospector;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.reflect.TypeKit;
 import space.sunqian.fj.reflect.TypeRef;
@@ -174,6 +174,14 @@ public class ConvertTest {
     }
 
     @Test
+    public void testCharIOOption() {
+        assertSame(
+            CharIO.defaultIO(),
+            ConvertOption.getCharIO(ArrayKit.array(ConvertOption.charIO(CharIO.defaultIO())))
+        );
+    }
+
+    @Test
     public void testDefaultOptions() {
         ObjectConverter converter = ObjectConverter.defaultConverter();
         ObjectConverter converterOps = converter.withDefaultOptions(ConvertOption.ignoreNull(true));
@@ -264,7 +272,6 @@ public class ConvertTest {
 
     @Test
     public void testConvertKit() throws Exception {
-        testMapIntrospectorOptions();
         testObjectIntrospectorOptions();
         testBuilderManagerOptions();
     }
@@ -736,27 +743,18 @@ public class ConvertTest {
         assertNull(ann22.getComplex1());
     }
 
-    private void testMapIntrospectorOptions() {
-        assertSame(MapMetaIntrospector.defaultIntrospector(),
-            ConvertOption.getMapMetaIntrospector(ConvertOption.ignoreNull(true)));
-        assertSame(MapMetaIntrospector.defaultIntrospector(),
-            ConvertOption.getMapMetaIntrospector(ConvertOption.mapMetaIntrospector(MapMetaIntrospector.defaultIntrospector())));
-        assertNotEquals(MapMetaIntrospector.defaultIntrospector(),
-            ConvertOption.getMapMetaIntrospector(ConvertOption.mapMetaIntrospector(MapMetaIntrospector.newIntrospector(SimpleCache.ofSoft(), Collections.emptyList()))));
-    }
-
     private void testObjectIntrospectorOptions() {
         assertSame(
             BeanIntrospector.defaultIntrospector(),
-            ConvertOption.getObjectMetaIntrospector(ConvertOption.ignoreNull(true))
+            ConvertOption.getBeanIntrospector(ConvertOption.ignoreNull(true))
         );
         assertNotEquals(
             BeanIntrospector.defaultIntrospector(),
-            ConvertOption.getObjectMetaIntrospector(ConvertOption.objectMetaIntrospector(BeanIntrospector.newIntrospector(SimpleCache.ofSoft(), Collections.emptyList())))
+            ConvertOption.getBeanIntrospector(ConvertOption.beanIntrospector(BeanIntrospector.newIntrospector(SimpleCache.ofSoft(), Collections.emptyList())))
         );
         assertSame(
             BeanIntrospector.defaultIntrospector(),
-            ConvertOption.getObjectMetaIntrospector(ConvertOption.objectMetaIntrospector(BeanIntrospector.defaultIntrospector()))
+            ConvertOption.getBeanIntrospector(ConvertOption.beanIntrospector(BeanIntrospector.defaultIntrospector()))
         );
     }
 

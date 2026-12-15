@@ -7,7 +7,6 @@ import space.sunqian.fj.object.pool.SimplePool;
 
 import java.sql.Connection;
 import java.time.Duration;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -56,13 +55,8 @@ final class SimpleSqlConnectionPoolImpl implements SimpleSqlConnectionPool {
     }
 
     @Override
-    public void close() throws SqlRuntimeException {
-        Fj.uncheck(pool::close, SqlRuntimeException::new);
-    }
-
-    @Override
-    public @Nonnull Map<@Nonnull Connection, ? extends @Nonnull Throwable> closeAll() {
-        return pool.closeAll();
+    public @Nonnull Map<@Nonnull Connection, ? extends @Nullable Throwable> close() {
+        return pool.close();
     }
 
     @Override
@@ -90,8 +84,4 @@ final class SimpleSqlConnectionPoolImpl implements SimpleSqlConnectionPool {
         return Fj.uncheck(() -> pool.release(obj), SqlRuntimeException::new);
     }
 
-    @Override
-    public @Nonnull List<@Nonnull Connection> unreleasedObjects() {
-        return pool.unreleasedObjects();
-    }
 }

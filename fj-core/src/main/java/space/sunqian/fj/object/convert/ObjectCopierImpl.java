@@ -10,8 +10,7 @@ import space.sunqian.fj.base.option.Option;
 import space.sunqian.fj.base.option.OptionKit;
 import space.sunqian.fj.object.convert.handlers.CommonCopierHandler;
 import space.sunqian.fj.object.bean.BeanException;
-import space.sunqian.fj.object.bean.MapMeta;
-import space.sunqian.fj.object.bean.MapMetaIntrospector;
+import space.sunqian.fj.object.bean.MapType;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.PropertyType;
@@ -54,22 +53,20 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
         try {
             @Nonnull Option<?, ?> @Nonnull [] actualOptions = OptionKit.mergeOptions(defaultOptionsArray, options);
             if (src instanceof Map) {
-                MapMetaIntrospector srcIntrospector = ConvertOption.getMapMetaIntrospector(actualOptions);
-                MapMeta srcMeta = introspectMap((Map<?, ?>) src, srcIntrospector, srcType, actualOptions);
+                MapType srcMeta = introspectMap((Map<?, ?>) src, srcType, actualOptions);
                 if (dst instanceof Map) {
-                    MapMeta dstMeta = introspectMap((Map<?, ?>) dst, srcIntrospector, dstType, actualOptions);
+                    MapType dstMeta = introspectMap((Map<?, ?>) dst, dstType, actualOptions);
                     mapToMap(Fj.as(src), srcMeta, Fj.as(dst), dstMeta, converter, actualOptions);
                 } else {
-                    BeanIntrospector dstIntrospector = ConvertOption.getObjectMetaIntrospector(actualOptions);
+                    BeanIntrospector dstIntrospector = ConvertOption.getBeanIntrospector(actualOptions);
                     BeanType dstMeta = introspectObject(dst, dstIntrospector, dstType, actualOptions);
                     mapToObject(Fj.as(src), srcMeta, dst, dstMeta, converter, actualOptions);
                 }
             } else {
-                BeanIntrospector srcIntrospector = ConvertOption.getObjectMetaIntrospector(actualOptions);
+                BeanIntrospector srcIntrospector = ConvertOption.getBeanIntrospector(actualOptions);
                 BeanType srcMeta = introspectObject(src, srcIntrospector, srcType, actualOptions);
                 if (dst instanceof Map) {
-                    MapMetaIntrospector dstIntrospector = ConvertOption.getMapMetaIntrospector(actualOptions);
-                    MapMeta dstMeta = introspectMap((Map<?, ?>) dst, dstIntrospector, dstType, actualOptions);
+                    MapType dstMeta = introspectMap((Map<?, ?>) dst, dstType, actualOptions);
                     objectToMap(src, srcMeta, Fj.as(dst), dstMeta, converter, actualOptions);
                 } else {
                     BeanType dstMeta = introspectObject(dst, srcIntrospector, dstType, actualOptions);
@@ -103,14 +100,13 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
         }
     }
 
-    private @Nonnull MapMeta introspectMap(
+    private @Nonnull MapType introspectMap(
         @Nonnull Map<?, ?> object,
-        @Nonnull MapMetaIntrospector introspector,
         @Nonnull Type type,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) {
         try {
-            return introspector.introspect(type);
+            return MapType.of(type);
         } catch (BeanException e) {
             if (ConvertOption.isStrictSourceTypeMode(options)) {
                 throw e;
@@ -122,7 +118,7 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
                   throw e;
               }
              */
-            return introspector.introspect(object.getClass());
+            return MapType.of(object.getClass());
         }
     }
 
@@ -143,9 +139,9 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
 
     void mapToMap(
         @Nonnull Map<Object, Object> src,
-        @Nonnull MapMeta srcMeta,
+        @Nonnull MapType srcMeta,
         @Nonnull Map<Object, Object> dst,
-        @Nonnull MapMeta dstMeta,
+        @Nonnull MapType dstMeta,
         @Nonnull ObjectConverter converter,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) {
@@ -167,7 +163,7 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
 
     void mapToObject(
         @Nonnull Map<Object, Object> src,
-        @Nonnull MapMeta srcMeta,
+        @Nonnull MapType srcMeta,
         @Nonnull Object dst,
         @Nonnull BeanType dstMeta,
         @Nonnull ObjectConverter converter,
@@ -193,7 +189,7 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
         @Nonnull Object src,
         @Nonnull BeanType srcMeta,
         @Nonnull Map<Object, Object> dst,
-        @Nonnull MapMeta dstMeta,
+        @Nonnull MapType dstMeta,
         @Nonnull ObjectConverter converter,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) {
@@ -242,9 +238,9 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
         @Nonnull Object srcKey,
         @Nullable Object srcValue,
         @Nonnull Map<Object, Object> src,
-        @Nonnull MapMeta srcMeta,
+        @Nonnull MapType srcMeta,
         @Nonnull Map<Object, Object> dst,
-        @Nonnull MapMeta dstMeta,
+        @Nonnull MapType dstMeta,
         @Nonnull ObjectConverter converter,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) throws Exception {
@@ -265,7 +261,7 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
         @Nonnull Object srcKey,
         @Nullable Object srcValue,
         @Nonnull Map<Object, Object> src,
-        @Nonnull MapMeta srcMeta,
+        @Nonnull MapType srcMeta,
         @Nonnull Object dst,
         @Nonnull BeanType dstMeta,
         @Nonnull ObjectConverter converter,
@@ -290,7 +286,7 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
         @Nonnull Object src,
         @Nonnull BeanType srcMeta,
         @Nonnull Map<Object, Object> dst,
-        @Nonnull MapMeta dstMeta,
+        @Nonnull MapType dstMeta,
         @Nonnull ObjectConverter converter,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) throws Exception {

@@ -34,13 +34,13 @@ import space.sunqian.fj.object.bean.BeanIntrospector;
 public class MetaSample {
 
     public static void main(String[] args) {
-        demonstrateObjectMeta();
+        demonstrateBeanType();
     }
 
     /**
      * Demonstrates object meta introspection and usage.
      */
-    public static void demonstrateObjectMeta() {
+    public static void demonstrateBeanType() {
         System.out.println("=== Object Meta Processing ===");
 
         try {

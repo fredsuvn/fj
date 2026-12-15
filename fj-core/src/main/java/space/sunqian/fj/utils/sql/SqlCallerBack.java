@@ -108,7 +108,7 @@
 //         }
 //
 //         @Override
-//         public @Nonnull BeanIntrospector objectMetaIntrospector() {
+//         public @Nonnull BeanIntrospector beanIntrospector() {
 //             return objectMetaIntrospector;
 //         }
 //

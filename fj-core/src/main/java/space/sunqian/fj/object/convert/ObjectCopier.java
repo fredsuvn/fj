@@ -12,7 +12,7 @@ import space.sunqian.fj.object.annotation.DatePattern;
 import space.sunqian.fj.object.annotation.NumberPattern;
 import space.sunqian.fj.object.builder.BuilderManager;
 import space.sunqian.fj.object.convert.handlers.CommonCopierHandler;
-import space.sunqian.fj.object.bean.MapMeta;
+import space.sunqian.fj.object.bean.MapType;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.PropertyType;
 
@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * This interface is used to copy properties from one object to another. The properties can come from a {@link Map} or a
- * non-map object that can be introspected to {@link MapMeta} and {@link BeanType}.
+ * non-map object that can be introspected to {@link MapType} and {@link BeanType}.
  * <p>
  * A {@link ObjectCopier} contains a list of {@link Handler}s to sequentially attempt copy. The copy logic iterates over
  * each handler in the {@link #handlers()} and, based on its return value, decides whether to complete the copy.
@@ -253,19 +253,19 @@ public interface ObjectCopier {
      * destination object. It has 4 methods:
      * <ul>
      *     <li>
-     *         {@link #copyProperty(Object, Object, Map, MapMeta, Map, MapMeta, ObjectConverter, Option[])}:
+     *         {@link #copyProperty(Object, Object, Map, MapType, Map, MapType, ObjectConverter, Option[])}:
      *         from source map entry to destination map entry;
      *     </li>
      *     <li>
-     *         {@link #copyProperty(Object, Object, Map, MapMeta, Object, BeanType, ObjectConverter, Option[])}:
+     *         {@link #copyProperty(Object, Object, Map, MapType, Object, BeanType, ObjectConverter, Option[])}:
      *         from source map entry to destination object property;
      *     </li>
      *     <li>
-     *         {@link #copyProperty(String, PropertyType, Object, BeanType, Map, MapMeta, ObjectConverter, Option[])}:
+     *         {@link #copyProperty(String, PropertyType, Object, BeanType, Map, MapType, ObjectConverter, Option[])}:
      *         from source object property to destination map entry;
      *     </li>
      *     <li>
-     *         {@link #copyProperty(String, PropertyType, Object, BeanType, Map, MapMeta, ObjectConverter, Option[])}:
+     *         {@link #copyProperty(String, PropertyType, Object, BeanType, Map, MapType, ObjectConverter, Option[])}:
      *         from source object property to destination object property;
      *     </li>
      * </ul>
@@ -300,9 +300,9 @@ public interface ObjectCopier {
             @Nonnull Object srcKey,
             @Nullable Object srcValue,
             @Nonnull Map<Object, Object> src,
-            @Nonnull MapMeta srcMeta,
+            @Nonnull MapType srcMeta,
             @Nonnull Map<Object, Object> dst,
-            @Nonnull MapMeta dstMeta,
+            @Nonnull MapType dstMeta,
             @Nonnull ObjectConverter converter,
             @Nonnull Option<?, ?> @Nonnull ... options
         ) throws Exception;
@@ -326,7 +326,7 @@ public interface ObjectCopier {
             @Nonnull Object srcKey,
             @Nullable Object srcValue,
             @Nonnull Map<Object, Object> src,
-            @Nonnull MapMeta srcMeta,
+            @Nonnull MapType srcMeta,
             @Nonnull Object dst,
             @Nonnull BeanType dstMeta,
             @Nonnull ObjectConverter converter,
@@ -355,7 +355,7 @@ public interface ObjectCopier {
             @Nonnull Object src,
             @Nonnull BeanType srcMeta,
             @Nonnull Map<Object, Object> dst,
-            @Nonnull MapMeta dstMeta,
+            @Nonnull MapType dstMeta,
             @Nonnull ObjectConverter converter,
             @Nonnull Option<?, ?> @Nonnull ... options
         ) throws Exception;

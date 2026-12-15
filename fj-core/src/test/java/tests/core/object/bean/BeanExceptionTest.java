@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class BeanExceptionTest {
 
     @Test
-    public void testDataMetaExceptionConstructors() {
+    public void testBeanTypeExceptionConstructors() {
         assertThrows(BeanException.class, () -> {throw new BeanException();});
         assertThrows(BeanException.class, () -> {throw new BeanException("");});
         assertThrows(BeanException.class, () -> {throw new BeanException("", new RuntimeException());});

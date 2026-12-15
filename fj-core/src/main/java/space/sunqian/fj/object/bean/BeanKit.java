@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
- * Utilities for object meta info, including map meta info ({@link MapMeta}) and non-map object meta info
+ * Utilities for object meta info, including map meta info ({@link MapType}) and non-map object meta info
  * ({@link BeanType}).
  *
  * @author sunqian
@@ -57,24 +57,23 @@ public final class BeanKit {
     }
 
     /**
-     * The implementation of {@link MapMeta#equals(Object)}, and it works in conjunction with
-     * {@link #hashCode(MapMeta)}.
+     * The implementation of {@link MapType#equals(Object)}, and it works in conjunction with
+     * {@link #hashCode(MapType)}.
      *
-     * @param mapMeta the compared {@link MapMeta}
-     * @param other   the other {@link MapMeta}
-     * @return whether the compared {@link MapMeta} is equal to other {@link MapMeta}
+     * @param mapType the compared {@link MapType}
+     * @param other   the other {@link MapType}
+     * @return whether the compared {@link MapType} is equal to other {@link MapType}
      */
-    public static boolean equals(@Nonnull MapMeta mapMeta, @Nullable Object other) {
-        if (mapMeta == other) {
+    public static boolean equals(@Nonnull MapType mapType, @Nullable Object other) {
+        if (mapType == other) {
             return true;
         }
-        if (!(other instanceof MapMeta)) {
+        if (!(other instanceof MapType)) {
             return false;
         }
         @SuppressWarnings("PatternVariableCanBeUsed")
-        MapMeta otherMeta = (MapMeta) other;
-        return Objects.equals(mapMeta.genericType(), otherMeta.genericType())
-            && Objects.equals(mapMeta.introspector(), otherMeta.introspector());
+        MapType otherMeta = (MapType) other;
+        return Objects.equals(mapType.genericType(), otherMeta.genericType());
     }
 
     /**
@@ -106,17 +105,14 @@ public final class BeanKit {
     }
 
     /**
-     * The implementation of {@link MapMeta#hashCode()}, and it works in conjunction with
-     * {@link #equals(MapMeta, Object)}.
+     * The implementation of {@link MapType#hashCode()}, and it works in conjunction with
+     * {@link #equals(MapType, Object)}.
      *
-     * @param mapMeta the {@link MapMeta} to be hashed
-     * @return the hash code of the {@link MapMeta}
+     * @param mapType the {@link MapType} to be hashed
+     * @return the hash code of the {@link MapType}
      */
-    public static int hashCode(@Nonnull MapMeta mapMeta) {
-        int result = 1;
-        result = 31 * result + mapMeta.genericType().hashCode();
-        result = 31 * result + mapMeta.introspector().hashCode();
-        return result;
+    public static int hashCode(@Nonnull MapType mapType) {
+        return mapType.genericType().hashCode();
     }
 
     /**
@@ -144,13 +140,13 @@ public final class BeanKit {
     }
 
     /**
-     * The implementation of {@link MapMeta#toString()}.
+     * The implementation of {@link MapType#toString()}.
      *
-     * @param mapMeta the {@link MapMeta} to be string
-     * @return a string representation of given {@link MapMeta}
+     * @param mapType the {@link MapType} to be string
+     * @return a string representation of given {@link MapType}
      */
-    public static @Nonnull String toString(@Nonnull MapMeta mapMeta) {
-        return mapMeta.genericType().getTypeName();
+    public static @Nonnull String toString(@Nonnull MapType mapType) {
+        return mapType.genericType().getTypeName();
     }
 
     private BeanKit() {

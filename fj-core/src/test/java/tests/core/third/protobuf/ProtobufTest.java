@@ -498,7 +498,7 @@ public class ProtobufTest {
         JvSimple jvSimple = new JvSimple("123", 456);
         PbSimple pbSimple = ObjectConverter.defaultConverter().convert(jvSimple, PbSimple.class,
             ConvertOption.builderManager(protoManager),
-            ConvertOption.objectMetaIntrospector(parser)
+            ConvertOption.beanIntrospector(parser)
         );
         assertEquals(pbSimple.getP1(), jvSimple.getP1());
         assertEquals(pbSimple.getP2(), jvSimple.getP2());
@@ -524,7 +524,7 @@ public class ProtobufTest {
             .build();
         JvSimple jvSimple = ObjectConverter.defaultConverter().convert(pbSimple, JvSimple.class,
             ConvertOption.builderManager(protoManager),
-            ConvertOption.objectMetaIntrospector(parser)
+            ConvertOption.beanIntrospector(parser)
         );
         assertEquals(pbSimple.getP1(), jvSimple.getP1());
         assertEquals(pbSimple.getP2(), jvSimple.getP2());
@@ -547,7 +547,7 @@ public class ProtobufTest {
         JvSimple jvSimple = new JvSimple("123", 456);
         PbSimple.Builder pbSimpleBuilder = ObjectConverter.defaultConverter().convert(jvSimple, PbSimple.Builder.class,
             ConvertOption.builderManager(protoManager),
-            ConvertOption.objectMetaIntrospector(parser)
+            ConvertOption.beanIntrospector(parser)
         );
         assertEquals(pbSimpleBuilder.getP1(), jvSimple.getP1());
         assertEquals(pbSimpleBuilder.getP2(), jvSimple.getP2());
@@ -572,7 +572,7 @@ public class ProtobufTest {
             .setP2(456);
         JvSimple jvSimple = ObjectConverter.defaultConverter().convert(pbSimpleBuilder, JvSimple.class,
             ConvertOption.builderManager(protoManager),
-            ConvertOption.objectMetaIntrospector(parser)
+            ConvertOption.beanIntrospector(parser)
         );
         assertEquals(pbSimpleBuilder.getP1(), jvSimple.getP1());
         assertEquals(pbSimpleBuilder.getP2(), jvSimple.getP2());
@@ -595,7 +595,7 @@ public class ProtobufTest {
         JvSimple jvSimple = new JvSimple("123", 456);
         JvT<String> jvT = ObjectConverter.defaultConverter().convert(jvSimple, new TypeRef<JvT<String>>() {},
             ConvertOption.builderManager(protoManager),
-            ConvertOption.objectMetaIntrospector(parser)
+            ConvertOption.beanIntrospector(parser)
         );
         assertEquals(jvT.getP1(), jvSimple.getP1());
         assertEquals(jvT.getP2(), jvSimple.getP2());

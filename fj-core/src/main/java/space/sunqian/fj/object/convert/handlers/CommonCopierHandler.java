@@ -13,7 +13,7 @@ import space.sunqian.fj.object.convert.ConvertKit;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.convert.ObjectCopier;
-import space.sunqian.fj.object.bean.MapMeta;
+import space.sunqian.fj.object.bean.MapType;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.PropertyType;
 
@@ -48,9 +48,9 @@ public class CommonCopierHandler implements ObjectCopier.Handler {
         @Nonnull Object srcKey,
         @Nullable Object srcValue,
         @Nonnull Map<Object, Object> src,
-        @Nonnull MapMeta srcMeta,
+        @Nonnull MapType srcMeta,
         @Nonnull Map<Object, Object> dst,
-        @Nonnull MapMeta dstMeta,
+        @Nonnull MapType dstMeta,
         @Nonnull ObjectConverter converter,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) throws Exception {
@@ -76,7 +76,7 @@ public class CommonCopierHandler implements ObjectCopier.Handler {
         @Nonnull Object srcKey,
         @Nullable Object srcValue,
         @Nonnull Map<Object, Object> src,
-        @Nonnull MapMeta srcMeta,
+        @Nonnull MapType srcMeta,
         @Nonnull Object dst,
         @Nonnull BeanType dstMeta,
         @Nonnull ObjectConverter converter,
@@ -114,7 +114,7 @@ public class CommonCopierHandler implements ObjectCopier.Handler {
         @Nonnull Object src,
         @Nonnull BeanType srcMeta,
         @Nonnull Map<Object, Object> dst,
-        @Nonnull MapMeta dstMeta,
+        @Nonnull MapType dstMeta,
         @Nonnull ObjectConverter converter,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) throws Exception {

@@ -3,7 +3,9 @@ package space.sunqian.fj.object.bean;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.fj.Fj;
 import space.sunqian.fj.object.annotation.AnnotationGroup;
+import space.sunqian.fj.reflect.TypeKit;
 
 import java.beans.BeanInfo;
 import java.lang.reflect.Type;
@@ -25,7 +27,7 @@ import java.util.Map;
  * @author sunqian
  */
 @Immutable
-public interface BeanType extends DataMeta {
+public interface BeanType {
 
     /**
      * Introspects the given type and returns the {@link BeanType} using
@@ -40,6 +42,27 @@ public interface BeanType extends DataMeta {
      */
     static @Nonnull BeanType of(@Nonnull Type type) throws BeanException {
         return BeanIntrospector.defaultIntrospector().introspect(type);
+    }
+
+    /**
+     * Returns the type of the object described by this {@link BeanType}, typically an instance of {@link Class} or
+     * {@link java.lang.reflect.ParameterizedType}.
+     *
+     * @return the type of the object described by this {@link BeanType}
+     */
+    @Nonnull
+    Type genericType();
+
+    /**
+     * Returns the raw type of the {@link #genericType()}. The default implementation is:
+     * <pre>{@code
+     * return Fj.nonnull(TypeKit.getRawClass(genericType()), Object.class);
+     * }</pre>
+     *
+     * @return the raw type of the {@link #genericType()}
+     */
+    default @Nonnull Class<?> rawType() {
+        return Fj.nonnull(TypeKit.getRawClass(genericType()), Object.class);
     }
 
     /**
@@ -79,14 +102,14 @@ public interface BeanType extends DataMeta {
     @Immutable
     AnnotationGroup annotations();
 
-    @Override
-    default boolean isMapMeta() {
-        return false;
-    }
-
-    @Override
-    default boolean isObjectMeta() {
-        return true;
+    /**
+     * Returns this instance as an instance of {@link MapType}.
+     *
+     * @return this instance as an instance of {@link MapType}
+     * @throws ClassCastException if this instance is not an instance of {@link MapType}
+     */
+    default @Nonnull MapType asMapType() throws ClassCastException {
+        return (MapType) this;
     }
 
     /**

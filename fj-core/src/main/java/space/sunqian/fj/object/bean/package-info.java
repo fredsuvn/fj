@@ -2,9 +2,8 @@
  * This package provides definitions and utilities for data object meta info, including map meta and non-map object
  * meta.
  * <p>
- * The top interface for data meta info is {@link DataMeta}, and the two main sub-interfaces are {@link MapMeta} which
- * represents the meta info for map, and {@link BeanType} which represents the meta info for non-map object. Using
- * codes similar to the following to introspect:
+ * There are two main interfaces: {@link MapType} which represents the meta info for map, and {@link BeanType} which
+ * represents the meta info for non-map object. Using codes similar to the following to introspect:
  * <pre>{@code
  * // Introspect a non-map object:
  * BeanType objectMeta = BeanType.of(type);
@@ -12,18 +11,16 @@
  * Object value = objectMeta.getProperty("someProperty").getValue(inst);
  *
  * // Introspect a map:
- * MapMeta mapMeta = MapMeta.of(type);
+ * MapType mapMeta = MapType.of(type);
  * // Get the key type of the map:
  * Type keyType = mapMeta.keyType();
  * }</pre>
  * The core interfaces of this package:
  * <ul>
- *     <li>{@link DataMeta}</li>
  *     <li>{@link BeanType}</li>
  *     <li>{@link PropertyType}</li>
  *     <li>{@link BeanIntrospector}</li>
- *     <li>{@link MapMeta}</li>
- *     <li>{@link MapMetaIntrospector}</li>
+ *     <li>{@link MapType}</li>
  *     <li>{@link AbstractBeanHandler}</li>
  *     <li>{@link CommonBeanHandler}</li>
  *     <li>{@link RecordMetaHandler}(only loaded on JDK 16+)</li>

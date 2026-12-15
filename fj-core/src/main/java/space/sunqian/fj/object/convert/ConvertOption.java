@@ -12,7 +12,6 @@ import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.CharIO;
 import space.sunqian.fj.object.builder.BuilderManager;
-import space.sunqian.fj.object.bean.MapMetaIntrospector;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 
 import java.nio.charset.Charset;
@@ -60,14 +59,9 @@ public enum ConvertOption {
     NEW_INSTANCE_MODE,
 
     /**
-     * Key of {@link #objectMetaIntrospector(BeanIntrospector)}.
+     * Key of {@link #beanIntrospector(BeanIntrospector)}.
      */
-    OBJECT_META_INTROSPECTOR,
-
-    /**
-     * Key of {@link #mapMetaIntrospector(MapMetaIntrospector)}.
-     */
-    MAP_META_INTROSPECTOR,
+    BEAN_INTROSPECTOR,
 
     /**
      * Key of {@link #builderManager(BuilderManager)}.
@@ -205,62 +199,31 @@ public enum ConvertOption {
      * <p>
      * By default, {@link BeanIntrospector#defaultIntrospector()} is used.
      *
-     * @param objectMetaIntrospector the specified {@link BeanIntrospector}
+     * @param beanIntrospector the specified {@link BeanIntrospector}
      * @return an option to specify the {@link BeanIntrospector}
      */
-    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull BeanIntrospector> objectMetaIntrospector(
-        @Nonnull BeanIntrospector objectMetaIntrospector
+    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull BeanIntrospector> beanIntrospector(
+        @Nonnull BeanIntrospector beanIntrospector
     ) {
-        return Option.of(OBJECT_META_INTROSPECTOR, objectMetaIntrospector);
+        return Option.of(BEAN_INTROSPECTOR, beanIntrospector);
     }
 
     /**
      * Returns the specified {@link BeanIntrospector} from the given options, or
      * {@link BeanIntrospector#defaultIntrospector()} if the given options does not contain a
-     * {@link ConvertOption#OBJECT_META_INTROSPECTOR}.
+     * {@link ConvertOption#BEAN_INTROSPECTOR}.
      *
      * @param options the given options
      * @return the specified {@link BeanIntrospector} from the given options, or
      * {@link BeanIntrospector#defaultIntrospector()} if the given options does not contain a
-     * {@link ConvertOption#OBJECT_META_INTROSPECTOR}
+     * {@link ConvertOption#BEAN_INTROSPECTOR}
      */
-    public static @Nonnull BeanIntrospector getObjectMetaIntrospector(
+    public static @Nonnull BeanIntrospector getBeanIntrospector(
         @Nonnull Option<?, ?> @Nonnull ... options
     ) {
         return Fj.nonnull(
-            OptionKit.findValue(ConvertOption.OBJECT_META_INTROSPECTOR, options),
+            OptionKit.findValue(ConvertOption.BEAN_INTROSPECTOR, options),
             BeanIntrospector.defaultIntrospector()
-        );
-    }
-
-    /**
-     * Returns an option to specify the {@link MapMetaIntrospector}.
-     * <p>
-     * By default, {@link MapMetaIntrospector#defaultIntrospector()} is used.
-     *
-     * @param mapMetaIntrospector the specified {@link MapMetaIntrospector}
-     * @return an option to specify the {@link MapMetaIntrospector}
-     */
-    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull MapMetaIntrospector> mapMetaIntrospector(
-        @Nonnull MapMetaIntrospector mapMetaIntrospector
-    ) {
-        return Option.of(MAP_META_INTROSPECTOR, mapMetaIntrospector);
-    }
-
-    /**
-     * Returns the specified {@link MapMetaIntrospector} from the given options, or
-     * {@link MapMetaIntrospector#defaultIntrospector()} if the given options does not contain a
-     * {@link ConvertOption#MAP_META_INTROSPECTOR}.
-     *
-     * @param options the given options
-     * @return the specified {@link MapMetaIntrospector} from the given options, or
-     * {@link MapMetaIntrospector#defaultIntrospector()} if the given options does not contain a
-     * {@link ConvertOption#MAP_META_INTROSPECTOR}
-     */
-    public static @Nonnull MapMetaIntrospector getMapMetaIntrospector(@Nonnull Option<?, ?> @Nonnull ... options) {
-        return Fj.nonnull(
-            OptionKit.findValue(ConvertOption.MAP_META_INTROSPECTOR, options),
-            MapMetaIntrospector.defaultIntrospector()
         );
     }
 

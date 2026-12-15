@@ -1,142 +1,134 @@
-// package space.sunqian.fs.object.meta;
-//
-// import space.sunqian.annotation.Nonnull;
-// import space.sunqian.fs.reflect.TypeKit;
-//
-// import java.lang.reflect.ParameterizedType;
-// import java.lang.reflect.Type;
-// import java.util.Map;
-//
-// /**
-//  * Represents the {@link Type} for {@link Map}.
-//  *
-//  * @author sunqian
-//  */
-// public interface MapType extends Type {
-//
-//     /**
-//      * Returns a new {@link MapType} instance for the specified {@code mapType}, {@code keyType}, and
-//      * {@code valueType}.
-//      * The key type and value type of the {@code mapType} will be discarded. The raw type of the {@code mapType}
-//      * will be used as the {@code rawType} of the returned type. For examples:
-//      * <table>
-//      *     <tr>
-//      *         <th>Map Type</th>
-//      *         <th>Key Type</th>
-//      *         <th>Value Type</th>
-//      *         <th>Returned Type</th>
-//      *     </tr>
-//      *     <tr>
-//      *         <td>{@code Map}</td>
-//      *         <td>{@code String}</td>
-//      *         <td>{@code Integer}</td>
-//      *         <td>{@code Map<String, Integer>}</td>
-//      *     </tr>
-//      *     <tr>
-//      *         <td>{@code HashMap<Long, Integer>}</td>
-//      *         <td>{@code Long}</td>
-//      *         <td>{@code List<String>}</td>
-//      *         <td>{@code HashMap<Long, List<String>>}</td>
-//      *     </tr>
-//      * </table>
-//      *
-//      * @param mapType   the map type
-//      * @param keyType   the key type
-//      * @param valueType the value type
-//      * @return a new {@link MapType} instance
-//      * @throws IllegalArgumentException if the given map type is not a {@link Class} or a {@link ParameterizedType}
-//      */
-//     static @Nonnull MapType of(
-//         @Nonnull Type mapType,
-//         @Nonnull Type keyType,
-//         @Nonnull Type valueType
-//     ) throws IllegalArgumentException {
-//         Class<?> rawMapType = TypeKit.getRawClass(mapType);
-//         if (rawMapType == null) {
-//             throw new IllegalArgumentException("Given map type must be a Class or a ParameterizedType.");
-//         }
-//         return new MapType() {
-//             @Override
-//             public @Nonnull Type mapType() {
-//                 return mapType;
-//             }
-//
-//             @Override
-//             public @Nonnull Class<?> rawType() {
-//                 return rawMapType;
-//             }
-//
-//             @Override
-//             public @Nonnull Type keyType() {
-//                 return keyType;
-//             }
-//
-//             @Override
-//             public @Nonnull Type valueType() {
-//                 return valueType;
-//             }
-//
-//             @Override
-//             public int hashCode() {
-//                 return 31 * mapType().hashCode() + 31 * keyType().hashCode() + 31 * valueType().hashCode();
-//             }
-//
-//             @Override
-//             public boolean equals(Object obj) {
-//                 if (this == obj) {
-//                     return true;
-//                 }
-//                 if (!(obj instanceof MapType)) {
-//                     return false;
-//                 }
-//                 @SuppressWarnings("PatternVariableCanBeUsed")
-//                 MapType o = (MapType) obj;
-//                 return mapType().equals(o.mapType()) &&
-//                     keyType().equals(o.keyType()) &&
-//                     valueType().equals(o.valueType());
-//             }
-//
-//             @Override
-//             public String toString() {
-//                 return getTypeName();
-//             }
-//         };
-//     }
-//
-//     /**
-//      * Returns the type of the map itself.
-//      *
-//      * @return the type of the map itself
-//      */
-//     @Nonnull
-//     Type mapType();
-//
-//     /**
-//      * Returns the raw type of the map itself.
-//      *
-//      * @return the raw type of the map itself
-//      */
-//     @Nonnull
-//     Class<?> rawType();
-//
-//     /**
-//      * Returns the type of the key in the map.
-//      *
-//      * @return the type of the key in the map
-//      */
-//     @Nonnull
-//     Type keyType();
-//
-//     /**
-//      * Returns the type of the value in the map.
-//      *
-//      * @return the type of the value in the map
-//      */
-//     @Nonnull
-//     Type valueType();
-//
-//     @Override
-//     default String getTypeName() {
-//         return rawType().getTypeName() + "<" + keyType().getTypeName() + ", " + valueType().getTypeName() + ">";
-//     }
-// }
+package space.sunqian.fj.object.bean;
+
+import space.sunqian.annotation.Immutable;
+import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Nullable;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.reflect.TypeKit;
+
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.util.Map;
+
+/**
+ * This interface represents the meta info of a {@link Map}: it provides the key type and the value type of the map,
+ * and is created by {@link #of(Type)}.
+ * <p>
+ * A {@link MapType} has two property types: the key type named {@code key} and the value type named {@code value}.
+ * <p>
+ * Two {@link MapType}s are considered equal if, and only if their {@link #genericType()}s are equal.
+ *
+ * @author sunqian
+ */
+@Immutable
+public interface MapType {
+
+    /**
+     * Returns the {@link MapType} for the given type.
+     *
+     * @param type the given type, must be a {@link Map} type
+     * @return the {@link MapType} for the given type
+     * @throws BeanException if the given type is not a {@link Map} type
+     */
+    static @Nonnull MapType of(@Nonnull Type type) throws BeanException {
+        return MapTypeBack.of(type);
+    }
+
+    /**
+     * Returns the type described by this {@link MapType}, typically an instance of {@link Class} or
+     * {@link ParameterizedType}.
+     *
+     * @return the type described by this {@link MapType}
+     */
+    @Nonnull
+    Type genericType();
+
+    /**
+     * Returns the raw type of the {@link #genericType()}. The default implementation is:
+     * <pre>{@code
+     * return Fj.nonnull(TypeKit.getRawClass(genericType()), Object.class);
+     * }</pre>
+     *
+     * @return the raw type of the {@link #genericType()}
+     */
+    default @Nonnull Class<?> rawType() {
+        return Fj.nonnull(TypeKit.getRawClass(genericType()), Object.class);
+    }
+
+    /**
+     * Returns the key type of this map type.
+     *
+     * @return the key type of this map type
+     */
+    @Nonnull
+    Type keyType();
+
+    /**
+     * Returns the value type of this map type.
+     *
+     * @return the value type of this map type
+     */
+    @Nonnull
+    Type valueType();
+
+    /**
+     * Returns an immutable map containing the property types of this map type. The key type is named {@code key} and
+     * the value type is named {@code value}.
+     *
+     * @return an immutable map containing the property types of this map type
+     */
+    @Nonnull
+    @Immutable
+    Map<@Nonnull String, @Nonnull PropertyTypeBase> propertyTypes();
+
+    /**
+     * Returns the property type with the specified name in this map type. The name is {@code key} or {@code value}.
+     *
+     * @param name the name of the property type, {@code key} or {@code value}
+     * @return the property type with the specified name, or {@code null} if not found
+     */
+    default @Nullable PropertyTypeBase getPropertyType(@Nonnull String name) {
+        return propertyTypes().get(name);
+    }
+
+    /**
+     * Returns this instance as an instance of {@link BeanType}.
+     *
+     * @return this instance as an instance of {@link BeanType}
+     * @throws ClassCastException if this instance is not an instance of {@link BeanType}
+     */
+    default @Nonnull BeanType asBeanType() throws ClassCastException {
+        return (BeanType) this;
+    }
+
+    /**
+     * Returns whether this {@link MapType} is equal to the other {@link MapType}. They are considered equal if, and
+     * only if their {@link #genericType()}s are equal.
+     *
+     * @param other the other {@link MapType}
+     * @return whether this {@link MapType} is equal to the other {@link MapType}
+     */
+    boolean equals(Object other);
+
+    /**
+     * Returns the hash code of this {@link MapType}. The hash code is generated via {@link #genericType()} like the
+     * following code:
+     * <pre>{@code
+     * return genericType().hashCode();
+     * }</pre>
+     *
+     * @return the hash code of this {@link MapType}
+     */
+    int hashCode();
+
+    /**
+     * Returns a string representation of this {@link MapType}. The string is generated like the following code:
+     * <pre>{@code
+     * return genericType().getTypeName();
+     * }</pre>
+     *
+     * @return a string representation of this {@link MapType}
+     */
+    @Nonnull
+    String toString();
+}

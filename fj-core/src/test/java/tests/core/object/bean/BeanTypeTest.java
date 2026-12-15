@@ -22,6 +22,7 @@ import space.sunqian.fj.object.bean.BeanException;
 import space.sunqian.fj.object.bean.BeanKit;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.bean.MapType;
 import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.object.bean.PropertyTypeBase;
 import space.sunqian.fj.object.bean.handlers.CommonBeanHandler;
@@ -53,7 +54,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class BeanTypeTest {
 
     private TestData<CharSequence, String> testDataInstance;
-    private BeanType testDataMeta;
+    private BeanType testBeanType;
     private Field strField;
     private Field iField;
     private Field strArrayField;
@@ -77,7 +78,7 @@ public class BeanTypeTest {
     @BeforeEach
     public void setUp() throws Exception {
         Type type = new TypeRef<TestData<CharSequence, String>>() {}.type();
-        testDataMeta = BeanType.of(type);
+        testBeanType = BeanType.of(type);
         testDataInstance = new TestData<>();
 
         strField = TestData.class.getDeclaredField("str");
@@ -101,27 +102,26 @@ public class BeanTypeTest {
         bbGetter = TestData.class.getDeclaredMethod("isBb");
         BBGetter = TestData.class.getDeclaredMethod("isBB");
 
-        assertSame(AnnotationGroup.empty(), testDataMeta.annotations());
+        assertSame(AnnotationGroup.empty(), testBeanType.annotations());
     }
 
     @Test
-    public void testObjectMetaBasicProperties() throws Exception {
-        assertSame(testDataMeta.introspector(), BeanIntrospector.defaultIntrospector());
-        assertEquals(testDataMeta.genericType(), new TypeRef<TestData<CharSequence, String>>() {}.type());
-        assertEquals(TestData.class, testDataMeta.rawType());
-        assertTrue(testDataMeta.isObjectMeta());
-        assertFalse(testDataMeta.isMapMeta());
-        assertSame(testDataMeta.asObjectMeta(), testDataMeta);
-        assertThrows(ClassCastException.class, testDataMeta::asMapMeta);
+    public void testBeanTypeBasicProperties() throws Exception {
+        assertSame(testBeanType.introspector(), BeanIntrospector.defaultIntrospector());
+        assertEquals(testBeanType.genericType(), new TypeRef<TestData<CharSequence, String>>() {}.type());
+        assertEquals(TestData.class, testBeanType.rawType());
+        assertTrue(testBeanType instanceof BeanType);
+        assertFalse(testBeanType instanceof MapType);
+        assertThrows(ClassCastException.class, () -> testBeanType.asMapType());
         assertEquals(
-            testDataMeta.properties().keySet(),
+            testBeanType.properties().keySet(),
             SetKit.toSet("str", "i", "strArray", "t", "UU", "class", "b", "bb", "BB")
         );
-        printFor("BeanType toString", testDataMeta);
+        printFor("BeanType toString", testBeanType);
         assertEquals(
-            testDataMeta.toString(),
-            testDataMeta.genericType().getTypeName() + "{" +
-                testDataMeta.properties().values().stream()
+            testBeanType.toString(),
+            testBeanType.genericType().getTypeName() + "{" +
+                testBeanType.properties().values().stream()
                     .map(PropertyType::toString)
                     .collect(Collectors.joining(", "))
                 + "}"
@@ -129,7 +129,7 @@ public class BeanTypeTest {
     }
 
     @Test
-    public void testObjectMetaInstanceInitialState() {
+    public void testBeanTypeInstanceInitialState() {
         assertNull(testDataInstance.str);
         assertEquals(0, testDataInstance.i);
         assertNull(testDataInstance.strArray);
@@ -138,9 +138,9 @@ public class BeanTypeTest {
     }
 
     @Test
-    public void testObjectMetaPropertyStr() throws Exception {
-        PropertyType str = testDataMeta.getProperty("str");
-        verifyPropertyBasic(str, testDataMeta, "str", String.class, String.class);
+    public void testBeanTypePropertyStr() throws Exception {
+        PropertyType str = testBeanType.getProperty("str");
+        verifyPropertyBasic(str, testBeanType, "str", String.class, String.class);
         assertEquals(str.field(), strField);
         assertEquals(str.getterMethod(), strGetter);
         assertEquals(str.setterMethod(), strSetter);
@@ -152,9 +152,9 @@ public class BeanTypeTest {
     }
 
     @Test
-    public void testObjectMetaPropertyI() throws Exception {
-        PropertyType i = testDataMeta.getProperty("i");
-        verifyPropertyBasic(i, testDataMeta, "i", int.class, int.class);
+    public void testBeanTypePropertyI() throws Exception {
+        PropertyType i = testBeanType.getProperty("i");
+        verifyPropertyBasic(i, testBeanType, "i", int.class, int.class);
         assertEquals(i.field(), iField);
         assertEquals(i.getterMethod(), iGetter);
         assertNull(i.setterMethod());
@@ -165,9 +165,9 @@ public class BeanTypeTest {
     }
 
     @Test
-    public void testObjectMetaPropertyStrArray() throws Exception {
-        PropertyType strArray = testDataMeta.getProperty("strArray");
-        verifyPropertyBasic(strArray, testDataMeta, "strArray", String[].class, String[].class);
+    public void testBeanTypePropertyStrArray() throws Exception {
+        PropertyType strArray = testBeanType.getProperty("strArray");
+        verifyPropertyBasic(strArray, testBeanType, "strArray", String[].class, String[].class);
         assertEquals(strArray.field(), strArrayField);
         assertNull(strArray.getterMethod());
         assertEquals(strArray.setterMethod(), strArraySetter);
@@ -179,9 +179,9 @@ public class BeanTypeTest {
     }
 
     @Test
-    public void testObjectMetaPropertyT() throws Exception {
-        PropertyType t = testDataMeta.getProperty("t");
-        verifyPropertyBasic(t, testDataMeta, "t", CharSequence.class, CharSequence.class);
+    public void testBeanTypePropertyT() throws Exception {
+        PropertyType t = testBeanType.getProperty("t");
+        verifyPropertyBasic(t, testBeanType, "t", CharSequence.class, CharSequence.class);
         assertEquals(t.field(), tField);
         assertEquals(t.getterMethod(), tGetter);
         assertEquals(t.setterMethod(), tSetter);
@@ -193,9 +193,9 @@ public class BeanTypeTest {
     }
 
     @Test
-    public void testObjectMetaPropertyUU() throws Exception {
-        PropertyType UU = testDataMeta.getProperty("UU");
-        verifyPropertyBasic(UU, testDataMeta, "UU", String.class, String.class);
+    public void testBeanTypePropertyUU() throws Exception {
+        PropertyType UU = testBeanType.getProperty("UU");
+        verifyPropertyBasic(UU, testBeanType, "UU", String.class, String.class);
         assertNull(UU.field());
         assertEquals(UU.getterMethod(), uGetter);
         assertEquals(UU.setterMethod(), uSetter);
@@ -207,9 +207,9 @@ public class BeanTypeTest {
     }
 
     @Test
-    public void testObjectMetaPropertyClass() throws Exception {
-        PropertyType classProp = testDataMeta.getProperty("class");
-        assertSame(classProp.owner(), testDataMeta);
+    public void testBeanTypePropertyClass() throws Exception {
+        PropertyType classProp = testBeanType.getProperty("class");
+        assertSame(classProp.owner(), testBeanType);
         assertEquals("class", classProp.name());
         assertEquals(classProp.genericType(), new TypeRef<Class<?>>() {}.type());
         assertEquals(Class.class, classProp.rawType());
@@ -222,37 +222,37 @@ public class BeanTypeTest {
     }
 
     @Test
-    public void testObjectMetaPropertyB() throws Exception {
-        PropertyType b = testDataMeta.getProperty("b");
-        verifyBooleanProperty(b, testDataMeta, "b", bField, bGetter, testDataInstance);
+    public void testBeanTypePropertyB() throws Exception {
+        PropertyType b = testBeanType.getProperty("b");
+        verifyBooleanProperty(b, testBeanType, "b", bField, bGetter, testDataInstance);
     }
 
     @Test
-    public void testObjectMetaPropertyBb() throws Exception {
-        PropertyType bb = testDataMeta.getProperty("bb");
-        verifyBooleanProperty(bb, testDataMeta, "bb", bbField, bbGetter, testDataInstance);
+    public void testBeanTypePropertyBb() throws Exception {
+        PropertyType bb = testBeanType.getProperty("bb");
+        verifyBooleanProperty(bb, testBeanType, "bb", bbField, bbGetter, testDataInstance);
     }
 
     @Test
-    public void testObjectMetaPropertyBB() throws Exception {
-        PropertyType BB = testDataMeta.getProperty("BB");
-        verifyBooleanProperty(BB, testDataMeta, "BB", BBField, BBGetter, testDataInstance);
+    public void testBeanTypePropertyBB() throws Exception {
+        PropertyType BB = testBeanType.getProperty("BB");
+        verifyBooleanProperty(BB, testBeanType, "BB", BBField, BBGetter, testDataInstance);
     }
 
     @Test
-    public void testObjectMetaErrorType() {
+    public void testBeanTypeErrorType() {
         assertThrows(BeanException.class, () -> BeanType.of(TestData.class.getTypeParameters()[0]));
     }
 
     @Test
-    public void testObjectMetaRawType() {
+    public void testBeanTypeRawType() {
         BeanType raw = BeanType.of(TestData.class);
         assertEquals(raw.getProperty("t").genericType(), TestData.class.getTypeParameters()[0]);
         assertEquals(raw.getProperty("UU").genericType(), TestData.class.getTypeParameters()[1]);
     }
 
     @Test
-    public void testObjectMetaPublicField() throws Exception {
+    public void testBeanTypePublicField() throws Exception {
         BeanType publicFieldMeta = BeanType.of(ForPublicFiled.class);
         assertEquals(
             ForPublicFiled.class.getField("publicField"),
@@ -261,7 +261,7 @@ public class BeanTypeTest {
     }
 
     @Test
-    public void testObjectMetaEqualHashCode() throws Exception {
+    public void testBeanTypeEqualHashCode() throws Exception {
         BeanType a1 = BeanType.of(A.class);
         BeanType a2 = BeanType.of(A.class);
         BeanType b1 = BeanType.of(B.class);
@@ -316,19 +316,19 @@ public class BeanTypeTest {
 
         {
             // Test same owner instance
-            PropertyType p1 = new TestPropertyMeta(a1, "prop");
-            PropertyType p2 = new TestPropertyMeta(a1, "prop");
+            PropertyType p1 = new TestPropertyType(a1, "prop");
+            PropertyType p2 = new TestPropertyType(a1, "prop");
             assertTrue(BeanKit.equals(p1, p2));
         }
     }
 
     @Test
-    public void testObjectMetaIntrospector() throws Exception {
+    public void testBeanTypeIntrospector() throws Exception {
         assertSame(BeanIntrospector.defaultIntrospector(), BeanIntrospector.defaultIntrospector());
-        testObjectMetaIntrospectorWithHandler(BeanIntrospector.defaultIntrospector());
+        testBeanTypeIntrospectorWithHandler(BeanIntrospector.defaultIntrospector());
     }
 
-    private void testObjectMetaIntrospectorWithHandler(BeanIntrospector introspector) throws Exception {
+    private void testBeanTypeIntrospectorWithHandler(BeanIntrospector introspector) throws Exception {
         BeanIntrospector preIntrospector = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(), new PreHandler(), introspector.asHandler()
         );
@@ -355,13 +355,13 @@ public class BeanTypeTest {
     }
 
     @Test
-    public void testObjectMetaCachedIntrospector() {
+    public void testBeanTypeCachedIntrospector() {
         BeanIntrospector objectIntrospector = BeanIntrospector.newIntrospector(SimpleCache.ofStrong(), BeanIntrospector.defaultIntrospector().asHandler());
         assertSame(objectIntrospector.introspect(A.class), objectIntrospector.introspect(A.class));
     }
 
     @Test
-    public void testObjectMetaAnnotation() {
+    public void testBeanTypeAnnotation() {
         BeanType meta = BeanType.of(ForAnnotation.class);
         testAnnotationProp1(meta);
         testAnnotationProp2(meta);
@@ -677,12 +677,12 @@ public class BeanTypeTest {
     public @interface Ann03 {
     }
 
-    private static final class TestPropertyMeta implements PropertyType {
+    private static final class TestPropertyType implements PropertyType {
 
         private final BeanType owner;
         private final String name;
 
-        public TestPropertyMeta(BeanType owner, String name) {
+        public TestPropertyType(BeanType owner, String name) {
             this.owner = owner;
             this.name = name;
         }

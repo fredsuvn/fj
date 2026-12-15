@@ -3,12 +3,9 @@ package space.sunqian.fj.object.pool;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -163,62 +160,48 @@ final class SimplePoolImpl<T> implements SimplePool<T> {
     }
 
     @Override
-    public synchronized void close() {
+    public synchronized @Nonnull Map<T, ? extends @Nullable Throwable> close() {
         if (closed) {
-            return;
+            return Collections.emptyMap();
         }
 
+        Map<T, Throwable> result = new IdentityHashMap<>();
         try {
             Iterator<Map.Entry<T, Status>> idleIt = idleMap.entrySet().iterator();
             while (idleIt.hasNext()) {
                 Map.Entry<T, Status> entry = idleIt.next();
                 T obj = entry.getKey();
-                try {
-                    destroyer.accept(obj);
-                    idleIt.remove();
-                    totalSize--;
-                } catch (Exception e) {
-                    // do nothing
-                }
+                result.put(obj, destroy(obj));
+                idleIt.remove();
+                totalSize--;
+            }
+            Iterator<Map.Entry<T, Status>> activeIt = activeMap.entrySet().iterator();
+            while (activeIt.hasNext()) {
+                Map.Entry<T, Status> entry = activeIt.next();
+                T obj = entry.getKey();
+                result.put(obj, destroy(obj));
+                activeIt.remove();
+                totalSize--;
             }
         } finally {
             totalSize = 0;
             closed = true;
         }
+        return result;
     }
 
-    @Override
-    public @Nonnull Map<T, ? extends @Nonnull Throwable> closeAll() {
-        close();
-        List<T> unreleasedObjects = unreleasedObjects();
-        if (unreleasedObjects.isEmpty()) {
-            return Collections.emptyMap();
+    private @Nullable Throwable destroy(@Nonnull T obj) {
+        try {
+            destroyer.accept(obj);
+            return null;
+        } catch (Throwable e) {
+            return e;
         }
-        Map<T, Throwable> map = new LinkedHashMap<>(unreleasedObjects.size());
-        for (T obj : unreleasedObjects) {
-            try {
-                destroyer.accept(obj);
-            } catch (Throwable e) {
-                map.put(obj, e);
-            }
-        }
-        return map;
     }
 
     @Override
     public boolean isClosed() {
         return closed;
-    }
-
-    @Override
-    public synchronized @Nonnull List<T> unreleasedObjects() {
-        if (!closed) {
-            return Collections.emptyList();
-        }
-        List<T> list = new ArrayList<>(totalSize);
-        list.addAll(idleMap.keySet());
-        list.addAll(activeMap.keySet());
-        return list;
     }
 
     @Override

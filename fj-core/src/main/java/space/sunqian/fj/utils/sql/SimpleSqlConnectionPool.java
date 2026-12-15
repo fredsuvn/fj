@@ -9,8 +9,6 @@ import space.sunqian.fj.object.pool.SimplePool;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.time.Duration;
-import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -76,24 +74,6 @@ public interface SimpleSqlConnectionPool extends SimplePool<Connection> {
     void clean() throws SqlRuntimeException;
 
     /**
-     * Closes the pool. The idle connections will be closed, but the active connections will not be closed. If this
-     * process is failed, no error thrown, and the pool will be in a closed state. The {@link #unreleasedObjects()} will
-     * return the list of unreleased connections, including idle connections and active connections.
-     */
-    @Override
-    void close();
-
-    /**
-     * Closes the pool and closes all connections, including idle and active connections. Returns a {@link Map}
-     * containing connections that were not closed normally due to an exception. If there is no error occurs during the
-     * close processing, an empty {@link Map} will be returned.
-     *
-     * @return a {@link Map} containing connections that were not closed normally due to an exception
-     */
-    @Override
-    @Nonnull
-    Map<@Nonnull Connection, ? extends @Nonnull Throwable> closeAll();
-
     /**
      * Returns {@code true} if this pool is closed, {@code false} otherwise.
      *
@@ -138,16 +118,6 @@ public interface SimpleSqlConnectionPool extends SimplePool<Connection> {
      */
     @Override
     boolean release(@Nonnull Connection obj) throws SqlRuntimeException;
-
-    /**
-     * Returns the list of unreleased connections after the pool is closed, including idle connections and active
-     * connections. If the pool is not closed, this method will return an empty list.
-     *
-     * @return the list of unreleased connections after the pool is closed, or an empty list if the pool is not closed
-     */
-    @Override
-    @Nonnull
-    List<@Nonnull Connection> unreleasedObjects();
 
     /**
      * Factory interface for creating database connections.

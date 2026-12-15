@@ -1,13 +1,11 @@
 package space.sunqian.fj.object.pool;
 
-import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 
 import java.time.Duration;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -23,8 +21,8 @@ import java.util.function.Supplier;
  *     active object to idle state;</li>
  * </ul>
  * <p>
- * If the pool is closed due to some exception, the {@link #unreleasedObjects()} can be still invoked to get the list of
- * unreleased objects.
+ * Closing the pool destroys all objects and returns the unreleased objects with the exceptions thrown while destroying
+ * them.
  * <p>
  * This interface extends {@link Supplier}, so it can be used as a supplier of objects.
  *
@@ -47,9 +45,8 @@ public interface SimplePool<T> extends Supplier<T> {
     /**
      * Gets an object from the pool, or {@code null} if no object is available.
      * <p>
-     * If any exception occurs during this operation, {@link #close()} will be invoked to close this pool and the
-     * {@link #unreleasedObjects()} will return the list of unreleased objects, including idle objects and active
-     * objects.
+     * If any exception occurs during this operation, {@link #close()} will be invoked to close this pool and destroy
+     * all unreleased objects.
      *
      * @return the object from the pool, or {@code null} if no object is available
      * @throws ObjectPoolException if failed to get object
@@ -63,9 +60,8 @@ public interface SimplePool<T> extends Supplier<T> {
      * {@code false} otherwise. If the object is not acquired from this pool, this method will do nothing just return
      * {@code false}.
      * <p>
-     * If any exception occurs during the release process, {@link #close()} will be invoked to close this pool and the
-     * {@link #unreleasedObjects()} will return the list of unreleased objects, including idle objects and active
-     * objects.
+     * If any exception occurs during the release process, {@link #close()} will be invoked to close this pool and
+     * destroy all unreleased objects.
      *
      * @param obj the given active object to release
      * @return {@code true} if the object is released successfully, {@code false} otherwise
@@ -78,30 +74,23 @@ public interface SimplePool<T> extends Supplier<T> {
      * size and the idle objects count is over or less than the core size, removing idle objects or adding new prepared
      * objects up to the core size. The active objects will not be cleaned.
      * <p>
-     * If any exception occurs during the clean process, {@link #close()} will be invoked to close this pool and the
-     * {@link #unreleasedObjects()} will return the list of unreleased objects, including idle objects and active
-     * objects.
+     * If any exception occurs during the clean process, {@link #close()} will be invoked to close this pool and
+     * destroy all unreleased objects.
      *
      * @throws ObjectPoolException if any exception occurs during the clean process
      */
     void clean() throws ObjectPoolException;
 
     /**
-     * Closes the pool. The idle objects will be destroyed, but the active objects will not be destroyed. If this
-     * process is failed, no error thrown, and the pool will be in a closed state. The {@link #unreleasedObjects()} will
-     * return the list of unreleased objects, including idle objects and active objects.
-     */
-    void close();
-
-    /**
      * Closes the pool and destroys all objects, including idle and active objects. Returns a {@link Map} containing
-     * objects that were not destroyed normally due to an exception. If there is no error occurs during the close
-     * processing, an empty {@link Map} will be returned.
+     * every unreleased object: the value is the exception thrown while destroying the object, or {@code null} if the
+     * object was destroyed normally. If the pool is already closed, an empty {@link Map} will be returned.
      *
-     * @return a {@link Map} containing objects that were not destroyed normally due to an exception
+     * @return a {@link Map} containing every unreleased object with the exception thrown while destroying it, or an
+     * empty {@link Map} if the pool is already closed
      */
     @Nonnull
-    Map<@Nonnull T, ? extends @Nonnull Throwable> closeAll();
+    Map<@Nonnull T, ? extends @Nullable Throwable> close();
 
     /**
      * Returns whether the pool is closed.
@@ -109,16 +98,6 @@ public interface SimplePool<T> extends Supplier<T> {
      * @return {@code true} if the pool is closed, {@code false} otherwise
      */
     boolean isClosed();
-
-    /**
-     * Returns the list of unreleased objects after the pool is closed, including idle objects and active objects. If
-     * the pool is not closed, this method will return an empty list.
-     *
-     * @return the list of unreleased objects after the pool is closed, or an empty list if the pool is not closed
-     */
-    @Nonnull
-    @Immutable
-    List<@Nonnull T> unreleasedObjects();
 
     /**
      * Returns the number of objects in the pool.
@@ -255,8 +234,8 @@ public interface SimplePool<T> extends Supplier<T> {
         }
 
         /**
-         * Builds a {@link SimplePool} instance. If some exception occurs during the initialization, a closed pool with
-         * unreleased objects (if any) will be returned.
+         * Builds a {@link SimplePool} instance. If some exception occurs during the initialization, a closed pool will
+         * be returned.
          *
          * @param <T1> the type of objects in the pool, it is used to pass the generic type in method-chaining
          * @return the built {@link SimplePool} instance
