@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
  *
  * @author sunqian
  */
-public class DIKit {
+public final class DIKit {
 
     /**
      * Checks whether the cycle dependencies exist in the given component.

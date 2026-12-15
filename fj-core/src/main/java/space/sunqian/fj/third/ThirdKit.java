@@ -7,7 +7,7 @@ import space.sunqian.annotation.Nonnull;
  *
  * @author sunqian
  */
-public class ThirdKit {
+public final class ThirdKit {
 
     /**
      * Returns the fully qualified name of third-party utilities.

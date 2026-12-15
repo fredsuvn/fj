@@ -14,7 +14,7 @@ import java.util.Objects;
  *
  * @author sunqian
  */
-public class DynamicKit {
+public final class DynamicKit {
 
     /**
      * Returns the bytecode of the specified class. The class file needs to be in the classpath.

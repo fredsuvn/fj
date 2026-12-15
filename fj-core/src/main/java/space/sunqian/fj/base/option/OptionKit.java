@@ -14,7 +14,7 @@ import java.util.Objects;
  *
  * @author sunqian
  */
-public class OptionKit {
+public final class OptionKit {
 
     /**
      * Returns the first {@link Option} whose key equals the given key, or {@code null} if none matches. The result is

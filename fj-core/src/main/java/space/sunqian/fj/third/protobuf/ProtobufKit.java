@@ -8,7 +8,7 @@ import space.sunqian.fj.reflect.ClassKit;
  *
  * @author sunqian
  */
-public class ProtobufKit {
+public final class ProtobufKit {
 
     /**
      * Returns whether the {@code Protocol Buffers} is available on the current runtime environment.

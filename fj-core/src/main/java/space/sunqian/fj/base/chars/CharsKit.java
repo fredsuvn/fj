@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
  *
  * @author sunqian
  */
-public class CharsKit {
+public final class CharsKit {
 
     /**
      * Charset: UTF-8.

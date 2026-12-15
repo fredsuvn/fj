@@ -13,7 +13,7 @@ import java.nio.channels.ReadableByteChannel;
  *
  * @author sunqian
  */
-public class PropertiesKit {
+public final class PropertiesKit {
 
     /**
      * Loads properties from the given byte array, using {@link CharsKit#defaultCharset()}.

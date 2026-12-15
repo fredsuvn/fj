@@ -22,7 +22,7 @@ import java.util.Objects;
  *
  * @author sunqian
  */
-public class JvmKit {
+public final class JvmKit {
 
     /**
      * Returns a description of current JVM, in format of: {@code [JVM name]:[JVM version]:[Java version]}.

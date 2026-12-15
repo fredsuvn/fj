@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
  *
  * @author sunqian
  */
-public class FutureKit {
+public final class FutureKit {
 
     /**
      * Gets the result of the future by {@link Future#get()}.

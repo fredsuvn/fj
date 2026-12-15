@@ -16,7 +16,7 @@ import java.util.Map;
  *
  * @author sunqian
  */
-public class HttpKit {
+public final class HttpKit {
 
     private static final @Nonnull HttpCaller DEFAULT_CALLER = HttpCaller.newHttpCaller();
 

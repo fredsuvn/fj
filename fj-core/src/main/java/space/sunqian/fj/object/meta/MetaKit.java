@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
  *
  * @author sunqian
  */
-public class MetaKit {
+public final class MetaKit {
 
     /**
      * The implementation of {@link ObjectMeta#equals(Object)}, and it works in conjunction with

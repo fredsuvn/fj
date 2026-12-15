@@ -16,7 +16,7 @@ import java.util.Objects;
  *
  * @author sunqian
  */
-public class ObjectKit {
+public final class ObjectKit {
 
     /**
      * Returns whether the given objects are equal. If the given objects are arrays, uses {@code Arrays.equals} or

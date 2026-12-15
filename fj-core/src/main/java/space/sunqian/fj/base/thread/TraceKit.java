@@ -10,7 +10,7 @@ import java.lang.reflect.Method;
  *
  * @author sunqian
  */
-public class TraceKit {
+public final class TraceKit {
 
     /**
      * Returns the frame that calls the given method in the given stack trace.

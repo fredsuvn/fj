@@ -17,7 +17,7 @@ import java.util.Set;
  *
  * @author sunqian
  */
-public class ResKit {
+public final class ResKit {
 
     /**
      * Returns the resource url of the given resource path. This method searches the resource in the classpath, and

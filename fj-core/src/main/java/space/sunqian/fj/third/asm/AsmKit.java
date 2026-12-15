@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * @author sunqian
  */
 @Internal
-public class AsmKit {
+public final class AsmKit {
 
     /**
      * The internal name of {@link Object}.

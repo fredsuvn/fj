@@ -8,7 +8,7 @@ import space.sunqian.annotation.Nullable;
  *
  * @author sunqian
  */
-public class EnumKit {
+public final class EnumKit {
 
     /**
      * Returns the enum constant of the given type with the given name, or {@code null} if no such constant exists.

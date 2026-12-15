@@ -17,7 +17,7 @@ import java.lang.annotation.Annotation;
  *
  * @author sunqian
  */
-public class ConvertKit {
+public final class ConvertKit {
 
     // /**
     //  * Returns a {@link Option} of {@link DateFormatter} for the given {@link DatePattern}. This method is based on a

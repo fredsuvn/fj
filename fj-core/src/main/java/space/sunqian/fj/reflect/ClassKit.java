@@ -23,7 +23,7 @@ import java.util.Objects;
  *
  * @author sunqian
  */
-public class ClassKit {
+public final class ClassKit {
 
     /**
      * Returns the field of the specified name from the given class, or {@code null} if not found. This method first

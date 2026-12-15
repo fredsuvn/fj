@@ -5,7 +5,7 @@ package space.sunqian.fj.base.logging;
  *
  * @author sunqian
  */
-public class LogKit {
+public final class LogKit {
 
     private LogKit() {
     }

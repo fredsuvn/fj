@@ -5,7 +5,7 @@ package space.sunqian.fj.utils;
  *
  * @author sunqian
  */
-public class UtilKit {
+public final class UtilKit {
 
     private UtilKit() {
     }

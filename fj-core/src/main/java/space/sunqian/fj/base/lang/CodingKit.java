@@ -15,7 +15,7 @@ import java.util.function.Function;
  *
  * @author sunqian
  */
-public class CodingKit {
+public final class CodingKit {
 
     /**
      * Adds the given value to the given target when possible, and returns the result.

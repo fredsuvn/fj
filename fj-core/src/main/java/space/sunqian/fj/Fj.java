@@ -53,7 +53,7 @@ import java.util.stream.Stream;
  *
  * @author sunqian
  */
-public class Fj {
+public final class Fj {
 
     /**
      * Name of this lib.

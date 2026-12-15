@@ -15,7 +15,7 @@ import java.util.Objects;
  *
  * @author sunqian
  */
-public class StringKit {
+public final class StringKit {
 
     /**
      * Returns whether the given string is {@code null} or empty.

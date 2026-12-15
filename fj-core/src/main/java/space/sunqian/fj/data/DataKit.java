@@ -5,7 +5,7 @@ package space.sunqian.fj.data;
  *
  * @author sunqian
  */
-public class DataKit {
+public final class DataKit {
 
     private DataKit() {
     }

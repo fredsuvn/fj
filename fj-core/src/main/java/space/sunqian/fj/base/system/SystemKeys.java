@@ -13,7 +13,7 @@ import java.util.Set;
  * @see System#getProperties()
  * @see System#getProperty(String)
  */
-public class SystemKeys {
+public final class SystemKeys {
 
     /**
      * java.version: Java Runtime Environment version.

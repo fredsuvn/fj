@@ -19,7 +19,7 @@ import java.util.function.Supplier;
  *
  * @author sunqian
  */
-public class FjLoader {
+public final class FjLoader {
 
     /**
      * This method is used to load the corresponding version of service implementation based on the currently running

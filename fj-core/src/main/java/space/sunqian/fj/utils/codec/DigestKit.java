@@ -12,7 +12,7 @@ import java.security.MessageDigest;
  *
  * @author sunqian
  */
-public class DigestKit {
+public final class DigestKit {
 
     /**
      * Returns a new {@link ByteTransformer} instance for the specified {@link MessageDigest}. The transformer uses

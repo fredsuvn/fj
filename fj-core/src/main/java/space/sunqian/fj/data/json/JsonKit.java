@@ -16,7 +16,7 @@ import java.nio.channels.WritableByteChannel;
  *
  * @author sunqian
  */
-public class JsonKit {
+public final class JsonKit {
 
     /**
      * Returns a string formatted by {@link JsonFormatter#defaultFormatter()} of the given data.

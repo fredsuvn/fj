@@ -7,7 +7,7 @@ import space.sunqian.annotation.Nonnull;
  *
  * @author sunqian
  */
-public class OSKit {
+public final class OSKit {
 
     /**
      * Returns whether the current OS is {@code Windows}.

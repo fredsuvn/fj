@@ -10,7 +10,7 @@ import java.io.StringWriter;
  *
  * @author sunqian
  */
-public class ThrowKit {
+public final class ThrowKit {
 
     /**
      * Returns the stack trace of the given throwable as a string, in the same format as

@@ -18,7 +18,7 @@ import java.util.Arrays;
  *
  * @author sunqian
  */
-public class Base64Kit {
+public final class Base64Kit {
 
     /**
      * Returns a {@code base64} encoder with padding mode. This method is equivalent to {@code encoder(false, true)}.

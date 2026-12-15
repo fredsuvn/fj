@@ -11,7 +11,7 @@ import java.math.BigInteger;
  *
  * @author sunqian
  */
-public class NumberKit {
+public final class NumberKit {
 
     /**
      * Default format pattern: "#.00".

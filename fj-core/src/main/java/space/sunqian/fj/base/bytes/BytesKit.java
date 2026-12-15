@@ -10,7 +10,7 @@ import java.nio.ByteBuffer;
  *
  * @author sunqian
  */
-public class BytesKit {
+public final class BytesKit {
 
     private static final byte @Nonnull [] EMPTY = new byte[0];
     private static final @Nonnull ByteBuffer EMPTY_BUFFER = ByteBuffer.wrap(EMPTY);

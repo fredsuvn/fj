@@ -10,7 +10,7 @@ import java.time.Duration;
  *
  * @author sunqian
  */
-public class ThreadKit {
+public final class ThreadKit {
 
     /**
      * Sleeps the current thread for the given milliseconds.

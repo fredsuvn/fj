@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
  *
  * @author sunqian
  */
-public class NetKit {
+public final class NetKit {
 
     /**
      * The IP address: {@code 255.255.255.255}. This is the default broadcast IP.

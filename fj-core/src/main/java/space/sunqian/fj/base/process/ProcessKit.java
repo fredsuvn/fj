@@ -9,7 +9,7 @@ import space.sunqian.fj.io.IORuntimeException;
  *
  * @author sunqian
  */
-public class ProcessKit {
+public final class ProcessKit {
 
     /**
      * Starts a new process with the specified command, returns the process.

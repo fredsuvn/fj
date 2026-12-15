@@ -19,7 +19,7 @@ import java.util.Set;
  *
  * @author sunqian
  */
-public class ProxyKit {
+public final class ProxyKit {
 
     /**
      * Returns a map that contains all proxiable methods of the given class and interfaces. Its keys are the specified

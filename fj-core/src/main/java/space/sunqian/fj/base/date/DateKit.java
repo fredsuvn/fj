@@ -14,7 +14,7 @@ import java.util.Date;
  *
  * @author sunqian
  */
-public class DateKit {
+public final class DateKit {
 
     /**
      * Default format pattern: "yyyy-MM-dd HH:mm:ss.SSS".

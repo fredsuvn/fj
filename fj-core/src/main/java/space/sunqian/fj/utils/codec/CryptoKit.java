@@ -13,7 +13,7 @@ import java.nio.ByteBuffer;
  *
  * @author sunqian
  */
-public class CryptoKit {
+public final class CryptoKit {
 
     /**
      * Returns a new {@link ByteTransformer} instance for the specified {@link Cipher}. The transformer uses

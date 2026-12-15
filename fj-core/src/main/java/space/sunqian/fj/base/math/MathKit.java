@@ -5,7 +5,7 @@ package space.sunqian.fj.base.math;
  *
  * @author sunqian
  */
-public class MathKit {
+public final class MathKit {
 
     /**
      * Returns the maximum value of given three numbers.

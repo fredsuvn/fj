@@ -7,7 +7,7 @@ import space.sunqian.annotation.Nonnull;
  *
  * @author sunqian
  */
-public class TcpKit {
+public final class TcpKit {
 
     static void channelOpen(@Nonnull TcpServerHandler handler, @Nonnull TcpContext context) {
         try {

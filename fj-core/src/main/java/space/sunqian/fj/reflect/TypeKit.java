@@ -34,7 +34,7 @@ import java.util.stream.Stream;
  *
  * @author sunqian
  */
-public class TypeKit {
+public final class TypeKit {
 
     /**
      * Returns {@code true} if the given type is a {@link Class}, {@code false} otherwise.

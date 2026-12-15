@@ -13,7 +13,7 @@ import java.util.Map;
  *
  * @author sunqian
  */
-public class SystemKit {
+public final class SystemKit {
 
     /**
      * Returns system property of {@link SystemKeys#JAVA_VERSION}: Java Runtime Environment version.

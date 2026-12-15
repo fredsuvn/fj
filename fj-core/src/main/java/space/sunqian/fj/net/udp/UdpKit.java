@@ -10,7 +10,7 @@ import java.nio.channels.DatagramChannel;
  *
  * @author sunqian
  */
-public class UdpKit {
+public final class UdpKit {
 
     static void channelRead(
         @Nonnull UdpServerHandler handler,

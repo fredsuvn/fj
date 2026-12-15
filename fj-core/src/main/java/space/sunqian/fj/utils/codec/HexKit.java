@@ -18,7 +18,7 @@ import java.util.Arrays;
  *
  * @author sunqian
  */
-public class HexKit {
+public final class HexKit {
 
     /**
      * Returns a {@code hex} encoder encoding in upper case. This method is equivalent to {@code encoder(true)}.
