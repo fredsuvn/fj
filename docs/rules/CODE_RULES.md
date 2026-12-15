@@ -185,14 +185,37 @@ declaration it refers to.
 
 ### 1.7 Factory names and toString format
 
-A factory returning an empty container is named `empty`; a factory returning a value, or elements, that are `null` is
-named `ofNull`, or `ofNulls` when it sets several elements; every other factory is named `of`.
+A factory name states where the value comes from and how it relates to the arguments. The relation chooses the word,
+not a fixed suffix:
+
+```text
+of(...)          the arguments are the parts the value is made of
+from(...)        the arguments are another representation, parsed or adapted
+as...(...)       the result is a view of an argument, without copying
+wrap(...)        same relation as as..., when the view is backed by an argument
+new...(...)      the result is independent, owning its state or a resource
+empty()          the result is an empty container
+ofNull(...)      the value may be null; ofNulls(...) when several elements may be null
+default...()     the result is a shared default instance
+getInstance()    the result is a shared instance
+```
+
+The list is a set of examples, not a closed vocabulary. When no relationship word is accurate, name the factory after
+what it returns, as `FooKit.foos(...)` returns the foos it is given. A name that leaves the relation to the arguments
+unclear is a defect, not a style preference.
 
 ```java
-Foo.empty();
-Foo.ofNull();
-Foo.ofNulls();
-Foo.of(value);
+// the arguments are parts of the value
+Foo.of("a", "b");
+
+// the argument is another representation
+Foo.from(bytes);
+
+// the result is a view of the argument
+Foo.wrap(values);
+
+// the result is independent and configurable
+Foo.newFoo(true);
 ```
 
 A `toString` writes a value container as `[a, b]`, an interval or a slice as `[a, b)`, a key-value pair as `[k: v]`, and
