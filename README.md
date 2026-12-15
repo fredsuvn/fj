@@ -3,7 +3,7 @@
 [![Build Status](https://img.shields.io/github/actions/workflow/status/fredsuvn/fs/test.yml)](https://github.com/fredsuvn/fs/actions)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-orange)](https://fredsuvn.github.io/fj-docs/docs/fs/reports/jacoco/test/html/index.html)
 [![License](https://img.shields.io/github/license/fredsuvn/fs)](LICENSE)
-[![Maven Central](https://img.shields.io/maven-central/v/space.sunqian.fs/fj-all)](https://search.maven.org/artifact/space.sunqian.fs/fj-all)
+[![Maven Central](https://img.shields.io/maven-central/v/space.sunqian.fj/fj-all)](https://search.maven.org/artifact/space.sunqian.fj/fj-all)
 [![Javadoc](https://img.shields.io/badge/javadoc-blue)](https://fredsuvn.github.io/fj-docs/docs/fs/docs/javadoc/index.html)
 [![JMH Benchmarks](https://img.shields.io/badge/JMH%20Benchmarks-8A2BE2)](https://fredsuvn.github.io/fj-docs/tools/jmh-visualizer/jmh-visualizer.html?resultsPath=../../docs/fs/jmh/results.json)
 
@@ -39,14 +39,14 @@
 #### Gradle
 ```kotlin
 dependencies {
-    implementation("space.sunqian.fs:fj-all:0.0.3-SNAPSHOT")
+    implementation("space.sunqian.fj:fj-all:0.0.3-SNAPSHOT")
 }
 ```
 
 #### Maven
 ```xml
 <dependency>
-  <groupId>space.sunqian.fs</groupId>
+  <groupId>space.sunqian.fj</groupId>
   <artifactId>fj-all</artifactId>
   <version>0.0.3-SNAPSHOT</version>
 </dependency>
@@ -55,29 +55,30 @@ dependencies {
 ### Basic Usage
 
 ```java
-import space.sunqian.fs.Fs;
-import space.sunqian.fs.object.convert.ObjectConverter;
-import space.sunqian.fs.object.convert.ObjectCopier;
+import space.sunqian.fj.Fj;
+import space.sunqian.fj.collect.MapKit;
+import space.sunqian.fj.object.convert.ObjectConverter;
+import space.sunqian.fj.object.convert.ObjectCopier;
 import space.sunqian.fj.object.bean.BeanType;
 
 public class App {
     public static void main(String[] args) {
         // Null safety
-        String value = Fs.nonnull(input, "default");
+        String value = Fj.nonnull(input, "default");
 
         // Create collections
-        var list = Fs.list("a", "b", "c");
-        var map = Fs.map("key1", 1, "key2", 2);
+        var list = Fj.list("a", "b", "c");
+        var map = MapKit.toMap("key1", 1, "key2", 2);
 
         // Object conversion
-        TargetType target = Fs.convert(source, TargetType.class);
+        TargetType target = Fj.convert(source, TargetType.class);
 
         // Property copying
-        Fs.copyProperties(source, target);
+        Fj.copyProperties(source, target);
 
-        // Object meta introspection
-        BeanType meta = BeanType.of(Person.class);
-        System.out.println("Properties: " + meta.properties().keySet());
+        // Object bean introspection
+        BeanType beanType = BeanType.of(Person.class);
+        System.out.println("Properties: " + beanType.properties().keySet());
     }
 }
 ```
@@ -122,9 +123,9 @@ DataTo dataTo = ObjectConverter.defaultConverter()
 // Property copying
 ObjectCopier.defaultCopier().copyProperties(source, target);
 
-// Object meta introspection
-BeanType meta = BeanType.of(Person.class);
-meta.properties().forEach((name, prop) -> {
+// Object bean introspection
+BeanType beanType = BeanType.of(Person.class);
+beanType.properties().forEach((name, prop) -> {
     System.out.println(name + ": " + prop.genericType());
 });
 ```
@@ -132,31 +133,40 @@ meta.properties().forEach((name, prop) -> {
 ### Dynamic Programming
 ```java
 // Dynamic proxy using ASM
-Hello proxy = ProxyMaker.byAsm().make(Hello.class, proxyHandler).newInstance();
+Hello proxy = ProxyMaker.byAsm()
+    .make(Hello.class, Collections.emptyList(), proxyHandler)
+    .newInstance(new Hello());
 
-// Aspect-oriented programming
-Hello aspect = AspectMaker.byAsm().make(Hello.class, aspectHandler).newInstance();
+// Aspect-oriented programming through DI
+DIContainer aspectContainer = DIContainer.newBuilder()
+    .componentTypes(Hello.class, HelloAspectHandler.class)
+    .build()
+    .initialize();
+Hello aspect = aspectContainer.getObject(Hello.class);
 ```
 
 ### Networking
 ```java
-// TCP Server
-TcpServer tcpServer = TcpServer.builder()
-    .address(8080)
-    .handler(ctx, msg -> ctx.writeAndFlush(msg))
-    .build();
-tcpServer.start();
+// TCP client
+TcpClient tcpClient = TcpClient.newBuilder()
+    .connect(new InetSocketAddress("127.0.0.1", 8080));
+tcpClient.writeString("Hello");
+tcpClient.close();
 
 // HTTP client
-HttpCaller caller = HttpCaller.of("https://api.example.com");
-String response = caller.get("/endpoint").execute().body();
+HttpReq req = HttpReq.newBuilder()
+    .url("https://api.example.com/endpoint")
+    .method("GET")
+    .build();
+HttpResp resp = HttpCaller.newBuilder().build().request(req);
+String response = resp.bodyString();
 ```
 
 ### I/O Operations
 ```java
 // Byte/Char processing
-ByteReader byteReader = ByteReader.from(inputStream);
-CharReader charReader = CharReader.from(reader);
+ByteInput byteInput = ByteInput.from(inputStream);
+CharInput charInput = CharInput.from(reader);
 
 // Building data
 BytesBuilder bytesBuilder = new BytesBuilder();
@@ -167,8 +177,8 @@ charsBuilder.append("Hello");
 
 ### Dependency Injection
 ```java
-import space.sunqian.fs.di.DIContainer;
-import space.sunqian.fs.di.DIAspectHandler;
+import space.sunqian.fj.di.DIContainer;
+import space.sunqian.fj.di.DIAspectHandler;
 
 // Create and configure DI container
 DIContainer container = DIContainer.newBuilder()
@@ -197,6 +207,25 @@ container.shutdown();
 
 ---
 
+## Breaking Changes
+
+The refactor updates the following public contracts (`old` to `new`):
+
+| Area | Old | New |
+|------|-----|-----|
+| Package and root class | `space.sunqian.fs.*`, `Fs` | `space.sunqian.fj.*`, `Fj` |
+| Versioned loading | `FjLoader.loadImplByJvm(Class, int)` | `FjLoader.loadImplByJvm(Class, int...)` (binary incompatible) |
+| Object metadata | `object.meta`; `ObjectMeta`, `DataMeta`, `PropertyMeta`, `PropertyMetaBase`, `MapMeta`, `MapMetaIntrospector`, `ObjectMetaBack`, `MetaKit`, `DataMetaException`, `type()` | `object.bean`; `BeanType`, `PropertyType`, `PropertyTypeBase`, `MapType`, `BeanIntrospector`, `BeanTypeBack`, `BeanKit`, `BeanException`, `genericType()`; `DataMeta` and `MapMetaIntrospector` removed |
+| Conversion and pooling | `ConvertOption.mapMetaIntrospector`; `SimplePool.closeAll()`/`unreleasedObjects()`/`void close()` | bean introspector option; `Map<T, ? extends Throwable> close()` |
+| Codec | `Base64Exception`/`HexException`; nested `Base64Kit.Encoder`/`Decoder` | `CodecException`; top-level `utils.codec.Encoder`/`Decoder` |
+| Data and utils | mutable `JsonData.asMap()`/`asList()`; subscriber exceptions propagated; `SemVer.hashCode` with build metadata | unmodifiable views; subscriber exceptions swallowed; hash excludes build metadata |
+| Proxy | `ProxySpec.newInstance()`; handler first parameter was the proxy; non-public methods proxiable | `newInstance(Object target)`; first parameter is `target`; only public methods proxiable |
+| Aspects | `dynamic.aspect` (`AspectMaker`, `AspectHandler`, `AspectSpec`, `AspectException`, `AsmAspectMaker`) | DI `DIAspectHandler` through `ProxyMaker`; old types removed |
+| I/O | `ready()`, `available([int])`, `availableTo*`; terminal `ByteProcessor.toString`; chunks `Cloneable`; `IOKit.close`/`flush` throws `IOException` | `available()`, `readAvailable*`, `drainTo*`, `asString*`; chunks no longer `Cloneable`; `IORuntimeException`; `ByteInput`/`CharInput.limit` abstract and `ChannelContext` is `RuntimeCloseable` |
+| Array and Ret | `ArrayOperator`/`ByteArrayOperator`/`CharArrayOperator`; `Ret.of(Throwable)` | `ArrayOps`/`ByteArrayOps`/`CharArrayOps`; `Ret.ofThrowable(Throwable)` |
+
+---
+
 ## Documentation
 
 - [JavaDoc](https://fredsuvn.github.io/fj-docs/docs/fs/docs/javadoc/index.html)
@@ -214,11 +243,11 @@ Explore the [samples directory](fj-tests/src/samples) for detailed usage example
 | Sample | Description |
 |--------|-------------|
 | `BaseSample` | Base utilities (string, date, system, thread) |
-| `IOSample` | I/O operations (ByteReader, CharReader, builders) |
+| `IOSample` | I/O operations (ByteInput, CharInput, builders) |
 | `ObjectSamples` | Object conversion and property copying |
-| `MetaSample` | Object meta introspection |
+| `MetaSample` | Object bean introspection |
 | `ProxySample` | Dynamic proxy creation |
-| `AspectSample` | Aspect-oriented programming |
+| `AspectSample` | Aspect-oriented programming through DI |
 | `DISample` | Dependency injection container |
 | `TcpSample` / `UdpSample` | Network communication |
 | `JsonSample` | JSON parsing and formatting |

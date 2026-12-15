@@ -62,10 +62,10 @@ public class ProxySample {
 
             @Override
             public @Nonnull Object invoke(
-                @Nonnull Object proxy, @Nonnull Method method, @Nonnull ProxyInvoker invoker, Object @Nonnull ... args
+                @Nonnull Object target, @Nonnull Method method, @Nonnull ProxyInvoker invoker, Object @Nonnull ... args
             ) throws Throwable {
                 System.out.println("Proxy: Before invoking hello()");
-                Object result = invoker.invokeSuper(proxy, args);
+                Object result = invoker.invokeSuper(target, args);
                 System.out.println("Proxy: After invoking hello()");
                 return result + "[proxy]";
             }

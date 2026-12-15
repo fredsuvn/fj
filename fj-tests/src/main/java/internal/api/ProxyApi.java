@@ -24,14 +24,14 @@ public interface ProxyApi {
                         return method.getName().startsWith("with");
                     }
 
-                    @Override
-                    public @Nonnull Object invoke(
-                        @Nonnull Object proxy,
-                        @Nonnull Method method,
-                        @Nonnull ProxyInvoker invoker,
-                        Object @Nonnull ... args
-                    ) throws Throwable {
-                        return invoker.invokeSuper(proxy, args) + "[proxy]";
+            @Override
+            public @Nonnull Object invoke(
+                @Nonnull Object target,
+                @Nonnull Method method,
+                @Nonnull ProxyInvoker invoker,
+                Object @Nonnull ... args
+            ) throws Throwable {
+                return invoker.invokeSuper(target, args) + "[proxy]";
                     }
                 }
             ).newInstance(target);
@@ -45,14 +45,14 @@ public interface ProxyApi {
                         return method.getName().startsWith("with");
                     }
 
-                    @Override
-                    public @Nonnull Object invoke(
-                        @Nonnull Object proxy,
-                        @Nonnull Method method,
-                        @Nonnull ProxyInvoker invoker,
-                        Object @Nonnull ... args
-                    ) throws Throwable {
-                        return invoker.invokeSuper(proxy, args) + "[proxy]";
+            @Override
+            public @Nonnull Object invoke(
+                @Nonnull Object target,
+                @Nonnull Method method,
+                @Nonnull ProxyInvoker invoker,
+                Object @Nonnull ... args
+            ) throws Throwable {
+                return invoker.invokeSuper(target, args) + "[proxy]";
                     }
                 }
             ).newInstance(target);

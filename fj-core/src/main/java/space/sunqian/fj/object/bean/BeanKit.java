@@ -18,33 +18,33 @@ public final class BeanKit {
      * The implementation of {@link BeanType#equals(Object)}, and it works in conjunction with
      * {@link #hashCode(BeanType)}.
      *
-     * @param objectMeta the compared {@link BeanType}
+     * @param beanType the compared {@link BeanType}
      * @param other      the other {@link BeanType}
      * @return whether the compared {@link BeanType} is equal to other {@link BeanType}
      */
-    public static boolean equals(@Nonnull BeanType objectMeta, @Nullable Object other) {
-        if (objectMeta == other) {
+    public static boolean equals(@Nonnull BeanType beanType, @Nullable Object other) {
+        if (beanType == other) {
             return true;
         }
         if (!(other instanceof BeanType)) {
             return false;
         }
         @SuppressWarnings("PatternVariableCanBeUsed")
-        BeanType otherMeta = (BeanType) other;
-        return Objects.equals(objectMeta.genericType(), otherMeta.genericType())
-            && Objects.equals(objectMeta.introspector(), otherMeta.introspector());
+        BeanType otherBeanType = (BeanType) other;
+        return Objects.equals(beanType.genericType(), otherBeanType.genericType())
+            && Objects.equals(beanType.introspector(), otherBeanType.introspector());
     }
 
     /**
      * The implementation of {@link PropertyType#equals(Object)}, and it works in conjunction with
      * {@link #hashCode(PropertyType)}.
      *
-     * @param propertyMeta the compared {@link PropertyType}
+     * @param propertyType the compared {@link PropertyType}
      * @param other        the other {@link PropertyType}
      * @return whether the compared {@link PropertyType} is equal to other {@link PropertyType}
      */
-    public static boolean equals(@Nonnull PropertyType propertyMeta, @Nullable Object other) {
-        if (propertyMeta == other) {
+    public static boolean equals(@Nonnull PropertyType propertyType, @Nullable Object other) {
+        if (propertyType == other) {
             return true;
         }
         if (!(other instanceof PropertyType)) {
@@ -52,8 +52,8 @@ public final class BeanKit {
         }
         @SuppressWarnings("PatternVariableCanBeUsed")
         PropertyType otherProperty = (PropertyType) other;
-        return Objects.equals(propertyMeta.name(), otherProperty.name())
-            && Objects.equals(propertyMeta.owner(), otherProperty.owner());
+        return Objects.equals(propertyType.name(), otherProperty.name())
+            && Objects.equals(propertyType.owner(), otherProperty.owner());
     }
 
     /**
@@ -72,21 +72,21 @@ public final class BeanKit {
             return false;
         }
         @SuppressWarnings("PatternVariableCanBeUsed")
-        MapType otherMeta = (MapType) other;
-        return Objects.equals(mapType.genericType(), otherMeta.genericType());
+        MapType otherMapType = (MapType) other;
+        return Objects.equals(mapType.genericType(), otherMapType.genericType());
     }
 
     /**
      * The implementation of {@link BeanType#hashCode()}, and it works in conjunction with
      * {@link #equals(BeanType, Object)}.
      *
-     * @param objectMeta the {@link BeanType} to be hashed
+     * @param beanType the {@link BeanType} to be hashed
      * @return the hash code of the {@link BeanType}
      */
-    public static int hashCode(@Nonnull BeanType objectMeta) {
+    public static int hashCode(@Nonnull BeanType beanType) {
         int result = 1;
-        result = 31 * result + objectMeta.genericType().hashCode();
-        result = 31 * result + objectMeta.introspector().hashCode();
+        result = 31 * result + beanType.genericType().hashCode();
+        result = 31 * result + beanType.introspector().hashCode();
         return result;
     }
 
@@ -94,13 +94,13 @@ public final class BeanKit {
      * The implementation of {@link PropertyType#hashCode()}, and it works in conjunction with
      * {@link #equals(PropertyType, Object)}.
      *
-     * @param propertyMeta the {@link PropertyType} to be hashed
+     * @param propertyType the {@link PropertyType} to be hashed
      * @return the hash code of the {@link PropertyType}
      */
-    public static int hashCode(@Nonnull PropertyType propertyMeta) {
+    public static int hashCode(@Nonnull PropertyType propertyType) {
         int result = 1;
-        result = 31 * result + propertyMeta.name().hashCode();
-        result = 31 * result + propertyMeta.owner().hashCode();
+        result = 31 * result + propertyType.name().hashCode();
+        result = 31 * result + propertyType.owner().hashCode();
         return result;
     }
 
@@ -118,12 +118,12 @@ public final class BeanKit {
     /**
      * The implementation of {@link BeanType#toString()}.
      *
-     * @param objectMeta the {@link BeanType} to be string
+     * @param beanType the {@link BeanType} to be string
      * @return a string representation of given {@link BeanType}
      */
-    public static @Nonnull String toString(@Nonnull BeanType objectMeta) {
-        return objectMeta.genericType().getTypeName() + "{" +
-            objectMeta.properties().values().stream()
+    public static @Nonnull String toString(@Nonnull BeanType beanType) {
+        return beanType.genericType().getTypeName() + "{" +
+            beanType.properties().values().stream()
                 .map(PropertyType::toString)
                 .collect(Collectors.joining(", "))
             + "}";

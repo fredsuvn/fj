@@ -98,7 +98,7 @@ The project uses `FjLoader` to load appropriate implementations based on runtime
 ----
 interface HttpCallerService {
     @Nonnull
-    HttpCallerService INST = FsLoader.loadImplByJvm(HttpCallerService.class, 11);
+    HttpCallerService INST = FjLoader.loadImplByJvm(HttpCallerService.class, 11);
 
     @Nonnull
     HttpCaller newCaller(int bufSize, @Nonnull Proxy proxy) throws HttpNetException;
@@ -197,7 +197,7 @@ public void process(
 * Use specific exception types when possible
 * Provide meaningful error messages
 * Catch exceptions at the appropriate level
-* Use `Fs.uncheck` for checked exception handling when appropriate
+* Use `Fj.uncheck` for checked exception handling when appropriate
 
 == Module Details
 
@@ -229,7 +229,7 @@ Embedded ASM framework for bytecode manipulation, providing dynamic programming 
 ==== Key Features
 
 * **Zero Dependency**: Complete ASM implementation with no external dependencies
-* **Package Isolation**: All classes in `space.sunqian.fs.asm` package
+* **Package Isolation**: All classes in `space.sunqian.fj.asm` package
 * **Version Compatibility**: ASM 7.1 feature set
 
 ==== Core Components
@@ -255,19 +255,19 @@ Main library with comprehensive utilities and interfaces.
 
 _fj-core_ is organized into functional packages:
 
-* **Root Package** (`space.sunqian.fs`): Core utilities and global access point
-* **Base Utilities** (`space.sunqian.fs.base`): Fundamental utilities
-* **Cache** (`space.sunqian.fs.cache`): Lightweight caching implementation
-* **Collections & Data** (`space.sunqian.fs.collect`, `space.sunqian.fs.data`)
-* **Concurrency** (`space.sunqian.fs.concurrent`): Concurrent programming utilities
-* **I/O Operations** (`space.sunqian.fs.io`): Byte/char processing and file operations
-* **Networking** (`space.sunqian.fs.net`): HTTP, TCP, UDP with adaptive implementations
-* **Object Manipulation** (`space.sunqian.fs.object`): Meta, building, conversion, and pooling
-* **Dynamic Programming** (`space.sunqian.fs.dynamic`, `space.sunqian.fs.invoke`)
-* **Dependency Injection** (`space.sunqian.fs.di`): Lightweight DI container
-* **Reflection** (`space.sunqian.fs.reflect`): Reflection utilities and type handling
-* **Third-party Integration** (`space.sunqian.fs.third`): Integration with third-party libraries
-* **Utilities** (`space.sunqian.fs.utils`): Codec, event bus, SQL and versioning
+* **Root Package** (`space.sunqian.fj`): Core utilities and global access point
+* **Base Utilities** (`space.sunqian.fj.base`): Fundamental utilities
+* **Cache** (`space.sunqian.fj.cache`): Lightweight caching implementation
+* **Collections & Data** (`space.sunqian.fj.collect`, `space.sunqian.fj.data`)
+* **Concurrency** (`space.sunqian.fj.concurrent`): Concurrent programming utilities
+* **I/O Operations** (`space.sunqian.fj.io`): Byte/char processing and file operations
+* **Networking** (`space.sunqian.fj.net`): HTTP, TCP, UDP with adaptive implementations
+* **Object Manipulation** (`space.sunqian.fj.object`): Bean metadata, building, conversion, and pooling
+* **Dynamic Programming** (`space.sunqian.fj.dynamic`, `space.sunqian.fj.invoke`)
+* **Dependency Injection** (`space.sunqian.fj.di`): Lightweight DI container
+* **Reflection** (`space.sunqian.fj.reflect`): Reflection utilities and type handling
+* **Third-party Integration** (`space.sunqian.fj.third`): Integration with third-party libraries
+* **Utilities** (`space.sunqian.fj.utils`): Codec, event bus, SQL and versioning
 
 ==== Object Manipulation Package
 
@@ -322,19 +322,6 @@ Provides a zero-dependency aggregated jar containing all essential modules for e
 == Testing Guidelines
 
 === Unit Testing
-
-* Use JUnit 5 for unit tests
-* Place tests in `src/test/java/tests/`
-* Test all public methods
-* Follow existing test naming conventions
-
-=== Integration Testing
-
-* Test cross-module interactions
-* Use separate test resources when needed
-* Follow integration test naming patterns
-
-=== Benchmark Testing
 
 * Use JUnit 5 for unit tests
 * Place tests in `src/test/java/tests/`
@@ -417,7 +404,7 @@ org.gradle.java.installations.paths=\
 
 === How to add new object conversion handlers?
 
-1. Implement handler in `space.sunqian.fs.object.convert.handlers`
+1. Implement handler in `space.sunqian.fj.object.convert.handlers`
 2. Register handler in appropriate converter/copier
 3. Add tests for the new handler
 4. Update documentation if needed
