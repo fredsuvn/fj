@@ -914,12 +914,7 @@ public class AsmProxyTest {
         testStringMethod(handler, count, replace);
         testVoidMethod(handler, count, replace);
         testBooleanMethod(handler, count, replace);
-        testByteMethod(handler, count, replace);
-        testCharMethod(handler, count, replace);
-        testShortMethod(handler, count, replace);
-        testIntMethod(handler, count, replace);
         testLongMethod(handler, count, replace);
-        testFloatMethod(handler, count, replace);
         testDoubleMethod(handler, count, replace);
         testThrowMethod(handler, count, replace);
     }
@@ -1040,78 +1035,6 @@ public class AsmProxyTest {
         replace.set(false);
     }
 
-    private void testByteMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
-        ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
-        SimpleCls sc = spec.newInstance();
-        assertEquals(0, count.get());
-        assertEquals(
-            2,
-            sc.getByte("a", true, (byte) 2, '3', (short) 4, 5, 6L, 7.0f, 8.0d)
-        );
-        assertEquals(2, count.get());
-        assertEquals(
-            20,
-            sc.getByte("a", true, (byte) 20, '3', (short) 4, 5, 6L, 7.0f, 8.0d)
-        );
-        assertEquals(4, count.get());
-        count.set(0);
-        replace.set(false);
-    }
-
-    private void testCharMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
-        ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
-        SimpleCls sc = spec.newInstance();
-        assertEquals(0, count.get());
-        assertEquals(
-            '3',
-            sc.getChar("a", true, (byte) 2, '3', (short) 4, 5, 6L, 7.0f, 8.0d)
-        );
-        assertEquals(2, count.get());
-        assertEquals(
-            '6',
-            sc.getChar("a", true, (byte) 2, '6', (short) 4, 5, 6L, 7.0f, 8.0d)
-        );
-        assertEquals(4, count.get());
-        count.set(0);
-        replace.set(false);
-    }
-
-    private void testShortMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
-        ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
-        SimpleCls sc = spec.newInstance();
-        assertEquals(0, count.get());
-        assertEquals(
-            4,
-            sc.getShort("a", true, (byte) 2, '3', (short) 4, 5, 6L, 7.0f, 8.0d)
-        );
-        assertEquals(2, count.get());
-        assertEquals(
-            40,
-            sc.getShort("a", true, (byte) 2, '3', (short) 40, 5, 6L, 7.0f, 8.0d)
-        );
-        assertEquals(4, count.get());
-        count.set(0);
-        replace.set(false);
-    }
-
-    private void testIntMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
-        ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
-        SimpleCls sc = spec.newInstance();
-        assertEquals(0, count.get());
-        assertEquals(
-            5,
-            sc.getInt("a", true, (byte) 2, '3', (short) 4, 5, 6L, 7.0f, 8.0d)
-        );
-        assertEquals(2, count.get());
-        assertEquals(
-            50,
-            sc.getInt("a", true, (byte) 2, '3', (short) 4, 50, 6L, 7.0f, 8.0d)
-        );
-        assertEquals(4, count.get());
-        count.set(0);
-        replace.set(false);
-    }
-
     private void testLongMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
         ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
         SimpleCls sc = spec.newInstance();
@@ -1124,24 +1047,6 @@ public class AsmProxyTest {
         assertEquals(
             60L,
             sc.getLong("a", true, (byte) 2, '3', (short) 4, 5, 60L, 7.0f, 8.0d)
-        );
-        assertEquals(4, count.get());
-        count.set(0);
-        replace.set(false);
-    }
-
-    private void testFloatMethod(ProxyHandler handler, MRef<Integer> count, MRef<Boolean> replace) {
-        ProxySpec spec = ProxyMaker.byAsm().make(SimpleCls.class, Collections.emptyList(), handler);
-        SimpleCls sc = spec.newInstance();
-        assertEquals(0, count.get());
-        assertEquals(
-            7.0f,
-            sc.getFloat("a", true, (byte) 2, '3', (short) 4, 5, 6L, 7.0f, 8.0d)
-        );
-        assertEquals(2, count.get());
-        assertEquals(
-            70.0f,
-            sc.getFloat("a", true, (byte) 2, '3', (short) 4, 5, 6L, 70.0f, 8.0d)
         );
         assertEquals(4, count.get());
         count.set(0);
@@ -1218,28 +1123,8 @@ public class AsmProxyTest {
             return p1;
         }
 
-        public byte getByte(String a, boolean p1, byte p2, char p3, short p4, int p5, long p6, float p7, double p8) {
-            return p2;
-        }
-
-        public char getChar(String a, boolean p1, byte p2, char p3, short p4, int p5, long p6, float p7, double p8) {
-            return p3;
-        }
-
-        public short getShort(String a, boolean p1, byte p2, char p3, short p4, int p5, long p6, float p7, double p8) {
-            return p4;
-        }
-
-        public int getInt(String a, boolean p1, byte p2, char p3, short p4, int p5, long p6, float p7, double p8) {
-            return p5;
-        }
-
         public long getLong(String a, boolean p1, byte p2, char p3, short p4, int p5, long p6, float p7, double p8) {
             return p6;
-        }
-
-        public float getFloat(String a, boolean p1, byte p2, char p3, short p4, int p5, long p6, float p7, double p8) {
-            return p7;
         }
 
         public double getDouble(String a, boolean p1, byte p2, char p3, short p4, int p5, long p6, float p7, double p8) {

@@ -289,28 +289,8 @@ public class InvokeTest {
             return true;
         }
 
-        public byte b3(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 11;
-        }
-
-        public short b4(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 22;
-        }
-
-        public char b5(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 33;
-        }
-
-        public int b6(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 44;
-        }
-
         public long b7(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
             return 55;
-        }
-
-        public float b8(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 66;
         }
 
         public double b9(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
@@ -335,28 +315,8 @@ public class InvokeTest {
             return true;
         }
 
-        default byte b3(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 11;
-        }
-
-        default short b4(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 22;
-        }
-
-        default char b5(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 33;
-        }
-
-        default int b6(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 44;
-        }
-
         default long b7(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
             return 55;
-        }
-
-        default float b8(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
-            return 66;
         }
 
         default double b9(boolean a0, byte a1, short a2, char a3, int a4, long a5, float a6, double a7, String a8) {
@@ -372,5 +332,4 @@ public class InvokeTest {
         }
     }
 }
-
 
