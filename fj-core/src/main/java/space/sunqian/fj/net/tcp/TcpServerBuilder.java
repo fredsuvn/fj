@@ -342,6 +342,7 @@ public class TcpServerBuilder {
         private void releaseWorkers() {
             for (WorkerImpl worker : workers) {
                 worker.thread.interrupt();
+                worker.selector.wakeup();
             }
             for (WorkerImpl worker : workers) {
                 try {
@@ -448,10 +449,10 @@ public class TcpServerBuilder {
                     SelectionKey key = keys.next();
                     keys.remove();
                     ClientImpl client = (ClientImpl) key.attachment();
-                    if (key.isValid() && key.isWritable()) {
+                    if (key.isWritable()) {
                         client.flushWrites();
                     }
-                    if (key.isValid() && key.isReadable()) {
+                    if (key.isReadable()) {
                         TcpKit.channelRead(handler, client);
                     }
                 }

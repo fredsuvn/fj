@@ -158,7 +158,7 @@ public class TcpClientBuilder {
             while (keys.hasNext()) {
                 SelectionKey key = keys.next();
                 keys.remove();
-                if (key.isValid() && key.isWritable()) {
+                if (key.isWritable()) {
                     flushWrites();
                 }
             }

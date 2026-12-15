@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -45,6 +46,123 @@ public class TcpTest {
         public XThread(int num, Runnable target) {
             super(target);
             this.num = num;
+        }
+    }
+
+    @Test
+    public void testTcpClientPartialWrite() throws Exception {
+        byte[] request = randomBytes(1 << 20);
+        BytesBuilder received = new BytesBuilder();
+        CountDownLatch openLatch = new CountDownLatch(1);
+        CountDownLatch allowRead = new CountDownLatch(1);
+        CountDownLatch readLatch = new CountDownLatch(1);
+        TcpServer server = TcpServer.newBuilder()
+            .socketOption(StandardSocketOptions.SO_RCVBUF, 1024)
+            .handler(new TcpServerHandler() {
+
+                @Override
+                public void channelOpen(@Nonnull TcpContext context) {
+                    openLatch.countDown();
+                }
+
+                @Override
+                public void channelRead(@Nonnull TcpContext context) throws Exception {
+                    allowRead.await();
+                    byte[] bytes = context.availableBytes();
+                    if (bytes == null) {
+                        context.close();
+                        return;
+                    }
+                    synchronized (received) {
+                        received.append(bytes);
+                        if (received.length() == request.length) {
+                            context.writeBytes(new byte[]{1});
+                            readLatch.countDown();
+                        }
+                    }
+                }
+
+                @Override
+                public void channelClose(@Nonnull TcpContext context) {
+                }
+
+                @Override
+                public void exceptionCaught(@Nullable TcpContext context, @Nonnull Throwable cause) {
+                }
+            })
+            .bind();
+        TcpClient client = TcpClient.newBuilder()
+            .socketOption(StandardSocketOptions.SO_SNDBUF, 1024)
+            .connect(server.localAddress());
+        try {
+            openLatch.await();
+            client.writeBytes(request);
+            allowRead.countDown();
+            int receivedSize = 0;
+            while (receivedSize == 0) {
+                client.readWait();
+                byte[] bytes = client.availableBytes();
+                if (bytes != null) {
+                    receivedSize = bytes.length;
+                }
+            }
+            assertTrue(readLatch.await(10, TimeUnit.SECONDS));
+            synchronized (received) {
+                assertArrayEquals(request, received.toByteArray());
+            }
+        } finally {
+            allowRead.countDown();
+            client.close();
+            server.close();
+        }
+    }
+
+    @Test
+    public void testTcpServerPartialWrite() throws Exception {
+        byte[] response = randomBytes(1 << 20);
+        CountDownLatch writtenLatch = new CountDownLatch(1);
+        TcpServer server = TcpServer.newBuilder()
+            .handler(new TcpServerHandler() {
+
+                @Override
+                public void channelOpen(@Nonnull TcpContext context) {
+                    context.writeBytes(response);
+                    writtenLatch.countDown();
+                }
+
+                @Override
+                public void channelRead(@Nonnull TcpContext context) {
+                    if (context.availableBytes() == null) {
+                        context.close();
+                    }
+                }
+
+                @Override
+                public void channelClose(@Nonnull TcpContext context) {
+                }
+
+                @Override
+                public void exceptionCaught(@Nullable TcpContext context, @Nonnull Throwable cause) {
+                }
+            })
+            .bind();
+        TcpClient client = TcpClient.newBuilder()
+            .socketOption(StandardSocketOptions.SO_RCVBUF, 1024)
+            .connect(server.localAddress());
+        try {
+            assertTrue(writtenLatch.await(10, TimeUnit.SECONDS));
+            BytesBuilder received = new BytesBuilder();
+            while (received.length() < response.length) {
+                client.readWait();
+                byte[] bytes = client.availableBytes();
+                if (bytes != null) {
+                    received.append(bytes);
+                }
+            }
+            assertArrayEquals(response, received.toByteArray());
+        } finally {
+            client.close();
+            server.close();
         }
     }
 

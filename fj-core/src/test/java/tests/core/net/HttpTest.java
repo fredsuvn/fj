@@ -11,6 +11,7 @@ import org.eclipse.jetty.servlet.ServletHolder;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.io.IOKit;
@@ -26,6 +27,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.URLEncoder;
@@ -78,6 +80,9 @@ public class HttpTest {
                 String respBody = "no-body".equals(msg) ? null : "hello, world2!";
                 if ("no-code".equals(msg)) {
                     resp.setStatus(999, "Unknown");
+                }
+                if ("accepted".equals(msg)) {
+                    resp.setStatus(202, "Accepted");
                 }
                 if ("no-content".equals(msg)) {
                     resp.setContentType(null);
@@ -171,6 +176,19 @@ public class HttpTest {
     }
 
     @Test
+    public void testRequestWithAcceptedStatusCode() throws Exception {
+        HttpReq req = createDefaultRequest()
+            .method("GET")
+            .body("accepted")
+            .build();
+        HttpResp resp = HttpKit.request(req, null);
+        assertEquals("202", resp.statusCode());
+        assertEquals("Accepted", resp.statusText());
+        checkRespHeaders(resp);
+        assertEquals("hello, world2!", resp.bodyString());
+    }
+
+    @Test
     public void testRequestWithCustomBufferSize() throws Exception {
         HttpReq req = createDefaultRequest()
             .method("GET")
@@ -178,6 +196,27 @@ public class HttpTest {
             .build();
         HttpResp resp = HttpCaller.newBuilder().bufSize(1024).build().request(req);
         assertSuccessfulResponse(resp, "hello, world2!");
+    }
+
+    @Test
+    public void testRequestBodyHonorsBufferSize() throws Exception {
+        byte[] body = "hello, world!".getBytes(CharsKit.defaultCharset());
+        int[] maxRead = {0};
+        InputStream data = new ByteArrayInputStream(body) {
+
+            @Override
+            public synchronized int read(byte @Nonnull [] b, int off, int len) {
+                maxRead[0] = Math.max(maxRead[0], len);
+                return super.read(b, off, len);
+            }
+        };
+        HttpReq req = createDefaultRequest()
+            .method("POST")
+            .body(data)
+            .build();
+        HttpResp resp = HttpCaller.newBuilder().bufSize(1).build().request(req);
+        assertSuccessfulResponse(resp, "hello, world2!");
+        assertTrue(maxRead[0] <= 1);
     }
 
     @Test
