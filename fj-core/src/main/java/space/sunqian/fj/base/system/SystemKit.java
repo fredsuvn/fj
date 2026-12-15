@@ -6,6 +6,7 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 
 import java.util.LinkedHashMap;
+import java.util.Collections;
 import java.util.Map;
 
 /**
@@ -187,9 +188,9 @@ public final class SystemKit {
     /**
      * Returns system property of {@link SystemKeys#JAVA_COMPILER}: Name of JIT compiler to use.
      *
-     * @return system property of {@link SystemKeys#JAVA_COMPILER}
+     * @return system property of {@link SystemKeys#JAVA_COMPILER}, or {@code null} if the property is not present
      */
-    public static @Nonnull String getJavaCompiler() {
+    public static @Nullable String getJavaCompiler() {
         return System.getProperty(SystemKeys.JAVA_COMPILER);
     }
 
@@ -197,9 +198,9 @@ public final class SystemKit {
      * Returns system property of {@link SystemKeys#JAVA_EXT_DIRS}: Path of extension directory or directories
      * Deprecated. This property, and the mechanism which implements it, may be removed in a future release.
      *
-     * @return system property of {@link SystemKeys#JAVA_EXT_DIRS}
+     * @return system property of {@link SystemKeys#JAVA_EXT_DIRS}, or {@code null} if the property is not present
      */
-    public static @Nonnull String getJavaExtDirs() {
+    public static @Nullable String getJavaExtDirs() {
         return System.getProperty(SystemKeys.JAVA_EXT_DIRS);
     }
 
@@ -317,8 +318,8 @@ public final class SystemKit {
      * @return an immutable copy of {@link System#getProperties()}
      */
     public static @Nonnull @Immutable Map<String, String> getProperties() {
-        return Fj.as(
-            new LinkedHashMap<>(System.getProperties())
+        return Collections.unmodifiableMap(
+            Fj.as(new LinkedHashMap<>(System.getProperties()))
         );
     }
 

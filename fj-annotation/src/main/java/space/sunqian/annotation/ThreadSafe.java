@@ -5,6 +5,7 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import javax.annotation.meta.TypeQualifierNickname;
 
 /**
  * Declares that the annotated element is safe for concurrent use, without additional synchronization by callers.
@@ -13,6 +14,7 @@ import java.lang.annotation.Target;
  */
 @Documented
 @javax.annotation.concurrent.ThreadSafe
+@TypeQualifierNickname
 @Retention(RetentionPolicy.RUNTIME)
 @Target({
     ElementType.TYPE,

@@ -32,6 +32,11 @@ public class NetTest {
     public void testBroadcastAddress() throws Exception {
         printFor("allBroadcastAddresses", NetKit.allBroadcastAddresses());
         printFor("getBroadcastAddress", NetKit.getBroadcastAddress());
+        // the returned list is unmodifiable
+        assertThrows(
+            UnsupportedOperationException.class,
+            () -> NetKit.allBroadcastAddresses().add(null)
+        );
     }
 
     @Test

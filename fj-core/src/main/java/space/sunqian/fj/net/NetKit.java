@@ -10,6 +10,7 @@ import java.net.InetAddress;
 import java.net.InterfaceAddress;
 import java.net.NetworkInterface;
 import java.util.Enumeration;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -81,7 +82,7 @@ public final class NetKit {
             .map(InterfaceAddress::getBroadcast)
             .filter(Objects::nonNull)
             //.filter(ip -> !ip.equals(INET_ADDR_0_0_0_0))
-            .collect(Collectors.toList());
+            .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     private NetKit() {

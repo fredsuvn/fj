@@ -6,6 +6,7 @@ import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.option.Option;
 import space.sunqian.fj.object.builder.BuilderManager;
@@ -55,6 +56,7 @@ import java.util.List;
  * @implNote The default implementations of {@link ObjectConverter} support annotations defined in
  * {@link space.sunqian.fs.object.annotation}.
  */
+@ThreadSafe
 public interface ObjectConverter {
 
     /**

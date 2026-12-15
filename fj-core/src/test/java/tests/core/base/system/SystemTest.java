@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class SystemTest {
 
@@ -60,5 +61,10 @@ public class SystemTest {
 
     private void testSystemPropertiesRetrieval() {
         assertEquals(SystemKit.getProperties(), System.getProperties());
+        // the returned map is an unmodifiable copy
+        assertThrows(
+            UnsupportedOperationException.class,
+            () -> SystemKit.getProperties().put("system.test.key", "value")
+        );
     }
 }

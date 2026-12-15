@@ -5,6 +5,7 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import javax.annotation.meta.TypeQualifierNickname;
 
 /**
  * Declares that the annotated element is immutable: its observable state never changes after construction.
@@ -15,6 +16,7 @@ import java.lang.annotation.Target;
  */
 @Documented
 @javax.annotation.concurrent.Immutable
+@TypeQualifierNickname
 @Retention(RetentionPolicy.RUNTIME)
 @Target({
     ElementType.TYPE,
