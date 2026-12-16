@@ -163,9 +163,43 @@ public static class FooData {
 }
 ```
 
-## 3. Execution and coverage
+## 3. Test validity
 
-### 3.1 Version-dependent tests
+### 3.1 Inputs from the contract
+
+A test chooses its inputs from the contract, not from the values the implementation happens to accept. Use inputs
+that represent every behaviour the member promises, including its boundaries and error cases; a case that passes
+does not verify the others. An input chosen because it is the one the implementation happens to handle proves
+nothing about the general behaviour and must be replaced.
+
+```java
+// defect: only the empty input is tested because the implementation special-cases it;
+// joining a non-empty list is never checked
+assertEquals("", TextKit.join(List.of()));
+
+// the behaviour includes elements, so the join is verified with a non-empty list
+assertEquals("a,b", TextKit.join(List.of("a", "b")));
+```
+
+### 3.2 Assertions that can fail
+
+An assertion must be capable of failing when the behaviour is wrong. The expected value comes from the specification
+or an external fact, never from the code under test, and the input exercises the behaviour instead of avoiding the
+part that is wrong. When a test fails, decide from the specification whether the implementation or the test is wrong;
+do not narrow the input, loosen the assertion or change the expected value until it passes, because that removes the
+check rather than fixing it.
+
+```java
+// defect: the assertion only accepts the prefix, so a wrong suffix still passes
+assertTrue(Foo.format(42).startsWith("4"));
+
+// the contract fixes the whole result
+assertEquals("42", Foo.format(42));
+```
+
+## 4. Execution and coverage
+
+### 4.1 Version-dependent tests
 
 Use `@RequireJdk` with the minimum JDK feature version. The test runs on that version and later, and is skipped on
 an older JDK. Tests without a version requirement need no annotation: the JDK 8 and JDK 17 test tasks run all tests.
@@ -176,7 +210,7 @@ public class FooTest {
 }
 ```
 
-### 3.2 Coverage
+### 4.2 Coverage
 
 Coverage must be 100%, enforced by a `jacocoTestCoverageVerification` task so the figure is checked rather than assumed.
 The reporting tool may change — currently JaCoCo — but the requirement does not.
@@ -185,7 +219,7 @@ A public member exists because a caller needs it, never to raise the coverage fi
 deleted; a class that only holds constants is excluded from the coverage task rather than given a method that exists
 only to be covered.
 
-### 3.3 Expected exceptions
+### 4.3 Expected exceptions
 
 An `assertThrows` lambda reaches its normal return only when the call does not throw. For every expected-exception
 assertion, add a permissive double that returns normally at that call, so the lambda is fully covered and the tester is
@@ -198,7 +232,7 @@ assertThrows(IndexOutOfBoundsException.class, () -> out.write(new byte[10], 2, -
 assertThrows(AssertionFailedError.class, () -> IOTester.testOutputStream(permissiveFactory, content, closeable(false)));
 ```
 
-### 3.4 Test isolation
+### 4.4 Test isolation
 
 Tests share no mutable state and do not depend on execution order. Use `@BeforeEach` / `@AfterEach` when needed.
 

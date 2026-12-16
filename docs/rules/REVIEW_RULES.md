@@ -170,7 +170,8 @@ from an earlier name are defects of the change.
 ### 2.10 Tests
 
 A test must fail when the behaviour is wrong. The expected value comes from the specification or an external fact, never
-from the code under test, and no data is made up to let an assertion pass.
+from the code under test, and no data is made up to let an assertion pass. A test narrowed to the input the
+implementation happens to handle is the same defect: it passes while the behaviour outside that input is wrong.
 
 ```java
 // defect: the expected value is the value the code under test just produced, so the assertion cannot fail.
@@ -178,6 +179,14 @@ from the code under test, and no data is made up to let an assertion pass.
 public void testFormat() {
     String text = Foo.format(42);
     assertEquals(Foo.format(42), text);
+}
+```
+
+```java
+// defect: only the special case the implementation accepts is tested, so a wrong result elsewhere passes.
+@Test
+public void testJoin() {
+    assertEquals("", TextKit.join(List.of()));
 }
 ```
 
