@@ -1,8 +1,10 @@
 package space.sunqian.fj.base.lang;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
 
+import java.util.Objects;
 import java.util.function.Supplier;
 
 final class VarBack {
@@ -25,6 +27,32 @@ final class VarBack {
 
     static <T> @Nonnull Var<T> ofVarNull() {
         return new VarImpl<>(null);
+    }
+
+    abstract static class AbstractVal<T> implements Val<T> {
+
+        @Override
+        public boolean equals(@Nullable Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (!(o instanceof Val<?>)) {
+                return false;
+            }
+            @SuppressWarnings("PatternVariableCanBeUsed")
+            Val<?> other = (Val<?>) o;
+            return Objects.equals(get(), other.get());
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hashCode(get());
+        }
+
+        @Override
+        public @Nonnull String toString() {
+            return "[" + get() + "]";
+        }
     }
 
     private static final class ValImpl<T> extends AbstractVal<T> {

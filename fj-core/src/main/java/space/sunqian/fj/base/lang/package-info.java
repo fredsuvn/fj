@@ -6,7 +6,7 @@
  * The package contains:
  * <ul>
  *     <li>references: {@link Val} and {@link Var};</li>
- *     <li>tuples: {@link Tuple2} to {@link Tuple5} and their mutable versions;</li>
+ *     <li>tuples: {@link Tuple2} to {@link Tuple5}, {@link TupleN} and their mutable versions;</li>
  *     <li>ranges and slices: {@link Range}, {@link LRange}, {@link Slice} and {@link LSlice};</li>
  *     <li>options: {@link Option} and {@link OptionKit};</li>
  *     <li>call results and utilities: {@link Ret}, {@link EnumKit} and {@link CodingKit}.</li>
@@ -27,13 +27,19 @@
  *
  * <h2>Tuples</h2>
  * <p>
- * {@link Tuple2} to {@link Tuple5} are read-only tuples of two to five elements; {@link MTuple2} to {@link MTuple5}
- * extend them with setters.
+ * {@link Tuple2} to {@link Tuple5} are read-only typed tuples of two to five elements; {@link MTuple2} to
+ * {@link MTuple5} extend them with setters. {@link TupleN} is a typed tuple of any number of elements of one type,
+ * accessed with {@link TupleN#get(int)}; {@link MTupleN} is its mutable version.
  *
  * <pre>{@code
  * Tuple2<String, Integer> pair = Tuple2.of("foo", 1);
  * MTuple2<String, Integer> mutablePair = MTuple2.of("foo", 1);
  * mutablePair.set1(2);
+ *
+ * TupleN<String> tuple = TupleN.of("foo", "bar");
+ * String name = tuple.get(0);
+ * MTupleN<String> mutableTuple = MTupleN.newTuple(2);
+ * mutableTuple.set(0, "bar");
  * }</pre>
  *
  * <h2>Ranges and slices</h2>

@@ -5,16 +5,19 @@ import space.sunqian.fj.base.lang.MTuple2;
 import space.sunqian.fj.base.lang.MTuple3;
 import space.sunqian.fj.base.lang.MTuple4;
 import space.sunqian.fj.base.lang.MTuple5;
+import space.sunqian.fj.base.lang.MTupleN;
 import space.sunqian.fj.base.lang.Tuple2;
 import space.sunqian.fj.base.lang.Tuple3;
 import space.sunqian.fj.base.lang.Tuple4;
 import space.sunqian.fj.base.lang.Tuple5;
+import space.sunqian.fj.base.lang.TupleN;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class TupleTest {
 
@@ -350,6 +353,122 @@ public class TupleTest {
             assertNull(empty.get2());
             assertNull(empty.get3());
             assertNull(empty.get4());
+        }
+    }
+
+    @Test
+    public void testTupleN() {
+        {
+            // test empty
+            TupleN<String> empty = TupleN.of();
+            assertEquals(0, empty.size());
+            assertEquals("[]", empty.toString());
+            assertEquals(0, empty.hashCode());
+            assertEquals(TupleN.<String>of(), empty);
+            assertThrows(IndexOutOfBoundsException.class, () -> empty.get(0));
+            assertEquals(1, TupleN.of("hello").size());
+        }
+        {
+            // test read-only
+            TupleN<String> tuple = TupleN.of("hello", "world");
+            assertEquals(2, tuple.size());
+            assertEquals("hello", tuple.get(0));
+            assertEquals("world", tuple.get(1));
+            assertThrows(IndexOutOfBoundsException.class, () -> tuple.get(-1));
+            assertThrows(IndexOutOfBoundsException.class, () -> tuple.get(2));
+
+            assertEquals(tuple, tuple);
+            assertEquals(TupleN.of("hello", "world"), tuple);
+            assertNotEquals(TupleN.of("world", "hello"), tuple);
+            assertNotEquals(TupleN.of("hello"), tuple);
+            assertNotEquals(tuple, null);
+            assertNotEquals(tuple, "[hello, world]");
+            assertEquals(tuple.hashCode(), TupleN.of("hello", "world").hashCode());
+            assertEquals(
+                Tuple2.of("hello", null).hashCode(),
+                TupleN.<Object>of("hello", null).hashCode()
+            );
+            assertNotEquals(
+                TupleN.<Object>of("hello", null, 2026).hashCode(),
+                TupleN.<Object>of("hello", null, 2027).hashCode()
+            );
+            assertEquals("[hello, world]", tuple.toString());
+        }
+        {
+            // test null and heterogeneous elements
+            TupleN<String> nullable = TupleN.of("hello", null);
+            assertNull(nullable.get(1));
+            assertEquals("[hello, null]", nullable.toString());
+            TupleN<Object> tuple = TupleN.<Object>of("hello", 2026, null);
+            assertEquals("hello", tuple.get(0));
+            assertEquals(Integer.valueOf(2026), tuple.get(1));
+            assertNull(tuple.get(2));
+            assertEquals("[hello, 2026, null]", tuple.toString());
+            assertEquals(tuple, MTupleN.<Object>of("hello", 2026, null));
+        }
+        {
+            // test defensive copy
+            Object[] source = {"hello", 2026};
+            TupleN<Object> tuple = TupleN.of(source);
+            String[] mutableSource = {"hello", "world"};
+            MTupleN<String> mutable = MTupleN.of(mutableSource);
+            source[0] = "changed";
+            mutableSource[0] = "changed";
+            assertEquals("hello", tuple.get(0));
+            assertEquals("hello", mutable.get(0));
+        }
+        {
+            // test mutable
+            MTupleN<Object> tuple = MTupleN.<Object>of("hello", 2026, null);
+            assertEquals(3, tuple.size());
+            assertEquals("hello", tuple.get(0));
+            assertEquals(Integer.valueOf(2026), tuple.get(1));
+            assertNull(tuple.get(2));
+            assertEquals("[hello, 2026, null]", tuple.toString());
+            assertSame(tuple, tuple.set(1, "world"));
+            assertEquals("world", tuple.get(1));
+            assertSame(tuple, tuple.set(2, "value"));
+            assertEquals("value", tuple.get(2));
+            assertSame(tuple, tuple.set(2, null));
+            assertNull(tuple.get(2));
+            assertEquals(TupleN.<Object>of("hello", "world", null), tuple);
+            assertThrows(IndexOutOfBoundsException.class, () -> tuple.set(-1, "x"));
+            assertThrows(IndexOutOfBoundsException.class, () -> tuple.set(3, "x"));
+            assertEquals("[hello, world, null]", tuple.toString());
+        }
+        {
+            // test mutable array argument with a subtype runtime type
+            Object[] source = new String[]{"hello", "world"};
+            MTupleN<Object> tuple = MTupleN.of(source);
+            tuple.set(0, 2026);
+            assertEquals(Integer.valueOf(2026), tuple.get(0));
+        }
+        {
+            // test clone
+            MTupleN<String> original = MTupleN.of("hello", "world");
+            MTupleN<String> clone = original.clone();
+            assertNotSame(original, clone);
+            assertEquals(original, clone);
+            assertEquals(original.hashCode(), clone.hashCode());
+            clone.set(0, "changed");
+            assertEquals("hello", original.get(0));
+            assertEquals("changed", clone.get(0));
+            assertEquals("[changed, world]", clone.toString());
+
+            MTupleN<String> empty = MTupleN.of();
+            assertNotSame(empty, empty.clone());
+            assertEquals(empty, empty.clone());
+        }
+        {
+            // test new tuple
+            MTupleN<String> tuple = MTupleN.newTuple(3);
+            assertEquals(3, tuple.size());
+            assertNull(tuple.get(0));
+            assertNull(tuple.get(1));
+            assertNull(tuple.get(2));
+            assertEquals("[null, null, null]", tuple.toString());
+            assertThrows(NegativeArraySizeException.class, () -> MTupleN.newTuple(-1));
+            assertThrows(IndexOutOfBoundsException.class, () -> MTupleN.newTuple(0).set(0, "value"));
         }
     }
 }
