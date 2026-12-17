@@ -2,7 +2,7 @@ package space.sunqian.fj.base.thread;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.ThreadSafe;
-import space.sunqian.fj.base.exception.AwaitingException;
+import space.sunqian.fj.base.exception.WaitException;
 
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
@@ -56,9 +56,9 @@ public interface ThreadGate {
     /**
      * Blocks the current thread until this thread gate is opened.
      *
-     * @throws AwaitingException if the current thread is interrupted or an error occurs while awaiting
+     * @throws WaitException if the current thread is interrupted or an error occurs while awaiting
      */
-    void await() throws AwaitingException;
+    void await() throws WaitException;
 
     /**
      * Blocks the current thread until this thread gate is opened, or the specified waiting time elapses. Returns
@@ -66,9 +66,9 @@ public interface ThreadGate {
      *
      * @param millis the maximum milliseconds to wait
      * @return {@code true} if this thread gate becomes opened and {@code false} if the waiting time elapsed
-     * @throws AwaitingException if the current thread is interrupted or an error occurs while awaiting
+     * @throws WaitException if the current thread is interrupted or an error occurs while awaiting
      */
-    boolean await(long millis) throws AwaitingException;
+    boolean await(long millis) throws WaitException;
 
     /**
      * Blocks the current thread until this thread gate is opened, or the specified waiting time elapses. Returns
@@ -76,8 +76,8 @@ public interface ThreadGate {
      *
      * @param duration the maximum time to wait
      * @return {@code true} if this thread gate becomes opened and {@code false} if the waiting time elapsed
-     * @throws AwaitingException    if the current thread is interrupted or an error occurs while awaiting
+     * @throws WaitException    if the current thread is interrupted or an error occurs while awaiting
      * @throws ArithmeticException  if the duration cannot be represented in nanoseconds
      */
-    boolean await(@Nonnull Duration duration) throws AwaitingException;
+    boolean await(@Nonnull Duration duration) throws WaitException;
 }

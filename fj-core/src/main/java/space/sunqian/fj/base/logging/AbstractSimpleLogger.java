@@ -3,7 +3,7 @@ package space.sunqian.fj.base.logging;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.exception.UnreachablePointException;
+import space.sunqian.fj.base.exception.UnreachableCodeException;
 
 import java.lang.reflect.Method;
 import java.time.ZonedDateTime;
@@ -18,22 +18,22 @@ public abstract class AbstractSimpleLogger implements SimpleLogger {
 
     private final @Nonnull Method FATAL_METHOD = Fj.uncheck(
         () -> AbstractSimpleLogger.class.getMethod("fatal", Object[].class),
-        UnreachablePointException::new);
+        UnreachableCodeException::new);
     private final @Nonnull Method ERROR_METHOD = Fj.uncheck(
         () -> AbstractSimpleLogger.class.getMethod("error", Object[].class),
-        UnreachablePointException::new);
+        UnreachableCodeException::new);
     private final @Nonnull Method WARN_METHOD = Fj.uncheck(
         () -> AbstractSimpleLogger.class.getMethod("warn", Object[].class),
-        UnreachablePointException::new);
+        UnreachableCodeException::new);
     private final @Nonnull Method INFO_METHOD = Fj.uncheck(
         () -> AbstractSimpleLogger.class.getMethod("info", Object[].class),
-        UnreachablePointException::new);
+        UnreachableCodeException::new);
     private final @Nonnull Method DEBUG_METHOD = Fj.uncheck(
         () -> AbstractSimpleLogger.class.getMethod("debug", Object[].class),
-        UnreachablePointException::new);
+        UnreachableCodeException::new);
     private final @Nonnull Method TRACE_METHOD = Fj.uncheck(
         () -> AbstractSimpleLogger.class.getMethod("trace", Object[].class),
-        UnreachablePointException::new);
+        UnreachableCodeException::new);
 
     private final @Nonnull Level level;
 

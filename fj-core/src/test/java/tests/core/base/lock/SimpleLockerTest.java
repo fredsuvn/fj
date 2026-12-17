@@ -302,11 +302,14 @@ public class SimpleLockerTest {
         LockerException withoutCause = new LockerException(LockerException.Reason.TIMEOUT);
         assertEquals(LockerException.Reason.TIMEOUT, withoutCause.reason());
         assertNull(withoutCause.getCause());
+        assertTrue(withoutCause.hasReason(LockerException.Reason.TIMEOUT));
+        assertFalse(withoutCause.hasReason(LockerException.Reason.ACTION_FAILED));
 
         Exception cause = new Exception("cause");
         LockerException withCause = new LockerException(LockerException.Reason.ACTION_FAILED, cause);
         assertEquals(LockerException.Reason.ACTION_FAILED, withCause.reason());
         assertSame(cause, withCause.getCause());
+        assertTrue(withCause.hasReason(LockerException.Reason.ACTION_FAILED));
     }
 
     private static LockerException expect(LockerException.Reason reason, Executable executable) {

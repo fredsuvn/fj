@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.base.exception.UnreachablePointException;
+import space.sunqian.fj.base.exception.UnreachableCodeException;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.object.convert.ConvertOption;
@@ -322,7 +322,7 @@ public class CopierTest {
         Map<String, String> nonEmptyMap = MapKit.toMap("first", "1");
         ObjectConvertException oce2 = assertThrows(ObjectConvertException.class, () ->
             objectCopier.withFirstHandler(errorHandler).copyProperties(nonEmptyMap, typeA, mapA2, typeA));
-        assertTrue(oce2.getCause() instanceof UnreachablePointException);
+        assertTrue(oce2.getCause() instanceof UnreachableCodeException);
     }
 
     private void testMapToObject(ObjectCopier objectCopier, Type typeA,
@@ -371,7 +371,7 @@ public class CopierTest {
 
         ObjectConvertException oce2 = assertThrows(ObjectConvertException.class, () ->
             objectCopier.withFirstHandler(errorHandler).copyProperties(MapKit.toMap("first", "1"), typeA, clsA2, ClsA2.class));
-        assertTrue(oce2.getCause() instanceof UnreachablePointException);
+        assertTrue(oce2.getCause() instanceof UnreachableCodeException);
     }
 
     private void testObjectToMap(ObjectCopier objectCopier, Type typeA, Type typeB,
@@ -416,7 +416,7 @@ public class CopierTest {
 
         ObjectConvertException oce2 = assertThrows(ObjectConvertException.class, () ->
             objectCopier.withFirstHandler(errorHandler).copyProperties(new ClsA("1", "2", "3"), ClsA.class, mapA2, typeA));
-        assertTrue(oce2.getCause() instanceof UnreachablePointException);
+        assertTrue(oce2.getCause() instanceof UnreachableCodeException);
     }
 
     private void testObjectToObject(ObjectCopier objectCopier,
@@ -461,7 +461,7 @@ public class CopierTest {
     private void testObjectToObjectErrors(ObjectCopier objectCopier, ObjectCopier.Handler errorHandler, ClsA2 clsA2) {
         ObjectConvertException oce2 = assertThrows(ObjectConvertException.class, () ->
             objectCopier.withFirstHandler(errorHandler).copyProperties(new ClsA("1", "2", "3"), ClsA.class, clsA2, ClsA2.class));
-        assertTrue(oce2.getCause() instanceof UnreachablePointException);
+        assertTrue(oce2.getCause() instanceof UnreachableCodeException);
     }
 
     private void testToRawMap(ObjectCopier objectCopier) {
@@ -567,22 +567,22 @@ public class CopierTest {
         return new ObjectCopier.Handler() {
             @Override
             public boolean copyProperty(@Nonnull Object srcKey, Object srcValue, @Nonnull Map<Object, Object> src, @Nonnull MapType srcMeta, @Nonnull Map<Object, Object> dst, @Nonnull MapType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
-                throw new UnreachablePointException();
+                throw new UnreachableCodeException();
             }
 
             @Override
             public boolean copyProperty(@Nonnull Object srcKey, Object srcValue, @Nonnull Map<Object, Object> src, @Nonnull MapType srcMeta, @Nonnull Object dst, @Nonnull BeanType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
-                throw new UnreachablePointException();
+                throw new UnreachableCodeException();
             }
 
             @Override
             public boolean copyProperty(@Nonnull String srcPropertyName, @Nonnull PropertyType srcProperty, @Nonnull Object src, @Nonnull BeanType srcMeta, @Nonnull Map<Object, Object> dst, @Nonnull MapType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
-                throw new UnreachablePointException();
+                throw new UnreachableCodeException();
             }
 
             @Override
             public boolean copyProperty(@Nonnull String srcPropertyName, @Nonnull PropertyType srcProperty, @Nonnull Object src, @Nonnull BeanType srcMeta, @Nonnull Object dst, @Nonnull BeanType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
-                throw new UnreachablePointException();
+                throw new UnreachableCodeException();
             }
         };
     }

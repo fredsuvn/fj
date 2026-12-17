@@ -1,14 +1,14 @@
 package tests.core.base.exception;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.base.exception.AwaitingException;
+import space.sunqian.fj.base.exception.WaitException;
 import space.sunqian.fj.base.exception.FjException;
 import space.sunqian.fj.base.exception.FjRuntimeException;
 import space.sunqian.fj.base.exception.ThrowKit;
 import space.sunqian.fj.base.exception.UnknownArrayTypeException;
 import space.sunqian.fj.base.exception.UnknownPrimitiveTypeException;
 import space.sunqian.fj.base.exception.UnknownTypeException;
-import space.sunqian.fj.base.exception.UnreachablePointException;
+import space.sunqian.fj.base.exception.UnreachableCodeException;
 import space.sunqian.fj.base.exception.UnsupportedEnvException;
 import space.sunqian.fj.base.exception.WrappedException;
 
@@ -97,29 +97,29 @@ public class ExceptionTest {
     }
 
     @Test
-    public void testUnreachablePointException() {
+    public void testUnreachableCodeException() {
         RuntimeException cause = new RuntimeException("cause");
         {
             // no message and no cause
-            UnreachablePointException exception = new UnreachablePointException();
+            UnreachableCodeException exception = new UnreachableCodeException();
             assertNull(exception.getMessage());
             assertNull(exception.getCause());
         }
         {
             // message only
-            UnreachablePointException exception = new UnreachablePointException("message");
+            UnreachableCodeException exception = new UnreachableCodeException("message");
             assertEquals("message", exception.getMessage());
             assertNull(exception.getCause());
         }
         {
             // message and cause
-            UnreachablePointException exception = new UnreachablePointException("message", cause);
+            UnreachableCodeException exception = new UnreachableCodeException("message", cause);
             assertEquals("message", exception.getMessage());
             assertSame(cause, exception.getCause());
         }
         {
             // cause only
-            UnreachablePointException exception = new UnreachablePointException(cause);
+            UnreachableCodeException exception = new UnreachableCodeException(cause);
             assertEquals(cause.toString(), exception.getMessage());
             assertSame(cause, exception.getCause());
         }
@@ -155,56 +155,96 @@ public class ExceptionTest {
     }
 
     @Test
-    public void testAwaitingException() {
+    public void testWaitException() {
         RuntimeException cause = new RuntimeException("cause");
         {
             // no message and no cause
-            AwaitingException exception = new AwaitingException();
+            WaitException exception = new WaitException();
             assertNull(exception.getMessage());
             assertNull(exception.getCause());
+            assertEquals(WaitException.Reason.OTHER, exception.reason());
         }
         {
             // message only
-            AwaitingException exception = new AwaitingException("message");
+            WaitException exception = new WaitException("message");
             assertEquals("message", exception.getMessage());
             assertNull(exception.getCause());
         }
         {
             // message and cause
-            AwaitingException exception = new AwaitingException("message", cause);
+            WaitException exception = new WaitException("message", cause);
             assertEquals("message", exception.getMessage());
             assertSame(cause, exception.getCause());
+            assertEquals(WaitException.Reason.OTHER, exception.reason());
         }
         {
             // cause only
-            AwaitingException exception = new AwaitingException(cause);
+            WaitException exception = new WaitException(cause);
             assertEquals(cause.toString(), exception.getMessage());
             assertSame(cause, exception.getCause());
+            assertEquals(WaitException.Reason.OTHER, exception.reason());
         }
+        {
+            // explicit reason
+            WaitException exception = new WaitException(WaitException.Reason.TIMEOUT);
+            assertNull(exception.getMessage());
+            assertNull(exception.getCause());
+            assertEquals(WaitException.Reason.TIMEOUT, exception.reason());
+        }
+        {
+            // explicit reason and cause
+            WaitException exception = new WaitException(WaitException.Reason.INTERRUPTED, cause);
+            assertSame(cause, exception.getCause());
+            assertEquals(WaitException.Reason.INTERRUPTED, exception.reason());
+        }
+        {
+            // an explicit reason does not change the cause classification
+            WaitException exception = new WaitException(WaitException.Reason.OTHER, new TimeoutException());
+            assertTrue(exception.isCausedByTimeout());
+            assertTrue(exception.hasReason(WaitException.Reason.OTHER));
+        }
+    }
+
+    @Test
+    public void testWaitReason() {
+        assertEquals(WaitException.Reason.OTHER, new WaitException().reason());
+        assertEquals(WaitException.Reason.OTHER, new WaitException("message").reason());
+        assertEquals(WaitException.Reason.OTHER, new WaitException(new RuntimeException()).reason());
+        assertEquals(WaitException.Reason.CANCELLED,
+                new WaitException(new CancellationException()).reason());
+        assertEquals(WaitException.Reason.EXECUTION_FAILED,
+                new WaitException(new ExecutionException(new RuntimeException())).reason());
+        assertEquals(WaitException.Reason.INTERRUPTED,
+                new WaitException(new InterruptedException()).reason());
+        assertEquals(WaitException.Reason.TIMEOUT, new WaitException(new TimeoutException()).reason());
+
+        WaitException exception = new WaitException(WaitException.Reason.TIMEOUT);
+        assertTrue(exception.hasReason(WaitException.Reason.TIMEOUT));
+        assertFalse(exception.hasReason(WaitException.Reason.OTHER));
     }
 
     @Test
     public void testIsCausedByCancellation() {
-        assertTrue(new AwaitingException(new CancellationException()).isCausedByCancellation());
-        assertFalse(new AwaitingException().isCausedByCancellation());
+        assertTrue(new WaitException(new CancellationException()).isCausedByCancellation());
+        assertFalse(new WaitException().isCausedByCancellation());
     }
 
     @Test
     public void testIsCausedByExecution() {
-        assertTrue(new AwaitingException(new ExecutionException(new RuntimeException())).isCausedByExecution());
-        assertFalse(new AwaitingException().isCausedByExecution());
+        assertTrue(new WaitException(new ExecutionException(new RuntimeException())).isCausedByExecution());
+        assertFalse(new WaitException().isCausedByExecution());
     }
 
     @Test
     public void testIsCausedByInterruption() {
-        assertTrue(new AwaitingException(new InterruptedException()).isCausedByInterruption());
-        assertFalse(new AwaitingException().isCausedByInterruption());
+        assertTrue(new WaitException(new InterruptedException()).isCausedByInterruption());
+        assertFalse(new WaitException().isCausedByInterruption());
     }
 
     @Test
     public void testIsCausedByTimeout() {
-        assertTrue(new AwaitingException(new TimeoutException()).isCausedByTimeout());
-        assertFalse(new AwaitingException().isCausedByTimeout());
+        assertTrue(new WaitException(new TimeoutException()).isCausedByTimeout());
+        assertFalse(new WaitException().isCausedByTimeout());
     }
 
     @Test

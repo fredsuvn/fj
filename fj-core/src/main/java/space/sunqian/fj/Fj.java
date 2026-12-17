@@ -5,7 +5,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.Unmodifiable;
-import space.sunqian.fj.base.exception.AwaitingException;
+import space.sunqian.fj.base.exception.WaitException;
 import space.sunqian.fj.base.exception.WrappedException;
 import space.sunqian.fj.base.function.BooleanCallable;
 import space.sunqian.fj.base.function.CheckedRunnable;
@@ -393,7 +393,7 @@ public final class Fj {
 
     /**
      * Executes the given task until it returns {@code true} or throws an exception. The original exception will be
-     * wrapped by {@link AwaitingException} then thrown, using {@link AwaitingException#getCause()} can get the original
+     * wrapped by {@link WaitException} then thrown, using {@link WaitException#getCause()} can get the original
      * exception. The logic of this method is as follows:
      * <pre>{@code
      * try {
@@ -403,7 +403,7 @@ public final class Fj {
      *         }
      *     }
      * } catch (Exception e) {
-     *     throw new AwaitingException(e);
+     *     throw new WaitException(e);
      * }
      * }</pre>
      * <p>
@@ -411,9 +411,9 @@ public final class Fj {
      * measures (such as sleep the current thread in a very short time) to avoid it.
      *
      * @param task the given task to be executed
-     * @throws AwaitingException if an error occurs while awaiting
+     * @throws WaitException if an error occurs while awaiting
      */
-    public static void until(@Nonnull BooleanCallable task) throws AwaitingException {
+    public static void until(@Nonnull BooleanCallable task) throws WaitException {
         try {
             while (true) {
                 if (task.call()) {
@@ -421,7 +421,7 @@ public final class Fj {
                 }
             }
         } catch (Exception e) {
-            throw new AwaitingException(e);
+            throw new WaitException(e);
         }
     }
 
@@ -1149,10 +1149,10 @@ public final class Fj {
      * This method is a shortcut to the {@link ThreadKit#sleep(long)}.
      *
      * @param millis the specified milliseconds
-     * @throws AwaitingException if the current thread is interrupted or an error occurs while sleeping
+     * @throws WaitException if the current thread is interrupted or an error occurs while sleeping
      * @see ThreadKit
      */
-    public static void sleep(long millis) throws AwaitingException {
+    public static void sleep(long millis) throws WaitException {
         ThreadKit.sleep(millis);
     }
 
@@ -1162,10 +1162,10 @@ public final class Fj {
      * This method is a shortcut to the {@link ThreadKit#sleep(Duration)}.
      *
      * @param duration the specified duration
-     * @throws AwaitingException if the current thread is interrupted or an error occurs while sleeping
+     * @throws WaitException if the current thread is interrupted or an error occurs while sleeping
      * @see ThreadKit
      */
-    public static void sleep(@Nonnull Duration duration) throws AwaitingException {
+    public static void sleep(@Nonnull Duration duration) throws WaitException {
         ThreadKit.sleep(duration);
     }
 

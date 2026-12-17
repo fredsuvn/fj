@@ -1,7 +1,7 @@
 package space.sunqian.fj.concurrent;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.base.exception.AwaitingException;
+import space.sunqian.fj.base.exception.WaitException;
 
 import java.time.Duration;
 import java.util.concurrent.Future;
@@ -20,13 +20,13 @@ public final class FutureKit {
      * @param future the future object
      * @param <T>    the type of the result
      * @return the result of the future object
-     * @throws AwaitingException to wrap the exception thrown by {@link Future#get()}
+     * @throws WaitException to wrap the exception thrown by {@link Future#get()}
      */
-    public static <T> T get(@Nonnull Future<T> future) throws AwaitingException {
+    public static <T> T get(@Nonnull Future<T> future) throws WaitException {
         try {
             return future.get();
         } catch (Exception e) {
-            throw new AwaitingException(e);
+            throw new WaitException(e);
         }
     }
 
@@ -37,13 +37,13 @@ public final class FutureKit {
      * @param millis the maximum milliseconds to wait
      * @param <T>    the type of the result
      * @return the result of the future object
-     * @throws AwaitingException to wrap the exception thrown by {@link Future#get(long, TimeUnit)}
+     * @throws WaitException to wrap the exception thrown by {@link Future#get(long, TimeUnit)}
      */
-    public static <T> T get(@Nonnull Future<T> future, long millis) throws AwaitingException {
+    public static <T> T get(@Nonnull Future<T> future, long millis) throws WaitException {
         try {
             return future.get(millis, TimeUnit.MILLISECONDS);
         } catch (Exception e) {
-            throw new AwaitingException(e);
+            throw new WaitException(e);
         }
     }
 
@@ -54,13 +54,13 @@ public final class FutureKit {
      * @param timeout the maximum time to wait
      * @param <T>     the type of the result
      * @return the result of the future object
-     * @throws AwaitingException to wrap the exception thrown by {@link Future#get(long, TimeUnit)}
+     * @throws WaitException to wrap the exception thrown by {@link Future#get(long, TimeUnit)}
      */
-    public static <T> T get(@Nonnull Future<T> future, @Nonnull Duration timeout) throws AwaitingException {
+    public static <T> T get(@Nonnull Future<T> future, @Nonnull Duration timeout) throws WaitException {
         try {
             return future.get(timeout.toNanos(), TimeUnit.NANOSECONDS);
         } catch (Exception e) {
-            throw new AwaitingException(e);
+            throw new WaitException(e);
         }
     }
 

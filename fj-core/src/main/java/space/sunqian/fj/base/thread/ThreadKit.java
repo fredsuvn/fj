@@ -1,7 +1,7 @@
 package space.sunqian.fj.base.thread;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.base.exception.AwaitingException;
+import space.sunqian.fj.base.exception.WaitException;
 
 import java.time.Duration;
 
@@ -16,10 +16,10 @@ public final class ThreadKit {
      * Sleeps the current thread for the given milliseconds.
      *
      * @param millis the given milliseconds; must not be negative
-     * @throws AwaitingException      if the current thread is interrupted
+     * @throws WaitException      if the current thread is interrupted
      * @throws IllegalArgumentException if {@code millis} is negative
      */
-    public static void sleep(long millis) throws AwaitingException {
+    public static void sleep(long millis) throws WaitException {
         try {
             Thread.sleep(millis);
         } catch (InterruptedException e) {
@@ -34,11 +34,11 @@ public final class ThreadKit {
      * the given duration as closely as {@link Thread#sleep(long, int)} allows.
      *
      * @param duration the given duration; must not be negative
-     * @throws AwaitingException      if the current thread is interrupted
+     * @throws WaitException      if the current thread is interrupted
      * @throws IllegalArgumentException if {@code duration} is negative
      * @throws ArithmeticException      if the duration cannot be represented in milliseconds
      */
-    public static void sleep(@Nonnull Duration duration) throws AwaitingException {
+    public static void sleep(@Nonnull Duration duration) throws WaitException {
         long millis = duration.toMillis();
         int nanos = duration.getNano() % 1_000_000;
         try {
@@ -49,15 +49,15 @@ public final class ThreadKit {
     }
 
     /**
-     * Returns a new {@link AwaitingException} wrapping the given interruption, after restoring the interrupt status
+     * Returns a new {@link WaitException} wrapping the given interruption, after restoring the interrupt status
      * of the current thread.
      *
      * @param e the given interruption
-     * @return a new {@link AwaitingException} wrapping the given interruption
+     * @return a new {@link WaitException} wrapping the given interruption
      */
-    static @Nonnull AwaitingException interrupted(@Nonnull InterruptedException e) {
+    static @Nonnull WaitException interrupted(@Nonnull InterruptedException e) {
         Thread.currentThread().interrupt();
-        return new AwaitingException(e);
+        return new WaitException(e);
     }
 
     private ThreadKit() {

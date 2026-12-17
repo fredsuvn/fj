@@ -2,7 +2,7 @@ package tests.core.base;
 
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.Checker;
-import space.sunqian.fj.base.exception.UnreachablePointException;
+import space.sunqian.fj.base.exception.UnreachableCodeException;
 
 import java.util.NoSuchElementException;
 
@@ -109,7 +109,7 @@ public class CheckerTest {
 
     private void testCheckReachable() {
         Checker.checkReachable(1 > 0, "1 > 0");
-        assertThrows(UnreachablePointException.class, () -> Checker.checkReachable(1 < 0, "1 < 0"));
+        assertThrows(UnreachableCodeException.class, () -> Checker.checkReachable(1 < 0, "1 < 0"));
     }
 
     @Test

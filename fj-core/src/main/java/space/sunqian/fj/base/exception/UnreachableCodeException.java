@@ -3,11 +3,11 @@ package space.sunqian.fj.base.exception;
 import space.sunqian.annotation.Nullable;
 
 /**
- * Thrown when the execution reaches a point that should be unreachable.
+ * Thrown when execution reaches code that should be unreachable.
  *
  * @author sunqian
  */
-public class UnreachablePointException extends FjRuntimeException {
+public class UnreachableCodeException extends FjRuntimeException {
 
     @SuppressWarnings("MissingSerialAnnotation")
     private static final long serialVersionUID = 1L;
@@ -15,7 +15,7 @@ public class UnreachablePointException extends FjRuntimeException {
     /**
      * Constructs an exception with no message.
      */
-    public UnreachablePointException() {
+    public UnreachableCodeException() {
         super();
     }
 
@@ -24,7 +24,7 @@ public class UnreachablePointException extends FjRuntimeException {
      *
      * @param message the given message
      */
-    public UnreachablePointException(@Nullable String message) {
+    public UnreachableCodeException(@Nullable String message) {
         super(message);
     }
 
@@ -34,7 +34,7 @@ public class UnreachablePointException extends FjRuntimeException {
      * @param message the given message
      * @param cause   the given cause
      */
-    public UnreachablePointException(@Nullable String message, @Nullable Throwable cause) {
+    public UnreachableCodeException(@Nullable String message, @Nullable Throwable cause) {
         super(message, cause);
     }
 
@@ -43,7 +43,7 @@ public class UnreachablePointException extends FjRuntimeException {
      *
      * @param cause the given cause
      */
-    public UnreachablePointException(@Nullable Throwable cause) {
+    public UnreachableCodeException(@Nullable Throwable cause) {
         super(cause);
     }
 }

@@ -1,7 +1,7 @@
 package space.sunqian.fj.base;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.base.exception.UnreachablePointException;
+import space.sunqian.fj.base.exception.UnreachableCodeException;
 
 import java.util.NoSuchElementException;
 
@@ -161,18 +161,18 @@ public final class Checker {
     }
 
     /**
-     * Checks whether the given expression is {@code true}, if it is not, throws a new {@link UnreachablePointException}
+     * Checks whether the given expression is {@code true}, if it is not, throws a new {@link UnreachableCodeException}
      * with the given message.
      *
      * @param expr    the given expression
      * @param message the given message
-     * @throws UnreachablePointException if the given expression is {@code false}
+     * @throws UnreachableCodeException if the given expression is {@code false}
      */
     public static void checkReachable(
         boolean expr, @Nonnull CharSequence message
-    ) throws UnreachablePointException {
+    ) throws UnreachableCodeException {
         if (!expr) {
-            throw new UnreachablePointException(message.toString());
+            throw new UnreachableCodeException(message.toString());
         }
     }
 

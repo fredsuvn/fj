@@ -9,8 +9,8 @@ import lombok.NoArgsConstructor;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.base.exception.AwaitingException;
-import space.sunqian.fj.base.exception.UnreachablePointException;
+import space.sunqian.fj.base.exception.WaitException;
+import space.sunqian.fj.base.exception.UnreachableCodeException;
 import space.sunqian.fj.base.exception.WrappedException;
 import space.sunqian.fj.base.system.OSKit;
 import space.sunqian.fj.cache.SimpleCache;
@@ -112,11 +112,11 @@ public class FjTest {
     public void testUncheckedWithReturn() {
         assertEquals(1, Fj.uncheck(() -> 1, RuntimeException::new));
         Exception cause = new Exception();
-        assertThrows(UnreachablePointException.class, () -> Fj.uncheck(() -> {
+        assertThrows(UnreachableCodeException.class, () -> Fj.uncheck(() -> {
             throw cause;
         }, e -> {
             assertSame(e, cause);
-            return new UnreachablePointException(e);
+            return new UnreachableCodeException(e);
         }));
         assertEquals(1, Fj.uncheck(() -> 1));
         Exception checkedCause = new Exception();
@@ -157,7 +157,7 @@ public class FjTest {
             () -> i[0]++,
             () -> i[0]++,
             () -> i[0]++
-        ), UnreachablePointException::new);
+        ), UnreachableCodeException::new);
         assertEquals(3, i[0]);
 
         int[] j = {0};
@@ -186,7 +186,7 @@ public class FjTest {
             () -> i[0]++,
             () -> i[0]++,
             () -> i[0]++
-        ), UnreachablePointException::new, true);
+        ), UnreachableCodeException::new, true);
         assertEquals(3, i[0]);
 
         int[] j = {0};
@@ -221,7 +221,7 @@ public class FjTest {
             Fj.until(() -> {
                 throw cause;
             });
-        } catch (AwaitingException e) {
+        } catch (WaitException e) {
             assertSame(e.getCause(), cause);
         }
     }

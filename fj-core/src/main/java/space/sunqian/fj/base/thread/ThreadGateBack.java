@@ -2,7 +2,7 @@ package space.sunqian.fj.base.thread;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.ThreadSafe;
-import space.sunqian.fj.base.exception.AwaitingException;
+import space.sunqian.fj.base.exception.WaitException;
 
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
@@ -41,7 +41,7 @@ final class ThreadGateBack implements ThreadGate {
     }
 
     @Override
-    public void await() throws AwaitingException {
+    public void await() throws WaitException {
         try {
             sync.acquireSharedInterruptibly(1);
         } catch (InterruptedException e) {
@@ -50,7 +50,7 @@ final class ThreadGateBack implements ThreadGate {
     }
 
     @Override
-    public boolean await(long millis) throws AwaitingException {
+    public boolean await(long millis) throws WaitException {
         try {
             return sync.tryAcquireSharedNanos(1, TimeUnit.MILLISECONDS.toNanos(millis));
         } catch (InterruptedException e) {
@@ -59,7 +59,7 @@ final class ThreadGateBack implements ThreadGate {
     }
 
     @Override
-    public boolean await(@Nonnull Duration duration) throws AwaitingException {
+    public boolean await(@Nonnull Duration duration) throws WaitException {
         try {
             return sync.tryAcquireSharedNanos(1, duration.toNanos());
         } catch (InterruptedException e) {

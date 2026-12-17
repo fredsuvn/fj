@@ -1,7 +1,7 @@
 package tests.core.concurrent;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.base.exception.AwaitingException;
+import space.sunqian.fj.base.exception.WaitException;
 import space.sunqian.fj.concurrent.FutureKit;
 
 import java.time.Duration;
@@ -35,9 +35,9 @@ public class FutureTest {
         Future<String> future = service.submit(() -> {
             throw new Exception("hello");
         });
-        assertThrows(AwaitingException.class, () -> FutureKit.get(future));
-        assertThrows(AwaitingException.class, () -> FutureKit.get(future, 100));
-        assertThrows(AwaitingException.class, () -> FutureKit.get(future, Duration.ofMillis(100)));
+        assertThrows(WaitException.class, () -> FutureKit.get(future));
+        assertThrows(WaitException.class, () -> FutureKit.get(future, 100));
+        assertThrows(WaitException.class, () -> FutureKit.get(future, Duration.ofMillis(100)));
     }
 
     private void testFutureWithExceptionAndDefaultValue(ExecutorService service) {

@@ -1,7 +1,7 @@
 package tests.core.base.thread;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.base.exception.AwaitingException;
+import space.sunqian.fj.base.exception.WaitException;
 import space.sunqian.fj.base.thread.ThreadGate;
 
 import java.time.Duration;
@@ -85,8 +85,8 @@ public class ThreadGateTest {
         Thread.currentThread().interrupt();
         try {
             await.await(gate);
-            fail("expected AwaitingException");
-        } catch (AwaitingException e) {
+            fail("expected WaitException");
+        } catch (WaitException e) {
             assertTrue(Thread.currentThread().isInterrupted());
         } finally {
             Thread.interrupted();

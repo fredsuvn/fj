@@ -1,7 +1,7 @@
 package tests.core.base.thread;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.base.exception.AwaitingException;
+import space.sunqian.fj.base.exception.WaitException;
 import space.sunqian.fj.base.thread.ThreadKit;
 
 import java.time.Duration;
@@ -34,8 +34,8 @@ public class ThreadKitTest {
         Thread.currentThread().interrupt();
         try {
             ThreadKit.sleep(1);
-            fail("expected AwaitingException");
-        } catch (AwaitingException e) {
+            fail("expected WaitException");
+        } catch (WaitException e) {
             assertTrue(Thread.currentThread().isInterrupted());
         } finally {
             Thread.interrupted();
@@ -47,8 +47,8 @@ public class ThreadKitTest {
         Thread.currentThread().interrupt();
         try {
             ThreadKit.sleep(Duration.ofMillis(1));
-            fail("expected AwaitingException");
-        } catch (AwaitingException e) {
+            fail("expected WaitException");
+        } catch (WaitException e) {
             assertTrue(Thread.currentThread().isInterrupted());
         } finally {
             Thread.interrupted();

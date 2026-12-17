@@ -13,9 +13,9 @@
  * </ul>
  * Runtime exceptions:
  * <ul>
- *     <li>{@link AwaitingException}</li>
+ *     <li>{@link WaitException}</li>
  *     <li>{@link WrappedException}</li>
- *     <li>{@link UnreachablePointException}</li>
+ *     <li>{@link UnreachableCodeException}</li>
  *     <li>{@link UnsupportedEnvException}</li>
  * </ul>
  * Unknown type exceptions:

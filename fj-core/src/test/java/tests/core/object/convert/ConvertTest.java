@@ -15,7 +15,7 @@ import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.date.DateFormatter;
 import space.sunqian.fj.base.date.DateKit;
-import space.sunqian.fj.base.exception.UnreachablePointException;
+import space.sunqian.fj.base.exception.UnreachableCodeException;
 import space.sunqian.fj.base.number.NumberFormatter;
 import space.sunqian.fj.base.number.NumberKit;
 import space.sunqian.fj.base.lang.Option;
@@ -313,11 +313,11 @@ public class ConvertTest {
 
     private void testHandlerError(ObjectConverter converter, A a) {
         ObjectConverter.Handler handler = (src, srcType, target, converter1, options) -> {
-            throw new UnreachablePointException();
+            throw new UnreachableCodeException();
         };
         ObjectConverter cvt = converter.withFirstHandler(handler);
         ObjectConvertException e = assertThrows(ObjectConvertException.class, () -> cvt.convert(a, B.class));
-        assertTrue(e.getCause() instanceof UnreachablePointException);
+        assertTrue(e.getCause() instanceof UnreachableCodeException);
     }
 
     private void testHandlerBreak(ObjectConverter converter, A a) {
@@ -336,12 +336,12 @@ public class ConvertTest {
     private void testWithLastHandler(ObjectConverter converter, A a) {
         class X<T> {}
         ObjectConverter.Handler handler = (src, srcType, target, converter1, options) -> {
-            throw new UnreachablePointException();
+            throw new UnreachableCodeException();
         };
         ObjectConverter cvt = converter.withFirstHandler(handler);
         ObjectConvertException e = assertThrows(ObjectConvertException.class, () ->
             cvt.convert(a, X.class.getTypeParameters()[0], ConvertOption.strictTargetTypeMode(true)));
-        assertTrue(e.getCause() instanceof UnreachablePointException);
+        assertTrue(e.getCause() instanceof UnreachableCodeException);
     }
 
     private void testAssignable(ObjectConverter converter) {

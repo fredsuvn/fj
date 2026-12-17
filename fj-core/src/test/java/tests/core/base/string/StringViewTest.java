@@ -6,7 +6,7 @@ import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.base.exception.UnreachablePointException;
+import space.sunqian.fj.base.exception.UnreachableCodeException;
 import space.sunqian.fj.base.string.StringView;
 
 import java.lang.reflect.InvocationTargetException;
@@ -36,7 +36,7 @@ public class StringViewTest {
         Method findNode = sv.getClass().getDeclaredMethod("findNode", int.class);
         findNode.setAccessible(true);
         Throwable invokeEx = assertThrows(InvocationTargetException.class, () -> findNode.invoke(sv, 100));
-        assertInstanceOf(UnreachablePointException.class, invokeEx.getCause());
+        assertInstanceOf(UnreachableCodeException.class, invokeEx.getCause());
     }
 
     private void testStringView(String fullString, List<String> strings) {

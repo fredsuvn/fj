@@ -85,4 +85,14 @@ public class LockerException extends FjRuntimeException {
     public @Nonnull Reason reason() {
         return reason;
     }
+
+    /**
+     * Returns whether this exception has the given reason.
+     *
+     * @param reason the reason to check
+     * @return whether this exception has the given reason
+     */
+    public boolean hasReason(@Nonnull Reason reason) {
+        return this.reason == reason;
+    }
 }

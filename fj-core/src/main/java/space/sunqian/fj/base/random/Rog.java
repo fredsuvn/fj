@@ -4,7 +4,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.Checker;
-import space.sunqian.fj.base.exception.UnreachablePointException;
+import space.sunqian.fj.base.exception.UnreachableCodeException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -154,7 +154,7 @@ public interface Rog<T> {
             private @Nonnull WeightNode<T> getWeight(long score) {
                 int index = binarySearch(score);
                 if (index < 0) {
-                    throw new UnreachablePointException("Weight not found by score: " + score + ".");
+                    throw new UnreachableCodeException("Weight not found by score: " + score + ".");
                 }
                 return nodes[index];
             }
