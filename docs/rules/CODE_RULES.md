@@ -35,8 +35,9 @@ public final class FooKit {
 ### 1.3 Interfaces and implementations
 
 Expose an interface. Put its implementations in a package-private `XxxBack` class as static factories with private
-implementation classes, and put shared skeleton code in an `AbstractXxx` class. Static factory methods on the interface
-delegate directly to `XxxBack`; the interface carries no creation logic of its own.
+implementation classes, put code related to the interface that is not public in `XxxBack` (Java 8 does not allow
+private members in interfaces), and put shared skeleton code in an `AbstractXxx` class. Static factory methods on the
+interface delegate directly to `XxxBack`; the interface carries no creation logic of its own.
 
 ```java
 public interface Foo {
@@ -79,50 +80,7 @@ public abstract class AbstractFoo implements Foo {
 }
 ```
 
-### 1.4 Read-only and mutable types
-
-When a type needs both a read-only and a mutable form, make the read-only type the base (`Xxx`) and the mutable type
-its final subclass (`MXxx`). The base holds private state, exposes protected accessors, and defines `equals` and
-`hashCode` once; mutable subclasses never override them.
-
-```java
-public class Foo {
-
-    private String value;
-
-    protected Foo(@Nonnull String value) {
-        this.value = value;
-    }
-
-    public @Nonnull String value() {
-        return value;
-    }
-
-    protected final void updateValue(@Nonnull String value) {
-        this.value = value;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        ...
-    }
-
-    @Override
-    public int hashCode() {
-        ...
-    }
-}
-
-public final class MFoo extends Foo {
-
-    public @Nonnull MFoo setValue(@Nonnull String value) {
-        updateValue(value);
-        return this;
-    }
-}
-```
-
-### 1.5 Names describe behaviour
+### 1.4 Names describe behaviour
 
 A name states what the type, method or variable actually does. It follows the role the element plays: not a role the
 element was once planned for, not the way it currently happens to be implemented, and not the single caller that uses
@@ -155,7 +113,7 @@ public static @Nullable Foo findByName(@Nonnull Collection<Foo> values, @Nonnull
 public @Nonnull String name();
 ```
 
-### 1.6 Avoid hard-coding
+### 1.5 Avoid hard-coding
 
 Avoid writing in the code a value that the code can derive from an object it already has. A class or method name is
 the common case: when the corresponding `Class` or `Method` object is available, use `Foo.class.getName()` or
@@ -183,7 +141,7 @@ private static final @Nonnull String NAME = "com/example/Foo";
 A reflective lookup such as `Foo.class.getMethod("bar")` needs the name as a key; keep that literal next to the
 declaration it refers to.
 
-### 1.7 Factory names and toString format
+### 1.6 Factory names and toString format
 
 A factory name states where the value comes from and how it relates to the arguments. The relation chooses the word,
 not a fixed suffix:
@@ -221,7 +179,7 @@ Foo.newFoo(true);
 A `toString` writes a value container as `[a, b]`, an interval or a slice as `[a, b)`, a key-value pair as `[k: v]`, and
 a result as `[v]` for a value or `[err: e]` for an error. The Javadoc of every `toString` states the exact format.
 
-### 1.8 Versioned implementations
+### 1.7 Versioned implementations
 
 A service whose implementation differs per JDK feature version selects it on the interface:
 
@@ -421,6 +379,22 @@ public static void register(@Nonnull Listener listener) {
 public static <K, V> @Nonnull Cache<K, V> backedBy(@Nonnull Map<K, V> map) {
     ...
 }
+```
+
+### 2.7 SimpleLocker
+
+Library code above the low-level synchronization layer uses `SimpleLocker` for mutual exclusion and read/write
+protection. This includes business logic, services and public APIs. Do not scatter `synchronized`,
+`ReentrantLock`, `ReadWriteLock` or manual lock/unlock code through that code; use the capability-appropriate
+`SimpleLocker` operation instead.
+
+Low-level synchronization code, such as `ThreadGate`, the implementations in `base.lock`, and other primitives that
+exist to build synchronization, may use JDK locks and monitors directly.
+
+```java
+SimpleLocker locker = SimpleLocker.newReadWrite();
+locker.run(() -> updateState());
+String value = locker.callRead(() -> readState());
 ```
 
 ## 3. Exceptions
