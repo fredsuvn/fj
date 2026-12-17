@@ -1,7 +1,5 @@
 package tests.core;
 
-import static internal.test.FjTester.*;
-
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -9,15 +7,15 @@ import lombok.NoArgsConstructor;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.base.exception.WaitException;
 import space.sunqian.fj.base.exception.UnreachableCodeException;
+import space.sunqian.fj.base.exception.WaitException;
 import space.sunqian.fj.base.exception.WrappedException;
 import space.sunqian.fj.base.system.OSKit;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.io.IOKit;
-import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.io.InputStream;
@@ -25,13 +23,14 @@ import java.lang.reflect.Type;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.stream.Collectors;
 
+import static internal.test.FjTester.printFor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;

@@ -1,7 +1,7 @@
 package space.sunqian.fj.base.string;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.lang.Range;
 import space.sunqian.fj.collect.ArrayKit;
 
@@ -237,7 +237,7 @@ final class NameFormatterBack {
         private DelimiterFormatter(
             @Nonnull CharSequence delimiter, @Nonnull NameFormatter.Appender appender
         ) throws IllegalArgumentException {
-            Checker.checkArgument(delimiter.length() > 0, "The delimiter must not be empty.");
+            CheckKit.checkArgument(delimiter.length() > 0, "The delimiter must not be empty.");
             this.delimiter = delimiter;
             this.appender = appender;
         }

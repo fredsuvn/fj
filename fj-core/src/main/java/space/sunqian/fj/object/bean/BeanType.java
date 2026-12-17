@@ -18,11 +18,10 @@ import java.util.Map;
  * It is very similar to the {@link BeanInfo} used to describe
  * <a href="https://www.oracle.com/java/technologies/javase/javabeans-spec.html">JavaBeans</a>, but it only includes
  * simple properties, without indexed properties, events, methods, or other more complex components. And the rules for
- * introspecting properties are defined by the implementation of {@link BeanIntrospector}, rather than a public
- * rules.
+ * introspecting properties are defined by the implementation of {@link BeanIntrospector}, rather than a public rules.
  * <p>
- * Two {@link BeanType}s are considered equal if, and only if both object types and result from
- * {@link #introspector()} are equal.
+ * Two {@link BeanType}s are considered equal if, and only if both object types and result from {@link #introspector()}
+ * are equal.
  *
  * @author sunqian
  */
@@ -86,8 +85,8 @@ public interface BeanType {
      * Returns the specified property meta info with the specified name in this {@link BeanType}.
      *
      * @param name the specified name
-     * @return the specified property meta info with the specified name in this {@link BeanType}, or {@code null} if
-     * not found
+     * @return the specified property meta info with the specified name in this {@link BeanType}, or {@code null} if not
+     * found
      */
     default @Nullable PropertyType getProperty(String name) {
         return properties().get(name);
@@ -113,8 +112,8 @@ public interface BeanType {
     }
 
     /**
-     * Returns whether this {@link BeanType} is equal to the other {@link BeanType}. They are considered equal if,
-     * and only if both object types and result from {@link #introspector()} are equal.
+     * Returns whether this {@link BeanType} is equal to the other {@link BeanType}. They are considered equal if, and
+     * only if both object types and result from {@link #introspector()} are equal.
      *
      * @param other the other {@link BeanType}
      * @return whether this {@link BeanType} is equal to the other {@link BeanType}

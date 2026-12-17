@@ -4,15 +4,15 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.date.DateFormatter;
-import space.sunqian.fj.base.number.NumberFormatter;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.base.lang.OptionKit;
+import space.sunqian.fj.base.number.NumberFormatter;
 import space.sunqian.fj.base.string.NameMapper;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.CharIO;
-import space.sunqian.fj.object.builder.BuilderManager;
 import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.builder.BuilderManager;
 
 import java.nio.charset.Charset;
 import java.util.Map;

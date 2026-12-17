@@ -37,14 +37,16 @@ public interface Var<T> extends Val<T> {
      * @param value the new value
      * @return this reference itself
      */
-    @Nonnull Var<T> set(T value);
+    @Nonnull
+    Var<T> set(T value);
 
     /**
      * Replaces the referenced value with {@code null}.
      *
      * @return this reference itself
      */
-    @Nonnull Var<T> clear();
+    @Nonnull
+    Var<T> clear();
 
     /**
      * Returns a new reference holding the current value. Changing this variable or the returned variable does not
@@ -52,5 +54,6 @@ public interface Var<T> extends Val<T> {
      *
      * @return a new reference holding the current value
      */
-    @Nonnull Var<T> clone();
+    @Nonnull
+    Var<T> clone();
 }

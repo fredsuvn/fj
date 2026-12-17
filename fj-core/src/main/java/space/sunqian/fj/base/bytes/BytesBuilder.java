@@ -1,7 +1,7 @@
 package space.sunqian.fj.base.bytes;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.IORuntimeException;
@@ -72,8 +72,8 @@ public final class BytesBuilder extends OutputStream {
         int initialSegmentCapacity,
         int initialSegmentListCapacity
     ) throws IllegalArgumentException {
-        Checker.checkArgument(initialSegmentCapacity > 0, "initialSegmentCapacity must > 0");
-        Checker.checkArgument(
+        CheckKit.checkArgument(initialSegmentCapacity > 0, "initialSegmentCapacity must > 0");
+        CheckKit.checkArgument(
             initialSegmentListCapacity == -1 || initialSegmentListCapacity > 0,
             "initialSegmentListCapacity must be -1 or > 0"
         );
@@ -118,7 +118,7 @@ public final class BytesBuilder extends OutputStream {
      */
     @Override
     public void write(byte @Nonnull [] arr, int off, int len) throws IndexOutOfBoundsException {
-        Checker.checkOffLen(off, len, arr.length);
+        CheckKit.checkOffLen(off, len, arr.length);
         if (len == 0) {
             return;
         }

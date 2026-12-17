@@ -6,10 +6,9 @@ import java.io.IOException;
 import java.io.Reader;
 
 /**
- * This class simplifies the implementation of {@link Reader#read(char[])} and
- * {@link Reader#read(char[], int, int)}. Both methods validate the bounds and then delegate to
- * {@link #doRead(char[], int, int)}, so an implementation of {@link #doRead(char[], int, int)} does not need to
- * validate the passed bounds again.
+ * This class simplifies the implementation of {@link Reader#read(char[])} and {@link Reader#read(char[], int, int)}.
+ * Both methods validate the bounds and then delegate to {@link #doRead(char[], int, int)}, so an implementation of
+ * {@link #doRead(char[], int, int)} does not need to validate the passed bounds again.
  *
  * @author sunqian
  */

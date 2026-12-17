@@ -9,13 +9,13 @@ import space.sunqian.fj.object.annotation.DatePattern;
 import space.sunqian.fj.object.annotation.DatePatternDetail;
 import space.sunqian.fj.object.annotation.NumberPattern;
 import space.sunqian.fj.object.annotation.NumberPatternDetail;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.MapType;
+import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.object.convert.ConvertKit;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.convert.ObjectCopier;
-import space.sunqian.fj.object.bean.MapType;
-import space.sunqian.fj.object.bean.BeanType;
-import space.sunqian.fj.object.bean.PropertyType;
 
 import java.lang.reflect.Type;
 import java.util.Map;

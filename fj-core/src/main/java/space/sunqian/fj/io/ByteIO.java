@@ -1098,10 +1098,10 @@ public interface ByteIO {
     /**
      * Writes a range of bytes to the given output stream.
      *
-     * @param src    the given bytes
-     * @param off    the start offset
-     * @param len    the number of bytes to write
-     * @param dst    the destination output stream
+     * @param src the given bytes
+     * @param off the start offset
+     * @param len the number of bytes to write
+     * @param dst the destination output stream
      * @throws IndexOutOfBoundsException if the range is out of bounds
      * @throws IORuntimeException        if an I/O error occurs
      */
@@ -1192,5 +1192,5 @@ public interface ByteIO {
         @Nonnull String src, @Nonnull Charset charset, @Nonnull WritableByteChannel dst
     ) throws IORuntimeException {
         ByteIOBack.write(src, charset, dst);
-      }
+    }
 }

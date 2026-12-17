@@ -1,7 +1,7 @@
 package space.sunqian.fj.collect;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.lang.Range;
 
 /**
@@ -25,7 +25,7 @@ public final class BooleanArraySlice implements ArraySlice<boolean[]> {
         int startIndex,
         int endIndex
     ) throws IndexOutOfBoundsException {
-        Checker.checkInBounds(startIndex, endIndex, 0, array.length);
+        CheckKit.checkInBounds(startIndex, endIndex, 0, array.length);
         return new BooleanArraySlice(array, startIndex, endIndex);
     }
 
@@ -63,7 +63,7 @@ public final class BooleanArraySlice implements ArraySlice<boolean[]> {
      * @throws IndexOutOfBoundsException if the index is out of range
      */
     public boolean get(int index) throws IndexOutOfBoundsException {
-        Checker.checkInBounds(index, 0, length());
+        CheckKit.checkInBounds(index, 0, length());
         return array[index + startIndex];
     }
 
@@ -75,7 +75,7 @@ public final class BooleanArraySlice implements ArraySlice<boolean[]> {
      * @throws IndexOutOfBoundsException if the index is out of range
      */
     public void set(int index, boolean value) throws IndexOutOfBoundsException {
-        Checker.checkInBounds(index, 0, length());
+        CheckKit.checkInBounds(index, 0, length());
         array[index + startIndex] = value;
     }
 }

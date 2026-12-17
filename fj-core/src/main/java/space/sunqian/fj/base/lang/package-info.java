@@ -1,7 +1,7 @@
 /**
  * Language-level enhancements: types and utilities that fill gaps in the Java language, such as references, tuples,
- * ranges, slices, call results and options. They depend on the JDK, this library's annotations and a few
- * shared base utilities.
+ * ranges, slices, call results and options. They depend on the JDK, this library's annotations and a few shared base
+ * utilities.
  * <p>
  * The package contains:
  * <ul>

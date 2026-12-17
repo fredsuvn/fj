@@ -1,7 +1,5 @@
 package tests.core.base.bytes;
 
-import static internal.test.FjTester.*;
-
 import internal.test.io.tester.IOTester;
 import internal.test.throwing.ThrowingOutputStream;
 import internal.test.throwing.ThrowingWriter;
@@ -16,6 +14,7 @@ import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static internal.test.FjTester.randomBytes;
 import static internal.test.io.tester.IOTester.closeable;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -1,8 +1,8 @@
 package space.sunqian.fj.base;
 
+import space.sunqian.annotation.Internal;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.annotation.Internal;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.UnknownTypeException;
 import space.sunqian.fj.base.lang.EnumKit;

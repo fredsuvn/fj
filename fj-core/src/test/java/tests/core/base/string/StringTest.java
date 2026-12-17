@@ -1,8 +1,5 @@
 package tests.core.base.string;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.exception.UnknownArrayTypeException;
@@ -15,6 +12,7 @@ import java.nio.CharBuffer;
 import java.util.Arrays;
 import java.util.Objects;
 
+import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

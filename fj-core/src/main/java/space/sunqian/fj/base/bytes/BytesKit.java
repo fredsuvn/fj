@@ -3,7 +3,7 @@ package space.sunqian.fj.base.bytes;
 import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.CheckKit;
 
 import java.nio.ByteBuffer;
 
@@ -88,7 +88,7 @@ public final class BytesKit {
      * @throws IndexOutOfBoundsException if {@code startIndex} is out of bounds
      */
     public static int bytesToInt(byte @Nonnull [] bytes, int startIndex) throws IndexOutOfBoundsException {
-        Checker.checkInBounds(startIndex, 0, bytes.length);
+        CheckKit.checkInBounds(startIndex, 0, bytes.length);
         int endIndex = Math.min(startIndex + Integer.BYTES, bytes.length);
         int ret = 0;
         for (int i = startIndex; i < endIndex; i++) {
@@ -140,7 +140,7 @@ public final class BytesKit {
      * @throws IndexOutOfBoundsException if {@code startIndex} is out of bounds
      */
     public static long bytesToLong(byte @Nonnull [] bytes, int startIndex) throws IndexOutOfBoundsException {
-        Checker.checkInBounds(startIndex, 0, bytes.length);
+        CheckKit.checkInBounds(startIndex, 0, bytes.length);
         int endIndex = Math.min(startIndex + Long.BYTES, bytes.length);
         long ret = 0;
         for (int i = startIndex; i < endIndex; i++) {

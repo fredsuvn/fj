@@ -1,16 +1,13 @@
 package tests.core.data;
 
-import space.sunqian.fj.collect.ArrayKit;
-
 import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import internal.test.throwing.ThrowingList;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.data.DataException;

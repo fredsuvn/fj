@@ -1,8 +1,5 @@
 package tests.core.utils.codec;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.utils.codec.Base64Kit;
@@ -12,6 +9,8 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
+import static internal.test.FjTester.randomBytes;
+import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;

@@ -16,7 +16,8 @@ public interface SimpleLogger {
     /**
      * The frame used when the caller of a log method cannot be determined.
      */
-    @Nonnull StackTraceElement EMPTY_FRAME = new StackTraceElement(
+    @Nonnull
+    StackTraceElement EMPTY_FRAME = new StackTraceElement(
         Fj.NULL_STRING,
         Fj.NULL_STRING,
         null,

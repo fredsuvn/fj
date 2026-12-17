@@ -74,8 +74,8 @@ public interface SimplePool<T> extends Supplier<T> {
      * size and the idle objects count is over or less than the core size, removing idle objects or adding new prepared
      * objects up to the core size. The active objects will not be cleaned.
      * <p>
-     * If any exception occurs during the clean process, {@link #close()} will be invoked to close this pool and
-     * destroy all unreleased objects.
+     * If any exception occurs during the clean process, {@link #close()} will be invoked to close this pool and destroy
+     * all unreleased objects.
      *
      * @throws ObjectPoolException if any exception occurs during the clean process
      */

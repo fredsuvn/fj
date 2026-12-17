@@ -16,7 +16,7 @@ public final class ThreadKit {
      * Sleeps the current thread for the given milliseconds.
      *
      * @param millis the given milliseconds; must not be negative
-     * @throws WaitException      if the current thread is interrupted
+     * @throws WaitException            if the current thread is interrupted
      * @throws IllegalArgumentException if {@code millis} is negative
      */
     public static void sleep(long millis) throws WaitException {
@@ -30,11 +30,11 @@ public final class ThreadKit {
     /**
      * Sleeps the current thread for the given duration.
      * <p>
-     * The {@code millis} and sub-millisecond {@code nanos} parts are computed separately, so the sleep time matches
-     * the given duration as closely as {@link Thread#sleep(long, int)} allows.
+     * The {@code millis} and sub-millisecond {@code nanos} parts are computed separately, so the sleep time matches the
+     * given duration as closely as {@link Thread#sleep(long, int)} allows.
      *
      * @param duration the given duration; must not be negative
-     * @throws WaitException      if the current thread is interrupted
+     * @throws WaitException            if the current thread is interrupted
      * @throws IllegalArgumentException if {@code duration} is negative
      * @throws ArithmeticException      if the duration cannot be represented in milliseconds
      */
@@ -49,8 +49,8 @@ public final class ThreadKit {
     }
 
     /**
-     * Returns a new {@link WaitException} wrapping the given interruption, after restoring the interrupt status
-     * of the current thread.
+     * Returns a new {@link WaitException} wrapping the given interruption, after restoring the interrupt status of the
+     * current thread.
      *
      * @param e the given interruption
      * @return a new {@link WaitException} wrapping the given interruption

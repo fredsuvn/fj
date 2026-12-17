@@ -3,7 +3,7 @@ package space.sunqian.fj.utils.sql;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.object.pool.SimplePool;
 
 import java.sql.Connection;
@@ -74,8 +74,7 @@ public interface SimpleSqlConnectionPool extends SimplePool<Connection> {
     void clean() throws SqlRuntimeException;
 
     /**
-    /**
-     * Returns {@code true} if this pool is closed, {@code false} otherwise.
+     * /** Returns {@code true} if this pool is closed, {@code false} otherwise.
      *
      * @return {@code true} if this pool is closed, {@code false} otherwise
      */
@@ -258,7 +257,7 @@ public interface SimpleSqlConnectionPool extends SimplePool<Connection> {
          * @throws IllegalArgumentException if {@code coreSize <= 0}
          */
         public @Nonnull Builder coreSize(int coreSize) throws IllegalArgumentException {
-            Checker.checkArgument(coreSize > 0, "The coreSize must > 0.");
+            CheckKit.checkArgument(coreSize > 0, "The coreSize must > 0.");
             this.coreSize = coreSize;
             return this;
         }
@@ -272,7 +271,7 @@ public interface SimpleSqlConnectionPool extends SimplePool<Connection> {
          * @throws IllegalArgumentException if {@code maxSize < coreSize}
          */
         public @Nonnull Builder maxSize(int maxSize) throws IllegalArgumentException {
-            Checker.checkArgument(maxSize >= coreSize, "The maxSize must >= coreSize.");
+            CheckKit.checkArgument(maxSize >= coreSize, "The maxSize must >= coreSize.");
             this.maxSize = maxSize;
             return this;
         }
@@ -286,7 +285,7 @@ public interface SimpleSqlConnectionPool extends SimplePool<Connection> {
          * @throws IllegalArgumentException if {@code idleTimeout <= 0}
          */
         public @Nonnull Builder idleTimeout(@Nonnull Duration idleTimeout) throws IllegalArgumentException {
-            Checker.checkArgument(idleTimeout.toMillis() > 0, "The idleTimeout must > 0.");
+            CheckKit.checkArgument(idleTimeout.toMillis() > 0, "The idleTimeout must > 0.");
             this.idleTimeout = idleTimeout;
             return this;
         }

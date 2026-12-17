@@ -1,8 +1,6 @@
 package tests.core.io;
 
 import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import internal.test.io.scripted.ScriptedOutputStream;
 import internal.test.throwing.ThrowingAppender;
 import internal.test.throwing.ThrowingOutputStream;
@@ -23,6 +21,8 @@ import java.nio.channels.Channels;
 import java.nio.channels.WritableByteChannel;
 import java.util.Arrays;
 
+import static internal.test.FjTester.randomBytes;
+import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

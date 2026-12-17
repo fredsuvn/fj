@@ -1,8 +1,5 @@
 package tests.core.data.properties;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.system.ResourceKit;
@@ -15,6 +12,7 @@ import java.io.Reader;
 import java.nio.channels.Channels;
 import java.util.Properties;
 
+import static internal.test.FjTester.printFor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;

@@ -25,8 +25,7 @@ import java.util.Objects;
 public final class JvmKit {
 
     /**
-     * Returns a description of the current JVM, in the format
-     * {@code [JVM name]:[JVM version]:[Java version]}.
+     * Returns a description of the current JVM, in the format {@code [JVM name]:[JVM version]:[Java version]}.
      *
      * @return the description of the current JVM
      */
@@ -38,8 +37,8 @@ public final class JvmKit {
      * Returns the major version of the current Java Runtime Environment version.
      * <p>
      * If the version is {@code <= 1.8}, returns the second version number (such as {@code 6} for {@code 1.6.x},
-     * {@code 8} for {@code 1.8.x}). Otherwise, returns the first number (such as {@code 9} for {@code 9.x},
-     * {@code 17} for {@code 17-ea.x}).
+     * {@code 8} for {@code 1.8.x}). Otherwise, returns the first number (such as {@code 9} for {@code 9.x}, {@code 17}
+     * for {@code 17-ea.x}).
      * <p>
      * Returns -1 if the version cannot be parsed.
      *
@@ -53,8 +52,8 @@ public final class JvmKit {
      * Returns the major version of the specified Java Runtime Environment version.
      * <p>
      * If the version is {@code <= 1.8}, returns the second version number (such as {@code 6} for {@code 1.6.x},
-     * {@code 8} for {@code 1.8.x}). Otherwise, returns the first number (such as {@code 9} for {@code 9.x},
-     * {@code 17} for {@code 17-ea.x}).
+     * {@code 8} for {@code 1.8.x}). Otherwise, returns the first number (such as {@code 9} for {@code 9.x}, {@code 17}
+     * for {@code 17-ea.x}).
      * <p>
      * Returns -1 if the version cannot be parsed.
      *
@@ -264,8 +263,8 @@ public final class JvmKit {
     }
 
     /**
-     * Returns whether the given method needs a JVM signature, including a signature for its type parameters,
-     * parameters or return type.
+     * Returns whether the given method needs a JVM signature, including a signature for its type parameters, parameters
+     * or return type.
      *
      * @param method the given method
      * @return whether the given method needs a signature for the JVM
@@ -343,8 +342,7 @@ public final class JvmKit {
 
     /**
      * Returns the class declaration signature of the given type, or {@code null} if the type needs no signature. This
-     * method is equivalent to
-     * {@code toSignature(type, true)}.
+     * method is equivalent to {@code toSignature(type, true)}.
      *
      * @param type the given type
      * @return the class declaration signature of the given type, or {@code null} if the type needs no signature
@@ -555,12 +553,12 @@ public final class JvmKit {
     }
 
     /**
-     * Returns an array containing the internal names of exceptions declared by the given executable, or {@code null}
-     * if no exception is declared.
+     * Returns an array containing the internal names of exceptions declared by the given executable, or {@code null} if
+     * no exception is declared.
      *
      * @param executable the given executable
-     * @return an array containing the internal names of exceptions declared by the given executable, or {@code null}
-     * if no exception is declared
+     * @return an array containing the internal names of exceptions declared by the given executable, or {@code null} if
+     * no exception is declared
      */
     public static @Nonnull String @Nullable [] toExceptions(@Nonnull Executable executable) {
         Class<?>[] exceptionTypes = executable.getExceptionTypes();

@@ -7,8 +7,8 @@ import java.io.Reader;
 import java.nio.CharBuffer;
 
 /**
- * This interface represents the char data input to read char data as {@link CharChunk} from the data source, which
- * may be a char sequence or a stream.
+ * This interface represents the char data input to read char data as {@link CharChunk} from the data source, which may
+ * be a char sequence or a stream.
  *
  * @author sunqian
  */
@@ -53,8 +53,8 @@ public interface CharInput extends RuntimeCloseable {
     /**
      * Wraps the given array as a new {@link CharInput}.
      * <p>
-     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the array. Any changes
-     * to the chunk's content will be reflected in the array, and vice versa.
+     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the array. Any changes to
+     * the chunk's content will be reflected in the array, and vice versa.
      * <p>
      * The result's support is as follows:
      * <ul>
@@ -74,8 +74,8 @@ public interface CharInput extends RuntimeCloseable {
      * Wraps a specified length of data from the given array, starting at the specified offset, as a new
      * {@link CharInput}.
      * <p>
-     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the array. Any changes
-     * to the chunk's content will be reflected in the array, and vice versa.
+     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the array. Any changes to
+     * the chunk's content will be reflected in the array, and vice versa.
      * <p>
      * The result's support is as follows:
      * <ul>
@@ -97,8 +97,8 @@ public interface CharInput extends RuntimeCloseable {
     /**
      * Wraps the given char sequence as a new {@link CharInput}.
      * <p>
-     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the array. Any changes
-     * in the array will be reflected to the chunk's content, but not vice versa.
+     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the array. Any changes in
+     * the array will be reflected to the chunk's content, but not vice versa.
      * <p>
      * The result's support is as follows:
      * <ul>
@@ -118,8 +118,8 @@ public interface CharInput extends RuntimeCloseable {
      * Wraps the given char sequence, starting at the specified start index inclusive and ending at the specified end
      * index exclusive, as a new {@link CharInput}.
      * <p>
-     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the array. Any changes
-     * in the array will be reflected to the chunk's content, but not vice versa.
+     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the array. Any changes in
+     * the array will be reflected to the chunk's content, but not vice versa.
      * <p>
      * The result's support is as follows:
      * <ul>
@@ -141,8 +141,8 @@ public interface CharInput extends RuntimeCloseable {
     /**
      * Wraps the given buffer as a new {@link CharInput}.
      * <p>
-     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the array. Any changes
-     * to the chunk's content will be reflected in the array (if it is not readonly), and vice versa.
+     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the array. Any changes to
+     * the chunk's content will be reflected in the array (if it is not readonly), and vice versa.
      * <p>
      * The result's support is as follows:
      * <ul>
@@ -176,9 +176,9 @@ public interface CharInput extends RuntimeCloseable {
      * <p>
      * If the specified length is {@code 0}, returns an empty chunk immediately without reading.
      * <p>
-     * The content of the returned chunk may be shared with the data source, depends on the implementation, such as
-     * the instances obtained from the {@link #from(char[])}, {@link #from(char[], int, int)},
-     * {@link #from(CharSequence)}, {@link #from(CharSequence, int, int)} and {@link #from(CharBuffer)}.
+     * The content of the returned chunk may be shared with the data source, depends on the implementation, such as the
+     * instances obtained from the {@link #from(char[])}, {@link #from(char[], int, int)}, {@link #from(CharSequence)},
+     * {@link #from(CharSequence, int, int)} and {@link #from(CharBuffer)}.
      * <p>
      * Note this method may allocate the specified length of space, and the excessive length may cause out of memory.
      *
@@ -192,12 +192,12 @@ public interface CharInput extends RuntimeCloseable {
 
     /**
      * Reads all data from this input, and returns an array contains the data. This method reads continuously until
-     * reaches the end of this input. It may return {@code null} if this input has already reached the end of the
-     * source and no data read out.
+     * reaches the end of this input. It may return {@code null} if this input has already reached the end of the source
+     * and no data read out.
      * <p>
-     * The content of the returned chunk may be shared with the data source, depends on the implementation, such as
-     * the instances obtained from the {@link #from(char[])}, {@link #from(char[], int, int)},
-     * {@link #from(CharSequence)}, {@link #from(CharSequence, int, int)} and {@link #from(CharBuffer)}.
+     * The content of the returned chunk may be shared with the data source, depends on the implementation, such as the
+     * instances obtained from the {@link #from(char[])}, {@link #from(char[], int, int)}, {@link #from(CharSequence)},
+     * {@link #from(CharSequence, int, int)} and {@link #from(CharBuffer)}.
      *
      * @return the all data as buffer
      * @throws IORuntimeException if an I/O error occurs
@@ -318,9 +318,9 @@ public interface CharInput extends RuntimeCloseable {
      * <p>
      * If the specified length is {@code 0}, returns an empty chunk immediately without reading.
      * <p>
-     * The content of the returned chunk may be shared with the data source, depends on the implementation, such as
-     * the instances obtained from the {@link #from(char[])}, {@link #from(char[], int, int)},
-     * {@link #from(CharSequence)}, {@link #from(CharSequence, int, int)} and {@link #from(CharBuffer)}.
+     * The content of the returned chunk may be shared with the data source, depends on the implementation, such as the
+     * instances obtained from the {@link #from(char[])}, {@link #from(char[], int, int)}, {@link #from(CharSequence)},
+     * {@link #from(CharSequence, int, int)} and {@link #from(CharBuffer)}.
      * <p>
      * Note this method may allocate the specified length of space, and the excessive length may cause out of memory.
      *
@@ -336,8 +336,8 @@ public interface CharInput extends RuntimeCloseable {
      * Reads and returns the next available data chunk. This method reads continuously until no data is immediately
      * available. It never returns {@code null}, but can return an empty chunk.
      * <p>
-     * The content of the returned chunk may be shared with the data source, depends on the implementation, such as
-     * the instances obtained from the {@link #from(char[])}, {@link #from(char[], int, int)} and
+     * The content of the returned chunk may be shared with the data source, depends on the implementation, such as the
+     * instances obtained from the {@link #from(char[])}, {@link #from(char[], int, int)} and
      * {@link #from(CharBuffer)}.
      *
      * @return the next available data chunk
@@ -380,8 +380,8 @@ public interface CharInput extends RuntimeCloseable {
     long drainTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException;
 
     /**
-     * Reads available data from this input into the destination array, until the read number reaches the array's
-     * length or no data is immediately available, and returns the actual number of chars read to.
+     * Reads available data from this input into the destination array, until the read number reaches the array's length
+     * or no data is immediately available, and returns the actual number of chars read to.
      * <p>
      * If the array's length is {@code 0}, returns {@code 0} without reading. If reaches the end of this input and no
      * data is read, returns {@code -1}.
@@ -454,8 +454,7 @@ public interface CharInput extends RuntimeCloseable {
     boolean markSupported();
 
     /**
-     * Marks the current position in this input. This method can be used to mark a position for later
-     * {@link #reset()}.
+     * Marks the current position in this input. This method can be used to mark a position for later {@link #reset()}.
      *
      * @throws IORuntimeException if an I/O error occurs
      */

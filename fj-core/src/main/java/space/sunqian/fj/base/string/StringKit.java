@@ -2,7 +2,7 @@ package space.sunqian.fj.base.string;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.exception.UnknownArrayTypeException;
 
@@ -689,8 +689,8 @@ public final class StringKit {
         if (str instanceof String) {
             ((String) str).getChars(start, end, dst, off);
         } else {
-            Checker.checkInBounds(start, end, 0, str.length());
-            Checker.checkInBounds(off, off + end - start, 0, dst.length);
+            CheckKit.checkInBounds(start, end, 0, str.length());
+            CheckKit.checkInBounds(off, off + end - start, 0, dst.length);
             if (start == end) {
                 return;
             }
@@ -723,8 +723,8 @@ public final class StringKit {
         if (src instanceof String) {
             ((String) src).getChars(srcOff, srcOff + len, dst, dstOff);
         } else {
-            Checker.checkOffLen(srcOff, len, src.length());
-            Checker.checkOffLen(dstOff, len, dst.length);
+            CheckKit.checkOffLen(srcOff, len, src.length());
+            CheckKit.checkOffLen(dstOff, len, dst.length);
             if (len == 0) {
                 return;
             }

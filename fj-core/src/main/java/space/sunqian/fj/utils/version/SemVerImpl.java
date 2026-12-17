@@ -1,9 +1,8 @@
 package space.sunqian.fj.utils.version;
 
-import space.sunqian.fj.collect.ArrayKit;
-
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.fj.collect.ArrayKit;
 
 import java.util.Arrays;
 import java.util.List;

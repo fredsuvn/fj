@@ -1,12 +1,10 @@
 package tests.core.third.asm;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.third.asm.AsmKit;
 
+import static internal.test.FjTester.printFor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class AsmTest {

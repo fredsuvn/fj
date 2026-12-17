@@ -42,16 +42,16 @@ public class SimpleLockerTest {
             // callback exceptions are wrapped and the monitor is released
             IllegalStateException runtime = new IllegalStateException("runtime");
             LockerException runFailure =
-                    expect(LockerException.Reason.ACTION_FAILED, () -> locker.run(() -> {
-                        throw runtime;
-                    }));
+                expect(LockerException.Reason.ACTION_FAILED, () -> locker.run(() -> {
+                    throw runtime;
+                }));
             assertSame(runtime, runFailure.getCause());
 
             Exception checked = new Exception("checked");
             LockerException callFailure =
-                    expect(LockerException.Reason.ACTION_FAILED, () -> locker.call(() -> {
-                        throw checked;
-                    }));
+                expect(LockerException.Reason.ACTION_FAILED, () -> locker.call(() -> {
+                    throw checked;
+                }));
             assertSame(checked, callFailure.getCause());
             assertEquals("after-failure", locker.call(() -> "after-failure"));
         }
@@ -61,18 +61,18 @@ public class SimpleLockerTest {
             }));
             expect(LockerException.Reason.UNSUPPORTED_READ, () -> locker.callRead(() -> "value"));
             expect(LockerException.Reason.UNSUPPORTED_READ,
-                    () -> locker.runRead(() -> {
-                    }, Duration.ZERO));
+                () -> locker.runRead(() -> {
+                }, Duration.ZERO));
             expect(LockerException.Reason.UNSUPPORTED_READ,
-                    () -> locker.callRead(() -> "value", Duration.ZERO));
+                () -> locker.callRead(() -> "value", Duration.ZERO));
         }
         {
             // timeout overrides are unsupported
             expect(LockerException.Reason.UNSUPPORTED_TIMEOUT,
-                    () -> locker.run(() -> {
-                    }, Duration.ZERO));
+                () -> locker.run(() -> {
+                }, Duration.ZERO));
             expect(LockerException.Reason.UNSUPPORTED_TIMEOUT,
-                    () -> locker.call(() -> "value", Duration.ZERO));
+                () -> locker.call(() -> "value", Duration.ZERO));
         }
         {
             // Error is not wrapped, and the monitor is released
@@ -110,17 +110,17 @@ public class SimpleLockerTest {
             // callback exceptions are wrapped and the lock is released
             IllegalStateException failure = new IllegalStateException("failure");
             LockerException exception =
-                    expect(LockerException.Reason.ACTION_FAILED, () -> locker.run(() -> {
-                        throw failure;
-                    }, Duration.ZERO));
+                expect(LockerException.Reason.ACTION_FAILED, () -> locker.run(() -> {
+                    throw failure;
+                }, Duration.ZERO));
             assertSame(failure, exception.getCause());
             assertCanAcquireFromAnotherThread(locker);
 
             Exception checked = new Exception("checked");
             LockerException callException =
-                    expect(LockerException.Reason.ACTION_FAILED, () -> locker.call(() -> {
-                        throw checked;
-                    }));
+                expect(LockerException.Reason.ACTION_FAILED, () -> locker.call(() -> {
+                    throw checked;
+                }));
             assertSame(checked, callException.getCause());
             assertCanAcquireFromAnotherThread(locker);
         }
@@ -130,10 +130,10 @@ public class SimpleLockerTest {
             }));
             expect(LockerException.Reason.UNSUPPORTED_READ, () -> locker.callRead(() -> "value"));
             expect(LockerException.Reason.UNSUPPORTED_READ,
-                    () -> locker.runRead(() -> {
-                    }, Duration.ZERO));
+                () -> locker.runRead(() -> {
+                }, Duration.ZERO));
             expect(LockerException.Reason.UNSUPPORTED_READ,
-                    () -> locker.callRead(() -> "value", Duration.ZERO));
+                () -> locker.callRead(() -> "value", Duration.ZERO));
         }
         {
             // zero and positive timeouts fail when another thread holds the lock
@@ -149,7 +149,7 @@ public class SimpleLockerTest {
                 expect(LockerException.Reason.TIMEOUT, () -> locker.run(() -> {
                 }, Duration.ZERO));
                 expect(LockerException.Reason.TIMEOUT,
-                        () -> locker.call(() -> "value", Duration.ofMillis(10)));
+                    () -> locker.call(() -> "value", Duration.ofMillis(10)));
             } finally {
                 release.countDown();
                 holder.join(1000);
@@ -259,7 +259,7 @@ public class SimpleLockerTest {
             try {
                 assertTrue(locked.await(1, TimeUnit.SECONDS));
                 expect(LockerException.Reason.TIMEOUT,
-                        () -> locker.callRead(() -> "blocked", Duration.ZERO));
+                    () -> locker.callRead(() -> "blocked", Duration.ZERO));
                 expect(LockerException.Reason.TIMEOUT, () -> locker.run(() -> {
                 }, Duration.ZERO));
             } finally {
@@ -286,15 +286,15 @@ public class SimpleLockerTest {
 
         // negative timeouts are invalid for every timed operation
         expect(LockerException.Reason.INVALID_TIMEOUT,
-                () -> locker.run(() -> {
-                }, Duration.ofMillis(-1)));
+            () -> locker.run(() -> {
+            }, Duration.ofMillis(-1)));
         expect(LockerException.Reason.INVALID_TIMEOUT,
-                () -> locker.call(() -> "value", Duration.ofMillis(-1)));
+            () -> locker.call(() -> "value", Duration.ofMillis(-1)));
         expect(LockerException.Reason.INVALID_TIMEOUT,
-                () -> locker.runRead(() -> {
-                }, Duration.ofMillis(-1)));
+            () -> locker.runRead(() -> {
+            }, Duration.ofMillis(-1)));
         expect(LockerException.Reason.INVALID_TIMEOUT,
-                () -> locker.callRead(() -> "value", Duration.ofMillis(-1)));
+            () -> locker.callRead(() -> "value", Duration.ofMillis(-1)));
     }
 
     @Test

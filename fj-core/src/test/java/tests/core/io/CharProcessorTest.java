@@ -1,17 +1,15 @@
 package tests.core.io;
 
-import static internal.test.FjTester.*;
-
-import internal.test.throwing.ThrowingOutputStream;
 import internal.test.io.scripted.ScriptedOp;
 import internal.test.io.scripted.ScriptedReader;
+import internal.test.throwing.ThrowingOutputStream;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.lang.Var;
 import space.sunqian.fj.io.BufferKit;
-import space.sunqian.fj.io.CharProcessor;
-import space.sunqian.fj.io.CharInput;
 import space.sunqian.fj.io.CharChunk;
+import space.sunqian.fj.io.CharInput;
+import space.sunqian.fj.io.CharProcessor;
 import space.sunqian.fj.io.CharTransformer;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
@@ -24,6 +22,8 @@ import java.lang.reflect.Method;
 import java.nio.CharBuffer;
 import java.util.Arrays;
 
+import static internal.test.FjTester.invokeThrows;
+import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

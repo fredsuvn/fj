@@ -1,8 +1,5 @@
 package tests.core.utils.codec;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.io.ByteProcessor;
 import space.sunqian.fj.utils.codec.CryptoKit;
@@ -15,6 +12,7 @@ import java.security.Key;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 
+import static internal.test.FjTester.randomBytes;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 public class CryptoTest {

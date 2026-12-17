@@ -67,8 +67,7 @@ public final class SetKit {
 
     /**
      * Returns a new immutable set containing the elements of the given iterable, added in iterable order with
-     * duplicates ignored. This is the iterable version of
-     * {@link #toSet(Object[])}.
+     * duplicates ignored. This is the iterable version of {@link #toSet(Object[])}.
      *
      * @param it  the given iterable
      * @param <T> the type of elements
@@ -130,8 +129,8 @@ public final class SetKit {
     }
 
     /**
-     * Returns an instance of {@link SetGenerator} that creates a new set instance with the given set type. If the
-     * given set type is unsupported, returns {@code null}. The supported set types are:
+     * Returns an instance of {@link SetGenerator} that creates a new set instance with the given set type. If the given
+     * set type is unsupported, returns {@code null}. The supported set types are:
      * <ul>
      *     <li>{@link Iterable}</li>
      *     <li>{@link Collection}</li>

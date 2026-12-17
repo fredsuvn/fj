@@ -3,8 +3,8 @@ package space.sunqian.fj.object.bean.handlers;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.invoke.Invocable;
-import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.bean.BeanType;
 
 import java.lang.reflect.Method;
 import java.util.Objects;
@@ -17,8 +17,7 @@ import java.util.Objects;
  * <p>
  * This implementation resolves {@code getXxx} or {@code isXxx} methods as getters, and {@code setXxx} methods as
  * setters, according to lower camel case naming conventions. It always creates new instance of {@link BeanType} on
- * {@link #introspect(BeanIntrospector.Context)}, and it is the default handler of
- * {@link BeanIntrospector}.
+ * {@link #introspect(BeanIntrospector.Context)}, and it is the default handler of {@link BeanIntrospector}.
  * <p>
  * Using {@link #getInstance()} can get a same one instance of this handler.
  *

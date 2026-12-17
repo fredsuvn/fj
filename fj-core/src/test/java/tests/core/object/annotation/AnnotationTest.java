@@ -1,8 +1,5 @@
 package tests.core.object.annotation;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;

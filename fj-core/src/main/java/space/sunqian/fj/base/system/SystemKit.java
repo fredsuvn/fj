@@ -5,17 +5,16 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 
-import java.util.LinkedHashMap;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
  * Utilities for the system and its properties. Each getter reads the corresponding {@link System#getProperty(String)}
  * value when called, so it is not a stored property and reflects changes to the system properties.
  *
- * @see SystemKeys
- *
  * @author sunqian
+ * @see SystemKeys
  */
 public final class SystemKit {
 
@@ -69,16 +68,15 @@ public final class SystemKit {
      * Returns the value of {@link SystemKeys#JAVA_SPECIFICATION_MAINTENANCE_VERSION}: Java Runtime Environment
      * specification maintenance version.
      *
-     * @return the value of {@link SystemKeys#JAVA_SPECIFICATION_MAINTENANCE_VERSION}, or {@code null} if the
-     * property is not set
+     * @return the value of {@link SystemKeys#JAVA_SPECIFICATION_MAINTENANCE_VERSION}, or {@code null} if the property
+     * is not set
      */
     public static @Nullable String getJavaSpecificationMaintenanceVersion() {
         return System.getProperty(SystemKeys.JAVA_SPECIFICATION_MAINTENANCE_VERSION);
     }
 
     /**
-     * Returns the value of {@link SystemKeys#JAVA_VM_SPECIFICATION_VENDOR}: Java Virtual Machine specification
-     * vendor.
+     * Returns the value of {@link SystemKeys#JAVA_VM_SPECIFICATION_VENDOR}: Java Virtual Machine specification vendor.
      *
      * @return the value of {@link SystemKeys#JAVA_VM_SPECIFICATION_VENDOR}
      */
@@ -87,8 +85,7 @@ public final class SystemKit {
     }
 
     /**
-     * Returns the value of {@link SystemKeys#JAVA_VM_SPECIFICATION_NAME}: Java Virtual Machine specification
-     * name.
+     * Returns the value of {@link SystemKeys#JAVA_VM_SPECIFICATION_NAME}: Java Virtual Machine specification name.
      *
      * @return the value of {@link SystemKeys#JAVA_VM_SPECIFICATION_NAME}
      */
@@ -144,8 +141,7 @@ public final class SystemKit {
     }
 
     /**
-     * Returns the value of {@link SystemKeys#JAVA_SPECIFICATION_NAME}: Java Runtime Environment specification
-     * name.
+     * Returns the value of {@link SystemKeys#JAVA_SPECIFICATION_NAME}: Java Runtime Environment specification name.
      *
      * @return the value of {@link SystemKeys#JAVA_SPECIFICATION_NAME}
      */

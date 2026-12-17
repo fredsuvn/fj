@@ -3,8 +3,8 @@ package space.sunqian.fj.object;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.exception.UnknownArrayTypeException;
-import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.PropertyType;
 
 import java.util.Arrays;

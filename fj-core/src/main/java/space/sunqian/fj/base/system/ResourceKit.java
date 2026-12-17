@@ -13,8 +13,8 @@ import java.util.Enumeration;
 import java.util.Set;
 
 /**
- * Utilities for classpath resources. Resource paths are relative to the classpath root and must not start with "/";
- * for example, {@code "data/config.properties"}.
+ * Utilities for classpath resources. Resource paths are relative to the classpath root and must not start with "/"; for
+ * example, {@code "data/config.properties"}.
  *
  * @author sunqian
  */

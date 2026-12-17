@@ -1,8 +1,5 @@
 package tests.core.base.system;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.system.SystemKeys;
 import space.sunqian.fj.base.system.SystemKit;
@@ -12,6 +9,7 @@ import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.stream.Collectors;
 
+import static internal.test.FjTester.printFor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 

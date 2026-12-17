@@ -101,8 +101,8 @@ public class ProtobufMetaHandler implements BeanIntrospector.Handler {
         Method getDescriptorMethod = rawType.getMethod("getDescriptor");
         Descriptors.Descriptor descriptor = (Descriptors.Descriptor) getDescriptorMethod.invoke(null);
         for (Descriptors.FieldDescriptor field : descriptor.getFields()) {
-        PropertyTypeBase propertyTypeBase = buildProperty(field, rawType, isBuilder);
-        context.propertyBaseMap().put(propertyTypeBase.name(), propertyTypeBase);
+            PropertyTypeBase propertyTypeBase = buildProperty(field, rawType, isBuilder);
+            context.propertyBaseMap().put(propertyTypeBase.name(), propertyTypeBase);
         }
         return false;
     }

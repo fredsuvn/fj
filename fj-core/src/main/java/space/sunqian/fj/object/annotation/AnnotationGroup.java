@@ -1,12 +1,11 @@
 package space.sunqian.fj.object.annotation;
 
-import space.sunqian.fj.collect.ArrayKit;
-
 import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
+import space.sunqian.fj.collect.ArrayKit;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;

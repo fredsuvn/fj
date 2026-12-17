@@ -3,7 +3,7 @@ package space.sunqian.fj.base.chars;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.IORuntimeException;
 
@@ -73,8 +73,8 @@ public final class CharsBuilder extends Writer {
         int initialSegmentCapacity,
         int initialSegmentListCapacity
     ) throws IllegalArgumentException {
-        Checker.checkArgument(initialSegmentCapacity > 0, "initialSegmentCapacity must > 0");
-        Checker.checkArgument(
+        CheckKit.checkArgument(initialSegmentCapacity > 0, "initialSegmentCapacity must > 0");
+        CheckKit.checkArgument(
             initialSegmentListCapacity == -1 || initialSegmentListCapacity > 0,
             "initialSegmentListCapacity must be -1 or > 0"
         );
@@ -119,7 +119,7 @@ public final class CharsBuilder extends Writer {
      */
     @Override
     public void write(char @Nonnull [] arr, int off, int len) throws IndexOutOfBoundsException {
-        Checker.checkOffLen(off, len, arr.length);
+        CheckKit.checkOffLen(off, len, arr.length);
         if (len == 0) {
             return;
         }
@@ -179,7 +179,7 @@ public final class CharsBuilder extends Writer {
      */
     @Override
     public void write(@Nonnull String str, int off, int len) throws IndexOutOfBoundsException {
-        Checker.checkOffLen(off, len, str.length());
+        CheckKit.checkOffLen(off, len, str.length());
         if (len == 0) {
             return;
         }
@@ -284,7 +284,7 @@ public final class CharsBuilder extends Writer {
             write(Fj.NULL_STRING, start, end - start);
             return this;
         }
-        Checker.checkStartEnd(start, end, csq.length());
+        CheckKit.checkStartEnd(start, end, csq.length());
         if (csq.length() == 0) {
             return this;
         }

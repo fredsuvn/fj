@@ -1,8 +1,5 @@
 package tests.core.base.system;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.asm.ClassReader;
@@ -27,6 +24,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.RandomAccess;
 
+import static internal.test.FjTester.invokeThrows;
+import static internal.test.FjTester.printFor;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;

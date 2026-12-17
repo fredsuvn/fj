@@ -4,10 +4,10 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.reflect.TypeRef;
 
+import java.lang.reflect.Type;
 import java.util.AbstractSet;
 import java.util.Arrays;
 import java.util.Collection;
-import java.lang.reflect.Type;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;

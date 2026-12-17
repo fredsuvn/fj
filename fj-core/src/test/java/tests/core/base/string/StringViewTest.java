@@ -1,13 +1,9 @@
 package tests.core.base.string;
 
-import space.sunqian.fj.collect.ArrayKit;
-
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.exception.UnreachableCodeException;
 import space.sunqian.fj.base.string.StringView;
+import space.sunqian.fj.collect.ArrayKit;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;

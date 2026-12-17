@@ -1,9 +1,8 @@
 package tests.core.utils.eventbus;
 
-import space.sunqian.fj.collect.ArrayKit;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.lang.Var;
+import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.utils.eventbus.EventBus;
 import space.sunqian.fj.utils.eventbus.EventBusException;

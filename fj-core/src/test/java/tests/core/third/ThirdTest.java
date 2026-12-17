@@ -1,8 +1,5 @@
 package tests.core.third;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.third.ThirdKit;
 

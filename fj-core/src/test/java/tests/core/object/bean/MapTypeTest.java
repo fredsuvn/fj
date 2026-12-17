@@ -1,8 +1,5 @@
 package tests.core.object.bean;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.object.annotation.AnnotationGroup;
@@ -20,6 +17,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 
+import static internal.test.FjTester.printFor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;

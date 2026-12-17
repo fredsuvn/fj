@@ -1,8 +1,6 @@
 package tests.core.data;
 
 import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import internal.test.throwing.ThrowingMap;
 import lombok.AllArgsConstructor;
 import lombok.Data;

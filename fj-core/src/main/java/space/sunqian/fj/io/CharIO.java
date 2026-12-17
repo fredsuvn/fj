@@ -492,5 +492,5 @@ public interface CharIO {
      */
     default void write(@Nonnull String src, @Nonnull Writer dst) throws IORuntimeException {
         CharIOBack.write(src, dst);
-      }
+    }
 }

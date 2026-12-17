@@ -1,4 +1,5 @@
 package tests.core.base;
+
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.base.exception.UnknownTypeException;

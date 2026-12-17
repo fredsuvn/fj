@@ -1241,6 +1241,7 @@ public final class ArrayKit {
     public static @Nonnull @Unmodifiable List<@Nonnull Double> doubleList(double @Nonnull @RetainedParam ... array) {
         return ListBack.unmodifiableList(array);
     }
+
     /**
      * Returns a fixed-size list backed by the given array. Changes to the returned list "write through" to the array,
      * and vice versa. The returned list is serializable and implements {@link RandomAccess}.

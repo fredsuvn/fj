@@ -12,8 +12,8 @@ import java.util.function.Function;
  * returns the value, or delegates the error to the given handler.
  * <p>
  * Implementations may resolve their result lazily, for example when the call runs asynchronously. Equality is defined
- * by the implementation; the instances created by {@link #of(Object)} and {@link #ofThrowable(Throwable)} compare
- * their values and errors.
+ * by the implementation; the instances created by {@link #of(Object)} and {@link #ofThrowable(Throwable)} compare their
+ * values and errors.
  *
  * @param <T> the type of the return value
  * @author sunqian

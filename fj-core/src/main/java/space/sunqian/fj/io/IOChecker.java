@@ -1,55 +1,55 @@
 package space.sunqian.fj.io;
 
-import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.CheckKit;
 
 final class IOChecker {
 
     static void checkOffLen(int off, int len, int capacity) throws IndexOutOfBoundsException {
-        Checker.checkOffLen(off, len, capacity);
+        CheckKit.checkOffLen(off, len, capacity);
     }
 
     static void checkStartEnd(int start, int end, int capacity) throws IndexOutOfBoundsException {
-        Checker.checkStartEnd(start, end, capacity);
+        CheckKit.checkStartEnd(start, end, capacity);
     }
 
     static void checkBufSize(int bufSize) throws IllegalArgumentException {
-        Checker.checkArgument(bufSize > 0, "bufSize must > 0.");
+        CheckKit.checkArgument(bufSize > 0, "bufSize must > 0.");
     }
 
     static void checkSize(int size) throws IllegalArgumentException {
-        Checker.checkArgument(size > 0, "size must > 0.");
+        CheckKit.checkArgument(size > 0, "size must > 0.");
     }
 
     static void checkLen(int len) throws IllegalArgumentException {
-        Checker.checkArgument(len >= 0, "len must >= 0.");
+        CheckKit.checkArgument(len >= 0, "len must >= 0.");
     }
 
     static void checkLen(long len) throws IllegalArgumentException {
-        Checker.checkArgument(len >= 0, "len must >= 0.");
+        CheckKit.checkArgument(len >= 0, "len must >= 0.");
     }
 
     static void checkSkip(long skip) throws IllegalArgumentException {
-        Checker.checkArgument(skip >= 0, "skip value must >= 0.");
+        CheckKit.checkArgument(skip >= 0, "skip value must >= 0.");
     }
 
     static void checkLimit(long limit) throws IllegalArgumentException {
-        Checker.checkArgument(limit >= 0, "limit must >= 0.");
+        CheckKit.checkArgument(limit >= 0, "limit must >= 0.");
     }
 
     static void checkReadLimit(long readLimit) throws IllegalArgumentException {
-        Checker.checkArgument(readLimit >= 0, "readLimit must >= 0.");
+        CheckKit.checkArgument(readLimit >= 0, "readLimit must >= 0.");
     }
 
     static void checkReadBlockSize(long readBlockSize) throws IllegalArgumentException {
-        Checker.checkArgument(readBlockSize > 0, "readBlockSize must > 0.");
+        CheckKit.checkArgument(readBlockSize > 0, "readBlockSize must > 0.");
     }
 
     static void checkSeek(long seek) throws IllegalArgumentException {
-        Checker.checkArgument(seek >= 0, "seek must >= 0.");
+        CheckKit.checkArgument(seek >= 0, "seek must >= 0.");
     }
 
     static void checkCapacity(int capacity) throws IllegalArgumentException {
-        Checker.checkArgument(capacity >= 0, "capacity must >= 0");
+        CheckKit.checkArgument(capacity >= 0, "capacity must >= 0");
     }
 
     static EndChecker endChecker() {

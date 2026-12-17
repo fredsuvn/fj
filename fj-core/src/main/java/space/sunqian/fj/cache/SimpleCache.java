@@ -65,9 +65,8 @@ public interface SimpleCache<K, V> extends CacheFunction<K, V> {
      * {@link #clean()} method releases all entries whose values have been collected, and this method is automatically
      * invoked each time any other method is executed.
      * <p>
-     * This implementation is primarily intended for testing the lifecycle behavior of {@link PhantomReference}.
-     * Because {@link PhantomReference#get()} always returns {@code null}, values cannot be retrieved through this
-     * cache.
+     * This implementation is primarily intended for testing the lifecycle behavior of {@link PhantomReference}. Because
+     * {@link PhantomReference#get()} always returns {@code null}, values cannot be retrieved through this cache.
      *
      * @param <K> the key type
      * @param <V> the value type

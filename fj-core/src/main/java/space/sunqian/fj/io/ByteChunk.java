@@ -34,8 +34,7 @@ public interface ByteChunk {
     }
 
     /**
-     * Returns the data content of this chunk. This method never returns {@code null}, but can return an empty
-     * buffer.
+     * Returns the data content of this chunk. This method never returns {@code null}, but can return an empty buffer.
      * <p>
      * The returned buffer may be a sub-wrapper of an underlying array, or it may contain data that has already been
      * read from a stream and is no longer connected to the stream. Callers must not assume that it is array-backed,

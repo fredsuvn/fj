@@ -1,19 +1,17 @@
 package tests.core.io;
 
-import static internal.test.FjTester.*;
-
+import internal.test.io.scripted.ScriptedInputStream;
+import internal.test.io.scripted.ScriptedOp;
 import internal.test.throwing.ThrowingAppender;
 import internal.test.throwing.ThrowingOutputStream;
-import internal.test.io.scripted.ScriptedOp;
-import internal.test.io.scripted.ScriptedInputStream;
 import org.junit.jupiter.api.Test;
+import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.io.IOKit;
-import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.io.AbstractWriter;
 import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.CharIO;
+import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
 import space.sunqian.fj.io.RuntimeCloseable;
 
@@ -26,8 +24,8 @@ import java.io.Flushable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.Writer;
 import java.io.StringWriter;
+import java.io.Writer;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.channels.Channels;
@@ -36,6 +34,8 @@ import java.nio.channels.WritableByteChannel;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
+import static internal.test.FjTester.randomBytes;
+import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;

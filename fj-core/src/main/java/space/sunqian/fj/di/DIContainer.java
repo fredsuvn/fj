@@ -1,10 +1,9 @@
 package space.sunqian.fj.di;
 
-import space.sunqian.fj.collect.ArrayKit;
-
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
+import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.CollectKit;
 import space.sunqian.fj.reflect.TypeRef;
 

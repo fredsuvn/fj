@@ -1,7 +1,5 @@
 package space.sunqian.fj.third.protobuf;
 
-import space.sunqian.fj.collect.ArrayKit;
-
 import com.google.protobuf.Message;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;

@@ -4,7 +4,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.IOKit;
@@ -402,7 +402,7 @@ public interface HttpReq {
          * @throws IllegalArgumentException if there exists invalid arguments
          */
         public @Nonnull HttpReq build() throws IllegalArgumentException {
-            Checker.checkArgument(url != null, "The url can not be null.");
+            CheckKit.checkArgument(url != null, "The url can not be null.");
             // CheckKit.checkArgument(method != null, "The method can not be null.");
             return new HttpReqImpl(
                 url,

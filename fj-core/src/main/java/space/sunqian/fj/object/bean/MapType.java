@@ -11,8 +11,8 @@ import java.lang.reflect.Type;
 import java.util.Map;
 
 /**
- * This interface represents the meta info of a {@link Map}: it provides the key type and the value type of the map,
- * and is created by {@link #of(Type)}.
+ * This interface represents the meta info of a {@link Map}: it provides the key type and the value type of the map, and
+ * is created by {@link #of(Type)}.
  * <p>
  * A {@link MapType} has two property types: the key type named {@code key} and the value type named {@code value}.
  * <p>

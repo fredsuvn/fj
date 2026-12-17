@@ -3,7 +3,7 @@
  * <p>
  * Common base utilities:
  * <ul>
- *     <li>{@link Checker}: the core kit for checking and verifying;</li>
+ *     <li>{@link CheckKit}: the core kit for checking and verifying;</li>
  *     <li>{@link FjLoader}: the loader for versioned implementations of fj;</li>
  * </ul>
  * <p>

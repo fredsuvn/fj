@@ -9,7 +9,6 @@ import java.util.function.IntFunction;
  * Creates a new {@link List} with a given initial capacity.
  *
  * @param <T> the type of elements
-
  * @author sunqian
  */
 @FunctionalInterface

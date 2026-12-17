@@ -5,13 +5,11 @@ import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.base.exception.WaitException;
 
 import java.time.Duration;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.locks.AbstractQueuedSynchronizer;
 
 /**
- * This interface represents a gate that can block or continue the current thread. It has two states: opened and
- * closed. If it is closed, its {@link #await()} and {@link #await(Duration)} methods block the current thread until
- * the state becomes opened.
+ * This interface represents a gate that can block or continue the current thread. It has two states: opened and closed.
+ * If it is closed, its {@link #await()} and {@link #await(Duration)} methods block the current thread until the state
+ * becomes opened.
  * <p>
  * This interface is thread-safe, and its initialized state is closed.
  *
@@ -76,8 +74,8 @@ public interface ThreadGate {
      *
      * @param duration the maximum time to wait
      * @return {@code true} if this thread gate becomes opened and {@code false} if the waiting time elapsed
-     * @throws WaitException    if the current thread is interrupted or an error occurs while awaiting
-     * @throws ArithmeticException  if the duration cannot be represented in nanoseconds
+     * @throws WaitException       if the current thread is interrupted or an error occurs while awaiting
+     * @throws ArithmeticException if the duration cannot be represented in nanoseconds
      */
     boolean await(@Nonnull Duration duration) throws WaitException;
 }

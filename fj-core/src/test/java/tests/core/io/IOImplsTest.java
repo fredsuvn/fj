@@ -8,12 +8,12 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.lang.Var;
-import space.sunqian.fj.io.ByteInput;
-import space.sunqian.fj.io.CharInput;
-import space.sunqian.fj.io.AbstractReader;
 import space.sunqian.fj.io.AbstractInputStream;
 import space.sunqian.fj.io.AbstractOutputStream;
+import space.sunqian.fj.io.AbstractReader;
 import space.sunqian.fj.io.AbstractWriter;
+import space.sunqian.fj.io.ByteInput;
+import space.sunqian.fj.io.CharInput;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
 

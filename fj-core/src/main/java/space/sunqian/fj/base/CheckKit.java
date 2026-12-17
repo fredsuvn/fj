@@ -10,7 +10,7 @@ import java.util.NoSuchElementException;
  *
  * @author sunqian
  */
-public final class Checker {
+public final class CheckKit {
 
     /**
      * Checks whether the given {@code off} and {@code len} are out of the range: {@code [0, capacity)}. Its logic is
@@ -351,6 +351,6 @@ public final class Checker {
         }
     }
 
-    private Checker() {
+    private CheckKit() {
     }
 }

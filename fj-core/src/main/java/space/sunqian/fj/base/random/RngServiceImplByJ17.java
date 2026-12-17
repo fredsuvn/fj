@@ -1,7 +1,7 @@
 package space.sunqian.fj.base.random;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.bytes.BytesKit;
 import space.sunqian.fj.collect.StreamKit;
 
@@ -193,7 +193,7 @@ enum RngServiceImplByJ17 implements RngService {
                 random().nextBytes(bytes);
                 return;
             }
-            Checker.checkOffLen(off, len, bytes.length);
+            CheckKit.checkOffLen(off, len, bytes.length);
             int i = off;
             int end = off + len;
             for (int words = len >> 3; words-- > 0; ) {

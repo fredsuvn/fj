@@ -1,20 +1,19 @@
 package space.sunqian.fj.object.convert;
 
-import space.sunqian.fj.collect.ArrayKit;
-
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.base.lang.Option;
+import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.object.annotation.DatePattern;
 import space.sunqian.fj.object.annotation.NumberPattern;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.MapType;
+import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.object.builder.BuilderManager;
 import space.sunqian.fj.object.convert.handlers.CommonCopierHandler;
-import space.sunqian.fj.object.bean.MapType;
-import space.sunqian.fj.object.bean.BeanType;
-import space.sunqian.fj.object.bean.PropertyType;
 
 import java.lang.reflect.Type;
 import java.util.Collections;

@@ -1,7 +1,5 @@
 package tests.core.object.bean;
 
-import space.sunqian.fj.collect.ArrayKit;
-
 import internal.annotation.RequireJdk;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
+import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.object.bean.BeanException;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.MapType;

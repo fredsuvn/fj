@@ -1,17 +1,16 @@
 package tests.core.utils.codec;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.apache.commons.codec.binary.Hex;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.utils.codec.HexKit;
 import space.sunqian.fj.utils.codec.CodecException;
+import space.sunqian.fj.utils.codec.HexKit;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 
+import static internal.test.FjTester.randomBytes;
+import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;

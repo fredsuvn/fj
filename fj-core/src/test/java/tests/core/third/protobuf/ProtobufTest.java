@@ -1,10 +1,5 @@
 package tests.core.third.protobuf;
 
-import space.sunqian.fj.collect.ArrayKit;
-
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import com.google.protobuf.ByteString;
 import com.google.protobuf.ProtocolStringList;
 import lombok.AllArgsConstructor;
@@ -12,16 +7,17 @@ import lombok.NoArgsConstructor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.cache.SimpleCache;
+import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.collect.SetKit;
+import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.object.builder.BuilderManager;
 import space.sunqian.fj.object.builder.BuilderOperator;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.convert.UnsupportedObjectConvertException;
-import space.sunqian.fj.object.bean.BeanType;
-import space.sunqian.fj.object.bean.BeanIntrospector;
-import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.reflect.TypeRef;
 import space.sunqian.fj.third.protobuf.ProtobufBuilderHandler;
 import space.sunqian.fj.third.protobuf.ProtobufConvertHandler;
@@ -34,6 +30,7 @@ import tests.core.protobuf.xEnum;
 import java.util.List;
 import java.util.Map;
 
+import static internal.test.FjTester.printFor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;

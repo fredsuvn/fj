@@ -14,19 +14,17 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
- * This is a skeletal implementation of {@link BeanIntrospector.Handler} to minimize the effort required to
- * implement the interface.
+ * This is a skeletal implementation of {@link BeanIntrospector.Handler} to minimize the effort required to implement
+ * the interface.
  * <p>
  * This class uses {@link Class#getMethods()} to find out all accessible methods without synthetic methods, passes each
- * of them to {@link #introspectAccessor(Method, BeanIntrospector.Context)} to introspect property meta info. And,
- * uses {@link #introspectAnnotations(Class, BeanIntrospector.Context)} to introspect the annotations on the type
+ * of them to {@link #introspectAccessor(Method, BeanIntrospector.Context)} to introspect property meta info. And, uses
+ * {@link #introspectAnnotations(Class, BeanIntrospector.Context)} to introspect the annotations on the type
  * declaration. The subclasses only needs to implement the
  * {@link #introspectAccessor(Method, BeanIntrospector.Context)}.
  *

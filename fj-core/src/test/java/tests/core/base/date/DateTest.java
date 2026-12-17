@@ -1,8 +1,5 @@
 package tests.core.base.date;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.date.DateException;

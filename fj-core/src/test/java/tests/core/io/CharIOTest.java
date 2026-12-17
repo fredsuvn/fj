@@ -1,15 +1,13 @@
 package tests.core.io;
 
-import static internal.test.FjTester.*;
-
-import internal.test.throwing.ThrowingAppender;
 import internal.test.io.scripted.ScriptedOp;
 import internal.test.io.scripted.ScriptedReader;
+import internal.test.throwing.ThrowingAppender;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.io.BufferKit;
-import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.CharIO;
+import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
 
 import java.io.CharArrayReader;
@@ -18,10 +16,11 @@ import java.io.Reader;
 import java.nio.CharBuffer;
 import java.util.Arrays;
 
+import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class CharIOTest {

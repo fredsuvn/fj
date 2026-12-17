@@ -3,7 +3,7 @@ package space.sunqian.fj.data;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.reflect.TypeRef;
@@ -41,7 +41,7 @@ final class DataListImpl implements DataList {
     @Override
     public <T> T get(int index, @Nonnull Type type, T defaultValue) throws DataException {
         try {
-            if (!Checker.isInBounds(index, 0, delegate.size())) {
+            if (!CheckKit.isInBounds(index, 0, delegate.size())) {
                 return defaultValue;
             }
             return Fj.as(converter.convert(delegate.get(index), type, defaultOptions));

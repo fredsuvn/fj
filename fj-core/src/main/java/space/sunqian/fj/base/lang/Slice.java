@@ -6,8 +6,8 @@ import space.sunqian.annotation.Unmodifiable;
 /**
  * A slice of a sliceable source object, such as a string or an array.
  * <p>
- * The slice is a view defined by {@link #range()} over the source; a modification to it is reflected in the source,
- * and vice versa.
+ * The slice is a view defined by {@link #range()} over the source; a modification to it is reflected in the source, and
+ * vice versa.
  *
  * @param <T> the type of the source object
  * @author sunqian

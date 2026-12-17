@@ -37,7 +37,7 @@ public interface ArrayOps {
      * @param index the specified index of the element
      * @param value the value to be set
      * @throws ArrayIndexOutOfBoundsException if the specified index is out of bounds
-     * @throws ClassCastException            if the value cannot be cast to the component type
+     * @throws ClassCastException             if the value cannot be cast to the component type
      */
     void set(@Nonnull Object array, int index, Object value) throws ArrayIndexOutOfBoundsException;
 

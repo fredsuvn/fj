@@ -1,8 +1,5 @@
 package tests.core.base.chars;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import internal.test.throwing.ThrowingAppender;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
@@ -15,6 +12,7 @@ import java.nio.CharBuffer;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
+import static internal.test.FjTester.invokeEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;

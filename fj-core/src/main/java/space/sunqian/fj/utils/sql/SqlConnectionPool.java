@@ -17,8 +17,8 @@ public interface SqlConnectionPool extends SimplePool<Connection> {
     /**
      * Gets a connection from the pool, or {@code null} if no connection is available.
      * <p>
-     * If any exception occurs during this operation, {@link #close()} will be invoked to close this pool and close
-     * all unreleased connections.
+     * If any exception occurs during this operation, {@link #close()} will be invoked to close this pool and close all
+     * unreleased connections.
      *
      * @return the connection from the pool, or {@code null} if no connection is available
      * @throws SqlRuntimeException if failed to get connection
@@ -32,8 +32,8 @@ public interface SqlConnectionPool extends SimplePool<Connection> {
      * successfully, {@code false} otherwise. If the connection is not acquired from this pool, this method will do
      * nothing just return {@code false}.
      * <p>
-     * If any exception occurs during the release process, {@link #close()} will be invoked to close this pool and
-     * close all unreleased connections.
+     * If any exception occurs during the release process, {@link #close()} will be invoked to close this pool and close
+     * all unreleased connections.
      *
      * @param obj the given active connection to release
      * @return {@code true} if the connection is released successfully, {@code false} otherwise

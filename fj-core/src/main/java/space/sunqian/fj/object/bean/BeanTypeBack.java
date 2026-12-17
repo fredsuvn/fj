@@ -47,18 +47,18 @@ final class BeanTypeBack {
 
         private static final @Nonnull BeanTypeBack.BeanIntrospectorImpl DEFAULT =
             new BeanIntrospectorImpl(
-            GLOBAL_CACHE,
-            FjLoader.loadInstances(
-                FjLoader.loadClassByDependent(
-                    ThirdKit.thirdClassName("protobuf", "ProtobufMetaHandler"),
-                    "com.google.protobuf.Message"
-                ),
-                FjLoader.supplyByDependent(
-                    RecordMetaHandler::getInstance, RecordMetaHandler.class.getName() + "ImplByJ16"
-                ),
-                CommonBeanHandler.getInstance()
-            )
-        );
+                GLOBAL_CACHE,
+                FjLoader.loadInstances(
+                    FjLoader.loadClassByDependent(
+                        ThirdKit.thirdClassName("protobuf", "ProtobufMetaHandler"),
+                        "com.google.protobuf.Message"
+                    ),
+                    FjLoader.supplyByDependent(
+                        RecordMetaHandler::getInstance, RecordMetaHandler.class.getName() + "ImplByJ16"
+                    ),
+                    CommonBeanHandler.getInstance()
+                )
+            );
 
         private final @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cache;
         private final @Nonnull List<@Nonnull Handler> handlers;

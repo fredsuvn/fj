@@ -8,8 +8,8 @@ import space.sunqian.fj.data.ByteDataFormatter;
 import space.sunqian.fj.data.CharDataFormatter;
 import space.sunqian.fj.data.DataFormattingException;
 import space.sunqian.fj.io.IOKit;
-import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.convert.ObjectConverter;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -58,8 +58,8 @@ public interface JsonFormatter extends ByteDataFormatter<Object>, CharDataFormat
     }
 
     /**
-     * Returns a new {@link JsonFormatter} with the specified {@link BeanIntrospector} and {@link ObjectConverter}
-     * to parse and convert objects.
+     * Returns a new {@link JsonFormatter} with the specified {@link BeanIntrospector} and {@link ObjectConverter} to
+     * parse and convert objects.
      * <p>
      * The returned formatter will format {@code byte[]}/{@link ByteBuffer} as Base64 string, and it is the only way to
      * format binary data.
@@ -68,8 +68,8 @@ public interface JsonFormatter extends ByteDataFormatter<Object>, CharDataFormat
      * @param objectConverter the specified {@link ObjectConverter}
      * @param ignoreNullValue whether to ignore the properties of which values are {@code null}, or {@code null} values
      *                        of map, when formatting
-     * @return a new {@link JsonFormatter} with the specified {@link BeanIntrospector} and {@link ObjectConverter}
-     * to parse and convert objects
+     * @return a new {@link JsonFormatter} with the specified {@link BeanIntrospector} and {@link ObjectConverter} to
+     * parse and convert objects
      */
     static @Nonnull JsonFormatter newFormatter(
         @Nonnull BeanIntrospector objectParser,

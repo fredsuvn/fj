@@ -1,14 +1,13 @@
 package space.sunqian.fj.net.tcp;
 
-import space.sunqian.fj.collect.ArrayKit;
-
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.exception.WrappedException;
-import space.sunqian.fj.io.IOKit;
+import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.io.ByteIO;
+import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.communicate.AbstractChannelContext;
 import space.sunqian.fj.net.NetException;
 import space.sunqian.fj.net.NetSelector;
@@ -96,21 +95,21 @@ public class TcpServerBuilder {
      * @see #workerThreadFactory(ThreadFactory)
      */
     public @Nonnull TcpServerBuilder workerThreadNum(int workThreadNum) throws IllegalArgumentException {
-        Checker.checkArgument(workThreadNum >= 1, "workThreadNum must >= 1");
+        CheckKit.checkArgument(workThreadNum >= 1, "workThreadNum must >= 1");
         this.workerThreadNum = workThreadNum;
         return this;
     }
 
     /**
-     * Sets the I/O buffer size for advanced IO operations, typically used for read/write operations on
-     * {@link ByteIO}. The default size is {@link IOKit#bufferSize()}.
+     * Sets the I/O buffer size for advanced IO operations, typically used for read/write operations on {@link ByteIO}.
+     * The default size is {@link IOKit#bufferSize()}.
      *
      * @param bufSize the I/O buffer size for advanced IO operations
      * @return this builder
      * @throws IllegalArgumentException if the I/O buffer size is negative or {@code 0}
      */
     public @Nonnull TcpServerBuilder ioBufferSize(int bufSize) throws IllegalArgumentException {
-        Checker.checkArgument(bufSize > 0, "ioBufferSize must be positive");
+        CheckKit.checkArgument(bufSize > 0, "ioBufferSize must be positive");
         this.bufSize = bufSize;
         return this;
     }

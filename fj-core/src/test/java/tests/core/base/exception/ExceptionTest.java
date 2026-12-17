@@ -1,7 +1,6 @@
 package tests.core.base.exception;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.base.exception.WaitException;
 import space.sunqian.fj.base.exception.FjException;
 import space.sunqian.fj.base.exception.FjRuntimeException;
 import space.sunqian.fj.base.exception.ThrowKit;
@@ -10,6 +9,7 @@ import space.sunqian.fj.base.exception.UnknownPrimitiveTypeException;
 import space.sunqian.fj.base.exception.UnknownTypeException;
 import space.sunqian.fj.base.exception.UnreachableCodeException;
 import space.sunqian.fj.base.exception.UnsupportedEnvException;
+import space.sunqian.fj.base.exception.WaitException;
 import space.sunqian.fj.base.exception.WrappedException;
 
 import java.io.PrintWriter;
@@ -211,11 +211,11 @@ public class ExceptionTest {
         assertEquals(WaitException.Reason.OTHER, new WaitException("message").reason());
         assertEquals(WaitException.Reason.OTHER, new WaitException(new RuntimeException()).reason());
         assertEquals(WaitException.Reason.CANCELLED,
-                new WaitException(new CancellationException()).reason());
+            new WaitException(new CancellationException()).reason());
         assertEquals(WaitException.Reason.EXECUTION_FAILED,
-                new WaitException(new ExecutionException(new RuntimeException())).reason());
+            new WaitException(new ExecutionException(new RuntimeException())).reason());
         assertEquals(WaitException.Reason.INTERRUPTED,
-                new WaitException(new InterruptedException()).reason());
+            new WaitException(new InterruptedException()).reason());
         assertEquals(WaitException.Reason.TIMEOUT, new WaitException(new TimeoutException()).reason());
 
         WaitException exception = new WaitException(WaitException.Reason.TIMEOUT);

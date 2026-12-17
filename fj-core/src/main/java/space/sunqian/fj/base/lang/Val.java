@@ -9,8 +9,8 @@ import java.util.function.Supplier;
 /**
  * A read-only reference to a value.
  * <p>
- * The value may change if this reference is backed by a mutable {@link Var}; a reference created by
- * {@link #of(Object)} never changes. Two references are equal when their values are equal.
+ * The value may change if this reference is backed by a mutable {@link Var}; a reference created by {@link #of(Object)}
+ * never changes. Two references are equal when their values are equal.
  * <p>
  * A reference created by {@link #ofLazy(Supplier)} evaluates its supplier on first access and caches the result. The
  * two-argument overload can make lazy evaluation thread-safe.
@@ -47,12 +47,11 @@ public interface Val<T> {
      * access.
      * <p>
      * This overload is equivalent to {@link #ofLazy(Supplier, boolean)} with {@code threadSafe} set to {@code false}.
-     * It does not synchronize lazy evaluation: concurrent first access may invoke the supplier more than once. Use
-     * the two-argument overload with {@code threadSafe} set to {@code true} when the reference is shared between
-     * threads.
+     * It does not synchronize lazy evaluation: concurrent first access may invoke the supplier more than once. Use the
+     * two-argument overload with {@code threadSafe} set to {@code true} when the reference is shared between threads.
      * <p>
-     * The supplier is called on first access and its result, including {@code null}, is cached. If the supplier
-     * throws, the value remains uninitialized so a later access can retry.
+     * The supplier is called on first access and its result, including {@code null}, is cached. If the supplier throws,
+     * the value remains uninitialized so a later access can retry.
      *
      * @param supplier the supplier computing the value
      * @param <T>      the type of the value
@@ -66,9 +65,9 @@ public interface Val<T> {
      * Returns a lazy read-only reference, optionally making its lazy evaluation thread-safe.
      * <p>
      * When {@code threadSafe} is {@code true}, evaluation is synchronized, so the supplier is evaluated once on
-     * successful initialization and its result is safely published to other threads. If the supplier throws, the
-     * value remains uninitialized and a later access may retry. When {@code threadSafe} is {@code false}, this
-     * overload behaves like {@link #ofLazy(Supplier)} and is not synchronized.
+     * successful initialization and its result is safely published to other threads. If the supplier throws, the value
+     * remains uninitialized and a later access may retry. When {@code threadSafe} is {@code false}, this overload
+     * behaves like {@link #ofLazy(Supplier)} and is not synchronized.
      *
      * @param supplier   the supplier computing the value
      * @param threadSafe whether lazy evaluation must be thread-safe
@@ -111,5 +110,6 @@ public interface Val<T> {
      * @return the string representation of this reference
      */
     @Override
-    @Nonnull String toString();
+    @Nonnull
+    String toString();
 }

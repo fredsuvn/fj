@@ -1,10 +1,9 @@
 package tests.core.collect;
 
-import space.sunqian.fj.collect.ArrayKit;
-import space.sunqian.fj.reflect.TypeRef;
-
 import org.junit.jupiter.api.Test;
+import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.ListKit;
+import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Type;
 import java.util.AbstractList;

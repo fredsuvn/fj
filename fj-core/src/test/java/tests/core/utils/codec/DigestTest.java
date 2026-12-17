@@ -1,14 +1,12 @@
 package tests.core.utils.codec;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.io.ByteProcessor;
 import space.sunqian.fj.utils.codec.DigestKit;
 
 import java.security.MessageDigest;
 
+import static internal.test.FjTester.randomBytes;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 public class DigestTest {

@@ -1,13 +1,12 @@
 package space.sunqian.fj.object.bean;
 
-import space.sunqian.fj.collect.ArrayKit;
-
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.cache.CacheFunction;
 import space.sunqian.fj.cache.SimpleCache;
+import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.object.annotation.AnnotationGroup;
 import space.sunqian.fj.object.bean.handlers.AbstractBeanHandler;
 import space.sunqian.fj.object.bean.handlers.CommonBeanHandler;
@@ -32,8 +31,7 @@ import java.util.Map;
 public interface BeanIntrospector {
 
     /**
-     * Returns the default {@link BeanIntrospector}. Here are handlers in the default
-     * {@link BeanIntrospector}:
+     * Returns the default {@link BeanIntrospector}. Here are handlers in the default {@link BeanIntrospector}:
      * <ul>
      *     <li>
      *         {@link RecordMetaHandler#getInstance()}, if the current JVM version supports {@code record} classes

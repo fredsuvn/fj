@@ -1,8 +1,5 @@
 package tests.core.object;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import lombok.Data;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.exception.UnknownArrayTypeException;
@@ -15,6 +12,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
 
+import static internal.test.FjTester.invokeThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;

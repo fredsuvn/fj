@@ -1,7 +1,5 @@
 package tests.core.io;
 
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.io.FileKit;
 import space.sunqian.fj.io.IORuntimeException;
@@ -10,6 +8,8 @@ import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileAttribute;
 
+import static internal.test.FjTester.invokeThrows;
+import static internal.test.FjTester.printFor;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

@@ -1,8 +1,7 @@
 package tests.core.utils.version;
 
-import space.sunqian.fj.collect.ArrayKit;
-
 import org.junit.jupiter.api.Test;
+import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.ListKit;
 import space.sunqian.fj.utils.version.SemVer;
 

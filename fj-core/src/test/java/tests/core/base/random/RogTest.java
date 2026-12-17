@@ -1,8 +1,5 @@
 package tests.core.base.random;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.exception.UnreachableCodeException;
 import space.sunqian.fj.base.random.Rog;
@@ -11,6 +8,8 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
+import static internal.test.FjTester.invokeThrows;
+import static internal.test.FjTester.printFor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 

@@ -3,7 +3,7 @@ package space.sunqian.fj.base.random;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.exception.UnreachableCodeException;
 
 import java.util.ArrayList;
@@ -91,7 +91,7 @@ public interface Rog<T> {
         public <T1> @Nonnull Builder<T1> weight(
             long weight, @Nonnull Supplier<T> supplier
         ) throws IllegalArgumentException {
-            Checker.checkArgument(weight >= 0, "weight must be non-negative");
+            CheckKit.checkArgument(weight >= 0, "weight must be non-negative");
             weights.add(new Weight<>(weight, supplier));
             return Fj.as(this);
         }

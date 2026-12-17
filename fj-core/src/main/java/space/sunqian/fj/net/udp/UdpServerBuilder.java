@@ -3,7 +3,7 @@ package space.sunqian.fj.net.udp;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.exception.WrappedException;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.IOKit;
@@ -72,7 +72,7 @@ public class UdpServerBuilder {
      * @throws IllegalArgumentException If the max packet size is less than 1
      */
     public @Nonnull UdpServerBuilder maxPacketSize(int maxPacketSize) throws IllegalArgumentException {
-        Checker.checkArgument(maxPacketSize >= 1, "maxPacketSize must >= 1");
+        CheckKit.checkArgument(maxPacketSize >= 1, "maxPacketSize must >= 1");
         this.maxPacketSize = maxPacketSize;
         return this;
     }

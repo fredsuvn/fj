@@ -2,7 +2,7 @@ package space.sunqian.fj.base.string;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.RetainedParam;
-import space.sunqian.fj.base.Checker;
+import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.exception.UnreachableCodeException;
 
 final class StringViewBack {
@@ -40,14 +40,14 @@ final class StringViewBack {
 
         @Override
         public char charAt(int index) {
-            Checker.checkInBounds(index, 0, length);
+            CheckKit.checkInBounds(index, 0, length);
             Node node = findNode(index);
             return chars[node.charsIndex].charAt(node.charIndex);
         }
 
         @Override
         public @Nonnull CharSequence subSequence(int start, int end) {
-            Checker.checkInBounds(start, end, 0, length);
+            CheckKit.checkInBounds(start, end, 0, length);
             if (start == end) {
                 Node node = findNode(start);
                 return chars[node.charsIndex].subSequence(node.charIndex, node.charIndex);
@@ -113,7 +113,7 @@ final class StringViewBack {
             int start,
             int end
         ) throws IndexOutOfBoundsException {
-            Checker.checkInBounds(start, end, 0, chars.length);
+            CheckKit.checkInBounds(start, end, 0, chars.length);
             this.chars = chars;
             this.start = start;
             this.end = end;
@@ -126,13 +126,13 @@ final class StringViewBack {
 
         @Override
         public char charAt(int index) {
-            Checker.checkInBounds(index, 0, length());
+            CheckKit.checkInBounds(index, 0, length());
             return chars[start + index];
         }
 
         @Override
         public @Nonnull CharSequence subSequence(int start, int end) {
-            Checker.checkInBounds(start, end, 0, length());
+            CheckKit.checkInBounds(start, end, 0, length());
             return new OfCharArray(chars, this.start + start, this.start + end);
         }
 

@@ -1,10 +1,5 @@
 package tests.core.object.bean;
 
-import space.sunqian.fj.collect.ArrayKit;
-
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,13 +10,14 @@ import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.cache.SimpleCache;
+import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.object.annotation.AnnotationGroup;
 import space.sunqian.fj.object.bean.BeanException;
+import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.BeanKit;
 import space.sunqian.fj.object.bean.BeanType;
-import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.MapType;
 import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.object.bean.PropertyTypeBase;
@@ -37,6 +33,7 @@ import java.lang.reflect.Type;
 import java.util.Collections;
 import java.util.stream.Collectors;
 
+import static internal.test.FjTester.printFor;
 import static java.lang.annotation.ElementType.FIELD;
 import static java.lang.annotation.ElementType.METHOD;
 import static java.lang.annotation.ElementType.TYPE;

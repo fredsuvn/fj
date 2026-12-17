@@ -1,8 +1,5 @@
 package tests.core.di;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.di.DIException;
 import space.sunqian.fj.di.DIKit;

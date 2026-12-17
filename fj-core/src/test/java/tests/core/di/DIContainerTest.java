@@ -1,10 +1,5 @@
 package tests.core.di;
 
-import space.sunqian.fj.collect.ArrayKit;
-
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import internal.test.exception.FjTestException;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
@@ -12,6 +7,7 @@ import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.di.DIAspectHandler;
 import space.sunqian.fj.di.DIComponent;
@@ -29,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static internal.test.FjTester.printFor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;

@@ -3,9 +3,9 @@ package space.sunqian.fj.net.tcp;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.Checker;
-import space.sunqian.fj.io.IOKit;
+import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.io.ByteIO;
+import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.communicate.AbstractChannelContext;
 import space.sunqian.fj.net.NetException;
 import space.sunqian.fj.net.NetSelector;
@@ -33,15 +33,15 @@ public class TcpClientBuilder {
     private final @Nonnull Map<SocketOption<?>, Object> socketOptions = new LinkedHashMap<>();
 
     /**
-     * Sets the I/O buffer size for advanced IO operations, typically used for read/write operations on
-     * {@link ByteIO}. The default size is {@link IOKit#bufferSize()}.
+     * Sets the I/O buffer size for advanced IO operations, typically used for read/write operations on {@link ByteIO}.
+     * The default size is {@link IOKit#bufferSize()}.
      *
      * @param bufSize the I/O buffer size for advanced IO operations
      * @return this builder
      * @throws IllegalArgumentException if the I/O buffer size is negative or {@code 0}
      */
     public @Nonnull TcpClientBuilder ioBufferSize(int bufSize) throws IllegalArgumentException {
-        Checker.checkArgument(bufSize > 0, "ioBufferSize must be positive");
+        CheckKit.checkArgument(bufSize > 0, "ioBufferSize must be positive");
         this.bufSize = bufSize;
         return this;
     }

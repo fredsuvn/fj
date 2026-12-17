@@ -19,7 +19,7 @@ public final class BeanKit {
      * {@link #hashCode(BeanType)}.
      *
      * @param beanType the compared {@link BeanType}
-     * @param other      the other {@link BeanType}
+     * @param other    the other {@link BeanType}
      * @return whether the compared {@link BeanType} is equal to other {@link BeanType}
      */
     public static boolean equals(@Nonnull BeanType beanType, @Nullable Object other) {

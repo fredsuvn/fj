@@ -1,8 +1,5 @@
 package tests.core.object.pool;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.lang.Var;
 import space.sunqian.fj.collect.SetKit;

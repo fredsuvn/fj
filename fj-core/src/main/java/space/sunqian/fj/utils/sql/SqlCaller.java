@@ -1,8 +1,8 @@
 package space.sunqian.fj.utils.sql;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.convert.ObjectConverter;
 
 import java.sql.Connection;
 
