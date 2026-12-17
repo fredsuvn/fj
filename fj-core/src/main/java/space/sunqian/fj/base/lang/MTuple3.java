@@ -1,7 +1,6 @@
 package space.sunqian.fj.base.lang;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.Nullable;
 
 /**
  * A mutable three-element tuple: {@code [t0, t1, t2]}, the mutable version of {@link Tuple3}.
@@ -27,7 +26,7 @@ public final class MTuple3<T0, T1, T2> extends Tuple3<T0, T1, T2> {
      * @return a mutable tuple with the given elements
      */
     public static <T0, T1, T2> @Nonnull MTuple3<T0, T1, T2> of(
-        @Nullable T0 t0, @Nullable T1 t1, @Nullable T2 t2
+        T0 t0, T1 t1, T2 t2
     ) {
         return new MTuple3<>(t0, t1, t2);
     }
@@ -44,7 +43,7 @@ public final class MTuple3<T0, T1, T2> extends Tuple3<T0, T1, T2> {
         return new MTuple3<>(null, null, null);
     }
 
-    private MTuple3(@Nullable T0 t0, @Nullable T1 t1, @Nullable T2 t2) {
+    private MTuple3(T0 t0, T1 t1, T2 t2) {
         super(t0, t1, t2);
     }
 
@@ -54,7 +53,7 @@ public final class MTuple3<T0, T1, T2> extends Tuple3<T0, T1, T2> {
      * @param t0 the new first element
      * @return this tuple itself
      */
-    public @Nonnull MTuple3<T0, T1, T2> set0(@Nullable T0 t0) {
+    public @Nonnull MTuple3<T0, T1, T2> set0(T0 t0) {
         set0Value(t0);
         return this;
     }
@@ -65,7 +64,7 @@ public final class MTuple3<T0, T1, T2> extends Tuple3<T0, T1, T2> {
      * @param t1 the new second element
      * @return this tuple itself
      */
-    public @Nonnull MTuple3<T0, T1, T2> set1(@Nullable T1 t1) {
+    public @Nonnull MTuple3<T0, T1, T2> set1(T1 t1) {
         set1Value(t1);
         return this;
     }
@@ -76,7 +75,7 @@ public final class MTuple3<T0, T1, T2> extends Tuple3<T0, T1, T2> {
      * @param t2 the new third element
      * @return this tuple itself
      */
-    public @Nonnull MTuple3<T0, T1, T2> set2(@Nullable T2 t2) {
+    public @Nonnull MTuple3<T0, T1, T2> set2(T2 t2) {
         set2Value(t2);
         return this;
     }

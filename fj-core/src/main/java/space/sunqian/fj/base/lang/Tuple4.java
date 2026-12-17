@@ -2,6 +2,7 @@ package space.sunqian.fj.base.lang;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.Unmodifiable;
 
 import java.util.Objects;
 
@@ -17,6 +18,7 @@ import java.util.Objects;
  * @param <T3> the type of the fourth element
  * @author sunqian
  */
+@Unmodifiable
 public class Tuple4<T0, T1, T2, T3> {
 
     /**
@@ -33,7 +35,7 @@ public class Tuple4<T0, T1, T2, T3> {
      * @return a tuple with the given elements
      */
     public static <T0, T1, T2, T3> @Nonnull Tuple4<T0, T1, T2, T3> of(
-        @Nullable T0 t0, @Nullable T1 t1, @Nullable T2 t2, @Nullable T3 t3
+        T0 t0, T1 t1, T2 t2, T3 t3
     ) {
         return new Tuple4<>(t0, t1, t2, t3);
     }
@@ -51,7 +53,7 @@ public class Tuple4<T0, T1, T2, T3> {
      * @param t2 the third element
      * @param t3 the fourth element
      */
-    protected Tuple4(@Nullable T0 t0, @Nullable T1 t1, @Nullable T2 t2, @Nullable T3 t3) {
+    protected Tuple4(T0 t0, T1 t1, T2 t2, T3 t3) {
         this.t0 = t0;
         this.t1 = t1;
         this.t2 = t2;
@@ -63,7 +65,7 @@ public class Tuple4<T0, T1, T2, T3> {
      *
      * @return the first element, may be {@code null}
      */
-    public @Nullable T0 get0() {
+    public T0 get0() {
         return t0;
     }
 
@@ -72,7 +74,7 @@ public class Tuple4<T0, T1, T2, T3> {
      *
      * @return the second element, may be {@code null}
      */
-    public @Nullable T1 get1() {
+    public T1 get1() {
         return t1;
     }
 
@@ -81,7 +83,7 @@ public class Tuple4<T0, T1, T2, T3> {
      *
      * @return the third element, may be {@code null}
      */
-    public @Nullable T2 get2() {
+    public T2 get2() {
         return t2;
     }
 
@@ -90,7 +92,7 @@ public class Tuple4<T0, T1, T2, T3> {
      *
      * @return the fourth element, may be {@code null}
      */
-    public @Nullable T3 get3() {
+    public T3 get3() {
         return t3;
     }
 
@@ -99,7 +101,7 @@ public class Tuple4<T0, T1, T2, T3> {
      *
      * @param t0 the new first element
      */
-    protected final void set0Value(@Nullable T0 t0) {
+    protected final void set0Value(T0 t0) {
         this.t0 = t0;
     }
 
@@ -108,7 +110,7 @@ public class Tuple4<T0, T1, T2, T3> {
      *
      * @param t1 the new second element
      */
-    protected final void set1Value(@Nullable T1 t1) {
+    protected final void set1Value(T1 t1) {
         this.t1 = t1;
     }
 
@@ -117,7 +119,7 @@ public class Tuple4<T0, T1, T2, T3> {
      *
      * @param t2 the new third element
      */
-    protected final void set2Value(@Nullable T2 t2) {
+    protected final void set2Value(T2 t2) {
         this.t2 = t2;
     }
 
@@ -126,7 +128,7 @@ public class Tuple4<T0, T1, T2, T3> {
      *
      * @param t3 the new fourth element
      */
-    protected final void set3Value(@Nullable T3 t3) {
+    protected final void set3Value(T3 t3) {
         this.t3 = t3;
     }
 
@@ -137,7 +139,7 @@ public class Tuple4<T0, T1, T2, T3> {
      * @return whether the given object is equal to this tuple
      */
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (this == o) {
             return true;
         }
@@ -172,7 +174,7 @@ public class Tuple4<T0, T1, T2, T3> {
      * @return the string representation of this tuple
      */
     @Override
-    public String toString() {
+    public @Nonnull String toString() {
         return "[" + get0() + ", " + get1() + ", " + get2() + ", " + get3() + "]";
     }
 }

@@ -9,7 +9,7 @@ import java.util.function.Function;
 
 final class RetBack {
 
-    static <T> @Nonnull Ret<T> ofValue(@Nullable T value) {
+    static <T> @Nonnull Ret<T> ofValue(T value) {
         return new ValueRet<>(value);
     }
 
@@ -22,24 +22,24 @@ final class RetBack {
 
     private static final class ValueRet<T> implements Ret<T> {
 
-        private final @Nullable T value;
+        private final T value;
 
-        private ValueRet(@Nullable T value) {
+        private ValueRet(T value) {
             this.value = value;
         }
 
         @Override
-        public @Nullable T get() {
+        public T get() {
             return value;
         }
 
         @Override
-        public @Nullable T get(@Nonnull Function<Throwable, ? extends T> handler) {
+        public T get(@Nonnull Function<Throwable, ? extends T> handler) {
             return value;
         }
 
         @Override
-        public boolean equals(Object o) {
+        public boolean equals(@Nullable Object o) {
             if (this == o) {
                 return true;
             }
@@ -57,8 +57,8 @@ final class RetBack {
         }
 
         @Override
-        public String toString() {
-            return "ret:" + value;
+        public @Nonnull String toString() {
+            return "[" + value + "]";
         }
     }
 
@@ -71,17 +71,17 @@ final class RetBack {
         }
 
         @Override
-        public @Nullable T get() throws WrappedException {
+        public T get() throws WrappedException {
             throw new WrappedException(error);
         }
 
         @Override
-        public @Nullable T get(@Nonnull Function<Throwable, ? extends T> handler) {
+        public T get(@Nonnull Function<Throwable, ? extends T> handler) {
             return handler.apply(error);
         }
 
         @Override
-        public boolean equals(Object o) {
+        public boolean equals(@Nullable Object o) {
             if (this == o) {
                 return true;
             }
@@ -99,8 +99,8 @@ final class RetBack {
         }
 
         @Override
-        public String toString() {
-            return "err:" + error;
+        public @Nonnull String toString() {
+            return "[err: " + error + "]";
         }
     }
 }

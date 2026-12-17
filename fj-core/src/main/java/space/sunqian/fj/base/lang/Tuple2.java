@@ -2,6 +2,7 @@ package space.sunqian.fj.base.lang;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.Unmodifiable;
 
 import java.util.Objects;
 
@@ -15,6 +16,7 @@ import java.util.Objects;
  * @param <T1> the type of the second element
  * @author sunqian
  */
+@Unmodifiable
 public class Tuple2<T0, T1> {
 
     /**
@@ -26,7 +28,7 @@ public class Tuple2<T0, T1> {
      * @param <T1> the type of the second element
      * @return a tuple with the given elements
      */
-    public static <T0, T1> @Nonnull Tuple2<T0, T1> of(@Nullable T0 t0, @Nullable T1 t1) {
+    public static <T0, T1> @Nonnull Tuple2<T0, T1> of(T0 t0, T1 t1) {
         return new Tuple2<>(t0, t1);
     }
 
@@ -39,7 +41,7 @@ public class Tuple2<T0, T1> {
      * @param t0 the first element
      * @param t1 the second element
      */
-    protected Tuple2(@Nullable T0 t0, @Nullable T1 t1) {
+    protected Tuple2(T0 t0, T1 t1) {
         this.t0 = t0;
         this.t1 = t1;
     }
@@ -49,7 +51,7 @@ public class Tuple2<T0, T1> {
      *
      * @return the first element, may be {@code null}
      */
-    public @Nullable T0 get0() {
+    public T0 get0() {
         return t0;
     }
 
@@ -58,7 +60,7 @@ public class Tuple2<T0, T1> {
      *
      * @return the second element, may be {@code null}
      */
-    public @Nullable T1 get1() {
+    public T1 get1() {
         return t1;
     }
 
@@ -67,7 +69,7 @@ public class Tuple2<T0, T1> {
      *
      * @param t0 the new first element
      */
-    protected final void set0Value(@Nullable T0 t0) {
+    protected final void set0Value(T0 t0) {
         this.t0 = t0;
     }
 
@@ -76,7 +78,7 @@ public class Tuple2<T0, T1> {
      *
      * @param t1 the new second element
      */
-    protected final void set1Value(@Nullable T1 t1) {
+    protected final void set1Value(T1 t1) {
         this.t1 = t1;
     }
 
@@ -87,7 +89,7 @@ public class Tuple2<T0, T1> {
      * @return whether the given object is equal to this tuple
      */
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (this == o) {
             return true;
         }
@@ -117,7 +119,7 @@ public class Tuple2<T0, T1> {
      * @return the string representation of this tuple
      */
     @Override
-    public String toString() {
+    public @Nonnull String toString() {
         return "[" + get0() + ", " + get1() + "]";
     }
 }

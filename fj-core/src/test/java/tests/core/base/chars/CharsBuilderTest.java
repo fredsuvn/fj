@@ -1,16 +1,24 @@
 package tests.core.base.chars;
 
-import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
+import internal.test.io.tester.IOTester;
+import internal.test.throwing.ThrowingOutputStream;
+import internal.test.throwing.ThrowingWriter;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsBuilder;
 import space.sunqian.fj.base.string.StringView;
+import space.sunqian.fj.io.IORuntimeException;
 
+import java.io.ByteArrayOutputStream;
+import java.io.StringWriter;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicReference;
 
+import static internal.test.io.tester.IOTester.closeable;
+import static internal.test.io.tester.IOTester.nullStringWriteThrows;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -151,5 +159,148 @@ public class CharsBuilderTest {
         assertEquals(charsBuilder.toString(), stringBuilder.toString());
         assertArrayEquals(charsBuilder.toCharArray(), stringBuilder.toString().toCharArray());
         assertEquals(charsBuilder.toCharBuffer(), CharBuffer.wrap(stringBuilder.toString().toCharArray()));
+    }
+
+    @Test
+    public void testLargeAppends() {
+        char[] chars = randomChars(300);
+        String string = new String(chars);
+        CharSequence sequence = new StringBuilder(string);
+        {
+            // fresh builder with an array longer than the segment capacity
+            CharsBuilder builder = new CharsBuilder(8);
+            builder.append(chars);
+            assertArrayEquals(chars, builder.toCharArray());
+        }
+        {
+            // fresh builder with a string longer than the segment capacity
+            CharsBuilder builder = new CharsBuilder(8);
+            builder.append(string);
+            assertEquals(string, builder.toString());
+        }
+        {
+            // fresh builder with a non-string char sequence longer than the segment capacity
+            CharsBuilder builder = new CharsBuilder(8);
+            builder.append(sequence);
+            assertEquals(string, builder.toString());
+        }
+        {
+            // large append after a partially filled segment
+            CharsBuilder builder = new CharsBuilder(8);
+            builder.append("abc");
+            builder.append(string);
+            assertEquals("abc" + string, builder.toString());
+        }
+        {
+            // non-string char sequence after a full segment
+            CharsBuilder builder = new CharsBuilder(1);
+            builder.append('a');
+            builder.append(new StringBuilder("b"));
+            assertEquals("ab", builder.toString());
+        }
+    }
+
+    @Test
+    public void testWriterContract() throws Exception {
+        AtomicReference<CharsBuilder> current = new AtomicReference<>();
+        IOTester.testWriter(
+            () -> {
+                CharsBuilder builder = new CharsBuilder(8);
+                current.set(builder);
+                return builder;
+            },
+            () -> current.get().toString(),
+            closeable(false),
+            nullStringWriteThrows(true)
+        );
+    }
+
+    @Test
+    public void testConversions() {
+        String text = "hello, 中文";
+        {
+            // empty builder
+            CharsBuilder builder = new CharsBuilder();
+            assertArrayEquals(new byte[0], builder.toByteArray());
+            assertArrayEquals(new byte[0], builder.toByteArray(StandardCharsets.UTF_8));
+            assertEquals(ByteBuffer.allocate(0), builder.toByteBuffer());
+            assertEquals(ByteBuffer.allocate(0), builder.toByteBuffer(StandardCharsets.UTF_8));
+        }
+        {
+            // default charset
+            CharsBuilder builder = new CharsBuilder();
+            builder.append(text);
+            assertArrayEquals(text.getBytes(StandardCharsets.UTF_8), builder.toByteArray());
+            assertEquals(ByteBuffer.wrap(text.getBytes(StandardCharsets.UTF_8)), builder.toByteBuffer());
+        }
+        {
+            // specified charset
+            CharsBuilder builder = new CharsBuilder();
+            builder.append(text);
+            assertArrayEquals(text.getBytes(StandardCharsets.UTF_16BE), builder.toByteArray(StandardCharsets.UTF_16BE));
+            assertEquals(
+                ByteBuffer.wrap(text.getBytes(StandardCharsets.UTF_16BE)),
+                builder.toByteBuffer(StandardCharsets.UTF_16BE)
+            );
+        }
+    }
+
+    @Test
+    public void testWriteTo() {
+        String text = "hello, 中文";
+        char[] chars = text.toCharArray();
+        {
+            // writer
+            CharsBuilder builder = new CharsBuilder(8);
+            builder.append(chars);
+            StringWriter writer = new StringWriter();
+            builder.writeTo(writer);
+            assertEquals(text, writer.toString());
+        }
+        {
+            // writer with data in the current segment
+            CharsBuilder builder = new CharsBuilder();
+            builder.append('a');
+            StringWriter writer = new StringWriter();
+            builder.writeTo(writer);
+            assertEquals("a", writer.toString());
+        }
+        {
+            // empty builder
+            CharsBuilder builder = new CharsBuilder();
+            StringWriter writer = new StringWriter();
+            builder.writeTo(writer);
+            assertEquals("", writer.toString());
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            builder.writeTo(out);
+            assertArrayEquals(new byte[0], out.toByteArray());
+        }
+        {
+            // output stream with default charset
+            CharsBuilder builder = new CharsBuilder();
+            builder.append(chars);
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            builder.writeTo(out);
+            assertArrayEquals(text.getBytes(StandardCharsets.UTF_8), out.toByteArray());
+        }
+        {
+            // output stream with specified charset
+            CharsBuilder builder = new CharsBuilder();
+            builder.append(chars);
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            builder.writeTo(out, StandardCharsets.UTF_16BE);
+            assertArrayEquals(text.getBytes(StandardCharsets.UTF_16BE), out.toByteArray());
+        }
+        {
+            // I/O errors are reported as unchecked exceptions
+            CharsBuilder builder = new CharsBuilder();
+            builder.append(chars);
+            assertThrows(IORuntimeException.class, () -> builder.writeTo(new ThrowingWriter()));
+            assertThrows(IORuntimeException.class, () -> builder.writeTo(new ThrowingOutputStream()));
+            assertThrows(
+                IORuntimeException.class,
+                () -> builder.writeTo(new ThrowingOutputStream(), StandardCharsets.UTF_8)
+            );
+        }
     }
 }

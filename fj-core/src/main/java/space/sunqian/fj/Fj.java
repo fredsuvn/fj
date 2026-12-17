@@ -6,10 +6,11 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.Unmodifiable;
 import space.sunqian.fj.base.exception.AwaitingException;
+import space.sunqian.fj.base.exception.WrappedException;
 import space.sunqian.fj.base.function.BooleanCallable;
 import space.sunqian.fj.base.function.CheckedRunnable;
+import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.base.lang.Ret;
-import space.sunqian.fj.base.option.Option;
 import space.sunqian.fj.base.process.ProcessKit;
 import space.sunqian.fj.base.string.StringKit;
 import space.sunqian.fj.base.thread.ThreadKit;
@@ -22,12 +23,12 @@ import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.collect.StreamKit;
 import space.sunqian.fj.io.IORuntimeException;
 import space.sunqian.fj.object.ObjectKit;
+import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.convert.ObjectConvertException;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.convert.ObjectCopier;
 import space.sunqian.fj.object.convert.UnsupportedObjectConvertException;
-import space.sunqian.fj.object.bean.BeanType;
-import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Type;
@@ -136,6 +137,57 @@ public final class Fj {
      */
     public static <T> T nonnull(@Nullable T obj, Supplier<? extends T> supplier) {
         return obj == null ? supplier.get() : obj;
+    }
+
+    /**
+     * Runs the given action, wrapping any {@link Exception} into a {@link WrappedException}. The logic is as follows:
+     * <pre>{@code
+     * try {
+     *     action.run();
+     * } catch (Exception e) {
+     *     throw new WrappedException(e);
+     * }
+     * }</pre>
+     * <p>
+     * Unchecked exceptions are wrapped as well; {@link Error} is not caught.
+     *
+     * @param action the given action
+     * @throws WrappedException if the action throws any {@link Exception}
+     * @see WrappedException
+     */
+    public static void uncheck(@Nonnull CheckedRunnable action) throws WrappedException {
+        try {
+            action.run();
+        } catch (Exception e) {
+            throw new WrappedException(e);
+        }
+    }
+
+    /**
+     * Calls the given action and returns its result, wrapping any {@link Exception} into a {@link WrappedException}.
+     * The logic is as follows:
+     * <pre>{@code
+     * try {
+     *     return action.call();
+     * } catch (Exception e) {
+     *     throw new WrappedException(e);
+     * }
+     * }</pre>
+     * <p>
+     * Unchecked exceptions are wrapped as well; {@link Error} is not caught.
+     *
+     * @param action the given action
+     * @param <T>    the type of the result
+     * @return the result of the given action
+     * @throws WrappedException if the action throws any {@link Exception}
+     * @see WrappedException
+     */
+    public static <T> T uncheck(@Nonnull Callable<T> action) throws WrappedException {
+        try {
+            return action.call();
+        } catch (Exception e) {
+            throw new WrappedException(e);
+        }
     }
 
     /**
@@ -288,24 +340,6 @@ public final class Fj {
             return action.call();
         } catch (Exception e) {
             throw unchecked.apply(e);
-        }
-    }
-
-    /**
-     * Runs the given action and ignores any {@link Exception} thrown by the action. The logic as follows:
-     * <pre>{@code
-     * try {
-     *     action.run();
-     * } catch (Exception ignored) {
-     * }
-     * }</pre>
-     *
-     * @param action the given action
-     */
-    public static void uncheck(@Nonnull CheckedRunnable action) {
-        try {
-            action.run();
-        } catch (Exception ignored) {
         }
     }
 

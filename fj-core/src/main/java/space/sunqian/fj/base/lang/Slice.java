@@ -1,16 +1,18 @@
 package space.sunqian.fj.base.lang;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Unmodifiable;
 
 /**
- * A slice of a slice-able source object, such as a string or an array.
+ * A slice of a sliceable source object, such as a string or an array.
  * <p>
- * The slice is a view defined by a {@link #range()} over the source; a modification to it is reflected in the source,
+ * The slice is a view defined by {@link #range()} over the source; a modification to it is reflected in the source,
  * and vice versa.
  *
  * @param <T> the type of the source object
  * @author sunqian
  */
+@Unmodifiable
 public interface Slice<T> {
 
     /**

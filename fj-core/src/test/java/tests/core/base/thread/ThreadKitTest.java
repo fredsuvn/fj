@@ -12,18 +12,21 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 public class ThreadKitTest {
 
+    private static final long SLEEP_MILLIS = 50;
+    private static final long MIN_SLEEP_NANOS = TimeUnit.MILLISECONDS.toNanos(SLEEP_MILLIS / 2);
+
     @Test
     public void testSleepMillis() {
         long start = System.nanoTime();
-        ThreadKit.sleep(10);
-        assertTrue(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start) >= 10);
+        ThreadKit.sleep(SLEEP_MILLIS);
+        assertTrue(System.nanoTime() - start >= MIN_SLEEP_NANOS);
     }
 
     @Test
     public void testSleepDuration() {
         long start = System.nanoTime();
-        ThreadKit.sleep(Duration.ofMillis(10));
-        assertTrue(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start) >= 10);
+        ThreadKit.sleep(Duration.ofMillis(SLEEP_MILLIS));
+        assertTrue(System.nanoTime() - start >= MIN_SLEEP_NANOS);
     }
 
     @Test

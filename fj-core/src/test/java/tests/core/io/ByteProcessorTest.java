@@ -8,7 +8,7 @@ import internal.test.io.scripted.ScriptedInputStream;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.base.lang.MRef;
+import space.sunqian.fj.base.lang.Var;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.ByteProcessor;
 import space.sunqian.fj.io.ByteInput;
@@ -78,7 +78,7 @@ public class ByteProcessorTest {
     }
 
     private void testProcess(int totalSize, int readBlockSize, int limit) throws Exception {
-        MRef<Integer> endCount = MRef.of(0);
+        Var<Integer> endCount = Var.of(0);
         byte[] data = randomBytes(totalSize);
         byte[] limitedData = Arrays.copyOf(data, dstSize(totalSize, limit));
         byte[] timesData = timesData(data);
@@ -350,7 +350,7 @@ public class ByteProcessorTest {
     }
 
     private void testAsInputStreamAndReader(int totalSize, int readBlockSize, int limit) throws Exception {
-        MRef<Integer> endCount = MRef.of(0);
+        Var<Integer> endCount = Var.of(0);
         byte[] data = randomBytes(totalSize);
         byte[] limitedData = Arrays.copyOf(data, dstSize(totalSize, limit));
         byte[] timesData = timesData(data);
@@ -495,7 +495,7 @@ public class ByteProcessorTest {
         return Math.min(totalSize, limit);
     }
 
-    private ByteTransformer timesTransformer(int readBlockSize, MRef<Integer> endCount) {
+    private ByteTransformer timesTransformer(int readBlockSize, Var<Integer> endCount) {
         return ByteTransformer.withFixedSize((d, e) -> {
             if (e) {
                 incrementAndGet(endCount);
@@ -556,7 +556,7 @@ public class ByteProcessorTest {
     }
 
     private void testResidualSizeTransformer(int totalSize, int readBlockSize, int blockSize) throws Exception {
-        MRef<Integer> endCount = MRef.of(0);
+        Var<Integer> endCount = Var.of(0);
         byte[] data = randomBytes(totalSize);
         BytesBuilder builder = new BytesBuilder();
         {
@@ -613,7 +613,7 @@ public class ByteProcessorTest {
     }
 
     private void testBufferedTransformer(int totalSize, int readBlockSize) throws Exception {
-        MRef<Integer> endCount = MRef.of(0);
+        Var<Integer> endCount = Var.of(0);
         byte[] data = randomBytes(totalSize);
         BytesBuilder builder = new BytesBuilder();
         {
@@ -649,7 +649,7 @@ public class ByteProcessorTest {
     }
 
     private void testToMethods(int totalSize, int readBlockSize) throws Exception {
-        MRef<Integer> endCount = MRef.of(0);
+        Var<Integer> endCount = Var.of(0);
         char[] chars = randomChars(totalSize, 'a', 'z');
         String str = new String(chars);
         byte[] data = str.getBytes(CharsKit.defaultCharset());
@@ -743,7 +743,7 @@ public class ByteProcessorTest {
         }
     }
 
-    private static int incrementAndGet(MRef<Integer> ref) {
+    private static int incrementAndGet(Var<Integer> ref) {
         int value = ref.get() + 1;
         ref.set(value);
         return value;

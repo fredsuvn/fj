@@ -6,10 +6,10 @@ import static internal.test.FjTester.*;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.exception.ThrowKit;
-import space.sunqian.fj.base.function.CheckedRunnable;
-import space.sunqian.fj.base.lang.MRef;
+import space.sunqian.fj.base.lang.Var;
 import space.sunqian.fj.base.thread.ThreadGate;
 import space.sunqian.fj.net.NetException;
 import space.sunqian.fj.net.NetServer;
@@ -173,7 +173,7 @@ public class TcpTest {
         AtomicInteger closeCount = new AtomicInteger();
         CountDownLatch closeLatch = new CountDownLatch(workerNum + 1);
 
-        MRef<Integer> workerCount = MRef.of(0);
+        Var<Integer> workerCount = Var.of(0);
         ThreadFactory mainFactory = createMainThreadFactory(closeCount, closeLatch);
         ThreadFactory workerFactory = createWorkerThreadFactory(workerCount, closeCount, closeLatch);
 
@@ -509,7 +509,7 @@ public class TcpTest {
         });
     }
 
-    private ThreadFactory createWorkerThreadFactory(MRef<Integer> workerCount, AtomicInteger closeCount, CountDownLatch closeLatch) {
+    private ThreadFactory createWorkerThreadFactory(Var<Integer> workerCount, AtomicInteger closeCount, CountDownLatch closeLatch) {
         return r -> {
             int num = getAndIncrement(workerCount);
             return new XThread(num, () -> {
@@ -674,21 +674,24 @@ public class TcpTest {
     }
 
     private void testDoWorkMethod(TcpServer server) throws Exception {
-        Method doWork = server.getClass().getDeclaredMethod("doWork", CheckedRunnable.class, boolean.class);
+        Method doWork = server.getClass().getDeclaredMethod("doWork", Runnable.class, boolean.class);
         doWork.setAccessible(true);
         doWork.invoke(server, null, true);
-        doWork.invoke(server, (CheckedRunnable) () -> {
+        doWork.invoke(server, (Runnable) () -> Fj.uncheck(() -> {
             throw new XException();
+        }), false);
+        doWork.invoke(server, (Runnable) () -> {
+            throw new IllegalStateException();
         }, false);
     }
 
-    private static int incrementAndGet(MRef<Integer> ref) {
+    private static int incrementAndGet(Var<Integer> ref) {
         int value = ref.get() + 1;
         ref.set(value);
         return value;
     }
 
-    private static int getAndIncrement(MRef<Integer> ref) {
+    private static int getAndIncrement(Var<Integer> ref) {
         int value = ref.get();
         ref.set(value + 1);
         return value;

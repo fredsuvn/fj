@@ -30,7 +30,9 @@ final class SimpleSqlConnectionPoolImpl implements SimpleSqlConnectionPool {
         @Nonnull Duration idleTimeout
     ) {
         // this.connectionWrapperFactory = connectionWrapperFactory;
-        Fj.uncheck(() -> Class.forName(driver));
+        Fj.uncheck(() -> {
+            Class.forName(driver);
+        }, SqlRuntimeException::new);
         pool = SimplePool.<Connection>newBuilder()
             .coreSize(coreSize)
             .maxSize(maxSize)

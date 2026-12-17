@@ -4,7 +4,7 @@ import internal.test.FjTester;
 import static internal.test.FjTester.*;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.base.lang.MRef;
+import space.sunqian.fj.base.lang.Var;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.object.pool.ObjectPoolException;
 import space.sunqian.fj.object.pool.SimplePool;
@@ -51,8 +51,8 @@ public class PoolTest {
     private void testNormalCase() throws Exception {
         class X {}
 
-        MRef<Integer> counter = MRef.of(0);
-        MRef<Integer> destroyCounter = MRef.of(0);
+        Var<Integer> counter = Var.of(0);
+        Var<Integer> destroyCounter = Var.of(0);
         X[] xs = new X[5];
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(2)
@@ -124,7 +124,7 @@ public class PoolTest {
     private void testInitFailed() {
         class X {}
 
-        MRef<Integer> counter = MRef.of(0);
+        Var<Integer> counter = Var.of(0);
         X[] xs = new X[5];
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(5)
@@ -151,7 +151,7 @@ public class PoolTest {
     private void testInitFailedAndDiscardFailed() {
         class X {}
 
-        MRef<Integer> counter = MRef.of(0);
+        Var<Integer> counter = Var.of(0);
         X[] xs = new X[5];
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(5)
@@ -178,7 +178,7 @@ public class PoolTest {
     private void testDestroyFailed() {
         class X {}
 
-        MRef<Integer> counter = MRef.of(0);
+        Var<Integer> counter = Var.of(0);
         X[] xs = new X[5];
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(5)
@@ -202,7 +202,7 @@ public class PoolTest {
     private void testValidatorFalse() {
         class X {}
 
-        MRef<Integer> counter = MRef.of(0);
+        Var<Integer> counter = Var.of(0);
         X[] xs = new X[5];
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(2)
@@ -233,7 +233,7 @@ public class PoolTest {
     private void testReleaseValidatorFalse() {
         class X {}
 
-        MRef<Integer> counter = MRef.of(0);
+        Var<Integer> counter = Var.of(0);
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(5)
             .idleTimeout(Duration.ofHours(99))
@@ -254,7 +254,7 @@ public class PoolTest {
     private void testReleaseError() {
         class X {}
 
-        MRef<Integer> counter = MRef.of(0);
+        Var<Integer> counter = Var.of(0);
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(5)
             .idleTimeout(Duration.ofHours(99))
@@ -330,7 +330,7 @@ public class PoolTest {
     private void testCleanValidatorFalse() {
         class X {}
 
-        MRef<Integer> counter = MRef.of(0);
+        Var<Integer> counter = Var.of(0);
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(5)
             .idleTimeout(1)
@@ -357,7 +357,7 @@ public class PoolTest {
     private void testCleanNoTimeout() {
         class X {}
 
-        MRef<Integer> counter = MRef.of(0);
+        Var<Integer> counter = Var.of(0);
         X[] xs = new X[5];
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(1)
@@ -394,7 +394,7 @@ public class PoolTest {
     private void testCleanError() {
         class X {}
 
-        MRef<Integer> counter = MRef.of(0);
+        Var<Integer> counter = Var.of(0);
         X[] xs = new X[5];
         SimplePool<X> pool = SimplePool.newBuilder()
             .coreSize(5)
@@ -464,13 +464,13 @@ public class PoolTest {
     private static final class XException extends RuntimeException {
     }
 
-    private static int incrementAndGet(MRef<Integer> ref) {
+    private static int incrementAndGet(Var<Integer> ref) {
         int value = ref.get() + 1;
         ref.set(value);
         return value;
     }
 
-    private static int getAndIncrement(MRef<Integer> ref) {
+    private static int getAndIncrement(Var<Integer> ref) {
         int value = ref.get();
         ref.set(value + 1);
         return value;

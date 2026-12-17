@@ -4,12 +4,15 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
- * This runtime exception is typically used for wrapping exceptions thrown during the JVM operation. The
+ * This runtime exception is typically used for wrapping exceptions thrown during JVM operations. The
  * {@link #getCause()} method returns the wrapped original cause (if any).
  *
  * @author sunqian
  */
 public class JvmException extends FjRuntimeException {
+
+    @SuppressWarnings("MissingSerialAnnotation")
+    private static final long serialVersionUID = 1L;
 
     /**
      * Empty constructor.

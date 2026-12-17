@@ -207,7 +207,7 @@
 //
 //     @Test
 //     public void testConnectionPoolWithCustomWrapperFactory() throws Exception {
-//         Var<Connection> vc = MRef.of(null);
+//         Var<Connection> vc = Var.of(null);
 //
 //         SimpleSqlConnectionPool pool = SimpleSqlConnectionPool.newBuilder()
 //             .driverClassName(DB_DRIVER)

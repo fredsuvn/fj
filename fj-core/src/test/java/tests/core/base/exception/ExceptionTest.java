@@ -20,116 +20,227 @@ import java.util.concurrent.TimeoutException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ExceptionTest {
 
     @Test
-    public void testThrowKit() {
-        StringWriter sw = new StringWriter();
-        PrintWriter pw = new PrintWriter(sw);
-        Exception e = new Exception();
-        String traceInfo = ThrowKit.toString(e);
-        e.printStackTrace(pw);
-        assertEquals(sw.toString(), traceInfo);
+    public void testThrowKit() throws Exception {
+        Exception exception = new Exception("boom");
+        String expected;
+        try (StringWriter writer = new StringWriter(); PrintWriter printer = new PrintWriter(writer)) {
+            exception.printStackTrace(printer);
+            printer.flush();
+            expected = writer.toString();
+        }
+        assertEquals(expected, ThrowKit.toString(exception));
     }
 
     @Test
-    public void testFsExceptionConstructors() {
-        // Test FsException constructors
-        assertThrows(FjException.class, () -> {throw new FjException();});
-        assertThrows(FjException.class, () -> {throw new FjException("");});
-        assertThrows(FjException.class, () -> {throw new FjException("", new RuntimeException());});
-        assertThrows(FjException.class, () -> {throw new FjException(new RuntimeException());});
+    public void testFjException() {
+        RuntimeException cause = new RuntimeException("cause");
+        {
+            // no message and no cause
+            FjException exception = new FjException();
+            assertNull(exception.getMessage());
+            assertNull(exception.getCause());
+        }
+        {
+            // message only
+            FjException exception = new FjException("message");
+            assertEquals("message", exception.getMessage());
+            assertNull(exception.getCause());
+        }
+        {
+            // message and cause
+            FjException exception = new FjException("message", cause);
+            assertEquals("message", exception.getMessage());
+            assertSame(cause, exception.getCause());
+        }
+        {
+            // cause only
+            FjException exception = new FjException(cause);
+            assertEquals(cause.toString(), exception.getMessage());
+            assertSame(cause, exception.getCause());
+        }
     }
 
     @Test
-    public void testFsRuntimeExceptionConstructors() {
-        // Test FsRuntimeException constructors
-        assertThrows(FjRuntimeException.class, () -> {throw new FjRuntimeException();});
-        assertThrows(FjRuntimeException.class, () -> {throw new FjRuntimeException("");});
-        assertThrows(FjRuntimeException.class, () -> {throw new FjRuntimeException("", new RuntimeException());});
-        assertThrows(FjRuntimeException.class, () -> {throw new FjRuntimeException(new RuntimeException());});
+    public void testFjRuntimeException() {
+        RuntimeException cause = new RuntimeException("cause");
+        {
+            // no message and no cause
+            FjRuntimeException exception = new FjRuntimeException();
+            assertNull(exception.getMessage());
+            assertNull(exception.getCause());
+        }
+        {
+            // message only
+            FjRuntimeException exception = new FjRuntimeException("message");
+            assertEquals("message", exception.getMessage());
+            assertNull(exception.getCause());
+        }
+        {
+            // message and cause
+            FjRuntimeException exception = new FjRuntimeException("message", cause);
+            assertEquals("message", exception.getMessage());
+            assertSame(cause, exception.getCause());
+        }
+        {
+            // cause only
+            FjRuntimeException exception = new FjRuntimeException(cause);
+            assertEquals(cause.toString(), exception.getMessage());
+            assertSame(cause, exception.getCause());
+        }
     }
 
     @Test
-    public void testUnreachablePointExceptionConstructors() {
-        // Test UnreachablePointException constructors
-        assertThrows(UnreachablePointException.class, () -> {throw new UnreachablePointException();});
-        assertThrows(UnreachablePointException.class, () -> {throw new UnreachablePointException("");});
-        assertThrows(UnreachablePointException.class, () -> {
-            throw new UnreachablePointException("", new RuntimeException());
-        });
-        assertThrows(UnreachablePointException.class, () -> {
-            throw new UnreachablePointException(new RuntimeException());
-        });
+    public void testUnreachablePointException() {
+        RuntimeException cause = new RuntimeException("cause");
+        {
+            // no message and no cause
+            UnreachablePointException exception = new UnreachablePointException();
+            assertNull(exception.getMessage());
+            assertNull(exception.getCause());
+        }
+        {
+            // message only
+            UnreachablePointException exception = new UnreachablePointException("message");
+            assertEquals("message", exception.getMessage());
+            assertNull(exception.getCause());
+        }
+        {
+            // message and cause
+            UnreachablePointException exception = new UnreachablePointException("message", cause);
+            assertEquals("message", exception.getMessage());
+            assertSame(cause, exception.getCause());
+        }
+        {
+            // cause only
+            UnreachablePointException exception = new UnreachablePointException(cause);
+            assertEquals(cause.toString(), exception.getMessage());
+            assertSame(cause, exception.getCause());
+        }
     }
 
     @Test
-    public void testUnknownTypeExceptions() {
-        // Test UnknownTypeException constructors
-        assertThrows(UnknownTypeException.class, () -> {throw new UnknownTypeException(Object.class);});
-        assertThrows(UnknownTypeException.class, () -> {throw new UnknownTypeException(Object.class, "keyword");});
-        assertThrows(UnknownTypeException.class, () -> {throw new UnknownTypeException("unknow.type");});
-
-        // Test UnknownArrayTypeException
-        assertThrows(UnknownArrayTypeException.class, () -> {throw new UnknownArrayTypeException(Object.class);});
-
-        // Test UnknownPrimitiveTypeException
-        assertThrows(UnknownPrimitiveTypeException.class, () -> {
-            throw new UnknownPrimitiveTypeException(Object.class);
-        });
+    public void testUnsupportedEnvException() {
+        RuntimeException cause = new RuntimeException("cause");
+        {
+            // no message and no cause
+            UnsupportedEnvException exception = new UnsupportedEnvException();
+            assertNull(exception.getMessage());
+            assertNull(exception.getCause());
+        }
+        {
+            // message only
+            UnsupportedEnvException exception = new UnsupportedEnvException("message");
+            assertEquals("message", exception.getMessage());
+            assertNull(exception.getCause());
+        }
+        {
+            // message and cause
+            UnsupportedEnvException exception = new UnsupportedEnvException("message", cause);
+            assertEquals("message", exception.getMessage());
+            assertSame(cause, exception.getCause());
+        }
+        {
+            // cause only
+            UnsupportedEnvException exception = new UnsupportedEnvException(cause);
+            assertEquals(cause.toString(), exception.getMessage());
+            assertSame(cause, exception.getCause());
+        }
     }
 
     @Test
-    public void testAwaitingExceptionConstructors() {
-        // Test AwaitingException constructors
-        assertThrows(AwaitingException.class, () -> {throw new AwaitingException();});
-        assertThrows(AwaitingException.class, () -> {throw new AwaitingException("");});
-        assertThrows(AwaitingException.class, () -> {throw new AwaitingException("", new RuntimeException());});
-        assertThrows(AwaitingException.class, () -> {throw new AwaitingException(new RuntimeException());});
-
-        // Test isCausedByInterruption
-        assertTrue(new AwaitingException(new InterruptedException()).isCausedByInterruption());
-        assertFalse(new AwaitingException().isCausedByInterruption());
+    public void testAwaitingException() {
+        RuntimeException cause = new RuntimeException("cause");
+        {
+            // no message and no cause
+            AwaitingException exception = new AwaitingException();
+            assertNull(exception.getMessage());
+            assertNull(exception.getCause());
+        }
+        {
+            // message only
+            AwaitingException exception = new AwaitingException("message");
+            assertEquals("message", exception.getMessage());
+            assertNull(exception.getCause());
+        }
+        {
+            // message and cause
+            AwaitingException exception = new AwaitingException("message", cause);
+            assertEquals("message", exception.getMessage());
+            assertSame(cause, exception.getCause());
+        }
+        {
+            // cause only
+            AwaitingException exception = new AwaitingException(cause);
+            assertEquals(cause.toString(), exception.getMessage());
+            assertSame(cause, exception.getCause());
+        }
     }
 
     @Test
-    public void testAwaitingExceptionCauseMethods() {
-        // Test isCausedByTimeout
-        assertTrue(new AwaitingException(new TimeoutException()).isCausedByTimeout());
-        assertFalse(new AwaitingException().isCausedByTimeout());
-
-        // Test isCausedByCancellation
+    public void testIsCausedByCancellation() {
         assertTrue(new AwaitingException(new CancellationException()).isCausedByCancellation());
         assertFalse(new AwaitingException().isCausedByCancellation());
+    }
 
-        // Test isCausedByExecution
+    @Test
+    public void testIsCausedByExecution() {
         assertTrue(new AwaitingException(new ExecutionException(new RuntimeException())).isCausedByExecution());
         assertFalse(new AwaitingException().isCausedByExecution());
+    }
 
-        // Test isCausedByInterruption
+    @Test
+    public void testIsCausedByInterruption() {
         assertTrue(new AwaitingException(new InterruptedException()).isCausedByInterruption());
         assertFalse(new AwaitingException().isCausedByInterruption());
+    }
+
+    @Test
+    public void testIsCausedByTimeout() {
+        assertTrue(new AwaitingException(new TimeoutException()).isCausedByTimeout());
+        assertFalse(new AwaitingException().isCausedByTimeout());
+    }
+
+    @Test
+    public void testUnknownTypeException() {
+        {
+            // type only
+            UnknownTypeException exception = new UnknownTypeException(Object.class);
+            assertEquals("Unknown type: " + Object.class + ".", exception.getMessage());
+        }
+        {
+            // type and keyword
+            UnknownTypeException exception = new UnknownTypeException(Object.class, "keyword");
+            assertEquals("Unknown keyword type: " + Object.class + ".", exception.getMessage());
+        }
+        {
+            // type name
+            UnknownTypeException exception = new UnknownTypeException("unknown.type");
+            assertEquals("Unknown type: unknown.type.", exception.getMessage());
+        }
+    }
+
+    @Test
+    public void testUnknownArrayTypeException() {
+        UnknownArrayTypeException exception = new UnknownArrayTypeException(Object.class);
+        assertEquals("Unknown array type: " + Object.class + ".", exception.getMessage());
+    }
+
+    @Test
+    public void testUnknownPrimitiveTypeException() {
+        UnknownPrimitiveTypeException exception = new UnknownPrimitiveTypeException(Object.class);
+        assertEquals("Unknown primitive type: " + Object.class + ".", exception.getMessage());
     }
 
     @Test
     public void testWrappedException() {
         Throwable cause = new RuntimeException("hello");
-        assertSame(new WrappedException(cause).getCause(), cause);
+        assertSame(cause, new WrappedException(cause).getCause());
     }
-
-    @Test
-    public void testUnsupportedEnvExceptionConstructors() {
-        // Test UnsupportedEnvException constructors
-        assertThrows(UnsupportedEnvException.class, () -> {throw new UnsupportedEnvException();});
-        assertThrows(UnsupportedEnvException.class, () -> {throw new UnsupportedEnvException("");});
-        assertThrows(UnsupportedEnvException.class, () -> {
-            throw new UnsupportedEnvException("", new RuntimeException());
-        });
-        assertThrows(UnsupportedEnvException.class, () -> {throw new UnsupportedEnvException(new RuntimeException());});
-    }
-
 }

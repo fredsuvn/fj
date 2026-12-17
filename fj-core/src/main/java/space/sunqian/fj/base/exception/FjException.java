@@ -3,7 +3,7 @@ package space.sunqian.fj.base.exception;
 import space.sunqian.annotation.Nullable;
 
 /**
- * The root checked exception to this library.
+ * The root checked exception of this library.
  *
  * @author sunqian
  */

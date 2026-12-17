@@ -1,7 +1,9 @@
 package space.sunqian.fj.base.lang;
 
+import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Nullable;
 
 import java.util.Objects;
 
@@ -35,6 +37,7 @@ public final class LRange {
      *
      * @return the empty {@link LRange}
      */
+    @CachedResult
     public static @Nonnull LRange empty() {
         return EMPTY;
     }
@@ -90,7 +93,7 @@ public final class LRange {
      * @return whether the given object is equal to this range
      */
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (this == o) {
             return true;
         }
@@ -118,7 +121,7 @@ public final class LRange {
      * @return the string representation of this range
      */
     @Override
-    public String toString() {
+    public @Nonnull String toString() {
         return "[" + startIndex + ", " + endIndex + ")";
     }
 }

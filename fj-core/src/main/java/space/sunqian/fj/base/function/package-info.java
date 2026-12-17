@@ -1,5 +1,6 @@
 /**
- * Additional functional interfaces, such as indexed predicates and callables that may throw checked exceptions.
+ * Additional functional interfaces: indexed and range variants of standard functions, and callables that may throw
+ * checked exceptions.
  * <p>
  * Indexed and range variants of the interfaces in {@link java.util.function}:
  *
@@ -29,9 +30,9 @@
  *     <li>{@link IndexedDoublePredicate}</li>
  * </ul>
  *
- * <h2>Callables</h2>
+ * <h2>Runnables and callables</h2>
  * <p>
- * Callables that may throw checked exceptions or return a primitive result:
+ * Runnables and callables that may throw checked exceptions or return a primitive result:
  * <ul>
  *     <li>{@link CheckedRunnable}</li>
  *     <li>{@link BooleanCallable}</li>

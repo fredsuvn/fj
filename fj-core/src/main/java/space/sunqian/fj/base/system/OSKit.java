@@ -3,7 +3,7 @@ package space.sunqian.fj.base.system;
 import space.sunqian.annotation.Nonnull;
 
 /**
- * Utilities for OS.
+ * Utilities for the operating system.
  *
  * @author sunqian
  */

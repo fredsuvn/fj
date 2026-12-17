@@ -5,7 +5,7 @@ import static internal.test.FjTester.*;
 
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.base.system.ResKit;
+import space.sunqian.fj.base.system.ResourceKit;
 import space.sunqian.fj.data.properties.PropertiesData;
 import space.sunqian.fj.io.IOKit;
 
@@ -36,8 +36,8 @@ public class PropertiesTest {
     @Test
     public void testEqualsHashCode() throws Exception {
         // Test equals
-        PropertiesData properties1 = PropertiesData.from(ResKit.findStream("data/x.properties"));
-        PropertiesData properties2 = PropertiesData.from(ResKit.findStream("data/x.properties"));
+        PropertiesData properties1 = PropertiesData.from(ResourceKit.findStream("data/x.properties"));
+        PropertiesData properties2 = PropertiesData.from(ResourceKit.findStream("data/x.properties"));
         assertEquals(properties1, properties2);
         assertTrue(properties1.equals(properties1));
         assertFalse(properties1.equals(null));
@@ -48,7 +48,7 @@ public class PropertiesTest {
 
     private void testCommonLoading() throws Exception {
         // common loading
-        PropertiesData properties = PropertiesData.from(ResKit.findStream("data/x.properties"));
+        PropertiesData properties = PropertiesData.from(ResourceKit.findStream("data/x.properties"));
         printFor("x.properties", properties);
         checkProperties(properties);
         verifyMapConversion(properties);
@@ -63,7 +63,7 @@ public class PropertiesTest {
     private void testBytesLoading() throws Exception {
         // with channel
         PropertiesData properties = PropertiesData.from(
-            IOKit.read(ResKit.findStream("data/x.properties"))
+            IOKit.read(ResourceKit.findStream("data/x.properties"))
         );
         checkProperties(properties);
     }
@@ -71,7 +71,7 @@ public class PropertiesTest {
     private void testChannelLoading() throws Exception {
         // with channel
         PropertiesData properties = PropertiesData.from(
-            Channels.newChannel(ResKit.findStream("data/x.properties"))
+            Channels.newChannel(ResourceKit.findStream("data/x.properties"))
         );
         checkProperties(properties);
     }
@@ -79,7 +79,7 @@ public class PropertiesTest {
     private void testCharsLoading() throws Exception {
         // with reader
         PropertiesData properties = PropertiesData.from(
-            IOKit.string(ResKit.findStream("data/x.properties"), CharsKit.defaultCharset()).toCharArray()
+            IOKit.string(ResourceKit.findStream("data/x.properties"), CharsKit.defaultCharset()).toCharArray()
         );
         checkProperties(properties);
     }
@@ -87,7 +87,7 @@ public class PropertiesTest {
     private void testCharSequenceLoading() throws Exception {
         // with reader
         PropertiesData properties = PropertiesData.from(
-            IOKit.string(ResKit.findStream("data/x.properties"), CharsKit.defaultCharset())
+            IOKit.string(ResourceKit.findStream("data/x.properties"), CharsKit.defaultCharset())
         );
         checkProperties(properties);
     }
@@ -95,14 +95,14 @@ public class PropertiesTest {
     private void testReaderLoading() throws Exception {
         // with reader
         PropertiesData properties = PropertiesData.from(
-            IOKit.newReader(ResKit.findStream("data/x.properties"), CharsKit.defaultCharset())
+            IOKit.newReader(ResourceKit.findStream("data/x.properties"), CharsKit.defaultCharset())
         );
         checkProperties(properties);
     }
 
     private void testWrapperLoading() throws Exception {
         // wrapper
-        PropertiesData properties = PropertiesData.from(ResKit.findStream("data/x.properties"));
+        PropertiesData properties = PropertiesData.from(ResourceKit.findStream("data/x.properties"));
         checkProperties(PropertiesData.wrap(properties.asProperties()));
     }
 

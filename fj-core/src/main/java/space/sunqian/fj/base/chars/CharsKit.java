@@ -1,5 +1,6 @@
 package space.sunqian.fj.base.chars;
 
+import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
@@ -11,22 +12,14 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Utilities for {@code char}, {@code char array} and {@link Charset}.
+ * Utilities for {@code char} values, char arrays and {@link Charset}.
  *
  * @author sunqian
  */
 public final class CharsKit {
 
-    /**
-     * Charset: UTF-8.
-     */
-    public static final @Nonnull Charset UTF_8 = StandardCharsets.UTF_8;
-
-    /**
-     * Charset: ISO-8859-1.
-     */
-    public static final @Nonnull Charset ISO_8859_1 = StandardCharsets.ISO_8859_1;
-
+    private static final @Nonnull Charset UTF_8 = StandardCharsets.UTF_8;
+    private static final @Nonnull Charset ISO_8859_1 = StandardCharsets.ISO_8859_1;
     private static final char @Nonnull [] EMPTY = {};
     private static final @Nonnull CharBuffer EMPTY_BUFFER = CharBuffer.wrap(EMPTY);
 
@@ -45,6 +38,7 @@ public final class CharsKit {
      *
      * @return an empty char array
      */
+    @CachedResult
     public static char @Nonnull [] empty() {
         return EMPTY;
     }
@@ -54,34 +48,36 @@ public final class CharsKit {
      *
      * @return an empty char buffer
      */
+    @CachedResult
     public static @Nonnull CharBuffer emptyBuffer() {
         return EMPTY_BUFFER;
     }
 
     /**
-     * Returns the default charset: {@link #UTF_8}.
+     * Returns the default charset of this library, which is {@code UTF-8}. This is not
+     * {@link Charset#defaultCharset()}; use {@link #jvmCharset()} to get the default charset of the JVM.
      *
-     * @return the default charset: {@link #UTF_8}
+     * @return the default charset of this library, which is {@code UTF-8}
      */
+    @CachedResult
     public static @Nonnull Charset defaultCharset() {
         return UTF_8;
     }
 
     /**
-     * Returns the latin charset: {@link #ISO_8859_1}.
+     * Returns the charset of {@code ISO-8859-1}, also known as Latin-1.
      *
-     * @return the latin charset: {@link #ISO_8859_1}
+     * @return the charset of {@code ISO-8859-1}
      */
-    public static @Nonnull Charset latinCharset() {
+    @CachedResult
+    public static @Nonnull Charset latin1Charset() {
         return ISO_8859_1;
     }
 
     /**
-     * If the {@link #nativeCharset()} is not {@code null}, returns {@link #nativeCharset()}, otherwise returns
-     * {@link #jvmCharset()}.
+     * Returns {@link #nativeCharset()} if it is not {@code null}; otherwise returns {@link #jvmCharset()}.
      *
-     * @return if the {@link #nativeCharset()} is not {@code null}, returns {@link #nativeCharset()}, otherwise returns
-     * {@link #jvmCharset()}.
+     * @return {@link #nativeCharset()} if it is not {@code null}; otherwise {@link #jvmCharset()}
      */
     public static @Nonnull Charset localCharset() {
         return Fj.nonnull(nativeCharset(), jvmCharset());
@@ -100,8 +96,8 @@ public final class CharsKit {
     /**
      * Returns the charset from the host environment, which is typically the charset of current OS.
      * <p>
-     * This method is <b>not</b> equivalent to the {@link #jvmCharset()}, it will search the system properties in the
-     * following order:
+     * This method is <b>not</b> equivalent to {@link #jvmCharset()}; it searches the system properties in the following
+     * order:
      * <ul>
      *     <li>native.encoding</li>
      *     <li>sun.jnu.encoding</li>
@@ -109,19 +105,20 @@ public final class CharsKit {
      * </ul>
      * It may return {@code null} if not found.
      *
-     * @return the charset from the host environment, which is typically the charset of current OS
+     * @return the charset from the host environment, which is typically the charset of the current OS
      */
+    @CachedResult
     public static @Nullable Charset nativeCharset() {
         return Natives.NATIVE_CHARSET;
     }
 
     /**
-     * Returns the charset with the specified name, may be {@code null} if searching fails.
+     * Returns the charset with the specified name, or {@code null} if the charset is not found.
      *
-     * @param name the specified name
-     * @return the charset with the specified name
+     * @param name the charset name
+     * @return the charset with the specified name, or {@code null} if the charset is not found
      */
-    public static @Nullable Charset charset(String name) {
+    public static @Nullable Charset toCharset(@Nonnull String name) {
         try {
             return Charset.forName(name);
         } catch (Exception e) {
@@ -134,7 +131,7 @@ public final class CharsKit {
      * <ul>
      *    <li>{@code 'a'} -> {@code \\u0061}</li>
      *    <li>{@code 'h'} -> {@code \\u0068}</li>
-     *    <li>{@code '中'} -> {@code \\u4E20}</li>
+     *    <li>{@code '中'} -> {@code \\u4E2D}</li>
      * </ul>
      *
      * @param c the given char
@@ -149,7 +146,7 @@ public final class CharsKit {
      * <ul>
      *    <li>{@code 'a'} -> {@code \\u0061}</li>
      *    <li>{@code 'h'} -> {@code \\u0068}</li>
-     *    <li>{@code '中'} -> {@code \\u4E20}</li>
+     *    <li>{@code '中'} -> {@code \\u4E2D}</li>
      * </ul>
      *
      * @param c         the given char
@@ -166,12 +163,13 @@ public final class CharsKit {
      * <ul>
      *    <li>{@code 'a'} -> {@code \\u0061}</li>
      *    <li>{@code 'h'} -> {@code \\u0068}</li>
-     *    <li>{@code '中'} -> {@code \\u4E20}</li>
+     *    <li>{@code '中'} -> {@code \\u4E2D}</li>
      * </ul>
      *
      * @param c         the given char
      * @param uppercase {@code true} to use uppercase letters, {@code false} to use lowercase letters
      * @param appender  the appender to append the result
+     * @throws IORuntimeException if appending to the given appender fails
      */
     public static void toUnicode(char c, boolean uppercase, @Nonnull Appendable appender) throws IORuntimeException {
         try {
@@ -186,7 +184,7 @@ public final class CharsKit {
      * <ul>
      *    <li>{@code \\u0061} -> {@code 'a'}</li>
      *    <li>{@code \\u0068} -> {@code 'h'}</li>
-     *    <li>{@code \\u4E20} -> {@code '中'}</li>
+     *    <li>{@code \\u4E2D} -> {@code '中'}</li>
      * </ul>
      *
      * @param c1 the first character of the Unicode escape sequence
@@ -233,10 +231,13 @@ public final class CharsKit {
         }
 
         @SuppressWarnings("SameParameterValue")
-        private static @Nullable Charset search(@Nonnull String @Nonnull ... proName) {
-            for (String s : proName) {
-                String prop = System.getProperty(s);
-                @Nullable Charset charset = charset(prop);
+        private static @Nullable Charset search(@Nonnull String @Nonnull ... propertyNames) {
+            for (String propertyName : propertyNames) {
+                String property = System.getProperty(propertyName);
+                if (property == null) {
+                    continue;
+                }
+                @Nullable Charset charset = toCharset(property);
                 if (charset != null) {
                     return charset;
                 }

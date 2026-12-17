@@ -1,6 +1,7 @@
 package space.sunqian.fj.base.lang;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Unmodifiable;
 
 /**
  * The {@code long} version of {@link Slice}: a slice of a source object defined by an instance of {@link LRange}.
@@ -8,6 +9,7 @@ import space.sunqian.annotation.Nonnull;
  * @param <T> the type of the source object
  * @author sunqian
  */
+@Unmodifiable
 public interface LSlice<T> {
 
     /**

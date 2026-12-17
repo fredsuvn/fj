@@ -1,7 +1,6 @@
 package space.sunqian.fj.base.lang;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.Nullable;
 
 /**
  * A mutable two-element tuple: {@code [t0, t1]}, the mutable version of {@link Tuple2}.
@@ -23,7 +22,7 @@ public final class MTuple2<T0, T1> extends Tuple2<T0, T1> {
      * @param <T1> the type of the second element
      * @return a mutable tuple with the given elements
      */
-    public static <T0, T1> @Nonnull MTuple2<T0, T1> of(@Nullable T0 t0, @Nullable T1 t1) {
+    public static <T0, T1> @Nonnull MTuple2<T0, T1> of(T0 t0, T1 t1) {
         return new MTuple2<>(t0, t1);
     }
 
@@ -38,7 +37,7 @@ public final class MTuple2<T0, T1> extends Tuple2<T0, T1> {
         return new MTuple2<>(null, null);
     }
 
-    private MTuple2(@Nullable T0 t0, @Nullable T1 t1) {
+    private MTuple2(T0 t0, T1 t1) {
         super(t0, t1);
     }
 
@@ -48,7 +47,7 @@ public final class MTuple2<T0, T1> extends Tuple2<T0, T1> {
      * @param t0 the new first element
      * @return this tuple itself
      */
-    public @Nonnull MTuple2<T0, T1> set0(@Nullable T0 t0) {
+    public @Nonnull MTuple2<T0, T1> set0(T0 t0) {
         set0Value(t0);
         return this;
     }
@@ -59,7 +58,7 @@ public final class MTuple2<T0, T1> extends Tuple2<T0, T1> {
      * @param t1 the new second element
      * @return this tuple itself
      */
-    public @Nonnull MTuple2<T0, T1> set1(@Nullable T1 t1) {
+    public @Nonnull MTuple2<T0, T1> set1(T1 t1) {
         set1Value(t1);
         return this;
     }

@@ -4,26 +4,29 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.Checker;
-import space.sunqian.fj.base.lang.Range;
-import space.sunqian.fj.base.string.StringSlice;
 import space.sunqian.fj.io.BufferKit;
+import space.sunqian.fj.io.IORuntimeException;
 
 import java.io.CharArrayWriter;
+import java.io.IOException;
+import java.io.OutputStream;
 import java.io.Writer;
+import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
+import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 /**
  * {@code CharsBuilder} is used to build {@link String}, char array, and their derived objects by appending char data.
- * It is similar to {@link CharArrayWriter} and {@link StringBuilder}, but is not thread-safe. and it has no effect on
- * {@code close()} and {@code flush()} methods.
+ * It is similar to {@link CharArrayWriter} and {@link StringBuilder}, but is not thread-safe, and its {@code close()}
+ * and {@code flush()} methods have no effect.
  * <p>
  * It is different from {@link StringBuilder} in that it does not use array copying to ensure and grow the internal
- * buffer. Instead, it holds a list of segments to store the appended data, each segment is a char array or a string or
- * a {@link StringSlice}, using {@link #CharsBuilder(int)} and {@link #CharsBuilder(int, int)} can specify the capacity
- * for them.
+ * buffer. Instead, it holds a list of char array segments to store the appended data, using {@link #CharsBuilder(int)}
+ * and {@link #CharsBuilder(int, int)} to specify the segment capacities. Strings and char sequences are copied into
+ * segments, so the builder does not retain a reference to the original object.
  *
  * @author sunqian
  */
@@ -34,7 +37,7 @@ public final class CharsBuilder extends Writer {
      */
     public static final int DEFAULT_SEGMENT_CAPACITY = 64;
 
-    private final @Nonnull List<@Nonnull Object> segmentList;
+    private final @Nonnull List<char @Nonnull []> segmentList;
     private final int segmentCapacity;
     private char[] segment;
     private int segmentOff = 0;
@@ -124,20 +127,30 @@ public final class CharsBuilder extends Writer {
     }
 
     private void write0(char @Nonnull [] arr, int off, int len) throws IndexOutOfBoundsException {
-        prepareBuffer();
+        if (segment == null) {
+            if (len >= segmentCapacity) {
+                segmentList.add(Arrays.copyOfRange(arr, off, off + len));
+                length += len;
+                return;
+            }
+            refreshBuffer();
+        } else if (segmentOff == segment.length) {
+            segmentList.add(segment);
+            refreshBuffer();
+        }
         int copyLength = Math.min(segment.length - segmentOff, len);
         System.arraycopy(arr, off, segment, segmentOff, copyLength);
         segmentOff += copyLength;
-        if (copyLength < len) {
+        int restLen = len - copyLength;
+        if (restLen > 0) {
             segmentList.add(segment);
             segment = null;
-            int restLen = len - copyLength;
             if (restLen >= segmentCapacity) {
                 segmentList.add(Arrays.copyOfRange(arr, off + copyLength, off + len));
             } else {
-                prepareBuffer();
-                System.arraycopy(arr, off + copyLength, segment, segmentOff, restLen);
-                segmentOff += restLen;
+                refreshBuffer();
+                System.arraycopy(arr, off + copyLength, segment, 0, restLen);
+                segmentOff = restLen;
             }
         }
         length += len;
@@ -153,27 +166,7 @@ public final class CharsBuilder extends Writer {
         if (str.isEmpty()) {
             return;
         }
-        write0(str);
-    }
-
-    private void write0(@Nonnull String str) {
-        if (segment == null) {
-            segmentList.add(str);
-        } else if (segmentOff == segment.length) {
-            segmentList.add(segment);
-            segment = null;
-            segmentList.add(str);
-        } else {
-            int copyLength = Math.min(segment.length - segmentOff, str.length());
-            str.getChars(0, copyLength, segment, segmentOff);
-            segmentOff += copyLength;
-            if (copyLength < str.length()) {
-                segmentList.add(segment);
-                segment = null;
-                segmentList.add(StringSlice.of(str, copyLength, str.length()));
-            }
-        }
-        length += str.length();
+        write0(str, 0, str.length());
     }
 
     /**
@@ -195,19 +188,33 @@ public final class CharsBuilder extends Writer {
 
     private void write0(@Nonnull String str, int off, int len) throws IndexOutOfBoundsException {
         if (segment == null) {
-            segmentList.add(StringSlice.of(str, off, off + len));
+            if (len >= segmentCapacity) {
+                char[] bigSegment = new char[len];
+                str.getChars(off, off + len, bigSegment, 0);
+                segmentList.add(bigSegment);
+                length += len;
+                return;
+            }
+            refreshBuffer();
         } else if (segmentOff == segment.length) {
             segmentList.add(segment);
+            refreshBuffer();
+        }
+        int copyLength = Math.min(segment.length - segmentOff, len);
+        str.getChars(off, off + copyLength, segment, segmentOff);
+        segmentOff += copyLength;
+        int restLen = len - copyLength;
+        if (restLen > 0) {
+            segmentList.add(segment);
             segment = null;
-            segmentList.add(StringSlice.of(str, off, off + len));
-        } else {
-            int copyLength = Math.min(segment.length - segmentOff, len);
-            str.getChars(off, off + copyLength, segment, segmentOff);
-            segmentOff += copyLength;
-            if (copyLength < len) {
-                segmentList.add(segment);
-                segment = null;
-                segmentList.add(StringSlice.of(str, off + copyLength, off + len));
+            if (restLen >= segmentCapacity) {
+                char[] bigSegment = new char[restLen];
+                str.getChars(off + copyLength, off + len, bigSegment, 0);
+                segmentList.add(bigSegment);
+            } else {
+                refreshBuffer();
+                str.getChars(off + copyLength, off + len, segment, 0);
+                segmentOff = restLen;
             }
         }
         length += len;
@@ -245,14 +252,14 @@ public final class CharsBuilder extends Writer {
     @Override
     public @Nonnull CharsBuilder append(@Nullable CharSequence csq) {
         if (csq == null) {
-            write0(Fj.NULL_STRING);
+            write(Fj.NULL_STRING);
             return this;
         }
         if (csq.length() == 0) {
             return this;
         }
         if (csq instanceof String) {
-            write0((String) csq);
+            write((String) csq);
             return this;
         }
         append0(csq, 0, csq.length());
@@ -282,7 +289,7 @@ public final class CharsBuilder extends Writer {
             return this;
         }
         if (csq instanceof String) {
-            write0((String) csq, start, end - start);
+            write((String) csq, start, end - start);
             return this;
         }
         append0(csq, start, end);
@@ -290,16 +297,30 @@ public final class CharsBuilder extends Writer {
     }
 
     private void append0(@Nonnull CharSequence csq, int start, int end) throws IndexOutOfBoundsException {
-        prepareBuffer();
         int len = end - start;
+        if (segment == null) {
+            if (len >= segmentCapacity) {
+                char[] bigSegment = new char[len];
+                for (int i = 0; i < len; i++) {
+                    bigSegment[i] = csq.charAt(start + i);
+                }
+                segmentList.add(bigSegment);
+                length += len;
+                return;
+            }
+            refreshBuffer();
+        } else if (segmentOff == segment.length) {
+            segmentList.add(segment);
+            refreshBuffer();
+        }
         int copyLength = Math.min(segment.length - segmentOff, len);
         for (int i = 0; i < copyLength; i++) {
             segment[segmentOff++] = csq.charAt(start + i);
         }
-        if (copyLength < len) {
+        int restLen = len - copyLength;
+        if (restLen > 0) {
             segmentList.add(segment);
             segment = null;
-            int restLen = len - copyLength;
             if (restLen >= segmentCapacity) {
                 char[] bigSeg = new char[restLen];
                 for (int i = 0; i < restLen; i++) {
@@ -307,7 +328,7 @@ public final class CharsBuilder extends Writer {
                 }
                 segmentList.add(bigSeg);
             } else {
-                prepareBuffer();
+                refreshBuffer();
                 for (int i = 0; i < restLen; i++) {
                     segment[segmentOff++] = csq.charAt(start + copyLength + i);
                 }
@@ -342,7 +363,7 @@ public final class CharsBuilder extends Writer {
     }
 
     /**
-     * Reads and appends all char data from the given buffer. Note the buffer will be advanced to the end.
+     * Reads and appends all char data from the given buffer. Note that the buffer will be advanced to the end.
      *
      * @param buffer the given buffer
      * @return this builder
@@ -378,12 +399,12 @@ public final class CharsBuilder extends Writer {
     }
 
     /**
-     * Resets this builder, the appended data will be discarded.
+     * Resets this builder, discarding all appended data. The current segment is kept and reused, while completed
+     * segments are discarded.
      */
     public void reset() {
         segmentList.clear();
         length = 0;
-        segment = null;
         segmentOff = 0;
     }
 
@@ -415,27 +436,12 @@ public final class CharsBuilder extends Writer {
      *
      * @return a new array containing a copy of the appended data
      */
-    @SuppressWarnings("PatternVariableCanBeUsed")
     public char @Nonnull [] toCharArray() {
         char[] result = new char[length];
         int off = 0;
-        for (Object obj : segmentList) {
-            if (obj instanceof char[]) {
-                char[] arr = (char[]) obj;
-                System.arraycopy(arr, 0, result, off, arr.length);
-                off += arr.length;
-                continue;
-            }
-            if (obj instanceof String) {
-                String str = (String) obj;
-                str.getChars(0, str.length(), result, off);
-                off += str.length();
-                continue;
-            }
-            StringSlice slice = (StringSlice) obj;
-            Range range = slice.range();
-            slice.source().getChars(range.startIndex(), range.endIndex(), result, off);
-            off += slice.length();
+        for (char[] arr : segmentList) {
+            System.arraycopy(arr, 0, result, off, arr.length);
+            off += arr.length;
         }
         if (segment != null) {
             System.arraycopy(segment, 0, result, off, segmentOff);
@@ -450,6 +456,96 @@ public final class CharsBuilder extends Writer {
      */
     public @Nonnull CharBuffer toCharBuffer() {
         return CharBuffer.wrap(toCharArray());
+    }
+
+    /**
+     * Returns a new byte array encoded from the appended data using {@link CharsKit#defaultCharset()}.
+     *
+     * @return a new byte array encoded from the appended data using {@link CharsKit#defaultCharset()}
+     */
+    public byte @Nonnull [] toByteArray() {
+        return toByteArray(CharsKit.defaultCharset());
+    }
+
+    /**
+     * Returns a new byte array encoded from the appended data using the specified charset.
+     * <p>
+     * Unmappable characters are replaced by the charset's replacement bytes.
+     *
+     * @param charset the specified charset
+     * @return a new byte array encoded from the appended data using the specified charset
+     */
+    public byte @Nonnull [] toByteArray(@Nonnull Charset charset) {
+        return toString().getBytes(charset);
+    }
+
+    /**
+     * Returns a new byte buffer containing the encoded appended data, using {@link CharsKit#defaultCharset()}.
+     * <p>
+     * The returned buffer is backed by a new byte array, so changing it does not affect this builder.
+     *
+     * @return a new byte buffer containing the encoded appended data
+     */
+    public @Nonnull ByteBuffer toByteBuffer() {
+        return ByteBuffer.wrap(toByteArray());
+    }
+
+    /**
+     * Returns a new byte buffer containing the encoded appended data, using the specified charset.
+     * <p>
+     * The returned buffer is backed by a new byte array, so changing it does not affect this builder.
+     *
+     * @param charset the specified charset
+     * @return a new byte buffer containing the encoded appended data
+     */
+    public @Nonnull ByteBuffer toByteBuffer(@Nonnull Charset charset) {
+        return ByteBuffer.wrap(toByteArray(charset));
+    }
+
+    /**
+     * Writes all appended chars to the specified writer. This method does not flush or close the writer.
+     *
+     * @param writer the specified writer
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    public void writeTo(@Nonnull Writer writer) throws IORuntimeException {
+        try {
+            for (char[] arr : segmentList) {
+                writer.write(arr);
+            }
+            if (segment != null) {
+                writer.write(segment, 0, segmentOff);
+            }
+        } catch (IOException e) {
+            throw new IORuntimeException(e);
+        }
+    }
+
+    /**
+     * Writes all appended chars, encoded using {@link CharsKit#defaultCharset()}, to the specified output stream. This
+     * method does not flush or close the stream.
+     *
+     * @param out the specified output stream
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    public void writeTo(@Nonnull OutputStream out) throws IORuntimeException {
+        writeTo(out, CharsKit.defaultCharset());
+    }
+
+    /**
+     * Writes all appended chars, encoded using the specified charset, to the specified output stream. This method does
+     * not flush or close the stream.
+     *
+     * @param out     the specified output stream
+     * @param charset the specified charset
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    public void writeTo(@Nonnull OutputStream out, @Nonnull Charset charset) throws IORuntimeException {
+        try {
+            out.write(toString().getBytes(charset));
+        } catch (IOException e) {
+            throw new IORuntimeException(e);
+        }
     }
 
     /**

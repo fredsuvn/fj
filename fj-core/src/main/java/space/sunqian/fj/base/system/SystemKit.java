@@ -10,231 +10,235 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
- * Utilities for system.
+ * Utilities for the system and its properties. Each getter reads the corresponding {@link System#getProperty(String)}
+ * value when called, so it is not a stored property and reflects changes to the system properties.
+ *
+ * @see SystemKeys
  *
  * @author sunqian
  */
 public final class SystemKit {
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_VERSION}: Java Runtime Environment version.
+     * Returns the value of {@link SystemKeys#JAVA_VERSION}: Java Runtime Environment version.
      *
-     * @return system property of {@link SystemKeys#JAVA_VERSION}
+     * @return the value of {@link SystemKeys#JAVA_VERSION}
      */
     public static @Nonnull String getJavaVersion() {
         return System.getProperty(SystemKeys.JAVA_VERSION);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_VENDOR}: Java Runtime Environment vendor.
+     * Returns the value of {@link SystemKeys#JAVA_VENDOR}: Java Runtime Environment vendor.
      *
-     * @return system property of {@link SystemKeys#JAVA_VENDOR}
+     * @return the value of {@link SystemKeys#JAVA_VENDOR}
      */
     public static @Nonnull String getJavaVendor() {
         return System.getProperty(SystemKeys.JAVA_VENDOR);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_VENDOR_URL}: Java vendor URL.
+     * Returns the value of {@link SystemKeys#JAVA_VENDOR_URL}: Java vendor URL.
      *
-     * @return system property of {@link SystemKeys#JAVA_VENDOR_URL}
+     * @return the value of {@link SystemKeys#JAVA_VENDOR_URL}
      */
     public static @Nonnull String getJavaVendorUrl() {
         return System.getProperty(SystemKeys.JAVA_VENDOR_URL);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_HOME}: Java installation directory.
+     * Returns the value of {@link SystemKeys#JAVA_HOME}: Java installation directory.
      *
-     * @return system property of {@link SystemKeys#JAVA_HOME}
+     * @return the value of {@link SystemKeys#JAVA_HOME}
      */
     public static @Nonnull String getJavaHome() {
         return System.getProperty(SystemKeys.JAVA_HOME);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_VM_SPECIFICATION_VERSION}: Java Virtual Machine specification
+     * Returns the value of {@link SystemKeys#JAVA_VM_SPECIFICATION_VERSION}: Java Virtual Machine specification
      * version.
      *
-     * @return system property of {@link SystemKeys#JAVA_VM_SPECIFICATION_VERSION}
+     * @return the value of {@link SystemKeys#JAVA_VM_SPECIFICATION_VERSION}
      */
     public static @Nonnull String getJavaVmSpecificationVersion() {
         return System.getProperty(SystemKeys.JAVA_VM_SPECIFICATION_VERSION);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_SPECIFICATION_MAINTENANCE_VERSION}: Java Runtime Environment
+     * Returns the value of {@link SystemKeys#JAVA_SPECIFICATION_MAINTENANCE_VERSION}: Java Runtime Environment
      * specification maintenance version.
      *
-     * @return system property of {@link SystemKeys#JAVA_SPECIFICATION_MAINTENANCE_VERSION}
+     * @return the value of {@link SystemKeys#JAVA_SPECIFICATION_MAINTENANCE_VERSION}, or {@code null} if the
+     * property is not set
      */
-    public static @Nonnull String getJavaSpecificationMaintenanceVersion() {
+    public static @Nullable String getJavaSpecificationMaintenanceVersion() {
         return System.getProperty(SystemKeys.JAVA_SPECIFICATION_MAINTENANCE_VERSION);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_VM_SPECIFICATION_VENDOR}: Java Virtual Machine specification
+     * Returns the value of {@link SystemKeys#JAVA_VM_SPECIFICATION_VENDOR}: Java Virtual Machine specification
      * vendor.
      *
-     * @return system property of {@link SystemKeys#JAVA_VM_SPECIFICATION_VENDOR}
+     * @return the value of {@link SystemKeys#JAVA_VM_SPECIFICATION_VENDOR}
      */
     public static @Nonnull String getJavaVmSpecificationVendor() {
         return System.getProperty(SystemKeys.JAVA_VM_SPECIFICATION_VENDOR);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_VM_SPECIFICATION_NAME}: Java Virtual Machine specification
+     * Returns the value of {@link SystemKeys#JAVA_VM_SPECIFICATION_NAME}: Java Virtual Machine specification
      * name.
      *
-     * @return system property of {@link SystemKeys#JAVA_VM_SPECIFICATION_NAME}
+     * @return the value of {@link SystemKeys#JAVA_VM_SPECIFICATION_NAME}
      */
     public static @Nonnull String getJavaVmSpecificationName() {
         return System.getProperty(SystemKeys.JAVA_VM_SPECIFICATION_NAME);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_VM_VERSION}: Java Virtual Machine implementation version.
+     * Returns the value of {@link SystemKeys#JAVA_VM_VERSION}: Java Virtual Machine implementation version.
      *
-     * @return system property of {@link SystemKeys#JAVA_VM_VERSION}
+     * @return the value of {@link SystemKeys#JAVA_VM_VERSION}
      */
     public static @Nonnull String getJavaVmVersion() {
         return System.getProperty(SystemKeys.JAVA_VM_VERSION);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_VM_VENDOR}: Java Virtual Machine implementation vendor.
+     * Returns the value of {@link SystemKeys#JAVA_VM_VENDOR}: Java Virtual Machine implementation vendor.
      *
-     * @return system property of {@link SystemKeys#JAVA_VM_VENDOR}
+     * @return the value of {@link SystemKeys#JAVA_VM_VENDOR}
      */
     public static @Nonnull String getJavaVmVendor() {
         return System.getProperty(SystemKeys.JAVA_VM_VENDOR);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_VM_NAME}: Java Virtual Machine implementation name.
+     * Returns the value of {@link SystemKeys#JAVA_VM_NAME}: Java Virtual Machine implementation name.
      *
-     * @return system property of {@link SystemKeys#JAVA_VM_NAME}
+     * @return the value of {@link SystemKeys#JAVA_VM_NAME}
      */
     public static @Nonnull String getJavaVmName() {
         return System.getProperty(SystemKeys.JAVA_VM_NAME);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_SPECIFICATION_VERSION}: Java Runtime Environment specification
+     * Returns the value of {@link SystemKeys#JAVA_SPECIFICATION_VERSION}: Java Runtime Environment specification
      * version.
      *
-     * @return system property of {@link SystemKeys#JAVA_SPECIFICATION_VERSION}
+     * @return the value of {@link SystemKeys#JAVA_SPECIFICATION_VERSION}
      */
     public static @Nonnull String getJavaSpecificationVersion() {
         return System.getProperty(SystemKeys.JAVA_SPECIFICATION_VERSION);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_SPECIFICATION_VENDOR}: Java Runtime Environment specification
+     * Returns the value of {@link SystemKeys#JAVA_SPECIFICATION_VENDOR}: Java Runtime Environment specification
      * vendor.
      *
-     * @return system property of {@link SystemKeys#JAVA_SPECIFICATION_VENDOR}
+     * @return the value of {@link SystemKeys#JAVA_SPECIFICATION_VENDOR}
      */
     public static @Nonnull String getJavaSpecificationVendor() {
         return System.getProperty(SystemKeys.JAVA_SPECIFICATION_VENDOR);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_SPECIFICATION_NAME}: Java Runtime Environment specification
+     * Returns the value of {@link SystemKeys#JAVA_SPECIFICATION_NAME}: Java Runtime Environment specification
      * name.
      *
-     * @return system property of {@link SystemKeys#JAVA_SPECIFICATION_NAME}
+     * @return the value of {@link SystemKeys#JAVA_SPECIFICATION_NAME}
      */
     public static @Nonnull String getJavaSpecificationName() {
         return System.getProperty(SystemKeys.JAVA_SPECIFICATION_NAME);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_CLASS_VERSION}: Java class format version number.
+     * Returns the value of {@link SystemKeys#JAVA_CLASS_VERSION}: Java class format version number.
      *
-     * @return system property of {@link SystemKeys#JAVA_CLASS_VERSION}
+     * @return the value of {@link SystemKeys#JAVA_CLASS_VERSION}
      */
     public static @Nonnull String getJavaClassVersion() {
         return System.getProperty(SystemKeys.JAVA_CLASS_VERSION);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_CLASS_PATH}: Java class path.
+     * Returns the value of {@link SystemKeys#JAVA_CLASS_PATH}: Java class path.
      *
-     * @return system property of {@link SystemKeys#JAVA_CLASS_PATH}
+     * @return the value of {@link SystemKeys#JAVA_CLASS_PATH}
      */
     public static @Nonnull String getJavaClassPath() {
         return System.getProperty(SystemKeys.JAVA_CLASS_PATH);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_LIBRARY_PATH}: List of paths to search when loading libraries.
+     * Returns the value of {@link SystemKeys#JAVA_LIBRARY_PATH}: List of paths to search when loading libraries.
      *
-     * @return system property of {@link SystemKeys#JAVA_LIBRARY_PATH}
+     * @return the value of {@link SystemKeys#JAVA_LIBRARY_PATH}
      */
     public static @Nonnull String getJavaLibraryPath() {
         return System.getProperty(SystemKeys.JAVA_LIBRARY_PATH);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_IO_TMPDIR}: Default temp file path.
+     * Returns the value of {@link SystemKeys#JAVA_IO_TMPDIR}: Default temp file path.
      *
-     * @return system property of {@link SystemKeys#JAVA_IO_TMPDIR}
+     * @return the value of {@link SystemKeys#JAVA_IO_TMPDIR}
      */
     public static @Nonnull String getJavaIOTmpdir() {
         return System.getProperty(SystemKeys.JAVA_IO_TMPDIR);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_COMPILER}: Name of JIT compiler to use.
+     * Returns the value of {@link SystemKeys#JAVA_COMPILER}: Name of JIT compiler to use.
      *
-     * @return system property of {@link SystemKeys#JAVA_COMPILER}, or {@code null} if the property is not present
+     * @return the value of {@link SystemKeys#JAVA_COMPILER}
      */
-    public static @Nullable String getJavaCompiler() {
+    public static @Nonnull String getJavaCompiler() {
         return System.getProperty(SystemKeys.JAVA_COMPILER);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#JAVA_EXT_DIRS}: Path of extension directory or directories
-     * Deprecated. This property, and the mechanism which implements it, may be removed in a future release.
+     * Returns the value of {@link SystemKeys#JAVA_EXT_DIRS}: Path of extension directory or directories. Deprecated.
+     * This property, and the mechanism which implements it, may be removed in a future release.
      *
-     * @return system property of {@link SystemKeys#JAVA_EXT_DIRS}, or {@code null} if the property is not present
+     * @return the value of {@link SystemKeys#JAVA_EXT_DIRS}, or {@code null} if the property is not present
      */
     public static @Nullable String getJavaExtDirs() {
         return System.getProperty(SystemKeys.JAVA_EXT_DIRS);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#OS_NAME}: Operating system name.
+     * Returns the value of {@link SystemKeys#OS_NAME}: Operating system name.
      *
-     * @return system property of {@link SystemKeys#OS_NAME}
+     * @return the value of {@link SystemKeys#OS_NAME}
      */
     public static @Nonnull String getOsName() {
         return System.getProperty(SystemKeys.OS_NAME);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#OS_ARCH}: Operating system architecture.
+     * Returns the value of {@link SystemKeys#OS_ARCH}: Operating system architecture.
      *
-     * @return system property of {@link SystemKeys#OS_ARCH}
+     * @return the value of {@link SystemKeys#OS_ARCH}
      */
     public static @Nonnull String getOsArch() {
         return System.getProperty(SystemKeys.OS_ARCH);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#OS_VERSION}: Operating system version.
+     * Returns the value of {@link SystemKeys#OS_VERSION}: Operating system version.
      *
-     * @return system property of {@link SystemKeys#OS_VERSION}
+     * @return the value of {@link SystemKeys#OS_VERSION}
      */
     public static @Nonnull String getOsVersion() {
         return System.getProperty(SystemKeys.OS_VERSION);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#FILE_SEPARATOR}: File separator ("/" on UNIX).
+     * Returns the value of {@link SystemKeys#FILE_SEPARATOR}: File separator ("/" on UNIX).
      *
-     * @return system property of {@link SystemKeys#FILE_SEPARATOR}
+     * @return the value of {@link SystemKeys#FILE_SEPARATOR}
      */
     @SuppressWarnings("SystemGetProperty")
     public static @Nonnull String getFileSeparator() {
@@ -242,9 +246,9 @@ public final class SystemKit {
     }
 
     /**
-     * Returns system property of {@link SystemKeys#PATH_SEPARATOR}: Path separator (":" on UNIX).
+     * Returns the value of {@link SystemKeys#PATH_SEPARATOR}: Path separator (":" on UNIX).
      *
-     * @return system property of {@link SystemKeys#PATH_SEPARATOR}
+     * @return the value of {@link SystemKeys#PATH_SEPARATOR}
      */
     @SuppressWarnings("SystemGetProperty")
     public static @Nonnull String getPathSeparator() {
@@ -252,9 +256,9 @@ public final class SystemKit {
     }
 
     /**
-     * Returns system property of {@link SystemKeys#LINE_SEPARATOR}: Line separator ("\n" on UNIX).
+     * Returns the value of {@link SystemKeys#LINE_SEPARATOR}: Line separator ("\n" on UNIX).
      *
-     * @return system property of {@link SystemKeys#LINE_SEPARATOR}
+     * @return the value of {@link SystemKeys#LINE_SEPARATOR}
      */
     @SuppressWarnings("SystemGetProperty")
     public static @Nonnull String getLineSeparator() {
@@ -262,50 +266,50 @@ public final class SystemKit {
     }
 
     /**
-     * Returns system property of {@link SystemKeys#USER_NAME}: User's account name.
+     * Returns the value of {@link SystemKeys#USER_NAME}: User's account name.
      *
-     * @return system property of {@link SystemKeys#USER_NAME}
+     * @return the value of {@link SystemKeys#USER_NAME}
      */
     public static @Nonnull String getUserName() {
         return System.getProperty(SystemKeys.USER_NAME);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#USER_HOME}: User's home directory.
+     * Returns the value of {@link SystemKeys#USER_HOME}: User's home directory.
      *
-     * @return system property of {@link SystemKeys#USER_HOME}
+     * @return the value of {@link SystemKeys#USER_HOME}
      */
     public static @Nonnull String getUserHome() {
         return System.getProperty(SystemKeys.USER_HOME);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#USER_DIR}: User's current working directory.
+     * Returns the value of {@link SystemKeys#USER_DIR}: User's current working directory.
      *
-     * @return system property of {@link SystemKeys#USER_DIR}
+     * @return the value of {@link SystemKeys#USER_DIR}
      */
     public static @Nonnull String getUserDir() {
         return System.getProperty(SystemKeys.USER_DIR);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#NATIVE_ENCODING}: Character encoding name derived from the host
+     * Returns the value of {@link SystemKeys#NATIVE_ENCODING}: Character encoding name derived from the host
      * environment and/or the user's settings.
      * <p>
      * Note this property is only available on {@code JDK17+}.
      *
-     * @return system property of {@link SystemKeys#NATIVE_ENCODING}
+     * @return the value of {@link SystemKeys#NATIVE_ENCODING}
      */
     public static @Nullable String getNativeEncoding() {
         return System.getProperty(SystemKeys.NATIVE_ENCODING);
     }
 
     /**
-     * Returns system property of {@link SystemKeys#FILE_ENCODING}: JVM default encoding.
+     * Returns the value of {@link SystemKeys#FILE_ENCODING}: JVM default encoding.
      * <p>
      * This is not a standard property.
      *
-     * @return system property of {@link SystemKeys#FILE_ENCODING}
+     * @return the value of {@link SystemKeys#FILE_ENCODING}
      */
     @SuppressWarnings("SystemGetProperty")
     public static @Nullable String getFileEncoding() {
@@ -313,7 +317,8 @@ public final class SystemKit {
     }
 
     /**
-     * Returns an immutable copy of {@link System#getProperties()}.
+     * Returns an immutable snapshot copy of {@link System#getProperties()}. Changes to system properties after this
+     * call are not reflected in the returned map.
      *
      * @return an immutable copy of {@link System#getProperties()}
      */

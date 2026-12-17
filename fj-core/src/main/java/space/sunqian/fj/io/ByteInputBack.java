@@ -671,7 +671,7 @@ final class ByteInputBack {
 
         @Override
         public void mark(int readAheadLimit) {
-            Fj.uncheck(in::mark);
+            in.mark();
         }
 
         @Override

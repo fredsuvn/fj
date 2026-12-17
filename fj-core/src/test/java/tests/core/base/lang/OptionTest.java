@@ -1,8 +1,8 @@
-package tests.core.base.option;
+package tests.core.base.lang;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.base.option.Option;
-import space.sunqian.fj.base.option.OptionKit;
+import space.sunqian.fj.base.lang.Option;
+import space.sunqian.fj.base.lang.OptionKit;
 
 import java.util.Objects;
 

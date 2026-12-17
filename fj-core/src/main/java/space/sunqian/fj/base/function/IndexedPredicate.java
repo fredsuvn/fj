@@ -18,7 +18,7 @@ public interface IndexedPredicate<T> {
      *
      * @param index the index
      * @param t     the input argument
-     * @return {@code true} if the index and input argument matches the predicate, otherwise {@code false}
+     * @return {@code true} if the index and input argument match the predicate, otherwise {@code false}
      */
     boolean test(int index, T t);
 }

@@ -15,7 +15,7 @@ public class RetTest {
         Ret<String> ret = Ret.of("foo");
         assertEquals("foo", ret.get());
         assertEquals("foo", ret.get(error -> "fallback"));
-        assertEquals("ret:foo", ret.toString());
+        assertEquals("[foo]", ret.toString());
     }
 
     @Test
@@ -24,7 +24,7 @@ public class RetTest {
         Ret<String> ret = Ret.ofThrowable(error);
         assertThrows(WrappedException.class, ret::get);
         assertEquals("fallback", ret.get(e -> "fallback"));
-        assertEquals("err:" + error, ret.toString());
+        assertEquals("[err: " + error + "]", ret.toString());
     }
 
     @Test

@@ -1,10 +1,12 @@
 package space.sunqian.fj.base.function;
 
+import space.sunqian.annotation.Nonnull;
+
 import java.util.concurrent.Callable;
 
 /**
- * A {@link Callable} extension interface that returns {@code long} via {@link #callAsLong()}, and its default behavior
- * of {@link #call()} is to call {@link #callAsLong()} and return its result.
+ * An extension interface of {@link Callable} that returns {@code long} via {@link #callAsLong()}; the default
+ * implementation of {@link #call()} calls {@link #callAsLong()} and returns its result.
  *
  * @author sunqian
  */
@@ -19,8 +21,14 @@ public interface LongCallable extends Callable<Long> {
      */
     long callAsLong() throws Exception;
 
+    /**
+     * Calls {@link #callAsLong()} and returns its result.
+     *
+     * @return the result of {@link #callAsLong()}
+     * @throws Exception if {@link #callAsLong()} throws an exception
+     */
     @Override
-    default Long call() throws Exception {
+    default @Nonnull Long call() throws Exception {
         return callAsLong();
     }
 }

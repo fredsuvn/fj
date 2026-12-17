@@ -22,7 +22,7 @@ public final class EnumKit {
         try {
             return Enum.valueOf(enumType, name);
         } catch (Exception e) {
-            // The constant does not exist, or the given type is null.
+            // The constant does not exist, or the name is not valid for the type.
             return null;
         }
     }

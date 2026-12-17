@@ -49,11 +49,11 @@ public final class ThreadKit {
     }
 
     /**
-     * Returns an {@link AwaitingException} wrapping the given interruption, after restoring the interrupt status of
-     * the current thread.
+     * Returns a new {@link AwaitingException} wrapping the given interruption, after restoring the interrupt status
+     * of the current thread.
      *
      * @param e the given interruption
-     * @return an {@link AwaitingException} wrapping the given interruption
+     * @return a new {@link AwaitingException} wrapping the given interruption
      */
     static @Nonnull AwaitingException interrupted(@Nonnull InterruptedException e) {
         Thread.currentThread().interrupt();

@@ -27,6 +27,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
@@ -422,7 +423,7 @@ public class HttpTest {
         String contentType = resp.contentType();
         assertNotNull(contentType);
         assertEquals("text/html;charset=UTF-8".toLowerCase(), contentType.toLowerCase());
-        assertEquals(CharsKit.UTF_8, resp.bodyCharset());
+        assertEquals(StandardCharsets.UTF_8, resp.bodyCharset());
         assertEquals(resp.headers().get("X-HEADER"), Collections.singletonList("hello2!"));
     }
 }

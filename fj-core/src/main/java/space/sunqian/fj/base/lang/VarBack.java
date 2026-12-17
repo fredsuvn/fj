@@ -1,0 +1,121 @@
+package space.sunqian.fj.base.lang;
+
+import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.ThreadSafe;
+
+import java.util.function.Supplier;
+
+final class VarBack {
+
+    static <T> @Nonnull Val<T> ofVal(T value) {
+        return new ValImpl<>(value);
+    }
+
+    static <T> @Nonnull Val<T> ofValNull() {
+        return new ValImpl<>(null);
+    }
+
+    static <T> @Nonnull Val<T> ofValLazy(@Nonnull Supplier<? extends T> supplier, boolean threadSafe) {
+        return threadSafe ? new ThreadSafeLazyValImpl<>(supplier) : new LazyValImpl<>(supplier);
+    }
+
+    static <T> @Nonnull Var<T> ofVar(T value) {
+        return new VarImpl<>(value);
+    }
+
+    static <T> @Nonnull Var<T> ofVarNull() {
+        return new VarImpl<>(null);
+    }
+
+    private static final class ValImpl<T> extends AbstractVal<T> {
+
+        private final T value;
+
+        private ValImpl(T value) {
+            this.value = value;
+        }
+
+        @Override
+        public T get() {
+            return value;
+        }
+    }
+
+    private static final class VarImpl<T> extends AbstractVal<T> implements Var<T> {
+
+        private T value;
+
+        private VarImpl(T value) {
+            this.value = value;
+        }
+
+        @Override
+        public T get() {
+            return value;
+        }
+
+        @Override
+        public @Nonnull Var<T> set(T value) {
+            this.value = value;
+            return this;
+        }
+
+        @Override
+        public @Nonnull Var<T> clear() {
+            return set(null);
+        }
+
+        @SuppressWarnings("MethodDoesntCallSuperMethod")
+        @Override
+        public @Nonnull Var<T> clone() {
+            return new VarImpl<>(get());
+        }
+    }
+
+    private static final class LazyValImpl<T> extends AbstractVal<T> {
+
+        private final @Nonnull Supplier<? extends T> supplier;
+        private T value;
+        private boolean initialized;
+
+        private LazyValImpl(@Nonnull Supplier<? extends T> supplier) {
+            this.supplier = supplier;
+        }
+
+        @Override
+        public T get() {
+            if (!initialized) {
+                value = supplier.get();
+                initialized = true;
+            }
+            return value;
+        }
+    }
+
+    @ThreadSafe
+    private static final class ThreadSafeLazyValImpl<T> extends AbstractVal<T> {
+
+        private final @Nonnull Supplier<? extends T> supplier;
+        private final @Nonnull Object monitor = new Object();
+        private volatile T value;
+        private boolean initialized;
+
+        private ThreadSafeLazyValImpl(@Nonnull Supplier<? extends T> supplier) {
+            this.supplier = supplier;
+        }
+
+        @Override
+        public T get() {
+            synchronized (monitor) {
+                if (!initialized) {
+                    value = supplier.get();
+                    initialized = true;
+                }
+                return value;
+            }
+        }
+    }
+
+    private VarBack() {
+    }
+}

@@ -3,7 +3,7 @@ package tests.core.utils.eventbus;
 import space.sunqian.fj.collect.ArrayKit;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.base.lang.MRef;
+import space.sunqian.fj.base.lang.Var;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.utils.eventbus.EventBus;
 import space.sunqian.fj.utils.eventbus.EventBusException;
@@ -18,7 +18,7 @@ public class EventBusTest {
     @Test
     public void testEventBusWithIntegerEvents() throws Exception {
         EventBus eventBus = EventBus.newEventBus();
-        MRef<Integer> iCounter = MRef.of(0);
+        Var<Integer> iCounter = Var.of(0);
 
         Consumer<Integer> iConsumer1 = integer -> {
             if (integer.equals(3)) {
@@ -40,7 +40,7 @@ public class EventBusTest {
     @Test
     public void testEventBusWithExceptionHandling() throws Exception {
         EventBus eventBus = EventBus.newEventBus();
-        MRef<Integer> iCounter = MRef.of(0);
+        Var<Integer> iCounter = Var.of(0);
 
         Consumer<Integer> iConsumer1 = integer -> {
             if (integer.equals(3)) {
@@ -60,7 +60,7 @@ public class EventBusTest {
     @Test
     public void testEventBusWithChainDispatchMode() throws Exception {
         EventBus eventBus = EventBus.newEventBus();
-        MRef<Integer> iCounter = MRef.of(0);
+        Var<Integer> iCounter = Var.of(0);
 
         Consumer<Integer> iConsumer1 = integer -> {
             if (integer.equals(3)) {
@@ -82,7 +82,7 @@ public class EventBusTest {
     @Test
     public void testEventBusWithStringEvents() throws Exception {
         EventBus eventBus = EventBus.newEventBus();
-        MRef<String> strVar = MRef.of("");
+        Var<String> strVar = Var.of("");
 
         Consumer<String> strConsumer = strVar::set;
         eventBus.register(MapKit.toMap(
@@ -98,8 +98,8 @@ public class EventBusTest {
     @Test
     public void testEventBusWithUnregister() throws Exception {
         EventBus eventBus = EventBus.newEventBus();
-        MRef<Integer> iCounter = MRef.of(0);
-        MRef<String> strVar = MRef.of("");
+        Var<Integer> iCounter = Var.of(0);
+        Var<String> strVar = Var.of("");
 
         Consumer<Integer> iConsumer1 = integer -> {
             if (integer.equals(3)) {

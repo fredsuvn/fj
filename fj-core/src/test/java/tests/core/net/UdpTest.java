@@ -6,8 +6,8 @@ import static internal.test.FjTester.*;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.base.function.CheckedRunnable;
 import space.sunqian.fj.net.NetException;
 import space.sunqian.fj.net.udp.UdpSender;
 import space.sunqian.fj.net.udp.UdpServer;
@@ -189,11 +189,14 @@ public class UdpTest {
     }
 
     private void testDoWorkMethod(UdpServer server) throws Exception {
-        Method doWork = server.getClass().getDeclaredMethod("doWork", CheckedRunnable.class, boolean.class);
+        Method doWork = server.getClass().getDeclaredMethod("doWork", Runnable.class, boolean.class);
         doWork.setAccessible(true);
         doWork.invoke(server, null, true);
-        doWork.invoke(server, (CheckedRunnable) () -> {
+        doWork.invoke(server, (Runnable) () -> Fj.uncheck(() -> {
             throw new XException();
+        }), false);
+        doWork.invoke(server, (Runnable) () -> {
+            throw new IllegalStateException();
         }, false);
     }
 

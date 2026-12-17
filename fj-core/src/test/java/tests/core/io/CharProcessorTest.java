@@ -7,7 +7,7 @@ import internal.test.io.scripted.ScriptedOp;
 import internal.test.io.scripted.ScriptedReader;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.base.lang.MRef;
+import space.sunqian.fj.base.lang.Var;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.CharProcessor;
 import space.sunqian.fj.io.CharInput;
@@ -76,7 +76,7 @@ public class CharProcessorTest {
     }
 
     private void testProcess(int totalSize, int readBlockSize, int limit) throws Exception {
-        MRef<Integer> endCount = MRef.of(0);
+        Var<Integer> endCount = Var.of(0);
         char[] data = randomChars(totalSize);
         char[] limitedData = Arrays.copyOf(data, dstSize(totalSize, limit));
         char[] timesData = timesData(data);
@@ -308,7 +308,7 @@ public class CharProcessorTest {
     }
 
     private void testAsInputStreamAndReader(int totalSize, int readBlockSize, int limit) throws Exception {
-        MRef<Integer> endCount = MRef.of(0);
+        Var<Integer> endCount = Var.of(0);
         char[] data = randomChars(totalSize);
         char[] limitedData = Arrays.copyOf(data, dstSize(totalSize, limit));
         char[] timesData = timesData(data);
@@ -453,7 +453,7 @@ public class CharProcessorTest {
         return Math.min(totalSize, limit);
     }
 
-    private CharTransformer timesTransformer(int readBlockSize, MRef<Integer> endCount) {
+    private CharTransformer timesTransformer(int readBlockSize, Var<Integer> endCount) {
         return CharTransformer.withFixedSize((d, e) -> {
             if (e) {
                 incrementAndGet(endCount);
@@ -514,7 +514,7 @@ public class CharProcessorTest {
     }
 
     private void testResidualSizeTransformer(int totalSize, int readBlockSize, int blockSize) throws Exception {
-        MRef<Integer> endCount = MRef.of(0);
+        Var<Integer> endCount = Var.of(0);
         char[] data = randomChars(totalSize);
         CharArrayWriter builder = new CharArrayWriter();
         {
@@ -571,7 +571,7 @@ public class CharProcessorTest {
     }
 
     private void testBufferedTransformer(int totalSize, int readBlockSize) throws Exception {
-        MRef<Integer> endCount = MRef.of(0);
+        Var<Integer> endCount = Var.of(0);
         char[] data = randomChars(totalSize);
         CharArrayWriter builder = new CharArrayWriter();
         {
@@ -607,7 +607,7 @@ public class CharProcessorTest {
     }
 
     private void testToMethods(int totalSize, int readBlockSize) throws Exception {
-        MRef<Integer> endCount = MRef.of(0);
+        Var<Integer> endCount = Var.of(0);
         char[] data = randomChars(totalSize, 'a', 'z');
         String str = new String(data);
         {
@@ -681,7 +681,7 @@ public class CharProcessorTest {
         }
     }
 
-    private static int incrementAndGet(MRef<Integer> ref) {
+    private static int incrementAndGet(Var<Integer> ref) {
         int value = ref.get() + 1;
         ref.set(value);
         return value;

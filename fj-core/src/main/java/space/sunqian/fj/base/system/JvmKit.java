@@ -18,31 +18,32 @@ import java.lang.reflect.WildcardType;
 import java.util.Objects;
 
 /**
- * Utilities for JVM
+ * Utilities for the JVM.
  *
  * @author sunqian
  */
 public final class JvmKit {
 
     /**
-     * Returns a description of current JVM, in format of: {@code [JVM name]:[JVM version]:[Java version]}.
+     * Returns a description of the current JVM, in the format
+     * {@code [JVM name]:[JVM version]:[Java version]}.
      *
-     * @return a description of current JVM
+     * @return the description of the current JVM
      */
     public static @Nonnull String jvmDescription() {
         return SystemKit.getJavaVmName() + ":" + SystemKit.getJavaVmVersion() + ":" + SystemKit.getJavaVersion();
     }
 
     /**
-     * Returns the major version of current Java Runtime Environment version.
+     * Returns the major version of the current Java Runtime Environment version.
      * <p>
-     * If the version {@code <= 1.8}, returns the second version number (such as {@code 6} for {@code 1.6.x}, {@code 8}
-     * for {@code 1.8.x}). Otherwise, returns the first number (such as {@code 9} for {@code 9.x}, {@code 17} for
-     * {@code 17-ea.x}).
+     * If the version is {@code <= 1.8}, returns the second version number (such as {@code 6} for {@code 1.6.x},
+     * {@code 8} for {@code 1.8.x}). Otherwise, returns the first number (such as {@code 9} for {@code 9.x},
+     * {@code 17} for {@code 17-ea.x}).
      * <p>
-     * Returns -1 if obtain failed.
+     * Returns -1 if the version cannot be parsed.
      *
-     * @return the major version of current Java Runtime Environment version
+     * @return the major version of the current Java Runtime Environment version
      */
     public static int javaMajorVersion() {
         return javaMajorVersion(SystemKit.getJavaVersion());
@@ -51,11 +52,11 @@ public final class JvmKit {
     /**
      * Returns the major version of the specified Java Runtime Environment version.
      * <p>
-     * If the version {@code <= 1.8}, returns the second version number (such as {@code 6} for {@code 1.6.x}, {@code 8}
-     * for {@code 1.8.x}). Otherwise, returns the first number (such as {@code 9} for {@code 9.x}, {@code 17} for
-     * {@code 17-ea.x}).
+     * If the version is {@code <= 1.8}, returns the second version number (such as {@code 6} for {@code 1.6.x},
+     * {@code 8} for {@code 1.8.x}). Otherwise, returns the first number (such as {@code 9} for {@code 9.x},
+     * {@code 17} for {@code 17-ea.x}).
      * <p>
-     * Returns -1 if obtain failed.
+     * Returns -1 if the version cannot be parsed.
      *
      * @param version the specified Java Runtime Environment version
      * @return the major version of the specified Java Runtime Environment version
@@ -93,7 +94,7 @@ public final class JvmKit {
      * returned by {@link Class#getName()}, where '.' are replaced by '/'.
      *
      * @param cls the given class
-     * @return the internal name of the given class.
+     * @return the internal name of the given class
      */
     public static @Nonnull String toInternalName(@Nonnull Class<?> cls) {
         return cls.getName().replace('.', '/');
@@ -105,7 +106,7 @@ public final class JvmKit {
      *
      * @param type the given type
      * @return the descriptor of the given type
-     * @throws JvmException if any problem occurs
+     * @throws JvmException if the type cannot be converted
      */
     public static @Nonnull String toDescriptor(@Nonnull Type type) throws JvmException {
         if (TypeKit.isTypeVariable(type)) {
@@ -214,17 +215,31 @@ public final class JvmKit {
     }
 
     /**
-     * Returns whether the given type need a signature for JVM.
+     * Returns whether the given type needs a JVM signature.
      * <p>
-     * The {@code declaration} specifies where the signature is used for. When for the declaration, {@code true} should
-     * be passed here. Otherwise, such as signature of a {@link Field}'s type, {@code false}.
+     * The {@code forDeclaration} flag specifies how the type is used:
+     * <ul>
+     *     <li>{@code true}: the type is a class declaration. A class needs a signature when it declares type
+     *         parameters, or has a generic superclass or generic interfaces, because it needs a JVM {@code Signature}
+     *         attribute. A non-class type always needs a signature.</li>
+     *     <li>{@code false}: the type is a type use, such as a field type, a method parameter or a return type. A plain
+     *         class can be described by its descriptor, so it needs no signature. Parameterized types, generic arrays,
+     *         type variables and wildcards need a signature.</li>
+     * </ul>
+     * For example:
+     * <pre>{@code
+     * needSignature(String.class, true) == false
+     * needSignature(List.class, true) == true   // List declares the type parameter E
+     * needSignature(List.class, false) == false // a class reference can use its descriptor
+     * }</pre>
+     * For a non-class type, the flag does not change the result.
      *
-     * @param type        the given type
-     * @param declaration whether the type is declaring
-     * @return whether the given type need a signature for JVM
+     * @param type           the given type
+     * @param forDeclaration whether the type is a class declaration ({@code true}) or a type use ({@code false})
+     * @return whether the given type needs a JVM signature
      */
-    public static boolean needSignature(@Nonnull Type type, boolean declaration) {
-        if (!declaration) {
+    public static boolean needSignature(@Nonnull Type type, boolean forDeclaration) {
+        if (!forDeclaration) {
             return !TypeKit.isClass(type);
         }
         if (!TypeKit.isClass(type)) {
@@ -249,10 +264,11 @@ public final class JvmKit {
     }
 
     /**
-     * Returns whether the given method need a signature for JVM.
+     * Returns whether the given method needs a JVM signature, including a signature for its type parameters,
+     * parameters or return type.
      *
      * @param method the given method
-     * @return whether the given method need a signature for JVM
+     * @return whether the given method needs a signature for the JVM
      */
     public static boolean needSignature(@Nonnull Method method) {
         Type returnType = method.getGenericReturnType();
@@ -263,10 +279,11 @@ public final class JvmKit {
     }
 
     /**
-     * Returns whether the given constructor need a signature for JVM.
+     * Returns whether the given constructor needs a JVM signature, including a signature for its type parameters or
+     * parameters.
      *
      * @param constructor the given constructor
-     * @return whether the given constructor need a signature for JVM
+     * @return whether the given constructor needs a signature for the JVM
      */
     public static boolean needSignature(@Nonnull Constructor<?> constructor) {
         return needSignature((Executable) constructor);
@@ -283,17 +300,25 @@ public final class JvmKit {
     }
 
     /**
-     * Returns the signature of the given type.
+     * Returns the signature of the given type, or {@code null} if the type needs no signature.
      * <p>
-     * The {@code declaration} specifies where the signature is used for. When for the declaration, {@code true} should
-     * be passed here. Otherwise, such as signature of a {@link Field}'s type, {@code false}.
+     * The {@code forDeclaration} flag has the same meaning as in {@link #needSignature(Type, boolean)}:
+     * <ul>
+     *     <li>{@code true} for a class declaration produces the class signature, which contains the type parameters,
+     *         generic superclass and generic interfaces, but not the class name. For a non-class type it produces the
+     *         type signature.</li>
+     *     <li>{@code false} for a type use produces the type signature, such as the signature of a field type; a plain
+     *         class produces {@code null}.</li>
+     * </ul>
+     * For example, the class signature of {@code class StringList extends ArrayList<String> {}} is
+     * {@code Ljava/util/ArrayList<Ljava/lang/String;>;}, while its type-use signature is {@code null}.
      *
-     * @param type        the given type
-     * @param declaration whether the type is declaring
-     * @return the signature of the given type
+     * @param type           the given type
+     * @param forDeclaration whether the type is a class declaration ({@code true}) or a type use ({@code false})
+     * @return the signature of the given type, or {@code null} if the type needs no signature
      */
-    public static @Nullable String toSignature(@Nonnull Type type, boolean declaration) {
-        if (!needSignature(type, declaration)) {
+    public static @Nullable String toSignature(@Nonnull Type type, boolean forDeclaration) {
+        if (!needSignature(type, forDeclaration)) {
             return null;
         }
         StringBuilder appender = new StringBuilder();
@@ -317,31 +342,32 @@ public final class JvmKit {
     }
 
     /**
-     * Returns the given type's signature used for the declaration. This method is equivalent to
-     * ({@link #toSignature(Type, boolean)}): {@code getSignature(type, true)}.
+     * Returns the class declaration signature of the given type, or {@code null} if the type needs no signature. This
+     * method is equivalent to
+     * {@code toSignature(type, true)}.
      *
      * @param type the given type
-     * @return the given type's signature used for the declaration
+     * @return the class declaration signature of the given type, or {@code null} if the type needs no signature
      */
     public static @Nullable String toSignature(@Nonnull Type type) {
         return toSignature(type, true);
     }
 
     /**
-     * Returns the signature of the given field.
+     * Returns the signature of the given field type, or {@code null} if the field type needs no signature.
      *
      * @param field the given field
-     * @return the signature of the given field
+     * @return the signature of the given field type, or {@code null} if the field type needs no signature
      */
     public static @Nullable String toSignature(@Nonnull Field field) {
         return toSignature(field.getGenericType(), false);
     }
 
     /**
-     * Returns the signature of the given method.
+     * Returns the signature of the given method, or {@code null} if the method needs no signature.
      *
      * @param method the given method
-     * @return the signature of the given method
+     * @return the signature of the given method, or {@code null} if the method needs no signature
      */
     public static @Nullable String toSignature(@Nonnull Method method) {
         if (!needSignature(method)) {
@@ -355,10 +381,10 @@ public final class JvmKit {
     }
 
     /**
-     * Returns the signature of the given constructor.
+     * Returns the signature of the given constructor, or {@code null} if the constructor needs no signature.
      *
      * @param constructor the given constructor
-     * @return the signature of the given constructor
+     * @return the signature of the given constructor, or {@code null} if the constructor needs no signature
      */
     public static @Nullable String toSignature(@Nonnull Constructor<?> constructor) {
         if (!needSignature(constructor)) {
@@ -529,12 +555,12 @@ public final class JvmKit {
     }
 
     /**
-     * Returns an array contains the internal names of exceptions declared by the given executable, or null if no
-     * exception is declared.
+     * Returns an array containing the internal names of exceptions declared by the given executable, or {@code null}
+     * if no exception is declared.
      *
      * @param executable the given executable
-     * @return an array contains the internal names of exceptions declared by the given executable, or null if no
-     * exception is declared
+     * @return an array containing the internal names of exceptions declared by the given executable, or {@code null}
+     * if no exception is declared
      */
     public static @Nonnull String @Nullable [] toExceptions(@Nonnull Executable executable) {
         Class<?>[] exceptionTypes = executable.getExceptionTypes();

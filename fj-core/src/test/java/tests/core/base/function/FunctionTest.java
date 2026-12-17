@@ -7,38 +7,35 @@ import space.sunqian.fj.base.function.IntCallable;
 import space.sunqian.fj.base.function.LongCallable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FunctionTest {
 
     @Test
     public void testBooleanCallable() throws Exception {
         BooleanCallable call = () -> true;
-        assertEquals(call.callAsBoolean(), call.call());
+        assertTrue(call.callAsBoolean());
+        assertTrue(call.call());
     }
 
     @Test
     public void testIntCallable() throws Exception {
         IntCallable call = () -> 66;
-        assertEquals(call.callAsInt(), call.call());
+        assertEquals(66, call.callAsInt());
+        assertEquals(66, call.call().intValue());
     }
 
     @Test
     public void testLongCallable() throws Exception {
         LongCallable call = () -> 66;
-        assertEquals(call.callAsLong(), call.call());
+        assertEquals(66L, call.callAsLong());
+        assertEquals(66L, call.call().longValue());
     }
 
     @Test
     public void testDoubleCallable() throws Exception {
         DoubleCallable call = () -> 66;
-        assertEquals(call.callAsDouble(), call.call());
+        assertEquals(66.0, call.callAsDouble());
+        assertEquals(66.0, call.call().doubleValue());
     }
-
-    // @Test
-    // public void testFunctionalException() throws Exception {
-    //     assertThrows(FunctionalException.class, () -> {throw new FunctionalException();});
-    //     assertThrows(FunctionalException.class, () -> {throw new FunctionalException("", new RuntimeException());});
-    //     assertThrows(FunctionalException.class, () -> {throw new FunctionalException("", new RuntimeException());});
-    //     assertThrows(FunctionalException.class, () -> {throw new FunctionalException(new RuntimeException());});
-    // }
 }

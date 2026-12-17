@@ -43,12 +43,11 @@ public class CharsTest {
     public void testCharsetMethods() throws Exception {
         // Test default charsets
         assertEquals(StandardCharsets.UTF_8, CharsKit.defaultCharset());
-        assertEquals(StandardCharsets.ISO_8859_1, CharsKit.latinCharset());
-        assertEquals(CharsKit.jvmCharset(), CharsKit.defaultCharset());
+        assertEquals(StandardCharsets.ISO_8859_1, CharsKit.latin1Charset());
 
         // Test charset lookup
-        assertEquals(StandardCharsets.UTF_8, CharsKit.charset(StandardCharsets.UTF_8.name()));
-        assertNull(CharsKit.charset(null));
+        assertEquals(StandardCharsets.UTF_8, CharsKit.toCharset(StandardCharsets.UTF_8.name()));
+        assertNull(CharsKit.toCharset("unknown-charset"));
         assertNotNull(CharsKit.localCharset());
 
         // Test native charset
@@ -63,10 +62,22 @@ public class CharsTest {
         nc.setAccessible(true);
         assertEquals(nativeCharset, nc.get(null));
 
-        Charset fileCharset = CharsKit.charset(System.getProperty(SystemKeys.FILE_ENCODING));
+        Charset fileCharset = CharsKit.toCharset(System.getProperty(SystemKeys.FILE_ENCODING));
         Method search = nativesClass.getDeclaredMethod("search", String[].class);
         invokeEquals(fileCharset, search, null, (Object) new String[]{"UTF888", SystemKeys.FILE_ENCODING});
         invokeEquals(null, search, null, (Object) new String[]{"UTF888"});
+        String property = "fj.test.invalidCharset";
+        String previous = System.getProperty(property);
+        try {
+            System.setProperty(property, "invalid-charset");
+            invokeEquals(null, search, null, (Object) new String[]{property});
+        } finally {
+            if (previous == null) {
+                System.clearProperty(property);
+            } else {
+                System.setProperty(property, previous);
+            }
+        }
     }
 
     @Test

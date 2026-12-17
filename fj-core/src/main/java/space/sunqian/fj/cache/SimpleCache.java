@@ -3,7 +3,7 @@ package space.sunqian.fj.cache;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
-import space.sunqian.fj.base.lang.Ref;
+import space.sunqian.fj.base.lang.Val;
 
 import java.lang.ref.PhantomReference;
 import java.lang.ref.SoftReference;
@@ -122,13 +122,13 @@ public interface SimpleCache<K, V> extends CacheFunction<K, V> {
     V get(@Nonnull K key);
 
     /**
-     * Returns the value wrapped by {@link Ref} for the specified key, or {@code null} if the value is invalid.
+     * Returns the value wrapped by {@link Val} for the specified key, or {@code null} if the value is invalid.
      *
      * @param key the specified key
-     * @return the value wrapped by {@link Ref} for the specified key, or {@code null} if the value is invalid
+     * @return the value wrapped by {@link Val} for the specified key, or {@code null} if the value is invalid
      */
     @Nullable
-    Ref<@Nullable V> getRef(@Nonnull K key);
+    Val<@Nullable V> getRef(@Nonnull K key);
 
     /**
      * Returns the value for the specified key. If the value is invalid, the loader will be called to generate a new
@@ -146,21 +146,21 @@ public interface SimpleCache<K, V> extends CacheFunction<K, V> {
     V get(@Nonnull K key, @Nonnull Function<? super @Nonnull K, ? extends @Nullable V> loader);
 
     /**
-     * Returns the value wrapped by {@link Ref} for the specified key. If the value is invalid, the loader will be
-     * called to generate a new value wrapped by {@link Ref}, and the new value will be cached and returned. If an
+     * Returns the value wrapped by {@link Val} for the specified key. If the value is invalid, the loader will be
+     * called to generate a new value wrapped by {@link Val}, and the new value will be cached and returned. If an
      * exception is thrown during the generation, the exception will be thrown directly. This operation is atomic.
      * <p>
      * If the loader generates a {@code null}, no value will be cached, and this method will return null.
      *
      * @param key    the specified key
-     * @param loader the function to generate new value wrapped by {@link Ref} for the specified key
-     * @return the value wrapped by {@link Ref} for the specified key, or {@code null} if the loader generates a
+     * @param loader the function to generate new value wrapped by {@link Val} for the specified key
+     * @return the value wrapped by {@link Val} for the specified key, or {@code null} if the loader generates a
      * {@code null}
      */
     @Nullable
-    Ref<@Nullable V> getRef(
+    Val<@Nullable V> getRef(
         @Nonnull K key,
-        @Nonnull Function<? super @Nonnull K, ? extends @Nullable Ref<? extends @Nullable V>> loader
+        @Nonnull Function<? super @Nonnull K, ? extends @Nullable Val<? extends @Nullable V>> loader
     );
 
     /**

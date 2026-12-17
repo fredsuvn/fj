@@ -1,7 +1,7 @@
 package space.sunqian.fj.base.function;
 
 /**
- * A {@link Runnable} that may throw a checked exception.
+ * An interface similar to {@link Runnable} that may throw a checked exception.
  *
  * @author sunqian
  */

@@ -1,29 +1,29 @@
 /**
- * This package is the base package for this lib, provides basic supports.
+ * The base package of this library, providing basic support.
  * <p>
  * Common base utilities:
  * <ul>
  *     <li>{@link Checker}: the core kit for checking and verifying;</li>
- *     <li>{@link FjLoader}: the loader for various implementations of fs;</li>
+ *     <li>{@link FjLoader}: the loader for versioned implementations of fj;</li>
  * </ul>
  * <p>
- * Extensions for language base:
+ * Language extensions:
  * <ul>
  *     <li>{@link space.sunqian.fj.base.lang}</li>
  * </ul>
  * <p>
- * Extensions for function, value and option:
+ * Function extensions:
  * <ul>
  *     <li>{@link space.sunqian.fj.base.function}</li>
- *     <li>{@link space.sunqian.fj.base.option}</li>
  * </ul>
  * <p>
- * Base utilities:
+ * Other base packages:
  * <ul>
  *     <li>{@link space.sunqian.fj.base.bytes}</li>
  *     <li>{@link space.sunqian.fj.base.chars}</li>
  *     <li>{@link space.sunqian.fj.base.date}</li>
  *     <li>{@link space.sunqian.fj.base.exception}</li>
+ *     <li>{@link space.sunqian.fj.base.lock}</li>
  *     <li>{@link space.sunqian.fj.base.logging}</li>
  *     <li>{@link space.sunqian.fj.base.math}</li>
  *     <li>{@link space.sunqian.fj.base.number}</li>
@@ -33,6 +33,7 @@
  *     <li>{@link space.sunqian.fj.base.system}</li>
  *     <li>{@link space.sunqian.fj.base.thread}</li>
  * </ul>
+ *
+ * @author sunqian
  */
 package space.sunqian.fj.base;
-

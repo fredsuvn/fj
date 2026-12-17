@@ -5,7 +5,7 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.lang.MRef;
+import space.sunqian.fj.base.lang.Var;
 import space.sunqian.fj.dynamic.proxy.ProxyException;
 import space.sunqian.fj.dynamic.proxy.ProxyHandler;
 import space.sunqian.fj.dynamic.proxy.ProxyInvoker;
@@ -43,16 +43,16 @@ public class JdkProxyMaker implements ProxyMaker {
         @Nonnull @RetainedParam List<@Nonnull Class<?>> interfaces,
         @Nonnull ProxyHandler proxyHandler
     ) throws ProxyException {
-        Map<Method, MRef<ProxyInvoker>> proxiedMethods = new HashMap<>();
-        Map<Method, MRef<Invocable>> unproxiedMethods = new HashMap<>();
+        Map<Method, Var<ProxyInvoker>> proxiedMethods = new HashMap<>();
+        Map<Method, Var<Invocable>> unproxiedMethods = new HashMap<>();
         for (Method method : Object.class.getMethods()) {
             if (!ProxyKit.isProxiable(method)) {
                 continue;
             }
             if (proxyHandler.needsProxy(method)) {
-                proxiedMethods.put(method, MRef.of(null));
+                proxiedMethods.put(method, Var.of(null));
             } else {
-                unproxiedMethods.put(method, MRef.of(null));
+                unproxiedMethods.put(method, Var.of(null));
             }
         }
         for (Class<?> anInterface : interfaces) {
@@ -62,14 +62,14 @@ public class JdkProxyMaker implements ProxyMaker {
                     continue;
                 }
                 if (!proxiedMethods.containsKey(method) && proxyHandler.needsProxy(method)) {
-                    proxiedMethods.put(method, MRef.of(null));
+                    proxiedMethods.put(method, Var.of(null));
                 } else {
-                    unproxiedMethods.put(method, MRef.of(null));
+                    unproxiedMethods.put(method, Var.of(null));
                 }
             }
         }
-        Map<Method, MRef<ProxyInvoker>> proxiedMap = new HashMap<>(proxiedMethods);
-        Map<Method, MRef<Invocable>> unproxiedMap = new HashMap<>(unproxiedMethods);
+        Map<Method, Var<ProxyInvoker>> proxiedMap = new HashMap<>(proxiedMethods);
+        Map<Method, Var<Invocable>> unproxiedMap = new HashMap<>(unproxiedMethods);
         Class<?> proxyClass = JdkService.INST.getProxyClass(
             interfaces,
             new JdkInvocationHandler(proxyHandler, proxiedMap, unproxiedMap, PROTOTYPE_TARGET)
@@ -80,14 +80,14 @@ public class JdkProxyMaker implements ProxyMaker {
     private static final class JdkInvocationHandler implements InvocationHandler {
 
         private final @Nonnull ProxyHandler methodHandler;
-        private final @Nonnull Map<@Nonnull Method, @Nonnull MRef<ProxyInvoker>> proxiedMap;
-        private final @Nonnull Map<@Nonnull Method, @Nonnull MRef<Invocable>> unproxiedMap;
+        private final @Nonnull Map<@Nonnull Method, @Nonnull Var<ProxyInvoker>> proxiedMap;
+        private final @Nonnull Map<@Nonnull Method, @Nonnull Var<Invocable>> unproxiedMap;
         private final @Nonnull Object target;
 
         private JdkInvocationHandler(
             @Nonnull ProxyHandler methodHandler,
-            @Nonnull Map<@Nonnull Method, @Nonnull MRef<ProxyInvoker>> proxiedMap,
-            @Nonnull Map<@Nonnull Method, @Nonnull MRef<Invocable>> unproxiedMap,
+            @Nonnull Map<@Nonnull Method, @Nonnull Var<ProxyInvoker>> proxiedMap,
+            @Nonnull Map<@Nonnull Method, @Nonnull Var<Invocable>> unproxiedMap,
             @Nonnull Object target
         ) {
             this.methodHandler = methodHandler;
@@ -99,9 +99,9 @@ public class JdkProxyMaker implements ProxyMaker {
         @Override
         public @Nullable Object invoke(Object proxy, @Nonnull Method method, @Nullable Object[] args) throws Throwable {
             Object[] nonnullArgs = Fj.nonnull(args, EMPTY_ARGS);
-            MRef<ProxyInvoker> invokerVar = proxiedMap.get(method);
+            Var<ProxyInvoker> invokerVar = proxiedMap.get(method);
             if (invokerVar == null) {
-                MRef<Invocable> invocableVar = Fj.asNonnull(unproxiedMap.get(method));
+                Var<Invocable> invocableVar = Fj.asNonnull(unproxiedMap.get(method));
                 Invocable invocable = invocableVar.get();
                 if (invocable == null) {
                     invocable = Invocable.of(method);
@@ -144,15 +144,15 @@ public class JdkProxyMaker implements ProxyMaker {
         private final @Nonnull Class<?> proxyClass;
         private final @Nonnull List<@Nonnull Class<?>> proxiedInterfaces;
         private final @Nonnull ProxyHandler proxyHandler;
-        private final @Nonnull Map<@Nonnull Method, @Nonnull MRef<ProxyInvoker>> proxiedMethods;
-        private final @Nonnull Map<@Nonnull Method, @Nonnull MRef<Invocable>> unproxiedMethods;
+        private final @Nonnull Map<@Nonnull Method, @Nonnull Var<ProxyInvoker>> proxiedMethods;
+        private final @Nonnull Map<@Nonnull Method, @Nonnull Var<Invocable>> unproxiedMethods;
 
         private JdkProxySpec(
             @Nonnull Class<?> proxyClass,
             @Nonnull List<@Nonnull Class<?>> proxiedInterfaces,
             @Nonnull ProxyHandler proxyHandler,
-            @Nonnull Map<@Nonnull Method, @Nonnull MRef<ProxyInvoker>> proxiedMethods,
-            @Nonnull Map<@Nonnull Method, @Nonnull MRef<Invocable>> unproxiedMethods
+            @Nonnull Map<@Nonnull Method, @Nonnull Var<ProxyInvoker>> proxiedMethods,
+            @Nonnull Map<@Nonnull Method, @Nonnull Var<Invocable>> unproxiedMethods
         ) {
             this.proxyClass = proxyClass;
             this.proxiedInterfaces = proxiedInterfaces;

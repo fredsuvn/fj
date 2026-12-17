@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.lang.MRef;
+import space.sunqian.fj.base.lang.Var;
 import space.sunqian.fj.dynamic.proxy.ProxyHandler;
 import space.sunqian.fj.dynamic.proxy.ProxyInvoker;
 import space.sunqian.fj.dynamic.proxy.ProxyMaker;
@@ -25,7 +25,7 @@ public class JdkProxyTest {
     @Test
     public void testJdkProxy() {
         ProxyMaker proxyMaker = ProxyMaker.byJdk();
-        MRef<Integer> counter = MRef.of(0);
+        Var<Integer> counter = Var.of(0);
         String result = "66666";
         testBasicProxy(proxyMaker, counter, result);
         testInvokeWithTarget(proxyMaker, counter);
@@ -33,7 +33,7 @@ public class JdkProxyTest {
         testOverpassInterfaces(proxyMaker, counter);
     }
 
-    private void testBasicProxy(ProxyMaker proxyMaker, MRef<Integer> counter, String result) {
+    private void testBasicProxy(ProxyMaker proxyMaker, Var<Integer> counter, String result) {
         ProxyHandler proxyHandler = createBasicProxyHandler(counter, result);
         ProxySpec spec = proxyMaker.make(
             null, Fj.list(InterA.class, InterB.class, InterC.class), proxyHandler
@@ -55,7 +55,7 @@ public class JdkProxyTest {
         counter.set(0);
     }
 
-    private ProxyHandler createBasicProxyHandler(MRef<Integer> counter, String result) {
+    private ProxyHandler createBasicProxyHandler(Var<Integer> counter, String result) {
         return new ProxyHandler() {
             @Override
             public boolean needsProxy(@Nonnull Method method) {
@@ -75,7 +75,7 @@ public class JdkProxyTest {
         };
     }
 
-    private void testInvokeWithTarget(ProxyMaker proxyMaker, MRef<Integer> counter) {
+    private void testInvokeWithTarget(ProxyMaker proxyMaker, Var<Integer> counter) {
         class Cls implements InterA, InterB, InterC<String> {
             @Override
             public String aa(String a0, int a1) {
@@ -108,7 +108,7 @@ public class JdkProxyTest {
         counter.set(0);
     }
 
-    private void testFilteredMethods(ProxyMaker proxyMaker, MRef<Integer> counter) {
+    private void testFilteredMethods(ProxyMaker proxyMaker, Var<Integer> counter) {
         class Cls implements InterA, InterB, InterC<String> {
             @Override
             public String aa(String a0, int a1) {
@@ -149,7 +149,7 @@ public class JdkProxyTest {
         assertEquals(0, counter.get());
     }
 
-    private void testOverpassInterfaces(ProxyMaker proxyMaker, MRef<Integer> counter) {
+    private void testOverpassInterfaces(ProxyMaker proxyMaker, Var<Integer> counter) {
         ProxyHandler proxyHandler = new ProxyHandler() {
             @Override
             public boolean needsProxy(@Nonnull Method method) {
@@ -181,7 +181,7 @@ public class JdkProxyTest {
     @Test
     public void testInvokeSuper() throws Exception {
         ProxyMaker proxyMaker = ProxyMaker.byJdk();
-        MRef<Integer> counter = MRef.of(0);
+        Var<Integer> counter = Var.of(0);
         SuperInter target = new SuperInter() {
             @Override
             public String si2() {
@@ -220,8 +220,8 @@ public class JdkProxyTest {
     @Test
     public void testSameMethod() {
         ProxyMaker proxyMaker = ProxyMaker.byJdk();
-        MRef<Integer> counter = MRef.of(0);
-        MRef<Boolean> isA = MRef.of(false);
+        Var<Integer> counter = Var.of(0);
+        Var<Boolean> isA = Var.of(false);
         ProxySpec pc = proxyMaker.make(
             null, Fj.list(SameMethodA.class, SameMethodB.class),
             new ProxyHandler() {
@@ -286,7 +286,7 @@ public class JdkProxyTest {
     public void testObjectMethods() {
         ProxyMaker proxyMaker = ProxyMaker.byJdk();
         AllTarget target = new AllTarget();
-        MRef<Integer> counter = MRef.of(0);
+        Var<Integer> counter = Var.of(0);
         ProxySpec proxiedSpec = proxyMaker.make(
             null, Fj.list(InterA.class),
             new ProxyHandler() {
@@ -442,7 +442,7 @@ public class JdkProxyTest {
         }
     }
 
-    private static int incrementAndGet(MRef<Integer> ref) {
+    private static int incrementAndGet(Var<Integer> ref) {
         int value = ref.get() + 1;
         ref.set(value);
         return value;

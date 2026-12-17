@@ -2,7 +2,7 @@ package space.sunqian.fj.object.annotation;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.number.NumberFormatter;
-import space.sunqian.fj.base.option.Option;
+import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.object.convert.ConvertOption;
 
 /**

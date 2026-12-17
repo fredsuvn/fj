@@ -1,4 +1,4 @@
-package space.sunqian.fj.base.option;
+package space.sunqian.fj.base.lang;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -48,7 +48,7 @@ public final class OptionKit {
      * @param <V>     the value type
      * @return the value of the matching {@link Option}, or {@code null}
      */
-    public static <V> V findValue(@Nonnull Object key, @Nonnull Option<?, ?> @Nonnull ... options) {
+    public static <V> @Nullable V findValue(@Nonnull Object key, @Nonnull Option<?, ?> @Nonnull ... options) {
         @Nullable Option<?, V> option = OptionKit.findOption(key, options);
         return option == null ? null : option.value();
     }
@@ -187,11 +187,12 @@ public final class OptionKit {
 
     /**
      * Returns whether the given options contain an instance of {@link Option} whose key equals the given key and whose
-     * value is enabled, checked by {@link StringKit#isEnabled(CharSequence)}.
+     * value is enabled, checked by
+     * {@link space.sunqian.fj.base.string.StringKit#isEnabled(CharSequence)}.
      * <p>
      * An instance of {@link Option} is enabled when its value is {@code Boolean.TRUE}, a number equal to {@code 1}, or
-     * a string enabled by {@link StringKit#isEnabled(CharSequence)}; any other value, including {@code null}, is
-     * disabled.
+     * a string enabled by {@link space.sunqian.fj.base.string.StringKit#isEnabled(CharSequence)}; any other value,
+     * including {@code null}, is disabled.
      *
      * @param key     the given key
      * @param options the given options

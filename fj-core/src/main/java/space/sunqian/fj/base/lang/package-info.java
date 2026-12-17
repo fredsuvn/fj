@@ -1,23 +1,27 @@
 /**
  * Language-level enhancements: types and utilities that fill gaps in the Java language, such as references, tuples,
- * ranges, slices and call results. They only depend on the JDK and this library's annotations.
+ * ranges, slices, call results and options. They depend on the JDK, this library's annotations and a few
+ * shared base utilities.
  * <p>
  * The package contains:
  * <ul>
- *     <li>references: {@link Ref} and {@link MRef};</li>
+ *     <li>references: {@link Val} and {@link Var};</li>
  *     <li>tuples: {@link Tuple2} to {@link Tuple5} and their mutable versions;</li>
  *     <li>ranges and slices: {@link Range}, {@link LRange}, {@link Slice} and {@link LSlice};</li>
+ *     <li>options: {@link Option} and {@link OptionKit};</li>
  *     <li>call results and utilities: {@link Ret}, {@link EnumKit} and {@link CodingKit}.</li>
  * </ul>
  *
  * <h2>References</h2>
  * <p>
- * {@link Ref} is a read-only reference and {@link MRef} is a mutable one. A read-only reference may still change when
- * it is backed by a mutable one; a reference created by {@link Ref#of(Object)} never changes.
+ * {@link Val} is a read-only reference and {@link Var} is a mutable one. A read-only reference may still change when
+ * it is backed by a mutable one; a reference created by {@link Val#of(Object)} never changes.
+ * A lazy read-only reference created by {@link Val#ofLazy(java.util.function.Supplier)} computes its value on first
+ * access and caches it.
  *
  * <pre>{@code
- * MRef<String> name = MRef.of("foo");
- * Ref<String> view = name;          // read-only view
+ * Var<String> name = Var.of("foo");
+ * Val<String> view = name;          // read-only view
  * name.set("bar");                  // view.get() is now "bar"
  * }</pre>
  *
@@ -51,6 +55,16 @@
  * <pre>{@code
  * Ret<String> ret = Ret.of("foo");
  * Ret<String> err = Ret.ofThrowable(new IllegalStateException("boom"));
+ * }</pre>
+ *
+ * <h2>Options</h2>
+ * <p>
+ * {@link Option} is an immutable key-value pair. Options are often grouped into arrays; {@link OptionKit} provides
+ * lookup and merging helpers.
+ *
+ * <pre>{@code
+ * Option<String, String> heap = Option.of("Xms", "1G");
+ * String value = OptionKit.findValue("Xms", heap);
  * }</pre>
  *
  * <h2>Utilities</h2>

@@ -5,7 +5,7 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
- * The exception thrown by {@link SimpleLocker} operations.
+ * The exception thrown by locker operations.
  * <p>
  * The {@link #reason()} classifies the failure, and {@link #getCause()} keeps the original exception when there is
  * one.

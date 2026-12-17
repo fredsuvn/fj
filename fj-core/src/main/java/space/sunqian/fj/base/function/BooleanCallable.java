@@ -1,10 +1,12 @@
 package space.sunqian.fj.base.function;
 
+import space.sunqian.annotation.Nonnull;
+
 import java.util.concurrent.Callable;
 
 /**
- * A {@link Callable} extension interface that returns {@code boolean} via {@link #callAsBoolean()}, and its default
- * behavior of {@link #call()} is to call {@link #callAsBoolean()} and return its result.
+ * An extension interface of {@link Callable} that returns {@code boolean} via {@link #callAsBoolean()}; the default
+ * implementation of {@link #call()} calls {@link #callAsBoolean()} and returns its result.
  *
  * @author sunqian
  */
@@ -19,8 +21,14 @@ public interface BooleanCallable extends Callable<Boolean> {
      */
     boolean callAsBoolean() throws Exception;
 
+    /**
+     * Calls {@link #callAsBoolean()} and returns its result.
+     *
+     * @return the result of {@link #callAsBoolean()}
+     * @throws Exception if {@link #callAsBoolean()} throws an exception
+     */
     @Override
-    default Boolean call() throws Exception {
+    default @Nonnull Boolean call() throws Exception {
         return callAsBoolean();
     }
 }

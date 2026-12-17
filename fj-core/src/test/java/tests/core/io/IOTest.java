@@ -33,6 +33,7 @@ import java.nio.CharBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.WritableByteChannel;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -857,8 +858,8 @@ public class IOTest {
         }
         {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byteIO.write("abc", CharsKit.UTF_8, out);
-            assertEquals("abc", out.toString(CharsKit.UTF_8.name()));
+            byteIO.write("abc", StandardCharsets.UTF_8, out);
+            assertEquals("abc", out.toString(StandardCharsets.UTF_8.name()));
         }
         {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -869,8 +870,8 @@ public class IOTest {
         {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             WritableByteChannel channel = Channels.newChannel(out);
-            byteIO.write("abc", CharsKit.UTF_8, channel);
-            assertEquals("abc", out.toString(CharsKit.UTF_8.name()));
+            byteIO.write("abc", StandardCharsets.UTF_8, channel);
+            assertEquals("abc", out.toString(StandardCharsets.UTF_8.name()));
         }
 
         CharIO charIO = CharIO.defaultIO();

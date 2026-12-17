@@ -11,6 +11,7 @@ import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.exception.AwaitingException;
 import space.sunqian.fj.base.exception.UnreachablePointException;
+import space.sunqian.fj.base.exception.WrappedException;
 import space.sunqian.fj.base.system.OSKit;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.SetKit;
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.Callable;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -87,6 +89,23 @@ public class FjTest {
             assertInstanceOf(ArrayIndexOutOfBoundsException.class, e);
             return (ArrayIndexOutOfBoundsException) e;
         }));
+        Exception checkedCause = new Exception();
+        WrappedException checked = assertThrows(WrappedException.class, () -> Fj.uncheck(() -> {
+            throw checkedCause;
+        }));
+        assertSame(checkedCause, checked.getCause());
+        IllegalStateException runtimeCause = new IllegalStateException();
+        WrappedException runtime = assertThrows(WrappedException.class, () -> Fj.uncheck(() -> {
+            throw runtimeCause;
+        }));
+        assertSame(runtimeCause, runtime.getCause());
+        assertThrows(AssertionError.class, () -> Fj.uncheck(() -> {
+            throw new AssertionError();
+        }));
+        Fj.uncheck(() -> {
+            i[0]++;
+        });
+        assertEquals(2, i[0]);
     }
 
     @Test
@@ -99,10 +118,23 @@ public class FjTest {
             assertSame(e, cause);
             return new UnreachablePointException(e);
         }));
-        // ignore
-        Fj.uncheck(() -> {
-            throw new Exception();
-        });
+        assertEquals(1, Fj.uncheck(() -> 1));
+        Exception checkedCause = new Exception();
+        WrappedException checked = assertThrows(
+            WrappedException.class,
+            () -> Fj.uncheck((Callable<Integer>) () -> {
+                throw checkedCause;
+            })
+        );
+        assertSame(checkedCause, checked.getCause());
+        IllegalStateException runtimeCause = new IllegalStateException();
+        WrappedException runtime = assertThrows(
+            WrappedException.class,
+            () -> Fj.uncheck((Callable<Integer>) () -> {
+                throw runtimeCause;
+            })
+        );
+        assertSame(runtimeCause, runtime.getCause());
     }
 
     @Test

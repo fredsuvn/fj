@@ -52,36 +52,36 @@ public class AwaitingException extends FjRuntimeException {
     }
 
     /**
-     * Returns whether this exception was caused by a {@link CancellationException}.
+     * Returns whether this exception was caused by an instance of {@link CancellationException}.
      *
-     * @return whether this exception was caused by a {@link CancellationException}
+     * @return whether this exception was caused by an instance of {@link CancellationException}
      */
     public boolean isCausedByCancellation() {
         return getCause() instanceof CancellationException;
     }
 
     /**
-     * Returns whether this exception was caused by an {@link ExecutionException}.
+     * Returns whether this exception was caused by an instance of {@link ExecutionException}.
      *
-     * @return whether this exception was caused by an {@link ExecutionException}
+     * @return whether this exception was caused by an instance of {@link ExecutionException}
      */
     public boolean isCausedByExecution() {
         return getCause() instanceof ExecutionException;
     }
 
     /**
-     * Returns whether this exception was caused by an {@link InterruptedException}.
+     * Returns whether this exception was caused by an instance of {@link InterruptedException}.
      *
-     * @return whether this exception was caused by an {@link InterruptedException}
+     * @return whether this exception was caused by an instance of {@link InterruptedException}
      */
     public boolean isCausedByInterruption() {
         return getCause() instanceof InterruptedException;
     }
 
     /**
-     * Returns whether this exception was caused by a {@link TimeoutException}.
+     * Returns whether this exception was caused by an instance of {@link TimeoutException}.
      *
-     * @return whether this exception was caused by a {@link TimeoutException}
+     * @return whether this exception was caused by an instance of {@link TimeoutException}
      */
     public boolean isCausedByTimeout() {
         return getCause() instanceof TimeoutException;

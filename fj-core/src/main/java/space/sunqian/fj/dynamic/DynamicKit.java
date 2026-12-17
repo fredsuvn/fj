@@ -2,7 +2,7 @@ package space.sunqian.fj.dynamic;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.system.ResKit;
+import space.sunqian.fj.base.system.ResourceKit;
 import space.sunqian.fj.io.IOKit;
 
 import java.io.InputStream;
@@ -25,7 +25,7 @@ public final class DynamicKit {
      */
     public static byte @Nonnull [] bytecode(@Nonnull Class<?> cls) throws DynamicException {
         String classFilePath = cls.getName().replace('.', '/') + ".class";
-        URL url = ResKit.findResource(classFilePath);
+        URL url = ResourceKit.findResource(classFilePath);
         if (url == null) {
             throw new DynamicException("Class file not found: " + classFilePath + ".");
         }

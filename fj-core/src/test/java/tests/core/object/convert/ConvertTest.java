@@ -18,7 +18,7 @@ import space.sunqian.fj.base.date.DateKit;
 import space.sunqian.fj.base.exception.UnreachablePointException;
 import space.sunqian.fj.base.number.NumberFormatter;
 import space.sunqian.fj.base.number.NumberKit;
-import space.sunqian.fj.base.option.Option;
+import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.MapKit;

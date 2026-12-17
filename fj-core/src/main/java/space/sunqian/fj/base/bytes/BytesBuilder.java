@@ -4,23 +4,28 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.Checker;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.io.BufferKit;
+import space.sunqian.fj.io.IORuntimeException;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.OutputStream;
+import java.io.Writer;
 import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 /**
- * {@code BytesBuilder} is used to build byte arrays and their derived objects by appending byte data. It is similar to
- * {@link ByteArrayOutputStream}, provides compatible methods, but is not thread-safe, and the {@code close()} method
- * has no effect.
+ * {@code BytesBuilder} builds byte arrays and their derived objects by appending byte data. It is similar to
+ * {@link ByteArrayOutputStream} and provides compatible methods, but it is not thread-safe, and its {@code flush()} and
+ * {@code close()} methods have no effect.
  * <p>
  * It is different from {@link ByteArrayOutputStream} in that it does not use frequent array copying to ensure and grow
- * the internal buffer. Instead, it holds a list of segments to store the appended data, each segment is a byte array,
- * using {@link #BytesBuilder(int)} and {@link #BytesBuilder(int, int)} can specify the capacity for them.
+ * the internal buffer. Instead, it holds a list of byte array segments to store the appended data; use
+ * {@link #BytesBuilder(int)} and {@link #BytesBuilder(int, int)} to specify the segment capacity and the initial
+ * segment list capacity.
  *
  * @author sunqian
  */
@@ -121,20 +126,30 @@ public final class BytesBuilder extends OutputStream {
     }
 
     private void write0(byte @Nonnull [] arr, int off, int len) throws IndexOutOfBoundsException {
-        prepareBuffer();
+        if (segment == null) {
+            if (len >= segmentCapacity) {
+                segmentList.add(Arrays.copyOfRange(arr, off, off + len));
+                length += len;
+                return;
+            }
+            refreshBuffer();
+        } else if (segmentOff == segment.length) {
+            segmentList.add(segment);
+            refreshBuffer();
+        }
         int copyLength = Math.min(segment.length - segmentOff, len);
         System.arraycopy(arr, off, segment, segmentOff, copyLength);
         segmentOff += copyLength;
-        if (copyLength < len) {
+        int restLen = len - copyLength;
+        if (restLen > 0) {
             segmentList.add(segment);
             segment = null;
-            int restLen = len - copyLength;
             if (restLen >= segmentCapacity) {
                 segmentList.add(Arrays.copyOfRange(arr, off + copyLength, off + len));
             } else {
-                prepareBuffer();
-                System.arraycopy(arr, off + copyLength, segment, segmentOff, restLen);
-                segmentOff += restLen;
+                refreshBuffer();
+                System.arraycopy(arr, off + copyLength, segment, 0, restLen);
+                segmentOff = restLen;
             }
         }
         length += len;
@@ -190,7 +205,7 @@ public final class BytesBuilder extends OutputStream {
     }
 
     /**
-     * Reads and appends all byte data from the given buffer. Note the buffer will be advanced to the end.
+     * Reads and appends all byte data from the given buffer. Note that the buffer will be advanced to the end.
      *
      * @param buffer the given buffer
      * @return this builder
@@ -226,12 +241,12 @@ public final class BytesBuilder extends OutputStream {
     }
 
     /**
-     * Resets this builder, the appended data will be discarded.
+     * Resets this builder, discarding all appended data. The current segment is kept and reused, while completed
+     * segments are discarded.
      */
     public void reset() {
         segmentList.clear();
         length = 0;
-        segment = null;
         segmentOff = 0;
     }
 
@@ -286,13 +301,103 @@ public final class BytesBuilder extends OutputStream {
     }
 
     /**
+     * Returns a new char array decoded from the appended data using {@link CharsKit#defaultCharset()}.
+     *
+     * @return a new char array decoded from the appended data using {@link CharsKit#defaultCharset()}
+     */
+    public char @Nonnull [] toCharArray() {
+        return toString().toCharArray();
+    }
+
+    /**
+     * Returns a new char array decoded from the appended data using the specified charset.
+     * <p>
+     * Invalid byte sequences are replaced by the charset's replacement characters.
+     *
+     * @param charset the specified charset
+     * @return a new char array decoded from the appended data using the specified charset
+     */
+    public char @Nonnull [] toCharArray(@Nonnull Charset charset) {
+        return toString(charset).toCharArray();
+    }
+
+    /**
+     * Returns a new character buffer containing the decoded appended data, using {@link CharsKit#defaultCharset()}.
+     * <p>
+     * The returned buffer is backed by a new char array, so changing it does not affect this builder.
+     *
+     * @return a new character buffer containing the decoded appended data
+     */
+    public @Nonnull CharBuffer toCharBuffer() {
+        return CharBuffer.wrap(toCharArray());
+    }
+
+    /**
+     * Returns a new character buffer containing the decoded appended data, using the specified charset.
+     * <p>
+     * The returned buffer is backed by a new char array, so changing it does not affect this builder.
+     *
+     * @param charset the specified charset
+     * @return a new character buffer containing the decoded appended data
+     */
+    public @Nonnull CharBuffer toCharBuffer(@Nonnull Charset charset) {
+        return CharBuffer.wrap(toCharArray(charset));
+    }
+
+    /**
+     * Writes all appended bytes to the specified output stream. This method does not flush or close the stream.
+     *
+     * @param out the specified output stream
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    public void writeTo(@Nonnull OutputStream out) throws IORuntimeException {
+        try {
+            for (byte[] seg : segmentList) {
+                out.write(seg);
+            }
+            if (segment != null) {
+                out.write(segment, 0, segmentOff);
+            }
+        } catch (IOException e) {
+            throw new IORuntimeException(e);
+        }
+    }
+
+    /**
+     * Writes all appended bytes, decoded using {@link CharsKit#defaultCharset()}, to the specified writer. This method
+     * does not flush or close the writer.
+     *
+     * @param writer the specified writer
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    public void writeTo(@Nonnull Writer writer) throws IORuntimeException {
+        writeTo(writer, CharsKit.defaultCharset());
+    }
+
+    /**
+     * Writes all appended bytes, decoded using the specified charset, to the specified writer. This method does not
+     * flush or close the writer.
+     *
+     * @param writer  the specified writer
+     * @param charset the specified charset
+     * @throws IORuntimeException if an I/O error occurs
+     */
+    public void writeTo(@Nonnull Writer writer, @Nonnull Charset charset) throws IORuntimeException {
+        try {
+            writer.write(toString(charset));
+        } catch (IOException e) {
+            throw new IORuntimeException(e);
+        }
+    }
+
+    /**
      * Returns a string decoded from the appended data using {@link CharsKit#defaultCharset()}.
      *
      * @return a string decoded from the appended data using {@link CharsKit#defaultCharset()}
      */
     @Override
     public @Nonnull String toString() {
-        return toString(Charset.defaultCharset());
+        return toString(CharsKit.defaultCharset());
     }
 
     /**

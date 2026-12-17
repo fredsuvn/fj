@@ -3,8 +3,8 @@ package tests.core.cache;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.lang.MRef;
-import space.sunqian.fj.base.lang.Ref;
+import space.sunqian.fj.base.lang.Var;
+import space.sunqian.fj.base.lang.Val;
 import space.sunqian.fj.cache.AbstractSimpleCache;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.MapKit;
@@ -89,9 +89,9 @@ public class CacheTest {
         assertEquals(2, cache.get(2));
         assertEquals(2, cache.get(2, k -> 3));
         assertNull(cache.getRef(3));
-        assertEquals(3, cache.getRef(3, k -> Ref.of(3)).get());
+        assertEquals(3, cache.getRef(3, k -> Val.of(3)).get());
         assertEquals(3, cache.get(3));
-        assertEquals(3, cache.getRef(3, k -> Ref.of(4)).get());
+        assertEquals(3, cache.getRef(3, k -> Val.of(4)).get());
         assertNull(cache.getRef(4, k -> null));
         assertNull(cache.getRef(4));
         assertEquals(2, cache.size());
@@ -172,9 +172,9 @@ public class CacheTest {
         assertEquals(2, cache.get(2));
         assertEquals(2, cache.get(2, k -> 3));
         assertNull(cache.getRef(3));
-        assertEquals(3, cache.getRef(3, k -> Ref.of(3)).get());
+        assertEquals(3, cache.getRef(3, k -> Val.of(3)).get());
         assertEquals(3, cache.get(3));
-        assertEquals(3, cache.getRef(3, k -> Ref.of(4)).get());
+        assertEquals(3, cache.getRef(3, k -> Val.of(4)).get());
         assertNull(cache.getRef(4, k -> null));
         assertNull(cache.getRef(4));
         assertEquals(2, cache.size());
@@ -199,7 +199,7 @@ public class CacheTest {
 
     @Test
     public void testAbsImpl() throws Exception {
-        MRef<Boolean> bv = MRef.of(false);
+        Var<Boolean> bv = Var.of(false);
         String hello = "hello";
         class XCache extends AbstractSimpleCache<Object, Object> {
 
@@ -236,7 +236,7 @@ public class CacheTest {
         XCache xc = new XCache();
         xc.put(1, 1);
         assertSame(hello, xc.get(1, k -> 2));
-        assertSame(hello, xc.getRef(1, k -> Ref.of(2)).get());
+        assertSame(hello, xc.getRef(1, k -> Val.of(2)).get());
     }
 
     @Test
@@ -258,8 +258,8 @@ public class CacheTest {
         assertNull(cache.get(2));
         assertNull(cache.getRef(2));
         assertNull(cache.getRef(3));
-        assertEquals(2, cache.getRef(3, k -> Ref.of(2)).get());
-        assertEquals(3, cache.getRef(3, k -> Ref.of(3)).get());
+        assertEquals(2, cache.getRef(3, k -> Val.of(2)).get());
+        assertEquals(3, cache.getRef(3, k -> Val.of(3)).get());
         assertNull(cache.get(3));
         assertNull(cache.getRef(3));
         assertEquals(
@@ -291,7 +291,7 @@ public class CacheTest {
         cache.clean();
         assertEquals(6, cache.get(6, k -> 6));
         assertNull(cache.get(7, k -> null));
-        assertEquals(8, cache.getRef(8, k -> Ref.of(8)).get());
+        assertEquals(8, cache.getRef(8, k -> Val.of(8)).get());
         assertNull(cache.getRef(9, k -> null));
     }
 
@@ -348,7 +348,7 @@ public class CacheTest {
             Arrays.stream(counters).map(a -> String.valueOf(a.get())).collect(Collectors.joining(", ")));
     }
 
-    private static boolean getAndToggle(MRef<Boolean> ref) {
+    private static boolean getAndToggle(Var<Boolean> ref) {
         boolean value = ref.get();
         ref.set(!value);
         return value;
@@ -361,8 +361,8 @@ public class CacheTest {
         cache.put(1, sentinel);
         assertEquals(sentinel, cache.get(1));
         assertSame(sentinel, cache.getRef(1).get());
-        assertEquals(sentinel, cache.getRef(2, k -> Ref.of(sentinel)).get());
-        assertEquals(sentinel, cache.getRef(3, k -> Ref.of(sentinel)).get());
+        assertEquals(sentinel, cache.getRef(2, k -> Val.of(sentinel)).get());
+        assertEquals(sentinel, cache.getRef(3, k -> Val.of(sentinel)).get());
     }
 
 }

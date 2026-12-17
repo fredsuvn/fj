@@ -7,7 +7,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
-import space.sunqian.fj.base.option.Option;
+import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.object.annotation.DatePattern;
 import space.sunqian.fj.object.annotation.NumberPattern;
 import space.sunqian.fj.object.builder.BuilderManager;

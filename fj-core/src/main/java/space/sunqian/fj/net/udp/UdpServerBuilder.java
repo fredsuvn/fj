@@ -4,7 +4,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.Checker;
-import space.sunqian.fj.base.function.CheckedRunnable;
+import space.sunqian.fj.base.exception.WrappedException;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.net.NetException;
@@ -164,7 +164,9 @@ public class UdpServerBuilder {
 
         @Override
         public void await() throws NetException {
-            Fj.uncheck(mainThread::join);
+            Fj.uncheck(() -> {
+                mainThread.join();
+            }, NetException::new);
         }
 
         @Override
@@ -201,7 +203,7 @@ public class UdpServerBuilder {
         @Override
         public void run() {
             while (!mainThread.isInterrupted()) {
-                doWork(this::doMainWork, closed);
+                doWork(() -> Fj.uncheck(this::doMainWork), closed);
             }
             Fj.uncheck(() -> {
                 server.close();
@@ -231,13 +233,15 @@ public class UdpServerBuilder {
             UdpKit.channelRead(handler, channel, data, address);
         }
 
-        private void doWork(CheckedRunnable callable, boolean closed) {
+        private void doWork(Runnable work, boolean closed) {
             if (closed) {
                 return;
             }
             try {
-                callable.run();
-            } catch (Exception e) {
+                work.run();
+            } catch (WrappedException e) {
+                handler.exceptionCaught(null, e.getCause());
+            } catch (RuntimeException e) {
                 handler.exceptionCaught(null, e);
             }
         }

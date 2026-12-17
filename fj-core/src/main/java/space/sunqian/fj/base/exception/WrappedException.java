@@ -3,7 +3,9 @@ package space.sunqian.fj.base.exception;
 import space.sunqian.annotation.Nonnull;
 
 /**
- * Thrown to wrap a non-runtime exception; the original exception is available from {@link #getCause()}.
+ * A runtime exception that wraps a throwable; the original throwable is available from {@link #getCause()}.
+ * <p>
+ * It is used when a caller needs to report a failure as an unchecked exception while keeping the original cause.
  *
  * @author sunqian
  */

@@ -1,7 +1,6 @@
 package space.sunqian.fj.base.lang;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.exception.WrappedException;
 
 import java.util.function.Function;
@@ -22,14 +21,14 @@ import java.util.function.Function;
 public interface Ret<T> {
 
     /**
-     * Returns a result holding the given return value. A {@link Throwable} passed as the value is held as a return
-     * value; use {@link #ofThrowable(Throwable)} to create a result holding an error.
+     * Returns a result holding the given return value. An instance of {@link Throwable} passed as the value is held as
+     * a return value; use {@link #ofThrowable(Throwable)} to create a result holding an error.
      *
      * @param value the given return value
      * @param <T>   the type of the return value
      * @return a result holding the given return value
      */
-    static <T> @Nonnull Ret<T> of(@Nullable T value) {
+    static <T> @Nonnull Ret<T> of(T value) {
         return RetBack.ofValue(value);
     }
 
@@ -51,7 +50,6 @@ public interface Ret<T> {
      * @return the return value, may be {@code null}
      * @throws WrappedException if this result holds an error
      */
-    @Nullable
     T get() throws WrappedException;
 
     /**
@@ -60,6 +58,15 @@ public interface Ret<T> {
      * @param handler the handler for the error
      * @return the return value, or the result of the handler
      */
-    @Nullable
     T get(@Nonnull Function<Throwable, ? extends T> handler);
+
+    /**
+     * Returns the string representation of this result, in the form {@code [value]} for a return value or
+     * {@code [err: error]} for an error.
+     *
+     * @return the string representation of this result
+     */
+    @Override
+    @Nonnull
+    String toString();
 }

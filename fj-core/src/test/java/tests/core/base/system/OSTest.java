@@ -1,48 +1,56 @@
 package tests.core.base.system;
 
-import internal.test.FjTester;
-import static internal.test.FjTester.*;
-
 import org.junit.jupiter.api.Test;
+import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.system.OSKit;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class OSTest {
 
+    private static final @Nonnull String OS_NAME = System.getProperty("os.name");
+
     @Test
-    public void testOSCheck() {
-        testWindowsCheck();
-        testLinuxCheck();
-        testMacCheck();
-        testBSDChecks();
-        testUnixChecks();
-        testZOSCheck();
-    }
-
-    private void testWindowsCheck() {
-        printFor("OSKit.isWindows", OSKit.isWindows());
-    }
-
-    private void testLinuxCheck() {
-        printFor("OSKit.isLinux", OSKit.isLinux());
-    }
-
-    private void testMacCheck() {
-        printFor("OSKit.isMac", OSKit.isMac());
-    }
-
-    private void testBSDChecks() {
-        printFor("OSKit.isFreeBSD", OSKit.isFreeBSD());
-        printFor("OSKit.isOpenBSD", OSKit.isOpenBSD());
-        printFor("OSKit.isNetBSD", OSKit.isNetBSD());
-    }
-
-    private void testUnixChecks() {
-        printFor("OSKit.isAix", OSKit.isAix());
-        printFor("OSKit.isHpUx", OSKit.isHpUx());
-        printFor("OSKit.isSolaris", OSKit.isSolaris());
-    }
-
-    private void testZOSCheck() {
-        printFor("OSKit.isZOS", OSKit.isZOS());
+    public void testOsChecks() {
+        {
+            // Windows
+            assertEquals(OS_NAME.startsWith("Windows"), OSKit.isWindows());
+        }
+        {
+            // Linux
+            assertEquals(OS_NAME.toLowerCase().contains("linux"), OSKit.isLinux());
+        }
+        {
+            // macOS
+            assertEquals(OS_NAME.toLowerCase().startsWith("mac"), OSKit.isMac());
+        }
+        {
+            // AIX
+            assertEquals(OS_NAME.contains("AIX"), OSKit.isAix());
+        }
+        {
+            // HP-UX
+            assertEquals(OS_NAME.contains("HP-UX"), OSKit.isHpUx());
+        }
+        {
+            // Solaris
+            assertEquals(OS_NAME.contains("SunOS"), OSKit.isSolaris());
+        }
+        {
+            // FreeBSD
+            assertEquals(OS_NAME.contains("FreeBSD"), OSKit.isFreeBSD());
+        }
+        {
+            // OpenBSD
+            assertEquals(OS_NAME.contains("OpenBSD"), OSKit.isOpenBSD());
+        }
+        {
+            // NetBSD
+            assertEquals(OS_NAME.contains("NetBSD"), OSKit.isNetBSD());
+        }
+        {
+            // z/OS
+            assertEquals(OS_NAME.contains("z/OS"), OSKit.isZOS());
+        }
     }
 }

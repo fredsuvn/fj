@@ -13,18 +13,19 @@ import java.util.Enumeration;
 import java.util.Set;
 
 /**
- * Utilities for resource.
+ * Utilities for classpath resources. Resource paths are relative to the classpath root and must not start with "/";
+ * for example, {@code "data/config.properties"}.
  *
  * @author sunqian
  */
-public final class ResKit {
+public final class ResourceKit {
 
     /**
-     * Returns the resource url of the given resource path. This method searches the resource in the classpath, and
-     * doesn't expect the given path to start with "/".
+     * Returns the resource URL of the given resource path. This method searches the classpath and does not expect the
+     * given path to start with "/".
      *
      * @param path the given resource path
-     * @return the resource url of the given resource path, or {@code null} if not found
+     * @return the resource URL of the given resource path, or {@code null} if not found
      */
     public static @Nullable URL findResource(@Nonnull String path) {
         ClassLoader classLoader = ClassLoader.getSystemClassLoader();
@@ -32,11 +33,12 @@ public final class ResKit {
     }
 
     /**
-     * Returns all resource urls of the given resource path in . This method searches the resource in all classpath and
-     * libs, and doesn't expect the given path to start with "/".
+     * Returns all resource URLs of the given resource path. This method searches the classpath and does not expect the
+     * given path to start with "/".
      *
      * @param path the given resource path
-     * @return all resource urls of the given resource path, may be empty if not found
+     * @return all resource URLs of the given resource path, which may be empty if not found
+     * @throws IORuntimeException if the classpath resources cannot be enumerated
      */
     public static @Nonnull Set<@Nonnull URL> findResources(@Nonnull String path) throws IORuntimeException {
         ClassLoader classLoader = ClassLoader.getSystemClassLoader();
@@ -45,8 +47,8 @@ public final class ResKit {
     }
 
     /**
-     * Returns the resource stream of the given resource path. This method searches the resource in the classpath, and
-     * doesn't expect the given path to start with "/".
+     * Returns the resource stream of the given resource path. This method searches the classpath and does not expect
+     * the given path to start with "/".
      *
      * @param path the given resource path
      * @return the resource stream of the given resource path, or {@code null} if not found
@@ -56,6 +58,6 @@ public final class ResKit {
         return classLoader.getResourceAsStream(path);
     }
 
-    private ResKit() {
+    private ResourceKit() {
     }
 }

@@ -7,8 +7,7 @@ import internal.test.io.tester.IOTester;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.bytes.BytesBuilder;
-import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.base.lang.MRef;
+import space.sunqian.fj.base.lang.Var;
 import space.sunqian.fj.io.ByteInput;
 import space.sunqian.fj.io.CharInput;
 import space.sunqian.fj.io.AbstractReader;
@@ -36,6 +35,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CharsetEncoder;
 import java.nio.charset.CoderResult;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -165,13 +165,13 @@ public class IOImplsTest {
 
     private void testInputStreamChars(int dataSize) throws Exception {
         char[] chars = randomChars(dataSize, '0', '9');
-        byte[] charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        byte[] charBytes = new String(chars).getBytes(StandardCharsets.UTF_8);
         InputStream charsIn = IOKit.newInputStream(new CharArrayReader(chars));
         testInputStream(charsIn, charBytes, false, false, false);
         assertThrows(IOException.class, charsIn::read);
         // chinese: '\u4e00' - '\u9fff'
         chars = randomChars(dataSize, '\u4e00', '\u4e01');
-        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        charBytes = new String(chars).getBytes(StandardCharsets.UTF_8);
         charsIn = IOKit.newInputStream(new CharArrayReader(chars));
         testInputStream(charsIn, charBytes, false, false, false);
         assertThrows(IOException.class, charsIn::read);
@@ -180,7 +180,7 @@ public class IOImplsTest {
             chars[i] = '\uD83D';
             chars[i + 1] = '\uDD1E';
         }
-        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        charBytes = new String(chars).getBytes(StandardCharsets.UTF_8);
         charsIn = IOKit.newInputStream(new CharArrayReader(chars));
         testInputStream(charsIn, charBytes, false, false, false);
         assertThrows(IOException.class, charsIn::read);
@@ -485,13 +485,13 @@ public class IOImplsTest {
 
     private void testReaderCharset(int dataSize) throws Exception {
         char[] chars = randomChars(dataSize, '0', '9');
-        byte[] charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        byte[] charBytes = new String(chars).getBytes(StandardCharsets.UTF_8);
         Reader charsIn = IOKit.newReader(IOKit.newInputStream(charBytes));
         testReader(charsIn, chars, false, false, false);
         assertThrows(IOException.class, charsIn::read);
         // chinese: '\u4e00' - '\u9fff'
         chars = randomChars(dataSize, '\u4e00', '\u4e01');
-        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        charBytes = new String(chars).getBytes(StandardCharsets.UTF_8);
         charsIn = IOKit.newReader(IOKit.newInputStream(charBytes));
         testReader(charsIn, chars, false, false, false);
         assertThrows(IOException.class, charsIn::read);
@@ -500,7 +500,7 @@ public class IOImplsTest {
             chars[i] = '\uD83D';
             chars[i + 1] = '\uDD1E';
         }
-        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        charBytes = new String(chars).getBytes(StandardCharsets.UTF_8);
         charsIn = IOKit.newReader(IOKit.newInputStream(charBytes));
         testReader(charsIn, chars, false, false, false);
         assertThrows(IOException.class, charsIn::read);
@@ -805,14 +805,14 @@ public class IOImplsTest {
     private void testOutputStreamChars(int dataSize) throws Exception {
         CharArrayWriter builder = new CharArrayWriter();
         char[] chars = randomChars(dataSize, '0', '9');
-        byte[] charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        byte[] charBytes = new String(chars).getBytes(StandardCharsets.UTF_8);
         OutputStream out = IOKit.newOutputStream(builder);
         testOutputStream(out, charBytes, false, true);
         assertArrayEquals(builder.toCharArray(), chars);
         // chinese: '\u4e00' - '\u9fff'
         builder.reset();
         chars = randomChars(dataSize, '\u4e00', '\u4e01');
-        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        charBytes = new String(chars).getBytes(StandardCharsets.UTF_8);
         out = IOKit.newOutputStream(builder);
         testOutputStream(out, charBytes, false, true);
         assertArrayEquals(builder.toCharArray(), chars);
@@ -822,7 +822,7 @@ public class IOImplsTest {
             chars[i] = '\uD83D';
             chars[i + 1] = '\uDD1E';
         }
-        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        charBytes = new String(chars).getBytes(StandardCharsets.UTF_8);
         out = IOKit.newOutputStream(builder);
         testOutputStream(out, charBytes, false, true);
         assertArrayEquals(builder.toCharArray(), chars);
@@ -866,8 +866,8 @@ public class IOImplsTest {
                 return this;
             }
         };
-        OutputStream out = IOKit.newOutputStream(appender, CharsKit.UTF_8);
-        out.write("abc".getBytes(CharsKit.UTF_8));
+        OutputStream out = IOKit.newOutputStream(appender, StandardCharsets.UTF_8);
+        out.write("abc".getBytes(StandardCharsets.UTF_8));
         out.flush();
         out.close();
         assertEquals("abc", builder.toString());
@@ -978,14 +978,14 @@ public class IOImplsTest {
     private void testWriterChars(int dataSize) throws Exception {
         BytesBuilder builder = new BytesBuilder();
         char[] chars = randomChars(dataSize, '0', '9');
-        byte[] charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        byte[] charBytes = new String(chars).getBytes(StandardCharsets.UTF_8);
         Writer out = IOKit.newWriter(builder);
         testWriter(out, chars, false, true);
         assertArrayEquals(builder.toByteArray(), charBytes);
         // chinese: '\u4e00' - '\u9fff'
         builder.reset();
         chars = randomChars(dataSize, '\u4e00', '\u4e01');
-        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        charBytes = new String(chars).getBytes(StandardCharsets.UTF_8);
         out = IOKit.newWriter(builder);
         testWriter(out, chars, false, true);
         assertArrayEquals(builder.toByteArray(), charBytes);
@@ -995,7 +995,7 @@ public class IOImplsTest {
             chars[i] = '\uD83D';
             chars[i + 1] = '\uDD1E';
         }
-        charBytes = new String(chars).getBytes(CharsKit.UTF_8);
+        charBytes = new String(chars).getBytes(StandardCharsets.UTF_8);
         out = IOKit.newWriter(builder);
         testWriter(out, chars, false, true);
         assertArrayEquals(builder.toByteArray(), charBytes);
@@ -1234,7 +1234,7 @@ public class IOImplsTest {
             assertThrows(IndexOutOfBoundsException.class, () -> new In().read(new char[1], 0, 2));
         }
         {
-            MRef<Integer> v = MRef.of(0);
+            Var<Integer> v = Var.of(0);
             class Out extends AbstractOutputStream {
 
                 @Override
@@ -1256,7 +1256,7 @@ public class IOImplsTest {
             assertThrows(IndexOutOfBoundsException.class, () -> new Out().write(new byte[1], 0, 2));
         }
         {
-            MRef<Integer> v = MRef.of(0);
+            Var<Integer> v = Var.of(0);
             class Out extends AbstractWriter {
 
                 @Override

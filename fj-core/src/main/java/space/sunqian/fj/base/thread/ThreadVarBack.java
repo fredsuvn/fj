@@ -1,41 +1,69 @@
 package space.sunqian.fj.base.thread;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.ThreadSafe;
 
-import java.util.function.Function;
+import java.util.function.Supplier;
 
 final class ThreadVarBack {
 
-    static <V> @Nonnull ThreadVar<V> of(@Nonnull Function<? super @Nonnull Thread, ? extends V> initializer) {
+    static <T> @Nonnull ThreadVal<T> ofVal(@Nonnull Supplier<? extends T> initializer) {
+        return new ThreadValImpl<>(initializer);
+    }
+
+    static <T> @Nonnull ThreadVal<T> ofVal(T value) {
+        return new ThreadValImpl<>(() -> value);
+    }
+
+    static <T> @Nonnull ThreadVal<T> ofValNull() {
+        return new ThreadValImpl<>(() -> null);
+    }
+
+    static <T> @Nonnull ThreadVar<T> of(@Nonnull Supplier<? extends T> initializer) {
         return new ThreadVarImpl<>(initializer);
     }
 
-    private ThreadVarBack() {
+    static <T> @Nonnull ThreadVar<T> of(T value) {
+        return new ThreadVarImpl<>(() -> value);
     }
 
-    @SuppressWarnings("ClassCanBeRecord")
-    private static final class ThreadVarImpl<V> implements ThreadVar<V> {
+    static <T> @Nonnull ThreadVar<T> ofNull() {
+        return new ThreadVarImpl<>(() -> null);
+    }
 
-        private final @Nonnull ThreadLocal<V> local;
+    @ThreadSafe
+    private static class ThreadValImpl<T> implements ThreadVal<T> {
 
-        private ThreadVarImpl(@Nonnull Function<? super @Nonnull Thread, ? extends V> initializer) {
-            this.local = ThreadLocal.withInitial(() -> initializer.apply(Thread.currentThread()));
+        protected final @Nonnull ThreadLocal<T> local;
+
+        private ThreadValImpl(@Nonnull Supplier<? extends T> initializer) {
+            this.local = ThreadLocal.withInitial(initializer);
         }
 
         @Override
-        public @Nullable V get() {
+        public T get() {
             return local.get();
-        }
-
-        @Override
-        public void set(@Nullable V value) {
-            local.set(value);
         }
 
         @Override
         public void remove() {
             local.remove();
         }
+    }
+
+    @ThreadSafe
+    private static final class ThreadVarImpl<T> extends ThreadValImpl<T> implements ThreadVar<T> {
+
+        private ThreadVarImpl(@Nonnull Supplier<? extends T> initializer) {
+            super(initializer);
+        }
+
+        @Override
+        public void set(T value) {
+            local.set(value);
+        }
+    }
+
+    private ThreadVarBack() {
     }
 }

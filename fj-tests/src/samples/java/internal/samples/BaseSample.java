@@ -8,7 +8,7 @@ import space.sunqian.fj.base.logging.LogKit;
 import space.sunqian.fj.base.logging.ToLog;
 import space.sunqian.fj.base.math.MathKit;
 import space.sunqian.fj.base.number.NumberKit;
-import space.sunqian.fj.base.option.Option;
+import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.base.random.Rng;
 import space.sunqian.fj.base.random.Rog;
 import space.sunqian.fj.base.string.StringKit;
