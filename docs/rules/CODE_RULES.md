@@ -37,7 +37,9 @@ public final class FooKit {
 Expose an interface. Put its implementations in a package-private `XxxBack` class as static factories with private
 implementation classes, put code related to the interface that is not public in `XxxBack` (Java 8 does not allow
 private members in interfaces), and put shared skeleton code in an `AbstractXxx` class. Static factory methods on the
-interface delegate directly to `XxxBack`; the interface carries no creation logic of its own.
+interface delegate directly to `XxxBack`; the interface carries no creation logic of its own. A non-public `AbstractXxx`
+class used for internal implementation does not need to be declared in a separate file; it may be declared inside
+`XxxBack`.
 
 ```java
 public interface Foo {
