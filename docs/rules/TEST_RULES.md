@@ -27,9 +27,9 @@ share one data shape go into a `{ ... }` block, each labeled by a comment, which
 test methods reflects distinct behaviors or substantially different scenarios, not the number of cases. A case whose
 behavior or scenario differs substantially from the others gets its own test method even when the case itself is
 simple. Test methods are named `testXxx`, and related tests may be grouped in a `@Nested` class. A test class has at
-least one `@Test` method, directly or in a `@Nested` class. `@Nested` groups several small and simple units that each
-need only a few short tests; a class whose behavior is non-trivial (many operations, long tests) gets its own test
-class instead of being nested in another test class.
+least one `@Test` or `@ParameterizedTest` method, directly or in a `@Nested` class. `@Nested` groups several small
+and simple units that each need only a few short tests; a class whose behavior is non-trivial (many operations, long
+tests) gets its own test class instead of being nested in another test class.
 
 ```java
 @ParameterizedTest
@@ -212,23 +212,26 @@ public class FooTest {
 
 ### 4.2 Coverage
 
-Coverage must be 100%, enforced by a `jacocoTestCoverageVerification` task so the figure is checked rather than assumed.
-The reporting tool may change — currently JaCoCo — but the requirement does not.
+Coverage must be 100% for every metric in the coverage report, not just one of them, and is checked against the report
+rather than assumed. The reporting tool is not prescribed — currently JaCoCo — and the requirement is independent of
+it.
 
 A public member exists because a caller needs it, never to raise the coverage figure. A member without a real caller is
-deleted; a class that only holds constants is excluded from the coverage task rather than given a method that exists
-only to be covered.
+deleted; a class that only holds constants is excluded from the coverage requirement rather than given a method that
+exists only to be covered.
 
 ### 4.3 Expected exceptions
 
-An `assertThrows` lambda reaches its normal return only when the call does not throw. For every expected-exception
-assertion, add a permissive double that returns normally at that call, so the lambda is fully covered and the tester is
-proven to detect the missing exception.
+An `assertThrows` lambda reaches its normal return only when the call does not throw. A test that verifies a test helper
+or tester detects a missing exception adds a permissive double that returns normally at that call, so the lambda is
+fully covered and the helper is proven to detect the missing exception. An ordinary test of production code does not
+need a permissive double: `assertThrows` already fails when the call does not throw.
 
 ```java
+// inside the tester under test: the invalid bounds must be rejected
 assertThrows(IndexOutOfBoundsException.class, () -> out.write(new byte[10], 2, -1));
 
-// a permissive stream accepts the invalid bounds: the call returns, so this assertion fails
+// a permissive stream accepts the invalid bounds: the call returns, so the tester must fail
 assertThrows(AssertionFailedError.class, () -> IOTester.testOutputStream(permissiveFactory, content, closeable(false)));
 ```
 

@@ -4,6 +4,10 @@ Rules for writing production code in this project.
 
 ## 1. Types, names and format
 
+The rules apply to all code, not only the public API. Non-public types and members may omit the contract description
+from public-facing Javadoc because they are not part of the documented API; all other requirements — naming, nullness,
+annotations, exceptions, formatting and concurrency — apply to them as they do to public code.
+
 ### 1.1 Package and suffix naming
 
 Packages are `space.sunqian.fj.<package>`, and utility classes use the `XxxKit` suffix.
@@ -17,9 +21,9 @@ public final class FooKit {
 
 ### 1.2 Utility classes
 
-A utility class is `public final`, exposes only static methods, and has a private constructor. The private constructor
-is declared last. The same applies to every class that only holds static members: the `final` states that the class is
-not an extension point.
+A utility class is `public final`, exposes only static methods and constants, and has a private constructor. The
+private constructor is declared last. The same applies to every class that only holds static members: the `final`
+states that the class is not an extension point.
 
 ```java
 public final class FooKit {
@@ -208,7 +212,7 @@ implements the service interface. An `FooServiceImplByJ<n>` class is compiled by
 
 ### 2.1 Annotate nullness
 
-Every public parameter and return value whose nullness the member determines carries `@Nonnull` or `@Nullable`. Place the
+Every parameter and return value whose nullness the member determines carries `@Nonnull` or `@Nullable`. Place the
 annotation on the type — before the return type and before each parameter type — not on the method declaration. An
 annotation on its own line above a member without an access modifier — a package-private method, or an interface method
 without an explicit `public` — is allowed, because that is how IDEs format such a declaration. Type
@@ -352,6 +356,12 @@ An annotation on a type or a member is a contract. Callers, tools and implementa
 implementation that cannot honour it is a bug, not a reason to drop the annotation. An annotation on an interface or a
 method binds every implementation and every override. When the contract holds only under a precondition, the precondition
 is part of the contract and is documented with the member.
+
+Semantic annotations — `@Nonnull`, `@Nullable`, `@Immutable`, `@Unmodifiable`, `@ThreadSafe`, `@RetainedParam`,
+`@OutParam` and `@CachedResult` — describe the implementation's contract, not its visibility. Apply them to every
+declaration that satisfies the contract, including package-private and private members. For example, when a public
+declaration annotated with `@CachedResult` delegates to an internal factory, that factory carries `@CachedResult` too;
+do not keep semantic annotations only on the public API.
 
 ```java
 @ThreadSafe
@@ -511,9 +521,34 @@ Describe what a type or member is, not one particular use of it. A `XxxKit` desc
 not for one container it happens to accept, and preconditions of a type belong in that type's Javadoc rather than in
 its utility class.
 
+Javadoc comments are always multiline: the opening `/**` and the closing `*/` each occupy their own line. Do not write
+a one-line `/** ... */` comment.
+
+```java
+/**
+ * Returns the name.
+ */
+```
+
 Refer to a type with `{@link Type}` in prose, not plain text, so that renaming the type updates the documentation as
 well. Do not put `a` or `an` directly before a link, because the article depends on the class name: write
 `a new {@link Foo}` when a new instance is created, and `an instance of {@link Foo}` otherwise.
+
+Javadoc link targets must be visible to the documented API. Do not link a private field, method or other inaccessible
+implementation detail from public or protected Javadoc; link to the public type or member that exposes the behaviour
+instead, or write the implementation detail in prose or `{@code name}` when it is not part of the contract.
+
+```java
+// use a visible API target
+/**
+ * Formats the value using {@link FooFormatter#defaultFormatter()}.
+ */
+
+// avoid linking to a private helper
+/**
+ * Formats the value using {@link #defaultFormatter}.
+ */
+```
 
 In `@param` and `@return`, describe the role of the value, not its type. When the role differs from the class name,
 write the role without a link: for `copyTo(Path target)` write `@param target the target path`, not
@@ -577,7 +612,7 @@ Use tags as needed: `@param`, `@return`, `@throws`, `@implNote`, `@see`. Public 
  * @implNote The lookup is case-sensitive.
  * @see Bar
  */
-public @Nonnull String get(@Nonnull String key);
+public @Nonnull String get(@Nonnull String key) throws IllegalArgumentException;
 ```
 
 ### 5.4 Keep package documentation current
@@ -597,5 +632,5 @@ purpose.
  *     <li>{@link BarKit}: padding helpers.</li>
  * </ul>
  */
-package com.example.text;
+package space.sunqian.fj.text;
 ```

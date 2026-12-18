@@ -63,11 +63,12 @@ Bad - one topic scattered across the message:
 3. The eviction timeout is configurable.
 ```
 
-### 2.2 Number by section
+### 2.2 Number discussion points
 
-Number the sections of the message and the points inside them hierarchically: point 5 in section 2 is 2.5. Number
-whenever a number helps navigation — findings, steps, facts, questions — not only the items I have to decide. Leave a
-line unnumbered only where a number adds nothing.
+Number only the points that matter for the discussion or may be referred to later — findings, questions, decisions,
+steps. Sections and points may be numbered hierarchically (point 5 in section 2 is 2.5) when numbers help navigation,
+but every label must be unique in the message: do not reuse a label under another section. Leave prose,
+examples and details that will not be referenced unnumbered; do not give every line or sentence a number.
 
 ```text
 Good:
@@ -78,10 +79,13 @@ Good:
 ## 2. Observability
 2.1 Log one line per eviction, because silent eviction hides a sizing mistake.
 
-Bad - one flat list with no sections:
-1. Evict on 10 minutes of idleness.
-2. Cap the map at 10 000 entries.
-3. Log one line per eviction.
+Bad - every line numbered, and a label repeats under another section:
+## 1. Eviction
+1.1 Evict on 10 minutes of idleness.
+1.2 Cap the map at 10 000 entries.
+
+## 2. Observability
+1.1 Log one line per eviction.
 ```
 
 ### 2.3 Examples sit inside their point

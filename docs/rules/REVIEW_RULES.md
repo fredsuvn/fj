@@ -195,9 +195,8 @@ public void testJoin() {
 ### 3.1 Severity
 
 Every finding has one of three levels. A documentation defect is graded by whether a caller relies on it: a wrong public
-contract is a blocker, a stale package or project document is a should-fix, a wording problem is a nit. A defect
-introduced or changed by the review is graded at its level; an older defect in a touched file is one level lower and
-marked `legacy`.
+contract is a blocker, a stale package or project document is a should-fix, a wording problem is a nit. A defect is
+graded by its level alone, whether the change introduced it or it already existed in the touched file.
 
 ```text
 Blocker     The Javadoc promises closing; the code never closes the stream
