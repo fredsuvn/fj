@@ -421,11 +421,7 @@ Concrete runtime exceptions are named `XxxException`; add the `Runtime` suffix o
 exception, as in `IORuntimeException`. Every exception declares `serialVersionUID`.
 
 Every exception a method defines as its contract, checked or unchecked, appears in the `throws` clause and in an
-`@throws` tag that states the condition; the signature and the tags list the same types. An unchecked exception that a
-JDK or library call raises only because the caller violated a documented precondition — such as passing {@code null}
-where `@Nonnull` is required or a read-only buffer where a writable one is required — is not part of the method
-contract: document the precondition and leave that incidental exception out of the signature and `@throws`; the caller
-owns the precondition.
+`@throws` tag that states the condition; the signature and the tags list the same types.
 
 ```java
 public class FooException extends FjRuntimeException {
@@ -433,6 +429,29 @@ public class FooException extends FjRuntimeException {
     private static final long serialVersionUID = 1L;
 }
 ```
+
+### 3.2 Precondition violations
+
+A caller violating a documented parameter precondition — passing {@code null} where `@Nonnull` is required, a
+read-only buffer where a writable one is required, or an out-of-range value — may trigger an unexpected unchecked
+exception. Such an exception is not part of the method contract: do not declare it in the `throws` clause or in an
+`@throws` tag. Document the precondition instead; the caller owns it. Exceptions the method deliberately defines as its
+validation contract are covered by 3.1 instead.
+
+```java
+/**
+ * Fills the given byte buffer with the given bytes. The buffer must be writable.
+ *
+ * @param buffer the buffer to fill; must be writable
+ * @param data   the bytes to write
+ */
+public static void fill(@Nonnull ByteBuffer buffer, byte @Nonnull [] data) {
+    buffer.put(data);
+}
+```
+
+Passing a read-only buffer raises `ReadOnlyBufferException`, which is not listed because the writable precondition is
+documented instead.
 
 ## 4. Code style
 
