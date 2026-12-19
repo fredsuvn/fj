@@ -25,6 +25,8 @@ Use the smallest useful number of test classes for the package:
 
 A test covering several classes otherwise uses a name that covers them, such as `FooBarTest`.
 
+A project-wide structural test that checks a convention across packages uses `tests.<module>.GlobalTest`.
+
 ```java
 package tests.core.foo;
 

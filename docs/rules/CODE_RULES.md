@@ -192,22 +192,21 @@ A provider whose implementation differs per JDK feature version selects it on th
 ```java
 public interface FooProvider {
 
-    @Nonnull FooProvider INST = FjLoader.loadImplByJvm(FooProvider.class, 17);
+    @Nonnull FooProvider INST = FjLoader.loadImpl(FooProvider.class, 17);
 
     void run();
 }
 ```
 
 The arguments are the JDK feature versions that have a dedicated implementation. Version 8 is never listed: the
-unsuffixed `FooProviderImpl` is the JDK 8 implementation. At runtime the loader picks the highest listed version that is
-not greater than the running JDK, tries the implementations from that version downwards, and ends with
-`FooProviderImpl`.
-A version whose class is missing or whose constant is not an instance of the provider is skipped, so a broken entry
-degrades to a lower version instead of failing at class initialization.
+unsuffixed `FooProviderImpl` is the JDK 8 implementation. At runtime the loader selects the highest listed version that
+is not greater than the running JDK, or `FooProviderImpl` when none applies. It loads only the selected implementation;
+if that implementation is missing, is not an enum with an `INST` constant, or is not an instance of the provider,
+loading fails with `UnknownTypeException` instead of falling back to a lower version.
 
 Every implementation is an enum with an `INST` constant, named `FooProviderImpl` or `FooProviderImplByJ<n>`, and
 implements the provider interface. An `FooProviderImplByJ<n>` class is compiled by the `compileJava<n>` task with
-`--release n`, so an older JVM cannot load it; the version list therefore states availability, not preference.
+`--release n`. The version list must name exactly the dedicated implementations that exist.
 
 ## 2. Language-level contracts
 
@@ -616,22 +615,53 @@ Use tags as needed: `@param`, `@return`, `@throws`, `@implNote`, `@see`. Public 
 public @Nonnull String get(@Nonnull String key) throws IllegalArgumentException;
 ```
 
-### 5.4 Keep package documentation current
+### 5.4 Package documentation
 
-Package documentation states the package's purpose and types, and preferably illustrates the package with a short
-example — using wording such as "such as", "for example", or an inline code sample. Any change to a package's contents
-updates its `package-info.java` in the same change: adding, removing or renaming a type, or changing the package's
-purpose.
+Every package has a `package-info.java` that briefly states the package's purpose and scope, lists or groups its main
+types, and explains the groups that need it in short sections, typically introduced by an `<h2>` heading. It
+describes the package as a whole rather than repeating the Javadoc of each member.
+
+When a group provides functionality that is uncommon in the community or whose use is not self-explanatory, include a
+short code example in that group's section. A package whose purpose and usage are obvious needs no forced example.
+
+Package documentation follows 5.5: adding, removing or renaming a type, changing the package's purpose, or changing
+behavior illustrated by an example updates its `package-info.java` in the same change.
 
 ```java
 /**
  * Text utilities: helpers for common string operations, such as joining, splitting and padding.
  * <p>
- * Types:
+ * The package contains:
  * <ul>
- *     <li>{@link FooKit}: joining and splitting helpers;</li>
- *     <li>{@link BarKit}: padding helpers.</li>
+ *     <li>joining and splitting: {@link FooKit};</li>
+ *     <li>padding: {@link BarKit}.</li>
  * </ul>
+ *
+ * <h2>Joining and splitting</h2>
+ * <p>
+ * {@link FooKit} joins a sequence of values with a delimiter and splits the result back into parts.
+ *
+ * <pre>{@code
+ * String line = FooKit.join(Arrays.asList("a", "b", "c"), ",");
+ * List<String> parts = FooKit.split(line, ",");
+ * }</pre>
+ *
+ * <h2>Padding</h2>
+ * <p>
+ * {@link BarKit} pads text to a fixed width, such as aligning columns.
+ *
+ * <pre>{@code
+ * String padded = BarKit.pad("value", 8);
+ * }</pre>
+ *
+ * @author sunqian
  */
 package space.sunqian.fj.text;
 ```
+
+### 5.5 Keep documentation current
+
+Every comment, Javadoc sentence, example and document describes the code that actually exists. When a change
+invalidates any of them — an old name, a removed behavior, a changed precondition, or an example that no longer
+compiles or produces the shown result — update it in the same change. A stale comment or example is a defect, not a
+follow-up item.
