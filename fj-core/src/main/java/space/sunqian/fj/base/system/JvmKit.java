@@ -263,8 +263,8 @@ public final class JvmKit {
     }
 
     /**
-     * Returns whether the given method needs a JVM signature, including a signature for its type parameters, parameters
-     * or return type.
+     * Returns whether the given method needs a JVM signature, including a signature for its type parameters,
+     * parameters, return type or generic exception types.
      *
      * @param method the given method
      * @return whether the given method needs a signature for the JVM
@@ -278,8 +278,8 @@ public final class JvmKit {
     }
 
     /**
-     * Returns whether the given constructor needs a JVM signature, including a signature for its type parameters or
-     * parameters.
+     * Returns whether the given constructor needs a JVM signature, including a signature for its type parameters,
+     * parameters or generic exception types.
      *
      * @param constructor the given constructor
      * @return whether the given constructor needs a signature for the JVM
@@ -289,9 +289,18 @@ public final class JvmKit {
     }
 
     private static boolean needSignature(@Nonnull Executable executable) {
+        if (executable.getTypeParameters().length > 0) {
+            return true;
+        }
         Type[] parameters = executable.getGenericParameterTypes();
         for (Type parameter : parameters) {
             if (needSignature(parameter, false)) {
+                return true;
+            }
+        }
+        Type[] exceptionTypes = executable.getGenericExceptionTypes();
+        for (Type exceptionType : exceptionTypes) {
+            if (needSignature(exceptionType, false)) {
                 return true;
             }
         }
@@ -315,8 +324,9 @@ public final class JvmKit {
      * @param type           the given type
      * @param forDeclaration whether the type is a class declaration ({@code true}) or a type use ({@code false})
      * @return the signature of the given type, or {@code null} if the type needs no signature
+     * @throws JvmException if the type cannot be represented
      */
-    public static @Nullable String toSignature(@Nonnull Type type, boolean forDeclaration) {
+    public static @Nullable String toSignature(@Nonnull Type type, boolean forDeclaration) throws JvmException {
         if (!needSignature(type, forDeclaration)) {
             return null;
         }
@@ -346,8 +356,9 @@ public final class JvmKit {
      *
      * @param type the given type
      * @return the class declaration signature of the given type, or {@code null} if the type needs no signature
+     * @throws JvmException if the type cannot be represented
      */
-    public static @Nullable String toSignature(@Nonnull Type type) {
+    public static @Nullable String toSignature(@Nonnull Type type) throws JvmException {
         return toSignature(type, true);
     }
 
@@ -356,8 +367,9 @@ public final class JvmKit {
      *
      * @param field the given field
      * @return the signature of the given field type, or {@code null} if the field type needs no signature
+     * @throws JvmException if the field type cannot be represented
      */
-    public static @Nullable String toSignature(@Nonnull Field field) {
+    public static @Nullable String toSignature(@Nonnull Field field) throws JvmException {
         return toSignature(field.getGenericType(), false);
     }
 
@@ -366,8 +378,9 @@ public final class JvmKit {
      *
      * @param method the given method
      * @return the signature of the given method, or {@code null} if the method needs no signature
+     * @throws JvmException if the method type cannot be represented
      */
-    public static @Nullable String toSignature(@Nonnull Method method) {
+    public static @Nullable String toSignature(@Nonnull Method method) throws JvmException {
         if (!needSignature(method)) {
             return null;
         }
@@ -375,6 +388,7 @@ public final class JvmKit {
         appendSignature(method, appender);
         Type returnType = method.getGenericReturnType();
         appendSignature(returnType, appender);
+        appendThrowsSignature(method, appender);
         return appender.toString();
     }
 
@@ -383,14 +397,16 @@ public final class JvmKit {
      *
      * @param constructor the given constructor
      * @return the signature of the given constructor, or {@code null} if the constructor needs no signature
+     * @throws JvmException if the constructor type cannot be represented
      */
-    public static @Nullable String toSignature(@Nonnull Constructor<?> constructor) {
+    public static @Nullable String toSignature(@Nonnull Constructor<?> constructor) throws JvmException {
         if (!needSignature(constructor)) {
             return null;
         }
         StringBuilder appender = new StringBuilder();
         appendSignature(constructor, appender);
         appender.append('V');
+        appendThrowsSignature(constructor, appender);
         return appender.toString();
     }
 
@@ -404,6 +420,27 @@ public final class JvmKit {
             appendSignature(parameter, appender);
         }
         appender.append(')');
+    }
+
+    private static void appendThrowsSignature(
+        @Nonnull Executable executable,
+        @Nonnull StringBuilder appender
+    ) {
+        Type[] exceptionTypes = executable.getGenericExceptionTypes();
+        boolean needThrows = false;
+        for (Type exceptionType : exceptionTypes) {
+            if (needSignature(exceptionType, false)) {
+                needThrows = true;
+                break;
+            }
+        }
+        if (!needThrows) {
+            return;
+        }
+        for (Type exceptionType : exceptionTypes) {
+            appender.append('^');
+            appendSignature(exceptionType, appender);
+        }
     }
 
     private static void appendSignature(

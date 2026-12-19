@@ -11,6 +11,9 @@ import java.util.function.Supplier;
  * Every thread has its own value. The value for a thread is computed by the given supplier the first time it is
  * accessed in that thread, and is removed when {@link #remove()} is called. A variable created by {@link #ofNull()}
  * instead starts with {@code null} in every thread and has no initializer.
+ * <p>
+ * This interface is thread-safe, but it does not synchronize the initializer: different threads may call the
+ * initializer concurrently on their first access, so the initializer must be safe for concurrent use.
  *
  * <pre>{@code
  * ThreadVar<StringBuilder> builders = ThreadVar.of(() -> new StringBuilder());
@@ -25,7 +28,8 @@ public interface ThreadVar<T> extends ThreadVal<T> {
     /**
      * Returns a new thread variable with the given initializer.
      *
-     * @param initializer the supplier computing the initial value for a thread
+     * @param initializer the supplier computing the initial value for a thread; it may be called concurrently from
+     *                    multiple threads and must be safe for concurrent use
      * @param <T>         the type of the value
      * @return a new thread variable with the given initializer
      */

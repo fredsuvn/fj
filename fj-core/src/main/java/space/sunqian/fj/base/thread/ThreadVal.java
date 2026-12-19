@@ -12,6 +12,9 @@ import java.util.function.Supplier;
  * accessed in that thread. {@link #remove()} discards the current thread's value so the next access computes it again;
  * the value itself cannot be set through this interface.
  * <p>
+ * This interface is thread-safe, but it does not synchronize the initializer: different threads may call the
+ * initializer concurrently on their first access, so the initializer must be safe for concurrent use.
+ * <p>
  * The mutable counterpart is {@link ThreadVar}.
  *
  * <pre>{@code
@@ -27,7 +30,8 @@ public interface ThreadVal<T> {
     /**
      * Returns a new read-only thread value with the given initializer.
      *
-     * @param initializer the supplier computing the initial value for a thread
+     * @param initializer the supplier computing the initial value for a thread; it may be called concurrently from
+     *                    multiple threads and must be safe for concurrent use
      * @param <T>         the type of the value
      * @return a new read-only thread value with the given initializer
      */

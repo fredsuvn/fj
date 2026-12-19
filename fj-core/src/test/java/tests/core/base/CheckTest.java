@@ -1,5 +1,6 @@
 package tests.core.base;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.exception.UnreachableCodeException;
@@ -35,6 +36,10 @@ public class CheckTest {
         assertOffLenThrows(0, 0, Long.MIN_VALUE);
         assertOffLenThrows(1, 0, Long.MIN_VALUE);
         assertOffLenThrows(0, Long.MAX_VALUE, 1);
+        IndexOutOfBoundsException intException = assertThrows(
+            IndexOutOfBoundsException.class, () -> CheckKit.checkOffLen(1, 1, 1)
+        );
+        assertEquals("off=1, len=1, capacity=1", intException.getMessage());
     }
 
     @Test
@@ -57,34 +62,53 @@ public class CheckTest {
         assertStartEndThrows(-1L, 1L, 1L);
         assertStartEndThrows(0L, -1L, 1L);
         assertStartEndThrows(0L, 0L, -1L);
+        IndexOutOfBoundsException intException = assertThrows(
+            IndexOutOfBoundsException.class, () -> CheckKit.checkStartEnd(0, 1, 0)
+        );
+        assertEquals("start=0, end=1, capacity=0", intException.getMessage());
     }
 
-    @Test
-    public void testBooleanChecks() {
-        {
+    @Nested
+    public class BooleanChecksTest {
+
+        @Test
+        public void testCheckArgument() {
             CheckKit.checkArgument(true, "ok");
-            assertEquals("bad", assertThrows(IllegalArgumentException.class,
-                () -> CheckKit.checkArgument(false, "bad")).getMessage());
+            assertEquals("bad", assertThrows(
+                IllegalArgumentException.class, () -> CheckKit.checkArgument(false, "bad")
+            ).getMessage());
         }
-        {
+
+        @Test
+        public void testCheckState() {
             CheckKit.checkState(true, "ok");
-            assertEquals("bad", assertThrows(IllegalStateException.class,
-                () -> CheckKit.checkState(false, "bad")).getMessage());
+            assertEquals("bad", assertThrows(
+                IllegalStateException.class, () -> CheckKit.checkState(false, "bad")
+            ).getMessage());
         }
-        {
+
+        @Test
+        public void testCheckSupported() {
             CheckKit.checkSupported(true, "ok");
-            assertEquals("bad", assertThrows(UnsupportedOperationException.class,
-                () -> CheckKit.checkSupported(false, "bad")).getMessage());
+            assertEquals("bad", assertThrows(
+                UnsupportedOperationException.class, () -> CheckKit.checkSupported(false, "bad")
+            ).getMessage());
         }
-        {
+
+        @Test
+        public void testCheckElement() {
             CheckKit.checkElement(true, "ok");
-            assertEquals("bad", assertThrows(NoSuchElementException.class,
-                () -> CheckKit.checkElement(false, "bad")).getMessage());
+            assertEquals("bad", assertThrows(
+                NoSuchElementException.class, () -> CheckKit.checkElement(false, "bad")
+            ).getMessage());
         }
-        {
+
+        @Test
+        public void testCheckReachable() {
             CheckKit.checkReachable(true, "ok");
-            assertEquals("bad", assertThrows(UnreachableCodeException.class,
-                () -> CheckKit.checkReachable(false, "bad")).getMessage());
+            assertEquals("bad", assertThrows(
+                UnreachableCodeException.class, () -> CheckKit.checkReachable(false, "bad")
+            ).getMessage());
         }
     }
 
@@ -148,6 +172,14 @@ public class CheckTest {
         CheckKit.checkInBounds(1L, 2L, 0L, 2L);
         assertInBoundsThrows(0L, 1L, 0L, 0L);
         assertInBoundsThrows(2L, 1L, 0L, 3L);
+        IndexOutOfBoundsException positionException = assertThrows(
+            IndexOutOfBoundsException.class, () -> CheckKit.checkInBounds(0, 0, 0)
+        );
+        assertEquals("Out of bounds for 0 in [0, 0).", positionException.getMessage());
+        IndexOutOfBoundsException rangeException = assertThrows(
+            IndexOutOfBoundsException.class, () -> CheckKit.checkInBounds(0, 1, 0, 0)
+        );
+        assertEquals("Out of bounds for [0, 1) in [0, 0).", rangeException.getMessage());
     }
 
     private static void assertOffLenThrows(long off, long len, long capacity) {

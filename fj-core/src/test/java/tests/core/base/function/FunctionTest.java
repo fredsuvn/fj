@@ -7,6 +7,8 @@ import space.sunqian.fj.base.function.IntCallable;
 import space.sunqian.fj.base.function.LongCallable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FunctionTest {
@@ -37,5 +39,26 @@ public class FunctionTest {
         DoubleCallable call = () -> 66;
         assertEquals(66.0, call.callAsDouble());
         assertEquals(66.0, call.call().doubleValue());
+    }
+
+    @Test
+    public void testCallableExceptionPropagation() {
+        Exception failure = new Exception("failure");
+        BooleanCallable booleanCallable = () -> {
+            throw failure;
+        };
+        assertSame(failure, assertThrows(Exception.class, booleanCallable::call));
+        IntCallable intCallable = () -> {
+            throw failure;
+        };
+        assertSame(failure, assertThrows(Exception.class, intCallable::call));
+        LongCallable longCallable = () -> {
+            throw failure;
+        };
+        assertSame(failure, assertThrows(Exception.class, longCallable::call));
+        DoubleCallable doubleCallable = () -> {
+            throw failure;
+        };
+        assertSame(failure, assertThrows(Exception.class, doubleCallable::call));
     }
 }

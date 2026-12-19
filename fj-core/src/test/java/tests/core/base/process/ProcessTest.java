@@ -65,6 +65,11 @@ public class ProcessTest {
                 () -> ProcessKit.start(missing.getAbsolutePath(), "argument")
             );
             assertTrue(exception.getCause() instanceof IOException);
+            IORuntimeException stringException = assertThrows(
+                IORuntimeException.class,
+                () -> ProcessKit.start(missing.getAbsolutePath())
+            );
+            assertTrue(stringException.getCause() instanceof IOException);
         }
     }
 

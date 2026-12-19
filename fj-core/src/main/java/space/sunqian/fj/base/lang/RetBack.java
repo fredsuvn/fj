@@ -17,9 +17,6 @@ final class RetBack {
         return new ErrorRet<>(error);
     }
 
-    private RetBack() {
-    }
-
     private static final class ValueRet<T> implements Ret<T> {
 
         private final T value;
@@ -102,5 +99,8 @@ final class RetBack {
         public @Nonnull String toString() {
             return "[err: " + error + "]";
         }
+    }
+
+    private RetBack() {
     }
 }

@@ -2,6 +2,7 @@ package space.sunqian.fj.base.number;
 
 import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.lang.TupleN;
 import space.sunqian.fj.base.thread.ThreadVal;
@@ -54,7 +55,9 @@ final class NumberBack {
         return newFormatter(format::get);
     }
 
-    static @Nonnull NumberFormatter newFormatter(@Nonnull Supplier<? extends @Nonnull NumberFormat> formatSupplier) {
+    static @Nonnull NumberFormatter newFormatter(
+        @Nonnull @RetainedParam Supplier<? extends @Nonnull NumberFormat> formatSupplier
+    ) {
         return new NumberFormatterImpl(formatSupplier);
     }
 
@@ -286,6 +289,7 @@ final class NumberBack {
             Fj.registerGlobalCache(CACHE);
         }
 
+        @CachedResult
         private static @Nonnull NumberFormatter get(
             @Nonnull String pattern, @Nonnull Locale locale
         ) {

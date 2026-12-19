@@ -46,10 +46,12 @@ public class RandomizerTest {
     public void testReset() {
         {
             // no-argument reset uses the next long
-            Randomizer randomizer = Randomizer.of();
+            Random expected = new Random(42L);
+            long seed = expected.nextLong();
+            expected.setSeed(seed);
+            Randomizer randomizer = Randomizer.of(42L);
             randomizer.reset();
-            int value = randomizer.nextInt(0, 10);
-            assertTrue(value >= 0 && value < 10);
+            assertEquals(expected.nextLong(), randomizer.nextLong());
         }
         {
             // long seed

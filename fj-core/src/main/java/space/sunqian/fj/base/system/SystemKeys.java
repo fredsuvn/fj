@@ -144,7 +144,7 @@ public final class SystemKeys {
     /**
      * java.compiler: Name of JIT compiler to use.
      * <p>
-     * This is a standard key.
+     * This is a standard key, but it may be undefined when no compiler is specified.
      */
     public static final @Nonnull String JAVA_COMPILER = "java.compiler";
 

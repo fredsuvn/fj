@@ -2,6 +2,7 @@ package space.sunqian.fj.base.logging;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 
@@ -32,7 +33,7 @@ public interface LazyLog<T> {
      * @param <T>    the type of the given wrapped object
      * @return a new instance of {@link LazyLog} to wrap the given object
      */
-    static <T> @Nonnull LazyLog<T> wrap(@Nullable T origin) {
+    static <T> @Nonnull LazyLog<T> wrap(@Nullable @RetainedParam T origin) {
         return LazyLogBack.wrap(origin);
     }
 
@@ -45,7 +46,9 @@ public interface LazyLog<T> {
      * @param supplier the given {@code toString} supplier
      * @return a new instance of {@link LazyLog} to wrap the given {@code toString} supplier
      */
-    static @Nonnull LazyLog<@Nonnull Supplier<@Nonnull String>> wrap(@Nonnull Supplier<@Nonnull String> supplier) {
+    static @Nonnull LazyLog<@Nonnull Supplier<@Nonnull String>> wrap(
+        @Nonnull @RetainedParam Supplier<@Nonnull String> supplier
+    ) {
         return LazyLogBack.wrap(supplier);
     }
 
@@ -61,6 +64,7 @@ public interface LazyLog<T> {
      *
      * @return the cached string representation of the wrapped value
      */
+    @Override
     @Nonnull
     String toString();
 }

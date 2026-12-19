@@ -9,7 +9,7 @@ import java.lang.reflect.Method;
 import java.time.ZonedDateTime;
 
 /**
- * Skeletal implementation of {@link SimpleLogger}. It filters messages by level, creates a {@link Log} for each
+ * Skeletal implementation of {@link SimpleLogger}. It filters messages by level, creates a new {@link Log} for each
  * accepted message, and passes the log with the invoked log method to {@link #log(Log, Method)}. Subclasses only need
  * to implement {@link #log(Log, Method)} in a thread-safe way.
  *

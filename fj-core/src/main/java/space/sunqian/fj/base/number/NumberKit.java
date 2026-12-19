@@ -72,13 +72,13 @@ public final class NumberKit {
     }
 
     /**
-     * Parses the given char sequence to a {@link Number} by the default formatter. The concrete type is
+     * Parses the given char sequence to a new {@link Number} by the default formatter. The concrete type is
      * {@link BigDecimal} when the text contains a decimal point or an exponent, otherwise it is {@link Integer} for at
      * most 9 digits, {@link Long} for at most 18 digits, and {@link BigInteger} for more digits. A leading sign is not
      * counted as a digit.
      *
      * @param cs the given char sequence
-     * @return a {@link Number} parsed from the given char sequence
+     * @return a new {@link Number} parsed from the given char sequence
      * @throws NumberException if any error occurs during parsing
      */
     public static @Nonnull Number parseNumber(@Nonnull CharSequence cs) throws NumberException {
@@ -93,7 +93,7 @@ public final class NumberKit {
      * @param cs    the given char sequence
      * @param start the specified start index, inclusive
      * @param end   the specified end index, exclusive
-     * @return a {@link Number} parsed from the given char sequence slice
+     * @return a new {@link Number} parsed from the given char sequence slice
      * @throws NumberException if any error occurs during parsing
      */
     public static @Nonnull Number parseNumber(
@@ -180,7 +180,7 @@ public final class NumberKit {
     }
 
     /**
-     * Parses the given string to a {@link BigInteger} by the default formatter.
+     * Parses the given string to a new {@link BigInteger} by the default formatter.
      *
      * @param str the given string
      * @return the parsed big integer
@@ -191,7 +191,7 @@ public final class NumberKit {
     }
 
     /**
-     * Parses the given string to a {@link BigDecimal} by the default formatter.
+     * Parses the given string to a new {@link BigDecimal} by the default formatter.
      *
      * @param str the given string
      * @return the parsed big decimal
@@ -294,7 +294,7 @@ public final class NumberKit {
     }
 
     /**
-     * Converts the given number to a {@link BigInteger} by the default formatter.
+     * Converts the given number to a new {@link BigInteger} by the default formatter.
      *
      * @param num the given number
      * @return the converted big integer
@@ -305,7 +305,7 @@ public final class NumberKit {
     }
 
     /**
-     * Converts the given number to a {@link BigDecimal} by the default formatter.
+     * Converts the given number to a new {@link BigDecimal} by the default formatter.
      *
      * @param num the given number
      * @return the converted big decimal

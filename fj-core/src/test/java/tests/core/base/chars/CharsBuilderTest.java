@@ -53,6 +53,15 @@ public class CharsBuilderTest {
             assertThrows(IndexOutOfBoundsException.class, () -> builder.append(new char[0], 0, 1));
             assertThrows(IndexOutOfBoundsException.class, () -> builder.append("", 0, 1));
             assertThrows(IndexOutOfBoundsException.class, () -> builder.append(StringView.of(""), 0, 1));
+            assertThrows(IndexOutOfBoundsException.class, () -> builder.write(new char[2], -1, 1));
+            assertThrows(IndexOutOfBoundsException.class, () -> builder.write(new char[2], 0, -1));
+            assertThrows(IndexOutOfBoundsException.class, () -> builder.write(new char[2], 3, 0));
+            assertThrows(IndexOutOfBoundsException.class, () -> builder.write("ab", -1, 1));
+            assertThrows(IndexOutOfBoundsException.class, () -> builder.write("ab", 0, -1));
+            assertThrows(IndexOutOfBoundsException.class, () -> builder.append(new char[2], -1, 1));
+            assertThrows(IndexOutOfBoundsException.class, () -> builder.append(new char[2], 0, -1));
+            assertThrows(IndexOutOfBoundsException.class, () -> builder.append(StringView.of("ab"), -1, 1));
+            assertThrows(IndexOutOfBoundsException.class, () -> builder.append(StringView.of("ab"), 0, -1));
         }
         {
             // Special

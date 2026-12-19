@@ -1,5 +1,7 @@
 package space.sunqian.fj.base.lang;
 
+import space.sunqian.annotation.CachedResult;
+import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
@@ -14,10 +16,12 @@ final class OptionBack {
         return new OptionImpl<>(key, value);
     }
 
-    static <K, V> @Nonnull Option<K, V>[] emptyOptions() {
+    @CachedResult
+    static <K, V> @Nonnull Option<K, V> @Nonnull [] emptyOptions() {
         return Fj.as(EMPTY_OPTIONS);
     }
 
+    @Immutable
     private static final class OptionImpl<K, V> implements Option<K, V> {
 
         private final @Nonnull K key;

@@ -41,6 +41,14 @@
  *     <li>{@link DoubleCallable}</li>
  * </ul>
  *
+ * <p>
+ * For example, an indexed function receives the element index together with the element:
+ *
+ * <pre>{@code
+ * IndexedFunction<String, Integer> length = (index, value) -> index + value.length();
+ * int result = length.apply(1, "abc");
+ * }</pre>
+ *
  * @author sunqian
  */
 package space.sunqian.fj.base.function;

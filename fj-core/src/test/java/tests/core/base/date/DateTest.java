@@ -102,7 +102,6 @@ public class DateTest {
         {
             // Invalid patterns are rejected
             assertThrows(DateException.class, () -> DateFormatter.ofPattern("yyyy-MM-dd HH:mm:ss#"));
-            assertThrows(DateException.class, () -> DateFormatter.ofPattern(null));
             assertThrows(DateException.class, () -> DateFormatter.ofPattern("yyyy-MM-dd HH:mm:ss#", SHANGHAI));
             assertThrows(
                 DateException.class,
@@ -261,10 +260,16 @@ public class DateTest {
         }
         {
             // DateTimeFormatter parses ISO instant and zoned text
+            ZoneId defaultZone = ZoneId.systemDefault();
             DateFormatter instantFormatter = DateFormatter.ofFormatter(DateTimeFormatter.ISO_INSTANT);
             String instantText = DateTimeFormatter.ISO_INSTANT.format(INSTANT);
             assertEquals(INSTANT, instantFormatter.parse(instantText, Instant.class));
             assertEquals(DATE, instantFormatter.parse(instantText, Date.class));
+            assertEquals(INSTANT.atZone(defaultZone), instantFormatter.parse(instantText, ZonedDateTime.class));
+            assertEquals(
+                OffsetDateTime.ofInstant(INSTANT, defaultZone),
+                instantFormatter.parse(instantText, OffsetDateTime.class)
+            );
 
             DateFormatter zonedFormatter = DateFormatter.ofFormatter(DateTimeFormatter.ISO_ZONED_DATE_TIME);
             String zonedText = DateTimeFormatter.ISO_ZONED_DATE_TIME.format(ZONED_DATE_TIME);

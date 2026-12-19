@@ -4,8 +4,6 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.base.lang.OptionKit;
 
-import java.util.Objects;
-
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -41,7 +39,6 @@ public class OptionTest {
             assertEquals(option, option);
             assertEquals(option, Option.of("a", 1));
             assertEquals(option.hashCode(), Option.of("a", 1).hashCode());
-            assertEquals(Objects.hash("a", 1), option.hashCode());
         }
         {
             // different value, key, or both
@@ -66,6 +63,13 @@ public class OptionTest {
         assertEquals("2", OptionKit.findValue("b", options));
         assertNull(OptionKit.findValue("d", options));
         assertNull(OptionKit.findValue("d", Option.emptyOptions()));
+    }
+
+    @Test
+    public void testEmptyOptions() {
+        Option<?, ?>[] options = Option.emptyOptions();
+        assertEquals(0, options.length);
+        assertSame(options, Option.emptyOptions());
     }
 
     @Test

@@ -3,6 +3,7 @@ package space.sunqian.fj.base.lang;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
+import space.sunqian.annotation.Unmodifiable;
 import space.sunqian.fj.base.lock.LockerException;
 import space.sunqian.fj.base.lock.SimpleLocker;
 
@@ -57,6 +58,7 @@ final class VarBack {
         }
     }
 
+    @Unmodifiable
     private static final class ValImpl<T> extends AbstractVal<T> {
 
         private final T value;
@@ -102,6 +104,7 @@ final class VarBack {
         }
     }
 
+    @Unmodifiable
     private static final class LazyValImpl<T> extends AbstractVal<T> {
 
         private final @Nonnull Supplier<? extends T> supplier;
@@ -123,6 +126,7 @@ final class VarBack {
     }
 
     @ThreadSafe
+    @Unmodifiable
     private static final class ThreadSafeLazyValImpl<T> extends AbstractVal<T> {
 
         private final @Nonnull Supplier<? extends T> supplier;

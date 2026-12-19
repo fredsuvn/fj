@@ -12,6 +12,9 @@ import java.util.Map;
 /**
  * Utilities for the system and its properties. Each getter reads the corresponding {@link System#getProperty(String)}
  * value when called, so it is not a stored property and reflects changes to the system properties.
+ * <p>
+ * A getter annotated {@code @Nonnull} requires the corresponding standard property to remain defined; clearing it is
+ * outside the contract. Optional properties return {@code null} when absent.
  *
  * @author sunqian
  * @see SystemKeys
@@ -188,9 +191,9 @@ public final class SystemKit {
     /**
      * Returns the value of {@link SystemKeys#JAVA_COMPILER}: Name of JIT compiler to use.
      *
-     * @return the value of {@link SystemKeys#JAVA_COMPILER}
+     * @return the value of {@link SystemKeys#JAVA_COMPILER}, or {@code null} if the property is not set
      */
-    public static @Nonnull String getJavaCompiler() {
+    public static @Nullable String getJavaCompiler() {
         return System.getProperty(SystemKeys.JAVA_COMPILER);
     }
 

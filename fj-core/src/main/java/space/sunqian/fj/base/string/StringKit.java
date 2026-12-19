@@ -736,7 +736,7 @@ public final class StringKit {
     /**
      * Returns {@code true} if the given {@link CharSequence} is enabled, otherwise {@code false}.
      * <p>
-     * A {@link CharSequence} is enabled if it equals, ignoring case, any of the following strings:
+     * An instance of {@link CharSequence} is enabled if it equals, ignoring case, any of the following strings:
      * <ul>
      *     <li>{@code true}</li>
      *     <li>{@code on}</li>
@@ -746,8 +746,8 @@ public final class StringKit {
      *     <li>{@code 1}</li>
      * </ul>
      *
-     * @param cs the given {@link CharSequence} to check
-     * @return {@code true} if the given {@link CharSequence} is enabled, otherwise {@code false}
+     * @param cs the character sequence to check
+     * @return {@code true} if the character sequence is enabled, otherwise {@code false}
      */
     public static boolean isEnabled(@Nonnull CharSequence cs) {
         String str = cs.toString();

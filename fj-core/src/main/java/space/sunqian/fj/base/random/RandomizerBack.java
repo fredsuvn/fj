@@ -2,6 +2,8 @@ package space.sunqian.fj.base.random;
 
 import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.OutParam;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.bytes.BytesKit;
 
@@ -26,7 +28,7 @@ final class RandomizerBack {
         return of(new Random(seed));
     }
 
-    static @Nonnull Randomizer of(@Nonnull Random random) {
+    static @Nonnull Randomizer of(@Nonnull @RetainedParam Random random) {
         return new RandomizerImpl(random);
     }
 
@@ -51,11 +53,11 @@ final class RandomizerBack {
         return new PickerBuilderImpl<>(randomizer);
     }
 
-    static void reset(@Nonnull Random random, long seed) {
+    static void reset(@Nonnull @OutParam Random random, long seed) {
         random.setSeed(seed);
     }
 
-    static void reset(@Nonnull Random random, byte @Nonnull [] seed) {
+    static void reset(@Nonnull @OutParam Random random, byte @Nonnull [] seed) {
         if (random instanceof SecureRandom) {
             ((SecureRandom) random).setSeed(seed);
         } else {
@@ -200,7 +202,7 @@ final class RandomizerBack {
         }
 
         @Override
-        public void nextBytes(byte @Nonnull [] bytes, int off, int len) throws IndexOutOfBoundsException {
+        public void nextBytes(byte @Nonnull @OutParam [] bytes, int off, int len) throws IndexOutOfBoundsException {
             CheckKit.checkOffLen(off, len, bytes.length);
             if (off == 0 && len == bytes.length) {
                 random().nextBytes(bytes);
@@ -214,7 +216,7 @@ final class RandomizerBack {
 
         private final @Nonnull Random random;
 
-        private RandomizerImpl(@Nonnull Random random) {
+        private RandomizerImpl(@Nonnull @RetainedParam Random random) {
             this.random = random;
         }
 
@@ -244,6 +246,10 @@ final class RandomizerBack {
         @Override
         protected @Nonnull ThreadLocalRandom random() {
             return ThreadLocalRandom.current();
+        }
+
+        @Override
+        public void reset() {
         }
 
         @Override
@@ -278,18 +284,20 @@ final class RandomizerBack {
         private final @Nonnull Randomizer randomizer;
         private final @Nonnull List<@Nonnull Weight<T>> weights = new ArrayList<>();
 
-        private PickerBuilderImpl(@Nonnull Randomizer randomizer) {
+        private PickerBuilderImpl(@Nonnull @RetainedParam Randomizer randomizer) {
             this.randomizer = randomizer;
         }
 
         @Override
-        public @Nonnull Randomizer.PickerBuilder<T> weight(long weight, T obj) throws IllegalArgumentException {
+        public @Nonnull Randomizer.PickerBuilder<T> weight(
+            long weight, @RetainedParam T obj
+        ) throws IllegalArgumentException {
             return weight(weight, () -> obj);
         }
 
         @Override
         public @Nonnull Randomizer.PickerBuilder<T> weight(
-            long weight, @Nonnull Supplier<? extends T> supplier
+            long weight, @Nonnull @RetainedParam Supplier<? extends T> supplier
         ) throws IllegalArgumentException {
             CheckKit.checkArgument(weight >= 0, "weight must be non-negative");
             weights.add(new Weight<>(weight, supplier));
@@ -308,7 +316,9 @@ final class RandomizerBack {
         private final @Nonnull List<@Nonnull WeightNode<T>> nodes;
         private final long totalWeight;
 
-        private PickerImpl(@Nonnull Randomizer randomizer, @Nonnull List<@Nonnull Weight<T>> weights) {
+        private PickerImpl(
+            @Nonnull @RetainedParam Randomizer randomizer, @Nonnull List<@Nonnull Weight<T>> weights
+        ) {
             this.randomizer = randomizer;
             List<WeightNode<T>> nodes = new ArrayList<>(weights.size());
             long total = 0;
@@ -347,7 +357,7 @@ final class RandomizerBack {
         private final long weight;
         private final @Nonnull Supplier<? extends T> supplier;
 
-        private Weight(long weight, @Nonnull Supplier<? extends T> supplier) {
+        private Weight(long weight, @Nonnull @RetainedParam Supplier<? extends T> supplier) {
             this.weight = weight;
             this.supplier = supplier;
         }
@@ -358,7 +368,7 @@ final class RandomizerBack {
         private final @Nonnull Supplier<? extends T> supplier;
         private final long to;
 
-        private WeightNode(@Nonnull Supplier<? extends T> supplier, long to) {
+        private WeightNode(@Nonnull @RetainedParam Supplier<? extends T> supplier, long to) {
             this.supplier = supplier;
             this.to = to;
         }

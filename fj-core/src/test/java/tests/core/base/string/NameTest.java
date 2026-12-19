@@ -2,6 +2,7 @@ package tests.core.base.string;
 
 import internal.test.throwing.ThrowingAppender;
 import org.junit.jupiter.api.Test;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 import space.sunqian.fj.base.lang.Range;
 import space.sunqian.fj.base.string.NameFormatException;
 import space.sunqian.fj.base.string.NameFormatter;
@@ -11,8 +12,10 @@ import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class NameTest {
 
@@ -292,19 +295,33 @@ public class NameTest {
     }
 
     @Test
-    public void testException() {
-        assertThrows(NameFormatException.class, () -> {
-            throw new NameFormatException();
+    public void testMapperFailure() {
+        NameFormatter failing = NameFormatter.delimiter("-", (dst, origin, range, index) -> {
+            throw new Exception("failure");
         });
-        assertThrows(NameFormatException.class, () -> {
-            throw new NameFormatException("");
-        });
-        assertThrows(NameFormatException.class, () -> {
-            throw new NameFormatException("", new RuntimeException());
-        });
-        assertThrows(NameFormatException.class, () -> {
-            throw new NameFormatException(new RuntimeException());
-        });
+        NameMapper mapper = NameMapper.between(NameFormatter.lowerCamel(), failing);
+        assertThrows(NameFormatException.class, () -> mapper.map("someName"));
+    }
+
+    @Test
+    public void testExceptionConstructors() {
+        NameFormatException empty = new NameFormatException();
+        assertNull(empty.getMessage());
+        assertNull(empty.getCause());
+        assertTrue(empty instanceof FjRuntimeException);
+
+        NameFormatException message = new NameFormatException("message");
+        assertEquals("message", message.getMessage());
+        assertNull(message.getCause());
+
+        RuntimeException cause = new RuntimeException("cause");
+        NameFormatException messageAndCause = new NameFormatException("message", cause);
+        assertEquals("message", messageAndCause.getMessage());
+        assertSame(cause, messageAndCause.getCause());
+
+        NameFormatException causeOnly = new NameFormatException(cause);
+        assertEquals(cause.toString(), causeOnly.getMessage());
+        assertSame(cause, causeOnly.getCause());
     }
 
     private void assertCamelTokenize(NameFormatter formatter) {

@@ -7,6 +7,7 @@ import space.sunqian.fj.base.thread.ThreadKit;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -52,6 +53,12 @@ public class ThreadTest {
             } finally {
                 Thread.interrupted();
             }
+        }
+        {
+            // invalid and overflowing sleeps are rejected
+            assertThrows(IllegalArgumentException.class, () -> ThreadKit.sleep(-1L));
+            assertThrows(IllegalArgumentException.class, () -> ThreadKit.sleep(Duration.ofMillis(-1)));
+            assertThrows(ArithmeticException.class, () -> ThreadKit.sleep(Duration.ofSeconds(Long.MAX_VALUE)));
         }
     }
 }

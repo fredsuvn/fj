@@ -113,12 +113,12 @@ public final class FjLoader {
 
     /**
      * This method is used to load the given objects. If the object is {@link Class}, loads it to an instance, else
-     * loads the object itself. The {@code null} elements and {@code null} instanced (if loading fails) will be
+     * loads the object itself. The {@code null} elements and {@code null} instances (when loading fails) will be
      * ignored.
      * <p>
      * This is a lib-internal method.
      *
-     * @param classesOrInstances the objects array that need to be loaded
+     * @param classesOrInstances the array of classes or instances to load
      * @param <T>                the type of the instances
      * @return the instances
      */

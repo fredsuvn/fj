@@ -1,11 +1,15 @@
 package space.sunqian.fj.base.string;
 
 import space.sunqian.annotation.CachedResult;
+import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.OutParam;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.lang.Range;
 import space.sunqian.fj.collect.ArrayKit;
 
+import java.util.Arrays;
 import java.util.Locale;
 
 final class NameFormatterBack {
@@ -39,6 +43,8 @@ final class NameFormatterBack {
         return SimpleAppender.INST;
     }
 
+    @Immutable
+    @ThreadSafe
     private static final class CamelCaseFormatter implements NameFormatter {
 
         private static final int LOWER = 1;
@@ -61,11 +67,12 @@ final class NameFormatterBack {
             if (len == 1) {
                 return new Range[]{Range.of(0, 1)};
             }
-            int size = 1;
+            Range[] spans = new Range[len];
+            int size = 0;
             int start = 0;
             int i = 1;
             int t1 = charType(name.charAt(0));
-            while (i < name.length()) {
+            while (i < len) {
                 int t2 = charType(name.charAt(i));
                 if (t1 == t2) {
                     i++;
@@ -78,57 +85,25 @@ final class NameFormatterBack {
                         i++;
                         t1 = t2;
                         continue;
-                    } else {
-                        // AAa: split as A + Aa
-                        start = i - 1;
                     }
+                    // AAa: split as A + Aa
+                    spans[size++] = Range.of(start, i - 1);
+                    start = i - 1;
                 } else {
-                    // others start from current char
-                    start = i;
-                }
-                // others add one word
-                size++;
-                i++;
-                t1 = t2;
-            }
-            Range[] spans = new Range[size];
-            start = 0;
-            i = 1;
-            int wi = 0;
-            t1 = charType(name.charAt(0));
-            while (i < name.length()) {
-                int t2 = charType(name.charAt(i));
-                if (t1 == t2) {
-                    i++;
-                    continue;
-                }
-                // Aa: check AAa and aAa
-                if (t1 == UPPER && t2 == LOWER) {
-                    if (start == i - 1) {
-                        // Aa: one word
-                        i++;
-                        t1 = t2;
-                        continue;
-                    } else {
-                        // AAa: split as A + Aa
-                        spans[wi++] = Range.of(start, i - 1);
-                        start = i - 1;
-                    }
-                } else {
-                    // others start from current char
-                    spans[wi++] = Range.of(start, i);
+                    // others start from current char and add one word
+                    spans[size++] = Range.of(start, i);
                     start = i;
                 }
                 i++;
                 t1 = t2;
             }
-            spans[wi] = Range.of(start, name.length());
-            return spans;
+            spans[size++] = Range.of(start, len);
+            return size == spans.length ? spans : Arrays.copyOf(spans, size);
         }
 
         @Override
         public void format(
-            @Nonnull CharSequence @Nonnull [] words, @Nonnull Appendable dst
+            @Nonnull CharSequence @Nonnull [] words, @Nonnull @OutParam Appendable dst
         ) throws NameFormatException {
             if (words.length == 0) {
                 return;
@@ -141,7 +116,7 @@ final class NameFormatterBack {
         }
 
         private void format0(
-            @Nonnull CharSequence @Nonnull [] words, @Nonnull Appendable dst
+            @Nonnull CharSequence @Nonnull [] words, @Nonnull @OutParam Appendable dst
         ) throws Exception {
             CharSequence first = words[0];
             appendFirstWord(dst, first, Range.of(0, first.length()));
@@ -156,7 +131,7 @@ final class NameFormatterBack {
         public void format(
             @Nonnull CharSequence origin,
             @Nonnull Range @Nonnull [] wordSpans,
-            @Nonnull Appendable dst
+            @Nonnull @OutParam Appendable dst
         ) throws NameFormatException {
             if (wordSpans.length == 0) {
                 return;
@@ -171,7 +146,7 @@ final class NameFormatterBack {
         private void format0(
             @Nonnull CharSequence originalName,
             @Nonnull Range @Nonnull [] wordSpans,
-            @Nonnull Appendable dst
+            @Nonnull @OutParam Appendable dst
         ) throws Exception {
             Range first = wordSpans[0];
             appendFirstWord(dst, originalName, first);
@@ -183,12 +158,12 @@ final class NameFormatterBack {
         }
 
         private void appendFirstWord(
-            @Nonnull Appendable dst, @Nonnull CharSequence str, @Nonnull Range range
+            @Nonnull @OutParam Appendable dst, @Nonnull CharSequence str, @Nonnull Range range
         ) throws Exception {
             if (range.isEmpty()) {
                 return;
             }
-            if (isAllUpper(str, range)) {
+            if (isAcronym(str, range)) {
                 dst.append(str, range.startIndex(), range.endIndex());
                 return;
             }
@@ -204,12 +179,12 @@ final class NameFormatterBack {
         }
 
         private void appendWord(
-            @Nonnull Appendable dst, @Nonnull CharSequence str, @Nonnull Range range
+            @Nonnull @OutParam Appendable dst, @Nonnull CharSequence str, @Nonnull Range range
         ) throws Exception {
             if (range.isEmpty()) {
                 return;
             }
-            if (isAllUpper(str, range)) {
+            if (isAcronym(str, range)) {
                 dst.append(str, range.startIndex(), range.endIndex());
                 return;
             }
@@ -220,7 +195,7 @@ final class NameFormatterBack {
             dst.append(str, range.startIndex() + 1, range.endIndex());
         }
 
-        private boolean isAllUpper(@Nonnull CharSequence str, @Nonnull Range range) {
+        private boolean isAcronym(@Nonnull CharSequence str, @Nonnull Range range) {
             if (range.length() < 2) {
                 return false;
             }
@@ -288,7 +263,7 @@ final class NameFormatterBack {
 
         @Override
         public void format(
-            @Nonnull CharSequence @Nonnull [] words, @Nonnull Appendable dst
+            @Nonnull CharSequence @Nonnull [] words, @Nonnull @OutParam Appendable dst
         ) throws NameFormatException {
             if (words.length == 0) {
                 return;
@@ -301,7 +276,7 @@ final class NameFormatterBack {
         }
 
         private void format0(
-            @Nonnull CharSequence @Nonnull [] words, @Nonnull Appendable dst
+            @Nonnull CharSequence @Nonnull [] words, @Nonnull @OutParam Appendable dst
         ) throws Exception {
             appender.append(dst, words[0], 0);
             for (int i = 1; i < words.length; i++) {
@@ -314,7 +289,7 @@ final class NameFormatterBack {
         public void format(
             @Nonnull CharSequence origin,
             @Nonnull Range @Nonnull [] wordSpans,
-            @Nonnull Appendable dst
+            @Nonnull @OutParam Appendable dst
         ) throws NameFormatException {
             if (wordSpans.length == 0) {
                 return;
@@ -329,7 +304,7 @@ final class NameFormatterBack {
         private void format0(
             @Nonnull CharSequence originalName,
             @Nonnull Range @Nonnull [] wordSpans,
-            @Nonnull Appendable dst
+            @Nonnull @OutParam Appendable dst
         ) throws Exception {
             if (wordSpans.length == 1) {
                 appender.append(dst, originalName, wordSpans[0], 0);
@@ -343,6 +318,8 @@ final class NameFormatterBack {
         }
     }
 
+    @Immutable
+    @ThreadSafe
     private static final class FileNamingFormatter implements NameFormatter {
 
         private static final @Nonnull NameFormatter.Appender APPENDER = simpleAppender();
@@ -361,7 +338,7 @@ final class NameFormatterBack {
 
         @Override
         public void format(
-            @Nonnull CharSequence @Nonnull [] words, @Nonnull Appendable dst
+            @Nonnull CharSequence @Nonnull [] words, @Nonnull @OutParam Appendable dst
         ) throws NameFormatException {
             if (words.length == 0) {
                 return;
@@ -374,7 +351,7 @@ final class NameFormatterBack {
         }
 
         private void format0(
-            @Nonnull CharSequence @Nonnull [] words, @Nonnull Appendable dst
+            @Nonnull CharSequence @Nonnull [] words, @Nonnull @OutParam Appendable dst
         ) throws Exception {
             if (words.length == 1) {
                 CharSequence first = words[0];
@@ -401,7 +378,7 @@ final class NameFormatterBack {
         public void format(
             @Nonnull CharSequence origin,
             @Nonnull Range @Nonnull [] wordSpans,
-            @Nonnull Appendable dst
+            @Nonnull @OutParam Appendable dst
         ) throws NameFormatException {
             if (wordSpans.length == 0) {
                 return;
@@ -416,7 +393,7 @@ final class NameFormatterBack {
         private void format0(
             @Nonnull CharSequence originalName,
             @Nonnull Range @Nonnull [] wordSpans,
-            @Nonnull Appendable dst
+            @Nonnull @OutParam Appendable dst
         ) throws Exception {
             if (wordSpans.length == 1) {
                 Range first = wordSpans[0];
@@ -440,25 +417,29 @@ final class NameFormatterBack {
         }
     }
 
+    @Immutable
+    @ThreadSafe
     enum SimpleAppender implements NameFormatter.Appender {
 
         INST;
 
         @Override
         public void append(
-            @Nonnull Appendable dst, @Nonnull CharSequence origin, @Nonnull Range range, int index
+            @Nonnull @OutParam Appendable dst, @Nonnull CharSequence origin, @Nonnull Range range, int index
         ) throws Exception {
             dst.append(origin, range.startIndex(), range.endIndex());
         }
     }
 
+    @Immutable
+    @ThreadSafe
     enum LowerAppender implements NameFormatter.Appender {
 
         INST;
 
         @Override
         public void append(
-            @Nonnull Appendable dst, @Nonnull CharSequence origin, @Nonnull Range range, int index
+            @Nonnull @OutParam Appendable dst, @Nonnull CharSequence origin, @Nonnull Range range, int index
         ) throws Exception {
             dst.append(
                 origin.subSequence(range.startIndex(), range.endIndex()).toString().toLowerCase(Locale.ROOT)
@@ -466,13 +447,15 @@ final class NameFormatterBack {
         }
     }
 
+    @Immutable
+    @ThreadSafe
     enum UpperAppender implements NameFormatter.Appender {
 
         INST;
 
         @Override
         public void append(
-            @Nonnull Appendable dst, @Nonnull CharSequence origin, @Nonnull Range range, int index
+            @Nonnull @OutParam Appendable dst, @Nonnull CharSequence origin, @Nonnull Range range, int index
         ) throws Exception {
             dst.append(
                 origin.subSequence(range.startIndex(), range.endIndex()).toString().toUpperCase(Locale.ROOT)

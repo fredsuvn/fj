@@ -1,6 +1,7 @@
 package space.sunqian.fj.base.random;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.OutParam;
 import space.sunqian.fj.base.FjLoader;
 
 import java.util.Random;
@@ -14,7 +15,7 @@ interface RandomProvider {
     @Nonnull
     RandomProvider INST = FjLoader.loadImpl(RandomProvider.class, 17);
 
-    int nextInt(@Nonnull Random random, int startInclusive, int endExclusive);
+    int nextInt(@Nonnull @OutParam Random random, int startInclusive, int endExclusive);
 
-    long nextLong(@Nonnull Random random, long startInclusive, long endExclusive);
+    long nextLong(@Nonnull @OutParam Random random, long startInclusive, long endExclusive);
 }

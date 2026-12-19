@@ -2,6 +2,8 @@ package space.sunqian.fj.base.random;
 
 import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.OutParam;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.bytes.BytesKit;
 
@@ -49,20 +51,20 @@ public interface Randomizer extends IntSupplier, LongSupplier, DoubleSupplier {
     }
 
     /**
-     * Returns a {@link Randomizer} instance based on the specified {@link Random}.
+     * Returns a new {@link Randomizer} based on the specified {@link Random}.
      *
-     * @param random the specified {@link Random}
-     * @return a {@link Randomizer} instance based on the specified {@link Random}
+     * @param random the specified random generator
+     * @return a new {@link Randomizer} based on the specified random generator
      */
-    static @Nonnull Randomizer of(@Nonnull Random random) {
+    static @Nonnull Randomizer of(@Nonnull @RetainedParam Random random) {
         return RandomizerBack.of(random);
     }
 
     /**
-     * Returns a {@link Randomizer} instance based on the {@link ThreadLocalRandom}, and it is thread-safe and its
-     * {@link #reset()}, {@link #reset(long)} and {@link #reset(byte[])} have no effect.
+     * Returns an instance of {@link Randomizer} based on the {@link ThreadLocalRandom}, and it is thread-safe and
+     * its {@link #reset()}, {@link #reset(long)} and {@link #reset(byte[])} have no effect.
      *
-     * @return a {@link Randomizer} instance based on the {@link ThreadLocalRandom}
+     * @return an instance of {@link Randomizer} based on the {@link ThreadLocalRandom}
      */
     @CachedResult
     static @Nonnull Randomizer threadLocal() {
@@ -81,7 +83,7 @@ public interface Randomizer extends IntSupplier, LongSupplier, DoubleSupplier {
     }
 
     /**
-     * Returns a {@link Randomizer} instance based on the {@link SecureRandom} with the specified random algorithm. This
+     * Returns a new {@link Randomizer} based on the {@link SecureRandom} with the specified random algorithm. This
      * method is equivalent to:
      * <pre>{@code
      * try {
@@ -93,7 +95,7 @@ public interface Randomizer extends IntSupplier, LongSupplier, DoubleSupplier {
      * }</pre>
      *
      * @param algorithm the specified random algorithm
-     * @return a {@link Randomizer} instance based on the {@link SecureRandom} with the specified random algorithm
+     * @return a new {@link Randomizer} based on the {@link SecureRandom} with the specified random algorithm
      * @throws UnsupportedOperationException if the specified algorithm is unsupported
      * @see SecureRandom#getInstance(String)
      */
@@ -138,7 +140,7 @@ public interface Randomizer extends IntSupplier, LongSupplier, DoubleSupplier {
      * {@link SecureRandom#setSeed(byte[])}, which supplements the existing seed rather than replacing it. For any other
      * {@link Random}-backed {@link Randomizer}, the bytes are converted with {@link BytesKit#bytesToLong(byte[])}: only
      * the last up to eight bytes are used, in big-endian order, and an empty array is equivalent to the seed {@code 0}.
-     * An {@link Randomizer} from {@link #threadLocal()} ignores this call.
+     * The {@link Randomizer} from {@link #threadLocal()} ignores this call.
      *
      * @param seed the specified seed
      */
@@ -249,21 +251,23 @@ public interface Randomizer extends IntSupplier, LongSupplier, DoubleSupplier {
     /**
      * Fills the specified byte array with random bytes.
      *
-     * @param bytes the specified byte array
+     * @param bytes the specified byte array to fill
      */
-    default void nextBytes(byte @Nonnull [] bytes) {
+    default void nextBytes(byte @Nonnull @OutParam [] bytes) {
         nextBytes(bytes, 0, bytes.length);
     }
 
     /**
      * Fills the specified byte array with {@code len} random bytes, starting at the specified offset.
      *
-     * @param bytes the specified byte array
+     * @param bytes the specified byte array to fill
      * @param off   the specified offset
      * @param len   the number of bytes to fill
      * @throws IndexOutOfBoundsException if {@code off < 0} or {@code len < 0} or {@code off + len > bytes.length}
      */
-    default void nextBytes(byte @Nonnull [] bytes, int off, int len) throws IndexOutOfBoundsException {
+    default void nextBytes(
+        byte @Nonnull @OutParam [] bytes, int off, int len
+    ) throws IndexOutOfBoundsException {
         CheckKit.checkOffLen(off, len, bytes.length);
         int i = off;
         int end = off + len;
@@ -281,11 +285,12 @@ public interface Randomizer extends IntSupplier, LongSupplier, DoubleSupplier {
     }
 
     /**
-     * Fills the specified byte buffer with random bytes. The buffer's position increments by the actual filled number.
+     * Fills the specified byte buffer with random bytes. The buffer must be writable. The buffer's position increments
+     * by the actual filled number.
      *
-     * @param bytes the specified byte buffer
+     * @param bytes the specified writable byte buffer
      */
-    default void nextBytes(@Nonnull ByteBuffer bytes) {
+    default void nextBytes(@Nonnull @OutParam ByteBuffer bytes) {
         int remaining = bytes.remaining();
         if (bytes.hasArray()) {
             nextBytes(bytes.array(), bytes.arrayOffset() + bytes.position(), remaining);
@@ -594,7 +599,7 @@ public interface Randomizer extends IntSupplier, LongSupplier, DoubleSupplier {
          * @throws IllegalArgumentException if {@code weight < 0}
          */
         @Nonnull
-        PickerBuilder<T> weight(long weight, T obj) throws IllegalArgumentException;
+        PickerBuilder<T> weight(long weight, @RetainedParam T obj) throws IllegalArgumentException;
 
         /**
          * Add a weight and its corresponding supplier. A zero weight is allowed; the supplier is never called.
@@ -606,7 +611,7 @@ public interface Randomizer extends IntSupplier, LongSupplier, DoubleSupplier {
          */
         @Nonnull
         PickerBuilder<T> weight(
-            long weight, @Nonnull Supplier<? extends T> supplier
+            long weight, @Nonnull @RetainedParam Supplier<? extends T> supplier
         ) throws IllegalArgumentException;
 
         /**

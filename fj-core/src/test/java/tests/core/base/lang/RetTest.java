@@ -6,6 +6,7 @@ import space.sunqian.fj.base.lang.Ret;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class RetTest {
@@ -25,6 +26,22 @@ public class RetTest {
         assertThrows(WrappedException.class, ret::get);
         assertEquals("fallback", ret.get(e -> "fallback"));
         assertEquals("[err: " + error + "]", ret.toString());
+    }
+
+    @Test
+    public void testThrowableAsValue() {
+        IllegalStateException throwable = new IllegalStateException("value");
+        Ret<IllegalStateException> ret = Ret.of(throwable);
+        assertEquals(throwable, ret.get());
+        assertEquals("[" + throwable + "]", ret.toString());
+    }
+
+    @Test
+    public void testNullValue() {
+        Ret<Object> ret = Ret.of(null);
+        assertNull(ret.get());
+        assertNull(ret.get(error -> "fallback"));
+        assertEquals("[null]", ret.toString());
     }
 
     @Test

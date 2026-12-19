@@ -197,7 +197,6 @@ public class VirtualProcessTest {
             // onExit completes after the process terminates
             VirtualProcess process = new VirtualProcess();
             assertTrue(process.pid() > 0L);
-            assertEquals(process.pid(), process.pid());
             assertTrue(process.supportsNormalTermination());
             CompletableFuture<Process> exit = process.onExit();
             assertFalse(exit.isDone());

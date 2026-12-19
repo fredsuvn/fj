@@ -1,16 +1,19 @@
 package space.sunqian.fj.base.string;
 
+import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.lang.Range;
 import space.sunqian.fj.base.lang.Slice;
 
 /**
- * A slice of a {@link String}, defined by a start index inclusive and an end index exclusive. The slice keeps a
- * reference to the original string; because {@link String} is immutable, the content of the slice never changes.
+ * A slice of the {@link String} type, defined by a start index inclusive and an end index exclusive. The slice
+ * keeps a reference to the original string; because {@link String} is immutable, the content of the slice never
+ * changes.
  *
  * @author sunqian
  */
+@Immutable
 public final class StringSlice implements Slice<String> {
 
     /**
@@ -70,9 +73,9 @@ public final class StringSlice implements Slice<String> {
     }
 
     /**
-     * Returns the content of this slice as a {@link String}.
+     * Returns the content of this slice as a new {@link String}.
      *
-     * @return the content of this slice as a {@link String}
+     * @return the content of this slice as a new {@link String}
      */
     public @Nonnull String asString() {
         return string.substring(startIndex, endIndex);

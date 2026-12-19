@@ -19,7 +19,7 @@ public final class ThreadKit {
      * @throws WaitException            if the current thread is interrupted
      * @throws IllegalArgumentException if {@code millis} is negative
      */
-    public static void sleep(long millis) throws WaitException {
+    public static void sleep(long millis) throws WaitException, IllegalArgumentException {
         try {
             Thread.sleep(millis);
         } catch (InterruptedException e) {
@@ -38,7 +38,9 @@ public final class ThreadKit {
      * @throws IllegalArgumentException if {@code duration} is negative
      * @throws ArithmeticException      if the duration cannot be represented in milliseconds
      */
-    public static void sleep(@Nonnull Duration duration) throws WaitException {
+    public static void sleep(
+        @Nonnull Duration duration
+    ) throws WaitException, IllegalArgumentException, ArithmeticException {
         long millis = duration.toMillis();
         int nanos = duration.getNano() % 1_000_000;
         try {

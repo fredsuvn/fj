@@ -46,6 +46,12 @@ public class CharsTest {
         // Test charset lookup
         assertEquals(StandardCharsets.UTF_8, CharsKit.toCharset(StandardCharsets.UTF_8.name()));
         assertNull(CharsKit.toCharset("unknown-charset"));
+        assertEquals(Charset.defaultCharset(), CharsKit.jvmCharset());
+        Charset nativeCharset = CharsKit.nativeCharset();
+        assertEquals(
+            nativeCharset == null ? Charset.defaultCharset() : nativeCharset,
+            CharsKit.localCharset()
+        );
         assertNotNull(CharsKit.localCharset());
 
         // Test native charset
@@ -53,12 +59,9 @@ public class CharsTest {
     }
 
     private void testNativeCharset() throws Exception {
-        Charset nativeCharset = CharsKit.nativeCharset();
+        assertEquals(expectedNativeCharset(), CharsKit.nativeCharset());
         String nativesClassName = CharsKit.class.getName() + "$Natives";
         Class<?> nativesClass = Class.forName(nativesClassName);
-        Field nc = nativesClass.getDeclaredField("NATIVE_CHARSET");
-        nc.setAccessible(true);
-        assertEquals(nativeCharset, nc.get(null));
 
         Charset fileCharset = CharsKit.toCharset(System.getProperty(SystemKeys.FILE_ENCODING));
         Method search = nativesClass.getDeclaredMethod("search", String[].class);
@@ -76,6 +79,22 @@ public class CharsTest {
                 System.setProperty(property, previous);
             }
         }
+    }
+
+    private static Charset expectedNativeCharset() {
+        String[] propertyNames = {SystemKeys.NATIVE_ENCODING, "sun.jnu.encoding", SystemKeys.FILE_ENCODING};
+        for (String propertyName : propertyNames) {
+            String property = System.getProperty(propertyName);
+            if (property == null) {
+                continue;
+            }
+            try {
+                return Charset.forName(property);
+            } catch (RuntimeException ignored) {
+                // an invalid property value falls through to the next key
+            }
+        }
+        return null;
     }
 
     @Test

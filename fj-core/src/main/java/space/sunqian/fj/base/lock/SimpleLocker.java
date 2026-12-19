@@ -5,6 +5,7 @@ import space.sunqian.annotation.ThreadSafe;
 
 import java.time.Duration;
 import java.util.concurrent.Callable;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
@@ -42,7 +43,7 @@ public interface SimpleLocker {
     }
 
     /**
-     * Creates a new independent {@link SimpleLocker} based on {@link java.util.concurrent.locks.ReentrantLock}.
+     * Creates a new independent {@link SimpleLocker} based on {@link ReentrantLock}.
      * <p>
      * The returned {@link SimpleLocker} is reentrant and supports timeouts but does not support read locks.
      *

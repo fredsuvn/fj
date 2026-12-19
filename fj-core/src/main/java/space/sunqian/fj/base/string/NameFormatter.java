@@ -2,7 +2,10 @@ package space.sunqian.fj.base.string;
 
 import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.OutParam;
 import space.sunqian.fj.base.lang.Range;
+
+import java.util.Locale;
 
 /**
  * Name formatter, which is used to parse or format a given name. A name formatter represents a formatting scheme, such
@@ -80,7 +83,7 @@ public interface NameFormatter {
      * {@code some-name}, {@code SOME_NAME}).
      * <p>
      * The delimiter is captured as a string when the formatter is created; later changes to the given
-     * {@link CharSequence} do not affect the formatter. Words are converted with {@link java.util.Locale#ROOT}.
+     * {@link CharSequence} do not affect the formatter. Words are converted with {@link Locale#ROOT}.
      *
      * @param delimiter the specified delimiter
      * @param lower     {@code true} to convert each word to lower case, {@code false} to upper case
@@ -186,7 +189,7 @@ public interface NameFormatter {
      */
     void format(
         @Nonnull CharSequence @Nonnull [] words,
-        @Nonnull Appendable dst
+        @Nonnull @OutParam Appendable dst
     ) throws NameFormatException;
 
     /**
@@ -219,7 +222,7 @@ public interface NameFormatter {
     void format(
         @Nonnull CharSequence origin,
         @Nonnull Range @Nonnull [] wordSpans,
-        @Nonnull Appendable dst
+        @Nonnull @OutParam Appendable dst
     ) throws NameFormatException;
 
     /**
@@ -240,7 +243,9 @@ public interface NameFormatter {
 
     /**
      * Appender for appending each word into the specified {@link Appendable}. A word may be given directly as a
-     * {@link CharSequence} or as a {@link Range} within the original name.
+     * character sequence ({@link CharSequence}) or as a range ({@link Range}) within the original name.
+     *
+     * @author sunqian
      */
     interface Appender {
 
@@ -248,13 +253,13 @@ public interface NameFormatter {
          * Appends the given word into the specified {@link Appendable}. The default implementation delegates to
          * {@link #append(Appendable, CharSequence, Range, int)} with the range {@code [0, word.length())}.
          *
-         * @param dst   the specified {@link Appendable}
+         * @param dst   the destination appendable
          * @param word  the word to append
          * @param index the index of the word in the formatted words
          * @throws Exception if failed to append
          */
         default void append(
-            @Nonnull Appendable dst,
+            @Nonnull @OutParam Appendable dst,
             @Nonnull CharSequence word,
             int index
         ) throws Exception {
@@ -265,14 +270,14 @@ public interface NameFormatter {
          * Appends the word into the specified {@link Appendable}. The word is specified by the given range that defines
          * the word within the given original name.
          *
-         * @param dst    the specified {@link Appendable}
+         * @param dst    the destination appendable
          * @param origin the given original name where the word range is derived
          * @param range  the range that defines the word within the given original name
          * @param index  the index of the word in the returned array of {@link #tokenize(CharSequence)}
          * @throws Exception if failed to append
          */
         void append(
-            @Nonnull Appendable dst,
+            @Nonnull @OutParam Appendable dst,
             @Nonnull CharSequence origin,
             @Nonnull Range range,
             int index

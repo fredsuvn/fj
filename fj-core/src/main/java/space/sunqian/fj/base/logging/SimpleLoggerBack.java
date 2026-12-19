@@ -2,6 +2,7 @@ package space.sunqian.fj.base.logging;
 
 import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.date.DateKit;
@@ -24,7 +25,7 @@ final class SimpleLoggerBack {
     }
 
     static @Nonnull SimpleLogger newLogger(
-        @Nonnull SimpleLogger.Level level, @Nonnull Appendable appendable
+        @Nonnull SimpleLogger.Level level, @Nonnull @RetainedParam Appendable appendable
     ) {
         return new SimpleLoggerImpl(level, appendable);
     }
@@ -32,8 +33,8 @@ final class SimpleLoggerBack {
     static @Nonnull SimpleLogger.Log newLog(
         @Nonnull ZonedDateTime timestamp,
         @Nonnull SimpleLogger.Level level,
-        @Nonnull Object[] message,
-        @Nonnull StackTraceElement[] stackTrace,
+        Object @Nonnull @RetainedParam [] message,
+        @Nonnull StackTraceElement @Nonnull @RetainedParam [] stackTrace,
         @Nonnull Thread thread
     ) {
         return new LogImpl(timestamp, level, message, stackTrace, thread);
@@ -71,7 +72,9 @@ final class SimpleLoggerBack {
         private final @Nonnull Appendable appendable;
         private final @Nonnull SimpleLocker locker = SimpleLocker.newMonitor();
 
-        private SimpleLoggerImpl(@Nonnull SimpleLogger.Level level, @Nonnull Appendable appendable) {
+        private SimpleLoggerImpl(
+            @Nonnull SimpleLogger.Level level, @Nonnull @RetainedParam Appendable appendable
+        ) {
             super(level);
             this.appendable = appendable;
         }
@@ -135,7 +138,7 @@ final class SimpleLoggerBack {
 
         private @Nonnull StackTraceElement getCallerTrace(
             @Nonnull Method method,
-            @Nonnull StackTraceElement[] stackElements
+            @Nonnull StackTraceElement @Nonnull [] stackElements
         ) {
             StackTraceElement caller = TraceKit.findCallerFrame(method, stackElements);
             return Fj.nonnull(caller, SimpleLogger.EMPTY_FRAME);
@@ -146,15 +149,15 @@ final class SimpleLoggerBack {
 
         private final @Nonnull ZonedDateTime timestamp;
         private final @Nonnull SimpleLogger.Level level;
-        private final @Nonnull Object[] message;
-        private final @Nonnull StackTraceElement[] stackTrace;
+        private final Object @Nonnull [] message;
+        private final @Nonnull StackTraceElement @Nonnull [] stackTrace;
         private final @Nonnull Thread thread;
 
         private LogImpl(
             @Nonnull ZonedDateTime timestamp,
             @Nonnull SimpleLogger.Level level,
-            @Nonnull Object[] message,
-            @Nonnull StackTraceElement[] stackTrace,
+            Object @Nonnull @RetainedParam [] message,
+            @Nonnull StackTraceElement @Nonnull @RetainedParam [] stackTrace,
             @Nonnull Thread thread
         ) {
             this.timestamp = timestamp;
@@ -175,7 +178,7 @@ final class SimpleLoggerBack {
         }
 
         @Override
-        public @Nonnull Object[] message() {
+        public Object @Nonnull [] message() {
             return message;
         }
 

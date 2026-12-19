@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -81,6 +82,12 @@ public class ThreadGateTest {
             assertInterrupted(gate -> gate.await(1_000));
             assertInterrupted(gate -> gate.await(Duration.ofSeconds(1)));
         }
+    }
+
+    @Test
+    public void testAwaitDurationOverflow() {
+        ThreadGate gate = ThreadGate.of();
+        assertThrows(ArithmeticException.class, () -> gate.await(Duration.ofSeconds(Long.MAX_VALUE)));
     }
 
     private static void assertInterrupted(InterruptibleAwait await) {

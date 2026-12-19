@@ -28,6 +28,7 @@ import static internal.test.FjTester.invokeThrows;
 import static internal.test.FjTester.printFor;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -47,6 +48,61 @@ public class JvmTest {
         assertEquals(8, JvmKit.javaMajorVersion("1.8"));
         assertEquals(8, JvmKit.javaMajorVersion("1.8-ea"));
         assertEquals(-1, JvmKit.javaMajorVersion("1.ea"));
+    }
+
+    @Test
+    public void testGenericMethodSignature() throws Exception {
+        Method unusedTypeParameter = JvmTest.class.getDeclaredMethod("genericMethodWithoutParameters");
+        assertTrue(JvmKit.needSignature(unusedTypeParameter));
+        assertEquals("<T:Ljava/lang/Object;>()V", JvmKit.toSignature(unusedTypeParameter));
+
+        Method genericThrows = JvmTest.class.getDeclaredMethod("genericMethodThrowsException");
+        assertTrue(JvmKit.needSignature(genericThrows));
+        assertEquals("<E:Ljava/lang/Exception;>()V^TE;", JvmKit.toSignature(genericThrows));
+
+        Method typeParameterWithCheckedException =
+            JvmTest.class.getDeclaredMethod("genericMethodWithCheckedException");
+        assertTrue(JvmKit.needSignature(typeParameterWithCheckedException));
+        assertEquals("<T:Ljava/lang/Object;>()V", JvmKit.toSignature(typeParameterWithCheckedException));
+
+        Method genericThrowsWithCheckedException =
+            JvmTest.class.getDeclaredMethod("genericMethodThrowsCheckedException");
+        assertTrue(JvmKit.needSignature(genericThrowsWithCheckedException));
+        assertEquals(
+            "<E:Ljava/lang/Exception;>()V^TE;^Ljava/io/IOException;",
+            JvmKit.toSignature(genericThrowsWithCheckedException)
+        );
+
+        Method classTypeVariableThrows =
+            GenericExceptionHolder.class.getDeclaredMethod("throwsClassTypeVariable");
+        assertTrue(JvmKit.needSignature(classTypeVariableThrows));
+        assertEquals("()V^TE;", JvmKit.toSignature(classTypeVariableThrows));
+
+        Method checkedExceptionMethod = JvmTest.class.getDeclaredMethod("checkedExceptionMethod");
+        assertFalse(JvmKit.needSignature(checkedExceptionMethod));
+        assertNull(JvmKit.toSignature(checkedExceptionMethod));
+    }
+
+    private static class GenericExceptionHolder<E extends Exception> {
+
+        private void throwsClassTypeVariable() throws E {
+        }
+    }
+
+    private static <T> void genericMethodWithoutParameters() {
+    }
+
+    private static void checkedExceptionMethod() throws java.io.IOException {
+    }
+
+    private static <E extends Exception> void genericMethodThrowsException() throws E {
+    }
+
+    private static <T> void genericMethodWithCheckedException() throws java.io.IOException {
+    }
+
+    private static <E extends Exception> void genericMethodThrowsCheckedException()
+        throws E, java.io.IOException {
     }
 
     @Test

@@ -1,6 +1,8 @@
 package space.sunqian.fj.base.bytes;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.OutParam;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.io.BufferKit;
@@ -38,7 +40,7 @@ public final class BytesBuilder extends OutputStream {
 
     private final @Nonnull List<byte @Nonnull []> segmentList;
     private final int segmentCapacity;
-    private byte[] segment;
+    private byte @Nullable [] segment;
     private int segmentOff = 0;
 
     private int length = 0;
@@ -350,7 +352,7 @@ public final class BytesBuilder extends OutputStream {
      * @param out the specified output stream
      * @throws IORuntimeException if an I/O error occurs
      */
-    public void writeTo(@Nonnull OutputStream out) throws IORuntimeException {
+    public void writeTo(@Nonnull @OutParam OutputStream out) throws IORuntimeException {
         try {
             for (byte[] seg : segmentList) {
                 out.write(seg);
@@ -370,7 +372,7 @@ public final class BytesBuilder extends OutputStream {
      * @param writer the specified writer
      * @throws IORuntimeException if an I/O error occurs
      */
-    public void writeTo(@Nonnull Writer writer) throws IORuntimeException {
+    public void writeTo(@Nonnull @OutParam Writer writer) throws IORuntimeException {
         writeTo(writer, CharsKit.defaultCharset());
     }
 
@@ -382,7 +384,9 @@ public final class BytesBuilder extends OutputStream {
      * @param charset the specified charset
      * @throws IORuntimeException if an I/O error occurs
      */
-    public void writeTo(@Nonnull Writer writer, @Nonnull Charset charset) throws IORuntimeException {
+    public void writeTo(
+        @Nonnull @OutParam Writer writer, @Nonnull Charset charset
+    ) throws IORuntimeException {
         try {
             writer.write(toString(charset));
         } catch (IOException e) {

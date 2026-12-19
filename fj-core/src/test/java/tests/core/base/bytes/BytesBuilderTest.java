@@ -48,6 +48,12 @@ public class BytesBuilderTest {
             BytesBuilder builder = new BytesBuilder();
             assertThrows(IndexOutOfBoundsException.class, () -> builder.write(new byte[0], 0, 1));
             assertThrows(IndexOutOfBoundsException.class, () -> builder.append(new byte[0], 0, 1));
+            assertThrows(IndexOutOfBoundsException.class, () -> builder.write(new byte[2], -1, 1));
+            assertThrows(IndexOutOfBoundsException.class, () -> builder.write(new byte[2], 0, -1));
+            assertThrows(IndexOutOfBoundsException.class, () -> builder.write(new byte[2], 3, 0));
+            assertThrows(IndexOutOfBoundsException.class, () -> builder.append(new byte[2], -1, 1));
+            assertThrows(IndexOutOfBoundsException.class, () -> builder.append(new byte[2], 0, -1));
+            assertThrows(IndexOutOfBoundsException.class, () -> builder.append(new byte[2], 3, 0));
         }
         {
             // Special

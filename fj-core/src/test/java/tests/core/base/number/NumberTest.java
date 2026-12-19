@@ -10,6 +10,7 @@ import space.sunqian.fj.base.number.NumberPattern;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -66,7 +67,7 @@ public class NumberTest {
     public void testOfPattern() {
         {
             // Pattern formatting and parsing use the configured pattern
-            NumberFormatter formatter = NumberFormatter.ofPattern("#.00");
+            NumberFormatter formatter = NumberFormatter.ofPattern("#.00", Locale.US);
             assertEquals("123.12", formatter.format(123.123456));
             Double number = formatter.parse("123.123456", Double.class);
             assertEquals(123.123456, number);
@@ -97,7 +98,7 @@ public class NumberTest {
         }
         {
             // A new formatter formats and parses with its pattern
-            NumberFormatter formatter = NumberFormatter.newFormatter("#.00");
+            NumberFormatter formatter = NumberFormatter.newFormatter("#.00", Locale.US);
             assertEquals("123.12", formatter.format(123.123456));
             Double number = formatter.parse("123.123456", Double.class);
             assertEquals(123.123456, number);
@@ -111,7 +112,7 @@ public class NumberTest {
             AtomicInteger calls = new AtomicInteger();
             Supplier<DecimalFormat> supplier = () -> {
                 calls.incrementAndGet();
-                return new DecimalFormat("#.00");
+                return new DecimalFormat("#.00", DecimalFormatSymbols.getInstance(Locale.US));
             };
             NumberFormatter formatter = NumberFormatter.newFormatter(supplier);
             assertEquals("123.12", formatter.format(123.123456));
@@ -145,7 +146,7 @@ public class NumberTest {
         assertEquals(new BigDecimal("123.45"), common.parseNumber("123.45"));
         assertEquals(new BigDecimal("123.45"), common.parseNumber("xx123.45yy", 2, 8));
 
-        NumberFormatter patterned = NumberFormatter.ofPattern("#.00");
+        NumberFormatter patterned = NumberFormatter.ofPattern("#.00", Locale.US);
         assertEquals(123.45, patterned.parseNumber("123.45").doubleValue(), 0.00001);
         assertEquals(123.45, patterned.parseNumber("xx123.45yy", 2, 8).doubleValue(), 0.00001);
         assertThrows(NumberException.class, () -> common.parseNumber("123", 2, 1));
@@ -172,7 +173,7 @@ public class NumberTest {
         }
         {
             // Quick conversion methods convert the number to fixed target types
-            NumberFormatter formatter = NumberFormatter.ofPattern("#.00");
+            NumberFormatter formatter = NumberFormatter.ofPattern("#.00", Locale.US);
             assertEquals(123, formatter.toNumber(123, Integer.class));
             assertEquals((byte) 123, formatter.toByte(123));
             assertEquals((short) 123, formatter.toShort(123));
@@ -190,7 +191,7 @@ public class NumberTest {
     public void testFailures() {
         {
             // Formatting failures throw NumberException
-            NumberFormatter formatter = NumberFormatter.newFormatter("#.00");
+            NumberFormatter formatter = NumberFormatter.newFormatter("#.00", Locale.US);
             NumberException exception = assertThrows(
                 NumberException.class, () -> formatter.format(new ThrowingNumber())
             );
@@ -198,7 +199,7 @@ public class NumberTest {
         }
         {
             // Invalid text fails with NumberException
-            NumberFormatter formatter = NumberFormatter.ofPattern("#.00");
+            NumberFormatter formatter = NumberFormatter.ofPattern("#.00", Locale.US);
             NumberException exception = assertThrows(
                 NumberException.class, () -> formatter.parse("not a number", Double.class)
             );
@@ -206,7 +207,7 @@ public class NumberTest {
         }
         {
             // Unsupported target types fail with NumberException
-            NumberFormatter formatter = NumberFormatter.ofPattern("#.00");
+            NumberFormatter formatter = NumberFormatter.ofPattern("#.00", Locale.US);
             assertThrows(NumberException.class, () -> formatter.parse("123.12", String.class));
         }
         {
@@ -218,17 +219,19 @@ public class NumberTest {
             }
             {
                 // pattern formatter
-                NumberFormatter formatter = NumberFormatter.ofPattern("#.00");
+                NumberFormatter formatter = NumberFormatter.ofPattern("#.00", Locale.US);
                 assertThrows(NumberException.class, () -> formatter.parse("123.12junk", Double.class));
             }
             {
                 // formatter created from a pattern
-                NumberFormatter formatter = NumberFormatter.newFormatter("#.00");
+                NumberFormatter formatter = NumberFormatter.newFormatter("#.00", Locale.US);
                 assertThrows(NumberException.class, () -> formatter.parse("123.12 ", Double.class));
             }
             {
                 // formatter created from a DecimalFormat supplier
-                NumberFormatter formatter = NumberFormatter.newFormatter(() -> new DecimalFormat("#.00"));
+                NumberFormatter formatter = NumberFormatter.newFormatter(
+                    () -> new DecimalFormat("#.00", DecimalFormatSymbols.getInstance(Locale.US))
+                );
                 assertThrows(NumberException.class, () -> formatter.parse("123.12.34", Double.class));
             }
         }
@@ -238,14 +241,14 @@ public class NumberTest {
     public void testSafeMethods() {
         {
             // Formatting returns null for null input or failure
-            NumberFormatter formatter = NumberFormatter.ofPattern("#.00");
+            NumberFormatter formatter = NumberFormatter.ofPattern("#.00", Locale.US);
             assertEquals("123.12", formatter.formatSafe(123.123456));
             assertNull(formatter.formatSafe(null));
             assertNull(formatter.formatSafe(new ThrowingNumber()));
         }
         {
             // Parsing returns the value for valid input and null for failures
-            NumberFormatter formatter = NumberFormatter.ofPattern("#.00");
+            NumberFormatter formatter = NumberFormatter.ofPattern("#.00", Locale.US);
             Double number = formatter.parseSafe("123.123456", Double.class);
             assertEquals(123.123456, number);
             assertNull(formatter.parseSafe(null, Double.class));
@@ -256,10 +259,14 @@ public class NumberTest {
 
     @Test
     public void testFormattersWithThreadConfinedFormatsAreSafeForConcurrentUse() throws Exception {
-        assertSafeForConcurrentUse(NumberFormatter.ofPattern(NumberPattern.DEFAULT_PATTERN));
-        assertSafeForConcurrentUse(NumberFormatter.newFormatter(NumberPattern.DEFAULT_PATTERN));
+        assertSafeForConcurrentUse(NumberFormatter.ofPattern(NumberPattern.DEFAULT_PATTERN, Locale.US));
+        assertSafeForConcurrentUse(NumberFormatter.newFormatter(NumberPattern.DEFAULT_PATTERN, Locale.US));
         assertSafeForConcurrentUse(
-            NumberFormatter.newFormatter(() -> new DecimalFormat(NumberPattern.DEFAULT_PATTERN))
+            NumberFormatter.newFormatter(
+                () -> new DecimalFormat(
+                    NumberPattern.DEFAULT_PATTERN, DecimalFormatSymbols.getInstance(Locale.US)
+                )
+            )
         );
     }
 

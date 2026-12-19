@@ -56,7 +56,7 @@ public interface Option<K, V> {
      * @return a shared empty {@link Option} array
      */
     @CachedResult
-    static <K, V> @Nonnull Option<K, V>[] emptyOptions() {
+    static <K, V> @Nonnull Option<K, V> @Nonnull [] emptyOptions() {
         return OptionBack.emptyOptions();
     }
 

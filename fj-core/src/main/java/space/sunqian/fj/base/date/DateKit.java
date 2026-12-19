@@ -102,7 +102,7 @@ public final class DateKit {
     }
 
     /**
-     * Parses the given date string to a {@link Date} by the default formatter.
+     * Parses the given date string to a new {@link Date} by the default formatter.
      *
      * @param date the given date string to parse
      * @return the parsed date
@@ -113,7 +113,7 @@ public final class DateKit {
     }
 
     /**
-     * Parses the given date string to an {@link Instant} by the default formatter.
+     * Parses the given date string to a new {@link Instant} by the default formatter.
      *
      * @param date the given date string to parse
      * @return the parsed instant
@@ -124,7 +124,7 @@ public final class DateKit {
     }
 
     /**
-     * Parses the given date string to a {@link LocalDateTime} by the default formatter.
+     * Parses the given date string to a new {@link LocalDateTime} by the default formatter.
      *
      * @param date the given date string to parse
      * @return the parsed local date-time
@@ -137,7 +137,7 @@ public final class DateKit {
     }
 
     /**
-     * Parses the given date string to a {@link ZonedDateTime} by the default formatter.
+     * Parses the given date string to a new {@link ZonedDateTime} by the default formatter.
      *
      * @param date the given date string to parse
      * @return the parsed zoned date-time
@@ -150,7 +150,7 @@ public final class DateKit {
     }
 
     /**
-     * Parses the given date string to an {@link OffsetDateTime} by the default formatter.
+     * Parses the given date string to a new {@link OffsetDateTime} by the default formatter.
      *
      * @param date the given date string to parse
      * @return the parsed offset date-time
@@ -163,7 +163,7 @@ public final class DateKit {
     }
 
     /**
-     * Parses the given date string to a {@link LocalDate} by the default formatter.
+     * Parses the given date string to a new {@link LocalDate} by the default formatter.
      *
      * @param date the given date string to parse
      * @return the parsed local date
@@ -174,7 +174,7 @@ public final class DateKit {
     }
 
     /**
-     * Parses the given date string to a {@link LocalTime} by the default formatter.
+     * Parses the given date string to a new {@link LocalTime} by the default formatter.
      *
      * @param date the given date string to parse
      * @return the parsed local time
@@ -257,7 +257,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given time object to a {@link Date} by the default formatter.
+     * Converts the given time object to a new {@link Date} by the default formatter.
      *
      * @param time the given time object to convert
      * @return the converted date
@@ -268,7 +268,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given date to an {@link Instant} by the default formatter.
+     * Converts the given date to a new {@link Instant} by the default formatter.
      *
      * @param date the given date to convert
      * @return the converted instant
@@ -279,7 +279,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given time object to an {@link Instant} by the default formatter.
+     * Converts the given time object to a new {@link Instant} by the default formatter.
      *
      * @param time the given time object to convert
      * @return the converted instant
@@ -290,7 +290,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given date to a {@link LocalDateTime} by the default formatter.
+     * Converts the given date to a new {@link LocalDateTime} by the default formatter.
      *
      * @param date the given date to convert
      * @return the converted local date-time
@@ -301,7 +301,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given time object to a {@link LocalDateTime} by the default formatter.
+     * Converts the given time object to a new {@link LocalDateTime} by the default formatter.
      *
      * @param time the given time object to convert
      * @return the converted local date-time
@@ -314,7 +314,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given date to a {@link ZonedDateTime} by the default formatter.
+     * Converts the given date to a new {@link ZonedDateTime} by the default formatter.
      *
      * @param date the given date to convert
      * @return the converted zoned date-time
@@ -325,7 +325,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given time object to a {@link ZonedDateTime} by the default formatter.
+     * Converts the given time object to a new {@link ZonedDateTime} by the default formatter.
      *
      * @param time the given time object to convert
      * @return the converted zoned date-time
@@ -338,7 +338,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given date to an {@link OffsetDateTime} by the default formatter.
+     * Converts the given date to a new {@link OffsetDateTime} by the default formatter.
      *
      * @param date the given date to convert
      * @return the converted offset date-time
@@ -349,7 +349,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given time object to an {@link OffsetDateTime} by the default formatter.
+     * Converts the given time object to a new {@link OffsetDateTime} by the default formatter.
      *
      * @param time the given time object to convert
      * @return the converted offset date-time
@@ -362,7 +362,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given date to a {@link LocalDate} by the default formatter.
+     * Converts the given date to a new {@link LocalDate} by the default formatter.
      *
      * @param date the given date to convert
      * @return the converted local date
@@ -373,7 +373,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given time object to a {@link LocalDate} by the default formatter.
+     * Converts the given time object to a new {@link LocalDate} by the default formatter.
      *
      * @param time the given time object to convert
      * @return the converted local date
@@ -384,7 +384,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given date to a {@link LocalTime} by the default formatter.
+     * Converts the given date to a new {@link LocalTime} by the default formatter.
      *
      * @param date the given date to convert
      * @return the converted local time
@@ -395,7 +395,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given time object to a {@link LocalTime} by the default formatter.
+     * Converts the given time object to a new {@link LocalTime} by the default formatter.
      *
      * @param time the given time object to convert
      * @return the converted local time

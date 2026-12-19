@@ -215,6 +215,11 @@ final class DateBack {
         private @Nonnull ZonedDateTime parseToZonedDateTime(
             @Nonnull TemporalAccessor parsed
         ) throws DateTimeException {
+            if (parsed.isSupported(ChronoField.INSTANT_SECONDS)
+                && !parsed.isSupported(ChronoField.EPOCH_DAY)) {
+                ZoneId effectiveZone = Fj.nonnull(parsed.query(TemporalQueries.zone()), zoneId);
+                return ZonedDateTime.ofInstant(Instant.from(parsed), effectiveZone);
+            }
             if (parsed.query(TemporalQueries.zone()) != null) {
                 return ZonedDateTime.from(parsed);
             }
@@ -224,6 +229,12 @@ final class DateBack {
         private @Nonnull OffsetDateTime parseToOffsetDateTime(
             @Nonnull TemporalAccessor parsed
         ) throws DateTimeException {
+            if (parsed.isSupported(ChronoField.INSTANT_SECONDS)
+                && !parsed.isSupported(ChronoField.EPOCH_DAY)) {
+                Instant instant = Instant.from(parsed);
+                ZoneId effectiveZone = Fj.nonnull(parsed.query(TemporalQueries.zone()), zoneId);
+                return OffsetDateTime.ofInstant(instant, effectiveZone);
+            }
             LocalDateTime localDateTime = LocalDateTime.from(parsed);
             ZoneOffset offset = parsed.query(TemporalQueries.offset());
             if (offset != null) {
@@ -358,6 +369,7 @@ final class DateBack {
             Fj.registerGlobalCache(CACHE);
         }
 
+        @CachedResult
         private static @Nonnull DateFormatter get(
             @Nonnull TupleN<?> key,
             @Nonnull Function<@Nonnull TupleN<?>, @Nonnull DateFormatter> function

@@ -2,6 +2,7 @@ package space.sunqian.fj.base.chars;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.OutParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.io.BufferKit;
@@ -39,7 +40,7 @@ public final class CharsBuilder extends Writer {
 
     private final @Nonnull List<char @Nonnull []> segmentList;
     private final int segmentCapacity;
-    private char[] segment;
+    private char @Nullable [] segment;
     private int segmentOff = 0;
 
     private int length = 0;
@@ -508,7 +509,7 @@ public final class CharsBuilder extends Writer {
      * @param writer the specified writer
      * @throws IORuntimeException if an I/O error occurs
      */
-    public void writeTo(@Nonnull Writer writer) throws IORuntimeException {
+    public void writeTo(@Nonnull @OutParam Writer writer) throws IORuntimeException {
         try {
             for (char[] arr : segmentList) {
                 writer.write(arr);
@@ -528,7 +529,7 @@ public final class CharsBuilder extends Writer {
      * @param out the specified output stream
      * @throws IORuntimeException if an I/O error occurs
      */
-    public void writeTo(@Nonnull OutputStream out) throws IORuntimeException {
+    public void writeTo(@Nonnull @OutParam OutputStream out) throws IORuntimeException {
         writeTo(out, CharsKit.defaultCharset());
     }
 
@@ -540,7 +541,9 @@ public final class CharsBuilder extends Writer {
      * @param charset the specified charset
      * @throws IORuntimeException if an I/O error occurs
      */
-    public void writeTo(@Nonnull OutputStream out, @Nonnull Charset charset) throws IORuntimeException {
+    public void writeTo(
+        @Nonnull @OutParam OutputStream out, @Nonnull Charset charset
+    ) throws IORuntimeException {
         try {
             out.write(toString().getBytes(charset));
         } catch (IOException e) {
@@ -553,6 +556,7 @@ public final class CharsBuilder extends Writer {
      *
      * @return a string from a copy of the appended data
      */
+    @Override
     public @Nonnull String toString() {
         return new String(toCharArray());
     }

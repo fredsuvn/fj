@@ -1,6 +1,7 @@
 package tests.core.base.logging;
 
 import internal.test.throwing.ThrowingAppender;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.Fj;
@@ -40,35 +41,37 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class LoggingTest {
 
-    private static final @Nonnull String TIMESTAMP_PATTERN = "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3}";
+    private static final @Nonnull String TIMESTAMP_PATTERN =
+        "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3}";
 
+    @Nested
+    public class SimpleLoggerTest {
 
-    @Test
-    public void testSimpleLogger() {
-        // factories return the system logger and a new logger with the requested level
-        {
-            // the system logger is the shared INFO logger
+        @Test
+        public void testSystemLogger() {
             SimpleLogger logger = SimpleLogger.system();
             assertEquals(SimpleLogger.Level.INFO, logger.level());
             assertSame(logger, SimpleLogger.system());
         }
-        {
-            // newLogger uses the requested level
+
+        @Test
+        public void testNewLoggerLevel() {
             for (SimpleLogger.Level level : SimpleLogger.Level.values()) {
                 SimpleLogger logger = SimpleLogger.newLogger(level, new StringBuilder());
                 assertEquals(level, logger.level());
             }
         }
-        // output includes the level, caller, thread, message and separator
-        {
-            // INFO output includes the message and caller
+
+        @Test
+        public void testInfoOutput() {
             StringBuilder output = new StringBuilder();
             SimpleLogger logger = SimpleLogger.newLogger(SimpleLogger.Level.INFO, output);
             logger.info("message");
-            assertLogOutput(output, SimpleLogger.Level.INFO, "testSimpleLogger", "message");
+            assertLogOutput(output, SimpleLogger.Level.INFO, "testInfoOutput", "message");
         }
-        {
-            // each level writes its own level
+
+        @Test
+        public void testEachLevelWritesOwnLevel() {
             for (SimpleLogger.Level level : SimpleLogger.Level.values()) {
                 StringBuilder output = new StringBuilder();
                 SimpleLogger logger = SimpleLogger.newLogger(SimpleLogger.Level.TRACE, output);
@@ -76,60 +79,68 @@ public class LoggingTest {
                 assertLogOutput(output, level, "callLogMethod", "message");
             }
         }
-        // levels below the logger level are filtered; the isEnabled shortcuts agree
-        for (SimpleLogger.Level loggerLevel : SimpleLogger.Level.values()) {
-            for (SimpleLogger.Level messageLevel : SimpleLogger.Level.values()) {
-                StringBuilder output = new StringBuilder();
-                SimpleLogger logger = SimpleLogger.newLogger(loggerLevel, output);
-                assertEquals(messageLevel.ordinal() <= loggerLevel.ordinal(), logger.isEnabled(messageLevel));
-                assertEquals(logger.isEnabled(SimpleLogger.Level.FATAL), logger.isFatalEnabled());
-                assertEquals(logger.isEnabled(SimpleLogger.Level.ERROR), logger.isErrorEnabled());
-                assertEquals(logger.isEnabled(SimpleLogger.Level.WARN), logger.isWarnEnabled());
-                assertEquals(logger.isEnabled(SimpleLogger.Level.INFO), logger.isInfoEnabled());
-                assertEquals(logger.isEnabled(SimpleLogger.Level.DEBUG), logger.isDebugEnabled());
-                assertEquals(logger.isEnabled(SimpleLogger.Level.TRACE), logger.isTraceEnabled());
-                callLogMethod(logger, messageLevel, "message");
-                if (messageLevel.ordinal() <= loggerLevel.ordinal()) {
-                    assertLogOutput(output, messageLevel, "callLogMethod", "message");
-                } else {
-                    assertEquals("", output.toString());
+
+        @Test
+        public void testLevelFilteringAndShortcuts() {
+            for (SimpleLogger.Level loggerLevel : SimpleLogger.Level.values()) {
+                for (SimpleLogger.Level messageLevel : SimpleLogger.Level.values()) {
+                    StringBuilder output = new StringBuilder();
+                    SimpleLogger logger = SimpleLogger.newLogger(loggerLevel, output);
+                    assertEquals(messageLevel.ordinal() <= loggerLevel.ordinal(), logger.isEnabled(messageLevel));
+                    assertEquals(logger.isEnabled(SimpleLogger.Level.FATAL), logger.isFatalEnabled());
+                    assertEquals(logger.isEnabled(SimpleLogger.Level.ERROR), logger.isErrorEnabled());
+                    assertEquals(logger.isEnabled(SimpleLogger.Level.WARN), logger.isWarnEnabled());
+                    assertEquals(logger.isEnabled(SimpleLogger.Level.INFO), logger.isInfoEnabled());
+                    assertEquals(logger.isEnabled(SimpleLogger.Level.DEBUG), logger.isDebugEnabled());
+                    assertEquals(logger.isEnabled(SimpleLogger.Level.TRACE), logger.isTraceEnabled());
+                    callLogMethod(logger, messageLevel, "message");
+                    if (messageLevel.ordinal() <= loggerLevel.ordinal()) {
+                        assertLogOutput(output, messageLevel, "callLogMethod", "message");
+                    } else {
+                        assertEquals("", output.toString());
+                    }
                 }
             }
         }
-        // message parts are converted with String.valueOf and concatenated in order
-        StringBuilder output = new StringBuilder();
-        SimpleLogger logger = SimpleLogger.newLogger(SimpleLogger.Level.INFO, output);
-        {
-            // parts are converted by String.valueOf and appended in order without separators
-            output.setLength(0);
+
+        @Test
+        public void testMessagePartsConvertedInOrder() {
+            StringBuilder output = new StringBuilder();
+            SimpleLogger logger = SimpleLogger.newLogger(SimpleLogger.Level.INFO, output);
             logger.info("a", 1, true);
-            assertLogOutput(output, SimpleLogger.Level.INFO, "testSimpleLogger", "a1true");
+            assertLogOutput(output, SimpleLogger.Level.INFO, "testMessagePartsConvertedInOrder", "a1true");
         }
-        {
-            // null is converted to "null"
-            output.setLength(0);
+
+        @Test
+        public void testNullMessagePart() {
+            StringBuilder output = new StringBuilder();
+            SimpleLogger logger = SimpleLogger.newLogger(SimpleLogger.Level.INFO, output);
             logger.info("a", (Object) null, "b");
-            assertLogOutput(output, SimpleLogger.Level.INFO, "testSimpleLogger", "anullb");
+            assertLogOutput(output, SimpleLogger.Level.INFO, "testNullMessagePart", "anullb");
         }
-        {
-            // no parts produce an empty message
-            output.setLength(0);
+
+        @Test
+        public void testEmptyMessage() {
+            StringBuilder output = new StringBuilder();
+            SimpleLogger logger = SimpleLogger.newLogger(SimpleLogger.Level.INFO, output);
             logger.info();
-            assertLogOutput(output, SimpleLogger.Level.INFO, "testSimpleLogger", "");
+            assertLogOutput(output, SimpleLogger.Level.INFO, "testEmptyMessage", "");
         }
-        {
-            // line breaks inside a part are not escaped
-            output.setLength(0);
+
+        @Test
+        public void testLineBreakNotEscaped() {
+            StringBuilder output = new StringBuilder();
+            SimpleLogger logger = SimpleLogger.newLogger(SimpleLogger.Level.INFO, output);
             logger.info("a\nb");
-            assertLogOutput(output, SimpleLogger.Level.INFO, "testSimpleLogger", "a\nb");
+            assertLogOutput(output, SimpleLogger.Level.INFO, "testLineBreakNotEscaped", "a\nb");
         }
     }
 
-    @Test
-    public void testLogFailure() {
-        // failure reporting uses the same appender and throws only when the report also fails
-        {
-            // a formatting failure is reported to the same appender and does not escape
+    @Nested
+    public class LogFailureTest {
+
+        @Test
+        public void testFormattingFailureReport() {
             StringBuilder output = new StringBuilder();
             SimpleLogger logger = SimpleLogger.newLogger(SimpleLogger.Level.INFO, output);
             Object failingMessage = new Object() {
@@ -144,8 +155,9 @@ public class LoggingTest {
             assertTrue(report.startsWith("Failed to write log message:"));
             assertTrue(report.contains("IllegalStateException: message failure"));
         }
-        {
-            // a failed append is reported to the same appender when the report can be written
+
+        @Test
+        public void testAppendFailureReport() {
             FailOnceAppendable output = new FailOnceAppendable();
             SimpleLogger logger = SimpleLogger.newLogger(SimpleLogger.Level.INFO, output);
             assertDoesNotThrow(() -> logger.info("message"));
@@ -153,16 +165,18 @@ public class LoggingTest {
             assertTrue(report.startsWith("Failed to write log message:"));
             assertTrue(report.contains("IOException: append failure"));
         }
-        {
-            // a failed failure report throws LoggingException and retains the original failure
+
+        @Test
+        public void testFailureReportFailure() {
             SimpleLogger logger = SimpleLogger.newLogger(SimpleLogger.Level.INFO, new ThrowingAppender());
             LoggingException exception = assertThrows(LoggingException.class, () -> logger.info("message"));
             assertTrue(exception.getCause() instanceof IOException);
             assertEquals(1, exception.getSuppressed().length);
             assertTrue(exception.getSuppressed()[0] instanceof IOException);
         }
-        {
-            // reusing the same exception instance does not add it as a suppressed exception of itself
+
+        @Test
+        public void testSameExceptionIsNotSuppressedTwice() {
             IOException failure = new IOException("same failure");
             Appendable appendable = new Appendable() {
 
@@ -186,40 +200,48 @@ public class LoggingTest {
             assertSame(failure, exception.getCause());
             assertEquals(0, exception.getSuppressed().length);
         }
-        // LoggingException constructors retain the message and cause
-        RuntimeException cause = new RuntimeException("cause");
-        {
-            // no message and no cause
+    }
+
+    @Nested
+    public class LoggingExceptionTest {
+
+        private final RuntimeException cause = new RuntimeException("cause");
+
+        @Test
+        public void testDefaultConstructor() {
             LoggingException exception = new LoggingException();
             assertNull(exception.getMessage());
             assertNull(exception.getCause());
             assertTrue(exception instanceof FjRuntimeException);
         }
-        {
-            // message only
+
+        @Test
+        public void testMessageConstructor() {
             LoggingException exception = new LoggingException("message");
             assertEquals("message", exception.getMessage());
             assertNull(exception.getCause());
         }
-        {
-            // message and cause
+
+        @Test
+        public void testMessageAndCauseConstructor() {
             LoggingException exception = new LoggingException("message", cause);
             assertEquals("message", exception.getMessage());
             assertSame(cause, exception.getCause());
         }
-        {
-            // cause only
+
+        @Test
+        public void testCauseConstructor() {
             LoggingException exception = new LoggingException(cause);
             assertEquals(cause.toString(), exception.getMessage());
             assertSame(cause, exception.getCause());
         }
     }
 
-    @Test
-    public void testLogData() {
-        // Log data exposes the supplied fields and the empty frame fallback
-        {
-            // newLog stores the supplied fields
+    @Nested
+    public class LogDataTest {
+
+        @Test
+        public void testNewLogFields() {
             ZonedDateTime timestamp = ZonedDateTime.of(2024, 1, 2, 3, 4, 5, 6, ZoneOffset.UTC);
             Object[] message = {"a", 1};
             StackTraceElement[] stackTrace = {new StackTraceElement("Cls", "method", "Cls.java", 7)};
@@ -237,8 +259,9 @@ public class LoggingTest {
             assertArrayEquals(stackTrace, log.stackTrace());
             assertSame(thread, log.thread());
         }
-        {
-            // the empty frame has no file or line
+
+        @Test
+        public void testEmptyFrame() {
             assertEquals(Fj.NULL_STRING, SimpleLogger.EMPTY_FRAME.getClassName());
             assertEquals(Fj.NULL_STRING, SimpleLogger.EMPTY_FRAME.getMethodName());
             assertNull(SimpleLogger.EMPTY_FRAME.getFileName());
@@ -246,11 +269,11 @@ public class LoggingTest {
         }
     }
 
-    @Test
-    public void testAbstractSimpleLogger() throws Exception {
-        // the abstract logger creates logs on accepted levels and delegates the invoked method
-        {
-            // accepted logs are passed to the implementation
+    @Nested
+    public class AbstractSimpleLoggerTest {
+
+        @Test
+        public void testAcceptedLogs() throws Exception {
             CapturingLogger logger = new CapturingLogger(SimpleLogger.Level.DEBUG);
             logger.info("a", 1);
             assertEquals(1, logger.logCount);
@@ -262,8 +285,9 @@ public class LoggingTest {
             assertTrue(logger.log.stackTrace().length > 0);
             assertEquals(AbstractSimpleLogger.class.getMethod("info", Object[].class), logger.method);
         }
-        {
-            // the implementation only receives accepted levels
+
+        @Test
+        public void testFilteredLogs() {
             CapturingLogger logger = new CapturingLogger(SimpleLogger.Level.WARN);
             logger.info("filtered");
             assertEquals(0, logger.logCount);
@@ -274,8 +298,9 @@ public class LoggingTest {
             assertEquals(SimpleLogger.Level.ERROR, logger.log.level());
             assertArrayEquals(new Object[]{"higher"}, logger.log.message());
         }
-        {
-            // each log method delegates its own level
+
+        @Test
+        public void testEachMethodDelegates() {
             CapturingLogger logger = new CapturingLogger(SimpleLogger.Level.TRACE);
             for (SimpleLogger.Level level : SimpleLogger.Level.values()) {
                 callLogMethod(logger, level, "message");
@@ -286,18 +311,19 @@ public class LoggingTest {
         }
     }
 
-    @Test
-    public void testLazyLog() throws Exception {
-        // lazy conversion is deferred, cached and propagates exceptions
-        {
-            // origin returns the wrapped object or supplier
+    @Nested
+    public class LazyLogTest {
+
+        @Test
+        public void testOrigin() {
             Object object = new Object();
             assertSame(object, LazyLog.wrap(object).origin());
             Supplier<String> supplier = () -> "value";
             assertSame(supplier, LazyLog.wrap(supplier).origin());
         }
-        {
-            // object conversion is deferred
+
+        @Test
+        public void testObjectConversionDeferred() {
             AtomicInteger count = new AtomicInteger();
             Object origin = new Object() {
                 @Override
@@ -311,8 +337,9 @@ public class LoggingTest {
             assertEquals("value", lazyLog.toString());
             assertEquals(1, count.get());
         }
-        {
-            // object conversion is cached
+
+        @Test
+        public void testObjectConversionCached() {
             AtomicInteger count = new AtomicInteger();
             Object origin = new Object() {
                 @Override
@@ -326,8 +353,9 @@ public class LoggingTest {
             assertEquals("value", lazyLog.toString());
             assertEquals(1, count.get());
         }
-        {
-            // supplier evaluation is deferred
+
+        @Test
+        public void testSupplierEvaluationDeferred() {
             AtomicInteger count = new AtomicInteger();
             Supplier<String> supplier = () -> {
                 count.incrementAndGet();
@@ -338,8 +366,9 @@ public class LoggingTest {
             assertEquals("value", lazyLog.toString());
             assertEquals(1, count.get());
         }
-        {
-            // supplier evaluation is cached
+
+        @Test
+        public void testSupplierEvaluationCached() {
             AtomicInteger count = new AtomicInteger();
             Supplier<String> supplier = () -> {
                 count.incrementAndGet();
@@ -350,23 +379,29 @@ public class LoggingTest {
             assertEquals("value", lazyLog.toString());
             assertEquals(1, count.get());
         }
-        {
-            // Fj.toString is used for arrays and null
+
+        @Test
+        public void testArrayAndNullConversion() {
             assertEquals("[1, 2]", LazyLog.wrap(new int[]{1, 2}).toString());
             assertEquals("[[1, 2]]", LazyLog.wrap(new int[][]{{1, 2}}).toString());
             assertEquals("null", LazyLog.wrap((Object) null).toString());
         }
-        {
-            // a supplier exception propagates unchanged
+
+        @Test
+        public void testSupplierFailureIsNotCached() {
             IllegalStateException failure = new IllegalStateException("failure");
+            AtomicInteger calls = new AtomicInteger();
             LazyLog<Supplier<String>> lazyLog = LazyLog.wrap(() -> {
+                calls.incrementAndGet();
                 throw failure;
             });
             assertSame(failure, assertThrows(IllegalStateException.class, lazyLog::toString));
+            assertSame(failure, assertThrows(IllegalStateException.class, lazyLog::toString));
+            assertEquals(2, calls.get());
         }
-        // lazy messages are converted only when accepted by a logger
-        {
-            // message conversion is deferred while filtered
+
+        @Test
+        public void testFilteredMessageConversionDeferred() {
             StringBuilder output = new StringBuilder();
             SimpleLogger logger = SimpleLogger.newLogger(SimpleLogger.Level.INFO, output);
             AtomicInteger count = new AtomicInteger();
@@ -380,10 +415,11 @@ public class LoggingTest {
             assertEquals("", output.toString());
             logger.info(message);
             assertEquals(1, count.get());
-            assertLogOutput(output, SimpleLogger.Level.INFO, "testLazyLog", "lazy");
+            assertLogOutput(output, SimpleLogger.Level.INFO, "testFilteredMessageConversionDeferred", "lazy");
         }
-        {
-            // message conversion is cached across loggers
+
+        @Test
+        public void testMessageConversionCachedAcrossLoggers() {
             AtomicInteger count = new AtomicInteger();
             Supplier<String> supplier = () -> {
                 count.incrementAndGet();
@@ -394,15 +430,20 @@ public class LoggingTest {
             SimpleLogger firstLogger = SimpleLogger.newLogger(SimpleLogger.Level.INFO, firstOutput);
             firstLogger.info(message);
             assertEquals(1, count.get());
-            assertLogOutput(firstOutput, SimpleLogger.Level.INFO, "testLazyLog", "cached");
+            assertLogOutput(
+                firstOutput, SimpleLogger.Level.INFO, "testMessageConversionCachedAcrossLoggers", "cached"
+            );
             StringBuilder secondOutput = new StringBuilder();
             SimpleLogger secondLogger = SimpleLogger.newLogger(SimpleLogger.Level.INFO, secondOutput);
             secondLogger.info(message);
             assertEquals(1, count.get());
-            assertLogOutput(secondOutput, SimpleLogger.Level.INFO, "testLazyLog", "cached");
+            assertLogOutput(
+                secondOutput, SimpleLogger.Level.INFO, "testMessageConversionCachedAcrossLoggers", "cached"
+            );
         }
-        {
-            // concurrent calls share one successful conversion
+
+        @Test
+        public void testConcurrentConversion() throws Exception {
             AtomicInteger calls = new AtomicInteger();
             CountDownLatch entered = new CountDownLatch(1);
             CountDownLatch release = new CountDownLatch(1);
@@ -448,7 +489,6 @@ public class LoggingTest {
 
     @Test
     public void testConcurrentLogging() throws Exception {
-        // concurrent log calls write complete lines without interleaving
         OverlapDetectingAppendable output = new OverlapDetectingAppendable();
         SimpleLogger logger = SimpleLogger.newLogger(SimpleLogger.Level.INFO, output);
         ExecutorService executor = Executors.newFixedThreadPool(4);
@@ -487,9 +527,10 @@ public class LoggingTest {
         @Nonnull String callerMethod,
         @Nonnull String message
     ) {
+        String classNamePattern = Pattern.quote(LoggingTest.class.getName()) + "(?:\\$[\\w$]+)?";
         String pattern = TIMESTAMP_PATTERN
             + "\\[" + Pattern.quote(level.name()) + "\\]@"
-            + Pattern.quote(LoggingTest.class.getName()) + "\\."
+            + classNamePattern + "\\."
             + Pattern.quote(callerMethod)
             + "\\(\\d+\\)-\\["
             + Pattern.quote(Thread.currentThread().getName())

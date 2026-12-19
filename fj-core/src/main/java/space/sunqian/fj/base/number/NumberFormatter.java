@@ -3,6 +3,7 @@ package space.sunqian.fj.base.number;
 import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.RetainedParam;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -20,7 +21,7 @@ import java.util.function.Supplier;
  * <p>
  * A formatter returned by {@link #ofPattern(String)} or {@link #newFormatter(String)} uses a separate
  * {@link DecimalFormat} for each thread and is safe for concurrent use. A formatter returned by
- * {@link #newFormatter(Supplier)} obtains a {@link NumberFormat} from its supplier for every operation; its thread
+ * {@link #newFormatter(Supplier)} obtains its {@link NumberFormat} from its supplier for every operation; its thread
  * safety therefore depends on the supplier, which must provide a format confined to the calling thread or otherwise
  * safe for concurrent use.
  *
@@ -107,7 +108,9 @@ public interface NumberFormatter {
      * @param supplier the supplier of the number format, called for each operation
      * @return a new {@link NumberFormatter} backed by the given supplier
      */
-    static @Nonnull NumberFormatter newFormatter(@Nonnull Supplier<? extends @Nonnull NumberFormat> supplier) {
+    static @Nonnull NumberFormatter newFormatter(
+        @Nonnull @RetainedParam Supplier<? extends @Nonnull NumberFormat> supplier
+    ) {
         return NumberBack.newFormatter(supplier);
     }
 
@@ -142,7 +145,7 @@ public interface NumberFormatter {
 
     /**
      * Parses the given number string to an instance of the specified number type. The whole string must be consumed
-     * as a number; otherwise a {@link NumberException} is thrown.
+     * as a number; otherwise an instance of {@link NumberException} is thrown.
      *
      * @param numStr  the given number string to parse
      * @param numType the specified number type
@@ -176,8 +179,9 @@ public interface NumberFormatter {
     }
 
     /**
-     * Parses the given number string to a {@link Number}. The whole string must be consumed as a number; otherwise a
-     * {@link NumberException} is thrown. The concrete type of the returned number is determined by this formatter.
+     * Parses the given number string to a new {@link Number}. The whole string must be consumed as a number;
+     * otherwise an instance of {@link NumberException} is thrown. The concrete type of the returned number is
+     * determined by this formatter.
      *
      * @param numStr the given number string to parse
      * @return the parsed number
@@ -187,7 +191,7 @@ public interface NumberFormatter {
     Number parseNumber(@Nonnull CharSequence numStr) throws NumberException;
 
     /**
-     * Parses the given range of the given number string to a {@link Number}. Only the characters from {@code start}
+     * Parses the given range of the given number string to a new {@link Number}. Only the characters from {@code start}
      * inclusive to {@code end} exclusive are parsed.
      *
      * @param numStr the given number string
@@ -286,7 +290,7 @@ public interface NumberFormatter {
     }
 
     /**
-     * Parses the given number string to a {@link BigInteger}.
+     * Parses the given number string to a new {@link BigInteger}.
      *
      * @param numStr the given number string to parse
      * @return the parsed big integer
@@ -299,7 +303,7 @@ public interface NumberFormatter {
     }
 
     /**
-     * Parses the given number string to a {@link BigDecimal}.
+     * Parses the given number string to a new {@link BigDecimal}.
      *
      * @param numStr the given number string to parse
      * @return the parsed big decimal
@@ -402,7 +406,7 @@ public interface NumberFormatter {
     }
 
     /**
-     * Converts the given number to a {@link BigInteger}.
+     * Converts the given number to a new {@link BigInteger}.
      *
      * @param num the given number to convert
      * @return the converted big integer
@@ -413,7 +417,7 @@ public interface NumberFormatter {
     }
 
     /**
-     * Converts the given number to a {@link BigDecimal}.
+     * Converts the given number to a new {@link BigDecimal}.
      *
      * @param num the given number to convert
      * @return the converted big decimal

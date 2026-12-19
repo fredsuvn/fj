@@ -2,6 +2,7 @@ package space.sunqian.fj.base.string;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.RetainedParam;
+import space.sunqian.annotation.Unmodifiable;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.exception.UnreachableCodeException;
 
@@ -29,6 +30,7 @@ final class StringViewBack {
         return new OfCharArray(chars, start, end);
     }
 
+    @Unmodifiable
     private static final class OfMultiCharSequence implements StringView {
 
         private final @Nonnull CharSequence @Nonnull [] sequences;
@@ -114,6 +116,7 @@ final class StringViewBack {
         }
     }
 
+    @Unmodifiable
     private static final class OfCharArray implements StringView {
 
         private final char @Nonnull [] chars;

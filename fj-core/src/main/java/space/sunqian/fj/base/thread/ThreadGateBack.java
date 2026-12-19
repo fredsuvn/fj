@@ -8,62 +8,67 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.AbstractQueuedSynchronizer;
 
-@ThreadSafe
-final class ThreadGateBack implements ThreadGate {
-
-    static @Nonnull ThreadGate of() {
-        return new ThreadGateBack();
-    }
+final class ThreadGateBack {
 
     private static final int OPENED = 1;
     private static final int CLOSED = 0;
 
-    private final @Nonnull Sync sync = new Sync();
-
-    @Override
-    public boolean isOpened() {
-        return sync.currentState() == OPENED;
+    static @Nonnull ThreadGate of() {
+        return new ThreadGateImpl();
     }
 
-    @Override
-    public boolean isClosed() {
-        return sync.currentState() == CLOSED;
-    }
+    @ThreadSafe
+    private static final class ThreadGateImpl implements ThreadGate {
 
-    @Override
-    public void open() {
-        sync.releaseShared(OPENED);
-    }
+        private final @Nonnull Sync sync = new Sync();
 
-    @Override
-    public void close() {
-        sync.releaseShared(CLOSED);
-    }
-
-    @Override
-    public void await() throws WaitException {
-        try {
-            sync.acquireSharedInterruptibly(1);
-        } catch (InterruptedException e) {
-            throw ThreadKit.interrupted(e);
+        @Override
+        public boolean isOpened() {
+            return sync.currentState() == OPENED;
         }
-    }
 
-    @Override
-    public boolean await(long millis) throws WaitException {
-        try {
-            return sync.tryAcquireSharedNanos(1, TimeUnit.MILLISECONDS.toNanos(millis));
-        } catch (InterruptedException e) {
-            throw ThreadKit.interrupted(e);
+        @Override
+        public boolean isClosed() {
+            return sync.currentState() == CLOSED;
         }
-    }
 
-    @Override
-    public boolean await(@Nonnull Duration duration) throws WaitException {
-        try {
-            return sync.tryAcquireSharedNanos(1, duration.toNanos());
-        } catch (InterruptedException e) {
-            throw ThreadKit.interrupted(e);
+        @Override
+        public void open() {
+            sync.releaseShared(OPENED);
+        }
+
+        @Override
+        public void close() {
+            sync.releaseShared(CLOSED);
+        }
+
+        @Override
+        public void await() throws WaitException {
+            try {
+                sync.acquireSharedInterruptibly(1);
+            } catch (InterruptedException e) {
+                throw ThreadKit.interrupted(e);
+            }
+        }
+
+        @Override
+        public boolean await(long millis) throws WaitException {
+            try {
+                return sync.tryAcquireSharedNanos(1, TimeUnit.MILLISECONDS.toNanos(millis));
+            } catch (InterruptedException e) {
+                throw ThreadKit.interrupted(e);
+            }
+        }
+
+        @Override
+        public boolean await(
+            @Nonnull Duration duration
+        ) throws WaitException, ArithmeticException {
+            try {
+                return sync.tryAcquireSharedNanos(1, duration.toNanos());
+            } catch (InterruptedException e) {
+                throw ThreadKit.interrupted(e);
+            }
         }
     }
 
@@ -87,5 +92,8 @@ final class ThreadGateBack implements ThreadGate {
             setState(releases);
             return releases == OPENED;
         }
+    }
+
+    private ThreadGateBack() {
     }
 }

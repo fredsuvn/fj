@@ -3,6 +3,7 @@ package space.sunqian.fj.base.chars;
 import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.OutParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.system.SystemKeys;
 import space.sunqian.fj.io.IORuntimeException;
@@ -171,7 +172,9 @@ public final class CharsKit {
      * @param appender  the appender to append the result
      * @throws IORuntimeException if appending to the given appender fails
      */
-    public static void toUnicode(char c, boolean uppercase, @Nonnull Appendable appender) throws IORuntimeException {
+    public static void toUnicode(
+        char c, boolean uppercase, @Nonnull @OutParam Appendable appender
+    ) throws IORuntimeException {
         try {
             CharToUnicode.charToUnicode(c, uppercase, appender);
         } catch (Exception e) {
@@ -180,20 +183,23 @@ public final class CharsKit {
     }
 
     /**
-     * Converts the Unicode escape sequence to the corresponding character. For example:
+     * Converts the four hexadecimal digits of a Unicode escape sequence to the corresponding character. For example:
      * <ul>
      *    <li>{@code \\u0061} -> {@code 'a'}</li>
      *    <li>{@code \\u0068} -> {@code 'h'}</li>
      *    <li>{@code \\u4E2D} -> {@code '中'}</li>
      * </ul>
      *
-     * @param c1 the first character of the Unicode escape sequence
-     * @param c2 the second character of the Unicode escape sequence
-     * @param c3 the third character of the Unicode escape sequence
-     * @param c4 the fourth character of the Unicode escape sequence
+     * @param c1 the first hexadecimal digit of the Unicode escape sequence
+     * @param c2 the second hexadecimal digit of the Unicode escape sequence
+     * @param c3 the third hexadecimal digit of the Unicode escape sequence
+     * @param c4 the fourth hexadecimal digit of the Unicode escape sequence
      * @return the corresponding character
+     * @throws IllegalArgumentException if any argument is not a hexadecimal digit
      */
-    public static char unicodeToChar(char c1, char c2, char c3, char c4) {
+    public static char unicodeToChar(
+        char c1, char c2, char c3, char c4
+    ) throws IllegalArgumentException {
         int digits = unicodeToDigits(c1);
         digits <<= 4;
         digits |= unicodeToDigits(c2);
@@ -248,12 +254,12 @@ public final class CharsKit {
 
     private static final class CharToUnicode {
 
-        private static final char[] UPPERS =
+        private static final char @Nonnull [] UPPERS =
             {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'};
-        private static final char[] LOWERS =
+        private static final char @Nonnull [] LOWERS =
             {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};
 
-        private static String charToUnicode(char ch, boolean uppercase) {
+        private static @Nonnull String charToUnicode(char ch, boolean uppercase) {
             char[] result = new char[6];
             result[0] = '\\';
             result[1] = 'u';

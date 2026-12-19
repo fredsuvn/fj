@@ -16,7 +16,7 @@
  * <p>
  * {@link Val} is a read-only reference and {@link Var} is a mutable one. A read-only reference may still change when
  * it is backed by a mutable one; a reference created by {@link Val#of(Object)} never changes.
- * A lazy read-only reference created by {@link Val#ofLazy(java.util.function.Supplier)} computes its value on first
+ * A lazy read-only reference created by {@link Val#ofLazy(Supplier)} computes its value on first
  * access and caches it.
  *
  * <pre>{@code
@@ -49,8 +49,18 @@
  * with an instance of {@link LRange}.
  *
  * <pre>{@code
- * Range range = Range.of(1, 3);
- * Slice<String> slice = ...;        // a view of a string within a range
+ * Range sliceRange = Range.of(1, 3);
+ * Slice<String> slice = new Slice<String>() {
+ *     @Override
+ *     public String source() {
+ *         return "abcd";
+ *     }
+ *
+ *     @Override
+ *     public Range range() {
+ *         return sliceRange;
+ *     }
+ * };
  * String part = slice.source().substring(slice.range().startIndex(), slice.range().endIndex());
  * }</pre>
  *
@@ -81,3 +91,5 @@
  * @author sunqian
  */
 package space.sunqian.fj.base.lang;
+
+import java.util.function.Supplier;

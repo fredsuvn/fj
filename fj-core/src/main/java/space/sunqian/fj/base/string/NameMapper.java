@@ -36,7 +36,8 @@ public interface NameMapper {
      *
      * @param name the specified name to be mapped
      * @return the mapped name
+     * @throws NameFormatException if the source or destination formatter fails
      */
     @Nonnull
-    String map(@Nonnull String name);
+    String map(@Nonnull String name) throws NameFormatException;
 }

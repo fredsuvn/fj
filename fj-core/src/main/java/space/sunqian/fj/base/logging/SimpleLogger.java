@@ -2,6 +2,7 @@ package space.sunqian.fj.base.logging;
 
 import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.date.DateKit;
@@ -52,7 +53,9 @@ public interface SimpleLogger {
      * @param appendable the given appender
      * @return a new logger with the given log level and appender
      */
-    static @Nonnull SimpleLogger newLogger(@Nonnull SimpleLogger.Level level, @Nonnull Appendable appendable) {
+    static @Nonnull SimpleLogger newLogger(
+        @Nonnull SimpleLogger.Level level, @Nonnull @RetainedParam Appendable appendable
+    ) {
         return SimpleLoggerBack.newLogger(level, appendable);
     }
 
@@ -69,8 +72,8 @@ public interface SimpleLogger {
     static @Nonnull SimpleLogger.Log newLog(
         @Nonnull ZonedDateTime timestamp,
         @Nonnull SimpleLogger.Level level,
-        @Nonnull Object[] message,
-        @Nonnull StackTraceElement[] stackTrace,
+        Object @Nonnull @RetainedParam [] message,
+        @Nonnull StackTraceElement @Nonnull @RetainedParam [] stackTrace,
         @Nonnull Thread thread
     ) {
         return SimpleLoggerBack.newLog(timestamp, level, message, stackTrace, thread);
@@ -235,16 +238,14 @@ public interface SimpleLogger {
          *
          * @return the message of this log message
          */
-        @Nonnull
-        Object[] message();
+        Object @Nonnull [] message();
 
         /**
          * Returns the stack trace of this log message.
          *
          * @return the stack trace of this log message
          */
-        @Nonnull
-        StackTraceElement @Nonnull [] stackTrace();
+        @Nonnull StackTraceElement @Nonnull [] stackTrace();
 
         /**
          * Returns the thread where this log message is logged.

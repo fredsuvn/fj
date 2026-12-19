@@ -2,6 +2,7 @@ package space.sunqian.fj.base.logging;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.lock.LockerException;
@@ -11,11 +12,13 @@ import java.util.function.Supplier;
 
 final class LazyLogBack {
 
-    static <T> @Nonnull LazyLog<T> wrap(@Nullable T origin) {
+    static <T> @Nonnull LazyLog<T> wrap(@Nullable @RetainedParam T origin) {
         return new LazyLogOfObject<>(origin);
     }
 
-    static @Nonnull LazyLog<@Nonnull Supplier<@Nonnull String>> wrap(@Nonnull Supplier<@Nonnull String> supplier) {
+    static @Nonnull LazyLog<@Nonnull Supplier<@Nonnull String>> wrap(
+        @Nonnull @RetainedParam Supplier<@Nonnull String> supplier
+    ) {
         return new LazyLogOfSupplier(supplier);
     }
 
@@ -57,7 +60,7 @@ final class LazyLogBack {
 
         private final @Nullable T origin;
 
-        private LazyLogOfObject(@Nullable T origin) {
+        private LazyLogOfObject(@Nullable @RetainedParam T origin) {
             this.origin = origin;
         }
 
@@ -77,7 +80,7 @@ final class LazyLogBack {
 
         private final @Nonnull Supplier<@Nonnull String> supplier;
 
-        private LazyLogOfSupplier(@Nonnull Supplier<@Nonnull String> supplier) {
+        private LazyLogOfSupplier(@Nonnull @RetainedParam Supplier<@Nonnull String> supplier) {
             this.supplier = supplier;
         }
 

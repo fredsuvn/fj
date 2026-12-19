@@ -16,9 +16,6 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  */
 final class SimpleLockerBack {
 
-    private SimpleLockerBack() {
-    }
-
     static @Nonnull SimpleLocker newMonitor() {
         return new MonitorLocker();
     }
@@ -77,7 +74,9 @@ final class SimpleLockerBack {
             return callShared(action, timeout);
         }
 
-        protected abstract void runExclusive(@Nonnull Runnable action, @Nullable Duration timeout) throws LockerException;
+        protected abstract void runExclusive(
+            @Nonnull Runnable action, @Nullable Duration timeout
+        ) throws LockerException;
 
         protected abstract <T> T callExclusive(@Nonnull Callable<T> action, @Nullable Duration timeout)
             throws LockerException;
@@ -293,5 +292,8 @@ final class SimpleLockerBack {
                 readLock.unlock();
             }
         }
+    }
+
+    private SimpleLockerBack() {
     }
 }

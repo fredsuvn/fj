@@ -55,6 +55,8 @@ public class VirtualProcess extends Process {
      * non-null state is the exit value of this terminated process, opens the gate, and may be any {@code int}.
      * <p>
      * A wait already released by the gate is not resumed if the process becomes alive again; a later wait waits again.
+     * If the process becomes alive again before a released waiter reads the exit value, that waiter throws
+     * {@link IllegalThreadStateException}.
      *
      * @param state the new state, or {@code null} to make this process alive
      * @return this virtual process
@@ -169,10 +171,12 @@ public class VirtualProcess extends Process {
      * Waits until this process terminates.
      *
      * @return the exit value of this process
-     * @throws InterruptedException if the current thread is interrupted while waiting
+     * @throws InterruptedException         if the current thread is interrupted while waiting
+     * @throws IllegalThreadStateException if this process becomes alive again after the wait is released and before
+     *                                      the exit value is read
      */
     @Override
-    public int waitFor() throws InterruptedException {
+    public int waitFor() throws InterruptedException, IllegalThreadStateException {
         try {
             gate.await();
         } catch (WaitException e) {

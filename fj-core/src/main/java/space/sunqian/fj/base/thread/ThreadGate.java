@@ -8,8 +8,8 @@ import java.time.Duration;
 
 /**
  * This interface represents a gate that can block or continue the current thread. It has two states: opened and closed.
- * If it is closed, its {@link #await()} and {@link #await(Duration)} methods block the current thread until the state
- * becomes opened.
+ * If it is closed, its {@code await} methods block the current thread until the state becomes opened, or until their
+ * timeout elapses.
  * <p>
  * This interface is thread-safe, and its initialized state is closed.
  *
@@ -77,5 +77,5 @@ public interface ThreadGate {
      * @throws WaitException       if the current thread is interrupted or an error occurs while awaiting
      * @throws ArithmeticException if the duration cannot be represented in nanoseconds
      */
-    boolean await(@Nonnull Duration duration) throws WaitException;
+    boolean await(@Nonnull Duration duration) throws WaitException, ArithmeticException;
 }
