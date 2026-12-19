@@ -29,6 +29,7 @@ import static internal.test.FjTester.printFor;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -382,6 +383,34 @@ public class JvmTest {
             new String[]{"java/lang/Exception"},
             JvmKit.toExceptions(X.class.getDeclaredMethod("x2"))
         );
+    }
+
+    @Test
+    public void testJvmException() {
+        RuntimeException cause = new RuntimeException("cause");
+        {
+            // no message and no cause
+            JvmException exception = new JvmException();
+            assertNull(exception.getMessage());
+            assertNull(exception.getCause());
+        }
+        {
+            // message only
+            JvmException exception = new JvmException("message");
+            assertEquals("message", exception.getMessage());
+            assertNull(exception.getCause());
+        }
+        {
+            // message and cause
+            JvmException exception = new JvmException("message", cause);
+            assertEquals("message", exception.getMessage());
+            assertSame(cause, exception.getCause());
+        }
+        {
+            // cause only
+            JvmException exception = new JvmException(cause);
+            assertSame(cause, exception.getCause());
+        }
     }
 
     static class SignatureParser extends ClassVisitor {

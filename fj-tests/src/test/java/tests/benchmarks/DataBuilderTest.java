@@ -6,11 +6,12 @@ import static internal.test.FjTester.*;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsBuilder;
-import space.sunqian.fj.base.random.Rog;
+import space.sunqian.fj.base.random.Randomizer;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -33,12 +34,12 @@ public class DataBuilderTest {
     private void testBuildForString(int dataLength, int maxBlockSize) throws Exception {
         List<Object> data = new ArrayList<>(dataLength);
         Random random = new Random();
-        Rog<Object> rog = Rog.newBuilder()
+        Supplier<Object> chooser = Randomizer.of().<Object>newPickerBuilder()
             .weight(50, () -> randomChars(random.nextInt(maxBlockSize) + 2))
             .weight(50, () -> new String(randomChars(random.nextInt(maxBlockSize) + 2)))
             .build();
         for (int i = 0; i < dataLength; i++) {
-            data.add(rog.next());
+            data.add(chooser.get());
         }
         String result = data.stream().map(e -> {
             if (e instanceof char[]) {

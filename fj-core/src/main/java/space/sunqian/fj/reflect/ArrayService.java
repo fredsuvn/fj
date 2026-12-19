@@ -9,7 +9,7 @@ import java.lang.reflect.Type;
 interface ArrayService {
 
     @Nonnull
-    ArrayService INST = FjLoader.loadImplByJvm(ArrayService.class, 12);
+    ArrayService INST = FjLoader.loadImpl(ArrayService.class, 12);
 
     @Nullable
     Class<?> arrayClass(@Nonnull Type componentType);

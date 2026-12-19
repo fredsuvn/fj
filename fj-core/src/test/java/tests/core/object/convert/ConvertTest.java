@@ -13,15 +13,14 @@ import space.sunqian.fj.base.date.DateKit;
 import space.sunqian.fj.base.exception.UnreachableCodeException;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.base.number.NumberFormatter;
-import space.sunqian.fj.base.number.NumberKit;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.CharIO;
-import space.sunqian.fj.object.annotation.DatePattern;
-import space.sunqian.fj.object.annotation.NumberPattern;
+import space.sunqian.fj.base.date.DatePattern;
+import space.sunqian.fj.base.number.NumberPattern;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.builder.BuilderManager;
 import space.sunqian.fj.object.convert.ConvertOption;
@@ -628,7 +627,7 @@ public class ConvertTest {
         Ann2 ann2 = ObjectConverter.defaultConverter().convert(ann1, Ann2.class);
 
         assertEquals(
-            DateFormatter.ofPattern(DateKit.DEFAULT_PATTERN).parse(ann1.getDate1(), LocalDateTime.class),
+            DateFormatter.ofPattern(DatePattern.DEFAULT_PATTERN).parse(ann1.getDate1(), LocalDateTime.class),
             ann2.getDate1()
         );
         assertEquals(
@@ -640,11 +639,11 @@ public class ConvertTest {
             DateFormatter.newFormatter("YYYY-MM-dd HH:mm:ss", ZoneId.of("Asia/Shanghai")).format(ann1.getDate4()),
             ann2.getDate4()
         );
-        assertEquals(NumberFormatter.ofPattern(NumberKit.DEFAULT_PATTERN).format(ann1.getNum1()), ann2.getNum1());
+        assertEquals(NumberFormatter.ofPattern(NumberPattern.DEFAULT_PATTERN).format(ann1.getNum1()), ann2.getNum1());
         assertEquals(NumberFormatter.ofPattern("#.000").format(ann1.getNum2()), ann2.getNum2());
         assertEquals(ann1.getNum3().toString(), ann2.getNum3());
         assertEquals(
-            DateFormatter.ofPattern(DateKit.DEFAULT_PATTERN).parse(ann1.getComplex1(), Date.class),
+            DateFormatter.ofPattern(DatePattern.DEFAULT_PATTERN).parse(ann1.getComplex1(), Date.class),
             ann2.getComplex1()
         );
 
@@ -669,7 +668,7 @@ public class ConvertTest {
         Ann2 ann2 = ObjectConverter.defaultConverter().convert(ann1, Ann2.class);
 
         assertEquals(
-            DateFormatter.ofPattern(DateKit.DEFAULT_PATTERN).parse((CharSequence) ann1.get("date1"), LocalDateTime.class),
+            DateFormatter.ofPattern(DatePattern.DEFAULT_PATTERN).parse((CharSequence) ann1.get("date1"), LocalDateTime.class),
             ann2.getDate1()
         );
         assertEquals(
@@ -685,7 +684,7 @@ public class ConvertTest {
         assertEquals(NumberFormatter.ofPattern("#.000").format((Double) ann1.get("num2")), ann2.getNum2());
         assertEquals(((BigDecimal) ann1.get("num3")).toString(), ann2.getNum3());
         assertEquals(
-            DateFormatter.ofPattern(DateKit.DEFAULT_PATTERN).parse((CharSequence) ann1.get("complex1"), Date.class),
+            DateFormatter.ofPattern(DatePattern.DEFAULT_PATTERN).parse((CharSequence) ann1.get("complex1"), Date.class),
             ann2.getComplex1()
         );
 
@@ -768,27 +767,27 @@ public class ConvertTest {
 
     private Ann1 createAnn1(ZonedDateTime zdt) {
         Ann1 ann1 = new Ann1();
-        ann1.setDate1(DateFormatter.ofPattern(DateKit.DEFAULT_PATTERN).format(zdt));
+        ann1.setDate1(DateFormatter.ofPattern(DatePattern.DEFAULT_PATTERN).format(zdt));
         ann1.setDate2(DateFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").format(zdt));
         ann1.setDate3(zdt.toLocalDateTime());
         ann1.setDate4(Date.from(zdt.toInstant()));
         ann1.setNum1(new BigDecimal("123.456789"));
         ann1.setNum2(123.456789);
         ann1.setNum3(new BigDecimal("123.456789"));
-        ann1.setComplex1(DateFormatter.ofPattern(DateKit.DEFAULT_PATTERN).format(zdt));
+        ann1.setComplex1(DateFormatter.ofPattern(DatePattern.DEFAULT_PATTERN).format(zdt));
         return ann1;
     }
 
     private Map<String, Object> createAnn1Map(ZonedDateTime zdt) {
         Map<String, Object> ann1 = new HashMap<>();
-        ann1.put("date1", DateFormatter.ofPattern(DateKit.DEFAULT_PATTERN).format(zdt));
+        ann1.put("date1", DateFormatter.ofPattern(DatePattern.DEFAULT_PATTERN).format(zdt));
         ann1.put("date2", DateFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").format(zdt));
         ann1.put("date3", zdt.toLocalDateTime());
         ann1.put("date4", Date.from(zdt.toInstant()));
         ann1.put("num1", new BigDecimal("123.456789"));
         ann1.put("num2", 123.456789);
         ann1.put("num3", new BigDecimal("123.456789"));
-        ann1.put("complex1", DateFormatter.ofPattern(DateKit.DEFAULT_PATTERN).format(zdt));
+        ann1.put("complex1", DateFormatter.ofPattern(DatePattern.DEFAULT_PATTERN).format(zdt));
         return ann1;
     }
 

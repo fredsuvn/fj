@@ -6,7 +6,8 @@ import space.sunqian.fj.base.lang.Range;
 import space.sunqian.fj.base.string.NameFormatException;
 import space.sunqian.fj.base.string.NameFormatter;
 import space.sunqian.fj.base.string.NameMapper;
-import space.sunqian.fj.collect.ArrayKit;
+
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,249 +17,282 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class NameTest {
 
     @Test
-    public void testSplit() {
-        // Test file naming split
-        testFileNamingSplit();
-
-        // Test delimiter split with "-"
-        testDelimiterSplit("-");
-
-        // Test delimiter split with "--"
-        testDelimiterSplit("--");
-
-        // Test delimiter error
-        testDelimiterError();
-
-        // Test lower camel split
-        testLowerCamelSplit();
-
-        // Test upper camel split
-        testUpperCamelSplit();
-
-        // Test camel empty cases
-        testCamelEmptyCases();
-    }
-
-    private void testFileNamingSplit() {
-        NameFormatter format = NameFormatter.fileNaming();
-        assertArrayEquals(format.parse("a.b.c"), ArrayKit.array("a.b", "c"));
-        assertArrayEquals(format.parse(""), ArrayKit.array(""));
-        assertArrayEquals(format.parse("."), ArrayKit.array("."));
-        assertArrayEquals(format.parse("a."), ArrayKit.array("a."));
-        assertArrayEquals(format.parse("a.b"), ArrayKit.array("a", "b"));
-    }
-
-    private void testDelimiterSplit(String delimiter) {
-        NameFormatter format = NameFormatter.delimiter(delimiter);
-        if (delimiter.equals("-")) {
-            assertArrayEquals(format.parse("a-b-c"), ArrayKit.array("a", "b", "c"));
-            assertArrayEquals(format.parse("a-b"), ArrayKit.array("a", "b"));
-            assertArrayEquals(format.parse("a-b-"), ArrayKit.array("a", "b", ""));
-            assertArrayEquals(format.parse("-a-b-"), ArrayKit.array("", "a", "b", ""));
-            assertArrayEquals(format.parse("-"), ArrayKit.array("", ""));
-            assertArrayEquals(format.parse("a"), ArrayKit.array("a"));
-            assertArrayEquals(format.parse(""), ArrayKit.array(""));
-        } else if (delimiter.equals("--")) {
-            assertArrayEquals(format.parse("a--b--c"), ArrayKit.array("a", "b", "c"));
-            assertArrayEquals(format.parse("a--b"), ArrayKit.array("a", "b"));
-            assertArrayEquals(format.parse("a--b--"), ArrayKit.array("a", "b", ""));
-            assertArrayEquals(format.parse("--a--b--"), ArrayKit.array("", "a", "b", ""));
-            assertArrayEquals(format.parse("--"), ArrayKit.array("", ""));
-            assertArrayEquals(format.parse("a"), ArrayKit.array("a"));
-            assertArrayEquals(format.parse(""), ArrayKit.array(""));
-            assertArrayEquals(format.parse("-"), ArrayKit.array("-"));
-            assertArrayEquals(format.parse("a--b-c"), ArrayKit.array("a", "b-c"));
+    public void testFileNaming() {
+        {
+            // tokenize
+            NameFormatter formatter = NameFormatter.fileNaming();
+            assertArrayEquals(new String[]{"a.b", "c"}, formatter.parse("a.b.c"));
+            assertArrayEquals(new String[]{"a", "b"}, formatter.parse("a.b"));
+            assertArrayEquals(new String[]{"a"}, formatter.parse("a"));
+            assertArrayEquals(new String[]{"a."}, formatter.parse("a."));
+            assertArrayEquals(new String[]{"."}, formatter.parse("."));
+            assertArrayEquals(new String[]{""}, formatter.parse(""));
+            assertArrayEquals(new String[]{".", "a"}, formatter.parse("..a"));
+        }
+        {
+            // format
+            NameFormatter formatter = NameFormatter.fileNaming();
+            assertEquals("ab.c", formatter.format("a", "b", "c"));
+            assertEquals("a.b", formatter.format("a", "b"));
+            assertEquals("a", formatter.format("a"));
+            assertEquals("", formatter.format(""));
+            assertEquals("", formatter.format());
+            assertEquals("", formatter.format("", formatter));
+            assertEquals("ab.c", formatter.format("abc", new Range[]{Range.of(0, 1), Range.of(1, 2), Range.of(2, 3)}));
+            assertEquals("", formatter.format("abc", new Range[0]));
         }
     }
 
-    private void testDelimiterError() {
-        assertThrows(IllegalArgumentException.class, () -> NameFormatter.delimiter(""));
-    }
-
-    private void testLowerCamelSplit() {
-        NameFormatter format = NameFormatter.lowerCamel();
-        assertArrayEquals(format.parse("aBc"), ArrayKit.array("a", "Bc"));
-        assertArrayEquals(format.parse("aBcD"), ArrayKit.array("a", "Bc", "D"));
-        assertArrayEquals(format.parse("aBcDe"), ArrayKit.array("a", "Bc", "De"));
-        assertArrayEquals(format.parse("aBcD0"), ArrayKit.array("a", "Bc", "D", "0"));
-        assertArrayEquals(format.parse("aBcDe0"), ArrayKit.array("a", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("0aBcDe0"), ArrayKit.array("0", "a", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("01aaBcDe0"), ArrayKit.array("01", "aa", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("01AABcDe0"), ArrayKit.array("01", "AA", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("01AaBcDe0"), ArrayKit.array("01", "Aa", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("AaBcDe0"), ArrayKit.array("Aa", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("AABcDe0"), ArrayKit.array("AA", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("AA0BcDe0"), ArrayKit.array("AA", "0", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("AA00BcDe0"), ArrayKit.array("AA", "00", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("AA中BcDe0"), ArrayKit.array("AA", "中", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("AA0中BcDe0"), ArrayKit.array("AA", "0", "中", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("AA0中BcDe中"), ArrayKit.array("AA", "0", "中", "Bc", "De", "中"));
-        assertArrayEquals(
-            format.parse("AaBcDe/中01AabBb12345abcde"),
-            ArrayKit.array("Aa", "Bc", "De", "/中", "01", "Aab", "Bb", "12345", "abcde")
-        );
-    }
-
-    private void testUpperCamelSplit() {
-        NameFormatter format = NameFormatter.upperCamel();
-        assertArrayEquals(format.parse("ABc"), ArrayKit.array("A", "Bc"));
-        assertArrayEquals(format.parse("ABcD"), ArrayKit.array("A", "Bc", "D"));
-        assertArrayEquals(format.parse("AaBcDe"), ArrayKit.array("Aa", "Bc", "De"));
-        assertArrayEquals(format.parse("AaBcD0"), ArrayKit.array("Aa", "Bc", "D", "0"));
-        assertArrayEquals(format.parse("AaBcDe0"), ArrayKit.array("Aa", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("aBc"), ArrayKit.array("a", "Bc"));
-        assertArrayEquals(format.parse("aBcD"), ArrayKit.array("a", "Bc", "D"));
-        assertArrayEquals(format.parse("aBcDe"), ArrayKit.array("a", "Bc", "De"));
-        assertArrayEquals(format.parse("aBcD0"), ArrayKit.array("a", "Bc", "D", "0"));
-        assertArrayEquals(format.parse("aBcDe0"), ArrayKit.array("a", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("0aBcDe0"), ArrayKit.array("0", "a", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("01aaBcDe0"), ArrayKit.array("01", "aa", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("01AABcDe0"), ArrayKit.array("01", "AA", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("01AaBcDe0"), ArrayKit.array("01", "Aa", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("AaBcDe0"), ArrayKit.array("Aa", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("AABcDe0"), ArrayKit.array("AA", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("AA0BcDe0"), ArrayKit.array("AA", "0", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("AA00BcDe0"), ArrayKit.array("AA", "00", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("AA中BcDe0"), ArrayKit.array("AA", "中", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("AA0中BcDe0"), ArrayKit.array("AA", "0", "中", "Bc", "De", "0"));
-        assertArrayEquals(format.parse("AA0中BcDe中"), ArrayKit.array("AA", "0", "中", "Bc", "De", "中"));
-        assertArrayEquals(
-            format.parse("AaBcDe/中01AabBb12345abcde"),
-            ArrayKit.array("Aa", "Bc", "De", "/中", "01", "Aab", "Bb", "12345", "abcde")
-        );
-    }
-
-    private void testCamelEmptyCases() {
-        NameFormatter format = NameFormatter.lowerCamel();
-        assertArrayEquals(format.parse(""), ArrayKit.array(""));
-        assertArrayEquals(format.parse("a"), ArrayKit.array("a"));
-        assertArrayEquals(format.parse("A"), ArrayKit.array("A"));
-        assertArrayEquals(format.parse("0"), ArrayKit.array("0"));
-        assertArrayEquals(format.parse("中"), ArrayKit.array("中"));
-        assertArrayEquals(format.parse("0中a"), ArrayKit.array("0", "中", "a"));
+    @Test
+    public void testDelimiterTokenize() {
+        {
+            // single-character and multi-character delimiters
+            {
+                // single-character delimiter
+                NameFormatter formatter = NameFormatter.delimiter("-");
+                assertArrayEquals(new String[]{"a", "b", "c"}, formatter.parse("a-b-c"));
+                assertArrayEquals(new String[]{"a", "b"}, formatter.parse("a-b"));
+                assertArrayEquals(new String[]{"a", "b", ""}, formatter.parse("a-b-"));
+                assertArrayEquals(new String[]{"", "a", "b", ""}, formatter.parse("-a-b-"));
+                assertArrayEquals(new String[]{"", ""}, formatter.parse("-"));
+                assertArrayEquals(new String[]{"a"}, formatter.parse("a"));
+                assertArrayEquals(new String[]{""}, formatter.parse(""));
+            }
+            {
+                // multi-character delimiter
+                NameFormatter formatter = NameFormatter.delimiter("--");
+                assertArrayEquals(new String[]{"a", "b", "c"}, formatter.parse("a--b--c"));
+                assertArrayEquals(new String[]{"a", "b"}, formatter.parse("a--b"));
+                assertArrayEquals(new String[]{"a", "b", ""}, formatter.parse("a--b--"));
+                assertArrayEquals(new String[]{"", "a", "b", ""}, formatter.parse("--a--b--"));
+                assertArrayEquals(new String[]{"", ""}, formatter.parse("--"));
+                assertArrayEquals(new String[]{"a"}, formatter.parse("a"));
+                assertArrayEquals(new String[]{""}, formatter.parse(""));
+                assertArrayEquals(new String[]{"-"}, formatter.parse("-"));
+                assertArrayEquals(new String[]{"a", "b-c"}, formatter.parse("a--b-c"));
+            }
+        }
     }
 
     @Test
-    public void testJoin() {
-        // Test file naming join
-        testFileNamingJoin();
-
-        // Test delimiter join
-        testDelimiterJoin();
-
-        // Test upper camel join
-        testUpperCamelJoin();
-
-        // Test lower camel join
-        testLowerCamelJoin();
-    }
-
-    private void testFileNamingJoin() {
-        NameFormatter format = NameFormatter.fileNaming();
-        assertEquals("ab.c", format.format("a", "b", "c"));
-        assertEquals("a.b", format.format("a", "b"));
-        assertEquals("a", format.format("a"));
-        assertEquals("", format.format(""));
-        assertEquals("", format.format());
-        assertEquals("", format.format("", format));
-        assertEquals("a.b.c", format.format("a.b.c", NameFormatter.fileNaming()));
-        assertEquals("a.b", format.format("a.b", NameFormatter.fileNaming()));
-        assertEquals("a", format.format("a", NameFormatter.fileNaming()));
-        assertEquals("ab.c", format.format("abc", new Range[]{Range.of(0, 1), Range.of(1, 2), Range.of(2, 3)}));
-        assertEquals("", format.format("abc", new Range[0]));
-        assertThrows(NameFormatException.class, () -> format.format(ArrayKit.array("a"), new ThrowingAppender()));
-        assertThrows(NameFormatException.class, () -> format.format("a", new Range[]{Range.of(0, 1)}, new ThrowingAppender()));
-    }
-
-    private void testDelimiterJoin() {
-        NameFormatter format = NameFormatter.delimiter("-");
-        assertEquals("a-b-c", format.format("a", "b", "c"));
-        assertEquals("a-b", format.format("a", "b"));
-        assertEquals("a", format.format("a"));
-        assertEquals("", format.format(""));
-        assertEquals("", format.format());
-        assertEquals("", format.format("", format));
-        assertEquals("a.b.c", format.format("a-b-c", NameFormatter.delimiter(".")));
-        assertEquals("a.b", format.format("a-b", NameFormatter.delimiter(".")));
-        assertEquals("a", format.format("a", NameFormatter.delimiter(".")));
-        assertEquals("a-b-c", format.format("abc", new Range[]{Range.of(0, 1), Range.of(1, 2), Range.of(2, 3)}));
-        assertEquals("a-b--c", format.format("abc", new Range[]{Range.of(0, 1), Range.of(1, 2), Range.of(2, 2), Range.of(2, 3)}));
-        assertEquals("", format.format("abc", new Range[0]));
-        assertThrows(NameFormatException.class, () -> format.format(ArrayKit.array("a"), new ThrowingAppender()));
-        assertThrows(NameFormatException.class, () -> format.format("a", new Range[]{Range.of(0, 1)}, new ThrowingAppender()));
-    }
-
-    private void testUpperCamelJoin() {
-        NameFormatter format = NameFormatter.upperCamel();
-        assertEquals("AaBCc", format.format("aa", "b", "cc"));
-        assertEquals("AaBBCc", format.format("aa", "BB", "cc"));
-        assertEquals("AB", format.format("a", "b"));
-        assertEquals("A", format.format("a"));
-        assertEquals("", format.format(""));
-        assertEquals("", format.format());
-        assertEquals("", format.format("", format));
-        assertEquals("someName", format.format("someName", NameFormatter.lowerCamel()));
-        assertEquals("someName", format.format("SomeName", NameFormatter.lowerCamel()));
-        assertEquals("SOMEName", format.format("SOMEName", NameFormatter.lowerCamel()));
-        assertEquals("SomeName", format.format("someName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
-        assertEquals("SomeName", format.format("someName", new Range[]{Range.of(0, 4), Range.of(4, 4), Range.of(4, 8)}));
-        assertEquals("SOMEName", format.format("SOMEName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
-        assertEquals("SOMENAME", format.format("SOMENAME", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
-        assertEquals("SomeName", format.format("someName", new Range[]{Range.of(0, 8)}));
-        assertEquals("", format.format("someName", new Range[0]));
-        assertThrows(NameFormatException.class, () -> format.format(ArrayKit.array("a"), new ThrowingAppender()));
-        assertThrows(NameFormatException.class, () -> format.format("a", new Range[]{Range.of(0, 1)}, new ThrowingAppender()));
-    }
-
-    private void testLowerCamelJoin() {
-        NameFormatter format = NameFormatter.lowerCamel();
-        assertEquals("aaBCc", format.format("aa", "b", "cc"));
-        assertEquals("aaBBCc", format.format("aa", "BB", "cc"));
-        assertEquals("aB", format.format("a", "b"));
-        assertEquals("a", format.format("a"));
-        assertEquals("", format.format(""));
-        assertEquals("", format.format());
-        assertEquals("", format.format("", format));
-        assertEquals("SomeName", format.format("someName", NameFormatter.upperCamel()));
-        assertEquals("SomeName", format.format("SomeName", NameFormatter.upperCamel()));
-        assertEquals("SOMEName", format.format("SOMEName", NameFormatter.upperCamel()));
-        assertEquals("someName", format.format("someName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
-        assertEquals("someName", format.format("someName", new Range[]{Range.of(0, 4), Range.of(4, 4), Range.of(4, 8)}));
-        assertEquals("SOMEName", format.format("SOMEName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
-        assertEquals("SOMENAME", format.format("SOMENAME", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
-        assertEquals("someName", format.format("someName", new Range[]{Range.of(0, 8)}));
-        assertEquals("", format.format("someName", new Range[0]));
-        assertThrows(NameFormatException.class, () -> format.format(ArrayKit.array("a"), new ThrowingAppender()));
-        assertThrows(NameFormatException.class, () -> format.format("a", new Range[]{Range.of(0, 1)}, new ThrowingAppender()));
+    public void testDelimiterRejectsEmptyDelimiter() {
+        {
+            // empty delimiter
+            assertThrows(IllegalArgumentException.class, () -> NameFormatter.delimiter(""));
+            assertThrows(IllegalArgumentException.class, () -> NameFormatter.delimiter("", true));
+            assertThrows(IllegalArgumentException.class,
+                () -> NameFormatter.delimiter("", NameFormatter.simpleAppender()));
+            assertThrows(IllegalArgumentException.class, () -> NameFormatter.delimiter(new StringBuilder()));
+        }
     }
 
     @Test
-    public void testFormat() {
-        NameFormatter lowerCase = NameFormatter.lowerCamel();
-        NameFormatter upperCase = NameFormatter.upperCamel();
-        NameFormatter delimiterCase = NameFormatter.delimiter("-");
-        NameFormatter delimiterLower = NameFormatter.delimiter("-", true);
-        NameFormatter delimiterUpper = NameFormatter.delimiter("_", false);
-        NameFormatter delimiterCustom = NameFormatter.delimiter("-",
-            (dst, originalName, Range, index) ->
-                dst.append(originalName.subSequence(Range.startIndex(), Range.endIndex()).toString().toUpperCase()));
-        assertEquals("SomeName", lowerCase.format("someName", upperCase));
-        assertEquals("some-Name", lowerCase.format("someName", delimiterCase));
-        assertEquals("some-name", lowerCase.format("someName", delimiterLower));
-        assertEquals("SOME_NAME", lowerCase.format("someName", delimiterUpper));
-        assertEquals("SOME-NAME", lowerCase.format("someName", delimiterCustom));
+    public void testDelimiterFormat() {
+        {
+            // default separator formatting
+            NameFormatter formatter = NameFormatter.delimiter("-");
+            assertEquals("a-b-c", formatter.format("a", "b", "c"));
+            assertEquals("a-b", formatter.format("a", "b"));
+            assertEquals("a", formatter.format("a"));
+            assertEquals("", formatter.format(""));
+            assertEquals("", formatter.format());
+            assertEquals("", formatter.format("", formatter));
+            assertEquals("a-b-c", formatter.format("abc", new Range[]{Range.of(0, 1), Range.of(1, 2), Range.of(2, 3)}));
+            assertEquals("a-b--c", formatter.format("abc",
+                new Range[]{Range.of(0, 1), Range.of(1, 2), Range.of(2, 2), Range.of(2, 3)}));
+            assertEquals("", formatter.format("abc", new Range[0]));
+        }
+        {
+            // custom word appenders
+            {
+                // lower-case words with the simple appender
+                NameFormatter formatter = NameFormatter.delimiter("-", true);
+                assertEquals("some-name", formatter.format("Some", "Name"));
+            }
+            {
+                // upper-case words with the simple appender
+                NameFormatter formatter = NameFormatter.delimiter("_", false);
+                assertEquals("SOME_NAME", formatter.format("some", "name"));
+            }
+            {
+                // custom appender converting the original range to upper case
+                NameFormatter formatter = NameFormatter.delimiter("-",
+                    (dst, origin, range, index) -> dst.append(
+                        origin.subSequence(range.startIndex(), range.endIndex()).toString().toUpperCase(Locale.ROOT)
+                    ));
+                assertEquals("SOME-NAME", formatter.format("some", "name"));
+            }
+            {
+                // custom appender also writing the word index
+                NameFormatter formatter = NameFormatter.delimiter("-",
+                    (dst, origin, range, index) -> dst.append(
+                        origin, range.startIndex(), range.endIndex()
+                    ).append(Integer.toString(index)));
+                assertEquals("some0-name1", formatter.format("some", "name"));
+            }
+        }
+        {
+            // delimiter snapshot is isolated from later source changes
+            StringBuilder delimiter = new StringBuilder("-");
+            NameFormatter formatter = NameFormatter.delimiter(delimiter);
+            delimiter.setLength(0);
+            assertEquals("a-b", formatter.format("a", "b"));
+            assertEquals("a-b", formatter.format("a-b", new Range[]{Range.of(0, 1), Range.of(2, 3)}));
+            assertArrayEquals(new String[]{"a", "b"}, formatter.parse("a-b"));
+            delimiter.append("--");
+            assertEquals("a-b", formatter.format("a", "b"));
+            assertArrayEquals(new String[]{"a", "b"}, formatter.parse("a-b"));
+        }
+        {
+            // case conversion uses Locale.ROOT
+            Locale original = Locale.getDefault();
+            try {
+                Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+                assertEquals("a-i", NameFormatter.delimiter("-", true).format("A", "I"));
+                assertEquals("A-I", NameFormatter.delimiter("-", false).format("a", "i"));
+            } finally {
+                Locale.setDefault(original);
+            }
+        }
+    }
+
+    @Test
+    public void testCamel() {
+        {
+            // lower camel tokenization
+            assertCamelTokenize(NameFormatter.lowerCamel());
+        }
+        {
+            // upper camel tokenization
+            assertCamelTokenize(NameFormatter.upperCamel());
+        }
+        {
+            // upper camel words
+            NameFormatter formatter = NameFormatter.upperCamel();
+            assertEquals("AaBCc", formatter.format("aa", "b", "cc"));
+            assertEquals("AaBBCc", formatter.format("aa", "BB", "cc"));
+            assertEquals("AB", formatter.format("a", "b"));
+            assertEquals("A", formatter.format("a"));
+            assertEquals("", formatter.format(""));
+            assertEquals("", formatter.format());
+            assertEquals("", formatter.format("", formatter));
+        }
+        {
+            // upper camel ranges
+            NameFormatter formatter = NameFormatter.upperCamel();
+            assertEquals("SomeName", formatter.format("someName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
+            assertEquals("SomeName", formatter.format("someName",
+                new Range[]{Range.of(0, 4), Range.of(4, 4), Range.of(4, 8)}));
+            assertEquals("SOMEName", formatter.format("SOMEName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
+            assertEquals("SOMENAME", formatter.format("SOMENAME", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
+            assertEquals("SomeName", formatter.format("someName", new Range[]{Range.of(0, 8)}));
+            assertEquals("", formatter.format("someName", new Range[0]));
+        }
+        {
+            // lower camel words
+            NameFormatter formatter = NameFormatter.lowerCamel();
+            assertEquals("aaBCc", formatter.format("aa", "b", "cc"));
+            assertEquals("aaBBCc", formatter.format("aa", "BB", "cc"));
+            assertEquals("aB", formatter.format("a", "b"));
+            assertEquals("a", formatter.format("a"));
+            assertEquals("", formatter.format(""));
+            assertEquals("", formatter.format());
+            assertEquals("", formatter.format("", formatter));
+        }
+        {
+            // lower camel ranges
+            NameFormatter formatter = NameFormatter.lowerCamel();
+            assertEquals("someName", formatter.format("someName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
+            assertEquals("someName", formatter.format("someName",
+                new Range[]{Range.of(0, 4), Range.of(4, 4), Range.of(4, 8)}));
+            assertEquals("SOMEName", formatter.format("SOMEName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
+            assertEquals("SOMENAME", formatter.format("SOMENAME", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
+            assertEquals("someName", formatter.format("someName", new Range[]{Range.of(0, 8)}));
+            assertEquals("", formatter.format("someName", new Range[0]));
+        }
+    }
+
+    @Test
+    public void testFormatConversion() {
+        {
+            // conversion across formatters
+            NameFormatter lowerCamel = NameFormatter.lowerCamel();
+            NameFormatter upperCamel = NameFormatter.upperCamel();
+            NameFormatter delimiter = NameFormatter.delimiter("-");
+            NameFormatter delimiterLower = NameFormatter.delimiter("-", true);
+            NameFormatter delimiterUpper = NameFormatter.delimiter("_", false);
+            NameFormatter delimiterCustom = NameFormatter.delimiter("-",
+                (dst, origin, range, index) -> dst.append(
+                    origin.subSequence(range.startIndex(), range.endIndex()).toString().toUpperCase(Locale.ROOT)
+                ));
+            assertEquals("SomeName", lowerCamel.format("someName", upperCamel));
+            assertEquals("some-Name", lowerCamel.format("someName", delimiter));
+            assertEquals("some-name", lowerCamel.format("someName", delimiterLower));
+            assertEquals("SOME_NAME", lowerCamel.format("someName", delimiterUpper));
+            assertEquals("SOME-NAME", lowerCamel.format("someName", delimiterCustom));
+            assertEquals("someName", upperCamel.format("someName", lowerCamel));
+            assertEquals("someName", upperCamel.format("SomeName", lowerCamel));
+            assertEquals("SOMEName", upperCamel.format("SOMEName", lowerCamel));
+            assertEquals("a.b.c", delimiter.format("a-b-c", NameFormatter.delimiter(".")));
+            assertEquals("a.b", delimiter.format("a-b", NameFormatter.delimiter(".")));
+            assertEquals("a", delimiter.format("a", NameFormatter.delimiter(".")));
+        }
+        {
+            // conversion to the same formatter always tokenizes and reformats
+            NameFormatter lowerCamel = NameFormatter.lowerCamel();
+            assertEquals("someName", lowerCamel.format("SomeName", lowerCamel));
+            NameFormatter delimiter = NameFormatter.delimiter("-", true);
+            assertEquals("some-name", delimiter.format("Some-Name", delimiter));
+        }
+        {
+            // conversion between separate formatter instances
+            NameFormatter source = NameFormatter.lowerCamel();
+            NameFormatter target = NameFormatter.lowerCamel();
+            assertEquals("someName", source.format("SomeName", target));
+            NameFormatter delimiterSource = NameFormatter.delimiter("-", true);
+            NameFormatter delimiterTarget = NameFormatter.delimiter("-", true);
+            assertEquals("some-name", delimiterSource.format("Some-Name", delimiterTarget));
+            NameFormatter fileNamingSource = NameFormatter.fileNaming();
+            NameFormatter fileNamingTarget = NameFormatter.fileNaming();
+            assertEquals("a.b.c", fileNamingSource.format("a.b.c", fileNamingTarget));
+            assertEquals("a.b", fileNamingSource.format("a.b", fileNamingTarget));
+            assertEquals("a", fileNamingSource.format("a", fileNamingTarget));
+        }
+    }
+
+    @Test
+    public void testFormatWrapsAppenderException() {
+        NameFormatter fileNaming = NameFormatter.fileNaming();
+        NameFormatter delimiter = NameFormatter.delimiter("-");
+        NameFormatter upperCamel = NameFormatter.upperCamel();
+        NameFormatter lowerCamel = NameFormatter.lowerCamel();
+        assertThrows(NameFormatException.class, () -> fileNaming.format(new String[]{"a"}, new ThrowingAppender()));
+        assertThrows(NameFormatException.class, () -> fileNaming.format("a",
+            new Range[]{Range.of(0, 1)}, new ThrowingAppender()));
+        assertThrows(NameFormatException.class, () -> delimiter.format(new String[]{"a"}, new ThrowingAppender()));
+        assertThrows(NameFormatException.class, () -> delimiter.format("a",
+            new Range[]{Range.of(0, 1)}, new ThrowingAppender()));
+        assertThrows(NameFormatException.class, () -> upperCamel.format(new String[]{"a"}, new ThrowingAppender()));
+        assertThrows(NameFormatException.class, () -> upperCamel.format("a",
+            new Range[]{Range.of(0, 1)}, new ThrowingAppender()));
+        assertThrows(NameFormatException.class, () -> lowerCamel.format(new String[]{"a"}, new ThrowingAppender()));
+        assertThrows(NameFormatException.class, () -> lowerCamel.format("a",
+            new Range[]{Range.of(0, 1)}, new ThrowingAppender()));
+        NameFormatter failingAppender = NameFormatter.delimiter("-", (dst, origin, range, index) -> {
+            throw new Exception();
+        });
+        assertThrows(NameFormatException.class, () -> failingAppender.format("a", "b"));
     }
 
     @Test
     public void testMapper() {
-        NameMapper mapper = NameMapper.with(NameFormatter.lowerCamel(), NameFormatter.delimiter("-", true));
+        NameMapper mapper = NameMapper.between(NameFormatter.lowerCamel(), NameFormatter.delimiter("-", true));
         assertEquals("some-mapper", mapper.map("someMapper"));
         assertSame("1qaz!QAZ", NameMapper.keep().map("1qaz!QAZ"));
     }
 
     @Test
     public void testException() {
-        // Test NameFormatException constructors
         assertThrows(NameFormatException.class, () -> {
             throw new NameFormatException();
         });
@@ -271,5 +305,34 @@ public class NameTest {
         assertThrows(NameFormatException.class, () -> {
             throw new NameFormatException(new RuntimeException());
         });
+    }
+
+    private void assertCamelTokenize(NameFormatter formatter) {
+        assertArrayEquals(new String[]{"a", "Bc"}, formatter.parse("aBc"));
+        assertArrayEquals(new String[]{"a", "Bc", "D"}, formatter.parse("aBcD"));
+        assertArrayEquals(new String[]{"a", "Bc", "De"}, formatter.parse("aBcDe"));
+        assertArrayEquals(new String[]{"a", "Bc", "D", "0"}, formatter.parse("aBcD0"));
+        assertArrayEquals(new String[]{"a", "Bc", "De", "0"}, formatter.parse("aBcDe0"));
+        assertArrayEquals(new String[]{"0", "a", "Bc", "De", "0"}, formatter.parse("0aBcDe0"));
+        assertArrayEquals(new String[]{"01", "aa", "Bc", "De", "0"}, formatter.parse("01aaBcDe0"));
+        assertArrayEquals(new String[]{"01", "AA", "Bc", "De", "0"}, formatter.parse("01AABcDe0"));
+        assertArrayEquals(new String[]{"01", "Aa", "Bc", "De", "0"}, formatter.parse("01AaBcDe0"));
+        assertArrayEquals(new String[]{"Aa", "Bc", "De", "0"}, formatter.parse("AaBcDe0"));
+        assertArrayEquals(new String[]{"AA", "Bc", "De", "0"}, formatter.parse("AABcDe0"));
+        assertArrayEquals(new String[]{"AA", "0", "Bc", "De", "0"}, formatter.parse("AA0BcDe0"));
+        assertArrayEquals(new String[]{"AA", "00", "Bc", "De", "0"}, formatter.parse("AA00BcDe0"));
+        assertArrayEquals(new String[]{"AA", "中", "Bc", "De", "0"}, formatter.parse("AA中BcDe0"));
+        assertArrayEquals(new String[]{"AA", "0", "中", "Bc", "De", "0"}, formatter.parse("AA0中BcDe0"));
+        assertArrayEquals(new String[]{"AA", "0", "中", "Bc", "De", "中"}, formatter.parse("AA0中BcDe中"));
+        assertArrayEquals(new String[]{"Aa", "Bc", "De", "/中", "01", "Aab", "Bb", "12345", "abcde"},
+            formatter.parse("AaBcDe/中01AabBb12345abcde"));
+        assertArrayEquals(new String[]{"A", "Bc"}, formatter.parse("ABc"));
+        assertArrayEquals(new String[]{"Aa", "Bc", "De"}, formatter.parse("AaBcDe"));
+        assertArrayEquals(new String[]{""}, formatter.parse(""));
+        assertArrayEquals(new String[]{"a"}, formatter.parse("a"));
+        assertArrayEquals(new String[]{"A"}, formatter.parse("A"));
+        assertArrayEquals(new String[]{"0"}, formatter.parse("0"));
+        assertArrayEquals(new String[]{"中"}, formatter.parse("中"));
+        assertArrayEquals(new String[]{"0", "中", "a"}, formatter.parse("0中a"));
     }
 }

@@ -141,7 +141,7 @@ public class TcpServerBuilder {
     //  * @throws IllegalArgumentException if the timeout is negative
     //  */
     // public @Nonnull TcpServerBuilder selectTimeout(long selectTimeout) throws IllegalArgumentException {
-    //     Checker.checkArgument(selectTimeout >= 0, "selectTimeout must >= 0");
+    //     CheckKit.checkArgument(selectTimeout >= 0, "selectTimeout must >= 0");
     //     this.selectTimeout = selectTimeout;
     //     return this;
     // }

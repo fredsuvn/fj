@@ -50,7 +50,7 @@ final class BuilderBack {
 
         private static final @Nonnull BuilderManager DEFAULT = new BuilderManagerImpl(
             FjLoader.loadInstances(
-                FjLoader.loadClassByDependent(
+                FjLoader.tryLoadClass(
                     ThirdKit.thirdClassName("protobuf", "ProtobufBuilderHandler"),
                     "com.google.protobuf.Message"
                 ),

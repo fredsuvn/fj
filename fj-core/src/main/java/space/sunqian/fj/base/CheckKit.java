@@ -6,57 +6,53 @@ import space.sunqian.fj.base.exception.UnreachableCodeException;
 import java.util.NoSuchElementException;
 
 /**
- * This class is the global checking utilities for checking and verifying parameters.
+ * Utilities for checking arguments, states and index bounds.
  *
  * @author sunqian
  */
 public final class CheckKit {
 
     /**
-     * Checks whether the given {@code off} and {@code len} are out of the range: {@code [0, capacity)}. Its logic is
-     * the same as the following code:
+     * Checks whether the slice {@code [off, off + len)} is within the range {@code [0, capacity]}. Its logic is the
+     * same as the following code:
      * <pre>{@code
-     * if (off < 0 || len < 0 || off + len > capacity) {
+     * if (off < 0 || len < 0 || capacity < 0 || len > capacity - off) {
      *     throw new IndexOutOfBoundsException("off=" + off + ", len=" + len + ", capacity=" + capacity);
      * }
      * }</pre>
      *
      * @param off      the given offset
      * @param len      the given length
-     * @param capacity the given capacity which is typically represents the length of the range
-     * @throws IndexOutOfBoundsException if the given {@code off} and {@code len} are out of the range:
-     *                                   {@code [0, capacity)}
+     * @param capacity the given capacity, typically the length of the range
+     * @throws IndexOutOfBoundsException if the given slice is outside {@code [0, capacity]}
      */
     public static void checkOffLen(int off, int len, int capacity) throws IndexOutOfBoundsException {
-        if (off < 0 || len < 0 || off + len > capacity) {
-            throw new IndexOutOfBoundsException("off=" + off + ", len=" + len + ", capacity=" + capacity);
-        }
+        checkOffLen(off, len, (long) capacity);
     }
 
     /**
-     * Checks whether the given {@code off} and {@code len} are out of the range: {@code [0, capacity)}. Its logic is
-     * the same as the following code:
+     * Checks whether the slice {@code [off, off + len)} is within the range {@code [0, capacity]}. Its logic is the
+     * same as the following code:
      * <pre>{@code
-     * if (off < 0 || len < 0 || off + len > capacity) {
+     * if (off < 0 || len < 0 || capacity < 0 || len > capacity - off) {
      *     throw new IndexOutOfBoundsException("off=" + off + ", len=" + len + ", capacity=" + capacity);
      * }
      * }</pre>
      *
      * @param off      the given offset
      * @param len      the given length
-     * @param capacity the given capacity which is typically represents the length of the range
-     * @throws IndexOutOfBoundsException if the given {@code off} and {@code len} are out of the range:
-     *                                   {@code [0, capacity)}
+     * @param capacity the given capacity, typically the length of the range
+     * @throws IndexOutOfBoundsException if the given slice is outside {@code [0, capacity]}
      */
     public static void checkOffLen(long off, long len, long capacity) throws IndexOutOfBoundsException {
-        if (off < 0 || len < 0 || len > capacity - off) {
+        if (off < 0 || len < 0 || capacity < 0 || len > capacity - off) {
             throw new IndexOutOfBoundsException("off=" + off + ", len=" + len + ", capacity=" + capacity);
         }
     }
 
     /**
-     * Checks whether the given {@code start} and {@code end} are out of the range: {@code [0, capacity)}. Its logic is
-     * the same as the following code:
+     * Checks whether the range {@code [start, end)} is within the range {@code [0, capacity]}. Its logic is the same as
+     * the following code:
      * <pre>{@code
      * if (start < 0 || end < start || end > capacity) {
      *     throw new IndexOutOfBoundsException("start=" + start + ", end=" + end + ", capacity=" + capacity);
@@ -65,19 +61,16 @@ public final class CheckKit {
      *
      * @param start    the given start, typically inclusive
      * @param end      the given end, typically exclusive
-     * @param capacity the given capacity which is typically represents the length of the range
-     * @throws IndexOutOfBoundsException if the given {@code start} and {@code end} are out of the range:
-     *                                   {@code [0, capacity)}
+     * @param capacity the given capacity, typically the length of the range
+     * @throws IndexOutOfBoundsException if the given range is outside {@code [0, capacity]}
      */
     public static void checkStartEnd(int start, int end, int capacity) throws IndexOutOfBoundsException {
-        if (start < 0 || end < start || end > capacity) {
-            throw new IndexOutOfBoundsException("start=" + start + ", end=" + end + ", capacity=" + capacity);
-        }
+        checkStartEnd(start, end, (long) capacity);
     }
 
     /**
-     * Checks whether the given {@code start} and {@code end} are out of the range: {@code [0, capacity)}. Its logic is
-     * the same as the following code:
+     * Checks whether the range {@code [start, end)} is within the range {@code [0, capacity]}. Its logic is the same as
+     * the following code:
      * <pre>{@code
      * if (start < 0 || end < start || end > capacity) {
      *     throw new IndexOutOfBoundsException("start=" + start + ", end=" + end + ", capacity=" + capacity);
@@ -86,9 +79,8 @@ public final class CheckKit {
      *
      * @param start    the given start, typically inclusive
      * @param end      the given end, typically exclusive
-     * @param capacity the given capacity which is typically represents the length of the range
-     * @throws IndexOutOfBoundsException if the given {@code start} and {@code end} are out of the range:
-     *                                   {@code [0, capacity)}
+     * @param capacity the given capacity, typically the length of the range
+     * @throws IndexOutOfBoundsException if the given range is outside {@code [0, capacity]}
      */
     public static void checkStartEnd(long start, long end, long capacity) throws IndexOutOfBoundsException {
         if (start < 0 || end < start || end > capacity) {
@@ -190,7 +182,7 @@ public final class CheckKit {
      */
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public static boolean isInBounds(int pos, int startBound, int endBound) {
-        return pos >= startBound && pos < endBound;
+        return isInBounds(pos, startBound, (long) endBound);
     }
 
     /**
@@ -205,6 +197,7 @@ public final class CheckKit {
      * @param endBound   the end boundary, exclusive
      * @return whether the given position is between the start boundary (inclusive) and the end boundary (exclusive)
      */
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public static boolean isInBounds(long pos, long startBound, long endBound) {
         return pos >= startBound && pos < endBound;
     }
@@ -215,7 +208,7 @@ public final class CheckKit {
      * <pre>{@code
      * if (!(pos >= startBound && pos < endBound)) {
      *     throw new IndexOutOfBoundsException(
-     *         "Out of bounds for " + pos + " in [" + startPos + ", " + endPos + ")."
+     *         "Out of bounds for " + pos + " in [" + startBound + ", " + endBound + ")."
      *     );
      * }
      * }</pre>
@@ -228,11 +221,7 @@ public final class CheckKit {
     public static void checkInBounds(
         int pos, int startBound, int endBound
     ) throws IndexOutOfBoundsException {
-        if (!isInBounds(pos, startBound, endBound)) {
-            throw new IndexOutOfBoundsException(
-                "Out of bounds for " + pos + " in [" + startBound + ", " + endBound + ")."
-            );
-        }
+        checkInBounds(pos, startBound, (long) endBound);
     }
 
     /**
@@ -241,7 +230,7 @@ public final class CheckKit {
      * <pre>{@code
      * if (!(pos >= startBound && pos < endBound)) {
      *     throw new IndexOutOfBoundsException(
-     *         "Out of bounds for " + pos + " in [" + startPos + ", " + endPos + ")."
+     *         "Out of bounds for " + pos + " in [" + startBound + ", " + endBound + ")."
      *     );
      * }
      * }</pre>
@@ -276,7 +265,7 @@ public final class CheckKit {
      * @return whether the given range is between the start boundary (inclusive) and the end boundary (exclusive)
      */
     public static boolean isInBounds(int start, int end, int startBound, int endBound) {
-        return start >= startBound && end <= endBound && start <= end;
+        return isInBounds(start, end, startBound, (long) endBound);
     }
 
     /**
@@ -317,11 +306,7 @@ public final class CheckKit {
      */
     public static void checkInBounds(
         int start, int end, int startBound, int endBound) throws IndexOutOfBoundsException {
-        if (!isInBounds(start, end, startBound, endBound)) {
-            throw new IndexOutOfBoundsException(
-                "Out of bounds for [" + start + ", " + end + ") in [" + startBound + ", " + endBound + ")."
-            );
-        }
+        checkInBounds(start, end, startBound, (long) endBound);
     }
 
     /**

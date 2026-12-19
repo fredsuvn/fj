@@ -5,10 +5,20 @@ import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.exception.UnreachableCodeException;
 
+import java.util.List;
+
 final class StringViewBack {
 
     static @Nonnull StringView newView(@Nonnull CharSequence @Nonnull @RetainedParam ... strings) {
         return new OfMultiCharSequence(strings);
+    }
+
+    static @Nonnull StringView newView(@Nonnull List<? extends @Nonnull CharSequence> strings) {
+        return newView(strings.toArray(new CharSequence[0]));
+    }
+
+    static @Nonnull StringView newView(char @Nonnull @RetainedParam [] chars) {
+        return newView(chars, 0, chars.length);
     }
 
     static @Nonnull StringView newView(
@@ -21,70 +31,72 @@ final class StringViewBack {
 
     private static final class OfMultiCharSequence implements StringView {
 
-        private final @Nonnull CharSequence[] chars;
-        private final int length;
+        private final @Nonnull CharSequence @Nonnull [] sequences;
 
-        private OfMultiCharSequence(@Nonnull CharSequence[] chars) {
-            this.chars = chars;
-            int c = 0;
-            for (CharSequence aChar : chars) {
-                c += aChar.length();
-            }
-            this.length = c;
+        private OfMultiCharSequence(@Nonnull CharSequence @Nonnull [] sequences) {
+            this.sequences = sequences;
         }
 
         @Override
         public int length() {
+            int length = 0;
+            for (CharSequence sequence : sequences) {
+                length += sequence.length();
+            }
             return length;
         }
 
         @Override
         public char charAt(int index) {
-            CheckKit.checkInBounds(index, 0, length);
+            CheckKit.checkInBounds(index, 0, length());
             Node node = findNode(index);
-            return chars[node.charsIndex].charAt(node.charIndex);
+            return sequences[node.sequenceIndex].charAt(node.charIndex);
         }
 
         @Override
         public @Nonnull CharSequence subSequence(int start, int end) {
-            CheckKit.checkInBounds(start, end, 0, length);
+            CheckKit.checkInBounds(start, end, 0, length());
             if (start == end) {
-                Node node = findNode(start);
-                return chars[node.charsIndex].subSequence(node.charIndex, node.charIndex);
+                return new OfMultiCharSequence(new CharSequence[0]);
             }
             Node startNode = findNode(start);
             Node endNode = findNode(end - 1);
-            if (startNode.charsIndex == endNode.charsIndex) {
-                return chars[startNode.charsIndex].subSequence(startNode.charIndex, endNode.charIndex + 1);
+            if (startNode.sequenceIndex == endNode.sequenceIndex) {
+                return sequences[startNode.sequenceIndex].subSequence(
+                    startNode.charIndex, endNode.charIndex + 1
+                );
             }
-            CharSequence[] subChars = new CharSequence[endNode.charsIndex - startNode.charsIndex + 1];
-            CharSequence startCs = chars[startNode.charsIndex];
-            subChars[0] = startCs.subSequence(startNode.charIndex, startCs.length());
-            CharSequence endCs = chars[endNode.charsIndex];
-            subChars[subChars.length - 1] = endCs.subSequence(0, endNode.charIndex + 1);
-            for (int i = 1, j = startNode.charsIndex + 1; i < subChars.length - 1; i++, j++) {
-                subChars[i] = chars[j];
+            CharSequence[] subSequences = new CharSequence[
+                endNode.sequenceIndex - startNode.sequenceIndex + 1
+            ];
+            CharSequence startSequence = sequences[startNode.sequenceIndex];
+            subSequences[0] = startSequence.subSequence(startNode.charIndex, startSequence.length());
+            CharSequence endSequence = sequences[endNode.sequenceIndex];
+            subSequences[subSequences.length - 1] = endSequence.subSequence(0, endNode.charIndex + 1);
+            for (int i = 1, j = startNode.sequenceIndex + 1; i < subSequences.length - 1; i++, j++) {
+                subSequences[i] = sequences[j];
             }
-            return new OfMultiCharSequence(subChars);
+            return new OfMultiCharSequence(subSequences);
         }
 
         @Override
         public @Nonnull String toString() {
-            StringBuilder sb = new StringBuilder(length);
-            for (CharSequence cs : chars) {
-                sb.append(cs);
+            StringBuilder sb = new StringBuilder(length());
+            for (CharSequence sequence : sequences) {
+                sb.append(sequence);
             }
             return sb.toString();
         }
 
         private @Nonnull Node findNode(int index) {
-            int c = 0;
-            for (int i = 0; i < chars.length; i++) {
-                CharSequence cs = chars[i];
-                if (index < c + cs.length()) {
-                    return new Node(i, index - c);
+            int length = 0;
+            for (int i = 0; i < sequences.length; i++) {
+                CharSequence sequence = sequences[i];
+                int sequenceLength = sequence.length();
+                if (index < length + sequenceLength) {
+                    return new Node(i, index - length);
                 }
-                c += cs.length();
+                length += sequenceLength;
             }
             throw new UnreachableCodeException("index: " + index);
         }
@@ -92,11 +104,11 @@ final class StringViewBack {
         @SuppressWarnings("ClassCanBeRecord")
         private static final class Node {
 
-            private final int charsIndex;
+            private final int sequenceIndex;
             private final int charIndex;
 
-            private Node(int charsIndex, int charIndex) {
-                this.charsIndex = charsIndex;
+            private Node(int sequenceIndex, int charIndex) {
+                this.sequenceIndex = sequenceIndex;
                 this.charIndex = charIndex;
             }
         }

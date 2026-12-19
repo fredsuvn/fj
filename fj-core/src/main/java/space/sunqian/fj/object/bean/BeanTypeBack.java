@@ -10,7 +10,6 @@ import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.object.annotation.AnnotationGroup;
 import space.sunqian.fj.object.bean.handlers.CommonBeanHandler;
-import space.sunqian.fj.object.bean.handlers.RecordMetaHandler;
 import space.sunqian.fj.third.ThirdKit;
 
 import java.lang.reflect.Field;
@@ -49,12 +48,12 @@ final class BeanTypeBack {
             new BeanIntrospectorImpl(
                 GLOBAL_CACHE,
                 FjLoader.loadInstances(
-                    FjLoader.loadClassByDependent(
+                    FjLoader.tryLoadClass(
                         ThirdKit.thirdClassName("protobuf", "ProtobufMetaHandler"),
                         "com.google.protobuf.Message"
                     ),
-                    FjLoader.supplyByDependent(
-                        RecordMetaHandler::getInstance, RecordMetaHandler.class.getName() + "ImplByJ16"
+                    FjLoader.tryLoadClass(
+                        "space.sunqian.fj.object.bean.handlers.RecordMetaHandler", 16
                     ),
                     CommonBeanHandler.getInstance()
                 )

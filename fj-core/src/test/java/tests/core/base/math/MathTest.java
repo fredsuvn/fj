@@ -4,118 +4,301 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.math.MathKit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class MathTest {
 
     @Test
     public void testMax() {
-        // Test int max
-        assertEquals(3, MathKit.max(1, 2, 3));
-        assertEquals(2, MathKit.max(1, 2, 2));
-
-        // Test long max
-        assertEquals(3L, MathKit.max(1L, 2L, 3L));
-        assertEquals(2L, MathKit.max(1L, 2L, 2L));
+        {
+            // int inputs
+            {
+                // maximum in each argument position
+                assertEquals(3, MathKit.max(3, 1, 2));
+                assertEquals(3, MathKit.max(1, 3, 2));
+                assertEquals(3, MathKit.max(1, 2, 3));
+            }
+            {
+                // equal maxima
+                assertEquals(2, MathKit.max(1, 2, 2));
+                assertEquals(2, MathKit.max(2, 1, 2));
+                assertEquals(2, MathKit.max(2, 2, 1));
+            }
+            {
+                // int boundaries
+                assertEquals(Integer.MAX_VALUE, MathKit.max(Integer.MAX_VALUE, Integer.MIN_VALUE, 0));
+                assertEquals(Integer.MAX_VALUE, MathKit.max(Integer.MIN_VALUE, Integer.MAX_VALUE, 0));
+                assertEquals(Integer.MAX_VALUE, MathKit.max(Integer.MIN_VALUE, 0, Integer.MAX_VALUE));
+                assertEquals(Integer.MIN_VALUE, MathKit.max(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE));
+            }
+        }
+        {
+            // long inputs
+            {
+                // maximum in each argument position
+                assertEquals(3L, MathKit.max(3L, 1L, 2L));
+                assertEquals(3L, MathKit.max(1L, 3L, 2L));
+                assertEquals(3L, MathKit.max(1L, 2L, 3L));
+            }
+            {
+                // equal maxima
+                assertEquals(2L, MathKit.max(1L, 2L, 2L));
+                assertEquals(2L, MathKit.max(2L, 1L, 2L));
+                assertEquals(2L, MathKit.max(2L, 2L, 1L));
+            }
+            {
+                // long boundaries
+                assertEquals(Long.MAX_VALUE, MathKit.max(Long.MAX_VALUE, Long.MIN_VALUE, 0L));
+                assertEquals(Long.MAX_VALUE, MathKit.max(Long.MIN_VALUE, Long.MAX_VALUE, 0L));
+                assertEquals(Long.MAX_VALUE, MathKit.max(Long.MIN_VALUE, 0L, Long.MAX_VALUE));
+                assertEquals(Long.MIN_VALUE, MathKit.max(Long.MIN_VALUE, Long.MIN_VALUE, Long.MIN_VALUE));
+            }
+        }
     }
 
     @Test
     public void testMin() {
-        // Test int min
-        assertEquals(1, MathKit.min(1, 2, 3));
-        assertEquals(2, MathKit.min(2, 2, 3));
-
-        // Test long min
-        assertEquals(1L, MathKit.min(1L, 2L, 3L));
-        assertEquals(2L, MathKit.min(2L, 2L, 3L));
+        {
+            // int inputs
+            {
+                // minimum in each argument position
+                assertEquals(1, MathKit.min(1, 2, 3));
+                assertEquals(1, MathKit.min(2, 1, 3));
+                assertEquals(1, MathKit.min(2, 3, 1));
+            }
+            {
+                // equal minima
+                assertEquals(2, MathKit.min(2, 2, 3));
+                assertEquals(2, MathKit.min(2, 3, 2));
+                assertEquals(2, MathKit.min(3, 2, 2));
+            }
+            {
+                // int boundaries
+                assertEquals(Integer.MIN_VALUE, MathKit.min(Integer.MIN_VALUE, Integer.MAX_VALUE, 0));
+                assertEquals(Integer.MIN_VALUE, MathKit.min(Integer.MAX_VALUE, Integer.MIN_VALUE, 0));
+                assertEquals(Integer.MIN_VALUE, MathKit.min(Integer.MAX_VALUE, 0, Integer.MIN_VALUE));
+                assertEquals(Integer.MAX_VALUE, MathKit.min(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE));
+            }
+        }
+        {
+            // long inputs
+            {
+                // minimum in each argument position
+                assertEquals(1L, MathKit.min(1L, 2L, 3L));
+                assertEquals(1L, MathKit.min(2L, 1L, 3L));
+                assertEquals(1L, MathKit.min(2L, 3L, 1L));
+            }
+            {
+                // equal minima
+                assertEquals(2L, MathKit.min(2L, 2L, 3L));
+                assertEquals(2L, MathKit.min(2L, 3L, 2L));
+                assertEquals(2L, MathKit.min(3L, 2L, 2L));
+            }
+            {
+                // long boundaries
+                assertEquals(Long.MIN_VALUE, MathKit.min(Long.MIN_VALUE, Long.MAX_VALUE, 0L));
+                assertEquals(Long.MIN_VALUE, MathKit.min(Long.MAX_VALUE, Long.MIN_VALUE, 0L));
+                assertEquals(Long.MIN_VALUE, MathKit.min(Long.MAX_VALUE, 0L, Long.MIN_VALUE));
+                assertEquals(Long.MAX_VALUE, MathKit.min(Long.MAX_VALUE, Long.MAX_VALUE, Long.MAX_VALUE));
+            }
+        }
     }
 
     @Test
     public void testSafeInt() {
-        // Test with normal values
+        // normal values
         assertEquals(0, MathKit.safeInt(0));
         assertEquals(1, MathKit.safeInt(1));
         assertEquals(-1, MathKit.safeInt(-1));
 
-        // Test with boundary values
+        // int boundaries
         assertEquals(Integer.MAX_VALUE, MathKit.safeInt(Integer.MAX_VALUE));
         assertEquals(Integer.MIN_VALUE, MathKit.safeInt(Integer.MIN_VALUE));
 
-        // Test with overflow values
+        // values just outside the int range
         assertEquals(Integer.MAX_VALUE, MathKit.safeInt(Integer.MAX_VALUE + 1L));
         assertEquals(Integer.MIN_VALUE, MathKit.safeInt(Integer.MIN_VALUE - 1L));
+
+        // long boundaries
+        assertEquals(Integer.MAX_VALUE, MathKit.safeInt(Long.MAX_VALUE));
+        assertEquals(Integer.MIN_VALUE, MathKit.safeInt(Long.MIN_VALUE));
     }
 
     @Test
-    public void testPortionInt() {
-        // Test int portion
-        assertEquals(2, MathKit.portion(4, 2));   // Exact division
-        assertEquals(3, MathKit.portion(5, 2));   // Rounding up
-        assertEquals(3, MathKit.portion(6, 2));   // Exact division
-        assertEquals(4, MathKit.portion(7, 2));   // Rounding up
-        assertEquals(3, MathKit.portion(7, 3));   // Rounding up
-        assertEquals(100, MathKit.portion(100, 1)); // Dividing by 1
-        assertEquals(15, MathKit.portion(100, 7));  // Rounding up
+    public void testPortionCount() {
+        {
+            // int inputs
+            assertEquals(0, MathKit.portionCount(0, 1));
+            assertEquals(0, MathKit.portionCount(0, Integer.MAX_VALUE));
+            assertEquals(1, MathKit.portionCount(1, 2));
+            assertEquals(2, MathKit.portionCount(4, 2));
+            assertEquals(3, MathKit.portionCount(5, 2));
+            assertEquals(3, MathKit.portionCount(6, 2));
+            assertEquals(4, MathKit.portionCount(7, 2));
+            assertEquals(3, MathKit.portionCount(7, 3));
+            assertEquals(100, MathKit.portionCount(100, 1));
+            assertEquals(15, MathKit.portionCount(100, 7));
+            assertEquals(1, MathKit.portionCount(Integer.MAX_VALUE, Integer.MAX_VALUE));
+            assertEquals(2, MathKit.portionCount(Integer.MAX_VALUE, Integer.MAX_VALUE - 1));
+            assertEquals(Integer.MAX_VALUE, MathKit.portionCount(Integer.MAX_VALUE, 1));
+            assertEquals(Integer.MAX_VALUE / 2 + 1, MathKit.portionCount(Integer.MAX_VALUE, 2));
+            assertEquals(Integer.MAX_VALUE / 3 + 1, MathKit.portionCount(Integer.MAX_VALUE, 3));
+        }
+        {
+            // long inputs
+            assertEquals(0L, MathKit.portionCount(0L, 1L));
+            assertEquals(0L, MathKit.portionCount(0L, Long.MAX_VALUE));
+            assertEquals(1L, MathKit.portionCount(1L, 2L));
+            assertEquals(2L, MathKit.portionCount(4L, 2L));
+            assertEquals(3L, MathKit.portionCount(5L, 2L));
+            assertEquals(3L, MathKit.portionCount(6L, 2L));
+            assertEquals(4L, MathKit.portionCount(7L, 2L));
+            assertEquals(3L, MathKit.portionCount(7L, 3L));
+            assertEquals(100L, MathKit.portionCount(100L, 1L));
+            assertEquals(15L, MathKit.portionCount(100L, 7L));
+            assertEquals(1L, MathKit.portionCount(Long.MAX_VALUE, Long.MAX_VALUE));
+            assertEquals(2L, MathKit.portionCount(Long.MAX_VALUE, Long.MAX_VALUE - 1L));
+            assertEquals(Long.MAX_VALUE, MathKit.portionCount(Long.MAX_VALUE, 1L));
+            assertEquals(Long.MAX_VALUE / 2 + 1L, MathKit.portionCount(Long.MAX_VALUE, 2L));
+            assertEquals(Long.MAX_VALUE / 3 + 1L, MathKit.portionCount(Long.MAX_VALUE, 3L));
+        }
+        // test portion count rejects with invalid arguments
+        {
+            // int inputs
+            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(-1, 2));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(Integer.MIN_VALUE, 2));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(1, 0));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(0, 0));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(1, -1));
+        }
+        {
+            // long inputs
+            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(-1L, 2L));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(Long.MIN_VALUE, 2L));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(1L, 0L));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(0L, 0L));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(1L, -1L));
+        }
     }
 
     @Test
-    public void testPortionLong() {
-        // Test long portion
-        assertEquals(2L, MathKit.portion(4L, 2L));   // Exact division
-        assertEquals(3L, MathKit.portion(5L, 2L));   // Rounding up
-        assertEquals(3L, MathKit.portion(6L, 2L));   // Exact division
-        assertEquals(4L, MathKit.portion(7L, 2L));   // Rounding up
-        assertEquals(3L, MathKit.portion(7L, 3L));   // Rounding up
-        assertEquals(100L, MathKit.portion(100L, 1L)); // Dividing by 1
-        assertEquals(15L, MathKit.portion(100L, 7L));  // Rounding up
-    }
+    public void testClamp() {
+        {
+            // int inputs
+            assertEquals(1, MathKit.clamp(1, 0, 3));
+            assertEquals(-1, MathKit.clamp(-1, -3, 3));
+            assertEquals(0, MathKit.clamp(0, 0, 3));
+            assertEquals(0, MathKit.clamp(-3, 0, 3));
+            assertEquals(2, MathKit.clamp(3, 0, 3));
+            assertEquals(2, MathKit.clamp(4, 0, 3));
 
-    @Test
-    public void testMakeInInt() {
-        // Test int makeIn
-        assertEquals(1, MathKit.makeIn(1, 0, 2));  // Value within range
-        assertEquals(1, MathKit.makeIn(1, 1, 2));  // Value at lower bound
-        assertEquals(1, MathKit.makeIn(2, 0, 2));  // Value at upper bound
-        assertEquals(1, MathKit.makeIn(3, 0, 2));  // Value above upper bound
-        assertEquals(0, MathKit.makeIn(-3, 0, 2)); // Value below lower bound
-    }
+            // int boundaries
+            assertEquals(
+                Integer.MIN_VALUE,
+                MathKit.clamp(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE + 1)
+            );
+            assertEquals(
+                Integer.MIN_VALUE,
+                MathKit.clamp(Integer.MIN_VALUE + 1, Integer.MIN_VALUE, Integer.MIN_VALUE + 1)
+            );
+            assertEquals(
+                Integer.MAX_VALUE - 1,
+                MathKit.clamp(Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE)
+            );
+            assertEquals(
+                Integer.MAX_VALUE - 1,
+                MathKit.clamp(Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE)
+            );
+        }
+        {
+            // long inputs
+            assertEquals(1L, MathKit.clamp(1L, 0L, 3L));
+            assertEquals(-1L, MathKit.clamp(-1L, -3L, 3L));
+            assertEquals(0L, MathKit.clamp(0L, 0L, 3L));
+            assertEquals(0L, MathKit.clamp(-3L, 0L, 3L));
+            assertEquals(2L, MathKit.clamp(3L, 0L, 3L));
+            assertEquals(2L, MathKit.clamp(4L, 0L, 3L));
 
-    @Test
-    public void testMakeInLong() {
-        // Test long makeIn
-        assertEquals(1L, MathKit.makeIn(1L, 0L, 2L));  // Value within range
-        assertEquals(1L, MathKit.makeIn(1L, 1L, 2L));  // Value at lower bound
-        assertEquals(1L, MathKit.makeIn(2L, 0L, 2L));  // Value at upper bound
-        assertEquals(1L, MathKit.makeIn(3L, 0L, 2L));  // Value above upper bound
-        assertEquals(0L, MathKit.makeIn(-3L, 0L, 2L)); // Value below lower bound
-    }
+            // long boundaries
+            assertEquals(
+                Long.MIN_VALUE,
+                MathKit.clamp(Long.MIN_VALUE, Long.MIN_VALUE, Long.MIN_VALUE + 1L)
+            );
+            assertEquals(
+                Long.MIN_VALUE,
+                MathKit.clamp(Long.MIN_VALUE + 1L, Long.MIN_VALUE, Long.MIN_VALUE + 1L)
+            );
+            assertEquals(
+                Long.MAX_VALUE - 1L,
+                MathKit.clamp(Long.MAX_VALUE, Long.MIN_VALUE, Long.MAX_VALUE)
+            );
+            assertEquals(
+                Long.MAX_VALUE - 1L,
+                MathKit.clamp(Long.MAX_VALUE, Long.MAX_VALUE - 1L, Long.MAX_VALUE)
+            );
+        }
+        {
+            // float inputs
+            float start = 6.5f;
+            float end = 6.8f;
+            assertEquals(6.6f, MathKit.clamp(6.6f, start, end));
+            assertEquals(6.6f, MathKit.clamp(6.6f, 6.6f, end));
+            assertEquals(6.6f, MathKit.clamp(6.4f, 6.6f, end));
+            assertEquals(Math.nextDown(end), MathKit.clamp(end, 6.7f, end));
+            assertEquals(Math.nextDown(end), MathKit.clamp(7.0f, 6.7f, end));
 
-    @Test
-    public void testMakeInFloat() {
-        // Test float makeIn
-        assertEquals(6.6f, MathKit.makeIn(6.6f, 6.5f, 6.8f));  // Value within range
-        assertEquals(6.6f, MathKit.makeIn(6.6f, 6.6f, 6.8f));  // Value at lower bound
-        assertEquals(6.7f, MathKit.makeIn(6.6f, 6.7f, 6.8f));  // Value below lower bound
-        assertEquals(Math.nextDown(6.8f), MathKit.makeIn(6.8f, 6.7f, 6.8f));  // Value at upper bound
+            // adjacent float bounds
+            float upper = Math.nextDown(end);
+            assertEquals(upper, MathKit.clamp(end, upper, end));
+            assertEquals(upper, MathKit.clamp(upper, upper, end));
+        }
+        {
+            // double inputs
+            double start = 6.5;
+            double end = 6.8;
+            double fine = Math.nextUp(6.6);
+            assertEquals(6.6, MathKit.clamp(6.6, start, end));
+            assertEquals(fine, MathKit.clamp(fine, start, end));
+            assertEquals(6.6, MathKit.clamp(6.6, 6.6, end));
+            assertEquals(6.6, MathKit.clamp(6.4, 6.6, end));
+            assertEquals(Math.nextDown(end), MathKit.clamp(end, 6.7, end));
+            assertEquals(Math.nextDown(end), MathKit.clamp(7.0, 6.7, end));
 
-        // Test with edge cases
-        float end = 6.8f;
-        float start = Math.nextDown(end);
-        assertEquals(start, MathKit.makeIn(end, start, end));  // Value at upper bound
-        assertEquals(Math.nextDown(start), MathKit.makeIn(end, start, start));  // Value above upper bound
-    }
+            // adjacent double bounds
+            double upper = Math.nextDown(end);
+            double lower = Math.nextDown(upper);
+            assertEquals(upper, MathKit.clamp(end, upper, end));
+            assertEquals(upper, MathKit.clamp(end, lower, end));
+        }
 
-    @Test
-    public void testMakeInDouble() {
-        // Test double makeIn
-        assertEquals(6.6, MathKit.makeIn(6.6, 6.5, 6.8));  // Value within range
-        assertEquals(6.6, MathKit.makeIn(6.6, 6.6, 6.8));  // Value at lower bound
-        assertEquals(6.7, MathKit.makeIn(6.6, 6.7, 6.8));  // Value below lower bound
-        assertEquals(Math.nextDown(6.8), MathKit.makeIn(6.8, 6.7, 6.8));  // Value at upper bound
-
-        // Test with edge cases
-        float end = 6.8f;
-        float start = Math.nextDown(end);
-        assertEquals(start, MathKit.makeIn(end, start, end));  // Value at upper bound
-        assertEquals(Math.nextDown(start), MathKit.makeIn(end, start, start));  // Value above upper bound
+        // test clamp rejects with invalid arguments
+        {
+            // int inputs
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0, 0, 0));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0, 2, 1));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0, Integer.MAX_VALUE, Integer.MIN_VALUE));
+        }
+        {
+            // long inputs
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0L, 0L, 0L));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0L, 2L, 1L));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0L, Long.MAX_VALUE, Long.MIN_VALUE));
+        }
+        {
+            // float inputs
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0f, 1.0f, 1.0f));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0f, 2.0f, 1.0f));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0f, Float.NaN, 1.0f));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0f, 0.0f, Float.NaN));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(Float.NaN, 0.0f, 1.0f));
+        }
+        {
+            // double inputs
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0, 1.0, 1.0));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0, 2.0, 1.0));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0, Double.NaN, 1.0));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0, 0.0, Double.NaN));
+            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(Double.NaN, 0.0, 1.0));
+        }
     }
 }

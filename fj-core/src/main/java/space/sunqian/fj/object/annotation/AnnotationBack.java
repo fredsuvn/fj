@@ -1,5 +1,6 @@
 package space.sunqian.fj.object.annotation;
 
+import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
@@ -15,6 +16,7 @@ import java.util.function.Function;
 
 final class AnnotationBack {
 
+    @CachedResult
     static @Nonnull AnnotationGroup getGroup(
         @Nonnull AnnotatedElement annotatedElement,
         @Nonnull Function<@Nonnull AnnotatedElement, @Nonnull AnnotationGroup> function

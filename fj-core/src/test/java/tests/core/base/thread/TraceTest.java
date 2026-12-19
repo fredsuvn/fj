@@ -10,7 +10,7 @@ import java.lang.reflect.Method;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-public class TraceKitTest {
+public class TraceTest {
 
     private static final @Nonnull Method FIND_CALLER_FRAME;
 

@@ -6,11 +6,12 @@ import space.sunqian.annotation.RetainedParam;
 import java.util.List;
 
 /**
- * This interface represents a view over one or more {@link CharSequence} or {@code char[]}. It provides a unified
+ * A view over zero or more {@link CharSequence} instances or over a range of a {@code char[]}. It provides a unified
  * interface to access character sequences that may be composed of one or multiple underlying sources.
  * <p>
- * This interface holds the data source instead of copy, that means changes in the underlying {@link CharSequence} or
- * {@code char[]} will affect this view.
+ * This interface holds the data sources instead of copying them. Changes to an underlying {@link CharSequence} or
+ * {@code char[]}, including changes to the length of a {@link CharSequence}, are reflected by this view. A view over
+ * no sources is empty.
  *
  * @author sunqian
  */
@@ -19,7 +20,7 @@ public interface StringView extends CharSequence {
     /**
      * Returns a {@link StringView} that is composed of the specified {@link CharSequence} instances.
      *
-     * @param strings the specified {@link CharSequence} instances to compose
+     * @param strings the specified {@link CharSequence} instances to compose; may be empty
      * @return a {@link StringView} that is composed of the specified {@link CharSequence} instances
      */
     static @Nonnull StringView of(@Nonnull CharSequence @Nonnull @RetainedParam ... strings) {
@@ -33,26 +34,26 @@ public interface StringView extends CharSequence {
      * @return a {@link StringView} that is composed of the specified list of {@link CharSequence}
      */
     static @Nonnull StringView of(@Nonnull List<? extends @Nonnull CharSequence> strings) {
-        return of(strings.toArray(new CharSequence[0]));
+        return StringViewBack.newView(strings);
     }
 
     /**
-     * Returns a {@link StringView} that is composed of the specified {@link char} array.
+     * Returns a {@link StringView} that is composed of the specified {@code char} array.
      *
-     * @param chars the specified {@link char} array to compose
-     * @return a {@link StringView} that is composed of the specified {@link char} array
+     * @param chars the specified {@code char} array to compose
+     * @return a {@link StringView} that is composed of the specified {@code char} array
      */
     static @Nonnull StringView of(char @Nonnull @RetainedParam [] chars) {
-        return of(chars, 0, chars.length);
+        return StringViewBack.newView(chars);
     }
 
     /**
-     * Returns a {@link StringView} that is composed of the specified {@link char} array.
+     * Returns a {@link StringView} over the specified range of the given {@code char} array.
      *
-     * @param chars the specified {@link char} array to compose
-     * @param start the start index of the {@link char} array to compose, inclusive
-     * @param end   the end index of the {@link char} array to compose, exclusive
-     * @return a {@link StringView} that is composed of the specified {@link char} array
+     * @param chars the specified {@code char} array to compose
+     * @param start the start index of the {@code char} array to compose, inclusive
+     * @param end   the end index of the {@code char} array to compose, exclusive
+     * @return a {@link StringView} over the specified range of the given {@code char} array
      * @throws IndexOutOfBoundsException if the start or end index is out of bounds
      */
     static @Nonnull StringView of(

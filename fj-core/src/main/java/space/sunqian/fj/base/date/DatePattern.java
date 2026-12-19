@@ -1,8 +1,6 @@
-package space.sunqian.fj.object.annotation;
+package space.sunqian.fj.base.date;
 
-import space.sunqian.fj.base.date.DateKit;
-import space.sunqian.fj.object.convert.ObjectConverter;
-import space.sunqian.fj.object.convert.ObjectCopier;
+import space.sunqian.annotation.Nonnull;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
@@ -17,11 +15,6 @@ import java.time.ZoneId;
  * @DatePattern("yyyy-MM-dd HH:mm:ss")
  * private String date;
  * }</pre>
- * It is typically available for the default {@link ObjectConverter} and {@link ObjectCopier} and their handlers when
- * converting to a non-map object.
- * <p>
- * This annotation is annotated with {@link DetailType} with the detail type {@link DatePatternDetail}, that means the
- * detail type for this annotation is {@link DatePatternDetail}.
  *
  * @author sunqian
  */
@@ -34,20 +27,32 @@ import java.time.ZoneId;
     ElementType.LOCAL_VARIABLE,
     ElementType.TYPE_USE,
 })
-@DetailType(DatePatternDetail.class)
 public @interface DatePattern {
 
     /**
-     * The date pattern to be used, default is {@link DateKit#DEFAULT_PATTERN}.
-     *
-     * @return the date pattern to be used, default is {@link DateKit#DEFAULT_PATTERN}
+     * Default date pattern: "yyyy-MM-dd HH:mm:ss.SSS".
      */
-    String value() default DateKit.DEFAULT_PATTERN;
+    @Nonnull
+    String DEFAULT_PATTERN = "yyyy-MM-dd HH:mm:ss.SSS";
+
+    /**
+     * The date pattern to be used, default is {@link #DEFAULT_PATTERN}.
+     *
+     * @return the date pattern to be used, default is {@link #DEFAULT_PATTERN}
+     */
+    @Nonnull String value() default DEFAULT_PATTERN;
 
     /**
      * The zone id to be used, default is {@link ZoneId#systemDefault()}.
      *
      * @return the zone id to be used, default is {@link ZoneId#systemDefault()}
      */
-    String zoneId() default "";
+    @Nonnull String zoneId() default "";
+
+    /**
+     * The locale to be used, default is the default format locale.
+     *
+     * @return the locale language tag to be used
+     */
+    @Nonnull String locale() default "";
 }

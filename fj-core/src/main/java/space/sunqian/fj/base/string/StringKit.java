@@ -4,14 +4,13 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.base.exception.UnknownArrayTypeException;
 
 import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.Objects;
 
 /**
- * Utilities kit for string related.
+ * Utilities for string and character sequence operations.
  *
  * @author sunqian
  */
@@ -58,7 +57,7 @@ public final class StringKit {
     }
 
     /**
-     * Returns whether the given string is not blank ({@code null} nor empty nor whitespace).
+     * Returns whether the given string is not blank (not {@code null}, not empty, and not whitespace).
      *
      * @param str the given string
      * @return whether the given string is not blank
@@ -133,7 +132,7 @@ public final class StringKit {
      * Encodes the given char array into a new byte array using {@link CharsKit#defaultCharset()}.
      *
      * @param chars the given char array
-     * @return a new byte array contains the encoded bytes
+     * @return a new byte array containing the encoded bytes
      */
     public static byte @Nonnull [] toBytes(char @Nonnull [] chars) {
         return toBytes(chars, CharsKit.defaultCharset());
@@ -144,9 +143,9 @@ public final class StringKit {
      *
      * @param chars   the given char array
      * @param charset the specified charset
-     * @return a new byte array contains the encoded bytes
+     * @return a new byte array containing the encoded bytes
      */
-    public static byte @Nonnull [] toBytes(char @Nonnull [] chars, Charset charset) {
+    public static byte @Nonnull [] toBytes(char @Nonnull [] chars, @Nonnull Charset charset) {
         return new String(chars).getBytes(charset);
     }
 
@@ -154,7 +153,7 @@ public final class StringKit {
      * Encodes the given char sequence into a new byte array using {@link CharsKit#defaultCharset()}.
      *
      * @param chars the given char sequence
-     * @return a new byte array contains the encoded bytes
+     * @return a new byte array containing the encoded bytes
      */
     public static byte @Nonnull [] toBytes(@Nonnull CharSequence chars) {
         return toBytes(chars, CharsKit.defaultCharset());
@@ -165,9 +164,9 @@ public final class StringKit {
      *
      * @param chars   the given char sequence
      * @param charset the specified charset
-     * @return a new byte array contains the encoded bytes
+     * @return a new byte array containing the encoded bytes
      */
-    public static byte @Nonnull [] toBytes(@Nonnull CharSequence chars, Charset charset) {
+    public static byte @Nonnull [] toBytes(@Nonnull CharSequence chars, @Nonnull Charset charset) {
         return chars.toString().getBytes(charset);
     }
 
@@ -204,7 +203,8 @@ public final class StringKit {
     }
 
     /**
-     * Capitalizes the given string.
+     * Returns a string with the first character converted to upper case if it is a lower-case character. All other
+     * characters are kept unchanged.
      *
      * @param str the given string
      * @return the capitalized string
@@ -231,8 +231,8 @@ public final class StringKit {
     }
 
     /**
-     * Uncapitalizes the given string. Specifically, if the given string's length {@code >= 2} and its chars are all
-     * upper case, the original string is also returned.
+     * Returns a string with the first character converted to lower case if it is an upper-case character. If the length
+     * is at least {@code 2} and all characters are upper case, the string is returned unchanged.
      *
      * @param str the given string
      * @return the uncapitalized string
@@ -258,7 +258,7 @@ public final class StringKit {
     }
 
     /**
-     * Returns a String of which content is upper case of the given string.
+     * Returns a string with every character of the given sequence converted to upper case.
      *
      * @param str the given string
      * @return the converted string
@@ -276,7 +276,7 @@ public final class StringKit {
     }
 
     /**
-     * Returns a String of which content is lower case of the given string.
+     * Returns a string with every character of the given sequence converted to lower case.
      *
      * @param str the given string
      * @return the converted string
@@ -297,7 +297,7 @@ public final class StringKit {
      * Returns the first index of the specified char in the specified string. The returned value is the smallest value
      * {@code k} such that:
      * <pre>{@code
-     * (str.charAt(k) == ch) && (k >= 0)
+     * (str.charAt(k) == c) && (k >= 0)
      * }</pre>
      * If no such {@code k} is found, returns {@code -1}.
      *
@@ -305,7 +305,7 @@ public final class StringKit {
      * @param c   the specified char
      * @return the first index of the specified char in the specified string, or {@code -1} if not found
      */
-    public static int indexOf(CharSequence str, char c) {
+    public static int indexOf(@Nonnull CharSequence str, char c) {
         return indexOf(str, c, 0);
     }
 
@@ -313,7 +313,7 @@ public final class StringKit {
      * Returns the first index of the specified char in the specified string, starting at the specified index. The
      * returned value is the smallest value {@code k} such that:
      * <pre>{@code
-     * (str.charAt(k) == ch) && (k >= index)
+     * (str.charAt(k) == c) && (k >= index)
      * }</pre>
      * If no such {@code k} is found, returns {@code -1}.
      * <p>
@@ -327,7 +327,7 @@ public final class StringKit {
      * @return the first index of the specified char in the specified string, starting at the specified index, or
      * {@code -1} if not found
      */
-    public static int indexOf(CharSequence str, char c, int index) {
+    public static int indexOf(@Nonnull CharSequence str, char c, int index) {
         if (str instanceof String) {
             return ((String) str).indexOf(c, index);
         }
@@ -347,7 +347,7 @@ public final class StringKit {
      * Returns the last index of the specified char in the specified string, searching backward. The returned value is
      * the largest value {@code k} such that:
      * <pre>{@code
-     * (str.charAt(k) == ch) && (k <= str.length() - 1)
+     * (str.charAt(k) == c) && (k <= str.length() - 1)
      * }</pre>
      * If no such {@code k} is found, returns {@code -1}.
      *
@@ -356,7 +356,7 @@ public final class StringKit {
      * @return the last index of the specified char in the specified string, searching backward, or {@code -1} if not
      * found
      */
-    public static int lastIndexOf(CharSequence str, char c) {
+    public static int lastIndexOf(@Nonnull CharSequence str, char c) {
         return lastIndexOf(str, c, str.length() - 1);
     }
 
@@ -364,7 +364,7 @@ public final class StringKit {
      * Returns the last index of the specified char in the specified string, searching backward starting at the
      * specified index. The returned value is the largest value {@code k} such that:
      * <pre>{@code
-     * (str.charAt(k) == ch) && (k <= index)
+     * (str.charAt(k) == c) && (k <= index)
      * }</pre>
      * If no such {@code k} is found, returns {@code -1}.
      * <p>
@@ -378,7 +378,7 @@ public final class StringKit {
      * @return the last index of the specified char in the specified string, searching backward starting at the
      * specified index, or {@code -1} if not found
      */
-    public static int lastIndexOf(CharSequence str, char c, int index) {
+    public static int lastIndexOf(@Nonnull CharSequence str, char c, int index) {
         if (str instanceof String) {
             return ((String) str).lastIndexOf(c, index);
         }
@@ -402,13 +402,14 @@ public final class StringKit {
      * }</pre>
      * If no such {@code k} is found, returns {@code -1}.
      * <p>
-     * The behavior of this method is the same as {@link String#indexOf(String)}.
+     * The behavior of this method is the same as {@link String#indexOf(String)}. If {@code sub} is empty, returns
+     * {@code 0}.
      *
      * @param str the specified string
      * @param sub the specified substring
      * @return the first index of the specified substring in the specified string, or {@code -1} if not found
      */
-    public static int indexOf(CharSequence str, CharSequence sub) {
+    public static int indexOf(@Nonnull CharSequence str, @Nonnull CharSequence sub) {
         return indexOf(str, sub, 0);
     }
 
@@ -416,11 +417,12 @@ public final class StringKit {
      * Returns the first index of the specified substring in the specified string, starting at the specified index. The
      * returned value is the smallest value {@code k} for which:
      * <pre>{@code
-     * (k >= index) && str.startsWith(sub, k)
+     * (k >= Math.min(index, str.length())) && str.startsWith(sub, k)
      * }</pre>
      * If no such {@code k} is found, returns {@code -1}.
      * <p>
-     * The behavior of this method is the same as {@link String#indexOf(String, int)}.
+     * The behavior of this method is the same as {@link String#indexOf(String, int)}. If {@code sub} is empty, returns
+     * {@code Math.min(Math.max(index, 0), str.length())}.
      *
      * @param str   the specified string
      * @param sub   the specified substring
@@ -429,7 +431,7 @@ public final class StringKit {
      * {@code -1} if not found
      */
     @SuppressWarnings("SizeReplaceableByIsEmpty")
-    public static int indexOf(CharSequence str, CharSequence sub, int index) {
+    public static int indexOf(@Nonnull CharSequence str, @Nonnull CharSequence sub, int index) {
         if ((str instanceof String) && (sub instanceof String)) {
             return ((String) str).indexOf((String) sub, index);
         }
@@ -451,20 +453,21 @@ public final class StringKit {
 
     /**
      * Returns the last index of the specified substring in the specified string, searching backward. The returned value
-     * is the smallest value {@code k} for which:
+     * is the largest value {@code k} for which:
      * <pre>{@code
-     * (k <= str.length() - 1) && str.startsWith(sub, k)
+     * (k <= str.length()) && str.startsWith(sub, k)
      * }</pre>
      * If no such {@code k} is found, returns {@code -1}.
      * <p>
-     * The behavior of this method is the same as {@link String#lastIndexOf(String)}.
+     * The behavior of this method is the same as {@link String#lastIndexOf(String)}. If {@code sub} is empty, returns
+     * {@code str.length()}.
      *
      * @param str the specified string
      * @param sub the specified substring
      * @return the last index of the specified substring in the specified string, searching backward, or {@code -1} if
      * not found
      */
-    public static int lastIndexOf(CharSequence str, CharSequence sub) {
+    public static int lastIndexOf(@Nonnull CharSequence str, @Nonnull CharSequence sub) {
         return lastIndexOf(str, sub, str.length());
     }
 
@@ -476,7 +479,8 @@ public final class StringKit {
      * }</pre>
      * If no such {@code k} is found, returns {@code -1}.
      * <p>
-     * The behavior of this method is the same as {@link String#lastIndexOf(String, int)}.
+     * The behavior of this method is the same as {@link String#lastIndexOf(String, int)}. If {@code sub} is empty,
+     * returns {@code -1} when {@code index} is negative, and {@code Math.min(index, str.length())} otherwise.
      *
      * @param str   the specified string
      * @param sub   the specified substring
@@ -485,7 +489,7 @@ public final class StringKit {
      * specified index, or {@code -1} if not found
      */
     @SuppressWarnings("SizeReplaceableByIsEmpty")
-    public static int lastIndexOf(CharSequence str, CharSequence sub, int index) {
+    public static int lastIndexOf(@Nonnull CharSequence str, @Nonnull CharSequence sub, int index) {
         if ((str instanceof String) && (sub instanceof String)) {
             return ((String) str).lastIndexOf((String) sub, index);
         }
@@ -506,28 +510,27 @@ public final class StringKit {
     }
 
     /**
-     * Returns whether the specified string is starts with the specified substring.
+     * Returns whether the specified string starts with the specified substring.
      * <p>
      * The behavior of this method is the same as {@link String#startsWith(String)}.
      *
      * @param str the specified string
      * @param sub the specified substring
-     * @return whether the specified string is starts with the specified substring
+     * @return whether the specified string starts with the specified substring
      */
     public static boolean startsWith(@Nonnull CharSequence str, @Nonnull CharSequence sub) {
         return startsWith(str, sub, 0);
     }
 
     /**
-     * Returns whether the specified string is starts with the specified substring, the comparing starting at the
-     * specified index.
+     * Returns whether the specified string starts with the specified substring, comparing from the specified index.
      * <p>
      * The behavior of this method is the same as {@link String#startsWith(String, int)}.
      *
      * @param str   the specified string
      * @param sub   the specified substring
      * @param index the specified index
-     * @return whether the specified string is starts with the specified substring
+     * @return whether the specified string starts with the specified substring
      */
     public static boolean startsWith(@Nonnull CharSequence str, @Nonnull CharSequence sub, int index) {
         int strLen = str.length();
@@ -545,13 +548,13 @@ public final class StringKit {
     }
 
     /**
-     * Returns whether the specified string is ends with the specified substring.
+     * Returns whether the specified string ends with the specified substring.
      * <p>
      * The behavior of this method is the same as {@link String#endsWith(String)}.
      *
      * @param str the specified string
      * @param sub the specified substring
-     * @return whether the specified string is ends with the specified substring
+     * @return whether the specified string ends with the specified substring
      */
     public static boolean endsWith(@Nonnull CharSequence str, @Nonnull CharSequence sub) {
         return startsWith(str, sub, str.length() - sub.length());
@@ -582,7 +585,7 @@ public final class StringKit {
     }
 
     /**
-     * Returns the {@code toString} of the given object. This method follows the following logic:
+     * Returns the {@code toString} of the given object. This method follows this logic:
      * <ul>
      *     <li>
      *         If the given object is not an array, returns {@link Objects#toString(Object)}.
@@ -610,14 +613,10 @@ public final class StringKit {
         if (obj == null || !arrayToString) {
             return Objects.toString(obj);
         }
-        Class<?> cls = obj.getClass();
-        if (cls.isArray()) {
-            return toStringArray(obj, deep);
-        }
-        return obj.toString();
+        return toStringValue(obj, deep);
     }
 
-    private static @Nonnull String toStringArray(@Nonnull Object obj, boolean deep) {
+    private static @Nonnull String toStringValue(@Nonnull Object obj, boolean deep) {
         if (obj instanceof Object[]) {
             return deep ? Arrays.deepToString((Object[]) obj) : Arrays.toString((Object[]) obj);
         }
@@ -645,7 +644,7 @@ public final class StringKit {
         if (obj instanceof double[]) {
             return Arrays.toString((double[]) obj);
         }
-        throw new UnknownArrayTypeException(obj.getClass());
+        return obj.toString();
     }
 
     /**
@@ -657,7 +656,7 @@ public final class StringKit {
      * @return {@code true} if they have same length and two chars at the same index in two sequences are equal,
      * otherwise {@code false}
      */
-    public static boolean charEquals(CharSequence cs1, CharSequence cs2) {
+    public static boolean charEquals(@Nonnull CharSequence cs1, @Nonnull CharSequence cs2) {
         if (cs1.length() != cs2.length()) {
             return false;
         }
@@ -681,7 +680,7 @@ public final class StringKit {
      * @param end   the specified end index, exclusive
      * @param dst   the specified destination char array
      * @param off   the specified offset
-     * @throws IndexOutOfBoundsException if there exists an arguments is out of bounds
+     * @throws IndexOutOfBoundsException if any argument is out of bounds
      */
     public static void charsCopy(
         @Nonnull CharSequence str, int start, int end, char @Nonnull [] dst, int off
@@ -711,7 +710,7 @@ public final class StringKit {
      * @param dst    the given destination array
      * @param dstOff the specified destination offset
      * @param len    the specified copy length
-     * @throws IndexOutOfBoundsException if there exists an arguments is out of bounds
+     * @throws IndexOutOfBoundsException if any argument is out of bounds
      */
     public static void charsCopy(
         @Nonnull CharSequence src,
@@ -737,7 +736,7 @@ public final class StringKit {
     /**
      * Returns {@code true} if the given {@link CharSequence} is enabled, otherwise {@code false}.
      * <p>
-     * A {@link CharSequence} is enabled if it is equal-case-insensitive to any of the following strings:
+     * A {@link CharSequence} is enabled if it equals, ignoring case, any of the following strings:
      * <ul>
      *     <li>{@code true}</li>
      *     <li>{@code on}</li>

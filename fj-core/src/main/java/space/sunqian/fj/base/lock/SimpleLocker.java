@@ -5,6 +5,7 @@ import space.sunqian.annotation.ThreadSafe;
 
 import java.time.Duration;
 import java.util.concurrent.Callable;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
  * Executes actions while holding a lock.
@@ -52,8 +53,7 @@ public interface SimpleLocker {
     }
 
     /**
-     * Creates a new independent {@link SimpleLocker} based on
-     * {@link java.util.concurrent.locks.ReentrantReadWriteLock}.
+     * Creates a new independent {@link SimpleLocker} based on {@link ReentrantReadWriteLock}.
      * <p>
      * The returned {@link SimpleLocker} is reentrant and supports both read locks and timeouts. A write lock may
      * acquire a read lock, but a read lock cannot be upgraded to a write lock.

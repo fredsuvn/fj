@@ -1,14 +1,27 @@
 package space.sunqian.fj.base.string;
 
+import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.lang.Range;
 import space.sunqian.fj.collect.ArrayKit;
 
+import java.util.Locale;
+
 final class NameFormatterBack {
 
     static @Nonnull NameFormatter camelCase(boolean upperFirst) {
         return new CamelCaseFormatter(upperFirst);
+    }
+
+    static @Nonnull NameFormatter delimiter(@Nonnull CharSequence delimiter) throws IllegalArgumentException {
+        return delimiter(delimiter, simpleAppender());
+    }
+
+    static @Nonnull NameFormatter delimiter(
+        @Nonnull CharSequence delimiter, boolean lower
+    ) throws IllegalArgumentException {
+        return delimiter(delimiter, lower ? LowerAppender.INST : UpperAppender.INST);
     }
 
     static @Nonnull NameFormatter delimiter(
@@ -21,6 +34,7 @@ final class NameFormatterBack {
         return new FileNamingFormatter();
     }
 
+    @CachedResult
     static @Nonnull NameFormatter.Appender simpleAppender() {
         return SimpleAppender.INST;
     }
@@ -169,49 +183,49 @@ final class NameFormatterBack {
         }
 
         private void appendFirstWord(
-            @Nonnull Appendable dst, @Nonnull CharSequence str, @Nonnull Range Range
+            @Nonnull Appendable dst, @Nonnull CharSequence str, @Nonnull Range range
         ) throws Exception {
-            if (Range.isEmpty()) {
+            if (range.isEmpty()) {
                 return;
             }
-            if (isAllUpper(str, Range)) {
-                dst.append(str, Range.startIndex(), Range.endIndex());
+            if (isAllUpper(str, range)) {
+                dst.append(str, range.startIndex(), range.endIndex());
                 return;
             }
             dst.append(upperFirst ?
-                Character.toUpperCase(str.charAt(Range.startIndex()))
+                Character.toUpperCase(str.charAt(range.startIndex()))
                 :
-                Character.toLowerCase(str.charAt(Range.startIndex()))
+                Character.toLowerCase(str.charAt(range.startIndex()))
             );
-            if (Range.endIndex() - Range.startIndex() == 1) {
+            if (range.endIndex() - range.startIndex() == 1) {
                 return;
             }
-            dst.append(str, Range.startIndex() + 1, Range.endIndex());
+            dst.append(str, range.startIndex() + 1, range.endIndex());
         }
 
         private void appendWord(
-            @Nonnull Appendable dst, @Nonnull CharSequence str, @Nonnull Range Range
+            @Nonnull Appendable dst, @Nonnull CharSequence str, @Nonnull Range range
         ) throws Exception {
-            if (Range.isEmpty()) {
+            if (range.isEmpty()) {
                 return;
             }
-            if (isAllUpper(str, Range)) {
-                dst.append(str, Range.startIndex(), Range.endIndex());
+            if (isAllUpper(str, range)) {
+                dst.append(str, range.startIndex(), range.endIndex());
                 return;
             }
-            dst.append(Character.toUpperCase(str.charAt(Range.startIndex())));
-            if (Range.endIndex() - Range.startIndex() == 1) {
+            dst.append(Character.toUpperCase(str.charAt(range.startIndex())));
+            if (range.endIndex() - range.startIndex() == 1) {
                 return;
             }
-            dst.append(str, Range.startIndex() + 1, Range.endIndex());
+            dst.append(str, range.startIndex() + 1, range.endIndex());
         }
 
-        private boolean isAllUpper(@Nonnull CharSequence str, @Nonnull Range Range) {
-            if (Range.length() < 2) {
+        private boolean isAllUpper(@Nonnull CharSequence str, @Nonnull Range range) {
+            if (range.length() < 2) {
                 return false;
             }
-            return charType(str.charAt(Range.startIndex())) == UPPER
-                && charType(str.charAt(Range.startIndex() + 1)) == UPPER;
+            return charType(str.charAt(range.startIndex())) == UPPER
+                && charType(str.charAt(range.startIndex() + 1)) == UPPER;
         }
 
         private int charType(char c) {
@@ -230,15 +244,15 @@ final class NameFormatterBack {
 
     private static final class DelimiterFormatter implements NameFormatter {
 
-        private final @Nonnull CharSequence delimiter;
+        private final @Nonnull String delimiter;
         private final @Nonnull NameFormatter.Appender appender;
 
-        @SuppressWarnings("SizeReplaceableByIsEmpty")
         private DelimiterFormatter(
             @Nonnull CharSequence delimiter, @Nonnull NameFormatter.Appender appender
         ) throws IllegalArgumentException {
-            CheckKit.checkArgument(delimiter.length() > 0, "The delimiter must not be empty.");
-            this.delimiter = delimiter;
+            String delimiterString = delimiter.toString();
+            CheckKit.checkArgument(delimiterString.length() > 0, "The delimiter must not be empty.");
+            this.delimiter = delimiterString;
             this.appender = appender;
         }
 
@@ -289,15 +303,10 @@ final class NameFormatterBack {
         private void format0(
             @Nonnull CharSequence @Nonnull [] words, @Nonnull Appendable dst
         ) throws Exception {
-            if (words.length == 1) {
-                CharSequence first = words[0];
-                dst.append(first);
-                return;
-            }
-            dst.append(words[0]);
+            appender.append(dst, words[0], 0);
             for (int i = 1; i < words.length; i++) {
                 dst.append(delimiter);
-                dst.append(words[i]);
+                appender.append(dst, words[i], i);
             }
         }
 
@@ -323,8 +332,7 @@ final class NameFormatterBack {
             @Nonnull Appendable dst
         ) throws Exception {
             if (wordSpans.length == 1) {
-                Range first = wordSpans[0];
-                appender.append(dst, originalName, first, 0);
+                appender.append(dst, originalName, wordSpans[0], 0);
                 return;
             }
             appender.append(dst, originalName, wordSpans[0], 0);
@@ -337,7 +345,7 @@ final class NameFormatterBack {
 
     private static final class FileNamingFormatter implements NameFormatter {
 
-        private static final Appender appender = (SimpleAppender) simpleAppender();
+        private static final @Nonnull NameFormatter.Appender APPENDER = simpleAppender();
 
         @Override
         public @Nonnull Range @Nonnull [] tokenize(@Nonnull CharSequence name) {
@@ -412,23 +420,23 @@ final class NameFormatterBack {
         ) throws Exception {
             if (wordSpans.length == 1) {
                 Range first = wordSpans[0];
-                appender.append(dst, originalName, first, 0);
+                APPENDER.append(dst, originalName, first, 0);
                 return;
             }
             if (wordSpans.length == 2) {
                 Range prefix = wordSpans[0];
                 Range suffix = wordSpans[1];
-                appender.append(dst, originalName, prefix, 0);
+                APPENDER.append(dst, originalName, prefix, 0);
                 dst.append('.');
-                appender.append(dst, originalName, suffix, 1);
+                APPENDER.append(dst, originalName, suffix, 1);
                 return;
             }
             for (int i = 0; i < wordSpans.length - 1; i++) {
-                appender.append(dst, originalName, wordSpans[i], i);
+                APPENDER.append(dst, originalName, wordSpans[i], i);
             }
             dst.append('.');
             Range suffix = wordSpans[wordSpans.length - 1];
-            appender.append(dst, originalName, suffix, wordSpans.length - 1);
+            APPENDER.append(dst, originalName, suffix, wordSpans.length - 1);
         }
     }
 
@@ -438,9 +446,9 @@ final class NameFormatterBack {
 
         @Override
         public void append(
-            @Nonnull Appendable dst, @Nonnull CharSequence origin, @Nonnull Range Range, int index
+            @Nonnull Appendable dst, @Nonnull CharSequence origin, @Nonnull Range range, int index
         ) throws Exception {
-            dst.append(origin, Range.startIndex(), Range.endIndex());
+            dst.append(origin, range.startIndex(), range.endIndex());
         }
     }
 
@@ -450,9 +458,11 @@ final class NameFormatterBack {
 
         @Override
         public void append(
-            @Nonnull Appendable dst, @Nonnull CharSequence origin, @Nonnull Range Range, int index
+            @Nonnull Appendable dst, @Nonnull CharSequence origin, @Nonnull Range range, int index
         ) throws Exception {
-            dst.append(origin.subSequence(Range.startIndex(), Range.endIndex()).toString().toLowerCase());
+            dst.append(
+                origin.subSequence(range.startIndex(), range.endIndex()).toString().toLowerCase(Locale.ROOT)
+            );
         }
     }
 
@@ -462,9 +472,11 @@ final class NameFormatterBack {
 
         @Override
         public void append(
-            @Nonnull Appendable dst, @Nonnull CharSequence origin, @Nonnull Range Range, int index
+            @Nonnull Appendable dst, @Nonnull CharSequence origin, @Nonnull Range range, int index
         ) throws Exception {
-            dst.append(origin.subSequence(Range.startIndex(), Range.endIndex()).toString().toUpperCase());
+            dst.append(
+                origin.subSequence(range.startIndex(), range.endIndex()).toString().toUpperCase(Locale.ROOT)
+            );
         }
     }
 

@@ -10,7 +10,6 @@ import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.object.annotation.AnnotationGroup;
 import space.sunqian.fj.object.bean.handlers.AbstractBeanHandler;
 import space.sunqian.fj.object.bean.handlers.CommonBeanHandler;
-import space.sunqian.fj.object.bean.handlers.RecordMetaHandler;
 
 import java.lang.reflect.Type;
 import java.util.List;
@@ -34,8 +33,8 @@ public interface BeanIntrospector {
      * Returns the default {@link BeanIntrospector}. Here are handlers in the default {@link BeanIntrospector}:
      * <ul>
      *     <li>
-     *         {@link RecordMetaHandler#getInstance()}, if the current JVM version supports {@code record} classes
-     *         ({@code >= 16});
+     *         a {@link space.sunqian.fj.object.bean.handlers.RecordMetaHandler} handler, if the current JVM version
+     *         supports {@code record} classes ({@code >= 16});
      *     </li>
      *     <li>{@link CommonBeanHandler#getInstance()};</li>
      * </ul>
@@ -45,7 +44,7 @@ public interface BeanIntrospector {
      *
      * @return the default {@link BeanIntrospector}
      * @see CommonBeanHandler
-     * @see RecordMetaHandler
+     * @see space.sunqian.fj.object.bean.handlers.RecordMetaHandler
      */
     static @Nonnull BeanIntrospector defaultIntrospector() {
         return BeanTypeBack.defaultIntrospector();

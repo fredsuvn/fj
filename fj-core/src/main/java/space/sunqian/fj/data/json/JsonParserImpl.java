@@ -400,7 +400,7 @@ enum JsonParserImpl implements JsonParser {
             }
             CharSequence numberString = charSequence.subSequence(start, index);
             try {
-                return NumberKit.toNumber(numberString);
+                return NumberKit.parseNumber(numberString);
             } catch (Exception e) {
                 throw new JsonDataParsingException(start, numberString.toString(), null);
             }
@@ -564,7 +564,7 @@ enum JsonParserImpl implements JsonParser {
                 }
             }
             try {
-                return NumberKit.toNumber(numberString);
+                return NumberKit.parseNumber(numberString);
             } catch (Exception e) {
                 throw new JsonDataParsingException(start, numberString.toString(), null);
             }
@@ -584,7 +584,7 @@ enum JsonParserImpl implements JsonParser {
                 }
             }
             try {
-                return NumberKit.toNumber(builder);
+                return NumberKit.parseNumber(builder);
             } catch (Exception e) {
                 throw new JsonDataParsingException(startIndex, builder.toString(), null);
             }

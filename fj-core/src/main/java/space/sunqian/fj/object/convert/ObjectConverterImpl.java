@@ -18,7 +18,7 @@ import java.util.List;
 final class ObjectConverterImpl implements ObjectConverter, ObjectConverter.Handler {
 
     static final @Nonnull ObjectConverterImpl DEFAULT = new ObjectConverterImpl(FjLoader.loadInstances(
-        FjLoader.loadClassByDependent(
+        FjLoader.tryLoadClass(
             ThirdKit.thirdClassName("protobuf", "ProtobufConvertHandler"),
             "com.google.protobuf.Message"
         ),

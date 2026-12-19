@@ -1,14 +1,14 @@
 package space.sunqian.fj.base.date;
 
+import space.sunqian.annotation.CachedResult;
+import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.lang.Tuple2;
+import space.sunqian.fj.base.lang.TupleN;
 import space.sunqian.fj.cache.SimpleCache;
 
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -16,58 +16,109 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoField;
 import java.time.temporal.TemporalAccessor;
+import java.time.temporal.TemporalQueries;
 import java.util.Date;
-import java.util.TimeZone;
+import java.util.Locale;
 import java.util.function.Function;
 
 final class DateBack {
 
-    static @Nonnull DateFormatter getFormatter(
-        @Nonnull Tuple2<Object, Object> key,
-        @Nonnull Function<@Nonnull Tuple2<Object, Object>, @Nonnull DateFormatter> function
-    ) {
-        return Cache.get(key, function);
+    private static final @Nonnull DateFormatter defaultFormatter = ofPattern(DatePattern.DEFAULT_PATTERN);
+
+    @CachedResult
+    static @Nonnull DateFormatter defaultFormatter() {
+        return defaultFormatter;
     }
 
-    static @Nonnull DateFormatter newFormatter(
-        @Nonnull DateTimeFormatter formatter
-    ) {
+    @CachedResult
+    static @Nonnull DateFormatter ofPattern(@Nonnull String pattern) throws DateException {
+        return ofPattern(pattern, ZoneId.systemDefault(), defaultLocale());
+    }
+
+    @CachedResult
+    static @Nonnull DateFormatter ofPattern(
+        @Nonnull String pattern, @Nonnull ZoneId zoneId
+    ) throws DateException {
+        return ofPattern(pattern, zoneId, defaultLocale());
+    }
+
+    @CachedResult
+    static @Nonnull DateFormatter ofPattern(
+        @Nonnull String pattern, @Nonnull Locale locale
+    ) throws DateException {
+        return ofPattern(pattern, ZoneId.systemDefault(), locale);
+    }
+
+    @CachedResult
+    static @Nonnull DateFormatter ofPattern(
+        @Nonnull String pattern, @Nonnull ZoneId zoneId, @Nonnull Locale locale
+    ) throws DateException {
+        TupleN<?> key = TupleN.of(pattern, zoneId, locale);
+        return Cache.get(key, k -> {
+            String p = (String) k.get(0);
+            ZoneId z = (ZoneId) k.get(1);
+            Locale l = (Locale) k.get(2);
+            return newFormatter(p, z, l);
+        });
+    }
+
+    @CachedResult
+    static @Nonnull DateFormatter ofFormatter(@Nonnull DateTimeFormatter formatter) {
+        TupleN<?> key = TupleN.of(formatter);
+        return Cache.get(key, k -> newFormatter((DateTimeFormatter) k.get(0)));
+    }
+
+    static @Nonnull DateFormatter newFormatter(@Nonnull DateTimeFormatter formatter) {
         return new OfFormatter(formatter);
     }
 
     static @Nonnull DateFormatter newFormatter(
         @Nonnull String pattern, @Nonnull ZoneId zoneId
-    ) throws DateTimeException {
+    ) throws DateException {
+        return newFormatter(pattern, zoneId, defaultLocale());
+    }
+
+    static @Nonnull DateFormatter newFormatter(
+        @Nonnull String pattern, @Nonnull Locale locale
+    ) throws DateException {
+        return newFormatter(pattern, ZoneId.systemDefault(), locale);
+    }
+
+    static @Nonnull DateFormatter newFormatter(
+        @Nonnull String pattern, @Nonnull ZoneId zoneId, @Nonnull Locale locale
+    ) throws DateException {
         try {
-            return new OfPattern(pattern, zoneId);
+            return new OfPattern(pattern, zoneId, locale);
         } catch (Exception e) {
             throw new DateException(e);
         }
     }
 
-    private static class AbsDateFormatter implements DateFormatter {
+    private static @Nonnull Locale defaultLocale() {
+        return Locale.getDefault(Locale.Category.FORMAT);
+    }
 
-        private static final @Nonnull String NO_PATTERN = "No pattern in this TimeSpec.";
+    @Immutable
+    @ThreadSafe
+    private static abstract class AbstractDateFormatter implements DateFormatter {
 
-        // private static final @Nonnull Map<@Nonnull Class<?>, @Nonnull DateParser> PARSER_MAP;
-        // private static final @Nonnull Map<@Nonnull Class<?>, @Nonnull DateConverter> CONVERTER_MAP;
+        private static final @Nonnull String NO_PATTERN = "No pattern in this date formatter.";
 
-        protected final @Nonnull DateTimeFormatter formatter;
+        private final @Nonnull DateTimeFormatter formatter;
         private final @Nonnull ZoneId zoneId;
-        private final @Nonnull ThreadLocal<DateFormat> format =
-            ThreadLocal.withInitial(() -> {
-                SimpleDateFormat sdf = new SimpleDateFormat(pattern());
-                sdf.setTimeZone(TimeZone.getTimeZone(zoneId()));
-                return sdf;
-            });
+        private final @Nonnull Locale locale;
 
-        private AbsDateFormatter(@Nonnull DateTimeFormatter formatter, @Nullable ZoneId zoneId) {
+        private AbstractDateFormatter(
+            @Nonnull DateTimeFormatter formatter, @Nullable ZoneId zoneId, @Nullable Locale locale
+        ) {
             this.formatter = formatter;
             this.zoneId = Fj.nonnull(zoneId, ZoneId.systemDefault());
+            this.locale = Fj.nonnull(locale, defaultLocale());
         }
 
         @Override
@@ -76,7 +127,12 @@ final class DateBack {
         }
 
         @Override
-        public @Nonnull String pattern() throws DateTimeException {
+        public @Nonnull Locale locale() {
+            return locale;
+        }
+
+        @Override
+        public @Nonnull String pattern() throws DateException {
             throw new DateException(NO_PATTERN);
         }
 
@@ -86,242 +142,197 @@ final class DateBack {
         }
 
         @Override
-        public @Nonnull String format(@Nonnull Date date) throws DateTimeException {
-            if (hasPattern()) {
-                return format.get().format(date);
+        public @Nonnull String format(@Nonnull Date date) throws DateException {
+            try {
+                return format(date.toInstant());
+            } catch (Exception e) {
+                throw toDateException(e);
             }
-            Instant instant = date.toInstant();
-            return format0(instant);
         }
 
         @Override
-        public @Nonnull String format(@Nonnull TemporalAccessor time) throws DateTimeException {
-            TemporalAccessor withZone = withZoneId(time, zoneId);
-            return format0(withZone);
-        }
-
-        private @Nonnull String format0(@Nonnull TemporalAccessor time) throws DateTimeException {
-            return formatter.format(time);
+        public @Nonnull String format(@Nonnull TemporalAccessor time) throws DateException {
+            try {
+                return formatter.format(withZoneId(time, zoneId));
+            } catch (Exception e) {
+                throw toDateException(e);
+            }
         }
 
         @Override
         public <T> @Nonnull T parse(
             @Nonnull CharSequence dateString, @Nonnull Class<T> timeType
-        ) throws DateTimeException {
-            return Fj.as(parse0(dateString, timeType));
+        ) throws DateException {
+            try {
+                return Fj.as(parse0(formatter.parse(dateString), timeType));
+            } catch (Exception e) {
+                throw toDateException(e);
+            }
         }
 
         private @Nonnull Object parse0(
-            @Nonnull CharSequence cs, @Nonnull Class<?> timeType
+            @Nonnull TemporalAccessor parsed, @Nonnull Class<?> timeType
+        ) throws DateException {
+            try {
+                if (Instant.class.equals(timeType)) {
+                    return parseToInstant(parsed);
+                }
+                if (Date.class.equals(timeType)) {
+                    return Date.from(parseToInstant(parsed));
+                }
+                if (LocalDateTime.class.equals(timeType)) {
+                    return LocalDateTime.from(parsed);
+                }
+                if (ZonedDateTime.class.equals(timeType)) {
+                    return parseToZonedDateTime(parsed);
+                }
+                if (OffsetDateTime.class.equals(timeType)) {
+                    return parseToOffsetDateTime(parsed);
+                }
+                if (LocalDate.class.equals(timeType)) {
+                    return LocalDate.from(parsed);
+                }
+                if (LocalTime.class.equals(timeType)) {
+                    return LocalTime.from(parsed);
+                }
+                throw new DateException("Unsupported time type: " + timeType);
+            } catch (DateException e) {
+                throw e;
+            } catch (Exception e) {
+                throw toDateException(e);
+            }
+        }
+
+        private @Nonnull Instant parseToInstant(@Nonnull TemporalAccessor parsed) throws DateTimeException {
+            if (parsed.isSupported(ChronoField.INSTANT_SECONDS)) {
+                return Instant.from(parsed);
+            }
+            LocalDateTime localDateTime = LocalDateTime.from(parsed);
+            ZoneId effectiveZone = Fj.nonnull(parsed.query(TemporalQueries.zone()), zoneId);
+            return ZonedDateTime.of(localDateTime, effectiveZone).toInstant();
+        }
+
+        private @Nonnull ZonedDateTime parseToZonedDateTime(
+            @Nonnull TemporalAccessor parsed
         ) throws DateTimeException {
-            // DateParser parser = PARSER_MAP.get(timeType);
-            // if (parser != null) {
-            //     return parser.parse(cs, timeType, this);
-            // }
-            if (Instant.class.equals(timeType)) {
-                try {
-                    return Instant.parse(cs);
-                } catch (DateTimeParseException e) {
-                    LocalDateTime localDateTime = LocalDateTime.parse(cs, formatter);
-                    return ZonedDateTime.of(localDateTime, zoneId).toInstant();
-                }
+            if (parsed.query(TemporalQueries.zone()) != null) {
+                return ZonedDateTime.from(parsed);
             }
-            if (Date.class.equals(timeType)) {
-                if (hasPattern()) {
-                    try {
-                        return format.get().parse(cs.toString());
-                    } catch (ParseException e) {
-                        throw new DateTimeException(e.getMessage(), e);
-                    }
-                }
-                return Date.from(parse(cs, Instant.class));
+            return ZonedDateTime.of(LocalDateTime.from(parsed), zoneId);
+        }
+
+        private @Nonnull OffsetDateTime parseToOffsetDateTime(
+            @Nonnull TemporalAccessor parsed
+        ) throws DateTimeException {
+            LocalDateTime localDateTime = LocalDateTime.from(parsed);
+            ZoneOffset offset = parsed.query(TemporalQueries.offset());
+            if (offset != null) {
+                return OffsetDateTime.of(localDateTime, offset);
             }
-            if (LocalDateTime.class.equals(timeType)) {
-                return LocalDateTime.parse(cs, formatter);
-            }
-            if (ZonedDateTime.class.equals(timeType)) {
-                try {
-                    return ZonedDateTime.parse(cs, formatter);
-                } catch (DateTimeParseException e) {
-                    LocalDateTime localDateTime = LocalDateTime.parse(cs, formatter);
-                    return ZonedDateTime.of(localDateTime, zoneId);
-                }
-            }
-            if (OffsetDateTime.class.equals(timeType)) {
-                try {
-                    return OffsetDateTime.parse(cs, formatter);
-                } catch (DateTimeParseException e) {
-                    LocalDateTime localDateTime = LocalDateTime.parse(cs, formatter);
-                    return OffsetDateTime.of(localDateTime, DateKit.nowOffset());
-                }
-            }
-            if (LocalDate.class.equals(timeType)) {
-                return LocalDate.parse(cs, formatter);
-            }
-            if (LocalTime.class.equals(timeType)) {
-                return LocalTime.parse(cs, formatter);
-            }
-            throw new DateException("Unsupported time type: " + timeType);
+            ZoneId parsedZone = parsed.query(TemporalQueries.zoneId());
+            ZoneId effectiveZone = parsedZone != null ? parsedZone : zoneId;
+            return OffsetDateTime.of(localDateTime, effectiveZone.getRules().getOffset(localDateTime));
         }
 
         @Override
-        public <T> @Nonnull T convert(@Nonnull Date date, @Nonnull Class<T> timeType) throws DateTimeException {
-            if (timeType.equals(Date.class)) {
-                return Fj.as(date);
+        public <T> @Nonnull T toDate(@Nonnull Date date, @Nonnull Class<T> timeType) throws DateException {
+            try {
+                if (Date.class.equals(timeType)) {
+                    return Fj.as(date);
+                }
+                return toDate(date.toInstant(), timeType);
+            } catch (Exception e) {
+                throw toDateException(e);
             }
-            return convert(date.toInstant(), timeType);
         }
 
         @Override
-        public <T> @Nonnull T convert(
+        public <T> @Nonnull T toDate(
             @Nonnull TemporalAccessor time, @Nonnull Class<T> timeType
-        ) throws DateTimeException {
-            if (timeType.equals(time.getClass())) {
-                return Fj.as(time);
+        ) throws DateException {
+            try {
+                if (timeType.equals(time.getClass())) {
+                    return Fj.as(time);
+                }
+                TemporalAccessor withZone = withZoneId(time, zoneId);
+                return Fj.as(toDate0(withZone, timeType));
+            } catch (Exception e) {
+                throw toDateException(e);
             }
-            TemporalAccessor withZone = withZoneId(time, zoneId);
-            return Fj.as(convert0(withZone, timeType));
         }
 
-        private @Nonnull Object convert0(
-            @Nonnull TemporalAccessor ta, @Nonnull Class<?> timeType
-        ) throws DateTimeException {
-            // DateConverter converter = CONVERTER_MAP.get(timeType);
-            // if (converter != null) {
-            //     return converter.convert(time, timeType, this);
-            // }
-            if (Instant.class.equals(timeType)) {
-                return Instant.from(ta);
+        private @Nonnull Object toDate0(
+            @Nonnull TemporalAccessor time, @Nonnull Class<?> timeType
+        ) throws DateException {
+            try {
+                if (Instant.class.equals(timeType)) {
+                    return Instant.from(time);
+                }
+                if (Date.class.equals(timeType)) {
+                    return Date.from(Instant.from(time));
+                }
+                if (LocalDateTime.class.equals(timeType)) {
+                    return LocalDateTime.from(time);
+                }
+                if (ZonedDateTime.class.equals(timeType)) {
+                    return ZonedDateTime.from(time);
+                }
+                if (OffsetDateTime.class.equals(timeType)) {
+                    return OffsetDateTime.from(time);
+                }
+                if (LocalDate.class.equals(timeType)) {
+                    return LocalDate.from(time);
+                }
+                if (LocalTime.class.equals(timeType)) {
+                    return LocalTime.from(time);
+                }
+                throw new DateException("Unsupported conversion from " + time + " to " + timeType + ".");
+            } catch (DateException e) {
+                throw e;
+            } catch (Exception e) {
+                throw toDateException(e);
             }
-            if (Date.class.equals(timeType)) {
-                return Date.from(Instant.from(ta));
-            }
-            if (LocalDateTime.class.equals(timeType)) {
-                return LocalDateTime.from(ta);
-            }
-            if (ZonedDateTime.class.equals(timeType)) {
-                return ZonedDateTime.from(ta);
-            }
-            if (OffsetDateTime.class.equals(timeType)) {
-                return OffsetDateTime.from(ta);
-            }
-            if (LocalDate.class.equals(timeType)) {
-                return LocalDate.from(ta);
-            }
-            if (LocalTime.class.equals(timeType)) {
-                return LocalTime.from(ta);
-            }
-            throw new DateException("Unsupported conversion from " + ta + " to " + timeType + ".");
         }
 
-        private @Nonnull TemporalAccessor withZoneId(@Nonnull TemporalAccessor time, @Nonnull ZoneId zoneId) {
+        private @Nonnull TemporalAccessor withZoneId(
+            @Nonnull TemporalAccessor time, @Nonnull ZoneId zoneId
+        ) throws DateTimeException {
             if (time instanceof Instant) {
                 return ZonedDateTime.ofInstant((Instant) time, zoneId);
             }
             if (time instanceof LocalDateTime) {
                 return ZonedDateTime.of((LocalDateTime) time, zoneId);
             }
-            // if (time instanceof LocalDate) {
-            //     return ZonedDateTime.of((LocalDate) time, LocalTime.MIN, zoneId);
-            // }
-            // if (time instanceof LocalTime) {
-            //     return ZonedDateTime.of(LocalDate.MIN, (LocalTime) time, zoneId);
-            // }
             return time;
         }
 
-        // static {
-        //     PARSER_MAP = new HashMap<>();
-        //     PARSER_MAP.put(Instant.class, (cs, t, f) -> {
-        //         try {
-        //             return Instant.parse(cs);
-        //         } catch (DateTimeParseException e) {
-        //             LocalDateTime localDateTime = LocalDateTime.parse(cs, f.formatter);
-        //             return ZonedDateTime.of(localDateTime, f.zoneId).toInstant();
-        //         }
-        //     });
-        //     PARSER_MAP.put(Date.class, (cs, t, f) -> {
-        //         return Date.from(f.parse(cs, Instant.class));
-        //     });
-        //     PARSER_MAP.put(LocalDateTime.class, (cs, t, f) -> {
-        //         return LocalDateTime.parse(cs, f.formatter);
-        //     });
-        //     PARSER_MAP.put(ZonedDateTime.class, (cs, t, f) -> {
-        //         try {
-        //             return ZonedDateTime.parse(cs, f.formatter);
-        //         } catch (DateTimeParseException e) {
-        //             LocalDateTime localDateTime = LocalDateTime.parse(cs, f.formatter);
-        //             return ZonedDateTime.of(localDateTime, f.zoneId);
-        //         }
-        //     });
-        //     PARSER_MAP.put(OffsetDateTime.class, (cs, t, f) -> {
-        //         try {
-        //             return OffsetDateTime.parse(cs, f.formatter);
-        //         } catch (DateTimeParseException e) {
-        //             LocalDateTime localDateTime = LocalDateTime.parse(cs, f.formatter);
-        //             return OffsetDateTime.of(localDateTime, DateKit.nowOffset());
-        //         }
-        //     });
-        //     PARSER_MAP.put(LocalDate.class, (cs, t, f) -> {
-        //         return LocalDate.parse(cs, f.formatter);
-        //     });
-        //     PARSER_MAP.put(LocalTime.class, (cs, t, f) -> {
-        //         return LocalTime.parse(cs, f.formatter);
-        //     });
-        //
-        //     CONVERTER_MAP = new HashMap<>();
-        //     CONVERTER_MAP.put(Instant.class, (ta, t, f) -> {
-        //         return Instant.from(ta);
-        //     });
-        //     CONVERTER_MAP.put(Date.class, (ta, t, f) -> {
-        //         return Date.from(Instant.from(ta));
-        //     });
-        //     CONVERTER_MAP.put(LocalDateTime.class, (ta, t, f) -> {
-        //         return LocalDateTime.from(ta);
-        //     });
-        //     CONVERTER_MAP.put(ZonedDateTime.class, (ta, t, f) -> {
-        //         return ZonedDateTime.from(ta);
-        //     });
-        //     CONVERTER_MAP.put(OffsetDateTime.class, (ta, t, f) -> {
-        //         return OffsetDateTime.from(ta);
-        //     });
-        //     CONVERTER_MAP.put(LocalDate.class, (ta, t, f) -> {
-        //         return LocalDate.from(ta);
-        //     });
-        //     CONVERTER_MAP.put(LocalTime.class, (ta, t, f) -> {
-        //         return LocalTime.from(ta);
-        //     });
-        // }
-
-        // private interface DateParser {
-        //
-        //     @Nonnull
-        //     Object parse(
-        //         @Nonnull CharSequence cs, @Nonnull Class<?> t, @Nonnull AbsDateFormatter f
-        //     ) throws DateTimeException;
-        // }
-        //
-        // private interface DateConverter {
-        //
-        //     @Nonnull
-        //     Object convert(
-        //         @Nonnull TemporalAccessor ta, @Nonnull Class<?> t, @Nonnull AbsDateFormatter f
-        //     ) throws DateTimeException;
-        // }
-    }
-
-    private static final class OfFormatter extends AbsDateFormatter {
-        private OfFormatter(@Nonnull DateTimeFormatter formatter) {
-            super(formatter, formatter.getZone());
+        private static @Nonnull DateException toDateException(@Nonnull Exception e) {
+            if (e instanceof DateException) {
+                return (DateException) e;
+            }
+            return new DateException(e);
         }
     }
 
-    private static final class OfPattern extends AbsDateFormatter {
+    @Immutable
+    @ThreadSafe
+    private static final class OfFormatter extends AbstractDateFormatter {
+
+        private OfFormatter(@Nonnull DateTimeFormatter formatter) {
+            super(formatter, formatter.getZone(), formatter.getLocale());
+        }
+    }
+
+    @Immutable
+    @ThreadSafe
+    private static final class OfPattern extends AbstractDateFormatter {
 
         private final @Nonnull String pattern;
 
-        private OfPattern(@Nonnull String pattern, @Nonnull ZoneId zoneId) throws DateTimeException {
-            super(DateTimeFormatter.ofPattern(pattern), zoneId);
+        private OfPattern(
+            @Nonnull String pattern, @Nonnull ZoneId zoneId, @Nonnull Locale locale
+        ) throws IllegalArgumentException {
+            super(DateTimeFormatter.ofPattern(pattern, locale), zoneId, locale);
             this.pattern = pattern;
         }
 
@@ -339,7 +350,7 @@ final class DateBack {
     private static final class Cache {
 
         private static final @Nonnull SimpleCache<
-            @Nonnull Tuple2<Object, Object>,
+            @Nonnull TupleN<?>,
             @Nonnull DateFormatter
             > CACHE = SimpleCache.ofSoft();
 
@@ -348,8 +359,8 @@ final class DateBack {
         }
 
         private static @Nonnull DateFormatter get(
-            @Nonnull Tuple2<Object, Object> key,
-            @Nonnull Function<@Nonnull Tuple2<Object, Object>, @Nonnull DateFormatter> function
+            @Nonnull TupleN<?> key,
+            @Nonnull Function<@Nonnull TupleN<?>, @Nonnull DateFormatter> function
         ) {
             return CACHE.get(key, function);
         }

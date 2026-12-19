@@ -2,10 +2,12 @@ package space.sunqian.fj.object.annotation;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.date.DateFormatter;
+import space.sunqian.fj.base.date.DatePattern;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.object.convert.ConvertOption;
 
 import java.time.ZoneId;
+import java.util.Locale;
 
 /**
  * The detail info of the {@link DatePattern} annotation.
@@ -27,7 +29,9 @@ public final class DatePatternDetail implements AnnotationDetail<DatePattern> {
     public DatePatternDetail(@Nonnull DatePattern pattern) {
         this.pattern = pattern;
         this.zoneId = pattern.zoneId().isEmpty() ? ZoneId.systemDefault() : ZoneId.of(pattern.zoneId());
-        this.formatter = DateFormatter.ofPattern(pattern.value(), zoneId);
+        this.formatter = pattern.locale().isEmpty()
+            ? DateFormatter.ofPattern(pattern.value(), zoneId)
+            : DateFormatter.ofPattern(pattern.value(), zoneId, Locale.forLanguageTag(pattern.locale()));
         this.option = Option.of(ConvertOption.DATE_FORMATTER, formatter);
     }
 

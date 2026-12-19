@@ -1,5 +1,6 @@
 package space.sunqian.fj.invoke;
 
+import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
@@ -10,6 +11,7 @@ import java.util.function.Function;
 
 final class InvocableBack {
 
+    @CachedResult
     static @Nonnull Invocable getInvocable(
         @Nonnull Tuple2<Object, Object> key,
         @Nonnull Function<@Nonnull Tuple2<Object, Object>, @Nonnull Invocable> function

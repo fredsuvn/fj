@@ -12,149 +12,103 @@ import space.sunqian.fj.reflect.ClassKit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.function.Supplier;
 
 /**
- * Loader for various implementations of this lib.
+ * Loader for implementations of this library.
  *
  * @author sunqian
  */
+@Internal
 public final class FjLoader {
 
+    private static final int BASE_VERSION = 8;
+
     /**
-     * This method is used to load the corresponding version of service implementation based on the currently running
-     * JVM platform for this lib.
+     * Loads the implementation of the service for the running JVM.
+     * <p>
+     * Selects the highest listed version that is not greater than the current JDK feature version, or the unsuffixed
+     * implementation when none applies. Only the selected implementation is loaded; failure to load it does not fall
+     * back to an older version.
      * <p>
      * This is a lib-internal method.
      *
      * @param serviceClass the service class
      * @param versions     the JDK feature versions that have a dedicated implementation
      * @param <T>          the service type
-     * @return the corresponding version of service implementation
+     * @return the selected implementation
+     * @throws UnknownTypeException if the selected implementation cannot be loaded or is not a valid implementation
      */
-    public static <T> @Nonnull T loadImplByJvm(
+    public static <T> @Nonnull T loadImpl(
         @Nonnull Class<T> serviceClass, int @Nonnull ... versions
     ) throws UnknownTypeException {
-        return loadImplByJvm(serviceClass, serviceClass, versions);
-    }
-
-    /**
-     * Loads the implementation named after the given anchor class and checks it against the given service class.
-     * <p>
-     * This is a lib-internal method. It serves the case where the implementations are not named after their service
-     * interface but after a class that represents it.
-     *
-     * @param anchorClass  the class whose name the implementation names are derived from
-     * @param serviceClass the service class the implementation must be an instance of
-     * @param versions     the JDK feature versions that have a dedicated implementation
-     * @param <T>          the service type
-     * @return the corresponding version of service implementation
-     */
-    public static <T> @Nonnull T loadImplByJvm(
-        @Nonnull Class<?> anchorClass, @Nonnull Class<T> serviceClass, int @Nonnull ... versions
-    ) throws UnknownTypeException {
-        List<@Nonnull String> classNames = implClassNames(anchorClass, JvmKit.javaMajorVersion(), versions);
-        for (String className : classNames) {
-            T impl = loadImpl(serviceClass, className);
-            if (impl != null) {
-                return impl;
-            }
+        int selectedVersion = selectVersion(JvmKit.javaMajorVersion(), versions);
+        String className = serviceClass.getName()
+            + (selectedVersion == BASE_VERSION ? "Impl" : "ImplByJ" + selectedVersion);
+        T impl = loadEnumInstance(serviceClass, className);
+        if (impl == null) {
+            throw new UnknownTypeException(className);
         }
-        throw new UnknownTypeException(String.join(", ", classNames));
+        return impl;
     }
 
-    /**
-     * Returns the highest version in the given list that the given JVM can run, or {@code 8} when none applies.
-     * <p>
-     * This is a lib-internal method.
-     *
-     * @param majorVersion the major version of the running JVM
-     * @param versions     the JDK feature versions that have a dedicated implementation
-     * @return the selected version, {@code 8} for the unsuffixed implementation
-     */
-    @Internal
-    public static int selectVersion(int majorVersion, int @Nonnull ... versions) {
-        int selected = 8;
+    private static int selectVersion(int majorVersion, int @Nonnull ... versions) {
+        int selectedVersion = BASE_VERSION;
         for (int version : versions) {
-            if (version > 8 && version <= majorVersion && version > selected) {
-                selected = version;
+            if (version > selectedVersion && version <= majorVersion) {
+                selectedVersion = version;
             }
         }
-        return selected;
+        return selectedVersion;
     }
 
-    private static <T> @Nonnull List<@Nonnull String> implClassNames(
-        @Nonnull Class<?> anchorClass, int majorVersion, int @Nonnull ... versions
-    ) {
-        List<Integer> applicable = new ArrayList<>(versions.length);
-        for (int version : versions) {
-            if (version > 8 && version <= majorVersion) {
-                applicable.add(version);
-            }
-        }
-        Collections.sort(applicable, Collections.reverseOrder());
-        List<String> classNames = new ArrayList<>(applicable.size() + 1);
-        for (int version : applicable) {
-            classNames.add(anchorClass.getName() + "ImplByJ" + version);
-        }
-        classNames.add(anchorClass.getName() + "Impl");
-        return classNames;
-    }
-
-    private static <T> @Nullable T loadImpl(@Nonnull Class<T> serviceClass, @Nonnull String className) {
+    private static <T> @Nullable T loadEnumInstance(@Nonnull Class<T> serviceClass, @Nonnull String className) {
         Class<?> cls = ClassKit.classForName(className);
         if (cls == null) {
             return null;
         }
         Enum<?> enumObj = EnumKit.findEnum(Fj.as(cls), "INST");
-        if (enumObj == null || !serviceClass.isInstance(enumObj)) {
+        if (!serviceClass.isInstance(enumObj)) {
             return null;
         }
         return serviceClass.cast(enumObj);
     }
 
     /**
-     * This method is used to load a class that depends on another class. May return {@code null} if the dependent class
-     * is not found.
+     * Loads a class only if its dependency class can be loaded. Returns {@code null} if the dependency or the class
+     * cannot be loaded.
      * <p>
      * This is a lib-internal method.
      *
-     * @param className          the name of the class that needs to be loaded
-     * @param dependentClassName the name of the dependent class
-     * @return the loaded class, or {@code null} if the dependent class is not found
+     * @param className           the name of the class that needs to be loaded
+     * @param dependencyClassName the name of the class the loaded class depends on
+     * @return the loaded class, or {@code null} if the dependency or the class cannot be loaded
      */
-    public static @Nullable Class<?> loadClassByDependent(
-        @Nonnull String className, @Nonnull String dependentClassName
+    public static @Nullable Class<?> tryLoadClass(
+        @Nonnull String className, @Nonnull String dependencyClassName
     ) {
-        Class<?> dependentClass = ClassKit.classForName(dependentClassName);
-        if (dependentClass == null) {
+        if (ClassKit.classForName(dependencyClassName) == null) {
             return null;
         }
         return ClassKit.classForName(className);
     }
 
     /**
-     * This method is used to load an instance from the supplier that depends on another class. May return {@code null}
-     * if the dependent class is not found or failed to load.
+     * Loads a class only if the running JDK satisfies the minimum JDK feature version. Returns {@code null} if the
+     * running JDK is too old or the class cannot be loaded.
      * <p>
      * This is a lib-internal method.
      *
-     * @param supplier           the supplier that provides the instance that needs to be loaded
-     * @param dependentClassName the name of the dependent class
-     * @return the loaded instance, or {@code null} if the dependent class is not found or failed to load
+     * @param className         the name of the class that needs to be loaded
+     * @param minimumJdkVersion the minimum JDK feature version required by the class
+     * @return the loaded class, or {@code null} if the running JDK is too old or the class cannot be loaded
      */
-    public static <T> @Nullable T supplyByDependent(
-        @Nonnull Supplier<T> supplier, @Nonnull String dependentClassName
+    public static @Nullable Class<?> tryLoadClass(
+        @Nonnull String className, int minimumJdkVersion
     ) {
-        try {
-            Class<?> dependentClass = ClassKit.classForName(dependentClassName);
-            if (dependentClass == null) {
-                return null;
-            }
-            return supplier.get();
-        } catch (Throwable e) {
+        if (JvmKit.javaMajorVersion() < minimumJdkVersion) {
             return null;
         }
+        return ClassKit.classForName(className);
     }
 
     /**

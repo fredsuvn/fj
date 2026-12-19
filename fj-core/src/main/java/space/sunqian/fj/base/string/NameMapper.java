@@ -1,5 +1,6 @@
 package space.sunqian.fj.base.string;
 
+import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 
 /**
@@ -14,6 +15,7 @@ public interface NameMapper {
      *
      * @return a name mapper that keeps the name as it is
      */
+    @CachedResult
     static @Nonnull NameMapper keep() {
         return NameMapperBack.KEEP;
     }
@@ -25,8 +27,8 @@ public interface NameMapper {
      * @param dst the destination formatter
      * @return a name mapper from the specified source formatter to the destination formatter
      */
-    static @Nonnull NameMapper with(@Nonnull NameFormatter src, @Nonnull NameFormatter dst) {
-        return name -> src.format(name, dst);
+    static @Nonnull NameMapper between(@Nonnull NameFormatter src, @Nonnull NameFormatter dst) {
+        return NameMapperBack.between(src, dst);
     }
 
     /**

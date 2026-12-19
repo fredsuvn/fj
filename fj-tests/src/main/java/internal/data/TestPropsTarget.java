@@ -3,7 +3,7 @@ package internal.data;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springframework.format.annotation.DateTimeFormat;
-import space.sunqian.fj.object.annotation.DatePattern;
+import space.sunqian.fj.base.date.DatePattern;
 
 import java.math.BigDecimal;
 import java.util.Date;

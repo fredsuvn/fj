@@ -1,14 +1,17 @@
 /**
- * Provides utilities and classes for process.
+ * Process utilities, such as starting an operating-system process with {@link ProcessKit} and simulating a process
+ * with {@link VirtualProcess}.
  * <p>
- * Utilities:
+ * Types:
  * <ul>
- *     <li>{@link ProcessKit}</li>
+ *     <li>{@link ProcessKit}: starts new processes;</li>
+ *     <li>{@link VirtualProcess}: a controllable process implementation for simulation.</li>
  * </ul>
- * Classes:
- * <ul>
- *     <li>{@link VirtualProcess}</li>
- * </ul>
+ * <pre>{@code
+ * VirtualProcess process = new VirtualProcess().setState(1);
+ * int exitValue = process.exitValue();
+ * }</pre>
+ *
+ * @author sunqian
  */
 package space.sunqian.fj.base.process;
-

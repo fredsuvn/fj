@@ -8,7 +8,7 @@ import java.net.Proxy;
 interface HttpService {
 
     @Nonnull
-    HttpService INST = FjLoader.loadImplByJvm(HttpService.class, 11);
+    HttpService INST = FjLoader.loadImpl(HttpService.class, 11);
 
     @Nonnull
     HttpCaller newCaller(

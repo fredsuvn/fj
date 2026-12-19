@@ -4,42 +4,45 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
- * Extension for number operations.
+ * The runtime exception thrown when a number operation fails.
  *
  * @author sunqian
  */
 public class NumberException extends FjRuntimeException {
 
+    @SuppressWarnings("MissingSerialAnnotation")
+    private static final long serialVersionUID = 1L;
+
     /**
-     * Empty constructor.
+     * Constructs an exception with no message.
      */
     public NumberException() {
         super();
     }
 
     /**
-     * Constructs with the message.
+     * Constructs an exception with the given message.
      *
-     * @param message the message
+     * @param message the given message
      */
     public NumberException(@Nullable String message) {
         super(message);
     }
 
     /**
-     * Constructs with the message and cause.
+     * Constructs an exception with the given message and cause.
      *
-     * @param message the message
-     * @param cause   the cause
+     * @param message the given message
+     * @param cause   the given cause
      */
     public NumberException(@Nullable String message, @Nullable Throwable cause) {
         super(message, cause);
     }
 
     /**
-     * Constructs with the cause.
+     * Constructs an exception with the given cause.
      *
-     * @param cause the cause
+     * @param cause the given cause
      */
     public NumberException(@Nullable Throwable cause) {
         super(null, cause);

@@ -12,7 +12,7 @@ import java.util.List;
 interface JdkService {
 
     @Nonnull
-    JdkService INST = FjLoader.loadImplByJvm(JdkService.class, 9);
+    JdkService INST = FjLoader.loadImpl(JdkService.class, 9);
 
     @Nonnull
     Invocable getDefaultMethodInvocable(@Nonnull Method method) throws Exception;

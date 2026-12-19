@@ -2,12 +2,12 @@
  * This package provides annotations and their enhanced classes for object related operations, such as conversion and
  * copying.
  * <p>
- * The annotations in this package:
+ * The annotation in this package:
  * <ul>
  *     <li>{@link DetailType}</li>
- *     <li>{@link DatePattern}</li>
- *     <li>{@link NumberPattern}</li>
  * </ul>
+ * The shared pattern annotations are {@link DatePattern} in the date package and {@link NumberPattern} in the number
+ * package.
  * The enhanced classes in this package:
  * <ul>
  *     <li>{@link AnnotationGroup}</li>
@@ -19,3 +19,5 @@
  */
 package space.sunqian.fj.object.annotation;
 
+import space.sunqian.fj.base.date.DatePattern;
+import space.sunqian.fj.base.number.NumberPattern;

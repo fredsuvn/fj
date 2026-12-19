@@ -4,7 +4,11 @@ import space.sunqian.annotation.Nonnull;
 
 final class NameMapperBack {
 
-    static @Nonnull NameMapper KEEP = name -> name;
+    static final @Nonnull NameMapper KEEP = name -> name;
+
+    static @Nonnull NameMapper between(@Nonnull NameFormatter src, @Nonnull NameFormatter dst) {
+        return name -> src.format(name, dst);
+    }
 
     private NameMapperBack() {
     }

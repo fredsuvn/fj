@@ -2,6 +2,8 @@ package space.sunqian.fj.object.annotation;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.Fj;
+import space.sunqian.fj.base.date.DatePattern;
+import space.sunqian.fj.base.number.NumberPattern;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Constructor;
@@ -20,9 +22,11 @@ public interface AnnotationDetail<T extends Annotation> {
     /**
      * Returns a new instance of {@link AnnotationDetail} as the detail type for the given annotation.
      * <p>
+     * A {@link DatePattern} or {@link NumberPattern} is handled by its built-in {@link DatePatternDetail} or
+     * {@link NumberPatternDetail} respectively.
+     * <p>
      * If the given annotation specifies the detail type by {@link DetailType}, then the detail type will be
-     * instantiated following the conventions defined in {@link DetailType}. For example:
-     * {@link DatePattern}/{@link DatePatternDetail}, {@link NumberPattern}/{@link NumberPatternDetail}.
+     * instantiated following the conventions defined in {@link DetailType}.
      * <p>
      * If the given annotation does not specify the detail type by {@link DetailType}, or the specified detail type
      * cannot be instantiated following the conventions defined in {@link DetailType}, then a
@@ -34,12 +38,12 @@ public interface AnnotationDetail<T extends Annotation> {
      * @return a new instance of {@link AnnotationDetail} as the detail type for the given annotation
      */
     static <T extends Annotation, D extends AnnotationDetail<T>> @Nonnull D newDetail(@Nonnull T annotation) {
-        // if (annotation.annotationType().equals(DatePattern.class)) {
-        //     return Fs.as(new DatePatternDetail((DatePattern) annotation));
-        // }
-        // if (annotation.annotationType().equals(NumberPattern.class)) {
-        //     return Fs.as(new NumberPatternDetail((NumberPattern) annotation));
-        // }
+        if (annotation instanceof DatePattern) {
+            return Fj.as(new DatePatternDetail((DatePattern) annotation));
+        }
+        if (annotation instanceof NumberPattern) {
+            return Fj.as(new NumberPatternDetail((NumberPattern) annotation));
+        }
         Class<?> annotationClass = annotation.annotationType();
         DetailType detailType = annotationClass.getAnnotation(DetailType.class);
         if (detailType == null) {

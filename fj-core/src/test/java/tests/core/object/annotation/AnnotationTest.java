@@ -6,10 +6,10 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.object.annotation.AnnotationDetail;
 import space.sunqian.fj.object.annotation.AnnotationGroup;
-import space.sunqian.fj.object.annotation.DatePattern;
+import space.sunqian.fj.base.date.DatePattern;
 import space.sunqian.fj.object.annotation.DatePatternDetail;
 import space.sunqian.fj.object.annotation.DetailType;
-import space.sunqian.fj.object.annotation.NumberPattern;
+import space.sunqian.fj.base.number.NumberPattern;
 import space.sunqian.fj.object.annotation.NumberPatternDetail;
 import space.sunqian.fj.object.annotation.SimpleAnnotationDetail;
 import space.sunqian.fj.object.convert.ConvertOption;
@@ -20,12 +20,14 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.reflect.Field;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.text.SimpleDateFormat;
 import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -116,12 +118,33 @@ public class AnnotationTest {
 
     private void testFieldB(AnnotationGroup annotationGroup) throws Exception {
         NumberPatternDetail numberPattern = annotationGroup.detail(NumberPatternDetail.class);
+        assertEquals(NumberPattern.DEFAULT_PATTERN, numberPattern.annotation().value());
         assertEquals(
             new DecimalFormat(numberPattern.annotation().value()).format(11.11223344),
             numberPattern.formatter().format(11.11223344).toString()
         );
         DatePatternDetail datePattern = annotationGroup.detail(DatePatternDetail.class);
         assertEquals(ZoneId.of("Asia/Shanghai"), datePattern.zoneId());
+        assertEquals(DatePattern.DEFAULT_PATTERN, datePattern.annotation().value());
+        assertEquals("", datePattern.annotation().locale());
+    }
+
+    @Test
+    public void testPatternLocale() throws Exception {
+        DatePattern datePattern = LocalePatterns.class.getDeclaredField("date").getAnnotation(DatePattern.class);
+        assertEquals("fr-FR", datePattern.locale());
+        DatePatternDetail dateDetail = (DatePatternDetail) AnnotationDetail.newDetail(datePattern);
+        assertEquals(Locale.FRANCE, dateDetail.formatter().locale());
+
+        NumberPattern numberPattern = LocalePatterns.class.getDeclaredField("number")
+            .getAnnotation(NumberPattern.class);
+        assertEquals("de-DE", numberPattern.locale());
+        NumberPatternDetail numberDetail = (NumberPatternDetail) AnnotationDetail.newDetail(numberPattern);
+        assertEquals(
+            new DecimalFormat(numberPattern.value(), DecimalFormatSymbols.getInstance(Locale.GERMANY))
+                .format(123.456),
+            numberDetail.formatter().format(123.456)
+        );
     }
 
     @Test
@@ -196,6 +219,15 @@ public class AnnotationTest {
         @NumberPattern
         @DatePattern(zoneId = "Asia/Shanghai")
         private String b;
+    }
+
+    public static class LocalePatterns {
+
+        @DatePattern(value = "MMMM yyyy", zoneId = "UTC", locale = "fr-FR")
+        private String date;
+
+        @NumberPattern(value = "#.00", locale = "de-DE")
+        private String number;
     }
 
     @Retention(RetentionPolicy.RUNTIME)

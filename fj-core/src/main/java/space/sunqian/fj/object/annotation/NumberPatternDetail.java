@@ -3,7 +3,10 @@ package space.sunqian.fj.object.annotation;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.base.number.NumberFormatter;
+import space.sunqian.fj.base.number.NumberPattern;
 import space.sunqian.fj.object.convert.ConvertOption;
+
+import java.util.Locale;
 
 /**
  * The detail info of the {@link NumberPattern} annotation.
@@ -23,7 +26,9 @@ public final class NumberPatternDetail implements AnnotationDetail<NumberPattern
      */
     public NumberPatternDetail(@Nonnull NumberPattern pattern) {
         this.pattern = pattern;
-        this.formatter = NumberFormatter.ofPattern(pattern.value());
+        this.formatter = pattern.locale().isEmpty()
+            ? NumberFormatter.ofPattern(pattern.value())
+            : NumberFormatter.ofPattern(pattern.value(), Locale.forLanguageTag(pattern.locale()));
         this.option = Option.of(ConvertOption.NUMBER_FORMATTER, formatter);
     }
 

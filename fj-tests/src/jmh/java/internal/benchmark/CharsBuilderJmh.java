@@ -9,11 +9,12 @@ import org.openjdk.jmh.annotations.Param;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.infra.Blackhole;
 import space.sunqian.fj.base.chars.CharsBuilder;
-import space.sunqian.fj.base.random.Rog;
+import space.sunqian.fj.base.random.Randomizer;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Supplier;
 
 public class CharsBuilderJmh extends AbstractJmhBenchmark {
 
@@ -42,12 +43,12 @@ public class CharsBuilderJmh extends AbstractJmhBenchmark {
     public void setup() {
         this.data = new ArrayList<>(dataLength);
         Random random = new Random();
-        Rog<Object> rog = Rog.newBuilder()
+        Supplier<Object> chooser = Randomizer.of().<Object>newPickerBuilder()
             .weight(50, () -> randomChars(random.nextInt(maxBlockSize) + 2))
             .weight(50, () -> new String(randomChars(random.nextInt(maxBlockSize) + 2)))
             .build();
         for (int i = 0; i < dataLength; i++) {
-            data.add(rog.next());
+            data.add(chooser.get());
         }
     }
 

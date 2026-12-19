@@ -1,21 +1,23 @@
 package space.sunqian.fj.base.date;
 
 import space.sunqian.annotation.Nullable;
-
-import java.time.DateTimeException;
+import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
- * Extension of {@link DateTimeException}, used for time and date.
+ * Exception thrown by date and time operations.
  *
  * @author sunqian
  */
-public class DateException extends DateTimeException {
+public class DateException extends FjRuntimeException {
+
+    @SuppressWarnings("MissingSerialAnnotation")
+    private static final long serialVersionUID = 1L;
 
     /**
      * Empty constructor.
      */
     public DateException() {
-        super(null);
+        super();
     }
 
     /**

@@ -3,6 +3,8 @@ package space.sunqian.fj.base.lang;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
+import space.sunqian.fj.base.lock.LockerException;
+import space.sunqian.fj.base.lock.SimpleLocker;
 
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -124,9 +126,9 @@ final class VarBack {
     private static final class ThreadSafeLazyValImpl<T> extends AbstractVal<T> {
 
         private final @Nonnull Supplier<? extends T> supplier;
-        private final @Nonnull Object monitor = new Object();
+        private final @Nonnull SimpleLocker locker = SimpleLocker.newMonitor();
         private volatile T value;
-        private boolean initialized;
+        private volatile boolean initialized;
 
         private ThreadSafeLazyValImpl(@Nonnull Supplier<? extends T> supplier) {
             this.supplier = supplier;
@@ -134,13 +136,23 @@ final class VarBack {
 
         @Override
         public T get() {
-            synchronized (monitor) {
-                if (!initialized) {
-                    value = supplier.get();
-                    initialized = true;
-                }
+            if (initialized) {
                 return value;
             }
+            try {
+                return locker.call(this::initialize);
+            } catch (LockerException e) {
+                // The monitor lock cannot fail to acquire; this is the wrapped runtime exception.
+                throw (RuntimeException) e.getCause();
+            }
+        }
+
+        private T initialize() {
+            if (!initialized) {
+                value = supplier.get();
+                initialized = true;
+            }
+            return value;
         }
     }
 

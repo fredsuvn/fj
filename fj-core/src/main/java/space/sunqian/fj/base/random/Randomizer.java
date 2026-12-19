@@ -1,114 +1,144 @@
 package space.sunqian.fj.base.random;
 
+import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.CheckKit;
+import space.sunqian.fj.base.bytes.BytesKit;
 
 import java.nio.ByteBuffer;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 
 /**
- * The Random Number Generator, base interface to produce random numbers. It extends the {@link IntSupplier},
- * {@link LongSupplier} and {@link DoubleSupplier}, to supply random {@code int}, {@code long} and {@code double}
- * values.
+ * A random value generator that supplies random {@code int}, {@code long} and {@code double} values. It extends the
+ * {@link IntSupplier}, {@link LongSupplier} and {@link DoubleSupplier}, to supply those values.
+ * <p>
+ * The bounded {@code float} and {@code double} methods support every finite range and reject NaN and infinite bounds
+ * with {@link IllegalArgumentException}.
  *
  * @author sunqian
  */
-public interface Rng extends IntSupplier, LongSupplier, DoubleSupplier {
+public interface Randomizer extends IntSupplier, LongSupplier, DoubleSupplier {
 
     /**
-     * Returns a {@link Rng} instance.
+     * Returns a new {@link Randomizer} instance backed by a new {@link Random} created with its no-argument
+     * constructor.
      *
-     * @return a {@link Rng} instance
+     * @return a new {@link Randomizer} instance backed by a new {@link Random}
      */
-    static @Nonnull Rng newRng() {
-        Random random = new Random();
-        // random.setSeed(System.nanoTime());
-        return newRng(random);
+    static @Nonnull Randomizer of() {
+        return RandomizerBack.of();
     }
 
     /**
-     * Returns a {@link Rng} instance with the specified seed.
+     * Returns a new {@link Randomizer} instance backed by a new {@link Random} with the specified seed.
      *
      * @param seed the specified seed
-     * @return a {@link Rng} instance with the specified seed
+     * @return a new {@link Randomizer} instance backed by a new {@link Random} with the specified seed
      */
-    static @Nonnull Rng newRng(long seed) {
-        Random random = new Random(seed);
-        // random.setSeed(seed);
-        return newRng(random);
+    static @Nonnull Randomizer of(long seed) {
+        return RandomizerBack.of(seed);
     }
 
     /**
-     * Returns a {@link Rng} instance based on the specified {@link Random}.
+     * Returns a {@link Randomizer} instance based on the specified {@link Random}.
      *
      * @param random the specified {@link Random}
-     * @return a {@link Rng} instance based on the specified {@link Random}
+     * @return a {@link Randomizer} instance based on the specified {@link Random}
      */
-    static @Nonnull Rng newRng(@Nonnull Random random) {
-        return RngService.INST.random(random);
+    static @Nonnull Randomizer of(@Nonnull Random random) {
+        return RandomizerBack.of(random);
     }
 
     /**
-     * Returns a {@link Rng} instance based on the {@link ThreadLocalRandom}, and it is thread-safe and its
-     * {@link #reset(long)} has no effect.
+     * Returns a {@link Randomizer} instance based on the {@link ThreadLocalRandom}, and it is thread-safe and its
+     * {@link #reset()}, {@link #reset(long)} and {@link #reset(byte[])} have no effect.
      *
-     * @return a {@link Rng} instance based on the {@link ThreadLocalRandom}
+     * @return a {@link Randomizer} instance based on the {@link ThreadLocalRandom}
      */
-    static @Nonnull Rng threadLocal() {
-        return RngService.INST.threadLocalRandom();
+    @CachedResult
+    static @Nonnull Randomizer threadLocal() {
+        return RandomizerBack.threadLocal();
     }
 
     /**
-     * Returns a {@link Rng} instance based on the {@link SecureRandom} with the specified random algorithm. This method
-     * is equivalent to:
+     * Returns a new {@link Randomizer} instance backed by a new {@link SecureRandom} created with its no-argument
+     * constructor.
+     *
+     * @return a new {@link Randomizer} instance backed by a new {@link SecureRandom}
+     * @see SecureRandom#SecureRandom()
+     */
+    static @Nonnull Randomizer secure() {
+        return RandomizerBack.secure();
+    }
+
+    /**
+     * Returns a {@link Randomizer} instance based on the {@link SecureRandom} with the specified random algorithm. This
+     * method is equivalent to:
      * <pre>{@code
      * try {
      *     SecureRandom secureRandom = SecureRandom.getInstance(algorithm);
-     *     return Rng.newRng(secureRandom);
+     *     return Randomizer.of(secureRandom);
      * } catch (NoSuchAlgorithmException e) {
      *     throw new UnsupportedOperationException(e);
      * }
      * }</pre>
      *
      * @param algorithm the specified random algorithm
-     * @return a {@link Rng} instance based on the {@link SecureRandom} with the specified random algorithm
+     * @return a {@link Randomizer} instance based on the {@link SecureRandom} with the specified random algorithm
      * @throws UnsupportedOperationException if the specified algorithm is unsupported
      * @see SecureRandom#getInstance(String)
      */
-    static @Nonnull Rng secure(@Nonnull String algorithm) throws UnsupportedOperationException {
-        try {
-            SecureRandom secureRandom = SecureRandom.getInstance(algorithm);
-            return newRng(secureRandom);
-        } catch (NoSuchAlgorithmException e) {
-            throw new UnsupportedOperationException(e);
-        }
+    static @Nonnull Randomizer secure(@Nonnull String algorithm) throws UnsupportedOperationException {
+        return RandomizerBack.secure(algorithm);
     }
 
     /**
-     * Resets a random seed for this {@link Rng}.
+     * Returns a new builder for weighted random choices using this randomizer. The returned builder is target-typed,
+     * for example: {@code Randomizer.PickerBuilder<String> builder = randomizer.newPickerBuilder();}. When the builder
+     * is chained directly, supply the type argument, as in {@code randomizer.<String>newPickerBuilder()}.
+     *
+     * @param <T> the type of the random objects
+     * @return a new builder for weighted random choices using this randomizer
+     */
+    default <T> @Nonnull PickerBuilder<T> newPickerBuilder() {
+        return RandomizerBack.newPickerBuilder(this);
+    }
+
+    /**
+     * Resets this {@link Randomizer} using a seed produced by {@link #nextLong()}; it is equivalent to
+     * {@code reset(nextLong())}.
      */
     default void reset() {
         reset(nextLong());
     }
 
     /**
-     * Resets this {@link Rng} via the specified seed.
+     * Resets this {@link Randomizer} via the specified seed.
+     * <p>
+     * If this {@link Randomizer} is backed by an instance of {@link SecureRandom}, the seed supplements the existing
+     * seed rather than replacing it.
      *
      * @param seed the specified seed
      */
     void reset(long seed);
 
     /**
-     * Resets this {@link Rng} via the specified seed.
+     * Resets this {@link Randomizer} via the specified seed.
+     * <p>
+     * If this {@link Randomizer} is backed by an instance of {@link SecureRandom}, the bytes are passed to
+     * {@link SecureRandom#setSeed(byte[])}, which supplements the existing seed rather than replacing it. For any other
+     * {@link Random}-backed {@link Randomizer}, the bytes are converted with {@link BytesKit#bytesToLong(byte[])}: only
+     * the last up to eight bytes are used, in big-endian order, and an empty array is equivalent to the seed {@code 0}.
+     * An {@link Randomizer} from {@link #threadLocal()} ignores this call.
      *
      * @param seed the specified seed
      */
@@ -174,15 +204,13 @@ public interface Rng extends IntSupplier, LongSupplier, DoubleSupplier {
 
     /**
      * Returns the next random float value in the range {@code [startInclusive, endExclusive)}. If
-     * {@code startInclusive == endExclusive}, then {@code startInclusive} is returned.
-     * <p>
-     * Note that if this method needs to be invoked multiple times, it is recommended to use {@code doubles} or
-     * {@code doubleSupplier} to reduce overhead.
+     * {@code startInclusive == endExclusive}, then {@code startInclusive} is returned. Both bounds must be finite;
+     * every finite range is supported, including the full finite float range.
      *
      * @param startInclusive the start value inclusive
      * @param endExclusive   the end value exclusive
      * @return the next random float value in the range {@code [startInclusive, endExclusive)}
-     * @throws IllegalArgumentException if {@code startInclusive > endExclusive}
+     * @throws IllegalArgumentException if {@code startInclusive > endExclusive} or either bound is not finite
      */
     float nextFloat(float startInclusive, float endExclusive) throws IllegalArgumentException;
 
@@ -195,15 +223,13 @@ public interface Rng extends IntSupplier, LongSupplier, DoubleSupplier {
 
     /**
      * Returns the next random double value in the range {@code [startInclusive, endExclusive)}. If
-     * {@code startInclusive == endExclusive}, then {@code startInclusive} is returned.
-     * <p>
-     * Note that if this method needs to be invoked multiple times, it is recommended to use {@code doubles} or
-     * {@code doubleSupplier} to reduce overhead.
+     * {@code startInclusive == endExclusive}, then {@code startInclusive} is returned. Both bounds must be finite;
+     * every finite range is supported, including the full finite double range.
      *
      * @param startInclusive the start value inclusive
      * @param endExclusive   the end value exclusive
      * @return the next random double value in the range {@code [startInclusive, endExclusive)}
-     * @throws IllegalArgumentException if {@code startInclusive > endExclusive}
+     * @throws IllegalArgumentException if {@code startInclusive > endExclusive} or either bound is not finite
      */
     double nextDouble(double startInclusive, double endExclusive) throws IllegalArgumentException;
 
@@ -437,13 +463,13 @@ public interface Rng extends IntSupplier, LongSupplier, DoubleSupplier {
     /**
      * Returns a new unlimited {@link DoubleStream} that produces random double values in the range
      * {@code [startInclusive, endExclusive)}. If {@code startInclusive == endExclusive}, then {@code startInclusive} is
-     * always produced.
+     * always produced. Both bounds must be finite; every finite range is supported.
      *
      * @param startInclusive the start value inclusive
      * @param endExclusive   the end value exclusive
      * @return a new unlimited {@link DoubleStream} that produces random double values in the range
      * {@code [startInclusive, endExclusive)}
-     * @throws IllegalArgumentException if {@code startInclusive > endExclusive}
+     * @throws IllegalArgumentException if {@code startInclusive > endExclusive} or either bound is not finite
      */
     default @Nonnull DoubleStream doubles(double startInclusive, double endExclusive) throws IllegalArgumentException {
         DoubleSupplier supplier = doubleSupplier(startInclusive, endExclusive);
@@ -466,14 +492,16 @@ public interface Rng extends IntSupplier, LongSupplier, DoubleSupplier {
     /**
      * Returns a new {@link DoubleStream} that produces random double values in the range
      * {@code [startInclusive, endExclusive)}, and the stream size is limited by the given size. If
-     * {@code startInclusive == endExclusive}, then {@code startInclusive} is always produced.
+     * {@code startInclusive == endExclusive}, then {@code startInclusive} is always produced. Both bounds must be
+     * finite; every finite range is supported.
      *
      * @param size           the given stream size
      * @param startInclusive the start value inclusive
      * @param endExclusive   the end value exclusive
      * @return a new {@link DoubleStream} that produces random double values in the range
      * {@code [startInclusive, endExclusive)}, and the stream size is limited by the given size
-     * @throws IllegalArgumentException if {@code size < 0} or {@code startInclusive > endExclusive}
+     * @throws IllegalArgumentException if {@code size < 0}, {@code startInclusive > endExclusive}, or either bound is
+     *                                  not finite
      */
     default @Nonnull DoubleStream doubles(
         long size, double startInclusive, double endExclusive
@@ -493,13 +521,13 @@ public interface Rng extends IntSupplier, LongSupplier, DoubleSupplier {
     /**
      * Returns a new {@link DoubleSupplier} that produces random {@code double} value in the range:
      * {@code startInclusive <= value < endExclusive}. If {@code startInclusive == endExclusive}, then
-     * {@code startInclusive} is always produced.
+     * {@code startInclusive} is always produced. Both bounds must be finite; every finite range is supported.
      *
      * @param startInclusive the start value inclusive
      * @param endExclusive   the end value exclusive
      * @return a new {@link DoubleSupplier} that produces random {@code double} value in the range:
      * {@code startInclusive <= value < endExclusive}
-     * @throws IllegalArgumentException if {@code startInclusive > endExclusive}
+     * @throws IllegalArgumentException if {@code startInclusive > endExclusive} or either bound is not finite
      */
     @Nonnull
     DoubleSupplier doubleSupplier(double startInclusive, double endExclusive) throws IllegalArgumentException;
@@ -532,5 +560,65 @@ public interface Rng extends IntSupplier, LongSupplier, DoubleSupplier {
     @Override
     default double getAsDouble() {
         return nextDouble();
+    }
+
+    /**
+     * Builder for a weighted random {@link Supplier}. A builder is created by {@link Randomizer#newPickerBuilder()};
+     * for example:
+     * <pre>{@code
+     * Supplier<String> chooser = randomizer.<String>newPickerBuilder()
+     *     .weight(20, "a")       // 20% to generate "a"
+     *     .weight(80, () -> "b") // 80% to generate "b"
+     *     .build();
+     * }</pre>
+     * <p>
+     * The probability of hitting the object or supplier associated with each weight is given by:
+     * {@code weight / sum(weights)}. The returned supplier takes a random long from the randomizer that created this
+     * builder to select an entry.
+     * <p>
+     * A weight must be non-negative. An entry with a zero weight is allowed but is never selected, so its supplier is
+     * never called. The sum of all weights is accumulated with {@link Math#addExact(long, long)}; it must be positive
+     * and must not overflow {@code long}, otherwise {@link #build()} fails.
+     *
+     * @param <T> the type of the random objects
+     * @author sunqian
+     */
+    interface PickerBuilder<T> {
+
+        /**
+         * Add a weight and its corresponding object. A zero weight is allowed; the object is never selected.
+         *
+         * @param weight the weight, cannot be negative
+         * @param obj    the object corresponding to the weight
+         * @return this builder
+         * @throws IllegalArgumentException if {@code weight < 0}
+         */
+        @Nonnull
+        PickerBuilder<T> weight(long weight, T obj) throws IllegalArgumentException;
+
+        /**
+         * Add a weight and its corresponding supplier. A zero weight is allowed; the supplier is never called.
+         *
+         * @param weight   the weight, cannot be negative
+         * @param supplier the supplier corresponding to the weight
+         * @return this builder
+         * @throws IllegalArgumentException if {@code weight < 0}
+         */
+        @Nonnull
+        PickerBuilder<T> weight(
+            long weight, @Nonnull Supplier<? extends T> supplier
+        ) throws IllegalArgumentException;
+
+        /**
+         * Builds and returns a new {@link Supplier} instance with the added weights, objects and suppliers.
+         * <p>
+         * At least one weight must be positive, and the sum of all weights must not overflow {@code long}.
+         *
+         * @return a new supplier with the added weights, objects and suppliers
+         * @throws IllegalArgumentException if no weight has been added or all weights are zero
+         * @throws ArithmeticException      if the sum of the weights overflows {@code long}
+         */
+        @Nonnull
+        Supplier<T> build() throws IllegalArgumentException, ArithmeticException;
     }
 }

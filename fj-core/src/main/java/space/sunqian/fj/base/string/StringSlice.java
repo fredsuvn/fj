@@ -6,9 +6,8 @@ import space.sunqian.fj.base.lang.Range;
 import space.sunqian.fj.base.lang.Slice;
 
 /**
- * This class represents a slice of a {@link String}, defined by a start index inclusive, and an end index exclusive. It
- * is a view of the original string, and since {@link String} is immutable, any modification to the slice will not
- * affect the original string.
+ * A slice of a {@link String}, defined by a start index inclusive and an end index exclusive. The slice keeps a
+ * reference to the original string; because {@link String} is immutable, the content of the slice never changes.
  *
  * @author sunqian
  */
@@ -71,12 +70,21 @@ public final class StringSlice implements Slice<String> {
     }
 
     /**
-     * Returns a {@link String} representation of the slice.
+     * Returns the content of this slice as a {@link String}.
      *
-     * @return a {@link String} representation of the slice
+     * @return the content of this slice as a {@link String}
+     */
+    public @Nonnull String asString() {
+        return string.substring(startIndex, endIndex);
+    }
+
+    /**
+     * Returns the string representation of this slice, in the form {@code [startIndex, endIndex)}.
+     *
+     * @return the string representation of this slice
      */
     @Override
     public @Nonnull String toString() {
-        return string.substring(startIndex, endIndex);
+        return "[" + startIndex + ", " + endIndex + ")";
     }
 }

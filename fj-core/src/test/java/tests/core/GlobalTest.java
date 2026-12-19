@@ -1,4 +1,4 @@
-package tests.core.base;
+package tests.core;
 
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class KitFinalTest {
+public class GlobalTest {
 
     @Test
     public void testKitsArePublicFinal() throws Exception {

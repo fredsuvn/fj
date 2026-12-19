@@ -4,11 +4,14 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
- * Extension for naming format, typically used for {@link NameFormatter}.
+ * Exception thrown when a name formatting or mapping operation fails.
  *
  * @author sunqian
  */
 public class NameFormatException extends FjRuntimeException {
+
+    @SuppressWarnings("MissingSerialAnnotation")
+    private static final long serialVersionUID = 1L;
 
     /**
      * Empty constructor.

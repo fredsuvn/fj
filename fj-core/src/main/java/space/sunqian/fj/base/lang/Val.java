@@ -64,10 +64,11 @@ public interface Val<T> {
     /**
      * Returns a lazy read-only reference, optionally making its lazy evaluation thread-safe.
      * <p>
-     * When {@code threadSafe} is {@code true}, evaluation is synchronized, so the supplier is evaluated once on
-     * successful initialization and its result is safely published to other threads. If the supplier throws, the value
-     * remains uninitialized and a later access may retry. When {@code threadSafe} is {@code false}, this overload
-     * behaves like {@link #ofLazy(Supplier)} and is not synchronized.
+     * When {@code threadSafe} is {@code true}, first evaluation is synchronized, so the supplier is evaluated once on
+     * successful initialization and its result is safely published to other threads; later accesses read the cached
+     * value without locking. If the supplier throws, the value remains uninitialized and a later access may retry.
+     * When {@code threadSafe} is {@code false}, this overload behaves like {@link #ofLazy(Supplier)} and is not
+     * synchronized.
      *
      * @param supplier   the supplier computing the value
      * @param threadSafe whether lazy evaluation must be thread-safe

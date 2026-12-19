@@ -4,18 +4,17 @@ import space.sunqian.fj.base.bytes.BytesKit;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.date.DateKit;
 import space.sunqian.fj.base.function.IndexedConsumer;
-import space.sunqian.fj.base.logging.LogKit;
-import space.sunqian.fj.base.logging.ToLog;
+import space.sunqian.fj.base.logging.LazyLog;
 import space.sunqian.fj.base.math.MathKit;
 import space.sunqian.fj.base.number.NumberKit;
 import space.sunqian.fj.base.lang.Option;
-import space.sunqian.fj.base.random.Rng;
-import space.sunqian.fj.base.random.Rog;
+import space.sunqian.fj.base.random.Randomizer;
 import space.sunqian.fj.base.string.StringKit;
 import space.sunqian.fj.base.system.SystemKit;
 import space.sunqian.fj.base.thread.ThreadKit;
 
 import java.time.LocalDateTime;
+import java.util.function.Supplier;
 
 /**
  * Sample: Base Utilities Usage
@@ -74,9 +73,6 @@ import java.time.LocalDateTime;
  *     {@link ThreadKit}: Thread and concurrency utilities
  *   </li>
  *   <li>
- *     {@link LogKit}: Logging utilities
- *   </li>
- *   <li>
  *     {@link BytesKit}: Byte processing utilities
  *   </li>
  *   <li>
@@ -86,10 +82,10 @@ import java.time.LocalDateTime;
  *     {@link MathKit}: Mathematical utilities
  *   </li>
  *   <li>
- *     {@link Rng}: Random number generation
+ *     {@link Randomizer}: Random number generation
  *   </li>
  *   <li>
- *     {@link Rog}: Random object generation
+ *     {@link Randomizer.PickerBuilder}: Weighted random object generation
  *   </li>
  *   <li>
  *     {@link NumberKit}: Number processing utilities
@@ -181,7 +177,7 @@ public class BaseSample {
 
         // Using LazyToString for efficient logging
         String message = "This is a log message";
-        Object lazyMessage = ToLog.wrap(() -> "Lazy: " + message);
+        Object lazyMessage = LazyLog.wrap(() -> "Lazy: " + message);
         System.out.println("Lazy log message: " + lazyMessage);
     }
 
@@ -207,19 +203,19 @@ public class BaseSample {
         System.out.println("\n=== Random Utilities ===");
 
         // Random number generation
-        Rng rng = Rng.newRng();
-        System.out.println("Random int: " + rng.nextInt());
-        System.out.println("Random int (0-99): " + rng.nextInt(0, 100));
-        System.out.println("Random double: " + rng.nextDouble());
-        System.out.println("Random boolean: " + rng.nextBoolean());
+        Randomizer randomizer = Randomizer.of();
+        System.out.println("Random int: " + randomizer.nextInt());
+        System.out.println("Random int (0-99): " + randomizer.nextInt(0, 100));
+        System.out.println("Random double: " + randomizer.nextDouble());
+        System.out.println("Random boolean: " + randomizer.nextBoolean());
 
         // Random object generation
-        Rog<String> rog = Rog.newBuilder()
+        Supplier<String> fruitSupplier = Randomizer.of().<String>newPickerBuilder()
             .weight(1, "apple")
             .weight(1, "banana")
             .weight(1, "orange")
             .build();
-        System.out.println("Random fruit: " + rog.next());
+        System.out.println("Random fruit: " + fruitSupplier.get());
     }
 
     /**
@@ -232,7 +228,7 @@ public class BaseSample {
         String numberStr = "123.45";
         System.out.println("Original string: " + numberStr);
         try {
-            double doubleValue = NumberKit.toNumber(numberStr, Double.class);
+            double doubleValue = NumberKit.parse(numberStr, Double.class);
             System.out.println("Parse to double: " + doubleValue);
         } catch (Exception e) {
             e.printStackTrace();
@@ -242,7 +238,7 @@ public class BaseSample {
         String intStr = "123";
         System.out.println("\nOriginal integer string: " + intStr);
         try {
-            int intValue = NumberKit.toNumber(intStr, Integer.class);
+            int intValue = NumberKit.parse(intStr, Integer.class);
             System.out.println("Parse to int: " + intValue);
         } catch (Exception e) {
             e.printStackTrace();

@@ -1,16 +1,27 @@
 package space.sunqian.fj.base.logging;
 
+import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
+import space.sunqian.fj.base.date.DateKit;
 
 import java.time.ZonedDateTime;
 
 /**
- * A very simple logger interface, using {@link Level} to determine which messages can be output: only messages with
- * higher or the same log level can be output.
+ * A simple logger interface that writes messages whose level is the same as or higher than the logger's level.
+ * <p>
+ * The message parts are appended in order without separators after converting each part with
+ * {@link String#valueOf(Object)}; line breaks in the parts are not escaped. The default implementation writes the
+ * timestamp formatted by {@link DateKit}, the level, the caller frame, the thread name, and the message, followed by
+ * the platform line separator.
+ * <p>
+ * Loggers are thread-safe. If formatting or appending a message fails, a failure report is appended to the same
+ * appender. If that report cannot be appended either, the log call throws {@link LoggingException}.
  *
  * @author sunqian
  */
+@ThreadSafe
 public interface SimpleLogger {
 
     /**
@@ -25,12 +36,13 @@ public interface SimpleLogger {
     );
 
     /**
-     * Returns a system default logger with level of {@link Level#INFO} and appender of {@link System#out}.
+     * Returns the shared system default logger, with level of {@link Level#INFO} and appender of {@link System#out}.
      *
-     * @return a system default logger with level of {@link Level#INFO} and appender of {@link System#out}
+     * @return the shared system default logger, with level of {@link Level#INFO} and appender of {@link System#out}
      */
+    @CachedResult
     static @Nonnull SimpleLogger system() {
-        return SimpleLoggerImpl.SYSTEM;
+        return SimpleLoggerBack.system();
     }
 
     /**
@@ -41,7 +53,7 @@ public interface SimpleLogger {
      * @return a new logger with the given log level and appender
      */
     static @Nonnull SimpleLogger newLogger(@Nonnull SimpleLogger.Level level, @Nonnull Appendable appendable) {
-        return new SimpleLoggerImpl(level, appendable);
+        return SimpleLoggerBack.newLogger(level, appendable);
     }
 
     /**
@@ -61,87 +73,68 @@ public interface SimpleLogger {
         @Nonnull StackTraceElement[] stackTrace,
         @Nonnull Thread thread
     ) {
-        return new Log() {
-            @Override
-            public @Nonnull ZonedDateTime timestamp() {
-                return timestamp;
-            }
-
-            @Override
-            public @Nonnull SimpleLogger.Level level() {
-                return level;
-            }
-
-            @Override
-            public @Nonnull Object[] message() {
-                return message;
-            }
-
-            @Override
-            public @Nonnull StackTraceElement @Nonnull [] stackTrace() {
-                return stackTrace;
-            }
-
-            @Override
-            public @Nonnull Thread thread() {
-                return thread;
-            }
-        };
+        return SimpleLoggerBack.newLog(timestamp, level, message, stackTrace, thread);
     }
 
     /**
-     * Logs the given message with {@link Level#FATAL} level. The message will be output on a single line in the order
-     * of the array, just like they are joined into one string. Using {@link Object#toString()} to convert the message
-     * object to string.
+     * Logs the given message with {@link Level#FATAL} level. The message parts are converted with
+     * {@link String#valueOf(Object)} and appended in order without separators; line breaks in the parts are not
+     * escaped. The platform line separator is appended after the message.
      *
      * @param message the given message
+     * @throws LoggingException if the failure report cannot be written
      */
-    void fatal(Object @Nonnull ... message);
+    void fatal(Object @Nonnull ... message) throws LoggingException;
 
     /**
-     * Logs the given message with {@link Level#ERROR} level. The message will be output on a single line in the order
-     * of the array, just like they are joined into one string. Using {@link Object#toString()} to convert the message
-     * object to string.
+     * Logs the given message with {@link Level#ERROR} level. The message parts are converted with
+     * {@link String#valueOf(Object)} and appended in order without separators; line breaks in the parts are not
+     * escaped. The platform line separator is appended after the message.
      *
      * @param message the given message
+     * @throws LoggingException if the failure report cannot be written
      */
-    void error(Object @Nonnull ... message);
+    void error(Object @Nonnull ... message) throws LoggingException;
 
     /**
-     * Logs the given message with {@link Level#WARN} level. The message will be output on a single line in the order of
-     * the array, just like they are joined into one string. Using {@link Object#toString()} to convert the message
-     * object to string.
+     * Logs the given message with {@link Level#WARN} level. The message parts are converted with
+     * {@link String#valueOf(Object)} and appended in order without separators; line breaks in the parts are not
+     * escaped. The platform line separator is appended after the message.
      *
      * @param message the given message
+     * @throws LoggingException if the failure report cannot be written
      */
-    void warn(Object @Nonnull ... message);
+    void warn(Object @Nonnull ... message) throws LoggingException;
 
     /**
-     * Logs the given message with {@link Level#INFO} level. The message will be output on a single line in the order of
-     * the array, just like they are joined into one string. Using {@link Object#toString()} to convert the message
-     * object to string.
+     * Logs the given message with {@link Level#INFO} level. The message parts are converted with
+     * {@link String#valueOf(Object)} and appended in order without separators; line breaks in the parts are not
+     * escaped. The platform line separator is appended after the message.
      *
      * @param message the given message
+     * @throws LoggingException if the failure report cannot be written
      */
-    void info(Object @Nonnull ... message);
+    void info(Object @Nonnull ... message) throws LoggingException;
 
     /**
-     * Logs the given message with {@link Level#DEBUG} level. The message will be output on a single line in the order
-     * of the array, just like they are joined into one string. Using {@link Object#toString()} to convert the message
-     * object to string.
+     * Logs the given message with {@link Level#DEBUG} level. The message parts are converted with
+     * {@link String#valueOf(Object)} and appended in order without separators; line breaks in the parts are not
+     * escaped. The platform line separator is appended after the message.
      *
      * @param message the given message
+     * @throws LoggingException if the failure report cannot be written
      */
-    void debug(Object @Nonnull ... message);
+    void debug(Object @Nonnull ... message) throws LoggingException;
 
     /**
-     * Logs the given message with {@link Level#TRACE} level. The message will be output on a single line in the order
-     * of the array, just like they are joined into one string. Using {@link Object#toString()} to convert the message
-     * object to string.
+     * Logs the given message with {@link Level#TRACE} level. The message parts are converted with
+     * {@link String#valueOf(Object)} and appended in order without separators; line breaks in the parts are not
+     * escaped. The platform line separator is appended after the message.
      *
      * @param message the given message
+     * @throws LoggingException if the failure report cannot be written
      */
-    void trace(Object @Nonnull ... message);
+    void trace(Object @Nonnull ... message) throws LoggingException;
 
     /**
      * Returns the level of this logger.
@@ -152,8 +145,72 @@ public interface SimpleLogger {
     Level level();
 
     /**
+     * Returns whether a message with the given level would be logged by this logger.
+     *
+     * @param level the given level
+     * @return {@code true} if a message with the given level would be logged, or {@code false} otherwise
+     */
+    boolean isEnabled(@Nonnull Level level);
+
+    /**
+     * Returns whether messages with {@link Level#FATAL} level would be logged.
+     *
+     * @return {@code true} if messages with {@link Level#FATAL} level would be logged, or {@code false} otherwise
+     */
+    default boolean isFatalEnabled() {
+        return isEnabled(Level.FATAL);
+    }
+
+    /**
+     * Returns whether messages with {@link Level#ERROR} level would be logged.
+     *
+     * @return {@code true} if messages with {@link Level#ERROR} level would be logged, or {@code false} otherwise
+     */
+    default boolean isErrorEnabled() {
+        return isEnabled(Level.ERROR);
+    }
+
+    /**
+     * Returns whether messages with {@link Level#WARN} level would be logged.
+     *
+     * @return {@code true} if messages with {@link Level#WARN} level would be logged, or {@code false} otherwise
+     */
+    default boolean isWarnEnabled() {
+        return isEnabled(Level.WARN);
+    }
+
+    /**
+     * Returns whether messages with {@link Level#INFO} level would be logged.
+     *
+     * @return {@code true} if messages with {@link Level#INFO} level would be logged, or {@code false} otherwise
+     */
+    default boolean isInfoEnabled() {
+        return isEnabled(Level.INFO);
+    }
+
+    /**
+     * Returns whether messages with {@link Level#DEBUG} level would be logged.
+     *
+     * @return {@code true} if messages with {@link Level#DEBUG} level would be logged, or {@code false} otherwise
+     */
+    default boolean isDebugEnabled() {
+        return isEnabled(Level.DEBUG);
+    }
+
+    /**
+     * Returns whether messages with {@link Level#TRACE} level would be logged.
+     *
+     * @return {@code true} if messages with {@link Level#TRACE} level would be logged, or {@code false} otherwise
+     */
+    default boolean isTraceEnabled() {
+        return isEnabled(Level.TRACE);
+    }
+
+    /**
      * Represents the log content of the {@link SimpleLogger} interface, to provide the necessary information for
      * logging.
+     *
+     * @author sunqian
      */
     interface Log {
 
@@ -201,6 +258,8 @@ public interface SimpleLogger {
     /**
      * Level of {@link SimpleLogger}, including: {@link #FATAL}, {@link #ERROR}, {@link #WARN}, {@link #INFO},
      * {@link #DEBUG}, and {@link #TRACE}, from highest to lowest level.
+     *
+     * @author sunqian
      */
     enum Level {
 

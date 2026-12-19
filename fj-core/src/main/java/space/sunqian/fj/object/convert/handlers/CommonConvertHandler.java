@@ -98,7 +98,7 @@ import java.util.function.IntFunction;
  * <tr>
  *     <td rowspan="2">Numbers</td>
  *     <td>{@link String}</td>
- *     <td>Using {@link NumberKit#toNumber(CharSequence, Class)}.</td>
+ *     <td>Using {@link NumberKit#parse(CharSequence, Class)}.</td>
  * </tr>
  * <tr>
  *     <td>Other Numbers</td>
@@ -539,7 +539,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
             @Nonnull Option<?, ?> @Nonnull ... options
         ) {
             if (src instanceof String) {
-                return NumberKit.toNumber((String) src, target);
+                return NumberKit.parse((String) src, target);
             }
             // date to long
             if (target.equals(Long.class) || target.equals(long.class)) {
@@ -550,7 +550,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
                     @SuppressWarnings("PatternVariableCanBeUsed")
                     TemporalAccessor ta = (TemporalAccessor) src;
                     DateFormatter dateFormatter = ConvertOption.getDateFormatter(options);
-                    Date date = dateFormatter.convert(ta, Date.class);
+                    Date date = dateFormatter.toDate(ta);
                     return date.getTime();
                 }
             }
@@ -605,14 +605,14 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
                 return ConvertOption.getDateFormatter(options).parse((String) src, target);
             }
             if (src instanceof Date) {
-                return ConvertOption.getDateFormatter(options).convert((Date) src, target);
+                return ConvertOption.getDateFormatter(options).toDate((Date) src, target);
             }
             if (src instanceof Long) {
                 Date date = new Date((Long) src);
-                return ConvertOption.getDateFormatter(options).convert(date, target);
+                return ConvertOption.getDateFormatter(options).toDate(date, target);
             }
             if (src instanceof TemporalAccessor) {
-                return ConvertOption.getDateFormatter(options).convert((TemporalAccessor) src, target);
+                return ConvertOption.getDateFormatter(options).toDate((TemporalAccessor) src, target);
             }
             return ObjectConverter.Status.HANDLER_CONTINUE;
         }
