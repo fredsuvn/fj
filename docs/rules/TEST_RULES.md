@@ -7,9 +7,23 @@ Rules for writing tests in this project.
 ### 1.1 Test class
 
 A test class is `public class XxxTest` under `tests.<module>.<package under test>` and has no class-level Javadoc.
-Name it after the class under test: `FooTest` for `Foo`, `FooKitTest` for `FooKit`. The short form that drops only the
-`Kit` suffix (`FooTest` for `FooKit`) is allowed when the package has no other class with that short name. A test
-covering several classes uses a name that covers them, such as `FooBarTest`.
+Its name ends with `Test`. A test class that requires a minimum JDK version ends with `TestJ{jdkVersion}` instead,
+such as `FooTestJ9` or `FooTestJ17`, and carries the matching `@RequireJdk` annotation. Tests without a version
+requirement need no annotation. Name a test after the class under test: `FooTest` for `Foo`, `FooKitTest` for
+`FooKit`. The short form that drops only the `Kit` suffix (`FooTest` for `FooKit`) is allowed when the package has no
+other class with that short name.
+
+Use the smallest useful number of test classes for the package:
+
+- A package with few, similar types may use one test named after the package, such as `DateTest` and `NumberTest`.
+- Small, closely related types may share one test named after their common concept, such as `VarTest` covering `Val`
+  and `Var`, and `ThreadVarTest` covering `ThreadVal` and `ThreadVar`.
+- When the package currently contains only part of the concept named by the package, name the test after the content
+  under test, such as `SimpleLockerTest` in the lock package and `RandomizerTest` in the random package.
+- Content with substantially different behavior may have its own test class, such as `ThreadTest` and
+  `ThreadGateTest` in the thread package.
+
+A test covering several classes otherwise uses a name that covers them, such as `FooBarTest`.
 
 ```java
 package tests.core.foo;
@@ -206,7 +220,7 @@ an older JDK. Tests without a version requirement need no annotation: the JDK 8 
 
 ```java
 @RequireJdk(17)
-public class FooTest {
+public class FooTestJ17 {
 }
 ```
 
