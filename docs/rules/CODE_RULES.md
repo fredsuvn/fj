@@ -420,8 +420,12 @@ Custom exceptions extend `FjRuntimeException` (or a domain base such as `IORunti
 Concrete runtime exceptions are named `XxxException`; add the `Runtime` suffix only to avoid a name clash with a JDK
 exception, as in `IORuntimeException`. Every exception declares `serialVersionUID`.
 
-Every exception a method may throw, checked or unchecked, appears in the `throws` clause and in an `@throws` tag that
-states the condition; the signature and the tags list the same types.
+Every exception a method defines as its contract, checked or unchecked, appears in the `throws` clause and in an
+`@throws` tag that states the condition; the signature and the tags list the same types. An unchecked exception that a
+JDK or library call raises only because the caller violated a documented precondition — such as passing {@code null}
+where `@Nonnull` is required or a read-only buffer where a writable one is required — is not part of the method
+contract: document the precondition and leave that incidental exception out of the signature and `@throws`; the caller
+owns the precondition.
 
 ```java
 public class FooException extends FjRuntimeException {
@@ -521,35 +525,6 @@ Describe what a type or member is, not one particular use of it. A `XxxKit` desc
 not for one container it happens to accept, and preconditions of a type belong in that type's Javadoc rather than in
 its utility class.
 
-Javadoc comments are always multiline: the opening `/**` and the closing `*/` each occupy their own line. Do not write
-a one-line `/** ... */` comment.
-
-```java
-/**
- * Returns the name.
- */
-```
-
-Refer to a type with `{@link Type}` in prose, not plain text, so that renaming the type updates the documentation as
-well. Do not put `a` or `an` directly before a link, because the article depends on the class name: write
-`a new {@link Foo}` when a new instance is created, and `an instance of {@link Foo}` otherwise.
-
-Javadoc link targets must be visible to the documented API. Do not link a private field, method or other inaccessible
-implementation detail from public or protected Javadoc; link to the public type or member that exposes the behaviour
-instead, or write the implementation detail in prose or `{@code name}` when it is not part of the contract.
-
-```java
-// use a visible API target
-/**
- * Formats the value using {@link FooFormatter#defaultFormatter()}.
- */
-
-// avoid linking to a private helper
-/**
- * Formats the value using {@link #defaultFormatter}.
- */
-```
-
 In `@param` and `@return`, describe the role of the value, not its type. When the role differs from the class name,
 write the role without a link: for `copyTo(Path target)` write `@param target the target path`, not
 `@param target the given {@link Path}`.
@@ -598,9 +573,52 @@ public @Nonnull String name();
 public @Nullable String get(@Nonnull String key);
 ```
 
-### 5.3 Javadoc tags
+### 5.3 Javadoc format
 
-Use tags as needed: `@param`, `@return`, `@throws`, `@implNote`, `@see`. Public types carry `@author sunqian`.
+Javadoc comments are always multiline: the opening `/**` and the closing `*/` each occupy their own line. Do not write
+a one-line `/** ... */` comment.
+
+```java
+/**
+ * Returns the name.
+ */
+```
+
+Separate paragraphs with `<p>`. Refer to a type with `{@link Type}` in prose, not plain text, so that renaming the type
+updates the documentation as well. Use the type's simple name in the link and import it when it is not in the same
+package, instead of writing its fully-qualified name.
+
+```java
+import java.util.List;
+
+/**
+ * Returns a new {@link List} containing the values.
+ */
+```
+
+Do not write the qualified name in the link: `{@link java.util.List}`.
+
+Do not put `a` or `an` directly before a link, because the article depends on the class name: write
+`a new {@link Foo}` when a new instance is created, and `an instance of {@link Foo}` otherwise.
+
+Javadoc link targets must be visible to the documented API. Do not link a private field, method or other inaccessible
+implementation detail from public or protected Javadoc; link to the public type or member that exposes the behaviour
+instead, or write the implementation detail in prose or `{@code name}` when it is not part of the contract.
+
+```java
+// use a visible API target
+/**
+ * Formats the value using {@link FooFormatter#defaultFormatter()}.
+ */
+
+// avoid linking to a private helper
+/**
+ * Formats the value using {@link #defaultFormatter}.
+ */
+```
+
+Use tags as needed: `@param`, `@return`, `@throws`, `@implNote`, `@see`. Put block tags after the description, separated
+by a blank Javadoc line. Public types carry `@author sunqian`.
 
 ```java
 /**
