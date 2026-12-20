@@ -4,18 +4,14 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.lang.Val;
-import space.sunqian.fj.base.lang.Var;
 
 import java.lang.ref.PhantomReference;
 import java.lang.ref.Reference;
 import java.lang.ref.ReferenceQueue;
 import java.lang.ref.SoftReference;
 import java.lang.ref.WeakReference;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
 
 final class SimpleCacheBack {
 
@@ -35,17 +31,11 @@ final class SimpleCacheBack {
         return new StrongCache<>();
     }
 
-    static <K, V> @Nonnull SimpleCache<K, V> ofMap(@Nonnull @ThreadSafe Map<K, V> map) {
-        return new MapCache<>(map);
-    }
-
     private static <K, V> void compareAndRemove(@Nonnull Map<K, V> map, K key, V value) {
-        V v = map.get(key);
-        if (v == value) {
-            map.remove(key);
-        }
+        map.remove(key, value);
     }
 
+    @ThreadSafe
     private static abstract class ReferenceCache<K, V> extends AbstractSimpleCache<K, V> {
 
         protected final @Nonnull ReferenceQueue<Object> queue = new ReferenceQueue<>();
@@ -67,6 +57,7 @@ final class SimpleCacheBack {
         }
     }
 
+    @ThreadSafe
     private static final class WeakCache<K, V> extends ReferenceCache<K, V> {
 
         @Override
@@ -100,6 +91,7 @@ final class SimpleCacheBack {
         }
     }
 
+    @ThreadSafe
     private static final class SoftCache<K, V> extends ReferenceCache<K, V> {
 
         @Override
@@ -133,6 +125,7 @@ final class SimpleCacheBack {
         }
     }
 
+    @ThreadSafe
     private static final class PhantomCache<K, V> extends ReferenceCache<K, V> {
 
         @Override
@@ -166,6 +159,7 @@ final class SimpleCacheBack {
         }
     }
 
+    @ThreadSafe
     private static final class StrongCache<K, V> extends AbstractSimpleCache<K, V> {
 
         private StrongCache() {
@@ -206,89 +200,6 @@ final class SimpleCacheBack {
                 value = null;
                 compareAndRemove(cacheMap, key(), StrongValue.this);
             }
-        }
-    }
-
-    private static final class MapCache<K, V> implements SimpleCache<K, V> {
-
-        private static final @Nonnull Object NONE = new Object();
-        private final @Nonnull Map<K, V> cacheMap;
-
-        private MapCache(@Nonnull Map<K, V> cacheMap) {
-            this.cacheMap = cacheMap;
-        }
-
-        @Override
-        public V get(@Nonnull K key) {
-            return cacheMap.get(key);
-        }
-
-        @Override
-        public @Nullable Val<V> getRef(@Nonnull K key) {
-            Var<Object> var = Var.of(null);
-            V v = cacheMap.computeIfAbsent(key, k -> {
-                var.set(NONE);
-                return null;
-            });
-            if (var.get() == NONE) {
-                return null;
-            }
-            return Val.of(v);
-        }
-
-        @Override
-        public V get(@Nonnull K key, @Nonnull Function<? super @Nonnull K, ? extends V> loader) {
-            return cacheMap.computeIfAbsent(key, loader);
-        }
-
-        @Override
-        public @Nullable Val<V> getRef(
-            @Nonnull K key,
-            @Nonnull Function<? super @Nonnull K, ? extends @Nullable Val<? extends V>> loader
-        ) {
-            Var<Object> var = Var.of(null);
-            V v = cacheMap.computeIfAbsent(key, k -> {
-                Val<? extends V> newV = loader.apply(key);
-                if (newV == null) {
-                    var.set(NONE);
-                    return null;
-                } else {
-                    return newV.get();
-                }
-            });
-            if (var.get() == NONE) {
-                return null;
-            }
-            return Val.of(v);
-        }
-
-        @Override
-        public void put(@Nonnull K key, V value) {
-            cacheMap.put(key, value);
-        }
-
-        @Override
-        public void remove(@Nonnull K key) {
-            cacheMap.remove(key);
-        }
-
-        @Override
-        public int size() {
-            return cacheMap.size();
-        }
-
-        @Override
-        public void clear() {
-            cacheMap.clear();
-        }
-
-        @Override
-        public void clean() {
-        }
-
-        @Override
-        public @Nonnull Map<K, V> copyEntries() {
-            return new LinkedHashMap<>(cacheMap);
         }
     }
 

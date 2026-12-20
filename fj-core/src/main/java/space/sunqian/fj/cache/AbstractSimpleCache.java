@@ -2,6 +2,7 @@ package space.sunqian.fj.cache;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.lang.Val;
 import space.sunqian.fj.base.lang.Var;
@@ -18,12 +19,14 @@ import java.util.function.Function;
  * should be initialized in the constructor {@link #AbstractSimpleCache(Map)}. The type of {@link #cacheMap}'s value is
  * {@link Value}, which wraps the actual value to be cached. Every time this cache is invoked, {@link #clean()} is
  * executed to clear expired values. Therefore, it is necessary to correctly implement the storage and invalidation
- * behavior of cached data in {@link #wrapValue(Object, Object)} and {@link #clean()}.
+ * behavior of cached data in {@link #wrapValue(Object, Object)} and {@link #clean()}. This implementation depends on
+ * the underlying map {@link #cacheMap}, so it is required that the underlying map is thread-safe.
  *
  * @param <K> the key type
  * @param <V> the value type
  * @author sunqian
  */
+@ThreadSafe
 public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
 
     private static final @Nonnull Object NO_VALUE = new Object();
@@ -31,14 +34,15 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
     /**
      * The underlying cache map, which is used to store the cache value.
      */
-    protected final @Nonnull Map<K, @Nonnull Value<K>> cacheMap;
+    protected final @Nonnull
+    @ThreadSafe Map<K, @Nonnull Value<K>> cacheMap;
 
     /**
      * Constructs with the specified map as the underlying cache map.
      *
-     * @param cacheMap the specified map as the underlying cache map
+     * @param cacheMap the specified map as the underlying cache map; it must be thread-safe
      */
-    protected AbstractSimpleCache(@Nonnull Map<K, Value<K>> cacheMap) {
+    protected AbstractSimpleCache(@Nonnull @ThreadSafe Map<K, Value<K>> cacheMap) {
         this.cacheMap = cacheMap;
     }
 
@@ -66,7 +70,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
     }
 
     @Override
-    public @Nullable Val<@Nullable V> getRef(@Nonnull K key) {
+    public @Nullable Val<@Nullable V> getVal(@Nonnull K key) {
         clean();
         @Nullable Value<K> cv = cacheMap.get(key);
         if (cv == null) {
@@ -106,7 +110,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
     }
 
     @Override
-    public @Nullable Val<V> getRef(
+    public @Nullable Val<@Nullable V> getVal(
         @Nonnull K key,
         @Nonnull Function<? super @Nonnull K, ? extends @Nullable Val<? extends @Nullable V>> loader
     ) {
@@ -177,7 +181,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
     }
 
     @Override
-    public @Nonnull Map<K, V> copyEntries() {
+    public @Nonnull Map<@Nonnull K, @Nullable V> copyEntries() {
         clean();
         Map<K, V> map = new LinkedHashMap<>(size());
         cacheMap.forEach((k, v) -> {
@@ -209,6 +213,7 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
      * This interface represents the cache value, which is used to wrap the actual value to be cached.
      *
      * @param <K> the key type
+     * @author sunqian
      */
     public interface Value<K> {
 

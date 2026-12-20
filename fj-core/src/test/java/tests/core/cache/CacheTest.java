@@ -11,194 +11,157 @@ import space.sunqian.fj.collect.MapKit;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
 
-import static internal.test.FjTester.printFor;
-import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class CacheTest {
 
-    private final char[] chars = randomChars(8 * 1024, 'a', 'z');
-
     @Test
-    public void testNoGc() throws Exception {
-        testCache(SimpleCache.ofStrong());
-    }
-
-    @Test
-    public void testMapCache() throws Exception {
-        SimpleCache<Integer, Integer> cache = SimpleCache.ofMap(new HashMap<>());
-        // Test basic operations except null value handling
-        testMapCacheBasicOperations(cache);
-        // clean
-        cache.clean();
-    }
-
-    private void testMapCacheBasicOperations(SimpleCache<Integer, Integer> cache) throws Exception {
-        // get/put with non-null values
+    public void testPutAndGet() {
+        SimpleCache<Integer, Integer> cache = SimpleCache.ofStrong();
         assertNull(cache.get(1));
-        assertNull(cache.getRef(1));
+        assertNull(cache.getVal(1));
         cache.put(1, 1);
-        assertEquals(
-            MapKit.toMap(1, 1),
-            cache.copyEntries()
-        );
         assertEquals(1, cache.get(1));
-        assertEquals(1, cache.getRef(1).get());
+        assertEquals(1, cache.getVal(1).get());
         cache.put(1, 2);
-        assertEquals(
-            MapKit.toMap(1, 2),
-            cache.copyEntries()
-        );
         assertEquals(2, cache.get(1));
-        assertEquals(2, cache.getRef(1).get());
-        assertNull(cache.getRef(2));
-
-        // copyEntries
-        assertNotSame(
-            cache.copyEntries(),
-            cache.copyEntries()
-        );
-
-        // remove
-        cache.remove(0);
-        assertNull(cache.get(0));
-        assertNull(cache.getRef(0));
-        cache.remove(1);
-        assertNull(cache.get(1));
-        assertNull(cache.getRef(1));
-        assertEquals(0, cache.size());
-        assertEquals(
-            MapKit.toMap(),
-            cache.copyEntries()
-        );
-
-        // producer
-        assertNull(cache.getRef(2));
-        assertEquals(2, cache.get(2, k -> 2));
-        assertEquals(2, cache.get(2));
-        assertEquals(2, cache.get(2, k -> 3));
-        assertNull(cache.getRef(3));
-        assertEquals(3, cache.getRef(3, k -> Val.of(3)).get());
-        assertEquals(3, cache.get(3));
-        assertEquals(3, cache.getRef(3, k -> Val.of(4)).get());
-        assertNull(cache.getRef(4, k -> null));
-        assertNull(cache.getRef(4));
-        assertEquals(2, cache.size());
-        assertEquals(
-            MapKit.toMap(2, 2, 3, 3),
-            cache.copyEntries()
-        );
-
-        // clear
-        assertNotNull(cache.getRef(2));
-        cache.clear();
-        assertNull(cache.getRef(1));
-        assertNull(cache.getRef(2));
-        assertNull(cache.getRef(3));
-        assertNull(cache.getRef(4));
-        assertEquals(0, cache.size());
-        assertEquals(
-            MapKit.toMap(),
-            cache.copyEntries()
-        );
-    }
-
-    private void testCache(SimpleCache<Integer, Integer> cache) throws Exception {
-        testCacheBasicOperations(cache);
-    }
-
-    private void testCacheBasicOperations(SimpleCache<Integer, Integer> cache) throws Exception {
-        // get/put
-        assertNull(cache.get(1));
-        assertNull(cache.getRef(1));
-        cache.put(1, 1);
-        assertEquals(
-            MapKit.toMap(1, 1),
-            cache.copyEntries()
-        );
-        assertEquals(1, cache.get(1));
-        assertEquals(1, cache.getRef(1).get());
-        cache.put(1, 2);
-        assertEquals(
-            MapKit.toMap(1, 2),
-            cache.copyEntries()
-        );
-        assertEquals(2, cache.get(1));
-        assertEquals(2, cache.getRef(1).get());
-        assertNull(cache.getRef(2));
+        assertEquals(2, cache.getVal(1).get());
+        assertNull(cache.getVal(2));
         cache.put(1, null);
         assertNull(cache.get(1));
-        assertNotNull(cache.getRef(1));
-        assertNull(cache.getRef(1).get());
+        assertNotNull(cache.getVal(1));
+        assertNull(cache.getVal(1).get());
         assertEquals(1, cache.size());
-        assertEquals(
-            MapKit.toMap(1, null),
-            cache.copyEntries()
-        );
-
-        // copyEntries
-        assertNotSame(
-            cache.copyEntries(),
-            cache.copyEntries()
-        );
-
-        // remove
-        cache.remove(0);
-        assertNull(cache.get(0));
-        assertNull(cache.getRef(0));
-        cache.remove(1);
-        assertNull(cache.get(1));
-        assertNull(cache.getRef(1));
-        assertEquals(0, cache.size());
-        assertEquals(
-            MapKit.toMap(),
-            cache.copyEntries()
-        );
-
-        // producer
-        assertNull(cache.getRef(2));
-        assertEquals(2, cache.get(2, k -> 2));
-        assertEquals(2, cache.get(2));
-        assertEquals(2, cache.get(2, k -> 3));
-        assertNull(cache.getRef(3));
-        assertEquals(3, cache.getRef(3, k -> Val.of(3)).get());
-        assertEquals(3, cache.get(3));
-        assertEquals(3, cache.getRef(3, k -> Val.of(4)).get());
-        assertNull(cache.getRef(4, k -> null));
-        assertNull(cache.getRef(4));
-        assertEquals(2, cache.size());
-        assertEquals(
-            MapKit.toMap(2, 2, 3, 3),
-            cache.copyEntries()
-        );
-
-        // clear
-        assertNotNull(cache.getRef(2));
-        cache.clear();
-        assertNull(cache.getRef(1));
-        assertNull(cache.getRef(2));
-        assertNull(cache.getRef(3));
-        assertNull(cache.getRef(4));
-        assertEquals(0, cache.size());
-        assertEquals(
-            MapKit.toMap(),
-            cache.copyEntries()
-        );
     }
 
     @Test
-    public void testAbsImpl() throws Exception {
+    public void testCopyEntries() {
+        SimpleCache<Integer, Integer> cache = SimpleCache.ofStrong();
+        cache.put(1, 1);
+        cache.put(2, null);
+        Map<Integer, Integer> copy = cache.copyEntries();
+        assertEquals(MapKit.toMap(1, 1, 2, null), copy);
+        assertNotSame(copy, cache.copyEntries());
+        copy.put(3, 3);
+        copy.remove(1);
+        assertEquals(1, cache.get(1));
+        assertNull(cache.getVal(3));
+        assertEquals(2, cache.size());
+        assertEquals(MapKit.toMap(1, 1, 2, null), cache.copyEntries());
+    }
+
+    @Test
+    public void testRemove() {
+        SimpleCache<Integer, Integer> cache = SimpleCache.ofStrong();
+        cache.remove(0);
+        assertNull(cache.get(0));
+        assertNull(cache.getVal(0));
+        cache.put(1, 1);
+        cache.remove(1);
+        assertNull(cache.get(1));
+        assertNull(cache.getVal(1));
+        assertEquals(0, cache.size());
+        assertEquals(MapKit.toMap(), cache.copyEntries());
+    }
+
+    @Test
+    public void testGetWithLoader() {
+        {
+            // loader returns a value
+            SimpleCache<Integer, Integer> cache = SimpleCache.ofStrong();
+            assertNull(cache.getVal(2));
+            assertEquals(2, cache.get(2, k -> 2));
+            assertEquals(2, cache.get(2));
+            assertEquals(2, cache.get(2, k -> 3));
+            assertEquals(2, cache.getVal(2).get());
+            assertEquals(1, cache.size());
+            assertEquals(MapKit.toMap(2, 2), cache.copyEntries());
+        }
+        {
+            // loader returns null; null is cached
+            SimpleCache<Integer, Integer> cache = SimpleCache.ofStrong();
+            assertNull(cache.get(4, k -> null));
+            assertNotNull(cache.getVal(4));
+            assertNull(cache.getVal(4).get());
+            assertNull(cache.get(4, k -> 3));
+            assertEquals(1, cache.size());
+            assertEquals(MapKit.toMap(4, null), cache.copyEntries());
+        }
+    }
+
+    @Test
+    public void testGetValWithLoader() {
+        {
+            // loader returns a wrapped value
+            SimpleCache<Integer, Integer> cache = SimpleCache.ofStrong();
+            assertNull(cache.getVal(3));
+            assertEquals(3, cache.getVal(3, k -> Val.of(3)).get());
+            assertEquals(3, cache.get(3));
+            assertEquals(3, cache.getVal(3, k -> Val.of(4)).get());
+            assertEquals(1, cache.size());
+        }
+        {
+            // loader returns null; nothing is cached
+            SimpleCache<Integer, Integer> cache = SimpleCache.ofStrong();
+            assertNull(cache.getVal(4, k -> null));
+            assertNull(cache.getVal(4));
+            assertEquals(0, cache.size());
+        }
+        {
+            // loader returns a null value; null is cached
+            SimpleCache<Integer, Integer> cache = SimpleCache.ofStrong();
+            assertNotNull(cache.getVal(5, k -> Val.of(null)));
+            assertNull(cache.getVal(5).get());
+            assertEquals(1, cache.size());
+            assertEquals(MapKit.toMap(5, null), cache.copyEntries());
+        }
+    }
+
+    @Test
+    public void testClear() {
+        SimpleCache<Integer, Integer> cache = SimpleCache.ofStrong();
+        cache.put(1, 1);
+        cache.put(2, null);
+        assertNotNull(cache.getVal(2));
+        cache.clear();
+        assertNull(cache.getVal(1));
+        assertNull(cache.getVal(2));
+        assertEquals(0, cache.size());
+        assertEquals(MapKit.toMap(), cache.copyEntries());
+    }
+
+    @Test
+    public void testLoaderException() {
+        SimpleCache<Integer, Integer> cache = SimpleCache.ofStrong();
+        IllegalStateException failure = new IllegalStateException("loader failure");
+        assertSame(failure, assertThrows(IllegalStateException.class, () -> cache.get(1, k -> {
+            throw failure;
+        })));
+        assertNull(cache.getVal(1));
+        assertSame(failure, assertThrows(IllegalStateException.class, () -> cache.getVal(2, k -> {
+            throw failure;
+        })));
+        assertNull(cache.getVal(2));
+        assertEquals(0, cache.size());
+        assertEquals(MapKit.toMap(), cache.copyEntries());
+    }
+
+    @Test
+    public void testAbstractCacheUsesLoaderForInvalidValue() throws Exception {
         Var<Boolean> bv = Var.of(false);
         String hello = "hello";
         class XCache extends AbstractSimpleCache<Object, Object> {
@@ -236,41 +199,51 @@ public class CacheTest {
         XCache xc = new XCache();
         xc.put(1, 1);
         assertSame(hello, xc.get(1, k -> 2));
-        assertSame(hello, xc.getRef(1, k -> Val.of(2)).get());
+        assertSame(hello, xc.getVal(1, k -> Val.of(2)).get());
     }
 
     @Test
-    public void testPhantom() {
-        // get/put
+    public void testPhantomValuesAreNotRetrievable() {
+        {
+            // get after put
+            SimpleCache<Integer, Integer> cache = SimpleCache.ofPhantom();
+            cache.put(1, 1);
+            assertNull(cache.get(1));
+            assertNull(cache.getVal(1));
+            assertEquals(
+                MapKit.toMap(),
+                cache.copyEntries()
+            );
+            assertEquals(1, cache.size());
+        }
+        {
+            // loader-backed access
+            SimpleCache<Integer, Integer> cache = SimpleCache.ofPhantom();
+            assertNull(cache.getVal(2));
+            assertEquals(2, cache.get(2, k -> 2));
+            assertEquals(3, cache.get(2, k -> 3));
+            assertNull(cache.get(2));
+            assertNull(cache.getVal(2));
+            assertNull(cache.getVal(3));
+            assertEquals(2, cache.getVal(3, k -> Val.of(2)).get());
+            assertEquals(3, cache.getVal(3, k -> Val.of(3)).get());
+            assertNull(cache.get(3));
+            assertNull(cache.getVal(3));
+            assertEquals(
+                MapKit.toMap(),
+                cache.copyEntries()
+            );
+            assertEquals(2, cache.size());
+        }
+    }
+
+    @Test
+    public void testPhantomClear() {
         SimpleCache<Integer, Integer> cache = SimpleCache.ofPhantom();
         cache.put(1, 1);
-        assertNull(cache.get(1));
-        assertNull(cache.getRef(1));
-        assertEquals(
-            MapKit.toMap(),
-            cache.copyEntries()
-        );
-
-        // producer
-        assertNull(cache.getRef(2));
-        assertEquals(2, cache.get(2, k -> 2));
-        assertEquals(3, cache.get(2, k -> 3));
-        assertNull(cache.get(2));
-        assertNull(cache.getRef(2));
-        assertNull(cache.getRef(3));
-        assertEquals(2, cache.getRef(3, k -> Val.of(2)).get());
-        assertEquals(3, cache.getRef(3, k -> Val.of(3)).get());
-        assertNull(cache.get(3));
-        assertNull(cache.getRef(3));
-        assertEquals(
-            MapKit.toMap(),
-            cache.copyEntries()
-        );
-
-        // clean
-        cache.put(1, 1);
-        cache.remove(1);
-        cache.clean();
+        assertEquals(1, cache.size());
+        cache.clear();
+        assertEquals(0, cache.size());
         assertEquals(
             MapKit.toMap(),
             cache.copyEntries()
@@ -279,73 +252,104 @@ public class CacheTest {
 
     @Test
     public void testWeakAndSoft() {
-        // Most methods are tested by testNoGc and testPhantom.
-        testWeakAndSoft(SimpleCache.ofWeak());
-        testWeakAndSoft(SimpleCache.ofSoft());
-    }
-
-    private void testWeakAndSoft(SimpleCache<Integer, Integer> cache) {
-        cache.put(1, 1);
-        cache.get(1);
-        cache.remove(1);
-        cache.clean();
-        assertEquals(6, cache.get(6, k -> 6));
-        assertNull(cache.get(7, k -> null));
-        assertEquals(8, cache.getRef(8, k -> Val.of(8)).get());
-        assertNull(cache.getRef(9, k -> null));
-    }
-
-    // Test for out of memory.
-    //@Test
-    public void testMemory() throws Exception {
-        testMemory(SimpleCache.ofWeak(), 1000000);
-        testMemory(SimpleCache.ofSoft(), 1000000);
-        testMemory(SimpleCache.ofPhantom(), 1000000);
-        // testMemory(SimpleCache.ofStrong(), 1000000);
-    }
-
-    private void testMemory(SimpleCache<Long, String> cache, long valueCount) throws Exception {
-        for (long i = 0; i < valueCount; i++) {
-            cache.put(i, new String(chars));
+        for (SimpleCache<Integer, Integer> cache : newWeakAndSoftCaches()) {
+            cache.put(1, 1);
+            assertEquals(1, cache.get(1));
+            cache.remove(1);
+            cache.clean();
+            assertNull(cache.get(1));
+            assertEquals(0, cache.size());
+            assertEquals(6, cache.get(6, k -> 6));
+            assertNull(cache.get(7, k -> null));
+            assertEquals(8, cache.getVal(8, k -> Val.of(8)).get());
+            assertNull(cache.getVal(9, k -> null));
         }
+    }
+
+    private static List<SimpleCache<Integer, Integer>> newWeakAndSoftCaches() {
+        return Arrays.asList(SimpleCache.ofWeak(), SimpleCache.ofSoft());
+    }
+
+    @Test
+    public void testConcurrentReplacement() throws Exception {
+        testConcurrentReplacement(SimpleCache.ofWeak());
+        testConcurrentReplacement(SimpleCache.ofSoft());
+        testConcurrentReplacement(SimpleCache.ofPhantom());
+        testConcurrentReplacement(SimpleCache.ofStrong());
+    }
+
+    private void testConcurrentReplacement(SimpleCache<Integer, Object> cache) throws Exception {
+        int keyCount = 16;
+        int threadCount = 8;
+        Object value = new Object();
+        ExecutorService executor = Executors.newFixedThreadPool(threadCount);
+        try {
+            List<Future<?>> futures = new ArrayList<>(threadCount);
+            for (int i = 0; i < threadCount; i++) {
+                futures.add(executor.submit(() -> {
+                    for (int j = 0; j < 10000; j++) {
+                        cache.remove(j % keyCount);
+                        cache.put(j % keyCount, value);
+                        cache.clean();
+                    }
+                }));
+            }
+            for (Future<?> future : futures) {
+                future.get(120, TimeUnit.SECONDS);
+            }
+        } finally {
+            executor.shutdownNow();
+        }
+        assertEquals(keyCount, cache.size());
+        cache.clear();
+        assertEquals(0, cache.size());
     }
 
     @Test
     public void testThreads() throws Exception {
-        testThreads(SimpleCache.ofWeak(), 10);
-        testThreads(SimpleCache.ofSoft(), 10);
-        testThreads(SimpleCache.ofPhantom(), 10);
-        testThreads(SimpleCache.ofStrong(), 10);
-        testThreads(SimpleCache.ofWeak(), 20);
-        testThreads(SimpleCache.ofSoft(), 20);
-        testThreads(SimpleCache.ofPhantom(), 20);
-        testThreads(SimpleCache.ofStrong(), 20);
+        int keyCount = 100000;
+        testThreads(SimpleCache.ofWeak(), 10, keyCount);
+        testThreads(SimpleCache.ofSoft(), 10, keyCount);
+        testThreads(SimpleCache.ofPhantom(), 10, 10 * keyCount);
+        testThreads(SimpleCache.ofStrong(), 10, keyCount);
+        testThreads(SimpleCache.ofWeak(), 20, keyCount);
+        testThreads(SimpleCache.ofSoft(), 20, keyCount);
+        testThreads(SimpleCache.ofPhantom(), 20, 20 * keyCount);
+        testThreads(SimpleCache.ofStrong(), 20, keyCount);
     }
 
-    private void testThreads(SimpleCache<Integer, Integer> cache, int threadNum) throws Exception {
-        CountDownLatch latch = new CountDownLatch(threadNum);
-        List<Thread> threads = new ArrayList<>(threadNum);
+    private void testThreads(SimpleCache<Integer, Integer> cache, int threadNum, int expectedLoads) throws Exception {
+        List<Future<?>> futures = new ArrayList<>(threadNum);
         AtomicInteger[] counters = new AtomicInteger[threadNum];
         for (int i = 0; i < counters.length; i++) {
             counters[i] = new AtomicInteger();
         }
-        for (int i = 0; i < threadNum; i++) {
-            int value = i;
-            Thread thread = new Thread(() -> {
-                for (int j = 0; j < 100000; j++) {
-                    int actualValue = cache.get(j, k -> value);
-                    counters[actualValue].incrementAndGet();
-                }
-                latch.countDown();
-            });
-            threads.add(thread);
+        AtomicInteger loads = new AtomicInteger();
+        ExecutorService executor = Executors.newFixedThreadPool(threadNum);
+        try {
+            for (int i = 0; i < threadNum; i++) {
+                int value = i;
+                futures.add(executor.submit(() -> {
+                    for (int j = 0; j < 100000; j++) {
+                        int actualValue = cache.get(j, k -> {
+                            loads.incrementAndGet();
+                            return value;
+                        });
+                        counters[actualValue].incrementAndGet();
+                    }
+                }));
+            }
+            for (Future<?> future : futures) {
+                future.get(120, TimeUnit.SECONDS);
+            }
+        } finally {
+            executor.shutdownNow();
         }
-        for (Thread thread : threads) {
-            thread.start();
-        }
-        latch.await();
-        printFor("Cache threads[" + threadNum + "] counters",
-            Arrays.stream(counters).map(a -> String.valueOf(a.get())).collect(Collectors.joining(", ")));
+        assertEquals(
+            threadNum * 100000,
+            Arrays.stream(counters).mapToInt(AtomicInteger::get).sum()
+        );
+        assertEquals(expectedLoads, loads.get());
     }
 
     private static boolean getAndToggle(Var<Boolean> ref) {
@@ -360,9 +364,8 @@ public class CacheTest {
         SimpleCache<Integer, String> cache = SimpleCache.ofStrong();
         cache.put(1, sentinel);
         assertEquals(sentinel, cache.get(1));
-        assertSame(sentinel, cache.getRef(1).get());
-        assertEquals(sentinel, cache.getRef(2, k -> Val.of(sentinel)).get());
-        assertEquals(sentinel, cache.getRef(3, k -> Val.of(sentinel)).get());
+        assertSame(sentinel, cache.getVal(1).get());
+        assertEquals(sentinel, cache.getVal(2, k -> Val.of(sentinel)).get());
+        assertEquals(sentinel, cache.getVal(3, k -> Val.of(sentinel)).get());
     }
-
 }

@@ -109,19 +109,4 @@ public class CacheSample {
         System.out.println("After clear - Size: " + cache.size());
     }
 
-    /**
-     * Demonstrates cache with custom map implementation.
-     */
-    public static void demonstrateCustomMapCache() {
-        System.out.println("\n=== Custom Map Cache ===");
-        // Create cache with custom map
-        java.util.LinkedHashMap<String, String> customMap = new java.util.LinkedHashMap<>();
-        SimpleCache<String, String> mapCache = SimpleCache.ofMap(customMap);
-
-        mapCache.put("key1", "value1");
-        mapCache.put("key2", "value2");
-
-        System.out.println("Map cache size: " + mapCache.size());
-        System.out.println("Cache entries: " + mapCache.copyEntries());
-    }
 }
