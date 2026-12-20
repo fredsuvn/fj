@@ -294,7 +294,7 @@ public final class NumberKit {
     }
 
     /**
-     * Converts the given number to a new {@link BigInteger} by the default formatter.
+     * Converts the given number to an instance of {@link BigInteger} by the default formatter.
      *
      * @param num the given number
      * @return the converted big integer
@@ -305,7 +305,7 @@ public final class NumberKit {
     }
 
     /**
-     * Converts the given number to a new {@link BigDecimal} by the default formatter.
+     * Converts the given number to an instance of {@link BigDecimal} by the default formatter.
      *
      * @param num the given number
      * @return the converted big decimal

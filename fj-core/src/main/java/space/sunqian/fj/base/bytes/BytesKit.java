@@ -15,8 +15,6 @@ import java.nio.ByteBuffer;
 public final class BytesKit {
 
     private static final byte @Nonnull [] EMPTY = new byte[0];
-    private static final @Nonnull ByteBuffer EMPTY_BUFFER = ByteBuffer.wrap(EMPTY);
-
     /**
      * Returns whether the given buffer is null or empty.
      *
@@ -38,13 +36,12 @@ public final class BytesKit {
     }
 
     /**
-     * Returns an empty byte buffer.
+     * Returns a new empty byte buffer.
      *
-     * @return an empty byte buffer
+     * @return a new empty byte buffer
      */
-    @CachedResult
     public static @Nonnull ByteBuffer emptyBuffer() {
-        return EMPTY_BUFFER;
+        return ByteBuffer.allocate(0);
     }
 
     /**

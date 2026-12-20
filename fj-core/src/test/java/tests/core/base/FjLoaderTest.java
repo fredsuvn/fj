@@ -1,51 +1,82 @@
 package tests.core.base;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.base.exception.UnknownTypeException;
+import space.sunqian.fj.base.system.JvmKit;
 
 import java.util.Arrays;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class FjLoaderTest {
 
-    @Test
-    public void testLoadImplBase() {
-        assertEquals("XService.J8", FjLoader.loadImpl(XService.class).doSomething());
-        assertEquals("XService.J8", FjLoader.loadImpl(XService.class, 8).doSomething());
+    @ParameterizedTest
+    @MethodSource("baseVersions")
+    public void testLoadImplBase(int[] versions, String expected) {
+        assertEquals(expected, FjLoader.loadImpl(XService.class, versions).doSomething());
     }
 
-    @Test
-    public void testLoadImplRejectsInvalidImplementation() {
-        {
+    private static Stream<Arguments> baseVersions() {
+        return Stream.of(
+            Arguments.of(new int[]{}, "XService.J8"),
+            Arguments.of(new int[]{8}, "XService.J8")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidImplementations")
+    public void testLoadImplRejectsInvalidImplementation(Executable load) {
+        assertThrows(UnknownTypeException.class, load);
+    }
+
+    private static Stream<Executable> invalidImplementations() {
+        return Stream.of(
             // no implementation class exists
-            assertThrows(UnknownTypeException.class, () -> FjLoader.loadImpl(XXService.class, 8));
-        }
-        {
+            () -> FjLoader.loadImpl(XXService.class, 8),
             // the implementation class is not an enum with an INST constant
-            assertThrows(UnknownTypeException.class, () -> FjLoader.loadImpl(ZService.class));
-        }
-        {
+            () -> FjLoader.loadImpl(ZService.class),
             // the implementation does not implement the service
-            assertThrows(UnknownTypeException.class, () -> FjLoader.loadImpl(WService.class));
-        }
+            () -> FjLoader.loadImpl(WService.class)
+        );
     }
 
-    @Test
-    public void testTryLoadClassWithDependency() {
-        assertEquals(String.class, FjLoader.tryLoadClass("java.lang.String", "java.lang.String"));
-        assertNull(FjLoader.tryLoadClass("java.lang.String", "666"));
-        assertNull(FjLoader.tryLoadClass("does.not.Exist", "java.lang.String"));
+    @ParameterizedTest
+    @MethodSource("dependencyLoads")
+    public void testTryLoadClassWithDependency(
+        String className, String dependencyClassName, Class<?> expected
+    ) {
+        assertEquals(expected, FjLoader.tryLoadClass(className, dependencyClassName));
     }
 
-    @Test
-    public void testTryLoadClassForJdk() {
-        assertEquals(String.class, FjLoader.tryLoadClass("java.lang.String", 8));
-        assertNull(FjLoader.tryLoadClass("java.lang.String", 18));
-        assertNull(FjLoader.tryLoadClass("does.not.Exist", 8));
+    private static Stream<Arguments> dependencyLoads() {
+        return Stream.of(
+            Arguments.of("java.lang.String", "java.lang.String", String.class),
+            Arguments.of("java.lang.String", "666", (Class<?>) null),
+            Arguments.of("does.not.Exist", "java.lang.String", (Class<?>) null)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("jdkLoads")
+    public void testTryLoadClassForJdk(
+        String className, int minimumJdkVersion, Class<?> expected
+    ) {
+        assertEquals(expected, FjLoader.tryLoadClass(className, minimumJdkVersion));
+    }
+
+    private static Stream<Arguments> jdkLoads() {
+        return Stream.of(
+            Arguments.of("java.lang.String", 8, String.class),
+            Arguments.of("java.lang.String", JvmKit.javaMajorVersion() + 1, (Class<?>) null),
+            Arguments.of("does.not.Exist", 8, (Class<?>) null)
+        );
     }
 
     @Test

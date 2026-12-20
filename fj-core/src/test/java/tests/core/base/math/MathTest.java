@@ -1,304 +1,446 @@
 package tests.core.base.math;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import space.sunqian.fj.base.math.MathKit;
+
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class MathTest {
 
-    @Test
-    public void testMax() {
-        {
-            // int inputs
-            {
-                // maximum in each argument position
-                assertEquals(3, MathKit.max(3, 1, 2));
-                assertEquals(3, MathKit.max(1, 3, 2));
-                assertEquals(3, MathKit.max(1, 2, 3));
-            }
-            {
-                // equal maxima
-                assertEquals(2, MathKit.max(1, 2, 2));
-                assertEquals(2, MathKit.max(2, 1, 2));
-                assertEquals(2, MathKit.max(2, 2, 1));
-            }
-            {
-                // int boundaries
-                assertEquals(Integer.MAX_VALUE, MathKit.max(Integer.MAX_VALUE, Integer.MIN_VALUE, 0));
-                assertEquals(Integer.MAX_VALUE, MathKit.max(Integer.MIN_VALUE, Integer.MAX_VALUE, 0));
-                assertEquals(Integer.MAX_VALUE, MathKit.max(Integer.MIN_VALUE, 0, Integer.MAX_VALUE));
-                assertEquals(Integer.MIN_VALUE, MathKit.max(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE));
-            }
-        }
-        {
-            // long inputs
-            {
-                // maximum in each argument position
-                assertEquals(3L, MathKit.max(3L, 1L, 2L));
-                assertEquals(3L, MathKit.max(1L, 3L, 2L));
-                assertEquals(3L, MathKit.max(1L, 2L, 3L));
-            }
-            {
-                // equal maxima
-                assertEquals(2L, MathKit.max(1L, 2L, 2L));
-                assertEquals(2L, MathKit.max(2L, 1L, 2L));
-                assertEquals(2L, MathKit.max(2L, 2L, 1L));
-            }
-            {
-                // long boundaries
-                assertEquals(Long.MAX_VALUE, MathKit.max(Long.MAX_VALUE, Long.MIN_VALUE, 0L));
-                assertEquals(Long.MAX_VALUE, MathKit.max(Long.MIN_VALUE, Long.MAX_VALUE, 0L));
-                assertEquals(Long.MAX_VALUE, MathKit.max(Long.MIN_VALUE, 0L, Long.MAX_VALUE));
-                assertEquals(Long.MIN_VALUE, MathKit.max(Long.MIN_VALUE, Long.MIN_VALUE, Long.MIN_VALUE));
-            }
-        }
+    @ParameterizedTest
+    @MethodSource("maxCases")
+    public void testMax(Supplier<Number> max, Number expected) {
+        assertEquals(expected, max.get());
     }
 
-    @Test
-    public void testMin() {
-        {
+    private static Stream<Arguments> maxCases() {
+        return Stream.of(
             // int inputs
-            {
-                // minimum in each argument position
-                assertEquals(1, MathKit.min(1, 2, 3));
-                assertEquals(1, MathKit.min(2, 1, 3));
-                assertEquals(1, MathKit.min(2, 3, 1));
-            }
-            {
-                // equal minima
-                assertEquals(2, MathKit.min(2, 2, 3));
-                assertEquals(2, MathKit.min(2, 3, 2));
-                assertEquals(2, MathKit.min(3, 2, 2));
-            }
-            {
-                // int boundaries
-                assertEquals(Integer.MIN_VALUE, MathKit.min(Integer.MIN_VALUE, Integer.MAX_VALUE, 0));
-                assertEquals(Integer.MIN_VALUE, MathKit.min(Integer.MAX_VALUE, Integer.MIN_VALUE, 0));
-                assertEquals(Integer.MIN_VALUE, MathKit.min(Integer.MAX_VALUE, 0, Integer.MIN_VALUE));
-                assertEquals(Integer.MAX_VALUE, MathKit.min(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE));
-            }
-        }
-        {
+            Arguments.of((Supplier<Number>) () -> MathKit.max(3, 1, 2), 3),
+            Arguments.of((Supplier<Number>) () -> MathKit.max(1, 3, 2), 3),
+            Arguments.of((Supplier<Number>) () -> MathKit.max(1, 2, 3), 3),
+            Arguments.of((Supplier<Number>) () -> MathKit.max(1, 2, 2), 2),
+            Arguments.of((Supplier<Number>) () -> MathKit.max(2, 1, 2), 2),
+            Arguments.of((Supplier<Number>) () -> MathKit.max(2, 2, 1), 2),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.max(
+                    Integer.MAX_VALUE, Integer.MIN_VALUE, 0
+                ),
+                Integer.MAX_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.max(
+                    Integer.MIN_VALUE, Integer.MAX_VALUE, 0
+                ),
+                Integer.MAX_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.max(
+                    Integer.MIN_VALUE, 0, Integer.MAX_VALUE
+                ),
+                Integer.MAX_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.max(
+                    Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE
+                ),
+                Integer.MIN_VALUE
+            ),
+
             // long inputs
-            {
-                // minimum in each argument position
-                assertEquals(1L, MathKit.min(1L, 2L, 3L));
-                assertEquals(1L, MathKit.min(2L, 1L, 3L));
-                assertEquals(1L, MathKit.min(2L, 3L, 1L));
-            }
-            {
-                // equal minima
-                assertEquals(2L, MathKit.min(2L, 2L, 3L));
-                assertEquals(2L, MathKit.min(2L, 3L, 2L));
-                assertEquals(2L, MathKit.min(3L, 2L, 2L));
-            }
-            {
-                // long boundaries
-                assertEquals(Long.MIN_VALUE, MathKit.min(Long.MIN_VALUE, Long.MAX_VALUE, 0L));
-                assertEquals(Long.MIN_VALUE, MathKit.min(Long.MAX_VALUE, Long.MIN_VALUE, 0L));
-                assertEquals(Long.MIN_VALUE, MathKit.min(Long.MAX_VALUE, 0L, Long.MIN_VALUE));
-                assertEquals(Long.MAX_VALUE, MathKit.min(Long.MAX_VALUE, Long.MAX_VALUE, Long.MAX_VALUE));
-            }
-        }
+            Arguments.of((Supplier<Number>) () -> MathKit.max(3L, 1L, 2L), 3L),
+            Arguments.of((Supplier<Number>) () -> MathKit.max(1L, 3L, 2L), 3L),
+            Arguments.of((Supplier<Number>) () -> MathKit.max(1L, 2L, 3L), 3L),
+            Arguments.of((Supplier<Number>) () -> MathKit.max(1L, 2L, 2L), 2L),
+            Arguments.of((Supplier<Number>) () -> MathKit.max(2L, 1L, 2L), 2L),
+            Arguments.of((Supplier<Number>) () -> MathKit.max(2L, 2L, 1L), 2L),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.max(
+                    Long.MAX_VALUE, Long.MIN_VALUE, 0L
+                ),
+                Long.MAX_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.max(
+                    Long.MIN_VALUE, Long.MAX_VALUE, 0L
+                ),
+                Long.MAX_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.max(
+                    Long.MIN_VALUE, 0L, Long.MAX_VALUE
+                ),
+                Long.MAX_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.max(
+                    Long.MIN_VALUE, Long.MIN_VALUE, Long.MIN_VALUE
+                ),
+                Long.MIN_VALUE
+            )
+        );
     }
 
-    @Test
-    public void testSafeInt() {
-        // normal values
-        assertEquals(0, MathKit.safeInt(0));
-        assertEquals(1, MathKit.safeInt(1));
-        assertEquals(-1, MathKit.safeInt(-1));
-
-        // int boundaries
-        assertEquals(Integer.MAX_VALUE, MathKit.safeInt(Integer.MAX_VALUE));
-        assertEquals(Integer.MIN_VALUE, MathKit.safeInt(Integer.MIN_VALUE));
-
-        // values just outside the int range
-        assertEquals(Integer.MAX_VALUE, MathKit.safeInt(Integer.MAX_VALUE + 1L));
-        assertEquals(Integer.MIN_VALUE, MathKit.safeInt(Integer.MIN_VALUE - 1L));
-
-        // long boundaries
-        assertEquals(Integer.MAX_VALUE, MathKit.safeInt(Long.MAX_VALUE));
-        assertEquals(Integer.MIN_VALUE, MathKit.safeInt(Long.MIN_VALUE));
+    @ParameterizedTest
+    @MethodSource("minCases")
+    public void testMin(Supplier<Number> min, Number expected) {
+        assertEquals(expected, min.get());
     }
 
-    @Test
-    public void testPortionCount() {
-        {
+    private static Stream<Arguments> minCases() {
+        return Stream.of(
             // int inputs
-            assertEquals(0, MathKit.portionCount(0, 1));
-            assertEquals(0, MathKit.portionCount(0, Integer.MAX_VALUE));
-            assertEquals(1, MathKit.portionCount(1, 2));
-            assertEquals(2, MathKit.portionCount(4, 2));
-            assertEquals(3, MathKit.portionCount(5, 2));
-            assertEquals(3, MathKit.portionCount(6, 2));
-            assertEquals(4, MathKit.portionCount(7, 2));
-            assertEquals(3, MathKit.portionCount(7, 3));
-            assertEquals(100, MathKit.portionCount(100, 1));
-            assertEquals(15, MathKit.portionCount(100, 7));
-            assertEquals(1, MathKit.portionCount(Integer.MAX_VALUE, Integer.MAX_VALUE));
-            assertEquals(2, MathKit.portionCount(Integer.MAX_VALUE, Integer.MAX_VALUE - 1));
-            assertEquals(Integer.MAX_VALUE, MathKit.portionCount(Integer.MAX_VALUE, 1));
-            assertEquals(Integer.MAX_VALUE / 2 + 1, MathKit.portionCount(Integer.MAX_VALUE, 2));
-            assertEquals(Integer.MAX_VALUE / 3 + 1, MathKit.portionCount(Integer.MAX_VALUE, 3));
-        }
-        {
+            Arguments.of((Supplier<Number>) () -> MathKit.min(1, 2, 3), 1),
+            Arguments.of((Supplier<Number>) () -> MathKit.min(2, 1, 3), 1),
+            Arguments.of((Supplier<Number>) () -> MathKit.min(2, 3, 1), 1),
+            Arguments.of((Supplier<Number>) () -> MathKit.min(2, 2, 3), 2),
+            Arguments.of((Supplier<Number>) () -> MathKit.min(2, 3, 2), 2),
+            Arguments.of((Supplier<Number>) () -> MathKit.min(3, 2, 2), 2),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.min(
+                    Integer.MIN_VALUE, Integer.MAX_VALUE, 0
+                ),
+                Integer.MIN_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.min(
+                    Integer.MAX_VALUE, Integer.MIN_VALUE, 0
+                ),
+                Integer.MIN_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.min(
+                    Integer.MAX_VALUE, 0, Integer.MIN_VALUE
+                ),
+                Integer.MIN_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.min(
+                    Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE
+                ),
+                Integer.MAX_VALUE
+            ),
+
             // long inputs
-            assertEquals(0L, MathKit.portionCount(0L, 1L));
-            assertEquals(0L, MathKit.portionCount(0L, Long.MAX_VALUE));
-            assertEquals(1L, MathKit.portionCount(1L, 2L));
-            assertEquals(2L, MathKit.portionCount(4L, 2L));
-            assertEquals(3L, MathKit.portionCount(5L, 2L));
-            assertEquals(3L, MathKit.portionCount(6L, 2L));
-            assertEquals(4L, MathKit.portionCount(7L, 2L));
-            assertEquals(3L, MathKit.portionCount(7L, 3L));
-            assertEquals(100L, MathKit.portionCount(100L, 1L));
-            assertEquals(15L, MathKit.portionCount(100L, 7L));
-            assertEquals(1L, MathKit.portionCount(Long.MAX_VALUE, Long.MAX_VALUE));
-            assertEquals(2L, MathKit.portionCount(Long.MAX_VALUE, Long.MAX_VALUE - 1L));
-            assertEquals(Long.MAX_VALUE, MathKit.portionCount(Long.MAX_VALUE, 1L));
-            assertEquals(Long.MAX_VALUE / 2 + 1L, MathKit.portionCount(Long.MAX_VALUE, 2L));
-            assertEquals(Long.MAX_VALUE / 3 + 1L, MathKit.portionCount(Long.MAX_VALUE, 3L));
-        }
-        // test portion count rejects with invalid arguments
-        {
-            // int inputs
-            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(-1, 2));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(Integer.MIN_VALUE, 2));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(1, 0));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(0, 0));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(1, -1));
-        }
-        {
-            // long inputs
-            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(-1L, 2L));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(Long.MIN_VALUE, 2L));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(1L, 0L));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(0L, 0L));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.portionCount(1L, -1L));
-        }
+            Arguments.of((Supplier<Number>) () -> MathKit.min(1L, 2L, 3L), 1L),
+            Arguments.of((Supplier<Number>) () -> MathKit.min(2L, 1L, 3L), 1L),
+            Arguments.of((Supplier<Number>) () -> MathKit.min(2L, 3L, 1L), 1L),
+            Arguments.of((Supplier<Number>) () -> MathKit.min(2L, 2L, 3L), 2L),
+            Arguments.of((Supplier<Number>) () -> MathKit.min(2L, 3L, 2L), 2L),
+            Arguments.of((Supplier<Number>) () -> MathKit.min(3L, 2L, 2L), 2L),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.min(
+                    Long.MIN_VALUE, Long.MAX_VALUE, 0L
+                ),
+                Long.MIN_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.min(
+                    Long.MAX_VALUE, Long.MIN_VALUE, 0L
+                ),
+                Long.MIN_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.min(
+                    Long.MAX_VALUE, 0L, Long.MIN_VALUE
+                ),
+                Long.MIN_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.min(
+                    Long.MAX_VALUE, Long.MAX_VALUE, Long.MAX_VALUE
+                ),
+                Long.MAX_VALUE
+            )
+        );
     }
 
-    @Test
-    public void testClamp() {
-        {
-            // int inputs
-            assertEquals(1, MathKit.clamp(1, 0, 3));
-            assertEquals(-1, MathKit.clamp(-1, -3, 3));
-            assertEquals(0, MathKit.clamp(0, 0, 3));
-            assertEquals(0, MathKit.clamp(-3, 0, 3));
-            assertEquals(2, MathKit.clamp(3, 0, 3));
-            assertEquals(2, MathKit.clamp(4, 0, 3));
+    @ParameterizedTest
+    @MethodSource("safeIntCases")
+    public void testSafeInt(long value, int expected) {
+        assertEquals(expected, MathKit.safeInt(value));
+    }
+
+    private static Stream<Arguments> safeIntCases() {
+        return Stream.of(
+            // normal values
+            Arguments.of(0L, 0),
+            Arguments.of(1L, 1),
+            Arguments.of(-1L, -1),
 
             // int boundaries
-            assertEquals(
-                Integer.MIN_VALUE,
-                MathKit.clamp(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE + 1)
-            );
-            assertEquals(
-                Integer.MIN_VALUE,
-                MathKit.clamp(Integer.MIN_VALUE + 1, Integer.MIN_VALUE, Integer.MIN_VALUE + 1)
-            );
-            assertEquals(
-                Integer.MAX_VALUE - 1,
-                MathKit.clamp(Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE)
-            );
-            assertEquals(
-                Integer.MAX_VALUE - 1,
-                MathKit.clamp(Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE)
-            );
-        }
-        {
-            // long inputs
-            assertEquals(1L, MathKit.clamp(1L, 0L, 3L));
-            assertEquals(-1L, MathKit.clamp(-1L, -3L, 3L));
-            assertEquals(0L, MathKit.clamp(0L, 0L, 3L));
-            assertEquals(0L, MathKit.clamp(-3L, 0L, 3L));
-            assertEquals(2L, MathKit.clamp(3L, 0L, 3L));
-            assertEquals(2L, MathKit.clamp(4L, 0L, 3L));
+            Arguments.of((long) Integer.MAX_VALUE, Integer.MAX_VALUE),
+            Arguments.of((long) Integer.MIN_VALUE, Integer.MIN_VALUE),
+
+            // values just outside the int range
+            Arguments.of(Integer.MAX_VALUE + 1L, Integer.MAX_VALUE),
+            Arguments.of(Integer.MIN_VALUE - 1L, Integer.MIN_VALUE),
 
             // long boundaries
-            assertEquals(
-                Long.MIN_VALUE,
-                MathKit.clamp(Long.MIN_VALUE, Long.MIN_VALUE, Long.MIN_VALUE + 1L)
-            );
-            assertEquals(
-                Long.MIN_VALUE,
-                MathKit.clamp(Long.MIN_VALUE + 1L, Long.MIN_VALUE, Long.MIN_VALUE + 1L)
-            );
-            assertEquals(
-                Long.MAX_VALUE - 1L,
-                MathKit.clamp(Long.MAX_VALUE, Long.MIN_VALUE, Long.MAX_VALUE)
-            );
-            assertEquals(
-                Long.MAX_VALUE - 1L,
-                MathKit.clamp(Long.MAX_VALUE, Long.MAX_VALUE - 1L, Long.MAX_VALUE)
-            );
-        }
-        {
-            // float inputs
-            float start = 6.5f;
-            float end = 6.8f;
-            assertEquals(6.6f, MathKit.clamp(6.6f, start, end));
-            assertEquals(6.6f, MathKit.clamp(6.6f, 6.6f, end));
-            assertEquals(6.6f, MathKit.clamp(6.4f, 6.6f, end));
-            assertEquals(Math.nextDown(end), MathKit.clamp(end, 6.7f, end));
-            assertEquals(Math.nextDown(end), MathKit.clamp(7.0f, 6.7f, end));
+            Arguments.of(Long.MAX_VALUE, Integer.MAX_VALUE),
+            Arguments.of(Long.MIN_VALUE, Integer.MIN_VALUE)
+        );
+    }
 
-            // adjacent float bounds
-            float upper = Math.nextDown(end);
-            assertEquals(upper, MathKit.clamp(end, upper, end));
-            assertEquals(upper, MathKit.clamp(upper, upper, end));
-        }
-        {
-            // double inputs
-            double start = 6.5;
-            double end = 6.8;
-            double fine = Math.nextUp(6.6);
-            assertEquals(6.6, MathKit.clamp(6.6, start, end));
-            assertEquals(fine, MathKit.clamp(fine, start, end));
-            assertEquals(6.6, MathKit.clamp(6.6, 6.6, end));
-            assertEquals(6.6, MathKit.clamp(6.4, 6.6, end));
-            assertEquals(Math.nextDown(end), MathKit.clamp(end, 6.7, end));
-            assertEquals(Math.nextDown(end), MathKit.clamp(7.0, 6.7, end));
+    @ParameterizedTest
+    @MethodSource("portionCountCases")
+    public void testPortionCount(Supplier<Number> portionCount, Number expected) {
+        assertEquals(expected, portionCount.get());
+    }
 
-            // adjacent double bounds
-            double upper = Math.nextDown(end);
-            double lower = Math.nextDown(upper);
-            assertEquals(upper, MathKit.clamp(end, upper, end));
-            assertEquals(upper, MathKit.clamp(end, lower, end));
-        }
-
-        // test clamp rejects with invalid arguments
-        {
+    private static Stream<Arguments> portionCountCases() {
+        return Stream.of(
             // int inputs
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0, 0, 0));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0, 2, 1));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0, Integer.MAX_VALUE, Integer.MIN_VALUE));
-        }
-        {
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(0, 1), 0),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(0, Integer.MAX_VALUE), 0),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(1, 2), 1),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(4, 2), 2),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(5, 2), 3),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(6, 2), 3),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(7, 2), 4),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(7, 3), 3),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(100, 1), 100),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(100, 7), 15),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.portionCount(
+                    Integer.MAX_VALUE, Integer.MAX_VALUE
+                ),
+                1
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.portionCount(
+                    Integer.MAX_VALUE, Integer.MAX_VALUE - 1
+                ),
+                2
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.portionCount(Integer.MAX_VALUE, 1),
+                Integer.MAX_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.portionCount(Integer.MAX_VALUE, 2),
+                Integer.MAX_VALUE / 2 + 1
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.portionCount(Integer.MAX_VALUE, 3),
+                Integer.MAX_VALUE / 3 + 1
+            ),
+
             // long inputs
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0L, 0L, 0L));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0L, 2L, 1L));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0L, Long.MAX_VALUE, Long.MIN_VALUE));
-        }
-        {
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(0L, 1L), 0L),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(0L, Long.MAX_VALUE), 0L),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(1L, 2L), 1L),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(4L, 2L), 2L),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(5L, 2L), 3L),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(6L, 2L), 3L),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(7L, 2L), 4L),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(7L, 3L), 3L),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(100L, 1L), 100L),
+            Arguments.of((Supplier<Number>) () -> MathKit.portionCount(100L, 7L), 15L),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.portionCount(
+                    Long.MAX_VALUE, Long.MAX_VALUE
+                ),
+                1L
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.portionCount(
+                    Long.MAX_VALUE, Long.MAX_VALUE - 1L
+                ),
+                2L
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.portionCount(Long.MAX_VALUE, 1L),
+                Long.MAX_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.portionCount(Long.MAX_VALUE, 2L),
+                Long.MAX_VALUE / 2 + 1L
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.portionCount(Long.MAX_VALUE, 3L),
+                Long.MAX_VALUE / 3 + 1L
+            )
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidPortionCounts")
+    public void testPortionCountRejectsInvalidArguments(Executable portionCount) {
+        assertThrows(IllegalArgumentException.class, portionCount);
+    }
+
+    private static Stream<Executable> invalidPortionCounts() {
+        return Stream.of(
+            () -> MathKit.portionCount(-1, 2),
+            () -> MathKit.portionCount(Integer.MIN_VALUE, 2),
+            () -> MathKit.portionCount(1, 0),
+            () -> MathKit.portionCount(0, 0),
+            () -> MathKit.portionCount(1, -1),
+            () -> MathKit.portionCount(-1L, 2L),
+            () -> MathKit.portionCount(Long.MIN_VALUE, 2L),
+            () -> MathKit.portionCount(1L, 0L),
+            () -> MathKit.portionCount(0L, 0L),
+            () -> MathKit.portionCount(1L, -1L)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("clampCases")
+    public void testClamp(Supplier<Number> clamp, Number expected) {
+        assertEquals(expected, clamp.get());
+    }
+
+    private static Stream<Arguments> clampCases() {
+        float floatStart = 6.5f;
+        float floatEnd = 6.8f;
+        float floatUpper = Math.nextDown(floatEnd);
+        double doubleStart = 6.5;
+        double doubleEnd = 6.8;
+        double doubleFine = Math.nextUp(6.6);
+        double doubleUpper = Math.nextDown(doubleEnd);
+        double doubleLower = Math.nextDown(doubleUpper);
+        return Stream.of(
+            // int inputs
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(1, 0, 3), 1),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(-1, -3, 3), -1),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(0, 0, 3), 0),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(-3, 0, 3), 0),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(3, 0, 3), 2),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(4, 0, 3), 2),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(
+                    Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE + 1
+                ),
+                Integer.MIN_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(
+                    Integer.MIN_VALUE + 1, Integer.MIN_VALUE, Integer.MIN_VALUE + 1
+                ),
+                Integer.MIN_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(
+                    Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE
+                ),
+                Integer.MAX_VALUE - 1
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(
+                    Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE
+                ),
+                Integer.MAX_VALUE - 1
+            ),
+
+            // long inputs
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(1L, 0L, 3L), 1L),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(-1L, -3L, 3L), -1L),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(0L, 0L, 3L), 0L),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(-3L, 0L, 3L), 0L),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(3L, 0L, 3L), 2L),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(4L, 0L, 3L), 2L),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(
+                    Long.MIN_VALUE, Long.MIN_VALUE, Long.MIN_VALUE + 1L
+                ),
+                Long.MIN_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(
+                    Long.MIN_VALUE + 1L, Long.MIN_VALUE, Long.MIN_VALUE + 1L
+                ),
+                Long.MIN_VALUE
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(
+                    Long.MAX_VALUE, Long.MIN_VALUE, Long.MAX_VALUE
+                ),
+                Long.MAX_VALUE - 1L
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(
+                    Long.MAX_VALUE, Long.MAX_VALUE - 1L, Long.MAX_VALUE
+                ),
+                Long.MAX_VALUE - 1L
+            ),
+
             // float inputs
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0f, 1.0f, 1.0f));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0f, 2.0f, 1.0f));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0f, Float.NaN, 1.0f));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0f, 0.0f, Float.NaN));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(Float.NaN, 0.0f, 1.0f));
-        }
-        {
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(6.6f, floatStart, floatEnd), 6.6f),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(6.6f, 6.6f, floatEnd), 6.6f),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(6.4f, 6.6f, floatEnd), 6.6f),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(floatEnd, 6.7f, floatEnd), floatUpper),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(7.0f, 6.7f, floatEnd), floatUpper),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(floatEnd, floatUpper, floatEnd),
+                floatUpper
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(floatUpper, floatUpper, floatEnd),
+                floatUpper
+            ),
+
             // double inputs
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0, 1.0, 1.0));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0, 2.0, 1.0));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0, Double.NaN, 1.0));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(0.0, 0.0, Double.NaN));
-            assertThrows(IllegalArgumentException.class, () -> MathKit.clamp(Double.NaN, 0.0, 1.0));
-        }
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(6.6, doubleStart, doubleEnd),
+                6.6
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(doubleFine, doubleStart, doubleEnd),
+                doubleFine
+            ),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(6.6, 6.6, doubleEnd), 6.6),
+            Arguments.of((Supplier<Number>) () -> MathKit.clamp(6.4, 6.6, doubleEnd), 6.6),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(doubleEnd, 6.7, doubleEnd),
+                doubleUpper
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(7.0, 6.7, doubleEnd),
+                doubleUpper
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(doubleEnd, doubleUpper, doubleEnd),
+                doubleUpper
+            ),
+            Arguments.of(
+                (Supplier<Number>) () -> MathKit.clamp(doubleEnd, doubleLower, doubleEnd),
+                doubleUpper
+            )
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidClamps")
+    public void testClampRejectsInvalidArguments(Executable clamp) {
+        assertThrows(IllegalArgumentException.class, clamp);
+    }
+
+    private static Stream<Executable> invalidClamps() {
+        return Stream.of(
+            () -> MathKit.clamp(0, 0, 0),
+            () -> MathKit.clamp(0, 2, 1),
+            () -> MathKit.clamp(0, Integer.MAX_VALUE, Integer.MIN_VALUE),
+            () -> MathKit.clamp(0L, 0L, 0L),
+            () -> MathKit.clamp(0L, 2L, 1L),
+            () -> MathKit.clamp(0L, Long.MAX_VALUE, Long.MIN_VALUE),
+            () -> MathKit.clamp(0.0f, 1.0f, 1.0f),
+            () -> MathKit.clamp(0.0f, 2.0f, 1.0f),
+            () -> MathKit.clamp(0.0f, Float.NaN, 1.0f),
+            () -> MathKit.clamp(0.0f, 0.0f, Float.NaN),
+            () -> MathKit.clamp(Float.NaN, 0.0f, 1.0f),
+            () -> MathKit.clamp(0.0, 1.0, 1.0),
+            () -> MathKit.clamp(0.0, 2.0, 1.0),
+            () -> MathKit.clamp(0.0, Double.NaN, 1.0),
+            () -> MathKit.clamp(0.0, 0.0, Double.NaN),
+            () -> MathKit.clamp(Double.NaN, 0.0, 1.0)
+        );
     }
 }

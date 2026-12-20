@@ -3,6 +3,7 @@ package space.sunqian.fj.base.string;
 import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.OutParam;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.base.lang.Range;
 
 import java.util.Locale;
@@ -101,8 +102,9 @@ public interface NameFormatter {
      * <p>
      * The delimiter is captured as a string when the formatter is created; later changes to the given
      * {@link CharSequence} do not affect the formatter. The appender is used for every word, whether the words are
-     * given directly to {@link #format(CharSequence[], Appendable)} or selected by word ranges. The returned formatter
-     * is safe for concurrent use only if the given appender is.
+     * given directly to {@link #format(CharSequence[], Appendable)} or selected by word ranges. The appender is
+     * retained by the returned formatter and must not be modified afterwards. The returned formatter is safe for
+     * concurrent use only if the given appender is.
      *
      * @param delimiter the specified delimiter, cannot be empty
      * @param appender  the appender used to append each word to the destination appendable object
@@ -110,7 +112,7 @@ public interface NameFormatter {
      * @throws IllegalArgumentException if the delimiter is empty
      */
     static @Nonnull NameFormatter delimiter(
-        @Nonnull CharSequence delimiter, @Nonnull NameFormatter.Appender appender
+        @Nonnull CharSequence delimiter, @Nonnull @RetainedParam NameFormatter.Appender appender
     ) throws IllegalArgumentException {
         return NameFormatterBack.delimiter(delimiter, appender);
     }
@@ -145,9 +147,6 @@ public interface NameFormatter {
      */
     default @Nonnull String @Nonnull [] parse(@Nonnull CharSequence name) throws NameFormatException {
         Range[] spans = tokenize(name);
-        if (spans.length <= 1) {
-            return new String[]{name.toString()};
-        }
         String[] ret = new String[spans.length];
         for (int i = 0; i < spans.length; i++) {
             ret[i] = name.subSequence(spans[i].startIndex(), spans[i].endIndex()).toString();
@@ -180,8 +179,8 @@ public interface NameFormatter {
     }
 
     /**
-     * Joins the given words into a name by rules of this name formatter. The joined name will be appended to the
-     * specified destination appendable.
+     * Joins the given words into a name by rules of this name formatter. Formatting completes before the joined name
+     * is appended to the specified destination appendable in one append call.
      *
      * @param words the given words
      * @param dst   the specified destination appendable
@@ -211,8 +210,8 @@ public interface NameFormatter {
 
     /**
      * Joins the words into a name by rules of this name formatter. The words are specified by the array of
-     * {@link Range} that define the range of each word within the given original name. The joined name will be appended
-     * to the specified destination appendable.
+     * {@link Range} that define the range of each word within the given original name. Formatting completes before the
+     * joined name is appended to the specified destination appendable in one append call.
      *
      * @param origin    the given original name where the word spans are derived
      * @param wordSpans the array of {@link Range} that define the range of each word within the given original name

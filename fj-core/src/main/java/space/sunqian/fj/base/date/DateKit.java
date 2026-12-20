@@ -279,7 +279,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given time object to a new {@link Instant} by the default formatter.
+     * Converts the given time object to an instance of {@link Instant} by the default formatter.
      *
      * @param time the given time object to convert
      * @return the converted instant
@@ -301,7 +301,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given time object to a new {@link LocalDateTime} by the default formatter.
+     * Converts the given time object to an instance of {@link LocalDateTime} by the default formatter.
      *
      * @param time the given time object to convert
      * @return the converted local date-time
@@ -325,7 +325,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given time object to a new {@link ZonedDateTime} by the default formatter.
+     * Converts the given time object to an instance of {@link ZonedDateTime} by the default formatter.
      *
      * @param time the given time object to convert
      * @return the converted zoned date-time
@@ -349,7 +349,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given time object to a new {@link OffsetDateTime} by the default formatter.
+     * Converts the given time object to an instance of {@link OffsetDateTime} by the default formatter.
      *
      * @param time the given time object to convert
      * @return the converted offset date-time
@@ -373,7 +373,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given time object to a new {@link LocalDate} by the default formatter.
+     * Converts the given time object to an instance of {@link LocalDate} by the default formatter.
      *
      * @param time the given time object to convert
      * @return the converted local date
@@ -395,7 +395,7 @@ public final class DateKit {
     }
 
     /**
-     * Converts the given time object to a new {@link LocalTime} by the default formatter.
+     * Converts the given time object to an instance of {@link LocalTime} by the default formatter.
      *
      * @param time the given time object to convert
      * @return the converted local time

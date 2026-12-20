@@ -2,6 +2,12 @@ package tests.core.base.string;
 
 import internal.test.throwing.ThrowingAppender;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.OutParam;
 import space.sunqian.fj.base.exception.FjRuntimeException;
 import space.sunqian.fj.base.lang.Range;
 import space.sunqian.fj.base.string.NameFormatException;
@@ -9,6 +15,8 @@ import space.sunqian.fj.base.string.NameFormatter;
 import space.sunqian.fj.base.string.NameMapper;
 
 import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,278 +27,452 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class NameTest {
 
-    @Test
-    public void testFileNaming() {
-        {
-            // tokenize
-            NameFormatter formatter = NameFormatter.fileNaming();
-            assertArrayEquals(new String[]{"a.b", "c"}, formatter.parse("a.b.c"));
-            assertArrayEquals(new String[]{"a", "b"}, formatter.parse("a.b"));
-            assertArrayEquals(new String[]{"a"}, formatter.parse("a"));
-            assertArrayEquals(new String[]{"a."}, formatter.parse("a."));
-            assertArrayEquals(new String[]{"."}, formatter.parse("."));
-            assertArrayEquals(new String[]{""}, formatter.parse(""));
-            assertArrayEquals(new String[]{".", "a"}, formatter.parse("..a"));
-        }
-        {
-            // format
-            NameFormatter formatter = NameFormatter.fileNaming();
-            assertEquals("ab.c", formatter.format("a", "b", "c"));
-            assertEquals("a.b", formatter.format("a", "b"));
-            assertEquals("a", formatter.format("a"));
-            assertEquals("", formatter.format(""));
-            assertEquals("", formatter.format());
-            assertEquals("", formatter.format("", formatter));
-            assertEquals("ab.c", formatter.format("abc", new Range[]{Range.of(0, 1), Range.of(1, 2), Range.of(2, 3)}));
-            assertEquals("", formatter.format("abc", new Range[0]));
-        }
+    private static final NameFormatter.Appender UPPER_APPENDER = (dst, origin, range, index) ->
+        dst.append(origin.subSequence(range.startIndex(), range.endIndex()).toString().toUpperCase(Locale.ROOT));
+    private static final NameFormatter.Appender INDEX_APPENDER = (dst, origin, range, index) ->
+        dst.append(origin, range.startIndex(), range.endIndex()).append(Integer.toString(index));
+
+    @ParameterizedTest
+    @MethodSource("fileNamingParses")
+    public void testFileNamingParse(String name, String[] expected) {
+        assertArrayEquals(expected, NameFormatter.fileNaming().parse(name));
+    }
+
+    private static Stream<Arguments> fileNamingParses() {
+        return Stream.of(
+            Arguments.of("a.b.c", new String[]{"a.b", "c"}),
+            Arguments.of("a.b", new String[]{"a", "b"}),
+            Arguments.of("a", new String[]{"a"}),
+            Arguments.of("a.", new String[]{"a."}),
+            Arguments.of(".", new String[]{"."}),
+            Arguments.of("", new String[]{""}),
+            Arguments.of("..a", new String[]{".", "a"})
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("fileNamingWordFormats")
+    public void testFileNamingFormatWords(String[] words, String expected) {
+        assertEquals(expected, NameFormatter.fileNaming().format(words));
+    }
+
+    private static Stream<Arguments> fileNamingWordFormats() {
+        return Stream.of(
+            Arguments.of(new String[]{"a", "b", "c"}, "ab.c"),
+            Arguments.of(new String[]{"a", "b"}, "a.b"),
+            Arguments.of(new String[]{"a"}, "a"),
+            Arguments.of(new String[]{""}, ""),
+            Arguments.of(new String[0], "")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("fileNamingSpanFormats")
+    public void testFileNamingFormatSpans(String origin, Range[] spans, String expected) {
+        assertEquals(expected, NameFormatter.fileNaming().format(origin, spans));
+    }
+
+    private static Stream<Arguments> fileNamingSpanFormats() {
+        return Stream.of(
+            Arguments.of(
+                "abc",
+                new Range[]{Range.of(0, 1), Range.of(1, 2), Range.of(2, 3)},
+                "ab.c"
+            ),
+            Arguments.of("abc", new Range[0], "")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("delimiterParses")
+    public void testDelimiterParse(String delimiter, String name, String[] expected) {
+        assertArrayEquals(expected, NameFormatter.delimiter(delimiter).parse(name));
+    }
+
+    private static Stream<Arguments> delimiterParses() {
+        return Stream.of(
+            // single-character delimiter
+            Arguments.of("-", "a-b-c", new String[]{"a", "b", "c"}),
+            Arguments.of("-", "a-b", new String[]{"a", "b"}),
+            Arguments.of("-", "a-b-", new String[]{"a", "b", ""}),
+            Arguments.of("-", "-a-b-", new String[]{"", "a", "b", ""}),
+            Arguments.of("-", "-", new String[]{"", ""}),
+            Arguments.of("-", "a", new String[]{"a"}),
+            Arguments.of("-", "", new String[]{""}),
+            // multi-character delimiter
+            Arguments.of("--", "a--b--c", new String[]{"a", "b", "c"}),
+            Arguments.of("--", "a--b", new String[]{"a", "b"}),
+            Arguments.of("--", "a--b--", new String[]{"a", "b", ""}),
+            Arguments.of("--", "--a--b--", new String[]{"", "a", "b", ""}),
+            Arguments.of("--", "--", new String[]{"", ""}),
+            Arguments.of("--", "a", new String[]{"a"}),
+            Arguments.of("--", "", new String[]{""}),
+            Arguments.of("--", "-", new String[]{"-"}),
+            Arguments.of("--", "a--b-c", new String[]{"a", "b-c"})
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("emptyDelimiterFactories")
+    public void testDelimiterRejectsEmptyDelimiter(Executable factory) {
+        assertThrows(IllegalArgumentException.class, factory);
+    }
+
+    private static Stream<Executable> emptyDelimiterFactories() {
+        return Stream.of(
+            () -> NameFormatter.delimiter(""),
+            () -> NameFormatter.delimiter("", true),
+            () -> NameFormatter.delimiter("", NameFormatter.simpleAppender()),
+            () -> NameFormatter.delimiter(new StringBuilder())
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("delimiterWordFormats")
+    public void testDelimiterFormatWords(NameFormatter formatter, String[] words, String expected) {
+        assertEquals(expected, formatter.format(words));
+    }
+
+    private static Stream<Arguments> delimiterWordFormats() {
+        return Stream.of(
+            Arguments.of(NameFormatter.delimiter("-"), new String[]{"a", "b", "c"}, "a-b-c"),
+            Arguments.of(NameFormatter.delimiter("-"), new String[]{"a", "b"}, "a-b"),
+            Arguments.of(NameFormatter.delimiter("-"), new String[]{"a"}, "a"),
+            Arguments.of(NameFormatter.delimiter("-"), new String[]{""}, ""),
+            Arguments.of(NameFormatter.delimiter("-"), new String[0], ""),
+            Arguments.of(NameFormatter.delimiter("-", true), new String[]{"Some", "Name"}, "some-name"),
+            Arguments.of(NameFormatter.delimiter("_", false), new String[]{"some", "name"}, "SOME_NAME"),
+            Arguments.of(
+                NameFormatter.delimiter("-", UPPER_APPENDER),
+                new String[]{"some", "name"},
+                "SOME-NAME"
+            ),
+            Arguments.of(
+                NameFormatter.delimiter("-", INDEX_APPENDER),
+                new String[]{"some", "name"},
+                "some0-name1"
+            )
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("delimiterSpanFormats")
+    public void testDelimiterFormatSpans(String origin, Range[] spans, String expected) {
+        assertEquals(expected, NameFormatter.delimiter("-").format(origin, spans));
+    }
+
+    private static Stream<Arguments> delimiterSpanFormats() {
+        return Stream.of(
+            Arguments.of(
+                "abc",
+                new Range[]{Range.of(0, 1), Range.of(1, 2), Range.of(2, 3)},
+                "a-b-c"
+            ),
+            Arguments.of(
+                "abc",
+                new Range[]{Range.of(0, 1), Range.of(1, 2), Range.of(2, 2), Range.of(2, 3)},
+                "a-b--c"
+            ),
+            Arguments.of("abc", new Range[0], "")
+        );
     }
 
     @Test
-    public void testDelimiterTokenize() {
-        {
-            // single-character and multi-character delimiters
-            {
-                // single-character delimiter
-                NameFormatter formatter = NameFormatter.delimiter("-");
-                assertArrayEquals(new String[]{"a", "b", "c"}, formatter.parse("a-b-c"));
-                assertArrayEquals(new String[]{"a", "b"}, formatter.parse("a-b"));
-                assertArrayEquals(new String[]{"a", "b", ""}, formatter.parse("a-b-"));
-                assertArrayEquals(new String[]{"", "a", "b", ""}, formatter.parse("-a-b-"));
-                assertArrayEquals(new String[]{"", ""}, formatter.parse("-"));
-                assertArrayEquals(new String[]{"a"}, formatter.parse("a"));
-                assertArrayEquals(new String[]{""}, formatter.parse(""));
-            }
-            {
-                // multi-character delimiter
-                NameFormatter formatter = NameFormatter.delimiter("--");
-                assertArrayEquals(new String[]{"a", "b", "c"}, formatter.parse("a--b--c"));
-                assertArrayEquals(new String[]{"a", "b"}, formatter.parse("a--b"));
-                assertArrayEquals(new String[]{"a", "b", ""}, formatter.parse("a--b--"));
-                assertArrayEquals(new String[]{"", "a", "b", ""}, formatter.parse("--a--b--"));
-                assertArrayEquals(new String[]{"", ""}, formatter.parse("--"));
-                assertArrayEquals(new String[]{"a"}, formatter.parse("a"));
-                assertArrayEquals(new String[]{""}, formatter.parse(""));
-                assertArrayEquals(new String[]{"-"}, formatter.parse("-"));
-                assertArrayEquals(new String[]{"a", "b-c"}, formatter.parse("a--b-c"));
-            }
+    public void testDelimiterCapturesDelimiter() {
+        StringBuilder delimiter = new StringBuilder("-");
+        NameFormatter formatter = NameFormatter.delimiter(delimiter);
+        delimiter.setLength(0);
+        assertEquals("a-b", formatter.format("a", "b"));
+        assertEquals("a-b", formatter.format("a-b", new Range[]{Range.of(0, 1), Range.of(2, 3)}));
+        assertArrayEquals(new String[]{"a", "b"}, formatter.parse("a-b"));
+        delimiter.append("--");
+        assertEquals("a-b", formatter.format("a", "b"));
+        assertArrayEquals(new String[]{"a", "b"}, formatter.parse("a-b"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("localeRootFormats")
+    public void testDelimiterCaseConversionUsesLocaleRoot(
+        NameFormatter formatter, String[] words, String expected
+    ) {
+        Locale original = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+            assertEquals(expected, formatter.format(words));
+        } finally {
+            Locale.setDefault(original);
         }
     }
 
-    @Test
-    public void testDelimiterRejectsEmptyDelimiter() {
-        {
-            // empty delimiter
-            assertThrows(IllegalArgumentException.class, () -> NameFormatter.delimiter(""));
-            assertThrows(IllegalArgumentException.class, () -> NameFormatter.delimiter("", true));
-            assertThrows(IllegalArgumentException.class,
-                () -> NameFormatter.delimiter("", NameFormatter.simpleAppender()));
-            assertThrows(IllegalArgumentException.class, () -> NameFormatter.delimiter(new StringBuilder()));
-        }
+    private static Stream<Arguments> localeRootFormats() {
+        return Stream.of(
+            Arguments.of(NameFormatter.delimiter("-", true), new String[]{"A", "I"}, "a-i"),
+            Arguments.of(NameFormatter.delimiter("-", false), new String[]{"a", "i"}, "A-I")
+        );
     }
 
-    @Test
-    public void testDelimiterFormat() {
-        {
-            // default separator formatting
-            NameFormatter formatter = NameFormatter.delimiter("-");
-            assertEquals("a-b-c", formatter.format("a", "b", "c"));
-            assertEquals("a-b", formatter.format("a", "b"));
-            assertEquals("a", formatter.format("a"));
-            assertEquals("", formatter.format(""));
-            assertEquals("", formatter.format());
-            assertEquals("", formatter.format("", formatter));
-            assertEquals("a-b-c", formatter.format("abc", new Range[]{Range.of(0, 1), Range.of(1, 2), Range.of(2, 3)}));
-            assertEquals("a-b--c", formatter.format("abc",
-                new Range[]{Range.of(0, 1), Range.of(1, 2), Range.of(2, 2), Range.of(2, 3)}));
-            assertEquals("", formatter.format("abc", new Range[0]));
-        }
-        {
-            // custom word appenders
-            {
-                // lower-case words with the simple appender
-                NameFormatter formatter = NameFormatter.delimiter("-", true);
-                assertEquals("some-name", formatter.format("Some", "Name"));
-            }
-            {
-                // upper-case words with the simple appender
-                NameFormatter formatter = NameFormatter.delimiter("_", false);
-                assertEquals("SOME_NAME", formatter.format("some", "name"));
-            }
-            {
-                // custom appender converting the original range to upper case
-                NameFormatter formatter = NameFormatter.delimiter("-",
-                    (dst, origin, range, index) -> dst.append(
-                        origin.subSequence(range.startIndex(), range.endIndex()).toString().toUpperCase(Locale.ROOT)
-                    ));
-                assertEquals("SOME-NAME", formatter.format("some", "name"));
-            }
-            {
-                // custom appender also writing the word index
-                NameFormatter formatter = NameFormatter.delimiter("-",
-                    (dst, origin, range, index) -> dst.append(
-                        origin, range.startIndex(), range.endIndex()
-                    ).append(Integer.toString(index)));
-                assertEquals("some0-name1", formatter.format("some", "name"));
-            }
-        }
-        {
-            // delimiter snapshot is isolated from later source changes
-            StringBuilder delimiter = new StringBuilder("-");
-            NameFormatter formatter = NameFormatter.delimiter(delimiter);
-            delimiter.setLength(0);
-            assertEquals("a-b", formatter.format("a", "b"));
-            assertEquals("a-b", formatter.format("a-b", new Range[]{Range.of(0, 1), Range.of(2, 3)}));
-            assertArrayEquals(new String[]{"a", "b"}, formatter.parse("a-b"));
-            delimiter.append("--");
-            assertEquals("a-b", formatter.format("a", "b"));
-            assertArrayEquals(new String[]{"a", "b"}, formatter.parse("a-b"));
-        }
-        {
-            // case conversion uses Locale.ROOT
-            Locale original = Locale.getDefault();
-            try {
-                Locale.setDefault(Locale.forLanguageTag("tr-TR"));
-                assertEquals("a-i", NameFormatter.delimiter("-", true).format("A", "I"));
-                assertEquals("A-I", NameFormatter.delimiter("-", false).format("a", "i"));
-            } finally {
-                Locale.setDefault(original);
-            }
-        }
+    @ParameterizedTest
+    @MethodSource("camelParses")
+    public void testCamelParse(NameFormatter formatter, String name, String[] expected) {
+        assertArrayEquals(expected, formatter.parse(name));
     }
 
-    @Test
-    public void testCamel() {
-        {
-            // lower camel tokenization
-            assertCamelTokenize(NameFormatter.lowerCamel());
-        }
-        {
-            // upper camel tokenization
-            assertCamelTokenize(NameFormatter.upperCamel());
-        }
-        {
-            // upper camel words
-            NameFormatter formatter = NameFormatter.upperCamel();
-            assertEquals("AaBCc", formatter.format("aa", "b", "cc"));
-            assertEquals("AaBBCc", formatter.format("aa", "BB", "cc"));
-            assertEquals("AB", formatter.format("a", "b"));
-            assertEquals("A", formatter.format("a"));
-            assertEquals("", formatter.format(""));
-            assertEquals("", formatter.format());
-            assertEquals("", formatter.format("", formatter));
-        }
-        {
-            // upper camel ranges
-            NameFormatter formatter = NameFormatter.upperCamel();
-            assertEquals("SomeName", formatter.format("someName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
-            assertEquals("SomeName", formatter.format("someName",
-                new Range[]{Range.of(0, 4), Range.of(4, 4), Range.of(4, 8)}));
-            assertEquals("SOMEName", formatter.format("SOMEName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
-            assertEquals("SOMENAME", formatter.format("SOMENAME", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
-            assertEquals("SomeName", formatter.format("someName", new Range[]{Range.of(0, 8)}));
-            assertEquals("", formatter.format("someName", new Range[0]));
-        }
-        {
-            // lower camel words
-            NameFormatter formatter = NameFormatter.lowerCamel();
-            assertEquals("aaBCc", formatter.format("aa", "b", "cc"));
-            assertEquals("aaBBCc", formatter.format("aa", "BB", "cc"));
-            assertEquals("aB", formatter.format("a", "b"));
-            assertEquals("a", formatter.format("a"));
-            assertEquals("", formatter.format(""));
-            assertEquals("", formatter.format());
-            assertEquals("", formatter.format("", formatter));
-        }
-        {
-            // lower camel ranges
-            NameFormatter formatter = NameFormatter.lowerCamel();
-            assertEquals("someName", formatter.format("someName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
-            assertEquals("someName", formatter.format("someName",
-                new Range[]{Range.of(0, 4), Range.of(4, 4), Range.of(4, 8)}));
-            assertEquals("SOMEName", formatter.format("SOMEName", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
-            assertEquals("SOMENAME", formatter.format("SOMENAME", new Range[]{Range.of(0, 4), Range.of(4, 8)}));
-            assertEquals("someName", formatter.format("someName", new Range[]{Range.of(0, 8)}));
-            assertEquals("", formatter.format("someName", new Range[0]));
-        }
+    private static Stream<Arguments> camelParses() {
+        return Stream.of(NameFormatter.lowerCamel(), NameFormatter.upperCamel())
+            .flatMap(formatter -> Stream.of(
+                Arguments.of(formatter, "aBc", new String[]{"a", "Bc"}),
+                Arguments.of(formatter, "aBcD", new String[]{"a", "Bc", "D"}),
+                Arguments.of(formatter, "aBcDe", new String[]{"a", "Bc", "De"}),
+                Arguments.of(formatter, "aBcD0", new String[]{"a", "Bc", "D", "0"}),
+                Arguments.of(formatter, "aBcDe0", new String[]{"a", "Bc", "De", "0"}),
+                Arguments.of(formatter, "0aBcDe0", new String[]{"0", "a", "Bc", "De", "0"}),
+                Arguments.of(formatter, "01aaBcDe0", new String[]{"01", "aa", "Bc", "De", "0"}),
+                Arguments.of(formatter, "01AABcDe0", new String[]{"01", "AA", "Bc", "De", "0"}),
+                Arguments.of(formatter, "01AaBcDe0", new String[]{"01", "Aa", "Bc", "De", "0"}),
+                Arguments.of(formatter, "AaBcDe0", new String[]{"Aa", "Bc", "De", "0"}),
+                Arguments.of(formatter, "AABcDe0", new String[]{"AA", "Bc", "De", "0"}),
+                Arguments.of(formatter, "AA0BcDe0", new String[]{"AA", "0", "Bc", "De", "0"}),
+                Arguments.of(formatter, "AA00BcDe0", new String[]{"AA", "00", "Bc", "De", "0"}),
+                Arguments.of(formatter, "AA中BcDe0", new String[]{"AA", "中", "Bc", "De", "0"}),
+                Arguments.of(formatter, "AA0中BcDe0", new String[]{"AA", "0", "中", "Bc", "De", "0"}),
+                Arguments.of(formatter, "AA0中BcDe中", new String[]{"AA", "0", "中", "Bc", "De", "中"}),
+                Arguments.of(
+                    formatter,
+                    "AaBcDe/中01AabBb12345abcde",
+                    new String[]{"Aa", "Bc", "De", "/中", "01", "Aab", "Bb", "12345", "abcde"}
+                ),
+                Arguments.of(formatter, "ABc", new String[]{"A", "Bc"}),
+                Arguments.of(formatter, "AaBcDe", new String[]{"Aa", "Bc", "De"}),
+                Arguments.of(formatter, "", new String[]{""}),
+                Arguments.of(formatter, "a", new String[]{"a"}),
+                Arguments.of(formatter, "A", new String[]{"A"}),
+                Arguments.of(formatter, "0", new String[]{"0"}),
+                Arguments.of(formatter, "中", new String[]{"中"}),
+                Arguments.of(formatter, "0中a", new String[]{"0", "中", "a"})
+            ));
     }
 
-    @Test
-    public void testFormatConversion() {
-        {
-            // conversion across formatters
-            NameFormatter lowerCamel = NameFormatter.lowerCamel();
-            NameFormatter upperCamel = NameFormatter.upperCamel();
-            NameFormatter delimiter = NameFormatter.delimiter("-");
-            NameFormatter delimiterLower = NameFormatter.delimiter("-", true);
-            NameFormatter delimiterUpper = NameFormatter.delimiter("_", false);
-            NameFormatter delimiterCustom = NameFormatter.delimiter("-",
-                (dst, origin, range, index) -> dst.append(
-                    origin.subSequence(range.startIndex(), range.endIndex()).toString().toUpperCase(Locale.ROOT)
-                ));
-            assertEquals("SomeName", lowerCamel.format("someName", upperCamel));
-            assertEquals("some-Name", lowerCamel.format("someName", delimiter));
-            assertEquals("some-name", lowerCamel.format("someName", delimiterLower));
-            assertEquals("SOME_NAME", lowerCamel.format("someName", delimiterUpper));
-            assertEquals("SOME-NAME", lowerCamel.format("someName", delimiterCustom));
-            assertEquals("someName", upperCamel.format("someName", lowerCamel));
-            assertEquals("someName", upperCamel.format("SomeName", lowerCamel));
-            assertEquals("SOMEName", upperCamel.format("SOMEName", lowerCamel));
-            assertEquals("a.b.c", delimiter.format("a-b-c", NameFormatter.delimiter(".")));
-            assertEquals("a.b", delimiter.format("a-b", NameFormatter.delimiter(".")));
-            assertEquals("a", delimiter.format("a", NameFormatter.delimiter(".")));
-        }
-        {
-            // conversion to the same formatter always tokenizes and reformats
-            NameFormatter lowerCamel = NameFormatter.lowerCamel();
-            assertEquals("someName", lowerCamel.format("SomeName", lowerCamel));
-            NameFormatter delimiter = NameFormatter.delimiter("-", true);
-            assertEquals("some-name", delimiter.format("Some-Name", delimiter));
-        }
-        {
-            // conversion between separate formatter instances
-            NameFormatter source = NameFormatter.lowerCamel();
-            NameFormatter target = NameFormatter.lowerCamel();
-            assertEquals("someName", source.format("SomeName", target));
-            NameFormatter delimiterSource = NameFormatter.delimiter("-", true);
-            NameFormatter delimiterTarget = NameFormatter.delimiter("-", true);
-            assertEquals("some-name", delimiterSource.format("Some-Name", delimiterTarget));
-            NameFormatter fileNamingSource = NameFormatter.fileNaming();
-            NameFormatter fileNamingTarget = NameFormatter.fileNaming();
-            assertEquals("a.b.c", fileNamingSource.format("a.b.c", fileNamingTarget));
-            assertEquals("a.b", fileNamingSource.format("a.b", fileNamingTarget));
-            assertEquals("a", fileNamingSource.format("a", fileNamingTarget));
-        }
+    @ParameterizedTest
+    @MethodSource("camelWordFormats")
+    public void testCamelFormatWords(NameFormatter formatter, String[] words, String expected) {
+        assertEquals(expected, formatter.format(words));
     }
 
-    @Test
-    public void testFormatWrapsAppenderException() {
+    private static Stream<Arguments> camelWordFormats() {
+        NameFormatter upperCamel = NameFormatter.upperCamel();
+        NameFormatter lowerCamel = NameFormatter.lowerCamel();
+        return Stream.of(
+            Arguments.of(upperCamel, new String[]{"aa", "b", "cc"}, "AaBCc"),
+            Arguments.of(upperCamel, new String[]{"aa", "BB", "cc"}, "AaBBCc"),
+            Arguments.of(upperCamel, new String[]{"a", "b"}, "AB"),
+            Arguments.of(upperCamel, new String[]{"a"}, "A"),
+            Arguments.of(upperCamel, new String[]{""}, ""),
+            Arguments.of(upperCamel, new String[0], ""),
+            Arguments.of(lowerCamel, new String[]{"aa", "b", "cc"}, "aaBCc"),
+            Arguments.of(lowerCamel, new String[]{"aa", "BB", "cc"}, "aaBBCc"),
+            Arguments.of(lowerCamel, new String[]{"a", "b"}, "aB"),
+            Arguments.of(lowerCamel, new String[]{"a"}, "a"),
+            Arguments.of(lowerCamel, new String[]{""}, ""),
+            Arguments.of(lowerCamel, new String[0], "")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("camelSpanFormats")
+    public void testCamelFormatSpans(
+        NameFormatter formatter, String origin, Range[] spans, String expected
+    ) {
+        assertEquals(expected, formatter.format(origin, spans));
+    }
+
+    private static Stream<Arguments> camelSpanFormats() {
+        NameFormatter upperCamel = NameFormatter.upperCamel();
+        NameFormatter lowerCamel = NameFormatter.lowerCamel();
+        return Stream.of(
+            Arguments.of(
+                upperCamel,
+                "someName",
+                new Range[]{Range.of(0, 4), Range.of(4, 8)},
+                "SomeName"
+            ),
+            Arguments.of(
+                upperCamel,
+                "someName",
+                new Range[]{Range.of(0, 4), Range.of(4, 4), Range.of(4, 8)},
+                "SomeName"
+            ),
+            Arguments.of(
+                upperCamel,
+                "SOMEName",
+                new Range[]{Range.of(0, 4), Range.of(4, 8)},
+                "SOMEName"
+            ),
+            Arguments.of(
+                upperCamel,
+                "SOMENAME",
+                new Range[]{Range.of(0, 4), Range.of(4, 8)},
+                "SOMENAME"
+            ),
+            Arguments.of(upperCamel, "someName", new Range[]{Range.of(0, 8)}, "SomeName"),
+            Arguments.of(upperCamel, "someName", new Range[0], ""),
+            Arguments.of(
+                lowerCamel,
+                "someName",
+                new Range[]{Range.of(0, 4), Range.of(4, 8)},
+                "someName"
+            ),
+            Arguments.of(
+                lowerCamel,
+                "someName",
+                new Range[]{Range.of(0, 4), Range.of(4, 4), Range.of(4, 8)},
+                "someName"
+            ),
+            Arguments.of(
+                lowerCamel,
+                "SOMEName",
+                new Range[]{Range.of(0, 4), Range.of(4, 8)},
+                "SOMEName"
+            ),
+            Arguments.of(
+                lowerCamel,
+                "SOMENAME",
+                new Range[]{Range.of(0, 4), Range.of(4, 8)},
+                "SOMENAME"
+            ),
+            Arguments.of(lowerCamel, "someName", new Range[]{Range.of(0, 8)}, "someName"),
+            Arguments.of(lowerCamel, "someName", new Range[0], "")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("formatConversions")
+    public void testFormatConversion(
+        NameFormatter source, String origin, NameFormatter target, String expected
+    ) {
+        assertEquals(expected, source.format(origin, target));
+    }
+
+    private static Stream<Arguments> formatConversions() {
+        NameFormatter lowerCamel = NameFormatter.lowerCamel();
+        NameFormatter upperCamel = NameFormatter.upperCamel();
+        NameFormatter delimiter = NameFormatter.delimiter("-");
+        NameFormatter delimiterLower = NameFormatter.delimiter("-", true);
+        NameFormatter delimiterUpper = NameFormatter.delimiter("_", false);
+        NameFormatter delimiterCustom = NameFormatter.delimiter("-", UPPER_APPENDER);
+        NameFormatter fileNaming = NameFormatter.fileNaming();
+        NameFormatter separateLowerCamel = NameFormatter.lowerCamel();
+        NameFormatter separateDelimiterLower = NameFormatter.delimiter("-", true);
+        NameFormatter separateFileNaming = NameFormatter.fileNaming();
+        return Stream.of(
+            Arguments.of(lowerCamel, "someName", upperCamel, "SomeName"),
+            Arguments.of(lowerCamel, "someName", delimiter, "some-Name"),
+            Arguments.of(lowerCamel, "someName", delimiterLower, "some-name"),
+            Arguments.of(lowerCamel, "someName", delimiterUpper, "SOME_NAME"),
+            Arguments.of(lowerCamel, "someName", delimiterCustom, "SOME-NAME"),
+            Arguments.of(upperCamel, "someName", lowerCamel, "someName"),
+            Arguments.of(upperCamel, "SomeName", lowerCamel, "someName"),
+            Arguments.of(upperCamel, "SOMEName", lowerCamel, "SOMEName"),
+            Arguments.of(delimiter, "a-b-c", NameFormatter.delimiter("."), "a.b.c"),
+            Arguments.of(delimiter, "a-b", NameFormatter.delimiter("."), "a.b"),
+            Arguments.of(delimiter, "a", NameFormatter.delimiter("."), "a"),
+            Arguments.of(lowerCamel, "SomeName", lowerCamel, "someName"),
+            Arguments.of(delimiterLower, "Some-Name", delimiterLower, "some-name"),
+            Arguments.of(lowerCamel, "SomeName", separateLowerCamel, "someName"),
+            Arguments.of(delimiterLower, "Some-Name", separateDelimiterLower, "some-name"),
+            Arguments.of(fileNaming, "a.b.c", separateFileNaming, "a.b.c"),
+            Arguments.of(fileNaming, "a.b", separateFileNaming, "a.b"),
+            Arguments.of(fileNaming, "a", separateFileNaming, "a"),
+            Arguments.of(fileNaming, "", fileNaming, ""),
+            Arguments.of(delimiter, "", delimiter, ""),
+            Arguments.of(upperCamel, "", upperCamel, ""),
+            Arguments.of(lowerCamel, "", lowerCamel, "")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("appenderFailures")
+    public void testFormatWrapsAppenderException(Executable formatting) {
+        assertThrows(NameFormatException.class, formatting);
+    }
+
+    private static Stream<Executable> appenderFailures() {
         NameFormatter fileNaming = NameFormatter.fileNaming();
         NameFormatter delimiter = NameFormatter.delimiter("-");
         NameFormatter upperCamel = NameFormatter.upperCamel();
         NameFormatter lowerCamel = NameFormatter.lowerCamel();
-        assertThrows(NameFormatException.class, () -> fileNaming.format(new String[]{"a"}, new ThrowingAppender()));
-        assertThrows(NameFormatException.class, () -> fileNaming.format("a",
-            new Range[]{Range.of(0, 1)}, new ThrowingAppender()));
-        assertThrows(NameFormatException.class, () -> delimiter.format(new String[]{"a"}, new ThrowingAppender()));
-        assertThrows(NameFormatException.class, () -> delimiter.format("a",
-            new Range[]{Range.of(0, 1)}, new ThrowingAppender()));
-        assertThrows(NameFormatException.class, () -> upperCamel.format(new String[]{"a"}, new ThrowingAppender()));
-        assertThrows(NameFormatException.class, () -> upperCamel.format("a",
-            new Range[]{Range.of(0, 1)}, new ThrowingAppender()));
-        assertThrows(NameFormatException.class, () -> lowerCamel.format(new String[]{"a"}, new ThrowingAppender()));
-        assertThrows(NameFormatException.class, () -> lowerCamel.format("a",
-            new Range[]{Range.of(0, 1)}, new ThrowingAppender()));
         NameFormatter failingAppender = NameFormatter.delimiter("-", (dst, origin, range, index) -> {
             throw new Exception();
         });
-        assertThrows(NameFormatException.class, () -> failingAppender.format("a", "b"));
+        return Stream.of(
+            () -> fileNaming.format(new String[]{"a"}, new ThrowingAppender()),
+            () -> fileNaming.format("a", new Range[]{Range.of(0, 1)}, new ThrowingAppender()),
+            () -> delimiter.format(new String[]{"a"}, new ThrowingAppender()),
+            () -> delimiter.format("a", new Range[]{Range.of(0, 1)}, new ThrowingAppender()),
+            () -> upperCamel.format(new String[]{"a"}, new ThrowingAppender()),
+            () -> upperCamel.format("a", new Range[]{Range.of(0, 1)}, new ThrowingAppender()),
+            () -> lowerCamel.format(new String[]{"a"}, new ThrowingAppender()),
+            () -> lowerCamel.format("a", new Range[]{Range.of(0, 1)}, new ThrowingAppender()),
+            () -> failingAppender.format("a", "b")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("partialFormats")
+    public void testFormatFailureLeavesDestinationUnchanged(Consumer<StringBuilder> formatting) {
+        StringBuilder destination = new StringBuilder();
+        assertThrows(NameFormatException.class, () -> formatting.accept(destination));
+        assertEquals("", destination.toString());
+    }
+
+    private static Stream<Consumer<StringBuilder>> partialFormats() {
+        NameFormatter failingOnSecondWord = NameFormatter.delimiter("-", (dst, origin, range, index) -> {
+            if (index == 1) {
+                throw new Exception("failure");
+            }
+            dst.append(origin, range.startIndex(), range.endIndex());
+        });
+        return Stream.of(
+            destination -> failingOnSecondWord.format(new String[]{"a", "b"}, destination),
+            destination -> failingOnSecondWord.format(
+                "ab", new Range[]{Range.of(0, 1), Range.of(1, 2)}, destination
+            )
+        );
     }
 
     @Test
-    public void testMapper() {
+    public void testParseSingleSpan() {
+        NameFormatter formatter = new NameFormatter() {
+
+            @Override
+            public @Nonnull Range @Nonnull [] tokenize(@Nonnull CharSequence name) {
+                return new Range[]{Range.of(3, 5)};
+            }
+
+            @Override
+            public void format(
+                @Nonnull CharSequence @Nonnull [] words, @Nonnull @OutParam Appendable dst
+            ) {
+            }
+
+            @Override
+            public void format(
+                @Nonnull CharSequence origin,
+                @Nonnull Range @Nonnull [] wordSpans,
+                @Nonnull @OutParam Appendable dst
+            ) {
+            }
+        };
+        assertArrayEquals(new String[]{"cd"}, formatter.parse("ab cd"));
+    }
+
+    @Test
+    public void testMapperBetween() {
         NameMapper mapper = NameMapper.between(NameFormatter.lowerCamel(), NameFormatter.delimiter("-", true));
         assertEquals("some-mapper", mapper.map("someMapper"));
+    }
+
+    @Test
+    public void testMapperKeep() {
         assertSame("1qaz!QAZ", NameMapper.keep().map("1qaz!QAZ"));
     }
 
@@ -304,52 +486,33 @@ public class NameTest {
     }
 
     @Test
-    public void testExceptionConstructors() {
-        NameFormatException empty = new NameFormatException();
-        assertNull(empty.getMessage());
-        assertNull(empty.getCause());
-        assertTrue(empty instanceof FjRuntimeException);
-
-        NameFormatException message = new NameFormatException("message");
-        assertEquals("message", message.getMessage());
-        assertNull(message.getCause());
-
-        RuntimeException cause = new RuntimeException("cause");
-        NameFormatException messageAndCause = new NameFormatException("message", cause);
-        assertEquals("message", messageAndCause.getMessage());
-        assertSame(cause, messageAndCause.getCause());
-
-        NameFormatException causeOnly = new NameFormatException(cause);
-        assertEquals(cause.toString(), causeOnly.getMessage());
-        assertSame(cause, causeOnly.getCause());
+    public void testExceptionDefaultConstructor() {
+        NameFormatException exception = new NameFormatException();
+        assertNull(exception.getMessage());
+        assertNull(exception.getCause());
+        assertTrue(exception instanceof FjRuntimeException);
     }
 
-    private void assertCamelTokenize(NameFormatter formatter) {
-        assertArrayEquals(new String[]{"a", "Bc"}, formatter.parse("aBc"));
-        assertArrayEquals(new String[]{"a", "Bc", "D"}, formatter.parse("aBcD"));
-        assertArrayEquals(new String[]{"a", "Bc", "De"}, formatter.parse("aBcDe"));
-        assertArrayEquals(new String[]{"a", "Bc", "D", "0"}, formatter.parse("aBcD0"));
-        assertArrayEquals(new String[]{"a", "Bc", "De", "0"}, formatter.parse("aBcDe0"));
-        assertArrayEquals(new String[]{"0", "a", "Bc", "De", "0"}, formatter.parse("0aBcDe0"));
-        assertArrayEquals(new String[]{"01", "aa", "Bc", "De", "0"}, formatter.parse("01aaBcDe0"));
-        assertArrayEquals(new String[]{"01", "AA", "Bc", "De", "0"}, formatter.parse("01AABcDe0"));
-        assertArrayEquals(new String[]{"01", "Aa", "Bc", "De", "0"}, formatter.parse("01AaBcDe0"));
-        assertArrayEquals(new String[]{"Aa", "Bc", "De", "0"}, formatter.parse("AaBcDe0"));
-        assertArrayEquals(new String[]{"AA", "Bc", "De", "0"}, formatter.parse("AABcDe0"));
-        assertArrayEquals(new String[]{"AA", "0", "Bc", "De", "0"}, formatter.parse("AA0BcDe0"));
-        assertArrayEquals(new String[]{"AA", "00", "Bc", "De", "0"}, formatter.parse("AA00BcDe0"));
-        assertArrayEquals(new String[]{"AA", "中", "Bc", "De", "0"}, formatter.parse("AA中BcDe0"));
-        assertArrayEquals(new String[]{"AA", "0", "中", "Bc", "De", "0"}, formatter.parse("AA0中BcDe0"));
-        assertArrayEquals(new String[]{"AA", "0", "中", "Bc", "De", "中"}, formatter.parse("AA0中BcDe中"));
-        assertArrayEquals(new String[]{"Aa", "Bc", "De", "/中", "01", "Aab", "Bb", "12345", "abcde"},
-            formatter.parse("AaBcDe/中01AabBb12345abcde"));
-        assertArrayEquals(new String[]{"A", "Bc"}, formatter.parse("ABc"));
-        assertArrayEquals(new String[]{"Aa", "Bc", "De"}, formatter.parse("AaBcDe"));
-        assertArrayEquals(new String[]{""}, formatter.parse(""));
-        assertArrayEquals(new String[]{"a"}, formatter.parse("a"));
-        assertArrayEquals(new String[]{"A"}, formatter.parse("A"));
-        assertArrayEquals(new String[]{"0"}, formatter.parse("0"));
-        assertArrayEquals(new String[]{"中"}, formatter.parse("中"));
-        assertArrayEquals(new String[]{"0", "中", "a"}, formatter.parse("0中a"));
+    @Test
+    public void testExceptionMessageConstructor() {
+        NameFormatException exception = new NameFormatException("message");
+        assertEquals("message", exception.getMessage());
+        assertNull(exception.getCause());
+    }
+
+    @Test
+    public void testExceptionMessageAndCauseConstructor() {
+        RuntimeException cause = new RuntimeException("cause");
+        NameFormatException exception = new NameFormatException("message", cause);
+        assertEquals("message", exception.getMessage());
+        assertSame(cause, exception.getCause());
+    }
+
+    @Test
+    public void testExceptionCauseConstructor() {
+        RuntimeException cause = new RuntimeException("cause");
+        NameFormatException exception = new NameFormatException(cause);
+        assertEquals(cause.toString(), exception.getMessage());
+        assertSame(cause, exception.getCause());
     }
 }

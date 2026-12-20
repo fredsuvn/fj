@@ -49,7 +49,9 @@ final class RandomizerBack {
         }
     }
 
-    static <T> @Nonnull Randomizer.PickerBuilder<T> newPickerBuilder(@Nonnull Randomizer randomizer) {
+    static <T> @Nonnull Randomizer.PickerBuilder<T> newPickerBuilder(
+        @Nonnull @RetainedParam Randomizer randomizer
+    ) {
         return new PickerBuilderImpl<>(randomizer);
     }
 

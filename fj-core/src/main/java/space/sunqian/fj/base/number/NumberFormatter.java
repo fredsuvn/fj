@@ -151,7 +151,8 @@ public interface NumberFormatter {
      * @param numType the specified number type
      * @param <T>     the number type
      * @return the parsed number instance
-     * @throws NumberException if the string is not a complete number or the number type is unsupported
+     * @throws NumberException if the string is not a complete number, the number type is unsupported, or the value
+     *                          cannot be represented by the number type
      */
     <T> @Nonnull T parse(@Nonnull CharSequence numStr, @Nonnull Class<T> numType) throws NumberException;
 
@@ -406,7 +407,7 @@ public interface NumberFormatter {
     }
 
     /**
-     * Converts the given number to a new {@link BigInteger}.
+     * Converts the given number to an instance of {@link BigInteger}.
      *
      * @param num the given number to convert
      * @return the converted big integer
@@ -417,7 +418,7 @@ public interface NumberFormatter {
     }
 
     /**
-     * Converts the given number to a new {@link BigDecimal}.
+     * Converts the given number to an instance of {@link BigDecimal}.
      *
      * @param num the given number to convert
      * @return the converted big decimal

@@ -23,7 +23,8 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * {@link LockerException.Reason#ACTION_FAILED}; {@link Error} is not caught.
  * <p>
  * A timeout applies only to acquiring the lock, not to running the action. A zero timeout makes one immediate attempt
- * without waiting. A negative timeout is invalid.
+ * without waiting. A negative timeout is invalid. A timeout duration too large to represent in nanoseconds is saturated
+ * to {@code Long.MAX_VALUE} nanoseconds.
  *
  * @author sunqian
  */

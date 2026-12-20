@@ -1,16 +1,14 @@
 package space.sunqian.fj.base.string;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.Unmodifiable;
 import space.sunqian.fj.base.CheckKit;
-import space.sunqian.fj.base.exception.UnreachableCodeException;
 
 import java.util.List;
 
 final class StringViewBack {
 
-    static @Nonnull StringView newView(@Nonnull CharSequence @Nonnull @RetainedParam ... strings) {
+    static @Nonnull StringView newView(@Nonnull CharSequence @Nonnull ... strings) {
         return new OfMultiCharSequence(strings);
     }
 
@@ -18,12 +16,12 @@ final class StringViewBack {
         return newView(strings.toArray(new CharSequence[0]));
     }
 
-    static @Nonnull StringView newView(char @Nonnull @RetainedParam [] chars) {
+    static @Nonnull StringView newView(char @Nonnull [] chars) {
         return newView(chars, 0, chars.length);
     }
 
     static @Nonnull StringView newView(
-        char @Nonnull @RetainedParam [] chars,
+        char @Nonnull [] chars,
         int start,
         int end
     ) throws IndexOutOfBoundsException {
@@ -92,15 +90,14 @@ final class StringViewBack {
 
         private @Nonnull Node findNode(int index) {
             int length = 0;
-            for (int i = 0; i < sequences.length; i++) {
+            for (int i = 0; ; i++) {
                 CharSequence sequence = sequences[i];
                 int sequenceLength = sequence.length();
-                if (index < length + sequenceLength) {
+                if (index < length + sequenceLength || i == sequences.length - 1) {
                     return new Node(i, index - length);
                 }
                 length += sequenceLength;
             }
-            throw new UnreachableCodeException("index: " + index);
         }
 
         @SuppressWarnings("ClassCanBeRecord")
@@ -124,7 +121,7 @@ final class StringViewBack {
         private final int end;
 
         private OfCharArray(
-            char @Nonnull @RetainedParam [] chars,
+            char @Nonnull [] chars,
             int start,
             int end
         ) throws IndexOutOfBoundsException {

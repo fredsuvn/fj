@@ -1,16 +1,19 @@
 package tests.core.base.thread;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import space.sunqian.fj.base.exception.WaitException;
 import space.sunqian.fj.base.thread.ThreadGate;
 
 import java.time.Duration;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -18,15 +21,14 @@ public class ThreadGateTest {
 
     @Test
     public void testState() {
+        ThreadGate gate = ThreadGate.of();
         {
             // the initial state is closed
-            ThreadGate gate = ThreadGate.of();
             assertFalse(gate.isOpened());
             assertTrue(gate.isClosed());
         }
         {
-            // opening and closing change the reported state
-            ThreadGate gate = ThreadGate.of();
+            // opening and closing update the state
             gate.open();
             assertTrue(gate.isOpened());
             assertFalse(gate.isClosed());
@@ -37,60 +39,46 @@ public class ThreadGateTest {
     }
 
     @Test
-    public void testAwait() throws Exception {
-        {
-            // opening releases all waiting threads
-            ThreadGate gate = ThreadGate.of();
-            int threadNum = 10;
-            CountDownLatch started = new CountDownLatch(threadNum);
-            CountDownLatch done = new CountDownLatch(threadNum);
-            AtomicInteger count = new AtomicInteger();
-
-            for (int i = 0; i < threadNum; i++) {
-                new Thread(() -> {
-                    started.countDown();
-                    gate.await();
-                    count.incrementAndGet();
-                    done.countDown();
-                }).start();
-            }
-
-            started.await();
-            assertEquals(0, count.get());
-
-            gate.open();
-            done.await();
-            assertEquals(threadNum, count.get());
-        }
-        {
-            // a timeout returns false while closed and true while opened
-            ThreadGate gate = ThreadGate.of();
-            assertFalse(gate.await(1));
-            assertFalse(gate.await(Duration.ofMillis(1)));
-
-            gate.open();
-            assertTrue(gate.await(1));
-            assertTrue(gate.await(Duration.ofMillis(1)));
-
-            gate.close();
-            assertFalse(gate.await(1));
-            assertFalse(gate.await(Duration.ofMillis(1)));
-        }
-        {
-            // interruption rethrows WaitException and preserves the interrupt flag
-            assertInterrupted(gate -> gate.await());
-            assertInterrupted(gate -> gate.await(1_000));
-            assertInterrupted(gate -> gate.await(Duration.ofSeconds(1)));
-        }
-    }
-
-    @Test
-    public void testAwaitDurationOverflow() {
+    public void testAwaitReleasedByOpen() throws Exception {
         ThreadGate gate = ThreadGate.of();
-        assertThrows(ArithmeticException.class, () -> gate.await(Duration.ofSeconds(Long.MAX_VALUE)));
+        int threadNum = 10;
+        CountDownLatch started = new CountDownLatch(threadNum);
+        CountDownLatch done = new CountDownLatch(threadNum);
+        AtomicInteger count = new AtomicInteger();
+
+        for (int i = 0; i < threadNum; i++) {
+            new Thread(() -> {
+                started.countDown();
+                gate.await();
+                count.incrementAndGet();
+                done.countDown();
+            }).start();
+        }
+
+        started.await();
+        assertEquals(0, count.get());
+
+        gate.open();
+        done.await();
+        assertEquals(threadNum, count.get());
     }
 
-    private static void assertInterrupted(InterruptibleAwait await) {
+    @ParameterizedTest
+    @MethodSource("timedAwaits")
+    public void testAwaitTimeout(TimedAwait await) {
+        ThreadGate gate = ThreadGate.of();
+        assertFalse(await.await(gate));
+
+        gate.open();
+        assertTrue(await.await(gate));
+
+        gate.close();
+        assertFalse(await.await(gate));
+    }
+
+    @ParameterizedTest
+    @MethodSource("interruptibleAwaits")
+    public void testAwaitInterrupted(InterruptibleAwait await) {
         ThreadGate gate = ThreadGate.of();
         Thread.currentThread().interrupt();
         try {
@@ -101,6 +89,44 @@ public class ThreadGateTest {
         } finally {
             Thread.interrupted();
         }
+    }
+
+    @ParameterizedTest
+    @MethodSource("overflowDurations")
+    public void testAwaitDurationOverflow(Duration duration, boolean opened, boolean expected) {
+        ThreadGate gate = ThreadGate.of();
+        if (opened) {
+            gate.open();
+        }
+        assertEquals(expected, gate.await(duration));
+    }
+
+    private static Stream<TimedAwait> timedAwaits() {
+        return Stream.of(
+            gate -> gate.await(1),
+            gate -> gate.await(Duration.ofMillis(1))
+        );
+    }
+
+    private static Stream<InterruptibleAwait> interruptibleAwaits() {
+        return Stream.of(
+            gate -> gate.await(),
+            gate -> gate.await(1_000),
+            gate -> gate.await(Duration.ofSeconds(1))
+        );
+    }
+
+    private static Stream<Arguments> overflowDurations() {
+        return Stream.of(
+            Arguments.of(Duration.ofSeconds(Long.MAX_VALUE), true, true),
+            Arguments.of(Duration.ofSeconds(Long.MIN_VALUE), false, false)
+        );
+    }
+
+    @FunctionalInterface
+    private interface TimedAwait {
+
+        boolean await(ThreadGate gate);
     }
 
     @FunctionalInterface

@@ -3,14 +3,21 @@ package tests.core.base.lock;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import space.sunqian.fj.base.lock.LockerException;
 import space.sunqian.fj.base.lock.SimpleLocker;
 
 import java.time.Duration;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -27,70 +34,75 @@ public class SimpleLockerTest {
 
         private final SimpleLocker locker = SimpleLocker.newMonitor();
 
-        @Test
-        public void testCapabilities() {
-            assertFalse(locker.supportsRead());
-            assertFalse(locker.supportsTimeout());
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#monitorCapabilities")
+        public void testCapabilities(Predicate<SimpleLocker> capability, boolean expected) {
+            assertEquals(expected, capability.test(locker));
         }
 
         @Test
-        public void testRunAndCall() throws Exception {
+        public void testRun() {
             AtomicBoolean ran = new AtomicBoolean();
             locker.run(() -> ran.set(true));
             assertTrue(ran.get());
+        }
+
+        @Test
+        public void testCall() {
             assertEquals("value", locker.call(() -> "value"));
         }
 
         @Test
-        public void testReentrant() throws Exception {
+        public void testReentrant() {
             assertEquals("nested", locker.call(() -> locker.call(() -> "nested")));
         }
 
-        @Test
-        public void testCallbackExceptions() throws Exception {
-            IllegalStateException runtime = new IllegalStateException("runtime");
-            LockerException runFailure =
-                expect(LockerException.Reason.ACTION_FAILED, () -> locker.run(() -> {
-                    throw runtime;
-                }));
-            assertSame(runtime, runFailure.getCause());
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#monitorFailingOperations")
+        public void testCallbackExceptionIsWrapped(
+            Exception failure, Function<SimpleLocker, Executable> operation
+        ) {
+            LockerException exception = expect(LockerException.Reason.ACTION_FAILED, operation.apply(locker));
+            assertSame(failure, exception.getCause());
+        }
 
-            Exception checked = new Exception("checked");
-            LockerException callFailure =
-                expect(LockerException.Reason.ACTION_FAILED, () -> locker.call(() -> {
-                    throw checked;
-                }));
-            assertSame(checked, callFailure.getCause());
+        @Test
+        public void testFailureReleasesLock() {
+            assertThrows(LockerException.class, () -> locker.call(() -> {
+                throw new Exception("failure");
+            }));
             assertEquals("after-failure", locker.call(() -> "after-failure"));
         }
 
-        @Test
-        public void testUnsupportedRead() {
-            expect(LockerException.Reason.UNSUPPORTED_READ, () -> locker.runRead(() -> {
-            }));
-            expect(LockerException.Reason.UNSUPPORTED_READ, () -> locker.callRead(() -> "value"));
-            expect(LockerException.Reason.UNSUPPORTED_READ,
-                () -> locker.runRead(() -> {
-                }, Duration.ZERO));
-            expect(LockerException.Reason.UNSUPPORTED_READ,
-                () -> locker.callRead(() -> "value", Duration.ZERO));
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#unsupportedReadOperations")
+        public void testUnsupportedRead(
+            Function<SimpleLocker, Executable> operation, LockerException.Reason expected
+        ) {
+            expect(expected, operation.apply(locker));
+        }
+
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#unsupportedTimeoutOperations")
+        public void testUnsupportedTimeout(
+            Function<SimpleLocker, Executable> operation, LockerException.Reason expected
+        ) {
+            expect(expected, operation.apply(locker));
         }
 
         @Test
-        public void testUnsupportedTimeout() {
-            expect(LockerException.Reason.UNSUPPORTED_TIMEOUT,
-                () -> locker.run(() -> {
-                }, Duration.ZERO));
-            expect(LockerException.Reason.UNSUPPORTED_TIMEOUT,
-                () -> locker.call(() -> "value", Duration.ZERO));
-        }
-
-        @Test
-        public void testErrorIsNotWrapped() throws Exception {
+        public void testErrorIsNotWrapped() {
             AssertionError error = new AssertionError("error");
             assertSame(error, assertThrows(AssertionError.class, () -> locker.run(() -> {
                 throw error;
             })));
+        }
+
+        @Test
+        public void testErrorReleasesLock() {
+            assertThrows(AssertionError.class, () -> locker.run(() -> {
+                throw new AssertionError("error");
+            }));
             assertEquals("after-error", locker.call(() -> "after-error"));
         }
     }
@@ -100,63 +112,67 @@ public class SimpleLockerTest {
 
         private final SimpleLocker locker = SimpleLocker.newReentrant();
 
-        @Test
-        public void testCapabilities() {
-            assertFalse(locker.supportsRead());
-            assertTrue(locker.supportsTimeout());
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#reentrantCapabilities")
+        public void testCapabilities(Predicate<SimpleLocker> capability, boolean expected) {
+            assertEquals(expected, capability.test(locker));
         }
 
         @Test
-        public void testRunCallAndReentrant() throws Exception {
+        public void testRun() {
             AtomicBoolean ran = new AtomicBoolean();
             locker.run(() -> ran.set(true));
             assertTrue(ran.get());
+        }
+
+        @Test
+        public void testReentrantCall() {
             assertEquals("nested", locker.call(() -> locker.call(() -> "nested")));
         }
 
         @Test
-        public void testTimeoutOverloads() throws Exception {
+        public void testRunWithTimeout() {
             AtomicBoolean timed = new AtomicBoolean();
             locker.run(() -> timed.set(true), Duration.ZERO);
             assertTrue(timed.get());
-            assertEquals(1, locker.call(() -> 1, Duration.ofMillis(1)));
-            assertEquals(2, locker.call(() -> 2, Duration.ZERO));
-            assertEquals(3, locker.call(() -> 3, Duration.ofSeconds(Long.MAX_VALUE)));
         }
 
-        @Test
-        public void testCallbackExceptions() throws Exception {
-            IllegalStateException failure = new IllegalStateException("failure");
-            LockerException exception =
-                expect(LockerException.Reason.ACTION_FAILED, () -> locker.run(() -> {
-                    throw failure;
-                }, Duration.ZERO));
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#callTimeouts")
+        public void testCallWithTimeout(Callable<Integer> action, Duration timeout, int expected) {
+            assertEquals(expected, locker.call(action, timeout));
+        }
+
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#reentrantFailingOperations")
+        public void testCallbackExceptionIsWrapped(
+            Exception failure, Function<SimpleLocker, Executable> operation
+        ) {
+            LockerException exception = expect(LockerException.Reason.ACTION_FAILED, operation.apply(locker));
             assertSame(failure, exception.getCause());
-            assertCanAcquireFromAnotherThread(locker);
+        }
 
-            Exception checked = new Exception("checked");
-            LockerException callException =
-                expect(LockerException.Reason.ACTION_FAILED, () -> locker.call(() -> {
-                    throw checked;
-                }));
-            assertSame(checked, callException.getCause());
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#reentrantFailingActions")
+        public void testFailureReleasesLock(Function<SimpleLocker, Executable> operation)
+            throws InterruptedException {
+            assertThrows(LockerException.class, operation.apply(locker));
             assertCanAcquireFromAnotherThread(locker);
         }
 
-        @Test
-        public void testUnsupportedRead() {
-            expect(LockerException.Reason.UNSUPPORTED_READ, () -> locker.runRead(() -> {
-            }));
-            expect(LockerException.Reason.UNSUPPORTED_READ, () -> locker.callRead(() -> "value"));
-            expect(LockerException.Reason.UNSUPPORTED_READ,
-                () -> locker.runRead(() -> {
-                }, Duration.ZERO));
-            expect(LockerException.Reason.UNSUPPORTED_READ,
-                () -> locker.callRead(() -> "value", Duration.ZERO));
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#unsupportedReadOperations")
+        public void testUnsupportedRead(
+            Function<SimpleLocker, Executable> operation, LockerException.Reason expected
+        ) {
+            expect(expected, operation.apply(locker));
         }
 
-        @Test
-        public void testTimeoutWhenHeld() throws InterruptedException {
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#timeoutWhenHeldOperations")
+        public void testTimeoutWhenHeld(
+            Function<SimpleLocker, Executable> operation, LockerException.Reason expected
+        ) throws InterruptedException {
             CountDownLatch locked = new CountDownLatch(1);
             CountDownLatch release = new CountDownLatch(1);
             Thread holder = new Thread(() -> locker.run(() -> {
@@ -166,10 +182,7 @@ public class SimpleLockerTest {
             holder.start();
             try {
                 assertTrue(locked.await(1, TimeUnit.SECONDS));
-                expect(LockerException.Reason.TIMEOUT, () -> locker.run(() -> {
-                }, Duration.ZERO));
-                expect(LockerException.Reason.TIMEOUT,
-                    () -> locker.call(() -> "value", Duration.ofMillis(10)));
+                expect(expected, operation.apply(locker));
             } finally {
                 release.countDown();
                 holder.join(1000);
@@ -231,101 +244,125 @@ public class SimpleLockerTest {
 
         private final SimpleLocker locker = SimpleLocker.newReadWrite();
 
-        @Test
-        public void testCapabilities() {
-            assertTrue(locker.supportsRead());
-            assertTrue(locker.supportsTimeout());
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#readWriteCapabilities")
+        public void testCapabilities(Predicate<SimpleLocker> capability, boolean expected) {
+            assertEquals(expected, capability.test(locker));
         }
 
         @Test
-        public void testRunAndCallModes() throws Exception {
+        public void testRunRead() {
             AtomicBoolean ran = new AtomicBoolean();
             locker.runRead(() -> ran.set(true));
             assertTrue(ran.get());
+        }
+
+        @Test
+        public void testRunReadWithTimeout() {
+            AtomicBoolean ran = new AtomicBoolean(true);
             locker.runRead(() -> ran.set(false), Duration.ZERO);
             assertFalse(ran.get());
+        }
+
+        @Test
+        public void testCall() {
             assertEquals("write", locker.call(() -> "write"));
-            assertEquals("read", locker.callRead(() -> "read"));
-            assertEquals("read-timeout", locker.callRead(() -> "read-timeout", Duration.ZERO));
+        }
+
+        @Test
+        public void testCallWithTimeout() {
             assertEquals("write-timeout", locker.call(() -> "write-timeout", Duration.ofMillis(1)));
         }
 
         @Test
-        public void testWriteCanAcquireRead() throws Exception {
+        public void testCallRead() {
+            assertEquals("read", locker.callRead(() -> "read"));
+        }
+
+        @Test
+        public void testCallReadWithTimeout() {
+            assertEquals("read-timeout", locker.callRead(() -> "read-timeout", Duration.ZERO));
+        }
+
+        @Test
+        public void testWriteCanAcquireRead() {
             assertEquals("downgraded", locker.call(() -> locker.callRead(() -> "downgraded")));
         }
 
         @Test
         public void testConcurrentReaders() throws InterruptedException {
-            CountDownLatch locked = new CountDownLatch(1);
-            CountDownLatch release = new CountDownLatch(1);
-            Thread reader = new Thread(() -> locker.runRead(() -> {
-                locked.countDown();
-                awaitUnchecked(release);
-            }));
-            reader.start();
-            try {
-                assertTrue(locked.await(1, TimeUnit.SECONDS));
-                assertEquals("concurrent-read", locker.callRead(() -> "concurrent-read", Duration.ZERO));
-                expect(LockerException.Reason.TIMEOUT, () -> locker.run(() -> {
-                }, Duration.ZERO));
-            } finally {
-                release.countDown();
-                reader.join(1000);
-            }
-            assertFalse(reader.isAlive());
+            whileHoldingLock(true, () ->
+                assertEquals("concurrent-read", locker.callRead(() -> "concurrent-read", Duration.ZERO)));
         }
 
         @Test
-        public void testWriterExcludesReadersAndWriters() throws InterruptedException {
-            CountDownLatch locked = new CountDownLatch(1);
-            CountDownLatch release = new CountDownLatch(1);
-            Thread writer = new Thread(() -> locker.run(() -> {
-                locked.countDown();
-                awaitUnchecked(release);
-            }));
-            writer.start();
-            try {
-                assertTrue(locked.await(1, TimeUnit.SECONDS));
-                expect(LockerException.Reason.TIMEOUT,
-                    () -> locker.callRead(() -> "blocked", Duration.ZERO));
+        public void testReadLockExcludesWriter() throws InterruptedException {
+            whileHoldingLock(true, () ->
                 expect(LockerException.Reason.TIMEOUT, () -> locker.run(() -> {
-                }, Duration.ZERO));
-            } finally {
-                release.countDown();
-                writer.join(1000);
-            }
-            assertFalse(writer.isAlive());
+                }, Duration.ZERO)));
         }
 
-        @Test
-        public void testCallbackExceptions() throws InterruptedException {
-            expect(LockerException.Reason.ACTION_FAILED, () -> locker.runRead(() -> {
-                throw new IllegalStateException("read-failure");
-            }));
-            expect(LockerException.Reason.ACTION_FAILED, () -> locker.callRead(() -> {
-                throw new Exception("read-call-failure");
-            }));
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#writerExclusionOperations")
+        public void testWriterExcludesOtherOperations(
+            Function<SimpleLocker, Executable> operation, LockerException.Reason expected
+        ) throws InterruptedException {
+            whileHoldingLock(false, () -> expect(expected, operation.apply(locker)));
+        }
+
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#readWriteFailingOperations")
+        public void testCallbackExceptionIsWrapped(
+            Exception failure, Function<SimpleLocker, Executable> operation
+        ) {
+            LockerException exception = expect(LockerException.Reason.ACTION_FAILED, operation.apply(locker));
+            assertSame(failure, exception.getCause());
+        }
+
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#readWriteFailingActions")
+        public void testFailureReleasesLock(Function<SimpleLocker, Executable> operation)
+            throws InterruptedException {
+            assertThrows(LockerException.class, operation.apply(locker));
             assertCanAcquireFromAnotherThread(locker);
+        }
+
+        private void whileHoldingLock(boolean read, Runnable check) throws InterruptedException {
+            CountDownLatch locked = new CountDownLatch(1);
+            CountDownLatch release = new CountDownLatch(1);
+            Runnable action = () -> {
+                locked.countDown();
+                awaitUnchecked(release);
+            };
+            Thread holder = new Thread(() -> {
+                if (read) {
+                    locker.runRead(action);
+                } else {
+                    locker.run(action);
+                }
+            });
+            holder.start();
+            try {
+                assertTrue(locked.await(1, TimeUnit.SECONDS));
+                check.run();
+            } finally {
+                release.countDown();
+                holder.join(1000);
+            }
+            assertFalse(holder.isAlive());
         }
     }
 
     @Nested
     public class InvalidTimeoutTest {
 
-        @Test
-        public void testInvalidTimeout() {
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#invalidTimeoutOperations")
+        public void testInvalidTimeout(
+            Function<SimpleLocker, Executable> operation, LockerException.Reason expected
+        ) {
             SimpleLocker locker = SimpleLocker.newReadWrite();
-            expect(LockerException.Reason.INVALID_TIMEOUT,
-                () -> locker.run(() -> {
-                }, Duration.ofMillis(-1)));
-            expect(LockerException.Reason.INVALID_TIMEOUT,
-                () -> locker.call(() -> "value", Duration.ofMillis(-1)));
-            expect(LockerException.Reason.INVALID_TIMEOUT,
-                () -> locker.runRead(() -> {
-                }, Duration.ofMillis(-1)));
-            expect(LockerException.Reason.INVALID_TIMEOUT,
-                () -> locker.callRead(() -> "value", Duration.ofMillis(-1)));
+            expect(expected, operation.apply(locker));
         }
     }
 
@@ -334,21 +371,238 @@ public class SimpleLockerTest {
 
         @Test
         public void testWithoutCause() {
-            LockerException withoutCause = new LockerException(LockerException.Reason.TIMEOUT);
-            assertEquals(LockerException.Reason.TIMEOUT, withoutCause.reason());
-            assertNull(withoutCause.getCause());
-            assertTrue(withoutCause.hasReason(LockerException.Reason.TIMEOUT));
-            assertFalse(withoutCause.hasReason(LockerException.Reason.ACTION_FAILED));
+            LockerException exception = new LockerException(LockerException.Reason.TIMEOUT);
+            assertEquals(LockerException.Reason.TIMEOUT, exception.reason());
+            assertNull(exception.getCause());
         }
 
         @Test
         public void testWithCause() {
             Exception cause = new Exception("cause");
-            LockerException withCause = new LockerException(LockerException.Reason.ACTION_FAILED, cause);
-            assertEquals(LockerException.Reason.ACTION_FAILED, withCause.reason());
-            assertSame(cause, withCause.getCause());
-            assertTrue(withCause.hasReason(LockerException.Reason.ACTION_FAILED));
+            LockerException exception = new LockerException(LockerException.Reason.ACTION_FAILED, cause);
+            assertEquals(LockerException.Reason.ACTION_FAILED, exception.reason());
+            assertSame(cause, exception.getCause());
         }
+
+        @ParameterizedTest
+        @MethodSource("tests.core.base.lock.SimpleLockerTest#hasReasonCases")
+        public void testHasReason(
+            LockerException.Reason reason, LockerException.Reason query, boolean expected
+        ) {
+            assertEquals(expected, new LockerException(reason).hasReason(query));
+        }
+    }
+
+    private static Stream<Arguments> capabilities(boolean supportsRead, boolean supportsTimeout) {
+        return Stream.of(
+            Arguments.of((Predicate<SimpleLocker>) SimpleLocker::supportsRead, supportsRead),
+            Arguments.of((Predicate<SimpleLocker>) SimpleLocker::supportsTimeout, supportsTimeout)
+        );
+    }
+
+    private static Stream<Arguments> monitorCapabilities() {
+        return capabilities(false, false);
+    }
+
+    private static Stream<Arguments> reentrantCapabilities() {
+        return capabilities(false, true);
+    }
+
+    private static Stream<Arguments> readWriteCapabilities() {
+        return capabilities(true, true);
+    }
+
+    private static Stream<Arguments> unsupportedReadOperations() {
+        return Stream.of(
+            Arguments.of(
+                (Function<SimpleLocker, Executable>) locker -> () -> locker.runRead(() -> {
+                }),
+                LockerException.Reason.UNSUPPORTED_READ
+            ),
+            Arguments.of(
+                (Function<SimpleLocker, Executable>) locker -> () -> locker.callRead(() -> "value"),
+                LockerException.Reason.UNSUPPORTED_READ
+            ),
+            Arguments.of(
+                (Function<SimpleLocker, Executable>) locker -> () -> locker.runRead(() -> {
+                }, Duration.ZERO),
+                LockerException.Reason.UNSUPPORTED_READ
+            ),
+            Arguments.of(
+                (Function<SimpleLocker, Executable>) locker -> () ->
+                    locker.callRead(() -> "value", Duration.ZERO),
+                LockerException.Reason.UNSUPPORTED_READ
+            )
+        );
+    }
+
+    private static Stream<Arguments> unsupportedTimeoutOperations() {
+        return Stream.of(
+            Arguments.of(
+                (Function<SimpleLocker, Executable>) locker -> () -> locker.run(() -> {
+                }, Duration.ZERO),
+                LockerException.Reason.UNSUPPORTED_TIMEOUT
+            ),
+            Arguments.of(
+                (Function<SimpleLocker, Executable>) locker -> () ->
+                    locker.call(() -> "value", Duration.ZERO),
+                LockerException.Reason.UNSUPPORTED_TIMEOUT
+            )
+        );
+    }
+
+    private static Stream<Arguments> invalidTimeoutOperations() {
+        return Stream.of(
+            Arguments.of(
+                (Function<SimpleLocker, Executable>) locker -> () -> locker.run(() -> {
+                }, Duration.ofMillis(-1)),
+                LockerException.Reason.INVALID_TIMEOUT
+            ),
+            Arguments.of(
+                (Function<SimpleLocker, Executable>) locker -> () ->
+                    locker.call(() -> "value", Duration.ofMillis(-1)),
+                LockerException.Reason.INVALID_TIMEOUT
+            ),
+            Arguments.of(
+                (Function<SimpleLocker, Executable>) locker -> () -> locker.runRead(() -> {
+                }, Duration.ofMillis(-1)),
+                LockerException.Reason.INVALID_TIMEOUT
+            ),
+            Arguments.of(
+                (Function<SimpleLocker, Executable>) locker -> () ->
+                    locker.callRead(() -> "value", Duration.ofMillis(-1)),
+                LockerException.Reason.INVALID_TIMEOUT
+            )
+        );
+    }
+
+    private static Stream<Arguments> callTimeouts() {
+        return Stream.of(
+            Arguments.of((Callable<Integer>) () -> 1, Duration.ofMillis(1), 1),
+            Arguments.of((Callable<Integer>) () -> 2, Duration.ZERO, 2),
+            Arguments.of((Callable<Integer>) () -> 3, Duration.ofSeconds(Long.MAX_VALUE), 3)
+        );
+    }
+
+    private static Stream<Arguments> monitorFailingOperations() {
+        IllegalStateException runtime = new IllegalStateException("runtime");
+        Exception checked = new Exception("checked");
+        return Stream.of(
+            Arguments.of(
+                runtime,
+                (Function<SimpleLocker, Executable>) locker -> () -> locker.run(() -> {
+                    throw runtime;
+                })
+            ),
+            Arguments.of(
+                checked,
+                (Function<SimpleLocker, Executable>) locker -> () -> locker.call(() -> {
+                    throw checked;
+                })
+            )
+        );
+    }
+
+    private static Stream<Arguments> reentrantFailingOperations() {
+        IllegalStateException failure = new IllegalStateException("failure");
+        Exception checked = new Exception("checked");
+        return Stream.of(
+            Arguments.of(
+                failure,
+                (Function<SimpleLocker, Executable>) locker -> () -> locker.run(() -> {
+                    throw failure;
+                }, Duration.ZERO)
+            ),
+            Arguments.of(
+                checked,
+                (Function<SimpleLocker, Executable>) locker -> () -> locker.call(() -> {
+                    throw checked;
+                })
+            )
+        );
+    }
+
+    private static Stream<Function<SimpleLocker, Executable>> reentrantFailingActions() {
+        IllegalStateException failure = new IllegalStateException("failure");
+        Exception checked = new Exception("checked");
+        return Stream.<Function<SimpleLocker, Executable>>of(
+            locker -> () -> locker.run(() -> {
+                throw failure;
+            }, Duration.ZERO),
+            locker -> () -> locker.call(() -> {
+                throw checked;
+            })
+        );
+    }
+
+    private static Stream<Arguments> timeoutWhenHeldOperations() {
+        return Stream.of(
+            Arguments.of(
+                (Function<SimpleLocker, Executable>) locker -> () -> locker.run(() -> {
+                }, Duration.ZERO),
+                LockerException.Reason.TIMEOUT
+            ),
+            Arguments.of(
+                (Function<SimpleLocker, Executable>) locker -> () ->
+                    locker.call(() -> "value", Duration.ofMillis(10)),
+                LockerException.Reason.TIMEOUT
+            )
+        );
+    }
+
+    private static Stream<Arguments> readWriteFailingOperations() {
+        IllegalStateException readFailure = new IllegalStateException("read-failure");
+        Exception readCallFailure = new Exception("read-call-failure");
+        return Stream.of(
+            Arguments.of(
+                readFailure,
+                (Function<SimpleLocker, Executable>) locker -> () -> locker.runRead(() -> {
+                    throw readFailure;
+                })
+            ),
+            Arguments.of(
+                readCallFailure,
+                (Function<SimpleLocker, Executable>) locker -> () -> locker.callRead(() -> {
+                    throw readCallFailure;
+                })
+            )
+        );
+    }
+
+    private static Stream<Function<SimpleLocker, Executable>> readWriteFailingActions() {
+        IllegalStateException readFailure = new IllegalStateException("read-failure");
+        Exception readCallFailure = new Exception("read-call-failure");
+        return Stream.<Function<SimpleLocker, Executable>>of(
+            locker -> () -> locker.runRead(() -> {
+                throw readFailure;
+            }),
+            locker -> () -> locker.callRead(() -> {
+                throw readCallFailure;
+            })
+        );
+    }
+
+    private static Stream<Arguments> writerExclusionOperations() {
+        return Stream.of(
+            Arguments.of(
+                (Function<SimpleLocker, Executable>) locker -> () ->
+                    locker.callRead(() -> "blocked", Duration.ZERO),
+                LockerException.Reason.TIMEOUT
+            ),
+            Arguments.of(
+                (Function<SimpleLocker, Executable>) locker -> () -> locker.run(() -> {
+                }, Duration.ZERO),
+                LockerException.Reason.TIMEOUT
+            )
+        );
+    }
+
+    private static Stream<Arguments> hasReasonCases() {
+        return Stream.of(
+            Arguments.of(LockerException.Reason.TIMEOUT, LockerException.Reason.TIMEOUT, true),
+            Arguments.of(LockerException.Reason.TIMEOUT, LockerException.Reason.ACTION_FAILED, false),
+            Arguments.of(LockerException.Reason.ACTION_FAILED, LockerException.Reason.ACTION_FAILED, true)
+        );
     }
 
     private static LockerException expect(LockerException.Reason reason, Executable executable) {

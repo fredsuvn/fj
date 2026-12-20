@@ -188,6 +188,8 @@ public class VirtualProcess extends Process {
     /**
      * Waits up to the specified time for this process to terminate.
      *
+     * A timeout too large to represent in nanoseconds is saturated to {@code Long.MAX_VALUE} nanoseconds.
+     *
      * @param timeout the maximum time to wait
      * @param unit    the time unit of the timeout argument
      * @return {@code true} if this process has terminated, or {@code false} if the waiting time elapsed first

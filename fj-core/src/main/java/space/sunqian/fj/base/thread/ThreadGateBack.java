@@ -54,6 +54,7 @@ final class ThreadGateBack {
         @Override
         public boolean await(long millis) throws WaitException {
             try {
+                // TimeUnit.toNanos saturates overflow to Long.MAX_VALUE or Long.MIN_VALUE.
                 return sync.tryAcquireSharedNanos(1, TimeUnit.MILLISECONDS.toNanos(millis));
             } catch (InterruptedException e) {
                 throw ThreadKit.interrupted(e);
@@ -61,11 +62,9 @@ final class ThreadGateBack {
         }
 
         @Override
-        public boolean await(
-            @Nonnull Duration duration
-        ) throws WaitException, ArithmeticException {
+        public boolean await(@Nonnull Duration duration) throws WaitException {
             try {
-                return sync.tryAcquireSharedNanos(1, duration.toNanos());
+                return sync.tryAcquireSharedNanos(1, toNanos(duration));
             } catch (InterruptedException e) {
                 throw ThreadKit.interrupted(e);
             }
@@ -91,6 +90,15 @@ final class ThreadGateBack {
         protected boolean tryReleaseShared(int releases) {
             setState(releases);
             return releases == OPENED;
+        }
+    }
+
+    private static long toNanos(@Nonnull Duration duration) {
+        try {
+            return duration.toNanos();
+        } catch (ArithmeticException e) {
+            // Saturate a duration that cannot be represented in nanoseconds.
+            return duration.isNegative() ? Long.MIN_VALUE : Long.MAX_VALUE;
         }
     }
 

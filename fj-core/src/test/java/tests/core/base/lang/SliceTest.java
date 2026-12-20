@@ -11,41 +11,61 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class SliceTest {
 
+    private static final Slice<String> SLICE = new Slice<String>() {
+
+        @Override
+        public @Nonnull String source() {
+            return "abcdef";
+        }
+
+        @Override
+        public @Nonnull Range range() {
+            return Range.of(1, 3);
+        }
+    };
+
+    private static final LSlice<String> LSLICE = new LSlice<String>() {
+
+        @Override
+        public @Nonnull String source() {
+            return "abcdef";
+        }
+
+        @Override
+        public @Nonnull LRange range() {
+            return LRange.of(1L, 3L);
+        }
+    };
+
     @Test
     public void testSlice() {
-        Slice<String> slice = new Slice<String>() {
-
-            @Override
-            public @Nonnull String source() {
-                return "abcdef";
-            }
-
-            @Override
-            public @Nonnull Range range() {
-                return Range.of(1, 3);
-            }
-        };
-        assertEquals("abcdef", slice.source());
-        assertEquals(Range.of(1, 3), slice.range());
-        assertEquals(2, slice.length());
+        {
+            // source is the original object
+            assertEquals("abcdef", SLICE.source());
+        }
+        {
+            // range is the slice bounds
+            assertEquals(Range.of(1, 3), SLICE.range());
+        }
+        {
+            // length is derived from the range
+            assertEquals(2, SLICE.length());
+        }
     }
 
     @Test
     public void testLSlice() {
-        LSlice<String> slice = new LSlice<String>() {
-
-            @Override
-            public @Nonnull String source() {
-                return "abcdef";
-            }
-
-            @Override
-            public @Nonnull LRange range() {
-                return LRange.of(1L, 3L);
-            }
-        };
-        assertEquals("abcdef", slice.source());
-        assertEquals(LRange.of(1L, 3L), slice.range());
-        assertEquals(2L, slice.length());
+        {
+            // source is the original object
+            assertEquals("abcdef", LSLICE.source());
+        }
+        {
+            // range is the slice bounds
+            assertEquals(LRange.of(1L, 3L), LSLICE.range());
+        }
+        {
+            // length is derived from the range
+            assertEquals(2L, LSLICE.length());
+        }
     }
 }

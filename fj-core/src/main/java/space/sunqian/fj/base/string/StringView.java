@@ -1,18 +1,19 @@
 package space.sunqian.fj.base.string;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.Unmodifiable;
 
 import java.util.List;
 
 /**
- * A view over zero or more {@link CharSequence} instances or over a range of a {@code char[]}. It provides a unified
- * interface to access character sequences that may be composed of one or multiple underlying sources.
+ * An unmodifiable view over zero or more {@link CharSequence} instances or over a range of a {@code char[]}. It
+ * provides a unified read-only interface to character sequences that may be composed of one or multiple underlying
+ * sources.
  * <p>
- * This interface holds the data sources instead of copying them. Changes to an underlying {@link CharSequence} or
- * {@code char[]}, including changes to the length of {@link CharSequence} instances, are reflected by this view.
- * A view over no sources is empty.
+ * This interface is an unmodifiable view. It holds the sources instead of copying them, so changes to an underlying
+ * {@link CharSequence} or {@code char[]}, including changes to their content or length, are reflected directly by
+ * this view. The sources may be mutable or immutable; this view places no requirement on their mutability. A view
+ * over no sources is empty.
  *
  * @author sunqian
  */
@@ -25,7 +26,7 @@ public interface StringView extends CharSequence {
      * @param strings the character sequences to compose; may be empty
      * @return a new {@link StringView} composed of the specified character sequences
      */
-    static @Nonnull StringView of(@Nonnull CharSequence @Nonnull @RetainedParam ... strings) {
+    static @Nonnull StringView of(@Nonnull CharSequence @Nonnull ... strings) {
         return StringViewBack.newView(strings);
     }
 
@@ -45,7 +46,7 @@ public interface StringView extends CharSequence {
      * @param chars the specified {@code char} array to compose
      * @return a new {@link StringView} that is composed of the specified {@code char} array
      */
-    static @Nonnull StringView of(char @Nonnull @RetainedParam [] chars) {
+    static @Nonnull StringView of(char @Nonnull [] chars) {
         return StringViewBack.newView(chars);
     }
 
@@ -59,7 +60,7 @@ public interface StringView extends CharSequence {
      * @throws IndexOutOfBoundsException if the start or end index is out of bounds
      */
     static @Nonnull StringView of(
-        char @Nonnull @RetainedParam [] chars,
+        char @Nonnull [] chars,
         int start,
         int end
     ) throws IndexOutOfBoundsException {

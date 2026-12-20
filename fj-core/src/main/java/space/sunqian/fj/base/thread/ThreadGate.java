@@ -12,6 +12,9 @@ import java.time.Duration;
  * timeout elapses.
  * <p>
  * This interface is thread-safe, and its initialized state is closed.
+ * <p>
+ * A timeout too large to represent in nanoseconds is saturated to {@code Long.MAX_VALUE} nanoseconds; a negative
+ * timeout too small to represent in nanoseconds is saturated to {@code Long.MIN_VALUE} nanoseconds.
  *
  * @author sunqian
  */
@@ -74,8 +77,7 @@ public interface ThreadGate {
      *
      * @param duration the maximum time to wait
      * @return {@code true} if this thread gate becomes opened and {@code false} if the waiting time elapsed
-     * @throws WaitException       if the current thread is interrupted or an error occurs while awaiting
-     * @throws ArithmeticException if the duration cannot be represented in nanoseconds
+     * @throws WaitException if the current thread is interrupted or an error occurs while awaiting
      */
-    boolean await(@Nonnull Duration duration) throws WaitException, ArithmeticException;
+    boolean await(@Nonnull Duration duration) throws WaitException;
 }

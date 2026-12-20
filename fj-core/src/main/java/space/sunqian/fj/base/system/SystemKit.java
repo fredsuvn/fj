@@ -321,7 +321,7 @@ public final class SystemKit {
      *
      * @return an immutable copy of {@link System#getProperties()}
      */
-    public static @Nonnull @Immutable Map<String, String> getProperties() {
+    public static @Nonnull @Immutable Map<@Nonnull String, @Nonnull String> getProperties() {
         return Collections.unmodifiableMap(
             Fj.as(new LinkedHashMap<>(System.getProperties()))
         );

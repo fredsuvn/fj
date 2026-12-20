@@ -21,8 +21,9 @@
  *
  * <h2>Name formatting</h2>
  * <p>
- * {@link NameFormatter} tokenizes names at case, digit and non-alphabetic transitions and formats them as camel case,
- * delimited names or file names; {@link NameMapper} converts between two formatters:
+ * {@link NameFormatter} formats names as camel case, delimited names or file names: camel case formatters split at
+ * case, digit and non-alphabetic transitions, delimiter formatters split on the delimiter, and file naming formatters
+ * split the base name and extension at the last dot. {@link NameMapper} converts between two formatters:
  *
  * <pre>{@code
  * String name = NameFormatter.lowerCamel().format("SomeName", NameFormatter.delimiter("-", true));

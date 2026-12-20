@@ -14,6 +14,8 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
 import java.text.ParsePosition;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
 
@@ -73,8 +75,10 @@ final class NumberBack {
             }
             if (char.class.equals(numType) || Character.class.equals(numType)) {
                 int i = Integer.parseInt(str.toString());
-                char c = (char) i;
-                return Fj.as(c);
+                if (i < 0 || i > Character.MAX_VALUE) {
+                    throw new IllegalArgumentException("Value out of char range: " + i);
+                }
+                return Fj.as((char) i);
             }
             if (int.class.equals(numType) || Integer.class.equals(numType)) {
                 return Fj.as(Integer.parseInt(str.toString()));
@@ -196,9 +200,16 @@ final class NumberBack {
     @SuppressWarnings("ClassCanBeRecord")
     private static final class NumberFormatterImpl implements NumberFormatter {
 
+        private static final @Nonnull List<@Nonnull Class<?>> INTEGRAL_TYPES = Arrays.asList(
+            byte.class, Byte.class, short.class, Short.class, char.class, Character.class,
+            int.class, Integer.class, long.class, Long.class, BigInteger.class
+        );
+
         private final @Nonnull Supplier<? extends @Nonnull NumberFormat> formatSupplier;
 
-        private NumberFormatterImpl(@Nonnull Supplier<? extends @Nonnull NumberFormat> formatSupplier) {
+        private NumberFormatterImpl(
+            @Nonnull @RetainedParam Supplier<? extends @Nonnull NumberFormat> formatSupplier
+        ) {
             this.formatSupplier = formatSupplier;
         }
 
@@ -216,7 +227,12 @@ final class NumberBack {
             @Nonnull CharSequence numStr, @Nonnull Class<T> numType
         ) throws NumberException {
             try {
-                return NumberBack.toNumber(parseNumber0(numStr), numType);
+                Number num = parseNumber0(numStr);
+                if (INTEGRAL_TYPES.contains(numType)) {
+                    BigInteger integer = new BigDecimal(num.toString()).toBigIntegerExact();
+                    return NumberBack.parse(integer.toString(), numType);
+                }
+                return NumberBack.toNumber(num, numType);
             } catch (Exception e) {
                 throw new NumberException(e);
             }

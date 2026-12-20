@@ -1,178 +1,183 @@
 package tests.core.base.string;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.base.exception.UnreachableCodeException;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import space.sunqian.fj.base.string.StringView;
 import space.sunqian.fj.collect.ArrayKit;
+
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class StringViewTest {
 
-    @Test
-    public void testViewContent() {
-        {
-            // multi-sequence view
-            String fullString = "0123456789";
-            assertViewContent(StringView.of(ArrayKit.list("012", "345", "678", "9")), fullString);
-            assertViewContent(StringView.of(ArrayKit.list("01", "23", "45", "67", "89")), fullString);
-            assertViewContent(StringView.of(ArrayKit.list(
-                "0", "1", "2", "3", "4", "5", "6", "7", "8", "9")), fullString);
-            assertViewContent(StringView.of(ArrayKit.list(
-                "0", "1", "2", "3", "", "4", "", "5", "", "6", "7", "8", "9")), fullString);
-            assertViewContent(StringView.of(ArrayKit.list(
-                "0", "1", "2", "3", "", "4", "", "5678", "", "", "9", "", "")), fullString);
-        }
-        {
-            // char array view
-            String fullString = "0123456789";
-            assertViewContent(StringView.of(fullString.toCharArray()), fullString);
-            char[] charArray = new char[fullString.length() + 2];
-            System.arraycopy(fullString.toCharArray(), 0, charArray, 1, fullString.length());
-            assertViewContent(StringView.of(charArray, 1, fullString.length() + 1), fullString);
-        }
+    private static final String FULL_STRING = "0123456789";
+    private static final StringView MULTI_VIEW = StringView.of("012", "345", "678", "9");
+    private static final StringView BOUNDS_VIEW = StringView.of("012", "345");
+    private static final StringView ARRAY_VIEW = StringView.of("012345".toCharArray());
+
+    @ParameterizedTest
+    @MethodSource("views")
+    public void testViewContent(StringView view, String expected) {
+        assertViewContent(view, expected);
     }
 
-    @Test
-    public void testEmptyAndBounds() {
+    private static Stream<Arguments> views() {
+        char[] charArray = new char[FULL_STRING.length() + 2];
+        System.arraycopy(FULL_STRING.toCharArray(), 0, charArray, 1, FULL_STRING.length());
+        return Stream.of(
+            Arguments.of(StringView.of(ArrayKit.list("012", "345", "678", "9")), FULL_STRING),
+            Arguments.of(StringView.of(ArrayKit.list("01", "23", "45", "67", "89")), FULL_STRING),
+            Arguments.of(StringView.of(ArrayKit.list(
+                "0", "1", "2", "3", "4", "5", "6", "7", "8", "9")), FULL_STRING),
+            Arguments.of(StringView.of(ArrayKit.list(
+                "0", "1", "2", "3", "", "4", "", "5", "", "6", "7", "8", "9")), FULL_STRING),
+            Arguments.of(StringView.of(ArrayKit.list(
+                "0", "1", "2", "3", "", "4", "", "5678", "", "", "9", "", "")), FULL_STRING),
+            Arguments.of(StringView.of(FULL_STRING.toCharArray()), FULL_STRING),
+            Arguments.of(StringView.of(charArray, 1, FULL_STRING.length() + 1), FULL_STRING)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("emptySubsequences")
+    public void testEmptySubsequence(StringView view, int start, int end) {
+        CharSequence sub = view.subSequence(start, end);
+        assertEquals("", sub.toString());
+        assertEquals(0, sub.length());
+    }
+
+    private static Stream<Arguments> emptySubsequences() {
+        return Stream.of(
+            Arguments.of(MULTI_VIEW, FULL_STRING.length(), FULL_STRING.length()),
+            Arguments.of(MULTI_VIEW, 0, 0),
+            Arguments.of(MULTI_VIEW, 4, 4),
+            Arguments.of(StringView.of("abc".toCharArray()), 3, 3)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("emptyViews")
+    public void testEmptyView(StringView view) {
         {
-            // empty subsequences
-            String fullString = "0123456789";
-            StringView view = StringView.of("012", "345", "678", "9");
-            CharSequence end = view.subSequence(fullString.length(), fullString.length());
-            assertEquals("", end.toString());
-            assertEquals(0, end.length());
+            // empty content
+            assertEquals(0, view.length());
+            assertEquals("", view.toString());
             assertEquals("", view.subSequence(0, 0).toString());
-            assertEquals("", view.subSequence(4, 4).toString());
-
-            StringView arrayView = StringView.of("abc".toCharArray());
-            assertEquals("", arrayView.subSequence(3, 3).toString());
         }
         {
-            // empty views
-            {
-                // no sources
-                StringView view = StringView.of();
-                assertEquals(0, view.length());
-                assertEquals("", view.toString());
-                assertEquals("", view.subSequence(0, 0).toString());
-                assertThrows(IndexOutOfBoundsException.class, () -> view.charAt(0));
-                assertThrows(IndexOutOfBoundsException.class, () -> view.subSequence(0, 1));
-            }
-            {
-                // empty string source
-                StringView view = StringView.of("");
-                assertEquals(0, view.length());
-                assertEquals("", view.toString());
-                assertEquals("", view.subSequence(0, 0).toString());
-                assertThrows(IndexOutOfBoundsException.class, () -> view.charAt(0));
-            }
-            {
-                // empty char array source
-                StringView view = StringView.of(new char[0]);
-                assertEquals(0, view.length());
-                assertEquals("", view.toString());
-                assertEquals("", view.subSequence(0, 0).toString());
-                assertThrows(IndexOutOfBoundsException.class, () -> view.charAt(0));
-            }
-            {
-                // multiple empty string sources
-                StringView view = StringView.of("", "");
-                assertEquals(0, view.length());
-                assertEquals("", view.toString());
-                assertEquals("", view.subSequence(0, 0).toString());
-                assertThrows(IndexOutOfBoundsException.class, () -> view.subSequence(0, 1));
-            }
+            // out-of-bounds access is rejected
+            assertThrows(IndexOutOfBoundsException.class, () -> view.charAt(0));
+            assertThrows(IndexOutOfBoundsException.class, () -> view.subSequence(0, 1));
         }
-        {
-            // bounds checks
-            StringView view = StringView.of("012", "345");
-            assertThrows(IndexOutOfBoundsException.class, () -> view.charAt(-1));
-            assertThrows(IndexOutOfBoundsException.class, () -> view.charAt(6));
-            assertThrows(IndexOutOfBoundsException.class, () -> view.subSequence(-1, 5));
-            assertThrows(IndexOutOfBoundsException.class, () -> view.subSequence(0, 7));
-            assertThrows(IndexOutOfBoundsException.class, () -> view.subSequence(4, 3));
-            assertThrows(IndexOutOfBoundsException.class, () -> view.subSequence(7, 7));
+    }
 
-            StringView arrayView = StringView.of("012345".toCharArray());
-            assertThrows(IndexOutOfBoundsException.class, () -> arrayView.charAt(-1));
-            assertThrows(IndexOutOfBoundsException.class, () -> arrayView.charAt(6));
-            assertThrows(IndexOutOfBoundsException.class, () -> arrayView.subSequence(-1, 2));
-            assertThrows(IndexOutOfBoundsException.class, () -> arrayView.subSequence(0, 7));
-            assertThrows(IndexOutOfBoundsException.class, () -> arrayView.subSequence(3, 2));
-        }
+    private static Stream<StringView> emptyViews() {
+        return Stream.of(
+            StringView.of(),
+            StringView.of(""),
+            StringView.of(new char[0]),
+            StringView.of("", "")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("outOfBoundsChars")
+    public void testCharAtRejectsOutOfBounds(StringView view, int index) {
+        assertThrows(IndexOutOfBoundsException.class, () -> view.charAt(index));
+    }
+
+    private static Stream<Arguments> outOfBoundsChars() {
+        return Stream.of(
+            Arguments.of(BOUNDS_VIEW, -1),
+            Arguments.of(BOUNDS_VIEW, 6),
+            Arguments.of(ARRAY_VIEW, -1),
+            Arguments.of(ARRAY_VIEW, 6)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("outOfBoundsSubSequences")
+    public void testSubSequenceRejectsOutOfBounds(StringView view, int start, int end) {
+        assertThrows(IndexOutOfBoundsException.class, () -> view.subSequence(start, end));
+    }
+
+    private static Stream<Arguments> outOfBoundsSubSequences() {
+        return Stream.of(
+            Arguments.of(BOUNDS_VIEW, -1, 5),
+            Arguments.of(BOUNDS_VIEW, 0, 7),
+            Arguments.of(BOUNDS_VIEW, 4, 3),
+            Arguments.of(BOUNDS_VIEW, 7, 7),
+            Arguments.of(ARRAY_VIEW, -1, 2),
+            Arguments.of(ARRAY_VIEW, 0, 7),
+            Arguments.of(ARRAY_VIEW, 3, 2)
+        );
     }
 
     @Test
-    public void testMutableSources() {
-        {
-            // mutable CharSequence length
-            StringBuilder middle = new StringBuilder("cd");
-            StringView view = StringView.of("ab", middle, "ef");
-            assertEquals(6, view.length());
-            assertEquals("abcdef", view.toString());
-            assertEquals('d', view.charAt(3));
+    public void testMutableCharSequenceSource() {
+        StringBuilder middle = new StringBuilder("cd");
+        StringView view = StringView.of("ab", middle, "ef");
+        assertEquals(6, view.length());
+        assertEquals("abcdef", view.toString());
+        assertEquals('d', view.charAt(3));
 
-            middle.append("XY");
-            assertEquals(8, view.length());
-            assertEquals("abcdXYef", view.toString());
-            assertEquals('X', view.charAt(4));
-            assertEquals('e', view.charAt(6));
-            assertEquals("XYe", view.subSequence(4, 7).toString());
+        middle.append("XY");
+        assertEquals(8, view.length());
+        assertEquals("abcdXYef", view.toString());
+        assertEquals('X', view.charAt(4));
+        assertEquals('e', view.charAt(6));
+        assertEquals("XYe", view.subSequence(4, 7).toString());
 
-            middle.setLength(0);
-            assertEquals(4, view.length());
-            assertEquals("abef", view.toString());
-            assertEquals("e", view.subSequence(2, 3).toString());
-            assertEquals("", view.subSequence(2, 2).toString());
-            assertThrows(IndexOutOfBoundsException.class, () -> view.charAt(4));
-        }
-        {
-            // mutable char array
-            char[] chars = {'a', 'b', 'c', 'd'};
-            StringView view = StringView.of(chars, 1, 3);
-            assertEquals("bc", view.toString());
-            chars[1] = 'X';
-            chars[2] = 'Y';
-            assertEquals("XY", view.toString());
-            assertEquals('X', view.charAt(0));
-            CharSequence suffix = view.subSequence(1, 2);
-            chars[2] = 'Z';
-            assertEquals("Z", suffix.toString());
-        }
-        {
-            // source shrinks during charAt lookup
-            CharSequence shrinking = new CharSequence() {
-
-                private int lengthCalls;
-
-                @Override
-                public int length() {
-                    return lengthCalls++ == 0 ? 1 : 0;
-                }
-
-                @Override
-                public char charAt(int index) {
-                    return 'a';
-                }
-
-                @Override
-                public CharSequence subSequence(int start, int end) {
-                    return "";
-                }
-
-                @Override
-                public String toString() {
-                    return "a";
-                }
-            };
-            StringView view = StringView.of(shrinking);
-            assertThrows(UnreachableCodeException.class, () -> view.charAt(0));
-        }
+        middle.setLength(0);
+        assertEquals(4, view.length());
+        assertEquals("abef", view.toString());
+        assertEquals("e", view.subSequence(2, 3).toString());
+        assertEquals("", view.subSequence(2, 2).toString());
+        assertThrows(IndexOutOfBoundsException.class, () -> view.charAt(4));
     }
 
-    private void assertViewContent(StringView view, String expected) {
+    @Test
+    public void testMutableCharArraySource() {
+        char[] chars = {'a', 'b', 'c', 'd'};
+        StringView view = StringView.of(chars, 1, 3);
+        assertEquals("bc", view.toString());
+
+        chars[1] = 'X';
+        chars[2] = 'Y';
+        assertEquals("XY", view.toString());
+        assertEquals('X', view.charAt(0));
+
+        CharSequence suffix = view.subSequence(1, 2);
+        chars[2] = 'Z';
+        assertEquals("Z", suffix.toString());
+    }
+
+    @Test
+    public void testSourceLengthChanges() {
+        StringBuilder source = new StringBuilder("abc");
+        StringView view = StringView.of(source);
+        assertEquals(3, view.length());
+        assertEquals("abc", view.toString());
+
+        source.append("de");
+        assertEquals(5, view.length());
+        assertEquals('e', view.charAt(4));
+
+        source.insert(0, "z");
+        assertEquals(6, view.length());
+        assertEquals("zabcde", view.toString());
+        assertEquals("zab", view.subSequence(0, 3).toString());
+
+        source.delete(2, 5);
+        assertEquals(3, view.length());
+        assertEquals("zae", view.toString());
+    }
+
+    private static void assertViewContent(StringView view, String expected) {
         assertEquals(expected.length(), view.length());
         assertEquals(expected, view.toString());
         for (int i = 0; i < expected.length(); i++) {

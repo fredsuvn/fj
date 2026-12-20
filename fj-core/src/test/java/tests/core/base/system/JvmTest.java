@@ -1,7 +1,10 @@
 package tests.core.base.system;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.Fj;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.opentest4j.AssertionFailedError;
 import space.sunqian.fj.asm.ClassReader;
 import space.sunqian.fj.asm.ClassVisitor;
 import space.sunqian.fj.asm.FieldVisitor;
@@ -15,6 +18,7 @@ import space.sunqian.fj.reflect.TypeKit;
 import tests.core.reflect.TypeTest;
 
 import java.io.Serializable;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.Method;
@@ -23,12 +27,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.RandomAccess;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static internal.test.FjTester.invokeThrows;
 import static internal.test.FjTester.printFor;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -36,51 +41,75 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class JvmTest {
 
+    private static final RuntimeException CAUSE = new RuntimeException("cause");
+    private static final SignatureParser DS_PARSER = signatureParserOf(DS.class);
+    private static final SignatureParser ODS_PARSER = signatureParserOf(ODS.class);
+    private static final Method TO_PRIMITIVE_DESCRIPTOR =
+        declaredMethod(JvmKit.class, "toPrimitiveDescriptor", Class.class);
+
     @Test
-    public void testJavaVersion() {
+    public void testJvmDescription() {
         printFor("JVM description", JvmKit.jvmDescription());
-        printFor("JDK major version", JvmKit.javaMajorVersion());
-        assertEquals(8, JvmKit.javaMajorVersion("1.8.0_452"));
-        assertEquals(25, JvmKit.javaMajorVersion("25"));
-        assertEquals(25, JvmKit.javaMajorVersion("25.0.0-ea"));
-        assertEquals(17, JvmKit.javaMajorVersion("17-ea"));
-        assertEquals(21, JvmKit.javaMajorVersion("21-preview"));
-        assertEquals(8, JvmKit.javaMajorVersion("1.8"));
-        assertEquals(8, JvmKit.javaMajorVersion("1.8-ea"));
-        assertEquals(-1, JvmKit.javaMajorVersion("1.ea"));
     }
 
     @Test
-    public void testGenericMethodSignature() throws Exception {
-        Method unusedTypeParameter = JvmTest.class.getDeclaredMethod("genericMethodWithoutParameters");
-        assertTrue(JvmKit.needSignature(unusedTypeParameter));
-        assertEquals("<T:Ljava/lang/Object;>()V", JvmKit.toSignature(unusedTypeParameter));
+    public void testCurrentJavaMajorVersion() {
+        printFor("JDK major version", JvmKit.javaMajorVersion());
+    }
 
-        Method genericThrows = JvmTest.class.getDeclaredMethod("genericMethodThrowsException");
-        assertTrue(JvmKit.needSignature(genericThrows));
-        assertEquals("<E:Ljava/lang/Exception;>()V^TE;", JvmKit.toSignature(genericThrows));
+    @ParameterizedTest
+    @MethodSource("javaMajorVersions")
+    public void testJavaMajorVersion(String version, int expected) {
+        assertEquals(expected, JvmKit.javaMajorVersion(version));
+    }
 
-        Method typeParameterWithCheckedException =
-            JvmTest.class.getDeclaredMethod("genericMethodWithCheckedException");
-        assertTrue(JvmKit.needSignature(typeParameterWithCheckedException));
-        assertEquals("<T:Ljava/lang/Object;>()V", JvmKit.toSignature(typeParameterWithCheckedException));
-
-        Method genericThrowsWithCheckedException =
-            JvmTest.class.getDeclaredMethod("genericMethodThrowsCheckedException");
-        assertTrue(JvmKit.needSignature(genericThrowsWithCheckedException));
-        assertEquals(
-            "<E:Ljava/lang/Exception;>()V^TE;^Ljava/io/IOException;",
-            JvmKit.toSignature(genericThrowsWithCheckedException)
+    private static Stream<Arguments> javaMajorVersions() {
+        return Stream.of(
+            Arguments.of("1.8.0_452", 8),
+            Arguments.of("25", 25),
+            Arguments.of("25.0.0-ea", 25),
+            Arguments.of("17-ea", 17),
+            Arguments.of("21-preview", 21),
+            Arguments.of("1.8", 8),
+            Arguments.of("1.8-ea", 8),
+            Arguments.of("1.ea", -1)
         );
+    }
 
-        Method classTypeVariableThrows =
-            GenericExceptionHolder.class.getDeclaredMethod("throwsClassTypeVariable");
-        assertTrue(JvmKit.needSignature(classTypeVariableThrows));
-        assertEquals("()V^TE;", JvmKit.toSignature(classTypeVariableThrows));
+    @ParameterizedTest
+    @MethodSource("genericMethodSignatures")
+    public void testGenericMethodSignature(Method method, String expected) {
+        assertEquals(expected != null, JvmKit.needSignature(method));
+        assertEquals(expected, JvmKit.toSignature(method));
+    }
 
-        Method checkedExceptionMethod = JvmTest.class.getDeclaredMethod("checkedExceptionMethod");
-        assertFalse(JvmKit.needSignature(checkedExceptionMethod));
-        assertNull(JvmKit.toSignature(checkedExceptionMethod));
+    private static Stream<Arguments> genericMethodSignatures() {
+        return Stream.of(
+            Arguments.of(
+                declaredMethod(JvmTest.class, "genericMethodWithoutParameters"),
+                "<T:Ljava/lang/Object;>()V"
+            ),
+            Arguments.of(
+                declaredMethod(JvmTest.class, "genericMethodThrowsException"),
+                "<E:Ljava/lang/Exception;>()V^TE;"
+            ),
+            Arguments.of(
+                declaredMethod(JvmTest.class, "genericMethodWithCheckedException"),
+                "<T:Ljava/lang/Object;>()V"
+            ),
+            Arguments.of(
+                declaredMethod(JvmTest.class, "genericMethodThrowsCheckedException"),
+                "<E:Ljava/lang/Exception;>()V^TE;^Ljava/io/IOException;"
+            ),
+            Arguments.of(
+                declaredMethod(GenericExceptionHolder.class, "throwsClassTypeVariable"),
+                "()V^TE;"
+            ),
+            Arguments.of(
+                declaredMethod(JvmTest.class, "checkedExceptionMethod"),
+                (String) null
+            )
+        );
     }
 
     private static class GenericExceptionHolder<E extends Exception> {
@@ -105,368 +134,401 @@ public class JvmTest {
         throws E, java.io.IOException {
     }
 
+    @ParameterizedTest
+    @MethodSource("internalNames")
+    public void testInternalName(Class<?> cls, String expected) {
+        assertEquals(expected, JvmKit.toInternalName(cls));
+    }
+
+    private static Stream<Arguments> internalNames() {
+        return Stream.<Class<?>>of(
+            boolean.class,
+            byte.class,
+            short.class,
+            char.class,
+            int.class,
+            long.class,
+            float.class,
+            double.class,
+            void.class,
+            Object.class,
+            Object[].class,
+            Object[][].class,
+            String.class,
+            String[].class,
+            String[][].class,
+            JvmTest.class,
+            JvmTest[].class,
+            JvmTest[][].class
+        ).map(cls -> Arguments.of(cls, asmInternalName(cls)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("classDescriptors")
+    public void testClassDescriptor(Class<?> cls, String expected) {
+        assertEquals(expected, JvmKit.toDescriptor(cls));
+    }
+
+    private static Stream<Arguments> classDescriptors() {
+        return Stream.<Class<?>>of(
+            boolean.class,
+            byte.class,
+            short.class,
+            char.class,
+            int.class,
+            long.class,
+            float.class,
+            double.class,
+            void.class,
+            boolean[].class,
+            boolean[][].class,
+            Object.class,
+            Object[].class,
+            Object[][].class,
+            String.class,
+            String[].class,
+            String[][].class,
+            Integer.class
+        ).map(cls -> Arguments.of(cls, asmDescriptor(cls)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("fieldDescriptors")
+    public void testFieldDescriptor(Field field, String expected) {
+        assertEquals(expected, JvmKit.toDescriptor(field.getGenericType()));
+    }
+
+    private static Stream<Arguments> fieldDescriptors() {
+        return Stream.concat(
+            fieldNames(DS.fieldNum).map(name ->
+                Arguments.of(field(DS.class, name), DS_PARSER.fieldDescriptor(name))),
+            fieldNames(ODS.fieldNum).map(name ->
+                Arguments.of(field(ODS.class, name), ODS_PARSER.fieldDescriptor(name)))
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("methodDescriptors")
+    public void testMethodDescriptor(Method method, String expected) {
+        assertEquals(expected, JvmKit.toDescriptor(method));
+    }
+
+    private static Stream<Arguments> methodDescriptors() {
+        return Stream.concat(
+            methodNames(DS.methodNum).map(name ->
+                Arguments.of(declaredMethodByName(DS.class, name), DS_PARSER.methodDescriptor(name))),
+            methodNames(ODS.methodNum).map(name ->
+                Arguments.of(declaredMethodByName(ODS.class, name), ODS_PARSER.methodDescriptor(name)))
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("constructorDescriptors")
+    public void testConstructorDescriptor(Constructor<?> constructor, String expected) {
+        assertEquals(expected, JvmKit.toDescriptor(constructor));
+        assertTrue(DS_PARSER.hasConstructorDescriptor(expected));
+    }
+
+    private static Stream<Arguments> constructorDescriptors() {
+        return Stream.of(
+            Arguments.of(constructor(DS.class), "()V"),
+            Arguments.of(
+                constructor(DS.class, String.class),
+                "(Ljava/lang/String;)V"
+            ),
+            Arguments.of(
+                constructor(DS.class, String.class, List.class),
+                "(Ljava/lang/String;Ljava/util/List;)V"
+            ),
+            Arguments.of(
+                constructor(DS.class, String.class, List.class, Map.class),
+                "(Ljava/lang/String;Ljava/util/List;Ljava/util/Map;)V"
+            ),
+            Arguments.of(
+                constructor(DS.class, String.class, String.class, Integer.class),
+                "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)V"
+            )
+        );
+    }
+
     @Test
-    public void testInternalName() throws Exception {
-        assertEquals(JvmKit.toInternalName(boolean.class), asmInternalName(boolean.class));
-        assertEquals(JvmKit.toInternalName(byte.class), asmInternalName(byte.class));
-        assertEquals(JvmKit.toInternalName(short.class), asmInternalName(short.class));
-        assertEquals(JvmKit.toInternalName(char.class), asmInternalName(char.class));
-        assertEquals(JvmKit.toInternalName(int.class), asmInternalName(int.class));
-        assertEquals(JvmKit.toInternalName(long.class), asmInternalName(long.class));
-        assertEquals(JvmKit.toInternalName(float.class), asmInternalName(float.class));
-        assertEquals(JvmKit.toInternalName(double.class), asmInternalName(double.class));
-        assertEquals(JvmKit.toInternalName(void.class), asmInternalName(void.class));
-        assertEquals(JvmKit.toInternalName(Object.class), asmInternalName(Object.class));
-        assertEquals(JvmKit.toInternalName(Object[].class), asmInternalName(Object[].class));
-        assertEquals(JvmKit.toInternalName(Object[][].class), asmInternalName(Object[][].class));
-        assertEquals(JvmKit.toInternalName(String.class), asmInternalName(String.class));
-        assertEquals(JvmKit.toInternalName(String[].class), asmInternalName(String[].class));
-        assertEquals(JvmKit.toInternalName(String[][].class), asmInternalName(String[][].class));
-        assertEquals(JvmKit.toInternalName(JvmTest.class), asmInternalName(JvmTest.class));
-        assertEquals(JvmKit.toInternalName(JvmTest[].class), asmInternalName(JvmTest[].class));
-        assertEquals(JvmKit.toInternalName(JvmTest[][].class), asmInternalName(JvmTest[][].class));
-    }
-
-    private String asmInternalName(Class<?> cls) {
-        return Type.getInternalName(cls);
-    }
-
-    @Test
-    public void testDescriptor() throws Exception {
-        testClassDescriptor();
-        testFieldDescriptor();
-        testMethodDescriptor();
-        testConstructorDescriptor();
-        testInnerClassDescriptor();
-        testDescriptorException();
-    }
-
-    private void testClassDescriptor() {
-        // class:
-        assertEquals(JvmKit.toDescriptor(boolean.class), asmDescriptor(boolean.class));
-        assertEquals(JvmKit.toDescriptor(byte.class), asmDescriptor(byte.class));
-        assertEquals(JvmKit.toDescriptor(short.class), asmDescriptor(short.class));
-        assertEquals(JvmKit.toDescriptor(char.class), asmDescriptor(char.class));
-        assertEquals(JvmKit.toDescriptor(int.class), asmDescriptor(int.class));
-        assertEquals(JvmKit.toDescriptor(long.class), asmDescriptor(long.class));
-        assertEquals(JvmKit.toDescriptor(float.class), asmDescriptor(float.class));
-        assertEquals(JvmKit.toDescriptor(double.class), asmDescriptor(double.class));
-        assertEquals(JvmKit.toDescriptor(void.class), asmDescriptor(void.class));
-        assertEquals(JvmKit.toDescriptor(boolean[].class), asmDescriptor(boolean[].class));
-        assertEquals(JvmKit.toDescriptor(boolean[][].class), asmDescriptor(boolean[][].class));
-        assertEquals(JvmKit.toDescriptor(Object.class), asmDescriptor(Object.class));
-        assertEquals(JvmKit.toDescriptor(Object[].class), asmDescriptor(Object[].class));
-        assertEquals(JvmKit.toDescriptor(Object[][].class), asmDescriptor(Object[][].class));
-        assertEquals(JvmKit.toDescriptor(String.class), asmDescriptor(String.class));
-        assertEquals(JvmKit.toDescriptor(String[].class), asmDescriptor(String[].class));
-        assertEquals(JvmKit.toDescriptor(String[][].class), asmDescriptor(String[][].class));
-        assertEquals(JvmKit.toDescriptor(Integer.class), asmDescriptor(Integer.class));
-    }
-
-    private void testFieldDescriptor() throws Exception {
-        // fields
-        SignatureParser signatureParser = signatureParser(DS.class);
-        for (int i = 1; i <= DS.fieldNum; i++) {
-            String fieldName = "f" + i;
-            Field field = DS.class.getDeclaredField(fieldName);
-            String testDesc = JvmKit.toDescriptor(field.getGenericType());
-            String asmDesc = signatureParser.fieldDescriptor(fieldName);
-            assertEquals(testDesc, asmDesc);
-        }
-    }
-
-    private void testMethodDescriptor() throws Exception {
-        // method:
-        List<Method> methods = Fj.list(DS.class.getDeclaredMethods());
-        for (int i = 1; i <= DS.methodNum; i++) {
-            String methodName = "m" + i;
-            Method method = methods.stream().filter(m -> m.getName().equals(methodName)).findFirst().get();
-            String testDesc = JvmKit.toDescriptor(method);
-            String asmDesc = signatureParser(DS.class).methodDescriptor(methodName);
-            assertEquals(testDesc, asmDesc);
-        }
-    }
-
-    private void testConstructorDescriptor() throws Exception {
-        // constructor:
-        SignatureParser signatureParser = signatureParser(DS.class);
-        assertTrue(signatureParser.hasConstructorDescriptor(
-            JvmKit.toDescriptor(DS.class.getDeclaredConstructor())
-        ));
-        assertTrue(signatureParser.hasConstructorDescriptor(
-            JvmKit.toDescriptor(DS.class.getDeclaredConstructor(String.class))
-        ));
-        assertTrue(signatureParser.hasConstructorDescriptor(
-            JvmKit.toDescriptor(DS.class.getDeclaredConstructor(String.class, List.class))
-        ));
-        assertTrue(signatureParser.hasConstructorDescriptor(
-            JvmKit.toDescriptor(DS.class.getDeclaredConstructor(String.class, List.class, Map.class))
-        ));
-        assertTrue(signatureParser.hasConstructorDescriptor(
-            JvmKit.toDescriptor(DS.class.getDeclaredConstructor(String.class, String.class, Integer.class))
-        ));
-    }
-
-    private void testInnerClassDescriptor() throws Exception {
-        // inner class
-        // fields
-        SignatureParser signatureParser = signatureParser(ODS.class);
-        for (int i = 1; i <= ODS.fieldNum; i++) {
-            String fieldName = "f" + i;
-            Field field = ODS.class.getDeclaredField(fieldName);
-            String testDesc = JvmKit.toDescriptor(field.getGenericType());
-            String asmDesc = signatureParser.fieldDescriptor(fieldName);
-            assertEquals(testDesc, asmDesc);
-        }
-        // method:
-        List<Method> methods = Fj.list(ODS.class.getDeclaredMethods());
-        for (int i = 1; i <= ODS.methodNum; i++) {
-            String methodName = "m" + i;
-            Method method = methods.stream().filter(m -> m.getName().equals(methodName)).findFirst().get();
-            String testDesc = JvmKit.toDescriptor(method);
-            String asmDesc = signatureParser.methodDescriptor(methodName);
-            assertEquals(testDesc, asmDesc);
-        }
-    }
-
-    private void testDescriptorException() throws Exception {
-        // exception
+    public void testToDescriptorRejectsUnknownType() {
         assertThrows(JvmException.class, () -> JvmKit.toDescriptor(TypeKit.upperWildcard(String.class)));
-        Method toPrimitiveDescriptor = JvmKit.class.getDeclaredMethod("toPrimitiveDescriptor", Class.class);
-        invokeThrows(UnknownPrimitiveTypeException.class, toPrimitiveDescriptor, null, Object.class);
-    }
-
-    private String asmDescriptor(Class<?> cls) {
-        return Type.getDescriptor(cls);
     }
 
     @Test
-    public void testSignature() throws Exception {
-        testClassSignature();
-        testGenericClassSignature();
-        testComplexClassSignature();
-        testInterfaceSignature();
-        testFieldDescriptorSignature();
-        testMethodSignature();
-        testConstructorSignature();
-        testInnerClassSignature();
-        testSignatureException();
+    public void testToPrimitiveDescriptorRejectsUnknownPrimitive() {
+        invokeThrows(UnknownPrimitiveTypeException.class, TO_PRIMITIVE_DESCRIPTOR, null, Object.class);
     }
 
-    private void testClassSignature() throws Exception {
-        abstract class A {
-        }
-        abstract class B extends Number {
-        }
-        abstract class C implements List {
-        }
-        abstract class D implements List<String> {
-        }
-        abstract class E extends Number implements List<String> {
-        }
-        abstract class F extends Number implements Map<String, String>, Serializable, RandomAccess {
-        }
-        SignatureParser a = signatureParser(A.class);
-        assertEquals(JvmKit.toSignature(A.class), a.classSignature());
-        SignatureParser b = signatureParser(B.class);
-        assertEquals(JvmKit.toSignature(B.class), b.classSignature());
-        SignatureParser c = signatureParser(C.class);
-        assertEquals(JvmKit.toSignature(C.class), c.classSignature());
-        SignatureParser d = signatureParser(D.class);
-        assertEquals(JvmKit.toSignature(D.class), d.classSignature());
-        SignatureParser e = signatureParser(E.class);
-        assertEquals(JvmKit.toSignature(E.class), e.classSignature());
-        SignatureParser f = signatureParser(F.class);
-        assertEquals(JvmKit.toSignature(F.class), f.classSignature());
+    @ParameterizedTest
+    @MethodSource("classSignatures")
+    public void testClassSignature(Class<?> cls, String expected) {
+        assertEquals(expected, JvmKit.toSignature(cls));
     }
 
-    private void testGenericClassSignature() throws Exception {
-        abstract class A<T> {
-        }
-        abstract class B<T extends String> {
-        }
-        abstract class C<T extends String & Serializable> {
-        }
-        abstract class D<T extends CharSequence & Serializable> {
-        }
-        abstract class E<T extends CharSequence & Serializable, U extends T> {
-        }
-        abstract class F<T extends CharSequence & Serializable & RandomAccess, U extends T, W> {
-        }
-        SignatureParser a = signatureParser(A.class);
-        assertEquals(JvmKit.toSignature(A.class), a.classSignature());
-        SignatureParser b = signatureParser(B.class);
-        assertEquals(JvmKit.toSignature(B.class), b.classSignature());
-        SignatureParser c = signatureParser(C.class);
-        assertEquals(JvmKit.toSignature(C.class), c.classSignature());
-        SignatureParser d = signatureParser(D.class);
-        assertEquals(JvmKit.toSignature(D.class), d.classSignature());
-        SignatureParser e = signatureParser(E.class);
-        assertEquals(JvmKit.toSignature(E.class), e.classSignature());
-        SignatureParser f = signatureParser(F.class);
-        assertEquals(JvmKit.toSignature(F.class), f.classSignature());
+    private static Stream<Arguments> classSignatures() {
+        return Stream.<Class<?>>of(
+            PlainClassA.class,
+            PlainClassB.class,
+            PlainClassC.class,
+            PlainClassD.class,
+            PlainClassE.class,
+            PlainClassF.class,
+            GenericClassA.class,
+            GenericClassB.class,
+            GenericClassC.class,
+            GenericClassD.class,
+            GenericClassE.class,
+            GenericClassF.class,
+            ComplexClassA.class,
+            ComplexClassC.class,
+            Inter.class
+        ).map(cls -> Arguments.of(cls, asmClassSignature(cls)));
     }
 
-    private void testComplexClassSignature() throws Exception {
-        abstract class A<T extends CharSequence & Serializable & RandomAccess, U extends T, W>
-            extends Number implements Map<String, String>, Serializable, RandomAccess {
-        }
-        abstract class B<T> {
-        }
-        abstract class C extends B<String> {
-        }
-        SignatureParser a = signatureParser(A.class);
-        assertEquals(JvmKit.toSignature(A.class), a.classSignature());
-        SignatureParser c = signatureParser(C.class);
-        assertEquals(JvmKit.toSignature(C.class), c.classSignature());
+    private static abstract class PlainClassA {
     }
 
-    private void testInterfaceSignature() throws Exception {
-        // for Inter
-        SignatureParser a = signatureParser(Inter.class);
-        assertEquals(JvmKit.toSignature(Inter.class), a.classSignature());
+    private static abstract class PlainClassB extends Number {
     }
 
-    private void testFieldDescriptorSignature() throws Exception {
-        // for DS: fields
-        SignatureParser signatureParser = signatureParser(DS.class);
-        for (int i = 1; i <= DS.fieldNum; i++) {
-            String fieldName = "f" + i;
-            Field field = DS.class.getDeclaredField(fieldName);
-            String testSig = JvmKit.toSignature(field);
-            String asmSig = signatureParser.fieldSignature(fieldName);
-            assertEquals(testSig, asmSig);
-        }
+    private static abstract class PlainClassC implements List {
     }
 
-    private void testMethodSignature() throws Exception {
-        // for DS: method
-        List<Method> methods = Fj.list(DS.class.getDeclaredMethods());
-        for (int i = 1; i <= DS.methodNum; i++) {
-            String methodName = "m" + i;
-            Method method = methods.stream().filter(m -> m.getName().equals(methodName)).findFirst().get();
-            String testSig = JvmKit.toSignature(method);
-            String asmSig = signatureParser(DS.class).methodSignature(methodName);
-            assertEquals(testSig, asmSig);
-        }
+    private static abstract class PlainClassD implements List<String> {
     }
 
-    private void testConstructorSignature() throws Exception {
-        // for DS: constructor
-        SignatureParser signatureParser = signatureParser(DS.class);
-        assertEquals(
-            JvmKit.toSignature(DS.class.getDeclaredConstructor()),
-            signatureParser.constructorSignature(JvmKit.toDescriptor(DS.class.getDeclaredConstructor()))
-        );
-        assertEquals(
-            JvmKit.toSignature(DS.class.getDeclaredConstructor(String.class)),
-            signatureParser.constructorSignature(
-                JvmKit.toDescriptor(DS.class.getDeclaredConstructor(String.class))
-            )
-        );
-        assertEquals(
-            JvmKit.toSignature(DS.class.getDeclaredConstructor(String.class, List.class)),
-            signatureParser.constructorSignature(
-                JvmKit.toDescriptor(DS.class.getDeclaredConstructor(String.class, List.class))
-            )
-        );
-        assertEquals(
-            JvmKit.toSignature(DS.class.getDeclaredConstructor(String.class, List.class, Map.class)),
-            signatureParser.constructorSignature(
-                JvmKit.toDescriptor(DS.class.getDeclaredConstructor(String.class, List.class, Map.class))
-            )
-        );
-        assertEquals(
-            JvmKit.toSignature(DS.class.getDeclaredConstructor(String.class, String.class, Integer.class)),
-            signatureParser.constructorSignature(
-                JvmKit.toDescriptor(DS.class.getDeclaredConstructor(String.class, String.class, Integer.class))
-            )
+    private static abstract class PlainClassE extends Number implements List<String> {
+    }
+
+    private static abstract class PlainClassF extends Number
+        implements Map<String, String>, Serializable, RandomAccess {
+    }
+
+    private static abstract class GenericClassA<T> {
+    }
+
+    private static abstract class GenericClassB<T extends String> {
+    }
+
+    private static abstract class GenericClassC<T extends String & Serializable> {
+    }
+
+    private static abstract class GenericClassD<T extends CharSequence & Serializable> {
+    }
+
+    private static abstract class GenericClassE<T extends CharSequence & Serializable, U extends T> {
+    }
+
+    private static abstract class GenericClassF<
+        T extends CharSequence & Serializable & RandomAccess,
+        U extends T,
+        W
+        > {
+    }
+
+    private static abstract class ComplexClassA<
+        T extends CharSequence & Serializable & RandomAccess,
+        U extends T,
+        W
+        > extends Number implements Map<String, String>, Serializable, RandomAccess {
+    }
+
+    private static abstract class ComplexClassB<T> {
+    }
+
+    private static abstract class ComplexClassC extends ComplexClassB<String> {
+    }
+
+    @ParameterizedTest
+    @MethodSource("fieldSignatures")
+    public void testFieldSignature(Field field, String expected) {
+        assertEquals(expected, JvmKit.toSignature(field));
+    }
+
+    private static Stream<Arguments> fieldSignatures() {
+        return Stream.concat(
+            fieldNames(DS.fieldNum).map(name ->
+                Arguments.of(field(DS.class, name), DS_PARSER.fieldSignature(name))),
+            fieldNames(ODS.fieldNum).map(name ->
+                Arguments.of(field(ODS.class, name), ODS_PARSER.fieldSignature(name)))
         );
     }
 
-    private void testInnerClassSignature() throws Exception {
-        // inner class
-        // fields
-        SignatureParser signatureParser = signatureParser(ODS.class);
-        for (int i = 1; i <= ODS.fieldNum; i++) {
-            String fieldName = "f" + i;
-            Field field = ODS.class.getDeclaredField(fieldName);
-            String testSig = JvmKit.toSignature(field);
-            String asmSig = signatureParser.fieldSignature(fieldName);
-            assertEquals(testSig, asmSig);
-        }
-        // method:
-        List<Method> methods = Fj.list(ODS.class.getDeclaredMethods());
-        for (int i = 1; i <= ODS.methodNum; i++) {
-            String methodName = "m" + i;
-            Method method = methods.stream().filter(m -> m.getName().equals(methodName)).findFirst().get();
-            String testSig = JvmKit.toSignature(method);
-            String asmSig = signatureParser.methodSignature(methodName);
-            assertEquals(testSig, asmSig);
-        }
+    @ParameterizedTest
+    @MethodSource("methodSignatures")
+    public void testMethodSignature(Method method, String expected) {
+        assertEquals(expected, JvmKit.toSignature(method));
     }
 
-    private void testSignatureException() {
-        // exception
+    private static Stream<Arguments> methodSignatures() {
+        return Stream.concat(
+            methodNames(DS.methodNum).map(name ->
+                Arguments.of(declaredMethodByName(DS.class, name), DS_PARSER.methodSignature(name))),
+            methodNames(ODS.methodNum).map(name ->
+                Arguments.of(declaredMethodByName(ODS.class, name), ODS_PARSER.methodSignature(name)))
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("constructorSignatures")
+    public void testConstructorSignature(Constructor<?> constructor, String expected) {
+        assertEquals(expected, JvmKit.toSignature(constructor));
+    }
+
+    private static Stream<Arguments> constructorSignatures() {
+        return constructorDescriptors().map(arguments -> {
+            Constructor<?> constructor = (Constructor<?>) arguments.get()[0];
+            return Arguments.of(
+                constructor,
+                DS_PARSER.constructorSignature(JvmKit.toDescriptor(constructor))
+            );
+        });
+    }
+
+    @Test
+    public void testToSignatureRejectsUnknownType() {
         assertThrows(JvmException.class, () -> JvmKit.toSignature(TypeKit.otherType()));
     }
 
-    private SignatureParser signatureParser(Class<?> cls) throws Exception {
+    @ParameterizedTest
+    @MethodSource("rawTypeCases")
+    public void testToRawClassRejectsUnsupportedType(Method method, Object type) {
+        invokeThrows(JvmException.class, method, null, type);
+    }
+
+    private static Stream<Arguments> rawTypeCases() {
+        return Stream.of(
+            Arguments.of(
+                declaredMethod(JvmKit.class, "toRawClass", ParameterizedType.class),
+                TypeTest.errorParameterizedType()
+            ),
+            Arguments.of(
+                declaredMethod(JvmKit.class, "toRawClass", GenericArrayType.class),
+                TypeKit.arrayType(TypeKit.otherType())
+            )
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("exceptionMethods")
+    public void testToExceptions(Method method, String[] expected) {
+        assertArrayEquals(expected, JvmKit.toExceptions(method));
+    }
+
+    private static Stream<Arguments> exceptionMethods() {
+        return Stream.of(
+            Arguments.of(declaredMethod(ExceptionMethods.class, "x1"), (String[]) null),
+            Arguments.of(
+                declaredMethod(ExceptionMethods.class, "x2"),
+                new String[]{"java/lang/Exception"}
+            )
+        );
+    }
+
+    private static class ExceptionMethods {
+
+        public void x1() {
+        }
+
+        public void x2() throws Exception {
+        }
+    }
+
+    @Test
+    public void testJvmExceptionDefaultConstructor() {
+        JvmException exception = new JvmException();
+        assertNull(exception.getMessage());
+        assertNull(exception.getCause());
+    }
+
+    @Test
+    public void testJvmExceptionMessageConstructor() {
+        JvmException exception = new JvmException("message");
+        assertEquals("message", exception.getMessage());
+        assertNull(exception.getCause());
+    }
+
+    @Test
+    public void testJvmExceptionMessageAndCauseConstructor() {
+        JvmException exception = new JvmException("message", CAUSE);
+        assertEquals("message", exception.getMessage());
+        assertSame(CAUSE, exception.getCause());
+    }
+
+    @Test
+    public void testJvmExceptionCauseConstructor() {
+        JvmException exception = new JvmException(CAUSE);
+        assertSame(CAUSE, exception.getCause());
+    }
+
+    private static Stream<String> fieldNames(int count) {
+        return IntStream.rangeClosed(1, count).mapToObj(i -> "f" + i);
+    }
+
+    private static Stream<String> methodNames(int count) {
+        return IntStream.rangeClosed(1, count).mapToObj(i -> "m" + i);
+    }
+
+    private static Method declaredMethod(Class<?> cls, String name, Class<?>... parameterTypes) {
+        try {
+            return cls.getDeclaredMethod(name, parameterTypes);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionFailedError(e.getMessage(), e);
+        }
+    }
+
+    private static Method declaredMethodByName(Class<?> cls, String name) {
+        for (Method method : cls.getDeclaredMethods()) {
+            if (method.getName().equals(name)) {
+                return method;
+            }
+        }
+        throw new AssertionFailedError("Method not found: " + cls.getName() + "." + name);
+    }
+
+    private static Field field(Class<?> cls, String name) {
+        try {
+            return cls.getDeclaredField(name);
+        } catch (NoSuchFieldException e) {
+            throw new AssertionFailedError(e.getMessage(), e);
+        }
+    }
+
+    private static Constructor<?> constructor(Class<?> cls, Class<?>... parameterTypes) {
+        try {
+            return cls.getDeclaredConstructor(parameterTypes);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionFailedError(e.getMessage(), e);
+        }
+    }
+
+    private static String asmInternalName(Class<?> cls) {
+        return Type.getInternalName(cls);
+    }
+
+    private static String asmDescriptor(Class<?> cls) {
+        return Type.getDescriptor(cls);
+    }
+
+    private static String asmClassSignature(Class<?> cls) {
+        return signatureParserOf(cls).classSignature();
+    }
+
+    private static SignatureParser signatureParserOf(Class<?> cls) {
+        try {
+            return signatureParser(cls);
+        } catch (Exception e) {
+            throw new AssertionFailedError(e.getMessage(), e);
+        }
+    }
+
+    private static SignatureParser signatureParser(Class<?> cls) throws Exception {
         SignatureParser signatureParser = new SignatureParser();
         ClassReader cr = new ClassReader(cls.getName());
         cr.accept(signatureParser, 0);
         return signatureParser;
-    }
-
-    @Test
-    public void testRawType() throws Exception {
-        Method toRawClass1 = JvmKit.class.getDeclaredMethod("toRawClass", ParameterizedType.class);
-        invokeThrows(JvmException.class, toRawClass1, null, TypeTest.errorParameterizedType());
-        Method toRawClass2 = JvmKit.class.getDeclaredMethod("toRawClass", GenericArrayType.class);
-        invokeThrows(JvmException.class, toRawClass2, null, TypeKit.arrayType(TypeKit.otherType()));
-    }
-
-    @Test
-    public void testToExceptions() throws Exception {
-        class X {
-
-            public void x1() {}
-
-            public void x2() throws Exception {}
-        }
-        assertNull(JvmKit.toExceptions(X.class.getDeclaredMethod("x1")));
-        assertArrayEquals(
-            new String[]{"java/lang/Exception"},
-            JvmKit.toExceptions(X.class.getDeclaredMethod("x2"))
-        );
-    }
-
-    @Test
-    public void testJvmException() {
-        RuntimeException cause = new RuntimeException("cause");
-        {
-            // no message and no cause
-            JvmException exception = new JvmException();
-            assertNull(exception.getMessage());
-            assertNull(exception.getCause());
-        }
-        {
-            // message only
-            JvmException exception = new JvmException("message");
-            assertEquals("message", exception.getMessage());
-            assertNull(exception.getCause());
-        }
-        {
-            // message and cause
-            JvmException exception = new JvmException("message", cause);
-            assertEquals("message", exception.getMessage());
-            assertSame(cause, exception.getCause());
-        }
-        {
-            // cause only
-            JvmException exception = new JvmException(cause);
-            assertSame(cause, exception.getCause());
-        }
     }
 
     static class SignatureParser extends ClassVisitor {

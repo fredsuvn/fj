@@ -127,7 +127,7 @@ public final class CharsBuilder extends Writer {
         write0(arr, off, len);
     }
 
-    private void write0(char @Nonnull [] arr, int off, int len) throws IndexOutOfBoundsException {
+    private void write0(char @Nonnull [] arr, int off, int len) {
         if (segment == null) {
             if (len >= segmentCapacity) {
                 segmentList.add(Arrays.copyOfRange(arr, off, off + len));
@@ -187,7 +187,7 @@ public final class CharsBuilder extends Writer {
         write0(str, off, len);
     }
 
-    private void write0(@Nonnull String str, int off, int len) throws IndexOutOfBoundsException {
+    private void write0(@Nonnull String str, int off, int len) {
         if (segment == null) {
             if (len >= segmentCapacity) {
                 char[] bigSegment = new char[len];
@@ -297,7 +297,7 @@ public final class CharsBuilder extends Writer {
         return this;
     }
 
-    private void append0(@Nonnull CharSequence csq, int start, int end) throws IndexOutOfBoundsException {
+    private void append0(@Nonnull CharSequence csq, int start, int end) {
         int len = end - start;
         if (segment == null) {
             if (len >= segmentCapacity) {
@@ -369,7 +369,7 @@ public final class CharsBuilder extends Writer {
      * @param buffer the given buffer
      * @return this builder
      */
-    public @Nonnull CharsBuilder append(@Nonnull CharBuffer buffer) {
+    public @Nonnull CharsBuilder append(@Nonnull @OutParam CharBuffer buffer) {
         int remaining = buffer.remaining();
         if (remaining == 0) {
             return this;

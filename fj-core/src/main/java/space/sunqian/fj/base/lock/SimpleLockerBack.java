@@ -28,6 +28,7 @@ final class SimpleLockerBack {
         return new ReadWriteLocker();
     }
 
+    @ThreadSafe
     abstract static class AbstractSimpleLocker implements SimpleLocker {
 
         @Override
@@ -133,6 +134,7 @@ final class SimpleLockerBack {
             try {
                 return timeout.toNanos();
             } catch (ArithmeticException e) {
+                // Negative timeouts were rejected by checkTimeout; saturate positive overflow to Long.MAX_VALUE.
                 return Long.MAX_VALUE;
             }
         }

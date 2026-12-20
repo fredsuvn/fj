@@ -2,82 +2,160 @@ package tests.core.base.chars;
 
 import internal.test.throwing.ThrowingAppender;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.opentest4j.AssertionFailedError;
+import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.system.SystemKeys;
 import space.sunqian.fj.io.IORuntimeException;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.CharBuffer;
+import java.nio.InvalidMarkException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.stream.Stream;
 
 import static internal.test.FjTester.invokeEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CharsTest {
 
-    @Test
-    public void testIsEmpty() {
-        // Test null input
-        assertTrue(CharsKit.isEmpty(null));
+    private static final @Nonnull Method NATIVE_CHARSET_SEARCH;
 
-        // Test empty char buffers
-        assertTrue(CharsKit.isEmpty(CharBuffer.allocate(0)));
-        assertTrue(CharsKit.isEmpty(CharBuffer.wrap(new char[10], 5, 0)));
-        assertTrue(CharsKit.isEmpty(CharsKit.emptyBuffer()));
-        assertTrue(CharsKit.isEmpty(CharBuffer.wrap(CharsKit.empty())));
+    static {
+        try {
+            Class<?> nativesClass = Class.forName(CharsKit.class.getName() + "$Natives");
+            NATIVE_CHARSET_SEARCH = nativesClass.getDeclaredMethod("search", String[].class);
+        } catch (ClassNotFoundException | NoSuchMethodException e) {
+            throw new AssertionFailedError(e.getMessage(), e);
+        }
+    }
 
-        // Test non-empty char buffer
-        assertFalse(CharsKit.isEmpty(CharBuffer.allocate(1)));
+    @ParameterizedTest
+    @MethodSource("emptyBuffers")
+    public void testIsEmpty(CharBuffer buffer, boolean expected) {
+        assertEquals(expected, CharsKit.isEmpty(buffer));
+    }
+
+    private static Stream<Arguments> emptyBuffers() {
+        return Stream.of(
+            Arguments.of((CharBuffer) null, true),
+            Arguments.of(CharBuffer.allocate(0), true),
+            Arguments.of(CharBuffer.wrap(new char[10], 5, 0), true),
+            Arguments.of(CharsKit.emptyBuffer(), true),
+            Arguments.of(CharBuffer.wrap(CharsKit.empty()), true),
+            Arguments.of(CharBuffer.allocate(1), false)
+        );
     }
 
     @Test
-    public void testCharsetMethods() throws Exception {
-        // Test default charsets
-        assertEquals(StandardCharsets.UTF_8, CharsKit.defaultCharset());
-        assertEquals(StandardCharsets.ISO_8859_1, CharsKit.latin1Charset());
+    public void testEmptyBufferIndependence() {
+        CharBuffer first = CharsKit.emptyBuffer();
+        first.mark();
+        CharBuffer second = CharsKit.emptyBuffer();
+        assertNotSame(first, second);
+        assertThrows(InvalidMarkException.class, () -> second.reset());
+    }
 
-        // Test charset lookup
-        assertEquals(StandardCharsets.UTF_8, CharsKit.toCharset(StandardCharsets.UTF_8.name()));
-        assertNull(CharsKit.toCharset("unknown-charset"));
+    @Test
+    public void testDefaultCharset() {
+        assertEquals(StandardCharsets.UTF_8, CharsKit.defaultCharset());
+    }
+
+    @Test
+    public void testLatin1Charset() {
+        assertEquals(StandardCharsets.ISO_8859_1, CharsKit.latin1Charset());
+    }
+
+    @ParameterizedTest
+    @MethodSource("charsetNames")
+    public void testToCharset(String name, Charset expected) {
+        assertEquals(expected, CharsKit.toCharset(name));
+    }
+
+    private static Stream<Arguments> charsetNames() {
+        return Stream.of(
+            Arguments.of(StandardCharsets.UTF_8.name(), StandardCharsets.UTF_8),
+            Arguments.of("unknown-charset", (Charset) null)
+        );
+    }
+
+    @Test
+    public void testJvmCharset() {
         assertEquals(Charset.defaultCharset(), CharsKit.jvmCharset());
-        Charset nativeCharset = CharsKit.nativeCharset();
+    }
+
+    @Test
+    public void testLocalCharset() {
+        Charset expectedNative = expectedNativeCharset();
         assertEquals(
-            nativeCharset == null ? Charset.defaultCharset() : nativeCharset,
+            expectedNative == null ? Charset.defaultCharset() : expectedNative,
             CharsKit.localCharset()
         );
         assertNotNull(CharsKit.localCharset());
-
-        // Test native charset
-        testNativeCharset();
     }
 
-    private void testNativeCharset() throws Exception {
+    @Test
+    public void testNativeCharset() {
         assertEquals(expectedNativeCharset(), CharsKit.nativeCharset());
-        String nativesClassName = CharsKit.class.getName() + "$Natives";
-        Class<?> nativesClass = Class.forName(nativesClassName);
+    }
 
-        Charset fileCharset = CharsKit.toCharset(System.getProperty(SystemKeys.FILE_ENCODING));
-        Method search = nativesClass.getDeclaredMethod("search", String[].class);
-        invokeEquals(fileCharset, search, null, (Object) new String[]{"UTF888", SystemKeys.FILE_ENCODING});
-        invokeEquals(null, search, null, (Object) new String[]{"UTF888"});
-        String property = "fj.test.invalidCharset";
-        String previous = System.getProperty(property);
+    @ParameterizedTest
+    @MethodSource("nativeCharsetSearches")
+    public void testNativeCharsetSearch(String[] propertyNames, Charset expected) throws Exception {
+        invokeEquals(expected, NATIVE_CHARSET_SEARCH, null, (Object) propertyNames);
+    }
+
+    private static Stream<Arguments> nativeCharsetSearches() {
+        return Stream.of(
+            Arguments.of(
+                new String[]{"UTF888", SystemKeys.FILE_ENCODING},
+                CharsKit.toCharset(System.getProperty(SystemKeys.FILE_ENCODING))
+            ),
+            Arguments.of(new String[]{"UTF888"}, (Charset) null)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidPropertySearches")
+    public void testNativeCharsetSearchSkipsInvalidProperty(
+        boolean hasValidProperty, Charset expected
+    ) throws Exception {
+        String invalid = "fj.test.invalidCharset";
+        String valid = "fj.test.validCharset";
+        String previousInvalid = System.getProperty(invalid);
+        String previousValid = System.getProperty(valid);
         try {
-            System.setProperty(property, "invalid-charset");
-            invokeEquals(null, search, null, (Object) new String[]{property});
+            System.setProperty(invalid, "invalid-charset");
+            System.setProperty(valid, StandardCharsets.UTF_8.name());
+            String[] propertyNames = hasValidProperty
+                ? new String[]{invalid, valid}
+                : new String[]{invalid};
+            invokeEquals(expected, NATIVE_CHARSET_SEARCH, null, (Object) propertyNames);
         } finally {
-            if (previous == null) {
-                System.clearProperty(property);
-            } else {
-                System.setProperty(property, previous);
-            }
+            restoreProperty(invalid, previousInvalid);
+            restoreProperty(valid, previousValid);
+        }
+    }
+
+    private static Stream<Arguments> invalidPropertySearches() {
+        return Stream.of(
+            Arguments.of(true, StandardCharsets.UTF_8),
+            Arguments.of(false, (Charset) null)
+        );
+    }
+
+    private static void restoreProperty(String name, String previous) {
+        if (previous == null) {
+            System.clearProperty(name);
+        } else {
+            System.setProperty(name, previous);
         }
     }
 
@@ -97,133 +175,97 @@ public class CharsTest {
         return null;
     }
 
-    @Test
-    public void testToUnicode() throws Exception {
-        StringBuilder appender = new StringBuilder();
-
-        // Test basic Unicode conversion
-        testBasicToUnicode(appender);
-
-        // Test control characters
-        testControlCharactersToUnicode(appender);
-
-        // Test emoji
-        testEmojiToUnicode(appender);
+    @ParameterizedTest
+    @MethodSource("unicodeDefaults")
+    public void testToUnicodeDefaultUppercase(char c, String expected) {
+        assertEquals(expected, CharsKit.toUnicode(c));
     }
 
-    private void testBasicToUnicode(StringBuilder appender) {
-        // to Unicode
-        assertEquals("\\u0061", CharsKit.toUnicode('a', false));
-        assertEquals("\\u0068", CharsKit.toUnicode('h', false));
-        assertEquals("\\u4E2D", CharsKit.toUnicode('中'));
-        assertEquals("\\u4e2d", CharsKit.toUnicode('中', false));
-
-        // Test with appender
-        CharsKit.toUnicode('a', false, appender);
-        assertEquals("\\u0061", appender.toString());
-        appender.setLength(0);
-
-        CharsKit.toUnicode('h', false, appender);
-        assertEquals("\\u0068", appender.toString());
-        appender.setLength(0);
-
-        CharsKit.toUnicode('中', true, appender);
-        assertEquals("\\u4E2D", appender.toString());
-        appender.setLength(0);
-
-        CharsKit.toUnicode('中', false, appender);
-        assertEquals("\\u4e2d", appender.toString());
-        appender.setLength(0);
-
-        // Test exception case
-        assertThrows(IORuntimeException.class, () -> CharsKit.toUnicode('0', true, new ThrowingAppender()));
-    }
-
-    private void testControlCharactersToUnicode(StringBuilder appender) {
+    private static Stream<Arguments> unicodeDefaults() {
+        Stream.Builder<Arguments> builder = Stream.<Arguments>builder();
         for (int i = 0; i < 256; i++) {
-            String lower = String.format("\\u%04x", i);
-            String higher = String.format("\\u%04X", i);
-
-            assertEquals(lower, CharsKit.toUnicode((char) i, false));
-            assertEquals(higher, CharsKit.toUnicode((char) i));
-
-            CharsKit.toUnicode((char) i, false, appender);
-            assertEquals(lower, appender.toString());
-            appender.setLength(0);
-
-            CharsKit.toUnicode((char) i, true, appender);
-            assertEquals(higher, appender.toString());
-            appender.setLength(0);
+            builder.add(Arguments.of((char) i, String.format("\\u%04X", i)));
         }
+        builder.add(Arguments.of('中', "\\u4E2D"));
+        return builder.build();
     }
 
-    private void testEmojiToUnicode(StringBuilder appender) {
+    @ParameterizedTest
+    @MethodSource("unicodeCases")
+    public void testToUnicode(char c, boolean uppercase, String expected) {
+        assertEquals(expected, CharsKit.toUnicode(c, uppercase));
+    }
+
+    @ParameterizedTest
+    @MethodSource("unicodeCases")
+    public void testToUnicodeToAppender(char c, boolean uppercase, String expected) {
+        StringBuilder appender = new StringBuilder("prefix");
+        CharsKit.toUnicode(c, uppercase, appender);
+        assertEquals("prefix" + expected, appender.toString());
+    }
+
+    private static Stream<Arguments> unicodeCases() {
+        Stream.Builder<Arguments> builder = Stream.<Arguments>builder();
+        for (int i = 0; i < 256; i++) {
+            builder.add(Arguments.of((char) i, false, String.format("\\u%04x", i)));
+            builder.add(Arguments.of((char) i, true, String.format("\\u%04X", i)));
+        }
+        builder.add(Arguments.of('中', true, "\\u4E2D"));
+        builder.add(Arguments.of('中', false, "\\u4e2d"));
         String emoji = "\uD83D\uDE00";
-        String emoji0 = "\\uD83D";
-        String emoji1 = "\\uDE00";
-
-        assertEquals(emoji0, CharsKit.toUnicode(emoji.charAt(0), true));
-        assertEquals(emoji1, CharsKit.toUnicode(emoji.charAt(1), true));
-
-        CharsKit.toUnicode(emoji.charAt(0), true, appender);
-        assertEquals(emoji0, appender.toString());
-        appender.setLength(0);
-
-        CharsKit.toUnicode(emoji.charAt(1), true, appender);
-        assertEquals(emoji1, appender.toString());
-        appender.setLength(0);
+        builder.add(Arguments.of(emoji.charAt(0), true, "\\uD83D"));
+        builder.add(Arguments.of(emoji.charAt(1), true, "\\uDE00"));
+        return builder.build();
     }
 
     @Test
-    public void testUnicodeToChar() {
-        // Test basic Unicode to char conversion
-        testBasicUnicodeToChar();
-
-        // Test control characters
-        testControlCharactersUnicodeToChar();
-
-        // Test emoji
-        testEmojiUnicodeToChar();
-    }
-
-    private void testBasicUnicodeToChar() {
-        assertEquals('a', CharsKit.unicodeToChar('0', '0', '6', '1'));
-        assertEquals('h', CharsKit.unicodeToChar('0', '0', '6', '8'));
-        assertEquals('中', CharsKit.unicodeToChar('4', 'e', '2', 'd'));
-        assertEquals('中', CharsKit.unicodeToChar('4', 'E', '2', 'D'));
-
-        // Test exception cases
-        assertThrows(IllegalArgumentException.class, () -> CharsKit.unicodeToChar('0', '0', '6', 'g'));
-        assertThrows(IllegalArgumentException.class, () -> CharsKit.unicodeToChar((char) ('0' - 1), '0', '6', '1'));
-        assertThrows(IllegalArgumentException.class, () -> CharsKit.unicodeToChar((char) ('a' - 1), '0', '6', '1'));
-        assertThrows(IllegalArgumentException.class, () -> CharsKit.unicodeToChar((char) ('A' - 1), '0', '6', '1'));
-    }
-
-    private void testControlCharactersUnicodeToChar() {
-        for (int i = 0; i < 256; i++) {
-            String lower = String.format("\\u%04x", i);
-            String higher = String.format("\\u%04X", i);
-
-            assertEquals(
-                (char) i,
-                CharsKit.unicodeToChar(lower.charAt(2), lower.charAt(3), lower.charAt(4), lower.charAt(5))
-            );
-            assertEquals(
-                (char) i,
-                CharsKit.unicodeToChar(higher.charAt(2), higher.charAt(3), higher.charAt(4), higher.charAt(5))
-            );
-        }
-    }
-
-    private void testEmojiUnicodeToChar() {
-        String emoji = "\uD83D\uDE00";
-        assertEquals(
-            emoji.charAt(0),
-            CharsKit.unicodeToChar('D', '8', '3', 'D')
+    public void testToUnicodeToAppenderReportsFailure() {
+        assertThrows(
+            IORuntimeException.class,
+            () -> CharsKit.toUnicode('0', true, new ThrowingAppender())
         );
-        assertEquals(
-            emoji.charAt(1),
-            CharsKit.unicodeToChar('D', 'E', '0', '0')
+    }
+
+    @ParameterizedTest
+    @MethodSource("unicodeToCharCases")
+    public void testUnicodeToChar(char c1, char c2, char c3, char c4, char expected) {
+        assertEquals(expected, CharsKit.unicodeToChar(c1, c2, c3, c4));
+    }
+
+    private static Stream<Arguments> unicodeToCharCases() {
+        Stream.Builder<Arguments> builder = Stream.<Arguments>builder();
+        builder.add(Arguments.of('0', '0', '6', '1', 'a'));
+        builder.add(Arguments.of('0', '0', '6', '8', 'h'));
+        builder.add(Arguments.of('4', 'e', '2', 'd', '中'));
+        builder.add(Arguments.of('4', 'E', '2', 'D', '中'));
+        for (int i = 0; i < 256; i++) {
+            String lower = String.format("\\u%04x", i);
+            String higher = String.format("\\u%04X", i);
+            builder.add(Arguments.of(
+                lower.charAt(2), lower.charAt(3), lower.charAt(4), lower.charAt(5), (char) i
+            ));
+            builder.add(Arguments.of(
+                higher.charAt(2), higher.charAt(3), higher.charAt(4), higher.charAt(5), (char) i
+            ));
+        }
+        String emoji = "\uD83D\uDE00";
+        builder.add(Arguments.of('D', '8', '3', 'D', emoji.charAt(0)));
+        builder.add(Arguments.of('D', 'E', '0', '0', emoji.charAt(1)));
+        return builder.build();
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidUnicodeDigits")
+    public void testUnicodeToCharRejectsInvalidDigits(char c1, char c2, char c3, char c4) {
+        assertThrows(IllegalArgumentException.class, () -> CharsKit.unicodeToChar(c1, c2, c3, c4));
+    }
+
+    private static Stream<Arguments> invalidUnicodeDigits() {
+        return Stream.of(
+            Arguments.of('0', '0', '6', 'g'),
+            Arguments.of((char) ('0' - 1), '0', '6', '1'),
+            Arguments.of((char) ('a' - 1), '0', '6', '1'),
+            Arguments.of((char) ('A' - 1), '0', '6', '1')
         );
     }
 }

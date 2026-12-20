@@ -1,28 +1,19 @@
 package tests.core.base.system;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import space.sunqian.fj.base.system.OSKit;
+
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class OSTest {
 
-    @Test
-    public void testOsChecks() {
-        checkOsName("Windows 11", OsKind.WINDOWS);
-        checkOsName("Linux", OsKind.LINUX);
-        checkOsName("Mac OS X", OsKind.MAC);
-        checkOsName("AIX", OsKind.AIX);
-        checkOsName("HP-UX", OsKind.HP_UX);
-        checkOsName("SunOS", OsKind.SOLARIS);
-        checkOsName("FreeBSD", OsKind.FREE_BSD);
-        checkOsName("OpenBSD", OsKind.OPEN_BSD);
-        checkOsName("NetBSD", OsKind.NET_BSD);
-        checkOsName("z/OS", OsKind.Z_OS);
-        checkOsName("Unknown", OsKind.OTHER);
-    }
-
-    private static void checkOsName(String osName, OsKind kind) {
+    @ParameterizedTest
+    @MethodSource("osNames")
+    public void testOsChecks(String osName, OsKind kind) {
         String previous = System.getProperty("os.name");
         try {
             System.setProperty("os.name", osName);
@@ -43,6 +34,22 @@ public class OSTest {
                 System.setProperty("os.name", previous);
             }
         }
+    }
+
+    private static Stream<Arguments> osNames() {
+        return Stream.of(
+            Arguments.of("Windows 11", OsKind.WINDOWS),
+            Arguments.of("Linux", OsKind.LINUX),
+            Arguments.of("Mac OS X", OsKind.MAC),
+            Arguments.of("AIX", OsKind.AIX),
+            Arguments.of("HP-UX", OsKind.HP_UX),
+            Arguments.of("SunOS", OsKind.SOLARIS),
+            Arguments.of("FreeBSD", OsKind.FREE_BSD),
+            Arguments.of("OpenBSD", OsKind.OPEN_BSD),
+            Arguments.of("NetBSD", OsKind.NET_BSD),
+            Arguments.of("z/OS", OsKind.Z_OS),
+            Arguments.of("Unknown", OsKind.OTHER)
+        );
     }
 
     private enum OsKind {

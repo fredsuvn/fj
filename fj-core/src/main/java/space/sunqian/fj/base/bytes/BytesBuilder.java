@@ -127,7 +127,7 @@ public final class BytesBuilder extends OutputStream {
         write0(arr, off, len);
     }
 
-    private void write0(byte @Nonnull [] arr, int off, int len) throws IndexOutOfBoundsException {
+    private void write0(byte @Nonnull [] arr, int off, int len) {
         if (segment == null) {
             if (len >= segmentCapacity) {
                 segmentList.add(Arrays.copyOfRange(arr, off, off + len));
@@ -212,7 +212,7 @@ public final class BytesBuilder extends OutputStream {
      * @param buffer the given buffer
      * @return this builder
      */
-    public @Nonnull BytesBuilder append(@Nonnull ByteBuffer buffer) {
+    public @Nonnull BytesBuilder append(@Nonnull @OutParam ByteBuffer buffer) {
         int remaining = buffer.remaining();
         if (remaining == 0) {
             return this;

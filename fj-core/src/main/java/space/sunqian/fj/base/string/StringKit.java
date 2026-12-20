@@ -2,6 +2,7 @@ package space.sunqian.fj.base.string;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.OutParam;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.chars.CharsKit;
 
@@ -683,7 +684,7 @@ public final class StringKit {
      * @throws IndexOutOfBoundsException if any argument is out of bounds
      */
     public static void charsCopy(
-        @Nonnull CharSequence str, int start, int end, char @Nonnull [] dst, int off
+        @Nonnull CharSequence str, int start, int end, char @Nonnull @OutParam [] dst, int off
     ) throws IndexOutOfBoundsException {
         if (str instanceof String) {
             ((String) str).getChars(start, end, dst, off);
@@ -715,7 +716,7 @@ public final class StringKit {
     public static void charsCopy(
         @Nonnull CharSequence src,
         int srcOff,
-        char @Nonnull [] dst,
+        char @Nonnull @OutParam [] dst,
         int dstOff,
         int len
     ) throws IndexOutOfBoundsException {

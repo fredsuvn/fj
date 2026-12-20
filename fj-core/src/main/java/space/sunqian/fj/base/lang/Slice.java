@@ -32,9 +32,10 @@ public interface Slice<T> {
     Range range();
 
     /**
-     * Returns the length of this slice.
+     * Returns the length of this slice. The length comes from {@link Range#length()} and may overflow, returning a
+     * negative value, for a range spanning more than {@link Integer#MAX_VALUE} values.
      *
-     * @return the length of this slice
+     * @return the length of this slice; may overflow to a negative value for a very large range
      */
     default int length() {
         return range().length();

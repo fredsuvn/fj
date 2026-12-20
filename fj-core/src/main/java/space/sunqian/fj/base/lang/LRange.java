@@ -78,9 +78,11 @@ public final class LRange {
     }
 
     /**
-     * Returns the length of this range, that is {@code endIndex - startIndex}.
+     * Returns the length of this range, that is {@code endIndex - startIndex}. The subtraction is performed with
+     * {@code long} arithmetic and may overflow, returning a negative value, if the range spans more than
+     * {@link Long#MAX_VALUE} values.
      *
-     * @return the length of this range
+     * @return the length of this range; may overflow to a negative value for a very large range
      */
     public long length() {
         return endIndex - startIndex;

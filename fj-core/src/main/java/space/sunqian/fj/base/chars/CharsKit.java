@@ -22,8 +22,6 @@ public final class CharsKit {
     private static final @Nonnull Charset UTF_8 = StandardCharsets.UTF_8;
     private static final @Nonnull Charset ISO_8859_1 = StandardCharsets.ISO_8859_1;
     private static final char @Nonnull [] EMPTY = {};
-    private static final @Nonnull CharBuffer EMPTY_BUFFER = CharBuffer.wrap(EMPTY);
-
     /**
      * Returns whether the given buffer is null or empty.
      *
@@ -45,13 +43,12 @@ public final class CharsKit {
     }
 
     /**
-     * Returns an empty char buffer.
+     * Returns a new empty char buffer.
      *
-     * @return an empty char buffer
+     * @return a new empty char buffer
      */
-    @CachedResult
     public static @Nonnull CharBuffer emptyBuffer() {
-        return EMPTY_BUFFER;
+        return CharBuffer.allocate(0);
     }
 
     /**
@@ -130,9 +127,9 @@ public final class CharsKit {
     /**
      * Converts the given char to the corresponding Unicode escape string. For example:
      * <ul>
-     *    <li>{@code 'a'} -> {@code \\u0061}</li>
-     *    <li>{@code 'h'} -> {@code \\u0068}</li>
-     *    <li>{@code '中'} -> {@code \\u4E2D}</li>
+     *    <li>{@code 'a'} -> <code>&#92;u0061</code></li>
+     *    <li>{@code 'h'} -> <code>&#92;u0068</code></li>
+     *    <li>{@code '中'} -> <code>&#92;u4E2D</code></li>
      * </ul>
      *
      * @param c the given char
@@ -145,9 +142,9 @@ public final class CharsKit {
     /**
      * Converts the given char to the corresponding Unicode escape string. For example:
      * <ul>
-     *    <li>{@code 'a'} -> {@code \\u0061}</li>
-     *    <li>{@code 'h'} -> {@code \\u0068}</li>
-     *    <li>{@code '中'} -> {@code \\u4E2D}</li>
+     *    <li>{@code 'a'} -> <code>&#92;u0061</code></li>
+     *    <li>{@code 'h'} -> <code>&#92;u0068</code></li>
+     *    <li>{@code '中'} -> <code>&#92;u4E2D</code></li>
      * </ul>
      *
      * @param c         the given char
@@ -162,9 +159,9 @@ public final class CharsKit {
      * Converts the given char to the corresponding Unicode escape string and appends it to the given appender. For
      * example:
      * <ul>
-     *    <li>{@code 'a'} -> {@code \\u0061}</li>
-     *    <li>{@code 'h'} -> {@code \\u0068}</li>
-     *    <li>{@code '中'} -> {@code \\u4E2D}</li>
+     *    <li>{@code 'a'} -> <code>&#92;u0061</code></li>
+     *    <li>{@code 'h'} -> <code>&#92;u0068</code></li>
+     *    <li>{@code '中'} -> <code>&#92;u4E2D</code></li>
      * </ul>
      *
      * @param c         the given char
@@ -185,9 +182,9 @@ public final class CharsKit {
     /**
      * Converts the four hexadecimal digits of a Unicode escape sequence to the corresponding character. For example:
      * <ul>
-     *    <li>{@code \\u0061} -> {@code 'a'}</li>
-     *    <li>{@code \\u0068} -> {@code 'h'}</li>
-     *    <li>{@code \\u4E2D} -> {@code '中'}</li>
+     *    <li><code>&#92;u0061</code> -> {@code 'a'}</li>
+     *    <li><code>&#92;u0068</code> -> {@code 'h'}</li>
+     *    <li><code>&#92;u4E2D</code> -> {@code '中'}</li>
      * </ul>
      *
      * @param c1 the first hexadecimal digit of the Unicode escape sequence

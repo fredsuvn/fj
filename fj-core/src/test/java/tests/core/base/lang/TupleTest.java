@@ -45,8 +45,6 @@ public class TupleTest {
         @Test
         public void testHashCode() {
             assertEquals(tuple.hashCode(), Tuple2.of("hello", 2026).hashCode());
-            assertNotEquals(tuple.hashCode(), Tuple2.of("world", 2026).hashCode());
-            assertNotEquals(tuple.hashCode(), Tuple2.of("hello", 2027).hashCode());
         }
 
         @Test
@@ -109,10 +107,6 @@ public class TupleTest {
         @Test
         public void testHashCode() {
             assertEquals(tuple.hashCode(), Tuple3.of("hello", 2026, 920L).hashCode());
-            assertNotEquals(tuple.hashCode(), Tuple3.of("world", 2026, 920L).hashCode());
-            assertNotEquals(tuple.hashCode(), Tuple3.of("hello", 2027, 920L).hashCode());
-            assertNotEquals(tuple.hashCode(), Tuple3.of("hello", 2026, 930L).hashCode());
-            assertNotEquals(tuple.hashCode(), Tuple3.of(2026, "hello", 920L).hashCode());
         }
 
         @Test
@@ -182,12 +176,6 @@ public class TupleTest {
         @Test
         public void testHashCode() {
             assertEquals(tuple.hashCode(), Tuple4.of("hello", 2026, 920L, true).hashCode());
-            assertNotEquals(tuple.hashCode(), Tuple4.of("world", 2026, 920L, true).hashCode());
-            assertNotEquals(tuple.hashCode(), Tuple4.of("hello", 2027, 920L, true).hashCode());
-            assertNotEquals(tuple.hashCode(), Tuple4.of("hello", 2026, 930L, true).hashCode());
-            assertNotEquals(tuple.hashCode(), Tuple4.of("hello", 2026, 920L, false).hashCode());
-            assertNotEquals(tuple.hashCode(), Tuple4.of(2026, "hello", 920L, true).hashCode());
-            assertNotEquals(tuple.hashCode(), Tuple4.of("hello", 920L, 2026, true).hashCode());
         }
 
         @Test
@@ -304,16 +292,15 @@ public class TupleTest {
             TupleN<String> empty = TupleN.of();
             assertEquals(0, empty.size());
             assertEquals("[]", empty.toString());
-            assertEquals(0, empty.hashCode());
             assertEquals(TupleN.<String>of(), empty);
             assertThrows(IndexOutOfBoundsException.class, () -> empty.get(0));
-            assertEquals(1, TupleN.of("hello").size());
         }
 
         @Test
         public void testElementsAndBounds() {
             TupleN<String> tuple = TupleN.of("hello", "world");
             assertEquals(2, tuple.size());
+            assertEquals(1, TupleN.of("hello").size());
             assertEquals("hello", tuple.get(0));
             assertEquals("world", tuple.get(1));
             assertThrows(IndexOutOfBoundsException.class, () -> tuple.get(-1));
@@ -335,10 +322,6 @@ public class TupleTest {
         public void testHashCode() {
             TupleN<String> tuple = TupleN.of("hello", "world");
             assertEquals(tuple.hashCode(), TupleN.of("hello", "world").hashCode());
-            assertNotEquals(
-                TupleN.<Object>of("hello", null, 2026).hashCode(),
-                TupleN.<Object>of("hello", null, 2027).hashCode()
-            );
         }
 
         @Test

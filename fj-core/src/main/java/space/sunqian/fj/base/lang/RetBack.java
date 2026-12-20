@@ -1,5 +1,6 @@
 package space.sunqian.fj.base.lang;
 
+import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.exception.WrappedException;
@@ -17,6 +18,7 @@ final class RetBack {
         return new ErrorRet<>(error);
     }
 
+    @Immutable
     private static final class ValueRet<T> implements Ret<T> {
 
         private final T value;
@@ -59,6 +61,7 @@ final class RetBack {
         }
     }
 
+    @Immutable
     private static final class ErrorRet<T> implements Ret<T> {
 
         private final @Nonnull Throwable error;

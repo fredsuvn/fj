@@ -4,6 +4,7 @@ import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.OutParam;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.lang.Range;
@@ -29,7 +30,7 @@ final class NameFormatterBack {
     }
 
     static @Nonnull NameFormatter delimiter(
-        @Nonnull CharSequence delimiter, @Nonnull NameFormatter.Appender appender
+        @Nonnull CharSequence delimiter, @Nonnull @RetainedParam NameFormatter.Appender appender
     ) throws IllegalArgumentException {
         return new DelimiterFormatter(delimiter, appender);
     }
@@ -109,7 +110,9 @@ final class NameFormatterBack {
                 return;
             }
             try {
-                format0(words, dst);
+                StringBuilder buffer = new StringBuilder();
+                format0(words, buffer);
+                dst.append(buffer);
             } catch (Exception e) {
                 throw new NameFormatException(e);
             }
@@ -137,7 +140,9 @@ final class NameFormatterBack {
                 return;
             }
             try {
-                format0(origin, wordSpans, dst);
+                StringBuilder buffer = new StringBuilder();
+                format0(origin, wordSpans, buffer);
+                dst.append(buffer);
             } catch (Exception e) {
                 throw new NameFormatException(e);
             }
@@ -223,7 +228,7 @@ final class NameFormatterBack {
         private final @Nonnull NameFormatter.Appender appender;
 
         private DelimiterFormatter(
-            @Nonnull CharSequence delimiter, @Nonnull NameFormatter.Appender appender
+            @Nonnull CharSequence delimiter, @Nonnull @RetainedParam NameFormatter.Appender appender
         ) throws IllegalArgumentException {
             String delimiterString = delimiter.toString();
             CheckKit.checkArgument(delimiterString.length() > 0, "The delimiter must not be empty.");
@@ -269,7 +274,9 @@ final class NameFormatterBack {
                 return;
             }
             try {
-                format0(words, dst);
+                StringBuilder buffer = new StringBuilder();
+                format0(words, buffer);
+                dst.append(buffer);
             } catch (Exception e) {
                 throw new NameFormatException(e);
             }
@@ -295,7 +302,9 @@ final class NameFormatterBack {
                 return;
             }
             try {
-                format0(origin, wordSpans, dst);
+                StringBuilder buffer = new StringBuilder();
+                format0(origin, wordSpans, buffer);
+                dst.append(buffer);
             } catch (Exception e) {
                 throw new NameFormatException(e);
             }
@@ -344,7 +353,9 @@ final class NameFormatterBack {
                 return;
             }
             try {
-                format0(words, dst);
+                StringBuilder buffer = new StringBuilder();
+                format0(words, buffer);
+                dst.append(buffer);
             } catch (Exception e) {
                 throw new NameFormatException(e);
             }
@@ -384,7 +395,9 @@ final class NameFormatterBack {
                 return;
             }
             try {
-                format0(origin, wordSpans, dst);
+                StringBuilder buffer = new StringBuilder();
+                format0(origin, wordSpans, buffer);
+                dst.append(buffer);
             } catch (Exception e) {
                 throw new NameFormatException(e);
             }

@@ -503,7 +503,7 @@ public interface DateFormatter {
     }
 
     /**
-     * Converts the given time object to a new {@link Instant}.
+     * Converts the given time object to an instance of {@link Instant}.
      *
      * @param time the given time object to convert
      * @return the converted instant
@@ -525,7 +525,7 @@ public interface DateFormatter {
     }
 
     /**
-     * Converts the given time object to a new {@link LocalDateTime}.
+     * Converts the given time object to an instance of {@link LocalDateTime}.
      *
      * @param time the given time object to convert
      * @return the converted local date-time
@@ -549,7 +549,7 @@ public interface DateFormatter {
     }
 
     /**
-     * Converts the given time object to a new {@link ZonedDateTime}.
+     * Converts the given time object to an instance of {@link ZonedDateTime}.
      *
      * @param time the given time object to convert
      * @return the converted zoned date-time
@@ -573,7 +573,7 @@ public interface DateFormatter {
     }
 
     /**
-     * Converts the given time object to a new {@link OffsetDateTime}.
+     * Converts the given time object to an instance of {@link OffsetDateTime}.
      *
      * @param time the given time object to convert
      * @return the converted offset date-time
@@ -597,7 +597,7 @@ public interface DateFormatter {
     }
 
     /**
-     * Converts the given time object to a new {@link LocalDate}.
+     * Converts the given time object to an instance of {@link LocalDate}.
      *
      * @param time the given time object to convert
      * @return the converted local date
@@ -619,7 +619,7 @@ public interface DateFormatter {
     }
 
     /**
-     * Converts the given time object to a new {@link LocalTime}.
+     * Converts the given time object to an instance of {@link LocalTime}.
      *
      * @param time the given time object to convert
      * @return the converted local time

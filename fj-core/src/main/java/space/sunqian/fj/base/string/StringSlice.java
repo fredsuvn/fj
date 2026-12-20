@@ -73,9 +73,9 @@ public final class StringSlice implements Slice<String> {
     }
 
     /**
-     * Returns the content of this slice as a new {@link String}.
+     * Returns the content of this slice as an instance of {@link String}.
      *
-     * @return the content of this slice as a new {@link String}
+     * @return the content of this slice as an instance of {@link String}
      */
     public @Nonnull String asString() {
         return string.substring(startIndex, endIndex);

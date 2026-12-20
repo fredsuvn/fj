@@ -1,55 +1,60 @@
 package tests.core.base.lang;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.base.lang.OptionKit;
 
+import java.util.stream.Stream;
+
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static space.sunqian.fj.collect.ArrayKit.array;
 
 public class OptionTest {
 
+    private static final Option<String, String>[] DEFAULTS =
+        array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"));
+
     @Test
-    public void testOptionOf() {
-        {
-            // key and value
-            Option<String, Integer> option = Option.of("a", 1);
-            assertEquals("a", option.key());
-            assertEquals(1, option.value());
-        }
-        {
-            // key only
-            Option<String, ?> option = Option.of("a");
-            assertEquals("a", option.key());
-            assertNull(option.value());
-        }
+    public void testOptionOfWithValue() {
+        Option<String, Integer> option = Option.of("a", 1);
+        assertEquals("a", option.key());
+        assertEquals(1, option.value());
     }
 
     @Test
-    public void testEqualsAndHashCode() {
+    public void testOptionOfKeyOnly() {
+        Option<String, ?> option = Option.of("a");
+        assertEquals("a", option.key());
+        assertNull(option.value());
+    }
+
+    @ParameterizedTest
+    @MethodSource("equalityCases")
+    public void testEquals(Option<?, ?> option, Object other, boolean expected) {
+        assertEquals(expected, option.equals(other));
+    }
+
+    private static Stream<Arguments> equalityCases() {
         Option<?, ?> option = Option.of("a", 1);
-        {
-            // equal key and value
-            assertEquals(option, option);
-            assertEquals(option, Option.of("a", 1));
-            assertEquals(option.hashCode(), Option.of("a", 1).hashCode());
-        }
-        {
-            // different value, key, or both
-            assertNotEquals(option, Option.of("a", 2));
-            assertNotEquals(option, Option.of("b", 1));
-            assertNotEquals(option, Option.of("b", 2));
-        }
-        {
-            // different type
-            assertNotEquals(option, new Object());
-        }
+        return Stream.of(
+            Arguments.of(option, option, true),
+            Arguments.of(option, Option.of("a", 1), true),
+            Arguments.of(option, Option.of("a", 2), false),
+            Arguments.of(option, Option.of("b", 1), false),
+            Arguments.of(option, Option.of("b", 2), false),
+            Arguments.of(option, new Object(), false)
+        );
+    }
+
+    @Test
+    public void testHashCode() {
+        assertEquals(Option.of("a", 1).hashCode(), Option.of("a", 1).hashCode());
     }
 
     @Test
@@ -57,12 +62,19 @@ public class OptionTest {
         assertEquals("[a: 1]", Option.of("a", 1).toString());
     }
 
-    @Test
-    public void testFindValue() {
-        Option<?, ?>[] options = array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"));
-        assertEquals("2", OptionKit.findValue("b", options));
-        assertNull(OptionKit.findValue("d", options));
-        assertNull(OptionKit.findValue("d", Option.emptyOptions()));
+    @ParameterizedTest
+    @MethodSource("findValueCases")
+    public void testFindValue(Object key, Option<?, ?>[] options, Object expected) {
+        assertEquals(expected, OptionKit.findValue(key, options));
+    }
+
+    private static Stream<Arguments> findValueCases() {
+        Option<?, ?>[] empty = Option.emptyOptions();
+        return Stream.of(
+            Arguments.of("b", DEFAULTS, "2"),
+            Arguments.of("d", DEFAULTS, (Object) null),
+            Arguments.of("d", empty, (Object) null)
+        );
     }
 
     @Test
@@ -72,109 +84,124 @@ public class OptionTest {
         assertSame(options, Option.emptyOptions());
     }
 
-    @Test
-    public void testContainsKey() {
-        Option<?, ?>[] options = array(Option.of("a", "1"), Option.of("b", "2"));
-        assertTrue(OptionKit.containsKey("a", options));
-        assertFalse(OptionKit.containsKey("d", options));
+    @ParameterizedTest
+    @MethodSource("containsKeyCases")
+    public void testContainsKey(Object key, boolean expected) {
+        assertEquals(expected, OptionKit.containsKey(key, DEFAULTS));
+    }
+
+    private static Stream<Arguments> containsKeyCases() {
+        return Stream.of(
+            Arguments.of("a", true),
+            Arguments.of("d", false)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("unchangedMergeOptions")
+    public void testMergeOptionsUnchanged(Option<?, ?>[] additional) {
+        assertSame(DEFAULTS, OptionKit.mergeOptions(DEFAULTS, additional));
+    }
+
+    private static Stream<Arguments> unchangedMergeOptions() {
+        Option<?, ?>[] empty = array();
+        Option<?, ?>[] sameSubset = array(Option.of("a", "1"), Option.of("c", "3"));
+        return Stream.of(
+            Arguments.of((Object) empty),
+            Arguments.of((Object) DEFAULTS),
+            Arguments.of((Object) sameSubset)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("mergedOptions")
+    public void testMergeOptions(
+        Option<?, ?>[] defaults, Option<?, ?>[] additional, Option<?, ?>[] expected
+    ) {
+        assertArrayEquals(expected, OptionKit.mergeOptions(defaults, additional));
+    }
+
+    private static Stream<Arguments> mergedOptions() {
+        Option<?, ?>[] empty = array();
+        Option<?, ?>[] override = array(Option.of("b", "22"));
+        Option<?, ?>[] expectedOverride =
+            array(Option.of("a", "1"), Option.of("b", "22"), Option.of("c", "3"));
+        Option<?, ?>[] appended = array(Option.of("d", "4"), Option.of("e", "5"));
+        Option<?, ?>[] expectedAppended = array(
+            Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"),
+            Option.of("d", "4"), Option.of("e", "5")
+        );
+        Option<?, ?>[] overrideAndAppend = array(Option.of("c", "3"), Option.of("d", "4"));
+        Option<?, ?>[] expectedOverrideAndAppend = array(
+            Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"), Option.of("d", "4")
+        );
+        Option<?, ?>[] additional = array(Option.of("a", "1"), Option.of("b", "2"));
+        return Stream.of(
+            Arguments.of(DEFAULTS, override, expectedOverride),
+            Arguments.of(DEFAULTS, appended, expectedAppended),
+            Arguments.of(DEFAULTS, overrideAndAppend, expectedOverrideAndAppend),
+            Arguments.of(empty, additional, additional)
+        );
     }
 
     @Test
-    public void testMergeOptions() {
-        Option<String, String>[] defaults =
-            array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"));
-        {
-            // no additional options
-            Option<String, String>[] empty = array();
-            assertSame(defaults, OptionKit.mergeOptions(defaults, empty));
-        }
-        {
-            // same options
-            assertSame(defaults, OptionKit.mergeOptions(defaults, defaults));
-            assertSame(defaults, OptionKit.mergeOptions(defaults, array(Option.of("a", "1"), Option.of("c", "3"))));
-        }
-        {
-            // override
-            assertArrayEquals(
-                array(Option.of("a", "1"), Option.of("b", "22"), Option.of("c", "3")),
-                OptionKit.mergeOptions(defaults, array(Option.of("b", "22")))
-            );
-        }
-        {
-            // append
-            assertArrayEquals(
-                array(
-                    Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"),
-                    Option.of("d", "4"), Option.of("e", "5")
-                ),
-                OptionKit.mergeOptions(defaults, array(Option.of("d", "4"), Option.of("e", "5")))
-            );
-        }
-        {
-            // override and append
-            assertArrayEquals(
-                array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"), Option.of("d", "4")),
-                OptionKit.mergeOptions(defaults, array(Option.of("c", "3"), Option.of("d", "4")))
-            );
-        }
-        {
-            // empty defaults
-            assertArrayEquals(
-                array(Option.of("a", "1"), Option.of("b", "2")),
-                OptionKit.mergeOptions(array(), array(Option.of("a", "1"), Option.of("b", "2")))
-            );
-        }
+    public void testMergeOptionUnchanged() {
+        assertSame(DEFAULTS, OptionKit.mergeOption(DEFAULTS, Option.of("b", "2")));
     }
 
-    @Test
-    public void testMergeOption() {
-        Option<String, String>[] defaults = array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"));
-        {
-            // already present
-            assertSame(defaults, OptionKit.mergeOption(defaults, Option.of("b", "2")));
-        }
-        {
-            // override
-            assertArrayEquals(
-                array(Option.of("a", "1"), Option.of("b", "3"), Option.of("c", "3")),
-                OptionKit.mergeOption(defaults, Option.of("b", "3"))
-            );
-        }
-        {
-            // append
-            assertArrayEquals(
-                array(Option.of("a", "1"), Option.of("c", "3"), Option.of("b", "3")),
-                OptionKit.mergeOption(array(Option.of("a", "1"), Option.of("c", "3")), Option.of("b", "3"))
-            );
-        }
-        {
-            // empty defaults
-            assertArrayEquals(
-                array(Option.of("b", "2")),
-                OptionKit.mergeOption(array(), Option.of("b", "2"))
-            );
-        }
+    @ParameterizedTest
+    @MethodSource("mergedOptionCases")
+    public void testMergeOption(
+        Option<?, ?>[] defaults, Option<?, ?> additional, Option<?, ?>[] expected
+    ) {
+        assertArrayEquals(expected, OptionKit.mergeOption(defaults, additional));
     }
 
-    @Test
-    public void testIsEnabled() {
-        {
-            // enabled values
-            assertTrue(OptionKit.isEnabled("a", Option.of("a", "1"), Option.of("b", "2")));
-            assertTrue(OptionKit.isEnabled("a", Option.of("a", 1), Option.of("b", "2")));
-            assertTrue(OptionKit.isEnabled("a", Option.of("a", true), Option.of("b", "2")));
-        }
-        {
-            // disabled values
-            assertFalse(OptionKit.isEnabled("b", Option.of("a", "1"), Option.of("b", "2")));
-            assertFalse(OptionKit.isEnabled("b", Option.of("a", "1"), Option.of("b", 2)));
-            assertFalse(OptionKit.isEnabled("b", Option.of("a", "1"), Option.of("b", false)));
-            assertFalse(OptionKit.isEnabled("b", Option.of("a", "1"), Option.of("b", new Object())));
-            assertFalse(OptionKit.isEnabled("b", Option.of("a", "1"), Option.of("b", null)));
-        }
-        {
-            // missing key
-            assertFalse(OptionKit.isEnabled("c", Option.of("a", "1"), Option.of("b", "2")));
-        }
+    private static Stream<Arguments> mergedOptionCases() {
+        Option<?, ?>[] empty = array();
+        return Stream.of(
+            Arguments.of(
+                DEFAULTS,
+                Option.of("b", "3"),
+                array(Option.of("a", "1"), Option.of("b", "3"), Option.of("c", "3"))
+            ),
+            Arguments.of(
+                array(Option.of("a", "1"), Option.of("c", "3")),
+                Option.of("b", "3"),
+                array(Option.of("a", "1"), Option.of("c", "3"), Option.of("b", "3"))
+            ),
+            Arguments.of(
+                empty,
+                Option.of("b", "2"),
+                array(Option.of("b", "2"))
+            )
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("enabledCases")
+    public void testIsEnabled(Object key, Option<?, ?>[] options, boolean expected) {
+        assertEquals(expected, OptionKit.isEnabled(key, options));
+    }
+
+    private static Stream<Arguments> enabledCases() {
+        Option<?, ?>[] mixed = array(Option.of("a", "1"), Option.of("b", "2"));
+        Option<?, ?>[] numeric = array(Option.of("a", 1), Option.of("b", "2"));
+        Option<?, ?>[] booleanTrue = array(Option.of("a", true), Option.of("b", "2"));
+        Option<?, ?>[] disabledNumber = array(Option.of("a", "1"), Option.of("b", 2));
+        Option<?, ?>[] disabledBoolean = array(Option.of("a", "1"), Option.of("b", false));
+        Option<?, ?>[] disabledObject = array(Option.of("a", "1"), Option.of("b", new Object()));
+        Option<?, ?>[] disabledNull = array(Option.of("a", "1"), Option.of("b", null));
+        return Stream.of(
+            Arguments.of("a", mixed, true),
+            Arguments.of("a", numeric, true),
+            Arguments.of("a", booleanTrue, true),
+            Arguments.of("b", mixed, false),
+            Arguments.of("b", disabledNumber, false),
+            Arguments.of("b", disabledBoolean, false),
+            Arguments.of("b", disabledObject, false),
+            Arguments.of("b", disabledNull, false),
+            Arguments.of("c", mixed, false)
+        );
     }
 }

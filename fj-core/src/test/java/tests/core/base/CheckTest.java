@@ -1,214 +1,318 @@
 package tests.core.base;
 
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.base.exception.UnreachableCodeException;
 
 import java.util.NoSuchElementException;
+import java.util.function.BooleanSupplier;
+import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CheckTest {
 
-    @Test
-    public void testCheckOffLen() {
-        CheckKit.checkOffLen(0, 0, 0);
-        CheckKit.checkOffLen(0, 0, 1);
-        CheckKit.checkOffLen(0, 1, 1);
-        CheckKit.checkOffLen(0, 1, 2);
-        CheckKit.checkOffLen(1, 2, 3);
-        CheckKit.checkOffLen(1, 2, 4);
-        CheckKit.checkOffLen(Integer.MAX_VALUE, 0, Integer.MAX_VALUE);
-        CheckKit.checkOffLen(0, Integer.MAX_VALUE, Integer.MAX_VALUE);
-        CheckKit.checkOffLen(Long.MAX_VALUE, 0, Long.MAX_VALUE);
-        CheckKit.checkOffLen(0, Long.MAX_VALUE, Long.MAX_VALUE);
+    @ParameterizedTest
+    @MethodSource("validOffLens")
+    public void testCheckOffLenAcceptsValidSlice(Executable check) {
+        assertDoesNotThrow(check);
+    }
 
-        assertOffLenThrows(0, 1, 0);
-        assertOffLenThrows(1, 1, 1);
-        assertOffLenThrows(-1, 1, 1);
-        assertOffLenThrows(0, -1, 1);
-        assertOffLenThrows(0, 0, -1);
-        assertOffLenThrows(1, Integer.MAX_VALUE, 1);
-        assertOffLenThrows(0, 0, Long.MIN_VALUE);
-        assertOffLenThrows(1, 0, Long.MIN_VALUE);
-        assertOffLenThrows(0, Long.MAX_VALUE, 1);
-        IndexOutOfBoundsException intException = assertThrows(
-            IndexOutOfBoundsException.class, () -> CheckKit.checkOffLen(1, 1, 1)
+    private static Stream<Executable> validOffLens() {
+        return Stream.of(
+            () -> CheckKit.checkOffLen(0, 0, 0),
+            () -> CheckKit.checkOffLen(0, 0, 1),
+            () -> CheckKit.checkOffLen(0, 1, 1),
+            () -> CheckKit.checkOffLen(0, 1, 2),
+            () -> CheckKit.checkOffLen(1, 2, 3),
+            () -> CheckKit.checkOffLen(1, 2, 4),
+            () -> CheckKit.checkOffLen(Integer.MAX_VALUE, 0, Integer.MAX_VALUE),
+            () -> CheckKit.checkOffLen(0, Integer.MAX_VALUE, Integer.MAX_VALUE),
+            () -> CheckKit.checkOffLen(Long.MAX_VALUE, 0, Long.MAX_VALUE),
+            () -> CheckKit.checkOffLen(0, Long.MAX_VALUE, Long.MAX_VALUE)
         );
-        assertEquals("off=1, len=1, capacity=1", intException.getMessage());
     }
 
-    @Test
-    public void testCheckStartEnd() {
-        CheckKit.checkStartEnd(0, 0, 0);
-        CheckKit.checkStartEnd(0, 0, 1);
-        CheckKit.checkStartEnd(0, 1, 1);
-        CheckKit.checkStartEnd(0, 1, 2);
-        CheckKit.checkStartEnd(1, 2, 2);
-        CheckKit.checkStartEnd(1, 2, 3);
-        CheckKit.checkStartEnd(Long.MAX_VALUE - 1, Long.MAX_VALUE - 1, Long.MAX_VALUE);
-
-        assertStartEndThrows(0, 1, 0);
-        assertStartEndThrows(1, 0, 1);
-        assertStartEndThrows(-1, 1, 1);
-        assertStartEndThrows(0, -1, 1);
-        assertStartEndThrows(0, 0, -1);
-        assertStartEndThrows(0L, 1L, 0L);
-        assertStartEndThrows(1L, 0L, 1L);
-        assertStartEndThrows(-1L, 1L, 1L);
-        assertStartEndThrows(0L, -1L, 1L);
-        assertStartEndThrows(0L, 0L, -1L);
-        IndexOutOfBoundsException intException = assertThrows(
-            IndexOutOfBoundsException.class, () -> CheckKit.checkStartEnd(0, 1, 0)
-        );
-        assertEquals("start=0, end=1, capacity=0", intException.getMessage());
-    }
-
-    @Nested
-    public class BooleanChecksTest {
-
-        @Test
-        public void testCheckArgument() {
-            CheckKit.checkArgument(true, "ok");
-            assertEquals("bad", assertThrows(
-                IllegalArgumentException.class, () -> CheckKit.checkArgument(false, "bad")
-            ).getMessage());
-        }
-
-        @Test
-        public void testCheckState() {
-            CheckKit.checkState(true, "ok");
-            assertEquals("bad", assertThrows(
-                IllegalStateException.class, () -> CheckKit.checkState(false, "bad")
-            ).getMessage());
-        }
-
-        @Test
-        public void testCheckSupported() {
-            CheckKit.checkSupported(true, "ok");
-            assertEquals("bad", assertThrows(
-                UnsupportedOperationException.class, () -> CheckKit.checkSupported(false, "bad")
-            ).getMessage());
-        }
-
-        @Test
-        public void testCheckElement() {
-            CheckKit.checkElement(true, "ok");
-            assertEquals("bad", assertThrows(
-                NoSuchElementException.class, () -> CheckKit.checkElement(false, "bad")
-            ).getMessage());
-        }
-
-        @Test
-        public void testCheckReachable() {
-            CheckKit.checkReachable(true, "ok");
-            assertEquals("bad", assertThrows(
-                UnreachableCodeException.class, () -> CheckKit.checkReachable(false, "bad")
-            ).getMessage());
-        }
-    }
-
-    @Test
-    public void testIsInBounds() {
-        assertTrue(CheckKit.isInBounds(0, 0, 1));
-        assertTrue(CheckKit.isInBounds(1, 0, 2));
-        assertTrue(CheckKit.isInBounds(1, 1, 2));
-        assertFalse(CheckKit.isInBounds(0, 0, 0));
-        assertFalse(CheckKit.isInBounds(1, 1, 1));
-        assertFalse(CheckKit.isInBounds(0, 1, 0));
-        assertFalse(CheckKit.isInBounds(1, 0, 1));
-
-        assertTrue(CheckKit.isInBounds(0L, 0L, 1L));
-        assertTrue(CheckKit.isInBounds(1L, 1L, 2L));
-        assertTrue(CheckKit.isInBounds(Long.MAX_VALUE - 1, Long.MAX_VALUE - 1, Long.MAX_VALUE));
-        assertFalse(CheckKit.isInBounds(0L, 0L, 0L));
-        assertFalse(CheckKit.isInBounds(1L, 1L, 1L));
-        assertFalse(CheckKit.isInBounds(0L, 1L, 2L));
-
-        assertTrue(CheckKit.isInBounds(0, 0, 0, 0));
-        assertTrue(CheckKit.isInBounds(0, 0, 0, 1));
-        assertTrue(CheckKit.isInBounds(1, 2, 0, 2));
-        assertTrue(CheckKit.isInBounds(1, 2, 0, 3));
-        assertFalse(CheckKit.isInBounds(0, 1, 0, 0));
-        assertFalse(CheckKit.isInBounds(0, 1, 1, 2));
-        assertFalse(CheckKit.isInBounds(2, 1, 0, 3));
-
-        assertTrue(CheckKit.isInBounds(0L, 0L, 0L, 0L));
-        assertTrue(CheckKit.isInBounds(1L, 2L, 0L, 2L));
-        assertFalse(CheckKit.isInBounds(0L, 1L, 0L, 0L));
-        assertFalse(CheckKit.isInBounds(0L, 1L, 1L, 2L));
-        assertFalse(CheckKit.isInBounds(2L, 1L, 0L, 3L));
-    }
-
-    @Test
-    public void testCheckInBounds() {
-        CheckKit.checkInBounds(0, 0, 1);
-        CheckKit.checkInBounds(1, 0, 2);
-        CheckKit.checkInBounds(1, 1, 2);
-        assertInBoundsThrows(0, 0, 0);
-        assertInBoundsThrows(1, 1, 1);
-        assertInBoundsThrows(0, 1, 0);
-        assertInBoundsThrows(1, 0, 1);
-
-        CheckKit.checkInBounds(0L, 0L, 1L);
-        CheckKit.checkInBounds(1L, 1L, 2L);
-        assertInBoundsThrows(0L, 0L, 0L);
-        assertInBoundsThrows(1L, 1L, 1L);
-
-        CheckKit.checkInBounds(0, 0, 0, 0);
-        CheckKit.checkInBounds(0, 1, 0, 2);
-        CheckKit.checkInBounds(1, 2, 0, 2);
-        CheckKit.checkInBounds(1, 2, 0, 3);
-        assertInBoundsThrows(0, 1, 0, 0);
-        assertInBoundsThrows(0, 1, 1, 1);
-        assertInBoundsThrows(1, 2, 2, 3);
-        assertInBoundsThrows(2, 1, 0, 3);
-
-        CheckKit.checkInBounds(0L, 0L, 0L, 0L);
-        CheckKit.checkInBounds(1L, 2L, 0L, 2L);
-        assertInBoundsThrows(0L, 1L, 0L, 0L);
-        assertInBoundsThrows(2L, 1L, 0L, 3L);
-        IndexOutOfBoundsException positionException = assertThrows(
-            IndexOutOfBoundsException.class, () -> CheckKit.checkInBounds(0, 0, 0)
-        );
-        assertEquals("Out of bounds for 0 in [0, 0).", positionException.getMessage());
-        IndexOutOfBoundsException rangeException = assertThrows(
-            IndexOutOfBoundsException.class, () -> CheckKit.checkInBounds(0, 1, 0, 0)
-        );
-        assertEquals("Out of bounds for [0, 1) in [0, 0).", rangeException.getMessage());
-    }
-
-    private static void assertOffLenThrows(long off, long len, long capacity) {
-        IndexOutOfBoundsException exception = assertThrows(IndexOutOfBoundsException.class,
-            () -> CheckKit.checkOffLen(off, len, capacity));
-        assertEquals("off=" + off + ", len=" + len + ", capacity=" + capacity, exception.getMessage());
-    }
-
-    private static void assertStartEndThrows(long start, long end, long capacity) {
-        IndexOutOfBoundsException exception = assertThrows(IndexOutOfBoundsException.class,
-            () -> CheckKit.checkStartEnd(start, end, capacity));
-        assertEquals("start=" + start + ", end=" + end + ", capacity=" + capacity, exception.getMessage());
-    }
-
-    private static void assertInBoundsThrows(long pos, long startBound, long endBound) {
-        IndexOutOfBoundsException exception = assertThrows(IndexOutOfBoundsException.class,
-            () -> CheckKit.checkInBounds(pos, startBound, endBound));
+    @ParameterizedTest
+    @MethodSource("invalidOffLens")
+    public void testCheckOffLenRejectsInvalidSlice(Executable check, String expectedMessage) {
         assertEquals(
-            "Out of bounds for " + pos + " in [" + startBound + ", " + endBound + ").",
-            exception.getMessage()
+            expectedMessage,
+            assertThrows(IndexOutOfBoundsException.class, check).getMessage()
         );
     }
 
-    private static void assertInBoundsThrows(long start, long end, long startBound, long endBound) {
-        IndexOutOfBoundsException exception = assertThrows(IndexOutOfBoundsException.class,
-            () -> CheckKit.checkInBounds(start, end, startBound, endBound));
+    private static Stream<Arguments> invalidOffLens() {
+        return Stream.of(
+            Arguments.of(
+                (Executable) () -> CheckKit.checkOffLen(0L, 1L, 0L),
+                "off=0, len=1, capacity=0"
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkOffLen(1L, 1L, 1L),
+                "off=1, len=1, capacity=1"
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkOffLen(-1L, 1L, 1L),
+                "off=-1, len=1, capacity=1"
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkOffLen(0L, -1L, 1L),
+                "off=0, len=-1, capacity=1"
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkOffLen(0L, 0L, -1L),
+                "off=0, len=0, capacity=-1"
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkOffLen(1L, Integer.MAX_VALUE, 1L),
+                "off=1, len=2147483647, capacity=1"
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkOffLen(0L, 0L, Long.MIN_VALUE),
+                "off=0, len=0, capacity=-9223372036854775808"
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkOffLen(1L, 0L, Long.MIN_VALUE),
+                "off=1, len=0, capacity=-9223372036854775808"
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkOffLen(0L, Long.MAX_VALUE, 1L),
+                "off=0, len=9223372036854775807, capacity=1"
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkOffLen(1, 1, 1),
+                "off=1, len=1, capacity=1"
+            )
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("validStartEnds")
+    public void testCheckStartEndAcceptsValidRange(Executable check) {
+        assertDoesNotThrow(check);
+    }
+
+    private static Stream<Executable> validStartEnds() {
+        return Stream.of(
+            () -> CheckKit.checkStartEnd(0, 0, 0),
+            () -> CheckKit.checkStartEnd(0, 0, 1),
+            () -> CheckKit.checkStartEnd(0, 1, 1),
+            () -> CheckKit.checkStartEnd(0, 1, 2),
+            () -> CheckKit.checkStartEnd(1, 2, 2),
+            () -> CheckKit.checkStartEnd(1, 2, 3),
+            () -> CheckKit.checkStartEnd(
+                Long.MAX_VALUE - 1, Long.MAX_VALUE - 1, Long.MAX_VALUE
+            )
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidStartEnds")
+    public void testCheckStartEndRejectsInvalidRange(Executable check, String expectedMessage) {
         assertEquals(
-            "Out of bounds for [" + start + ", " + end + ") in [" + startBound + ", " + endBound + ").",
-            exception.getMessage()
+            expectedMessage,
+            assertThrows(IndexOutOfBoundsException.class, check).getMessage()
+        );
+    }
+
+    private static Stream<Arguments> invalidStartEnds() {
+        return Stream.of(
+            Arguments.of(
+                (Executable) () -> CheckKit.checkStartEnd(0, 1, 0),
+                "start=0, end=1, capacity=0"
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkStartEnd(0L, 1L, 0L),
+                "start=0, end=1, capacity=0"
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkStartEnd(1L, 0L, 1L),
+                "start=1, end=0, capacity=1"
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkStartEnd(-1L, 1L, 1L),
+                "start=-1, end=1, capacity=1"
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkStartEnd(0L, -1L, 1L),
+                "start=0, end=-1, capacity=1"
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkStartEnd(0L, 0L, -1L),
+                "start=0, end=0, capacity=-1"
+            )
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("trueChecks")
+    public void testBooleanChecksAcceptTrue(Executable check) {
+        assertDoesNotThrow(check);
+    }
+
+    private static Stream<Executable> trueChecks() {
+        return Stream.of(
+            () -> CheckKit.checkArgument(true, "ok"),
+            () -> CheckKit.checkState(true, "ok"),
+            () -> CheckKit.checkSupported(true, "ok"),
+            () -> CheckKit.checkElement(true, "ok"),
+            () -> CheckKit.checkReachable(true, "ok")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("falseChecks")
+    public void testBooleanChecksRejectFalse(
+        Class<? extends Throwable> exceptionType, Executable check
+    ) {
+        assertEquals("bad", assertThrows(exceptionType, check).getMessage());
+    }
+
+    private static Stream<Arguments> falseChecks() {
+        return Stream.of(
+            Arguments.of(
+                IllegalArgumentException.class,
+                (Executable) () -> CheckKit.checkArgument(false, "bad")
+            ),
+            Arguments.of(
+                IllegalStateException.class,
+                (Executable) () -> CheckKit.checkState(false, "bad")
+            ),
+            Arguments.of(
+                UnsupportedOperationException.class,
+                (Executable) () -> CheckKit.checkSupported(false, "bad")
+            ),
+            Arguments.of(
+                NoSuchElementException.class,
+                (Executable) () -> CheckKit.checkElement(false, "bad")
+            ),
+            Arguments.of(
+                UnreachableCodeException.class,
+                (Executable) () -> CheckKit.checkReachable(false, "bad")
+            )
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("inBoundsCases")
+    public void testIsInBounds(BooleanSupplier check, boolean expected) {
+        assertEquals(expected, check.getAsBoolean());
+    }
+
+    private static Stream<Arguments> inBoundsCases() {
+        return Stream.of(
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(0, 0, 1), true),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(1, 0, 2), true),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(1, 1, 2), true),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(0, 0, 0), false),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(1, 1, 1), false),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(0, 1, 0), false),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(1, 0, 1), false),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(0L, 0L, 1L), true),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(1L, 1L, 2L), true),
+            Arguments.of(
+                (BooleanSupplier) () -> CheckKit.isInBounds(
+                    Long.MAX_VALUE - 1, Long.MAX_VALUE - 1, Long.MAX_VALUE
+                ),
+                true
+            ),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(0L, 0L, 0L), false),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(1L, 1L, 1L), false),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(0L, 1L, 2L), false),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(0, 0, 0, 0), true),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(0, 0, 0, 1), true),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(1, 2, 0, 2), true),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(1, 2, 0, 3), true),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(0, 1, 0, 0), false),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(0, 1, 1, 2), false),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(2, 1, 0, 3), false),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(0L, 0L, 0L, 0L), true),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(1L, 2L, 0L, 2L), true),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(0L, 1L, 0L, 0L), false),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(0L, 1L, 1L, 2L), false),
+            Arguments.of((BooleanSupplier) () -> CheckKit.isInBounds(2L, 1L, 0L, 3L), false)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("validInBounds")
+    public void testCheckInBoundsAcceptsValidBounds(Executable check) {
+        assertDoesNotThrow(check);
+    }
+
+    private static Stream<Executable> validInBounds() {
+        return Stream.of(
+            () -> CheckKit.checkInBounds(0, 0, 1),
+            () -> CheckKit.checkInBounds(1, 0, 2),
+            () -> CheckKit.checkInBounds(1, 1, 2),
+            () -> CheckKit.checkInBounds(0L, 0L, 1L),
+            () -> CheckKit.checkInBounds(1L, 1L, 2L),
+            () -> CheckKit.checkInBounds(0, 0, 0, 0),
+            () -> CheckKit.checkInBounds(0, 1, 0, 2),
+            () -> CheckKit.checkInBounds(1, 2, 0, 2),
+            () -> CheckKit.checkInBounds(1, 2, 0, 3),
+            () -> CheckKit.checkInBounds(0L, 0L, 0L, 0L),
+            () -> CheckKit.checkInBounds(1L, 2L, 0L, 2L)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidInBounds")
+    public void testCheckInBoundsRejectsInvalidBounds(Executable check, String expectedMessage) {
+        assertEquals(
+            expectedMessage,
+            assertThrows(IndexOutOfBoundsException.class, check).getMessage()
+        );
+    }
+
+    private static Stream<Arguments> invalidInBounds() {
+        return Stream.of(
+            Arguments.of(
+                (Executable) () -> CheckKit.checkInBounds(0, 0, 0),
+                "Out of bounds for 0 in [0, 0)."
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkInBounds(0L, 0L, 0L),
+                "Out of bounds for 0 in [0, 0)."
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkInBounds(1L, 1L, 1L),
+                "Out of bounds for 1 in [1, 1)."
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkInBounds(0L, 1L, 0L),
+                "Out of bounds for 0 in [1, 0)."
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkInBounds(1L, 0L, 1L),
+                "Out of bounds for 1 in [0, 1)."
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkInBounds(0, 1, 0, 0),
+                "Out of bounds for [0, 1) in [0, 0)."
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkInBounds(0L, 1L, 0L, 0L),
+                "Out of bounds for [0, 1) in [0, 0)."
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkInBounds(0L, 1L, 1L, 1L),
+                "Out of bounds for [0, 1) in [1, 1)."
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkInBounds(1L, 2L, 2L, 3L),
+                "Out of bounds for [1, 2) in [2, 3)."
+            ),
+            Arguments.of(
+                (Executable) () -> CheckKit.checkInBounds(2L, 1L, 0L, 3L),
+                "Out of bounds for [2, 1) in [0, 3)."
+            )
         );
     }
 }

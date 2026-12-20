@@ -15,13 +15,21 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 public class VirtualProcessTestJ9 {
 
     @Test
-    public void testJdk9ProcessMethodsAreOverridden() throws Exception {
-        VirtualProcess virtual = new VirtualProcess()
-            .setPid(1234L)
-            .setSupportsNormalTermination(false);
-        Process process = virtual;
+    public void testPid() {
+        Process process = new VirtualProcess().setPid(1234L);
         assertEquals(1234L, process.pid());
+    }
+
+    @Test
+    public void testSupportsNormalTermination() {
+        Process process = new VirtualProcess().setSupportsNormalTermination(false);
         assertFalse(process.supportsNormalTermination());
+    }
+
+    @Test
+    public void testOnExit() throws Exception {
+        VirtualProcess virtual = new VirtualProcess();
+        Process process = virtual;
         CompletableFuture<Process> exit = process.onExit();
         assertFalse(exit.isDone());
         virtual.setState(7);

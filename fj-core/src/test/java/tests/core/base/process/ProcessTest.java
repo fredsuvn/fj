@@ -1,6 +1,8 @@
 package tests.core.base.process;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.opentest4j.AssertionFailedError;
 import space.sunqian.fj.base.process.ProcessKit;
 import space.sunqian.fj.base.system.OSKit;
@@ -13,6 +15,8 @@ import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Paths;
 import java.util.UUID;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -20,57 +24,55 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ProcessTest {
 
-
+    @Test
+    public void testStartWithArguments() throws Exception {
+        Process process = ProcessKit.start(
+            javaExecutable(),
+            "-cp",
+            testClassPath(),
+            EchoMain.class.getName(),
+            "first argument",
+            "second argument with spaces"
+        );
+        try {
+            assertEquals(0, process.waitFor());
+            assertEquals(
+                "[first argument][second argument with spaces]",
+                IOKit.string(process.getInputStream(), StandardCharsets.UTF_8)
+            );
+        } finally {
+            process.destroyForcibly();
+        }
+    }
 
     @Test
-    public void testStart() throws Exception {
-        {
-            // a varargs command preserves arguments containing spaces
-            Process process = ProcessKit.start(
-                javaExecutable(),
-                "-cp",
-                testClassPath(),
-                EchoMain.class.getName(),
-                "first argument",
-                "second argument with spaces"
-            );
-            try {
-                assertEquals(0, process.waitFor());
-                assertEquals(
-                    "[first argument][second argument with spaces]",
-                    IOKit.string(process.getInputStream(), StandardCharsets.UTF_8)
-                );
-            } finally {
-                process.destroyForcibly();
-            }
+    public void testStartWithCommandString() throws Exception {
+        String command = OSKit.isWindows() ? "cmd.exe /c exit 0" : "/bin/sh -c true";
+        Process process = ProcessKit.start(command);
+        try {
+            assertEquals(0, process.waitFor());
+        } finally {
+            process.destroyForcibly();
         }
-        {
-            // a command string is split on whitespace
-            String command = OSKit.isWindows() ? "cmd.exe /c exit 0" : "/bin/sh -c true";
-            Process process = ProcessKit.start(command);
-            try {
-                assertEquals(0, process.waitFor());
-            } finally {
-                process.destroyForcibly();
-            }
-        }
-        {
-            // a missing executable is wrapped in IORuntimeException
-            File missing = new File(
-                System.getProperty("java.io.tmpdir"),
-                "fj-missing-process-" + UUID.randomUUID()
-            );
-            IORuntimeException exception = assertThrows(
-                IORuntimeException.class,
-                () -> ProcessKit.start(missing.getAbsolutePath(), "argument")
-            );
-            assertTrue(exception.getCause() instanceof IOException);
-            IORuntimeException stringException = assertThrows(
-                IORuntimeException.class,
-                () -> ProcessKit.start(missing.getAbsolutePath())
-            );
-            assertTrue(stringException.getCause() instanceof IOException);
-        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("missingExecutableStarts")
+    public void testStartMissingExecutable(Supplier<Process> start) {
+        IORuntimeException exception = assertThrows(IORuntimeException.class, () -> start.get());
+        assertTrue(exception.getCause() instanceof IOException);
+    }
+
+    private static Stream<Supplier<Process>> missingExecutableStarts() {
+        File missing = new File(
+            System.getProperty("java.io.tmpdir"),
+            "fj-missing-process-" + UUID.randomUUID()
+        );
+        String path = missing.getAbsolutePath();
+        return Stream.<Supplier<Process>>of(
+            () -> ProcessKit.start(path, "argument"),
+            () -> ProcessKit.start(path)
+        );
     }
 
     private static String javaExecutable() {
