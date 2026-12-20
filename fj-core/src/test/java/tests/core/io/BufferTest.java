@@ -9,8 +9,8 @@ import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.io.BufferKit;
-import space.sunqian.fj.io.ByteArrayOps;
-import space.sunqian.fj.io.CharArrayOps;
+import space.sunqian.fj.io.ByteUpdater;
+import space.sunqian.fj.io.CharUpdater;
 import space.sunqian.fj.io.IORuntimeException;
 
 import java.io.ByteArrayOutputStream;
@@ -567,6 +567,31 @@ public class BufferTest {
     }
 
     @Test
+    public void testUpdaterBufferUpdate() throws Exception {
+        ByteUpdater byteUpdater = (src, srcOff, len, dst, dstOff) -> {
+            System.arraycopy(src, srcOff, dst, dstOff, len);
+            return len;
+        };
+        ByteBuffer byteSrc = ByteBuffer.wrap(new byte[]{1, 2, 3});
+        ByteBuffer byteDst = ByteBuffer.allocate(3);
+        assertEquals(3, byteUpdater.update(byteSrc, byteDst));
+        assertArrayEquals(new byte[]{1, 2, 3}, byteDst.array());
+        assertEquals(3, byteSrc.position());
+        assertEquals(3, byteDst.position());
+
+        CharUpdater charUpdater = (src, srcOff, len, dst, dstOff) -> {
+            System.arraycopy(src, srcOff, dst, dstOff, len);
+            return len;
+        };
+        CharBuffer charSrc = CharBuffer.wrap(new char[]{'a', 'b', 'c'});
+        CharBuffer charDst = CharBuffer.allocate(3);
+        assertEquals(3, charUpdater.update(charSrc, charDst));
+        assertArrayEquals(new char[]{'a', 'b', 'c'}, charDst.array());
+        assertEquals(3, charSrc.position());
+        assertEquals(3, charDst.position());
+    }
+
+    @Test
     public void testProcess() {
         testProcess(0);
         testProcess(64);
@@ -582,7 +607,7 @@ public class BufferTest {
     }
 
     private void testByteProcess(int size) {
-        ByteArrayOps operator = (src, srcOff, dst, dstOff, len) -> {
+        ByteUpdater updater = (src, srcOff, len, dst, dstOff) -> {
             System.arraycopy(src, srcOff, dst, dstOff, len);
             System.arraycopy(src, srcOff, dst, dstOff + len, len);
             return len * 2;
@@ -595,7 +620,7 @@ public class BufferTest {
         // heap -> heap
         ByteBuffer src1 = ByteBuffer.wrap(data);
         ByteBuffer dst1 = ByteBuffer.allocate(size * 2);
-        assertEquals(BufferKit.process(src1, dst1, operator), size * 2);
+        assertEquals(BufferKit.process(src1, dst1, updater), size * 2);
         assertEquals(src1.position(), size);
         assertEquals(dst1.position(), size * 2);
         dst1.flip();
@@ -604,7 +629,7 @@ public class BufferTest {
         // heap -> direct
         ByteBuffer src2 = ByteBuffer.wrap(data);
         ByteBuffer dst2 = ByteBuffer.allocateDirect(size * 2);
-        assertEquals(BufferKit.process(src2, dst2, operator), size * 2);
+        assertEquals(BufferKit.process(src2, dst2, updater), size * 2);
         assertEquals(src2.position(), size);
         assertEquals(dst2.position(), size * 2);
         dst2.flip();
@@ -613,7 +638,7 @@ public class BufferTest {
         // direct -> heap
         ByteBuffer src3 = BufferKit.copyDirect(data);
         ByteBuffer dst3 = ByteBuffer.allocate(size * 2);
-        assertEquals(BufferKit.process(src3, dst3, operator), size * 2);
+        assertEquals(BufferKit.process(src3, dst3, updater), size * 2);
         assertEquals(src3.position(), size);
         assertEquals(dst3.position(), size * 2);
         dst3.flip();
@@ -622,7 +647,7 @@ public class BufferTest {
         // direct -> direct
         ByteBuffer src4 = BufferKit.copyDirect(data);
         ByteBuffer dst4 = ByteBuffer.allocateDirect(size * 2);
-        assertEquals(BufferKit.process(src4, dst4, operator), size * 2);
+        assertEquals(BufferKit.process(src4, dst4, updater), size * 2);
         assertEquals(src4.position(), size);
         assertEquals(dst4.position(), size * 2);
         dst4.flip();
@@ -630,14 +655,14 @@ public class BufferTest {
 
         // exception
         assertThrows(IORuntimeException.class, () ->
-            BufferKit.process(src4, dst4, (src, srcOff, dst, dstOff, len) -> {
+            BufferKit.process(src4, dst4, (src, srcOff, len, dst, dstOff) -> {
                 throw new Exception();
             })
         );
     }
 
     private void testCharProcess(int size) {
-        CharArrayOps operator = (src, srcOff, dst, dstOff, len) -> {
+        CharUpdater updater = (src, srcOff, len, dst, dstOff) -> {
             System.arraycopy(src, srcOff, dst, dstOff, len);
             System.arraycopy(src, srcOff, dst, dstOff + len, len);
             return len * 2;
@@ -650,7 +675,7 @@ public class BufferTest {
         // heap -> heap
         CharBuffer src1 = CharBuffer.wrap(data);
         CharBuffer dst1 = CharBuffer.allocate(size * 2);
-        assertEquals(BufferKit.process(src1, dst1, operator), size * 2);
+        assertEquals(BufferKit.process(src1, dst1, updater), size * 2);
         assertEquals(src1.position(), size);
         assertEquals(dst1.position(), size * 2);
         dst1.flip();
@@ -659,7 +684,7 @@ public class BufferTest {
         // heap -> direct
         CharBuffer src2 = CharBuffer.wrap(data);
         CharBuffer dst2 = BufferKit.directCharBuffer(size * 2);
-        assertEquals(BufferKit.process(src2, dst2, operator), size * 2);
+        assertEquals(BufferKit.process(src2, dst2, updater), size * 2);
         assertEquals(src2.position(), size);
         assertEquals(dst2.position(), size * 2);
         dst2.flip();
@@ -668,7 +693,7 @@ public class BufferTest {
         // direct -> heap
         CharBuffer src3 = BufferKit.copyDirect(data);
         CharBuffer dst3 = CharBuffer.allocate(size * 2);
-        assertEquals(BufferKit.process(src3, dst3, operator), size * 2);
+        assertEquals(BufferKit.process(src3, dst3, updater), size * 2);
         assertEquals(src3.position(), size);
         assertEquals(dst3.position(), size * 2);
         dst3.flip();
@@ -677,7 +702,7 @@ public class BufferTest {
         // direct -> direct
         CharBuffer src4 = BufferKit.copyDirect(data);
         CharBuffer dst4 = BufferKit.directCharBuffer(size * 2);
-        assertEquals(BufferKit.process(src4, dst4, operator), size * 2);
+        assertEquals(BufferKit.process(src4, dst4, updater), size * 2);
         assertEquals(src4.position(), size);
         assertEquals(dst4.position(), size * 2);
         dst4.flip();
@@ -685,7 +710,7 @@ public class BufferTest {
 
         // exception
         assertThrows(IORuntimeException.class, () ->
-            BufferKit.process(src4, dst4, (src, srcOff, dst, dstOff, len) -> {
+            BufferKit.process(src4, dst4, (src, srcOff, len, dst, dstOff) -> {
                 throw new Exception();
             })
         );

@@ -2,7 +2,7 @@ package space.sunqian.fj.utils.codec;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.io.BufferKit;
-import space.sunqian.fj.io.ByteArrayOps;
+import space.sunqian.fj.io.ByteUpdater;
 import space.sunqian.fj.io.IORuntimeException;
 
 import java.nio.ByteBuffer;
@@ -56,7 +56,7 @@ public final class HexKit {
         return strict ? DecoderImpl.STRICT : DecoderImpl.LOOSE;
     }
 
-    private static final class EncoderImpl implements Encoder, ByteArrayOps {
+    private static final class EncoderImpl implements Encoder, ByteUpdater {
 
         private static final @Nonnull EncoderImpl UPPER = new EncoderImpl(true);
         private static final @Nonnull EncoderImpl LOWER = new EncoderImpl(false);
@@ -78,7 +78,7 @@ public final class HexKit {
         @Override
         public byte @Nonnull [] encode(byte @Nonnull [] bytes) throws CodecException {
             byte[] dst = new byte[bytes.length * 2];
-            process(bytes, 0, dst, 0, bytes.length);
+            update(bytes, 0, bytes.length, dst, 0);
             return dst;
         }
 
@@ -91,7 +91,9 @@ public final class HexKit {
         }
 
         @Override
-        public int process(byte @Nonnull [] src, int srcOff, byte @Nonnull [] dst, int dstOff, int len) {
+        public int update(
+            byte @Nonnull [] src, int srcOff, int len, byte @Nonnull [] dst, int dstOff
+        ) {
             char[] dict = upper ? UPPER_DICT : LOWER_DICT;
             for (int i = srcOff, j = dstOff; i < srcOff + len; ) {
                 int bits = src[i++];
@@ -102,7 +104,7 @@ public final class HexKit {
         }
     }
 
-    private static final class DecoderImpl implements Decoder, ByteArrayOps {
+    private static final class DecoderImpl implements Decoder, ByteUpdater {
 
         private static final @Nonnull DecoderImpl STRICT = new DecoderImpl(true);
         private static final @Nonnull DecoderImpl LOOSE = new DecoderImpl(false);
@@ -117,7 +119,7 @@ public final class HexKit {
         public byte @Nonnull [] decode(byte @Nonnull [] bytes) throws CodecException {
             checkLen(bytes.length);
             byte[] dst = new byte[bytes.length / 2];
-            int actualLen = process(bytes, 0, dst, 0, bytes.length);
+            int actualLen = update(bytes, 0, bytes.length, dst, 0);
             return actualLen == dst.length ? dst : Arrays.copyOfRange(dst, 0, actualLen);
         }
 
@@ -135,8 +137,8 @@ public final class HexKit {
         }
 
         @Override
-        public int process(
-            byte @Nonnull [] src, int srcOff, byte @Nonnull [] dst, int dstOff, int len
+        public int update(
+            byte @Nonnull [] src, int srcOff, int len, byte @Nonnull [] dst, int dstOff
         ) throws CodecException {
             if (strict) {
                 return processStrict(src, srcOff, dst, dstOff, len);

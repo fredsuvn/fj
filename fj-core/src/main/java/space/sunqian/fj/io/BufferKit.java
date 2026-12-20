@@ -1041,7 +1041,7 @@ public final class BufferKit {
     }
 
     /**
-     * Reads all data from the source buffer and processes them by the given operator, then writes the result into the
+     * Reads all data from the source buffer and processes them by the given updater, then writes the result into the
      * destination buffer, returns the number of bytes written. The position of the source buffer will be increment to
      * its limit, and position of the destination buffer will be increment by the write number.
      * <p>
@@ -1051,72 +1051,78 @@ public final class BufferKit {
      *     <li>If an exception occurs during processing, the status of two buffers are undefined;</li>
      * </ul>
      *
-     * @param src      the given source buffer
-     * @param dst      the given destination buffer
-     * @param operator the given operator
+     * @param src     the given source buffer
+     * @param dst     the given destination buffer
+     * @param updater the given updater
      * @return the number of bytes written
      * @throws IORuntimeException if an I/O error occurs
      */
     public static int process(
-        @Nonnull ByteBuffer src, @Nonnull ByteBuffer dst, @Nonnull ByteArrayOps operator
+        @Nonnull ByteBuffer src, @Nonnull ByteBuffer dst, @Nonnull ByteUpdater updater
     ) throws IORuntimeException {
         try {
-            int len = src.remaining();
-            int ret;
-            if (src.hasArray()) {
-                if (dst.hasArray()) {
-                    ret = operator.process(
-                        src.array(),
-                        src.arrayOffset() + src.position(),
-                        dst.array(),
-                        dst.arrayOffset() + dst.position(),
-                        len
-                    );
-                    src.position(src.position() + len);
-                    dst.position(dst.position() + ret);
-                } else {
-                    byte[] dstArr = new byte[dst.remaining()];
-                    ret = operator.process(
-                        src.array(),
-                        src.arrayOffset() + src.position(),
-                        dstArr,
-                        0,
-                        len
-                    );
-                    src.position(src.position() + len);
-                    dst.put(dstArr, 0, ret);
-                }
-            } else {
-                byte[] srcArr = Fj.nonnull(read(src), BytesKit.empty());
-                if (dst.hasArray()) {
-                    ret = operator.process(
-                        srcArr,
-                        0,
-                        dst.array(),
-                        dst.arrayOffset() + dst.position(),
-                        len
-                    );
-                    dst.position(dst.position() + ret);
-                } else {
-                    byte[] dstArr = new byte[dst.remaining()];
-                    ret = operator.process(
-                        srcArr,
-                        0,
-                        dstArr,
-                        0,
-                        len
-                    );
-                    dst.put(dstArr, 0, ret);
-                }
-            }
-            return ret;
+            return process0(src, dst, updater);
         } catch (Exception e) {
             throw new IORuntimeException(e);
         }
     }
 
+    static int process0(
+        @Nonnull ByteBuffer src, @Nonnull ByteBuffer dst, @Nonnull ByteUpdater updater
+    ) throws Exception {
+        int len = src.remaining();
+        int ret;
+        if (src.hasArray()) {
+            if (dst.hasArray()) {
+                ret = updater.update(
+                    src.array(),
+                    src.arrayOffset() + src.position(),
+                    len,
+                    dst.array(),
+                    dst.arrayOffset() + dst.position()
+                );
+                src.position(src.position() + len);
+                dst.position(dst.position() + ret);
+            } else {
+                byte[] dstArr = new byte[dst.remaining()];
+                ret = updater.update(
+                    src.array(),
+                    src.arrayOffset() + src.position(),
+                    len,
+                    dstArr,
+                    0
+                );
+                src.position(src.position() + len);
+                dst.put(dstArr, 0, ret);
+            }
+        } else {
+            byte[] srcArr = Fj.nonnull(read(src), BytesKit.empty());
+            if (dst.hasArray()) {
+                ret = updater.update(
+                    srcArr,
+                    0,
+                    len,
+                    dst.array(),
+                    dst.arrayOffset() + dst.position()
+                );
+                dst.position(dst.position() + ret);
+            } else {
+                byte[] dstArr = new byte[dst.remaining()];
+                ret = updater.update(
+                    srcArr,
+                    0,
+                    len,
+                    dstArr,
+                    0
+                );
+                dst.put(dstArr, 0, ret);
+            }
+        }
+        return ret;
+    }
+
     /**
-     * Reads all data from the source buffer and processes them by the given operator, then writes the result into the
+     * Reads all data from the source buffer and processes them by the given updater, then writes the result into the
      * destination buffer, returns the number of chars written. The position of the source buffer will be increment to
      * its limit, and position of the destination buffer will be increment by the write number.
      * <p>
@@ -1126,68 +1132,74 @@ public final class BufferKit {
      *     <li>If an exception occurs during processing, the status of two buffers are undefined;</li>
      * </ul>
      *
-     * @param src      the given source buffer
-     * @param dst      the given destination buffer
-     * @param operator the given operator
+     * @param src     the given source buffer
+     * @param dst     the given destination buffer
+     * @param updater the given updater
      * @return the number of chars written
      * @throws IORuntimeException if an I/O error occurs
      */
     public static int process(
-        @Nonnull CharBuffer src, @Nonnull CharBuffer dst, @Nonnull CharArrayOps operator
+        @Nonnull CharBuffer src, @Nonnull CharBuffer dst, @Nonnull CharUpdater updater
     ) throws IORuntimeException {
         try {
-            int len = src.remaining();
-            int ret;
-            if (src.hasArray()) {
-                if (dst.hasArray()) {
-                    ret = operator.process(
-                        src.array(),
-                        src.arrayOffset() + src.position(),
-                        dst.array(),
-                        dst.arrayOffset() + dst.position(),
-                        len
-                    );
-                    src.position(src.position() + len);
-                    dst.position(dst.position() + ret);
-                } else {
-                    char[] dstArr = new char[dst.remaining()];
-                    ret = operator.process(
-                        src.array(),
-                        src.arrayOffset() + src.position(),
-                        dstArr,
-                        0,
-                        len
-                    );
-                    src.position(src.position() + len);
-                    dst.put(dstArr, 0, ret);
-                }
-            } else {
-                char[] srcArr = Fj.nonnull(read(src), CharsKit.empty());
-                if (dst.hasArray()) {
-                    ret = operator.process(
-                        srcArr,
-                        0,
-                        dst.array(),
-                        dst.arrayOffset() + dst.position(),
-                        len
-                    );
-                    dst.position(dst.position() + ret);
-                } else {
-                    char[] dstArr = new char[dst.remaining()];
-                    ret = operator.process(
-                        srcArr,
-                        0,
-                        dstArr,
-                        0,
-                        len
-                    );
-                    dst.put(dstArr, 0, ret);
-                }
-            }
-            return ret;
+            return process0(src, dst, updater);
         } catch (Exception e) {
             throw new IORuntimeException(e);
         }
+    }
+
+    static int process0(
+        @Nonnull CharBuffer src, @Nonnull CharBuffer dst, @Nonnull CharUpdater updater
+    ) throws Exception {
+        int len = src.remaining();
+        int ret;
+        if (src.hasArray()) {
+            if (dst.hasArray()) {
+                ret = updater.update(
+                    src.array(),
+                    src.arrayOffset() + src.position(),
+                    len,
+                    dst.array(),
+                    dst.arrayOffset() + dst.position()
+                );
+                src.position(src.position() + len);
+                dst.position(dst.position() + ret);
+            } else {
+                char[] dstArr = new char[dst.remaining()];
+                ret = updater.update(
+                    src.array(),
+                    src.arrayOffset() + src.position(),
+                    len,
+                    dstArr,
+                    0
+                );
+                src.position(src.position() + len);
+                dst.put(dstArr, 0, ret);
+            }
+        } else {
+            char[] srcArr = Fj.nonnull(read(src), CharsKit.empty());
+            if (dst.hasArray()) {
+                ret = updater.update(
+                    srcArr,
+                    0,
+                    len,
+                    dst.array(),
+                    dst.arrayOffset() + dst.position()
+                );
+                dst.position(dst.position() + ret);
+            } else {
+                char[] dstArr = new char[dst.remaining()];
+                ret = updater.update(
+                    srcArr,
+                    0,
+                    len,
+                    dstArr,
+                    0
+                );
+                dst.put(dstArr, 0, ret);
+            }
+        }
+        return ret;
     }
 
     private BufferKit() {

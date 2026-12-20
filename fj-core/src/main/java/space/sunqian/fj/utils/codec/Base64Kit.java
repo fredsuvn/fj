@@ -2,7 +2,7 @@ package space.sunqian.fj.utils.codec;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.io.BufferKit;
-import space.sunqian.fj.io.ByteArrayOps;
+import space.sunqian.fj.io.ByteUpdater;
 import space.sunqian.fj.io.IORuntimeException;
 
 import java.nio.ByteBuffer;
@@ -59,7 +59,7 @@ public final class Base64Kit {
         return strict ? DecoderImpl.STRICT : DecoderImpl.LOOSE;
     }
 
-    private static final class EncoderImpl implements Encoder, ByteArrayOps {
+    private static final class EncoderImpl implements Encoder, ByteUpdater {
 
         private static final @Nonnull EncoderImpl BASE_PADDING = new EncoderImpl(false, true);
         private static final @Nonnull EncoderImpl BASE_NO_PADDING = new EncoderImpl(false, false);
@@ -93,7 +93,7 @@ public final class Base64Kit {
         @Override
         public byte @Nonnull [] encode(byte @Nonnull [] bytes) throws CodecException {
             byte[] dst = new byte[getLength(bytes.length)];
-            process(bytes, 0, dst, 0, bytes.length);
+            update(bytes, 0, bytes.length, dst, 0);
             return dst;
         }
 
@@ -106,7 +106,9 @@ public final class Base64Kit {
         }
 
         @Override
-        public int process(byte @Nonnull [] src, int srcOff, byte @Nonnull [] dst, int dstOff, int len) {
+        public int update(
+            byte @Nonnull [] src, int srcOff, int len, byte @Nonnull [] dst, int dstOff
+        ) {
             char[] dict = url ? URL_DICT : BASE_DICT;
             int roundLen = len / 3 * 3;
             int i = srcOff, j = dstOff;
@@ -154,7 +156,7 @@ public final class Base64Kit {
         }
     }
 
-    private static final class DecoderImpl implements Decoder, ByteArrayOps {
+    private static final class DecoderImpl implements Decoder, ByteUpdater {
 
         private static final @Nonnull DecoderImpl STRICT = new DecoderImpl(true);
         private static final @Nonnull DecoderImpl LOOSE = new DecoderImpl(false);
@@ -181,7 +183,7 @@ public final class Base64Kit {
         @Override
         public byte @Nonnull [] decode(byte @Nonnull [] bytes) throws CodecException {
             byte[] dst = new byte[getLength(bytes.length)];
-            int actualLen = process(bytes, 0, dst, 0, bytes.length);
+            int actualLen = update(bytes, 0, bytes.length, dst, 0);
             return actualLen == dst.length ? dst : Arrays.copyOfRange(dst, 0, actualLen);
         }
 
@@ -198,8 +200,8 @@ public final class Base64Kit {
         }
 
         @Override
-        public int process(
-            byte @Nonnull [] src, int srcOff, byte @Nonnull [] dst, int dstOff, int len
+        public int update(
+            byte @Nonnull [] src, int srcOff, int len, byte @Nonnull [] dst, int dstOff
         ) throws CodecException {
             int bits = 0;
             int shiftTo = 18;// must be 18, 12, 6, 0, -6.
