@@ -2,6 +2,7 @@ package space.sunqian.fj.cache;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.lang.Val;
@@ -35,14 +36,17 @@ public abstract class AbstractSimpleCache<K, V> implements SimpleCache<K, V> {
      * The underlying cache map, which is used to store the cache value.
      */
     protected final @Nonnull
-    @ThreadSafe Map<K, @Nonnull Value<K>> cacheMap;
+    @ThreadSafe Map<@Nonnull K, @Nonnull Value<K>> cacheMap;
 
     /**
      * Constructs with the specified map as the underlying cache map.
      *
-     * @param cacheMap the specified map as the underlying cache map; it must be thread-safe
+     * @param cacheMap the specified map as the underlying cache map; it must be thread-safe and is retained by this
+     *                 cache, so the caller must not modify it afterwards
      */
-    protected AbstractSimpleCache(@Nonnull @ThreadSafe Map<K, Value<K>> cacheMap) {
+    protected AbstractSimpleCache(
+        @Nonnull @RetainedParam @ThreadSafe Map<@Nonnull K, @Nonnull Value<K>> cacheMap
+    ) {
         this.cacheMap = cacheMap;
     }
 

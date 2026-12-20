@@ -31,7 +31,9 @@ final class SimpleCacheBack {
         return new StrongCache<>();
     }
 
-    private static <K, V> void compareAndRemove(@Nonnull Map<K, V> map, K key, V value) {
+    private static <K, V> void compareAndRemove(
+        @Nonnull Map<@Nonnull K, @Nonnull V> map, @Nonnull K key, @Nonnull V value
+    ) {
         map.remove(key, value);
     }
 

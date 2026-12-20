@@ -131,11 +131,13 @@ public interface SimpleCache<K, V> extends CacheFunction<K, V> {
      * called to generate a new value wrapped by {@link Val}, and the new value will be cached and returned. If an
      * exception is thrown during the generation, the exception will be thrown directly. This operation is atomic.
      * <p>
-     * If the loader generates a {@code null}, no value will be cached, and this method will return null.
+     * If the loader returns {@code null}, no value will be cached, and this method will return {@code null}. If the
+     * loader returns an instance of {@link Val} wrapping {@code null}, the null value is cached and this method
+     * returns an instance of {@link Val} wrapping {@code null}.
      *
      * @param key    the specified key
      * @param loader the function to generate new value wrapped by {@link Val} for the specified key
-     * @return the value wrapped by {@link Val} for the specified key, or {@code null} if the loader generates a
+     * @return the value wrapped by {@link Val} for the specified key, or {@code null} if the loader returns
      * {@code null}
      */
     @Nullable
@@ -177,10 +179,12 @@ public interface SimpleCache<K, V> extends CacheFunction<K, V> {
     void clean();
 
     /**
-     * Copies and returns all current entries in this cache. The result map is independent of the cache, so any changes
-     * to the cache, including status changes of this cache itself, are not reflected to the map, and vice versa.
+     * Copies and returns all current entries with retrievable values in this cache. Entries whose values are invalid
+     * or cannot be retrieved, such as phantom-reference entries, are omitted. The result map is independent of the
+     * cache, so any changes to the cache, including status changes of this cache itself, are not reflected to the map,
+     * and vice versa.
      *
-     * @return a copy of the current entries in this cache
+     * @return a copy of the current entries with retrievable values in this cache
      */
     @Nonnull
     Map<@Nonnull K, @Nullable V> copyEntries();

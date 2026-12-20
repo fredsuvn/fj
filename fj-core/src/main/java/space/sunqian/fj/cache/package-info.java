@@ -30,7 +30,8 @@
  * <p>
  * Weak and soft reference caches may release entries, including entries whose cached value is {@code null}, when the
  * garbage collector runs. The phantom-reference cache is primarily intended for testing {@code PhantomReference}
- * lifecycle behavior; its values cannot be retrieved through {@link SimpleCache#get(Object)}.
+ * lifecycle behavior; its values cannot be retrieved through {@link SimpleCache#get(Object)} or
+ * {@link SimpleCache#getVal(Object)}, and {@link SimpleCache#copyEntries()} omits them.
  * <p>
  * Null keys are not supported.
  *
