@@ -14,6 +14,9 @@ import java.io.IOException;
  */
 public class IORuntimeException extends FjRuntimeException {
 
+    @SuppressWarnings("MissingSerialAnnotation")
+    private static final long serialVersionUID = 1L;
+
     /**
      * Empty constructor.
      */

@@ -26,11 +26,25 @@ public abstract class AbstractOutputStream extends OutputStream {
      */
     protected abstract void doWrite(byte @Nonnull [] b, int off, int len) throws IOException;
 
+    /**
+     * Writes the bytes from the given array.
+     *
+     * @param b the array of bytes to write
+     * @throws IOException if an I/O error occurs
+     */
     @Override
     public void write(byte @Nonnull [] b) throws IOException {
         doWrite(b, 0, b.length);
     }
 
+    /**
+     * Writes the specified range of bytes from the given array.
+     *
+     * @param b the array of bytes to write
+     * @param off the start offset of the array to write
+     * @param len the number of bytes to write
+     * @throws IOException if an I/O error occurs
+     */
     @Override
     public void write(byte @Nonnull [] b, int off, int len) throws IOException {
         IOChecker.checkOffLen(off, len, b.length);

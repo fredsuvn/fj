@@ -13,7 +13,7 @@ import java.nio.channels.WritableByteChannel;
 import java.nio.charset.Charset;
 
 /**
- * This interface provides I/O operations for byte.
+ * This interface provides I/O operations for bytes.
  *
  * @author sunqian
  */
@@ -48,13 +48,15 @@ public interface ByteIO {
     int bufferSize();
 
     /**
-     * Reads all data from the input stream into a new array, continuing until reaches the end of the input stream, and
+     * Reads all data from the input stream into a new array, continuing until it reaches the end of the input stream,
+     * and
      * returns the array.
      * <p>
-     * If reaches the end of the input stream and no data is read, returns {@code null}.
+     * If it reaches the end of the input stream and no data is read, returns {@code null}.
      *
      * @param src the input stream
-     * @return a new array containing the read data, or {@code null} if reaches the end of the input stream and no data
+     * @return a new array containing the read data, or {@code null} if it reaches the end of the input stream and no
+     * data
      * is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -67,14 +69,15 @@ public interface ByteIO {
      * length is {@code 0}, returns an empty array without reading. Otherwise, this method keeps reading until the read
      * number reaches the specified length or reaches the end of the input stream.
      * <p>
-     * If reaches the end of the input stream and no data is read, returns {@code null}.
+     * If it reaches the end of the input stream and no data is read, returns {@code null}.
      * <p>
      * Note this method will allocate a new array with the specified length, and the excessive length may cause out of
      * memory.
      *
      * @param src the input stream
      * @param len the specified read length, must {@code >= 0}
-     * @return a new array containing the read data, or {@code null} if reaches the end of the input stream and no data
+     * @return a new array containing the read data, or {@code null} if it reaches the end of the input stream and no
+     * data
      * is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -87,13 +90,14 @@ public interface ByteIO {
     }
 
     /**
-     * Reads all data from the source channel into a new buffer, continuing until reaches the end of the source channel,
+     * Reads all data from the source channel into a new buffer, continuing until it reaches the end of the source
+     * channel,
      * and returns the buffer. The new buffer's position is {@code 0} and limit equals its capacity.
      * <p>
-     * If reaches the end of the source channel and no data is read, returns {@code null}.
+     * If it reaches the end of the source channel and no data is read, returns {@code null}.
      *
      * @param src the source channel
-     * @return a new buffer containing the read data, or {@code null} if reaches the end of the source channel and no
+     * @return a new buffer containing the read data, or {@code null} if it reaches the end of the source channel and no
      * data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -107,15 +111,15 @@ public interface ByteIO {
      * until the read number reaches the specified length or reaches the end of the source channel. The new buffer's
      * position is {@code 0} and limit equals its capacity.
      * <p>
-     * If reaches the end of the source channel and no data is read, returns {@code null}.
+     * If it reaches the end of the source channel and no data is read, returns {@code null}.
      * <p>
-     * Note this method will allocate a new array with the specified length, and the excessive length may cause out of
+     * Note this method will allocate a new buffer with the specified length, and the excessive length may cause out of
      * memory.
      *
      * @param src the source channel
      * @param len the specified read length, must {@code >= 0}
-     * @return a new buffer containing the read data, or {@code null} if reaches the end of the source channel and no
-     * data is read
+     * @return a new buffer containing the read data, or {@code null} if it reaches the end of the source channel and
+     * no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
      */
@@ -127,13 +131,14 @@ public interface ByteIO {
     }
 
     /**
-     * Reads all data from the source channel into a new array, continuing until reaches the end of the source channel,
+     * Reads all data from the source channel into a new array, continuing until it reaches the end of the source
+     * channel,
      * and returns the array.
      * <p>
-     * If reaches the end of the source channel and no data is read, returns {@code null}.
+     * If it reaches the end of the source channel and no data is read, returns {@code null}.
      *
      * @param src the source channel
-     * @return a new array containing the read data, or {@code null} if reaches the end of the source channel and no
+     * @return a new array containing the read data, or {@code null} if it reaches the end of the source channel and no
      * data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -147,14 +152,14 @@ public interface ByteIO {
      * specified length is {@code 0}, returns an empty array without reading. Otherwise, this method keeps reading until
      * the read number reaches the specified length or reaches the end of the source channel.
      * <p>
-     * If reaches the end of the source channel and no data is read, returns {@code null}.
+     * If it reaches the end of the source channel and no data is read, returns {@code null}.
      * <p>
      * Note this method will allocate a new array with the specified length, and the excessive length may cause out of
      * memory.
      *
      * @param src the source channel
      * @param len the specified read length, must {@code >= 0}
-     * @return a new array containing the read data, or {@code null} if reaches the end of the source channel and no
+     * @return a new array containing the read data, or {@code null} if it reaches the end of the source channel and no
      * data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -167,14 +172,16 @@ public interface ByteIO {
     }
 
     /**
-     * Reads data from the input stream into the output stream, until reaches the end of the input stream, and returns
+     * Reads data from the input stream into the output stream, until it reaches the end of the input stream, and
+     * returns
      * the actual number of bytes read to.
      * <p>
-     * If reaches the end of the input stream and no data is read, returns {@code -1}.
+     * If it reaches the end of the input stream and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output stream
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the input stream and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -186,13 +193,15 @@ public interface ByteIO {
      * Reads a specified length of data from the input stream into the output stream, until the read number reaches the
      * specified length or reaches the end of the input stream, returns the actual number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading; if reaches the end of the input stream
+     * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
+     * stream
      * and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output stream
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the input stream and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -205,14 +214,16 @@ public interface ByteIO {
     }
 
     /**
-     * Reads data from the input stream into the output channel, until reaches the end of the input stream, and returns
+     * Reads data from the input stream into the output channel, until it reaches the end of the input stream, and
+     * returns
      * the actual number of bytes read to.
      * <p>
-     * If reaches the end of the input stream and no data is read, returns {@code -1}.
+     * If it reaches the end of the input stream and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output channel
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the input stream and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -224,13 +235,15 @@ public interface ByteIO {
      * Reads a specified length of data from the input stream into the output channel, until the read number reaches the
      * specified length or reaches the end of the input stream, returns the actual number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading; if reaches the end of the input stream
+     * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
+     * stream
      * and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output channel
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the input stream and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -246,12 +259,14 @@ public interface ByteIO {
      * Reads data from the input stream into the destination array, until the read number reaches the array's length or
      * reaches the end of the input stream, and returns the actual number of bytes read to.
      * <p>
-     * If the array's length is {@code 0}, returns {@code 0} without reading. If reaches the end of the input stream and
+     * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the input stream
+     * and
      * no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the destination array
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the input stream and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -264,14 +279,16 @@ public interface ByteIO {
      * offset, until the read number reaches the specified length or reaches the end of the input stream, and returns
      * the actual number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading. If reaches the end of the input stream
+     * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the input
+     * stream
      * and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the input stream and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * is
      * read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
@@ -284,17 +301,20 @@ public interface ByteIO {
     }
 
     /**
-     * Reads data from the input stream into the destination buffer, until reaches the end of the stream or buffer, and
+     * Reads data from the input stream into the destination buffer, until it reaches the end of the stream or buffer,
+     * and
      * returns the actual number of bytes read to.
      * <p>
-     * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if reaches the end of the
+     * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
+     * the
      * input stream and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
      * @param src the input stream
      * @param dst the destination buffer
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the input stream and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -314,7 +334,8 @@ public interface ByteIO {
      * @param src the input stream
      * @param dst the specified buffer
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the input stream and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -327,14 +348,16 @@ public interface ByteIO {
     }
 
     /**
-     * Reads data from the input channel into the output stream, until reaches the end of the input channel, and returns
+     * Reads data from the input channel into the output stream, until it reaches the end of the input channel, and
+     * returns
      * the actual number of bytes read to.
      * <p>
-     * If reaches the end of the input channel and no data is read, returns {@code -1}.
+     * If it reaches the end of the input channel and no data is read, returns {@code -1}.
      *
      * @param src the input channel
      * @param dst the output stream
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the input channel and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input channel and no data
+     * is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -346,13 +369,15 @@ public interface ByteIO {
      * Reads a specified length of data from the input channel into the output stream, until the read number reaches the
      * specified length or reaches the end of the input channel, returns the actual number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading; if reaches the end of the input channel
+     * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
+     * channel
      * and no data is read, returns {@code -1}.
      *
      * @param src the input channel
      * @param dst the output stream
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the input channel and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input channel and no data
+     * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -365,14 +390,16 @@ public interface ByteIO {
     }
 
     /**
-     * Reads data from the source channel into the destination channel, until reaches the end of the source channel, and
+     * Reads data from the source channel into the destination channel, until it reaches the end of the source channel,
+     * and
      * returns the actual number of bytes read to.
      * <p>
-     * If reaches the end of the source channel and no data is read, returns {@code -1}.
+     * If it reaches the end of the source channel and no data is read, returns {@code -1}.
      *
      * @param src the source channel
      * @param dst the destination channel
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the source channel and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source channel and no data
+     * is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -385,13 +412,15 @@ public interface ByteIO {
      * reaches the specified length or reaches the end of the source channel, returns the actual number of bytes read
      * to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading; if reaches the end of the source channel
+     * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the source
+     * channel
      * and no data is read, returns {@code -1}.
      *
      * @param src the source channel
      * @param dst the destination channel
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the source channel and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source channel and no data
+     * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -407,12 +436,14 @@ public interface ByteIO {
      * Reads data from the source channel into the destination array, until the read number reaches the array's length
      * or reaches the end of the source channel, and returns the actual number of bytes read to.
      * <p>
-     * If the array's length is {@code 0}, returns {@code 0} without reading. If reaches the end of the source channel
+     * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the source
+     * channel
      * and no data is read, returns {@code -1}.
      *
      * @param src the source channel
      * @param dst the destination array
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the source channel and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source channel and no data
+     * is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -425,14 +456,16 @@ public interface ByteIO {
      * offset, until the read number reaches the specified length or reaches the end of the source channel, and returns
      * the actual number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading. If reaches the end of the source channel
+     * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the source
+     * channel
      * and no data is read, returns {@code -1}.
      *
      * @param src the source channel
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the source channel and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source channel and no data
+     * is
      * read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
@@ -445,17 +478,19 @@ public interface ByteIO {
     }
 
     /**
-     * Reads data from the source channel into the destination buffer, until reaches the end of the stream or buffer,
+     * Reads data from the source channel into the destination buffer, until it reaches the end of the stream or buffer,
      * and returns the actual number of bytes read to.
      * <p>
-     * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if reaches the end of the
+     * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
+     * the
      * source channel and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
      * @param src the source channel
      * @param dst the destination buffer
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the source channel and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source channel and no data
+     * is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -476,7 +511,8 @@ public interface ByteIO {
      * @param src the source channel
      * @param dst the specified buffer
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of the source channel and no data is
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source channel and no data
+     * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -489,13 +525,15 @@ public interface ByteIO {
     }
 
     /**
-     * Reads all data from the input stream as a string with {@link CharsKit#defaultCharset()}, continuing until reaches
+     * Reads all data from the input stream as a string with {@link CharsKit#defaultCharset()}, continuing until it
+     * reaches
      * the end of the stream, and returns the string.
      * <p>
-     * If reaches the end of the stream and no data is read, returns {@code null}.
+     * If it reaches the end of the stream and no data is read, returns {@code null}.
      *
      * @param src the input stream
-     * @return a string with {@link CharsKit#defaultCharset()}, or {@code null} if reaches the end of the stream and no
+     * @return a string with {@link CharsKit#defaultCharset()}, or {@code null} if it reaches the end of the stream and
+     * no
      * data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -504,14 +542,16 @@ public interface ByteIO {
     }
 
     /**
-     * Reads all data from the input stream as a string with the specified charset, continuing until reaches the end of
+     * Reads all data from the input stream as a string with the specified charset, continuing until it reaches the end
+     * of
      * the stream, and returns the string.
      * <p>
-     * If reaches the end of the stream and no data is read, returns {@code null}.
+     * If it reaches the end of the stream and no data is read, returns {@code null}.
      *
      * @param src     the input stream
      * @param charset the specified charset
-     * @return a string with the specified charset, or {@code null} if reaches the end of the stream and no data is read
+     * @return a string with the specified charset, or {@code null} if it reaches the end of the stream and no data is
+     * read
      * @throws IORuntimeException if an I/O error occurs
      */
     default @Nullable String string(
@@ -522,13 +562,15 @@ public interface ByteIO {
     }
 
     /**
-     * Reads all data from the channel as a string with {@link CharsKit#defaultCharset()}, continuing until reaches the
+     * Reads all data from the channel as a string with {@link CharsKit#defaultCharset()}, continuing until it reaches
+     * the
      * end of the channel, and returns the string.
      * <p>
-     * If reaches the end of the channel and no data is read, returns {@code null}.
+     * If it reaches the end of the channel and no data is read, returns {@code null}.
      *
      * @param src the channel
-     * @return a string with {@link CharsKit#defaultCharset()}, or {@code null} if reaches the end of the channel and no
+     * @return a string with {@link CharsKit#defaultCharset()}, or {@code null} if it reaches the end of the channel and
+     * no
      * data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -537,14 +579,15 @@ public interface ByteIO {
     }
 
     /**
-     * Reads all data from the channel as a string with the specified charset, continuing until reaches the end of the
+     * Reads all data from the channel as a string with the specified charset, continuing until it reaches the end of
+     * the
      * channel, and returns the string.
      * <p>
-     * If reaches the end of the channel and no data is read, returns {@code null}.
+     * If it reaches the end of the channel and no data is read, returns {@code null}.
      *
      * @param src     the channel
      * @param charset the specified charset
-     * @return a string with the specified charset, or {@code null} if reaches the end of the channel and no data is
+     * @return a string with the specified charset, or {@code null} if it reaches the end of the channel and no data is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -559,10 +602,10 @@ public interface ByteIO {
      * Reads available data from the input stream into a new array, continuing until no data is immediately available,
      * and returns the array.
      * <p>
-     * If reaches the end of the input stream and no data is read, returns {@code null}.
+     * If it reaches the end of the input stream and no data is read, returns {@code null}.
      *
      * @param src the input stream
-     * @return a new array containing the read data, possibly empty, or {@code null} if reaches the end of the input
+     * @return a new array containing the read data, possibly empty, or {@code null} if it reaches the end of the input
      * stream and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -575,14 +618,14 @@ public interface ByteIO {
      * length is {@code 0}, returns an empty array without reading. Otherwise, this method keeps reading until the read
      * number reaches the specified length or no data is immediately available.
      * <p>
-     * If reaches the end of the input stream and no data is read, returns {@code null}.
+     * If it reaches the end of the input stream and no data is read, returns {@code null}.
      * <p>
      * Note this method will allocate a new array with the specified length, and the excessive length may cause out of
      * memory.
      *
      * @param src the input stream
      * @param len the specified read length, must {@code >= 0}
-     * @return a new array containing the read data, possibly empty, or {@code null} if reaches the end of the input
+     * @return a new array containing the read data, possibly empty, or {@code null} if it reaches the end of the input
      * stream and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -598,10 +641,11 @@ public interface ByteIO {
      * Reads available data from the source channel into a new buffer, continuing until no data is immediately
      * available, and returns the buffer. The new buffer's position is {@code 0} and limit equals its capacity.
      * <p>
-     * If reaches the end of the source channel and no data is read, returns {@code null}.
+     * If it reaches the end of the source channel and no data is read, returns {@code null}.
      *
      * @param src the source channel
-     * @return a new buffer containing the read data, possibly empty, or {@code null} if reaches the end of the source
+     * @return a new buffer containing the read data, possibly empty, or {@code null} if it reaches the end of the
+     * source
      * channel and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -615,14 +659,15 @@ public interface ByteIO {
      * until the read number reaches the specified length or no data is immediately available. The new buffer's position
      * is {@code 0} and limit equals its capacity.
      * <p>
-     * If reaches the end of the source channel and no data is read, returns {@code null}.
+     * If it reaches the end of the source channel and no data is read, returns {@code null}.
      * <p>
      * Note this method will allocate a new buffer with the specified length, and the excessive length may cause out of
      * memory.
      *
      * @param src the source channel
      * @param len the specified read length, must {@code >= 0}
-     * @return a new buffer containing the read data, possibly empty, or {@code null} if reaches the end of the source
+     * @return a new buffer containing the read data, possibly empty, or {@code null} if it reaches the end of the
+     * source
      * channel and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -638,10 +683,10 @@ public interface ByteIO {
      * Reads available data from the source channel into a new array, continuing until no data is immediately available,
      * and returns the array.
      * <p>
-     * If reaches the end of the source channel and no data is read, returns {@code null}.
+     * If it reaches the end of the source channel and no data is read, returns {@code null}.
      *
      * @param src the source channel
-     * @return a new array containing the read data, possibly empty, or {@code null} if reaches the end of the source
+     * @return a new array containing the read data, possibly empty, or {@code null} if it reaches the end of the source
      * channel and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -661,14 +706,14 @@ public interface ByteIO {
      * specified length is {@code 0}, returns an empty array without reading. Otherwise, this method keeps reading until
      * the read number reaches the specified length or no data is immediately available.
      * <p>
-     * If reaches the end of the source channel and no data is read, returns {@code null}.
+     * If it reaches the end of the source channel and no data is read, returns {@code null}.
      * <p>
      * Note this method will allocate a new array with the specified length, and the excessive length may cause out of
      * memory.
      *
      * @param src the source channel
      * @param len the specified read length, must {@code >= 0}
-     * @return a new array containing the read data, possibly empty, or {@code null} if reaches the end of the source
+     * @return a new array containing the read data, possibly empty, or {@code null} if it reaches the end of the source
      * channel and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -690,11 +735,11 @@ public interface ByteIO {
      * Reads available data from the input stream into the output stream, until no data is immediately available, and
      * returns the actual number of bytes read to.
      * <p>
-     * If reaches the end of the input stream and no data is read, returns {@code -1}.
+     * If it reaches the end of the input stream and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output stream
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -706,13 +751,14 @@ public interface ByteIO {
      * Reads a specified length of data from the input stream into the output stream, until the read number reaches the
      * specified length or no data is immediately available, returns the actual number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading; if reaches the end of the input stream
+     * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
+     * stream
      * and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output stream
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -728,11 +774,11 @@ public interface ByteIO {
      * Reads available data from the input stream into the output channel, until no data is immediately available, and
      * returns the actual number of bytes read to.
      * <p>
-     * If reaches the end of the input stream and no data is read, returns {@code -1}.
+     * If it reaches the end of the input stream and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output channel
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -744,13 +790,14 @@ public interface ByteIO {
      * Reads a specified length of data from the input stream into the output channel, until the read number reaches the
      * specified length or no data is immediately available, returns the actual number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading; if reaches the end of the input stream
+     * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
+     * stream
      * and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output channel
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -766,12 +813,13 @@ public interface ByteIO {
      * Reads available data from the input stream into the destination array, until the read number reaches the array's
      * length or no data is immediately available, and returns the actual number of bytes read to.
      * <p>
-     * If the array's length is {@code 0}, returns {@code 0} without reading. If reaches the end of the input stream and
+     * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the input stream
+     * and
      * no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the destination array
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -784,14 +832,15 @@ public interface ByteIO {
      * offset, until the read number reaches the specified length or no data is immediately available, and returns the
      * actual number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading. If reaches the end of the input stream
+     * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the input
+     * stream
      * and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
@@ -804,17 +853,19 @@ public interface ByteIO {
     }
 
     /**
-     * Reads available data from the input stream into the destination buffer, until reaches the end of the buffer or no
+     * Reads available data from the input stream into the destination buffer, until it reaches the end of the buffer or
+     * no
      * data is immediately available, and returns the actual number of bytes read to.
      * <p>
-     * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if reaches the end of the
+     * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
+     * the
      * input stream and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
      * @param src the input stream
      * @param dst the destination buffer
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -835,7 +886,7 @@ public interface ByteIO {
      * @param src the input stream
      * @param dst the specified buffer
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -851,11 +902,11 @@ public interface ByteIO {
      * Reads available data from the input channel into the output stream, until no data is immediately available, and
      * returns the actual number of bytes read to.
      * <p>
-     * If reaches the end of the input channel and no data is read, returns {@code -1}.
+     * If it reaches the end of the input channel and no data is read, returns {@code -1}.
      *
      * @param src the input channel
      * @param dst the output stream
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * channel and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -867,13 +918,14 @@ public interface ByteIO {
      * Reads a specified length of data from the input channel into the output stream, until the read number reaches the
      * specified length or no data is immediately available, returns the actual number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading; if reaches the end of the input channel
+     * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
+     * channel
      * and no data is read, returns {@code -1}.
      *
      * @param src the input channel
      * @param dst the output stream
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * channel and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -889,11 +941,11 @@ public interface ByteIO {
      * Reads available data from the source channel into the destination channel, until no data is immediately
      * available, and returns the actual number of bytes read to.
      * <p>
-     * If reaches the end of the source channel and no data is read, returns {@code -1}.
+     * If it reaches the end of the source channel and no data is read, returns {@code -1}.
      *
      * @param src the source channel
      * @param dst the destination channel
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the source
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the source
      * channel and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -907,13 +959,14 @@ public interface ByteIO {
      * Reads a specified length of data from the source channel into the destination channel, until the read number
      * reaches the specified length or no data is immediately available, returns the actual number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading; if reaches the end of the source channel
+     * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the source
+     * channel
      * and no data is read, returns {@code -1}.
      *
      * @param src the source channel
      * @param dst the destination channel
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the source
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the source
      * channel and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -929,12 +982,13 @@ public interface ByteIO {
      * Reads available data from the source channel into the destination array, until the read number reaches the
      * array's length or no data is immediately available, and returns the actual number of bytes read to.
      * <p>
-     * If the array's length is {@code 0}, returns {@code 0} without reading. If reaches the end of the source channel
+     * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the source
+     * channel
      * and no data is read, returns {@code -1}.
      *
      * @param src the source channel
      * @param dst the destination array
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the source
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the source
      * channel and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -947,14 +1001,15 @@ public interface ByteIO {
      * offset, until the read number reaches the specified length or no data is immediately available, and returns the
      * actual number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading. If reaches the end of the source channel
+     * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the source
+     * channel
      * and no data is read, returns {@code -1}.
      *
      * @param src the source channel
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the source
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the source
      * channel and no data is read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
@@ -967,17 +1022,19 @@ public interface ByteIO {
     }
 
     /**
-     * Reads available data from the source channel into the destination buffer, until reaches the end of the buffer or
+     * Reads available data from the source channel into the destination buffer, until it reaches the end of the buffer
+     * or
      * no data is immediately available, and returns the actual number of bytes read to.
      * <p>
-     * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if reaches the end of the
+     * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
+     * the
      * source channel and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
      * @param src the source channel
      * @param dst the destination buffer
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the source
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the source
      * channel and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -998,7 +1055,7 @@ public interface ByteIO {
      * @param src the source channel
      * @param dst the specified buffer
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of the source
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the source
      * channel and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1014,10 +1071,10 @@ public interface ByteIO {
      * Reads available data from the input stream as a string with {@link CharsKit#defaultCharset()}, continuing until
      * no data is immediately available, and returns the string.
      * <p>
-     * If reaches the end of the stream and no data is read, returns {@code null}.
+     * If it reaches the end of the stream and no data is read, returns {@code null}.
      *
      * @param src the input stream
-     * @return a string with {@link CharsKit#defaultCharset()}, possibly empty, or {@code null} if reaches the end of
+     * @return a string with {@link CharsKit#defaultCharset()}, possibly empty, or {@code null} if it reaches the end of
      * the stream and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -1029,11 +1086,12 @@ public interface ByteIO {
      * Reads available data from the input stream as a string with the specified charset, continuing until no data is
      * immediately available, and returns the string.
      * <p>
-     * If reaches the end of the stream and no data is read, returns {@code null}.
+     * If it reaches the end of the stream and no data is read, returns {@code null}.
      *
      * @param src     the input stream
      * @param charset the specified charset
-     * @return a string with the specified charset, possibly empty, or {@code null} if reaches the end of the stream and
+     * @return a string with the specified charset, possibly empty, or {@code null} if it reaches the end of the stream
+     * and
      * no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -1048,10 +1106,10 @@ public interface ByteIO {
      * Reads available data from the channel as a string with {@link CharsKit#defaultCharset()}, continuing until no
      * data is immediately available, and returns the string.
      * <p>
-     * If reaches the end of the channel and no data is read, returns {@code null}.
+     * If it reaches the end of the channel and no data is read, returns {@code null}.
      *
      * @param src the channel
-     * @return a string with {@link CharsKit#defaultCharset()}, possibly empty, or {@code null} if reaches the end of
+     * @return a string with {@link CharsKit#defaultCharset()}, possibly empty, or {@code null} if it reaches the end of
      * the channel and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -1063,11 +1121,11 @@ public interface ByteIO {
      * Reads available data from the channel as a string with the specified charset, continuing until no data is
      * immediately available, and returns the string.
      * <p>
-     * If reaches the end of the channel and no data is read, returns {@code null}.
+     * If it reaches the end of the channel and no data is read, returns {@code null}.
      *
      * @param src     the channel
      * @param charset the specified charset
-     * @return a string with the specified charset, possibly empty, or {@code null} if reaches the end of the channel
+     * @return a string with the specified charset, possibly empty, or {@code null} if it reaches the end of the channel
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */

@@ -15,7 +15,8 @@ import java.nio.ByteBuffer;
 public interface ByteTransformer {
 
     /**
-     * Returns a {@link ByteTransformer} wrapper that wraps the given transformer to ensure that the size of the data
+     * Returns a new {@link ByteTransformer} wrapper that wraps the given transformer to ensure that the size of the
+     * data
      * passed to it is a specified fixed block size.
      * <p>
      * The wrapper splits the input data into blocks of a specified fixed block size and sequentially passes each
@@ -28,7 +29,8 @@ public interface ByteTransformer {
      *
      * @param transformer the given transformer
      * @param size        the specified fixed block size, must {@code > 0}
-     * @return a {@link ByteTransformer} wrapper that wraps the given transformer to ensure that the size of the data
+     * @return a new {@link ByteTransformer} wrapper that wraps the given transformer to ensure that the size of the
+     * data
      * passed to it is a specified fixed block size
      * @throws IllegalArgumentException if the specified fixed block size {@code <= 0}
      */
@@ -39,7 +41,8 @@ public interface ByteTransformer {
     }
 
     /**
-     * Returns a {@link ByteTransformer} wrapper that wraps the given transformer to ensure that the size of the data
+     * Returns a new {@link ByteTransformer} wrapper that wraps the given transformer to ensure that the size of the
+     * data
      * passed to it is a multiple of the specified block size. The multiple is calculated as the largest multiple of
      * the specified block size not exceeding the input length.
      * <p>
@@ -53,7 +56,8 @@ public interface ByteTransformer {
      *
      * @param transformer the given transformer
      * @param size        the specified block size, must {@code > 0}
-     * @return a {@link ByteTransformer} wrapper that wraps the given transformer to ensure that the size of the data
+     * @return a new {@link ByteTransformer} wrapper that wraps the given transformer to ensure that the size of the
+     * data
      * passed to it is a multiple of the specified block size
      * @throws IllegalArgumentException if the specified block size {@code <= 0}
      */
@@ -64,7 +68,8 @@ public interface ByteTransformer {
     }
 
     /**
-     * Returns a {@link ByteTransformer} wrapper that wraps the given transformer to support buffering unconsumed data.
+     * Returns a new {@link ByteTransformer} wrapper that wraps the given transformer to support buffering unconsumed
+     * data.
      * <p>
      * The wrapper passes input data to the given transformer, after processing, the unconsumed data (if any) will be
      * buffered and prepended to the next input data in subsequent invocations. The combined data will be processed with
@@ -73,7 +78,8 @@ public interface ByteTransformer {
      * Specifically, if the {@code end} flag is {@code true}, the unconsumed data (if any) will be discarded.
      *
      * @param transformer the given transformer
-     * @return a {@link ByteTransformer} wrapper that wraps the given transformer to support buffering unconsumed data
+     * @return a new {@link ByteTransformer} wrapper that wraps the given transformer to support buffering unconsumed
+     * data
      */
     static @Nonnull ByteTransformer withRemainingBuffered(@Nonnull ByteTransformer transformer) {
         return ByteTransformerBack.withRemainingBuffered(transformer);

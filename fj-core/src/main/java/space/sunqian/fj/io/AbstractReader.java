@@ -21,16 +21,32 @@ public abstract class AbstractReader extends Reader {
      * @param b   the array into which the data is read
      * @param off the start offset of the array to store the read data
      * @param len the maximum read number
-     * @return the actual read number, or {@code -1} if reaches the end of the stream
+     * @return the actual read number, or {@code -1} if it reaches the end of the stream
      * @throws IOException if an I/O error occurs
      */
     protected abstract int doRead(char @Nonnull [] b, int off, int len) throws IOException;
 
+    /**
+     * Reads characters into the given array.
+     *
+     * @param cbuf the array into which the characters are read
+     * @return the actual read number, or {@code -1} if it reaches the end of the reader
+     * @throws IOException if an I/O error occurs
+     */
     @Override
     public int read(char @Nonnull [] cbuf) throws IOException {
         return doRead(cbuf, 0, cbuf.length);
     }
 
+    /**
+     * Reads characters into the specified range of the given array.
+     *
+     * @param cbuf the array into which the characters are read
+     * @param off the start offset of the array to store the read data
+     * @param len the maximum read number
+     * @return the actual read number, or {@code -1} if it reaches the end of the reader
+     * @throws IOException if an I/O error occurs
+     */
     @Override
     public int read(char @Nonnull [] cbuf, int off, int len) throws IOException {
         IOChecker.checkOffLen(off, len, cbuf.length);

@@ -169,17 +169,19 @@ public interface ByteProcessor {
     ByteProcessor transformer(@Nonnull ByteTransformer transformer);
 
     /**
-     * Starts data processing and returns the actual number of bytes read. If reaches the end of the data source and no
+     * Starts data processing and returns the actual number of bytes read. If it reaches the end of the data source and
+     * no
      * data is read, returns {@code -1}.
      * <p>
      * The position of the data source, if any, will be incremented by the actual read number.
      * <p>
      * This is a terminal method, and it is typically used to produce side effects. This method is equivalent to:
      * <pre>{@code
-     * return processeTo(IOKit.nullOutputStream());
+     * return processTo(IOKit.nullOutputStream());
      * }</pre>
      *
-     * @return the actual number of bytes read, or {@code -1} if reaches the end of the data source and no data is read
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the data source and no data is
+     * read
      * @throws IORuntimeException if an I/O error occurs
      */
     default long process() throws IORuntimeException {
@@ -188,7 +190,7 @@ public interface ByteProcessor {
 
     /**
      * Starts data processing, writes the processing result to the specified destination, and returns the actual number
-     * of bytes read. If reaches the end of the data source and no data is read, returns {@code -1}.
+     * of bytes read. If it reaches the end of the data source and no data is read, returns {@code -1}.
      * <p>
      * The positions of the data source and destination, if any, will be incremented by the actual read and write
      * numbers.
@@ -196,14 +198,15 @@ public interface ByteProcessor {
      * This is a terminal method.
      *
      * @param dst the specified destination
-     * @return the actual number of bytes read, or {@code -1} if reaches the end of the data source and no data is read
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the data source and no data is
+     * read
      * @throws IORuntimeException if an I/O error occurs
      */
     long processTo(@Nonnull OutputStream dst) throws IORuntimeException;
 
     /**
      * Starts data processing, writes the processing result to the specified destination, and returns the actual number
-     * of bytes read. If reaches the end of the data source and no data is read, returns {@code -1}.
+     * of bytes read. If it reaches the end of the data source and no data is read, returns {@code -1}.
      * <p>
      * The positions of the data source and destination, if any, will be incremented by the actual read and write
      * numbers.
@@ -211,14 +214,15 @@ public interface ByteProcessor {
      * This is a terminal method.
      *
      * @param dst the specified destination
-     * @return the actual number of bytes read, or {@code -1} if reaches the end of the data source and no data is read
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the data source and no data is
+     * read
      * @throws IORuntimeException if an I/O error occurs
      */
     long processTo(@Nonnull WritableByteChannel dst) throws IORuntimeException;
 
     /**
      * Starts data processing, writes the processing result to the specified destination, and returns the actual number
-     * of bytes read. If reaches the end of the data source and no data is read, returns {@code -1}.
+     * of bytes read. If it reaches the end of the data source and no data is read, returns {@code -1}.
      * <p>
      * The positions of the data source and destination, if any, will be incremented by the actual read and write
      * numbers.
@@ -226,14 +230,16 @@ public interface ByteProcessor {
      * This is a terminal method.
      *
      * @param dst the specified destination
-     * @return the actual number of bytes read, or {@code -1} if reaches the end of the data source and no data is read
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the data source and no data is
+     * read
      * @throws IORuntimeException if an I/O error occurs
      */
     long processTo(byte @Nonnull [] dst) throws IORuntimeException;
 
     /**
      * Starts data processing, writes the processing result to the specified destination (starting at the specified
-     * offset), and returns the actual number of bytes read. If reaches the end of the data source and no data is read,
+     * offset), and returns the actual number of bytes read. If it reaches the end of the data source and no data is
+     * read,
      * returns {@code -1}.
      * <p>
      * The positions of the data source and destination, if any, will be incremented by the actual read and write
@@ -243,7 +249,8 @@ public interface ByteProcessor {
      *
      * @param dst the specified destination
      * @param off the specified offset
-     * @return the actual number of bytes read, or {@code -1} if reaches the end of the data source and no data is read
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the data source and no data is
+     * read
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
      */
@@ -251,7 +258,7 @@ public interface ByteProcessor {
 
     /**
      * Starts data processing, writes the processing result to the specified destination, and returns the actual number
-     * of bytes read. If reaches the end of the data source and no data is read, returns {@code -1}.
+     * of bytes read. If it reaches the end of the data source and no data is read, returns {@code -1}.
      * <p>
      * The positions of the data source and destination, if any, will be incremented by the actual read and write
      * numbers.
@@ -259,7 +266,8 @@ public interface ByteProcessor {
      * This is a terminal method.
      *
      * @param dst the specified destination
-     * @return the actual number of bytes read, or {@code -1} if reaches the end of the data source and no data is read
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the data source and no data is
+     * read
      * @throws IORuntimeException if an I/O error occurs
      */
     long processTo(@Nonnull ByteBuffer dst) throws IORuntimeException;
@@ -268,7 +276,7 @@ public interface ByteProcessor {
      * Starts the processing, and returns the result as a new array. This method is equivalent to:
      * <pre>{@code
      * BytesBuilder builder = new BytesBuilder();
-     * processeTo(builder);
+     * processTo(builder);
      * return builder.toByteArray();
      * }</pre>
      * <p>
@@ -290,7 +298,7 @@ public interface ByteProcessor {
      * Starts the processing, and returns the result as a new buffer. This method is equivalent to:
      * <pre>{@code
      * BytesBuilder builder = new BytesBuilder();
-     * processeTo(builder);
+     * processTo(builder);
      * return builder.toByteBuffer();
      * }</pre>
      * <p>
@@ -357,7 +365,8 @@ public interface ByteProcessor {
     }
 
     /**
-     * Returns this {@link ByteProcessor} as an {@link InputStream}. The status and data source of this processor are
+     * Returns this {@link ByteProcessor} as an instance of {@link InputStream}. The status and data source of this
+     * processor are
      * shared with the returned {@link InputStream}, and the returned {@link InputStream}'s content represents the
      * processing result.
      * <p>
@@ -370,13 +379,14 @@ public interface ByteProcessor {
      * <p>
      * This is a terminal method.
      *
-     * @return this {@link ByteProcessor} as an {@link InputStream}
+     * @return this {@link ByteProcessor} as an instance of {@link InputStream}
      */
     @Nonnull
     InputStream asInputStream();
 
     /**
-     * Returns this {@link ByteProcessor} as a {@link ByteInput}. The status and data source of this processor are
+     * Returns this {@link ByteProcessor} as an instance of {@link ByteInput}. The status and data source of this
+     * processor are
      * shared with the returned {@link ByteInput}, and the returned {@link ByteInput}'s content represents the
      * processing result.
      * <p>
@@ -389,13 +399,13 @@ public interface ByteProcessor {
      * <p>
      * This is a terminal method.
      *
-     * @return this {@link ByteProcessor} as a {@link ByteInput}
+     * @return this {@link ByteProcessor} as an instance of {@link ByteInput}
      */
     @Nonnull
     ByteInput asByteInput();
 
     /**
-     * Converts this {@link ByteProcessor} to a {@link CharProcessor} with the specified charset.
+     * Converts this {@link ByteProcessor} to a new {@link CharProcessor} with the specified charset.
      * <p>
      * This is a terminal method.
      *

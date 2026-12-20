@@ -5,6 +5,11 @@ import internal.test.io.scripted.ScriptedOp;
 import internal.test.throwing.ThrowingAppender;
 import internal.test.throwing.ThrowingOutputStream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
@@ -33,10 +38,12 @@ import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.WritableByteChannel;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.stream.Stream;
 
 import static internal.test.FjTester.randomBytes;
 import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -45,298 +52,355 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class IOTest {
 
-    @Test
-    public void testReader() throws Exception {
-        // byte
-        testReaderForBytes();
-        // char
-        testReaderForChars();
-    }
+    private static final byte[] READ_DATA = randomBytes(1024);
+    private static final char[] READ_CHARS = randomChars(1024);
+    private static final byte[] WRITE_BYTES = randomBytes(16);
+    private static final char[] WRITE_CHARS = {'a', 'b', 'c'};
+    private static final String WRITE_STRING = "hello world";
+    private static final byte[] WRITE_STRING_BYTES = WRITE_STRING.getBytes(CharsKit.defaultCharset());
+    private static final char[] STRING_CHARS = randomChars(16, 'a', 'z');
+    private static final byte[] STRING_BYTES = new String(STRING_CHARS).getBytes(CharsKit.defaultCharset());
+    private static final ReadableByteChannel EMPTY_CHANNEL = new ReadableByteChannel() {
 
-    private void testReaderForBytes() throws Exception {
-        byte[] data = randomBytes(1024);
-        // read all
-        testReaderForBytesReadAll(data);
-        // to stream/channel
-        testReaderForBytesToStreamOrChannel(data);
-        // to array
-        testReaderForBytesToArray(data);
-        // to buffer
-        testReaderForBytesToBuffer(data);
-    }
-
-    private void testReaderForBytesReadAll(byte[] data) throws Exception {
-        assertArrayEquals(IOKit.read(new ByteArrayInputStream(data)), data);
-        assertArrayEquals(IOKit.read(new ByteArrayInputStream(data), 5), Arrays.copyOf(data, 5));
-        assertEquals(
-            IOKit.read(Channels.newChannel(new ByteArrayInputStream(data))),
-            ByteBuffer.wrap(data)
-        );
-        assertEquals(
-            IOKit.read(Channels.newChannel(new ByteArrayInputStream(data)), 5),
-            ByteBuffer.wrap(Arrays.copyOf(data, 5))
-        );
-    }
-
-    private void testReaderForBytesToStreamOrChannel(byte[] data) throws Exception {
-        BytesBuilder builder = new BytesBuilder();
-        assertEquals(
-            IOKit.readTo(new ByteArrayInputStream(data), builder),
-            data.length
-        );
-        assertArrayEquals(data, builder.toByteArray());
-        builder.reset();
-        assertEquals(
-            IOKit.readTo(new ByteArrayInputStream(data), Channels.newChannel(builder)),
-            data.length
-        );
-        assertArrayEquals(data, builder.toByteArray());
-        builder.reset();
-        assertEquals(
-            IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(data)), builder),
-            data.length
-        );
-        assertArrayEquals(data, builder.toByteArray());
-        builder.reset();
-        assertEquals(
-            IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(data)), Channels.newChannel(builder)),
-            data.length
-        );
-        assertArrayEquals(data, builder.toByteArray());
-        builder.reset();
-        assertEquals(
-            IOKit.readTo(new ByteArrayInputStream(data), builder, data.length),
-            data.length
-        );
-        assertArrayEquals(data, builder.toByteArray());
-        builder.reset();
-        assertEquals(
-            IOKit.readTo(new ByteArrayInputStream(data), Channels.newChannel(builder), data.length),
-            data.length
-        );
-        assertArrayEquals(data, builder.toByteArray());
-        builder.reset();
-        assertEquals(
-            IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(data)), builder, data.length),
-            data.length
-        );
-        assertArrayEquals(data, builder.toByteArray());
-        builder.reset();
-        assertEquals(
-            IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(data)), Channels.newChannel(builder), data.length),
-            data.length
-        );
-        assertArrayEquals(data, builder.toByteArray());
-        builder.reset();
-    }
-
-    private void testReaderForBytesToArray(byte[] data) throws Exception {
-        byte[] dst = new byte[data.length];
-        assertEquals(IOKit.readTo(new ByteArrayInputStream(data), dst), data.length);
-        assertArrayEquals(data, dst);
-        dst = new byte[data.length];
-        assertEquals(IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(data)), dst), data.length);
-        assertArrayEquals(data, dst);
-        dst = new byte[data.length];
-        assertEquals(
-            IOKit.readTo(new ByteArrayInputStream(data), dst, 0, dst.length),
-            data.length
-        );
-        assertArrayEquals(data, dst);
-        dst = new byte[data.length];
-        assertEquals(
-            IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(data)), dst, 0, dst.length),
-            data.length
-        );
-        assertArrayEquals(data, dst);
-    }
-
-    private void testReaderForBytesToBuffer(byte[] data) throws Exception {
-        ByteBuffer dstBuf = ByteBuffer.allocate(data.length);
-        assertEquals(IOKit.readTo(new ByteArrayInputStream(data), dstBuf), data.length);
-        assertArrayEquals(data, dstBuf.array());
-        dstBuf = ByteBuffer.allocate(data.length);
-        assertEquals(IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(data)), dstBuf), data.length);
-        assertArrayEquals(data, dstBuf.array());
-        dstBuf = ByteBuffer.allocate(data.length);
-        assertEquals(IOKit.readTo(new ByteArrayInputStream(data), dstBuf, data.length), data.length);
-        assertArrayEquals(data, dstBuf.array());
-        dstBuf = ByteBuffer.allocate(data.length);
-        assertEquals(
-            IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(data)), dstBuf, data.length),
-            data.length
-        );
-        assertArrayEquals(data, dstBuf.array());
-    }
-
-    private void testReaderForChars() throws Exception {
-        char[] data = randomChars(1024);
-        // read all
-        testReaderForCharsReadAll(data);
-        // to appender
-        testReaderForCharsToAppender(data);
-        // to array
-        testReaderForCharsToArray(data);
-        // to buffer
-        testReaderForCharsToBuffer(data);
-    }
-
-    private void testReaderForCharsReadAll(char[] data) throws Exception {
-        assertArrayEquals(IOKit.read(new CharArrayReader(data)), data);
-        assertArrayEquals(IOKit.read(new CharArrayReader(data), 5), Arrays.copyOf(data, 5));
-        assertEquals(IOKit.string(new CharArrayReader(data)), new String(data));
-        assertEquals(IOKit.string(new CharArrayReader(data), 5), new String(Arrays.copyOf(data, 5)));
-    }
-
-    private void testReaderForCharsToAppender(char[] data) throws Exception {
-        CharArrayWriter builder = new CharArrayWriter();
-        assertEquals(IOKit.readTo(new CharArrayReader(data), builder), data.length);
-        assertArrayEquals(data, builder.toCharArray());
-        builder.reset();
-        assertEquals(IOKit.readTo(new CharArrayReader(data), builder, data.length), data.length);
-        assertArrayEquals(data, builder.toCharArray());
-        builder.reset();
-    }
-
-    private void testReaderForCharsToArray(char[] data) throws Exception {
-        char[] dst = new char[data.length];
-        assertEquals(IOKit.readTo(new CharArrayReader(data), dst), data.length);
-        assertArrayEquals(data, dst);
-        dst = new char[data.length];
-        assertEquals(
-            IOKit.readTo(new CharArrayReader(data), dst, 0, dst.length),
-            data.length
-        );
-        assertArrayEquals(data, dst);
-    }
-
-    private void testReaderForCharsToBuffer(char[] data) throws Exception {
-        CharBuffer dstBuf = CharBuffer.allocate(data.length);
-        assertEquals(IOKit.readTo(new CharArrayReader(data), dstBuf), data.length);
-        assertArrayEquals(data, dstBuf.array());
-        dstBuf = CharBuffer.allocate(data.length);
-        assertEquals(IOKit.readTo(new CharArrayReader(data), dstBuf, data.length), data.length);
-        assertArrayEquals(data, dstBuf.array());
-    }
-
-    @Test
-    public void testWrite() throws Exception {
-        // write bytes
-        testWriteBytes();
-        // write to appender
-        testWriteToAppender();
-        // write string
-        testWriteString();
-    }
-
-    private void testWriteBytes() throws Exception {
-        ByteArrayOutputStream dst = new ByteArrayOutputStream();
-        byte[] bytes = randomBytes(16);
-        IOKit.write(bytes, dst);
-        assertArrayEquals(bytes, dst.toByteArray());
-        dst.reset();
-        bytes = randomBytes(16);
-        IOKit.write(bytes, 2, 10, dst);
-        assertArrayEquals(Arrays.copyOfRange(bytes, 2, 12), dst.toByteArray());
-        dst.reset();
-        bytes = randomBytes(16);
-        IOKit.write(ByteBuffer.wrap(bytes), dst);
-        assertArrayEquals(bytes, dst.toByteArray());
-        dst.reset();
-        bytes = randomBytes(16);
-        IOKit.write(bytes, Channels.newChannel(dst));
-        assertArrayEquals(bytes, dst.toByteArray());
-        dst.reset();
-        bytes = randomBytes(16);
-        IOKit.write(bytes, 2, 10, Channels.newChannel(dst));
-        assertArrayEquals(Arrays.copyOfRange(bytes, 2, 12), dst.toByteArray());
-        dst.reset();
-        bytes = randomBytes(16);
-        IOKit.write(ByteBuffer.wrap(bytes), Channels.newChannel(dst));
-        assertArrayEquals(bytes, dst.toByteArray());
-        dst.reset();
-        OutputStream err = new ThrowingOutputStream();
-        assertThrows(IORuntimeException.class, () -> IOKit.write(new byte[10], err));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(new byte[10], 0, 1, err));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(ByteBuffer.allocate(10), err));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(new byte[10], Channels.newChannel(err)));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(new byte[10], 0, 1, Channels.newChannel(err)));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(ByteBuffer.allocate(10), Channels.newChannel(err)));
-    }
-
-    private void testWriteToAppender() throws Exception {
-        char[] data = randomChars(1024);
-        CharArrayWriter appender1 = new CharArrayWriter();
-        IOKit.write(data, appender1);
-        assertArrayEquals(appender1.toCharArray(), data);
-        appender1.reset();
-        IOKit.write(data, 33, 99, appender1);
-        assertArrayEquals(appender1.toCharArray(), Arrays.copyOfRange(data, 33, 33 + 99));
-        class Appender implements Appendable {
-
-            private final CharArrayWriter appender = new CharArrayWriter();
-
-            @Override
-            public Appendable append(CharSequence csq) throws IOException {
-                return appender.append(csq);
-            }
-
-            @Override
-            public Appendable append(CharSequence csq, int start, int end) throws IOException {
-                return appender.append(csq, start, end);
-            }
-
-            @Override
-            public Appendable append(char c) throws IOException {
-                return appender.append(c);
-            }
-
-            public char[] toCharArray() {
-                return appender.toCharArray();
-            }
-
-            public void reset() {
-                appender.reset();
-            }
+        @Override
+        public int read(ByteBuffer dst) {
+            return 0;
         }
-        Appender appender2 = new Appender();
-        IOKit.write(data, appender2);
-        assertArrayEquals(appender2.toCharArray(), data);
-        appender2.reset();
-        IOKit.write(data, 33, 99, appender2);
-        assertArrayEquals(appender2.toCharArray(), Arrays.copyOfRange(data, 33, 33 + 99));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(data, new ThrowingAppender()));
-    }
 
-    private void testWriteString() throws Exception {
-        String str = "hello world";
-        byte[] strBytes = str.getBytes(CharsKit.defaultCharset());
-        ByteArrayOutputStream dst = new ByteArrayOutputStream();
-        IOKit.write(str, dst);
-        assertArrayEquals(strBytes, dst.toByteArray());
-        dst.reset();
-        IOKit.write(str, CharsKit.defaultCharset(), dst);
-        assertArrayEquals(strBytes, dst.toByteArray());
-        dst.reset();
-        IOKit.write(str, Channels.newChannel(dst));
-        assertArrayEquals(strBytes, dst.toByteArray());
-        dst.reset();
-        IOKit.write(str, CharsKit.defaultCharset(), Channels.newChannel(dst));
-        assertArrayEquals(strBytes, dst.toByteArray());
-        dst.reset();
-        OutputStream err = new ThrowingOutputStream();
-        assertThrows(IORuntimeException.class, () -> IOKit.write(str, err));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(str, CharsKit.defaultCharset(), err));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(str, Channels.newChannel(err)));
-        assertThrows(IORuntimeException.class, () ->
-            IOKit.write(str, CharsKit.defaultCharset(), Channels.newChannel(err)));
+        @Override
+        public boolean isOpen() {
+            return false;
+        }
+
+        @Override
+        public void close() {
+        }
+    };
+
+    @Test
+    public void testReadBytesFromInputStream() throws Exception {
+        assertArrayEquals(READ_DATA, IOKit.read(new ByteArrayInputStream(READ_DATA)));
     }
 
     @Test
-    public void testString() {
-        char[] chars = randomChars(16, 'a', 'z');
-        byte[] data = new String(chars).getBytes(CharsKit.defaultCharset());
-        ReadableByteChannel tch = new ReadableByteChannel() {
+    public void testReadBytesLenFromInputStream() throws Exception {
+        assertArrayEquals(
+            Arrays.copyOf(READ_DATA, 5),
+            IOKit.read(new ByteArrayInputStream(READ_DATA), 5)
+        );
+    }
+
+    @Test
+    public void testReadBytesFromChannel() throws Exception {
+        assertEquals(
+            ByteBuffer.wrap(READ_DATA),
+            IOKit.read(Channels.newChannel(new ByteArrayInputStream(READ_DATA)))
+        );
+    }
+
+    @Test
+    public void testReadBytesLenFromChannel() throws Exception {
+        assertEquals(
+            ByteBuffer.wrap(Arrays.copyOf(READ_DATA, 5)),
+            IOKit.read(Channels.newChannel(new ByteArrayInputStream(READ_DATA)), 5)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("byteReadToBuilderOps")
+    public void testReadToBytesToBuilder(ByteReadToBuilderOp op) throws Exception {
+        BytesBuilder builder = new BytesBuilder();
+        assertEquals(READ_DATA.length, op.run(READ_DATA, builder));
+        assertArrayEquals(READ_DATA, builder.toByteArray());
+    }
+
+    @ParameterizedTest
+    @MethodSource("byteReadToArrayOps")
+    public void testReadToBytesToArray(ByteReadToArrayOp op) throws Exception {
+        byte[] dst = new byte[READ_DATA.length];
+        assertEquals(READ_DATA.length, op.run(READ_DATA, dst));
+        assertArrayEquals(READ_DATA, dst);
+    }
+
+    @ParameterizedTest
+    @MethodSource("byteReadToBufferOps")
+    public void testReadToBytesToBuffer(ByteReadToBufferOp op) throws Exception {
+        ByteBuffer dst = ByteBuffer.allocate(READ_DATA.length);
+        assertEquals(READ_DATA.length, op.run(READ_DATA, dst));
+        assertArrayEquals(READ_DATA, dst.array());
+    }
+
+    @Test
+    public void testReadCharsFromReader() throws Exception {
+        assertArrayEquals(READ_CHARS, IOKit.read(new CharArrayReader(READ_CHARS)));
+    }
+
+    @Test
+    public void testReadCharsLenFromReader() throws Exception {
+        assertArrayEquals(
+            Arrays.copyOf(READ_CHARS, 5),
+            IOKit.read(new CharArrayReader(READ_CHARS), 5)
+        );
+    }
+
+    @Test
+    public void testStringFromReader() throws Exception {
+        assertEquals(new String(READ_CHARS), IOKit.string(new CharArrayReader(READ_CHARS)));
+    }
+
+    @Test
+    public void testStringLenFromReader() throws Exception {
+        assertEquals(
+            new String(Arrays.copyOf(READ_CHARS, 5)),
+            IOKit.string(new CharArrayReader(READ_CHARS), 5)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("charReadToBuilderOps")
+    public void testReadToCharsToBuilder(CharReadToBuilderOp op) throws Exception {
+        CharArrayWriter builder = new CharArrayWriter();
+        assertEquals(READ_CHARS.length, op.run(READ_CHARS, builder));
+        assertArrayEquals(READ_CHARS, builder.toCharArray());
+    }
+
+    @ParameterizedTest
+    @MethodSource("charReadToArrayOps")
+    public void testReadToCharsToArray(CharReadToArrayOp op) throws Exception {
+        char[] dst = new char[READ_CHARS.length];
+        assertEquals(READ_CHARS.length, op.run(READ_CHARS, dst));
+        assertArrayEquals(READ_CHARS, dst);
+    }
+
+    @ParameterizedTest
+    @MethodSource("charReadToBufferOps")
+    public void testReadToCharsToBuffer(CharReadToBufferOp op) throws Exception {
+        CharBuffer dst = CharBuffer.allocate(READ_CHARS.length);
+        assertEquals(READ_CHARS.length, op.run(READ_CHARS, dst));
+        assertArrayEquals(READ_CHARS, dst.array());
+    }
+
+    @Test
+    public void testWriteBytesToStream() throws Exception {
+        ByteArrayOutputStream dst = new ByteArrayOutputStream();
+        IOKit.write(WRITE_BYTES, dst);
+        assertArrayEquals(WRITE_BYTES, dst.toByteArray());
+    }
+
+    @Test
+    public void testWriteBytesRangeToStream() throws Exception {
+        ByteArrayOutputStream dst = new ByteArrayOutputStream();
+        IOKit.write(WRITE_BYTES, 2, 10, dst);
+        assertArrayEquals(Arrays.copyOfRange(WRITE_BYTES, 2, 12), dst.toByteArray());
+    }
+
+    @Test
+    public void testWriteBufferToStream() throws Exception {
+        ByteArrayOutputStream dst = new ByteArrayOutputStream();
+        IOKit.write(ByteBuffer.wrap(WRITE_BYTES), dst);
+        assertArrayEquals(WRITE_BYTES, dst.toByteArray());
+    }
+
+    @Test
+    public void testWriteBytesToChannel() throws Exception {
+        ByteArrayOutputStream dst = new ByteArrayOutputStream();
+        IOKit.write(WRITE_BYTES, Channels.newChannel(dst));
+        assertArrayEquals(WRITE_BYTES, dst.toByteArray());
+    }
+
+    @Test
+    public void testWriteBytesRangeToChannel() throws Exception {
+        ByteArrayOutputStream dst = new ByteArrayOutputStream();
+        IOKit.write(WRITE_BYTES, 2, 10, Channels.newChannel(dst));
+        assertArrayEquals(Arrays.copyOfRange(WRITE_BYTES, 2, 12), dst.toByteArray());
+    }
+
+    @Test
+    public void testWriteBufferToChannel() throws Exception {
+        ByteArrayOutputStream dst = new ByteArrayOutputStream();
+        IOKit.write(ByteBuffer.wrap(WRITE_BYTES), Channels.newChannel(dst));
+        assertArrayEquals(WRITE_BYTES, dst.toByteArray());
+    }
+
+    @ParameterizedTest
+    @MethodSource("writeBytesErrorArgs")
+    public void testWriteBytesError(Executable executable) {
+        assertThrows(IORuntimeException.class, executable);
+    }
+
+    @Test
+    public void testWriteStringToStream() throws Exception {
+        ByteArrayOutputStream dst = new ByteArrayOutputStream();
+        IOKit.write(WRITE_STRING, dst);
+        assertArrayEquals(WRITE_STRING_BYTES, dst.toByteArray());
+    }
+
+    @Test
+    public void testWriteStringCharsetToStream() throws Exception {
+        ByteArrayOutputStream dst = new ByteArrayOutputStream();
+        IOKit.write(WRITE_STRING, CharsKit.defaultCharset(), dst);
+        assertArrayEquals(WRITE_STRING_BYTES, dst.toByteArray());
+    }
+
+    @Test
+    public void testWriteStringToChannel() throws Exception {
+        ByteArrayOutputStream dst = new ByteArrayOutputStream();
+        IOKit.write(WRITE_STRING, Channels.newChannel(dst));
+        assertArrayEquals(WRITE_STRING_BYTES, dst.toByteArray());
+    }
+
+    @Test
+    public void testWriteStringCharsetToChannel() throws Exception {
+        ByteArrayOutputStream dst = new ByteArrayOutputStream();
+        IOKit.write(WRITE_STRING, CharsKit.defaultCharset(), Channels.newChannel(dst));
+        assertArrayEquals(WRITE_STRING_BYTES, dst.toByteArray());
+    }
+
+    @ParameterizedTest
+    @MethodSource("writeStringErrorArgs")
+    public void testWriteStringError(Executable executable) {
+        assertThrows(IORuntimeException.class, executable);
+    }
+
+    @Test
+    public void testWriteCharsToAppender() throws Exception {
+        CharArrayWriter appender = new CharArrayWriter();
+        IOKit.write(READ_CHARS, appender);
+        assertArrayEquals(READ_CHARS, appender.toCharArray());
+    }
+
+    @Test
+    public void testWriteCharsRangeToAppender() throws Exception {
+        CharArrayWriter appender = new CharArrayWriter();
+        IOKit.write(READ_CHARS, 33, 99, appender);
+        assertArrayEquals(Arrays.copyOfRange(READ_CHARS, 33, 132), appender.toCharArray());
+    }
+
+    @Test
+    public void testWriteCharsToCustomAppender() throws Exception {
+        RecordingAppendable appender = new RecordingAppendable();
+        IOKit.write(READ_CHARS, appender);
+        assertArrayEquals(READ_CHARS, appender.toCharArray());
+    }
+
+    @Test
+    public void testWriteCharsRangeToCustomAppender() throws Exception {
+        RecordingAppendable appender = new RecordingAppendable();
+        IOKit.write(READ_CHARS, 33, 99, appender);
+        assertArrayEquals(Arrays.copyOfRange(READ_CHARS, 33, 132), appender.toCharArray());
+    }
+
+    @Test
+    public void testWriteCharsError() {
+        assertThrows(IORuntimeException.class, () ->
+            IOKit.write(READ_CHARS, new ThrowingAppender()));
+    }
+
+    @Test
+    public void testStringNoCharsetFromInputStream() throws Exception {
+        InputStream in = new ByteArrayInputStream(STRING_BYTES);
+        assertEquals(new String(STRING_CHARS), IOKit.string(in));
+        assertNull(IOKit.string(in));
+    }
+
+    @Test
+    public void testStringNoCharsetFromChannel() throws Exception {
+        ReadableByteChannel ch = Channels.newChannel(new ByteArrayInputStream(STRING_BYTES));
+        assertEquals(new String(STRING_CHARS), IOKit.string(ch));
+        assertNull(IOKit.string(ch));
+    }
+
+    @Test
+    public void testAvailableStringNoCharsetFromStream() throws Exception {
+        ScriptedInputStream tin = new ScriptedInputStream(STRING_BYTES);
+        tin.nextOp(ScriptedOp.readZero(), 99);
+        assertEquals("", IOKit.availableString(tin));
+        tin.nextOp(ScriptedOp.normal());
+        assertEquals(new String(STRING_CHARS), IOKit.availableString(tin));
+        assertNull(IOKit.availableString(tin));
+    }
+
+    @Test
+    public void testAvailableStringNoCharsetFromChannel() throws Exception {
+        assertEquals("", IOKit.availableString(EMPTY_CHANNEL));
+        ReadableByteChannel tch2 = Channels.newChannel(new ByteArrayInputStream(STRING_BYTES));
+        assertEquals(new String(STRING_CHARS), IOKit.availableString(tch2));
+        assertNull(IOKit.availableString(tch2));
+    }
+
+    @Test
+    public void testStringWithCharsetFromInputStream() throws Exception {
+        InputStream in = new ByteArrayInputStream(STRING_BYTES);
+        assertEquals(new String(STRING_CHARS), IOKit.string(in, CharsKit.defaultCharset()));
+        assertNull(IOKit.string(in, CharsKit.defaultCharset()));
+    }
+
+    @Test
+    public void testStringWithCharsetFromChannel() throws Exception {
+        ReadableByteChannel ch = Channels.newChannel(new ByteArrayInputStream(STRING_BYTES));
+        assertEquals(new String(STRING_CHARS), IOKit.string(ch, CharsKit.defaultCharset()));
+        assertNull(IOKit.string(ch, CharsKit.defaultCharset()));
+    }
+
+    @Test
+    public void testAvailableStringWithCharsetFromStream() throws Exception {
+        ScriptedInputStream tin = new ScriptedInputStream(STRING_BYTES);
+        tin.nextOp(ScriptedOp.readZero(), 99);
+        assertEquals("", IOKit.availableString(tin, CharsKit.defaultCharset()));
+        tin.nextOp(ScriptedOp.normal());
+        assertEquals(new String(STRING_CHARS), IOKit.availableString(tin, CharsKit.defaultCharset()));
+        assertNull(IOKit.availableString(tin, CharsKit.defaultCharset()));
+    }
+
+    @Test
+    public void testAvailableStringWithCharsetFromChannel() throws Exception {
+        assertEquals("", IOKit.availableString(EMPTY_CHANNEL, CharsKit.defaultCharset()));
+        ReadableByteChannel tch2 = Channels.newChannel(new ByteArrayInputStream(STRING_BYTES));
+        assertEquals(new String(STRING_CHARS), IOKit.availableString(tch2, CharsKit.defaultCharset()));
+        assertNull(IOKit.availableString(tch2, CharsKit.defaultCharset()));
+    }
+
+    @Test
+    public void testReadBytesAll() throws Exception {
+        ByteArrayInputStream in = new ByteArrayInputStream(READ_DATA);
+        ReadableByteChannel channel = Channels.newChannel(in);
+        assertArrayEquals(READ_DATA, IOKit.readBytes(channel));
+        assertNull(IOKit.readBytes(channel));
+    }
+
+    @Test
+    public void testReadBytesLen() throws Exception {
+        byte[] data = Arrays.copyOf(READ_DATA, 128);
+        ByteArrayInputStream in = new ByteArrayInputStream(data);
+        ReadableByteChannel channel = Channels.newChannel(in);
+        assertArrayEquals(Arrays.copyOf(data, 64), IOKit.readBytes(channel, 64));
+        assertArrayEquals(Arrays.copyOfRange(data, 64, 128), IOKit.readBytes(channel, 64));
+        assertNull(IOKit.readBytes(channel, 64));
+    }
+
+    @Test
+    public void testAvailableBytesAll() throws Exception {
+        ByteArrayInputStream in = new ByteArrayInputStream(READ_DATA);
+        ReadableByteChannel channel = Channels.newChannel(in);
+        assertArrayEquals(READ_DATA, IOKit.availableBytes(channel));
+        assertNull(IOKit.availableBytes(channel));
+    }
+
+    @Test
+    public void testAvailableBytesLen() throws Exception {
+        byte[] data = Arrays.copyOf(READ_DATA, 128);
+        ByteArrayInputStream in = new ByteArrayInputStream(data);
+        ReadableByteChannel channel = Channels.newChannel(in);
+        assertArrayEquals(Arrays.copyOf(data, 64), IOKit.availableBytes(channel, 64));
+        assertArrayEquals(Arrays.copyOfRange(data, 64, 128), IOKit.availableBytes(channel, 64));
+        assertNull(IOKit.availableBytes(channel, 64));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    public void testAvailableBytesEmptyChannel(boolean withLen) throws Exception {
+        ReadableByteChannel zch = new ReadableByteChannel() {
+
             @Override
             public int read(ByteBuffer dst) {
                 return 0;
@@ -344,470 +408,108 @@ public class IOTest {
 
             @Override
             public boolean isOpen() {
-                return false;
+                return true;
             }
 
             @Override
             public void close() {
             }
         };
-        // no charset
-        testStringNoCharset(data, chars, tch);
-        // with charset
-        testStringWithCharset(data, chars, tch);
-    }
-
-    private void testStringNoCharset(byte[] data, char[] chars, ReadableByteChannel tch) {
-        // string
-        testStringNoCharsetString(data, chars);
-        // available stream string
-        testStringNoCharsetAvailableStreamString(data, chars);
-        // available channel string
-        testStringNoCharsetAvailableChannelString(data, chars, tch);
-    }
-
-    private void testStringNoCharsetString(byte[] data, char[] chars) {
-        InputStream in = new ByteArrayInputStream(data);
-        assertEquals(IOKit.string(in), new String(chars));
-        assertNull(IOKit.string(in));
-        ReadableByteChannel ch = Channels.newChannel(new ByteArrayInputStream(data));
-        assertEquals(IOKit.string(ch), new String(chars));
-        assertNull(IOKit.string(ch));
-    }
-
-    private void testStringNoCharsetAvailableStreamString(byte[] data, char[] chars) {
-        ScriptedInputStream tin = new ScriptedInputStream(data);
-        tin.nextOp(ScriptedOp.readZero(), 99);
-        assertEquals("", IOKit.availableString(tin));
-        tin.nextOp(ScriptedOp.normal());
-        assertEquals(IOKit.availableString(tin), new String(chars));
-        assertNull(IOKit.availableString(tin));
-    }
-
-    private void testStringNoCharsetAvailableChannelString(byte[] data, char[] chars, ReadableByteChannel tch) {
-        assertEquals("", IOKit.availableString(tch));
-        ReadableByteChannel tch2 = Channels.newChannel(new ByteArrayInputStream(data));
-        assertEquals(IOKit.availableString(tch2), new String(chars));
-        assertNull(IOKit.availableString(tch2));
-    }
-
-    private void testStringWithCharset(byte[] data, char[] chars, ReadableByteChannel tch) {
-        // string
-        testStringWithCharsetString(data, chars);
-        // available stream string
-        testStringWithCharsetAvailableStreamString(data, chars);
-        // available channel string
-        testStringWithCharsetAvailableChannelString(data, chars, tch);
-    }
-
-    private void testStringWithCharsetString(byte[] data, char[] chars) {
-        InputStream in = new ByteArrayInputStream(data);
-        assertEquals(IOKit.string(in, CharsKit.defaultCharset()), new String(chars));
-        assertNull(IOKit.string(in, CharsKit.defaultCharset()));
-        ReadableByteChannel ch = Channels.newChannel(new ByteArrayInputStream(data));
-        assertEquals(IOKit.string(ch, CharsKit.defaultCharset()), new String(chars));
-        assertNull(IOKit.string(ch, CharsKit.defaultCharset()));
-    }
-
-    private void testStringWithCharsetAvailableStreamString(byte[] data, char[] chars) {
-        ScriptedInputStream tin = new ScriptedInputStream(data);
-        tin.nextOp(ScriptedOp.readZero(), 99);
-        assertEquals("", IOKit.availableString(tin, CharsKit.defaultCharset()));
-        tin.nextOp(ScriptedOp.normal());
-        assertEquals(IOKit.availableString(tin, CharsKit.defaultCharset()), new String(chars));
-        assertNull(IOKit.availableString(tin, CharsKit.defaultCharset()));
-    }
-
-    private void testStringWithCharsetAvailableChannelString(byte[] data, char[] chars, ReadableByteChannel tch) {
-        assertEquals("", IOKit.availableString(tch, CharsKit.defaultCharset()));
-        ReadableByteChannel tch2 = Channels.newChannel(new ByteArrayInputStream(data));
-        assertEquals(IOKit.availableString(tch2, CharsKit.defaultCharset()), new String(chars));
-        assertNull(IOKit.availableString(tch2, CharsKit.defaultCharset()));
+        byte[] result = withLen ? IOKit.availableBytes(zch, 1) : IOKit.availableBytes(zch);
+        assertArrayEquals(new byte[0], result);
     }
 
     @Test
-    public void testReadBytes() {
-        byte[] data = randomBytes(128);
-        ByteArrayInputStream in = new ByteArrayInputStream(data);
-        ReadableByteChannel channel = Channels.newChannel(in);
-        assertArrayEquals(IOKit.readBytes(channel), data);
-        assertNull(IOKit.readBytes(channel));
-        in.reset();
-        assertArrayEquals(IOKit.readBytes(channel, 64), Arrays.copyOf(data, 64));
-        assertArrayEquals(IOKit.readBytes(channel, 64), Arrays.copyOfRange(data, 64, 128));
-        assertNull(IOKit.readBytes(channel, 64));
-        in.reset();
-        assertArrayEquals(IOKit.availableBytes(channel), data);
-        assertNull(IOKit.availableBytes(channel));
-        in.reset();
-        assertArrayEquals(IOKit.availableBytes(channel, 64), Arrays.copyOf(data, 64));
-        assertArrayEquals(IOKit.availableBytes(channel, 64), Arrays.copyOfRange(data, 64, 128));
-        assertNull(IOKit.availableBytes(channel, 64));
-        {
-            // empty
-            ReadableByteChannel zch = new ReadableByteChannel() {
-
-                @Override
-                public int read(ByteBuffer dst) {
-                    return 0;
-                }
-
-                @Override
-                public boolean isOpen() {
-                    return true;
-                }
-
-                @Override
-                public void close() {
-                }
-            };
-            assertArrayEquals(new byte[0], IOKit.availableBytes(zch));
-            assertArrayEquals(new byte[0], IOKit.availableBytes(zch, 1));
-        }
+    public void testCloseCloseableSuccess() {
+        assertDoesNotThrow(() -> IOKit.close((Closeable) () -> {
+        }));
     }
 
     @Test
-    public void testOthers() throws Exception {
-        {
-            // close
+    public void testCloseAutoCloseableSuccess() {
+        assertDoesNotThrow(() -> IOKit.close((AutoCloseable) () -> {
+        }));
+    }
+
+    @Test
+    public void testCloseCloseableError() {
+        assertThrows(IORuntimeException.class, () -> {
             IOKit.close((Closeable) () -> {
+                throw new IOException();
             });
-            assertThrows(IORuntimeException.class, () -> {
-                IOKit.close((Closeable) () -> {
-                    throw new IOException();
-                });
-            });
-            IOKit.close((AutoCloseable) () -> {
-            });
-            assertThrows(IORuntimeException.class, () -> {
-                IOKit.close((AutoCloseable) () -> {
-                    throw new IOException();
-                });
-            });
-            assertThrows(IORuntimeException.class, () -> {
-                IOKit.close((AutoCloseable) () -> {
-                    throw new Exception();
-                });
-            });
-        }
-        {
-            // flush
+        });
+    }
+
+    @ParameterizedTest
+    @MethodSource("closeAutoCloseableErrorArgs")
+    public void testCloseAutoCloseableError(Executable executable) {
+        assertThrows(IORuntimeException.class, executable);
+    }
+
+    @Test
+    public void testFlushSuccess() {
+        assertDoesNotThrow(() -> IOKit.flush((Flushable) () -> {
+        }));
+    }
+
+    @Test
+    public void testFlushError() {
+        assertThrows(IORuntimeException.class, () -> {
             IOKit.flush((Flushable) () -> {
+                throw new IOException();
             });
-            assertThrows(IORuntimeException.class, () -> {
-                IOKit.flush((Flushable) () -> {
-                    throw new IOException();
-                });
-            });
-        }
-        {
-            // default io instances
-            assertSame(ByteIO.defaultIO(), ByteIO.of(IOKit.bufferSize()));
-            assertSame(CharIO.defaultIO(), CharIO.of(IOKit.bufferSize()));
-        }
-        {
-            // writer
-            StringBuilder sb = new StringBuilder();
-            Writer writer = IOKit.wrapWriter(sb);
-            writer.close();
-            writer.flush();
-            writer.write("abc");
-            assertNotSame(writer, sb);
-            assertEquals("abc", sb.toString());
-            IOKit.wrapWriter(writer).write("abc");
-            assertSame(writer, IOKit.wrapWriter(writer));
-            assertEquals("abcabc", sb.toString());
-        }
-    }
-
-    @Test
-    public void testIORuntimeException() throws Exception {
-        assertThrows(IORuntimeException.class, () -> {
-            throw new IORuntimeException();
-        });
-        assertThrows(IORuntimeException.class, () -> {
-            throw new IORuntimeException("");
-        });
-        assertThrows(IORuntimeException.class, () -> {
-            throw new IORuntimeException("", new RuntimeException());
-        });
-        assertThrows(IORuntimeException.class, () -> {
-            throw new IORuntimeException(new RuntimeException());
-        });
-        assertThrows(IORuntimeException.class, () -> {
-            throw new IORuntimeException(new IOException());
         });
     }
 
     @Test
-    public void testReadToWithBuffer() throws Exception {
-        // test bytes
-        testReadToWithBufferForBytes(128, 11);
-        testReadToWithBufferForBytes(128, 128);
-        testReadToWithBufferForBytes(129, 1111);
-        // test chars
-        testReadToWithBufferForChars(128, 11);
-        testReadToWithBufferForChars(128, 128);
-        testReadToWithBufferForChars(129, 1111);
-        // test read 0
-        testReadToWithBufferRead0();
+    public void testDefaultIOInstances() {
+        assertSame(ByteIO.defaultIO(), ByteIO.of(IOKit.bufferSize()));
+        assertSame(CharIO.defaultIO(), CharIO.of(IOKit.bufferSize()));
     }
 
-    private void testReadToWithBufferRead0() throws Exception {
-        // test bytes
-        testReadToWithBufferRead0ForBytes();
-        // test chars
-        testReadToWithBufferRead0ForChars();
+    @Test
+    public void testWrapWriterAppendable() throws Exception {
+        StringBuilder sb = new StringBuilder();
+        Writer writer = IOKit.wrapWriter(sb);
+        writer.close();
+        writer.flush();
+        writer.write("abc");
+        assertNotSame(sb, writer);
+        assertEquals("abc", sb.toString());
     }
 
-    private void testReadToWithBufferRead0ForBytes() throws Exception {
-        ByteArrayInputStream in = new ByteArrayInputStream(new byte[0]);
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] buf = new byte[1];
-        // stream
-        testReadToWithBufferRead0ForBytesStream(in, out, buf);
-        // channel
-        testReadToWithBufferRead0ForBytesChannel(in, out, buf);
+    @Test
+    public void testWrapWriterWriter() throws Exception {
+        StringBuilder sb = new StringBuilder();
+        Writer writer = IOKit.wrapWriter(sb);
+        writer.close();
+        writer.flush();
+        writer.write("abc");
+        IOKit.wrapWriter(writer).write("abc");
+        assertSame(writer, IOKit.wrapWriter(writer));
+        assertEquals("abcabc", sb.toString());
     }
 
-    private void testReadToWithBufferRead0ForBytesStream(ByteArrayInputStream in, ByteArrayOutputStream out, byte[] buf) throws Exception {
-        assertEquals(
-            -1,
-            IOKit.readTo(in, out, buf)
-        );
-        assertEquals(
-            0,
-            IOKit.readTo(in, out, 0, buf)
-        );
-        assertEquals(
-            -1,
-            IOKit.readTo(in, Channels.newChannel(out), buf)
-        );
-        assertEquals(
-            0,
-            IOKit.readTo(in, Channels.newChannel(out), 0, buf)
-        );
-        assertEquals(
-            -1,
-            IOKit.availableTo(in, out, buf)
-        );
-        assertEquals(
-            0,
-            IOKit.availableTo(in, out, 0, buf)
-        );
-        assertEquals(
-            -1,
-            IOKit.availableTo(in, Channels.newChannel(out), buf)
-        );
-        assertEquals(
-            0,
-            IOKit.availableTo(in, Channels.newChannel(out), 0, buf)
-        );
+    @ParameterizedTest
+    @MethodSource("ioRuntimeExceptionArgs")
+    public void testIORuntimeException(Executable executable) {
+        assertThrows(IORuntimeException.class, executable);
     }
 
-    private void testReadToWithBufferRead0ForBytesChannel(ByteArrayInputStream in, ByteArrayOutputStream out, byte[] buf) throws Exception {
-        assertEquals(
-            -1,
-            IOKit.readTo(Channels.newChannel(in), out, buf)
-        );
-        assertEquals(
-            0,
-            IOKit.readTo(Channels.newChannel(in), out, 0, buf)
-        );
-        assertEquals(
-            -1,
-            IOKit.readTo(Channels.newChannel(in), Channels.newChannel(out), buf)
-        );
-        assertEquals(
-            0,
-            IOKit.readTo(Channels.newChannel(in), Channels.newChannel(out), 0, buf)
-        );
-        assertEquals(
-            -1,
-            IOKit.availableTo(Channels.newChannel(in), out, buf)
-        );
-        assertEquals(
-            0,
-            IOKit.availableTo(Channels.newChannel(in), out, 0, buf)
-        );
-        assertEquals(
-            -1,
-            IOKit.availableTo(Channels.newChannel(in), Channels.newChannel(out), buf)
-        );
-        assertEquals(
-            0,
-            IOKit.availableTo(Channels.newChannel(in), Channels.newChannel(out), 0, buf)
-        );
-    }
-
-    private void testReadToWithBufferRead0ForChars() throws Exception {
-        CharArrayReader in = new CharArrayReader(new char[0]);
-        CharArrayWriter out = new CharArrayWriter();
-        char[] buf = new char[1];
-        assertEquals(
-            -1,
-            IOKit.readTo(in, out, buf)
-        );
-        in.reset();
-        out.reset();
-        assertEquals(
-            0,
-            IOKit.readTo(in, out, 0, buf)
-        );
-        in.reset();
-        out.reset();
-        assertEquals(
-            -1,
-            IOKit.availableTo(in, out, buf)
-        );
-        in.reset();
-        out.reset();
-        assertEquals(
-            0,
-            IOKit.availableTo(in, out, 0, buf)
-        );
-        in.reset();
-        out.reset();
-    }
-
-    private void testReadToWithBufferForBytes(int dataSize, int bufSize) throws Exception {
-        byte[] data = randomBytes(dataSize);
+    @ParameterizedTest
+    @MethodSource("byteBufferReadArgs")
+    public void testReadToWithBufferBytes(int dataSize, int bufSize, long expected, ByteBufferReadOp op)
+        throws Exception {
         byte[] buf = new byte[bufSize];
-        ByteArrayInputStream in = new ByteArrayInputStream(data);
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        {
-            // stream
-            assertEquals(
-                dataSize,
-                IOKit.readTo(in, out, buf)
-            );
-            in.reset();
-            out.reset();
-            assertEquals(
-                dataSize / 2,
-                IOKit.readTo(in, out, dataSize / 2, buf)
-            );
-            in.reset();
-            out.reset();
-            assertEquals(
-                dataSize,
-                IOKit.readTo(in, Channels.newChannel(out), buf)
-            );
-            in.reset();
-            out.reset();
-            assertEquals(
-                dataSize / 2,
-                IOKit.readTo(in, Channels.newChannel(out), dataSize / 2, buf)
-            );
-            in.reset();
-            out.reset();
-            assertEquals(
-                dataSize,
-                IOKit.availableTo(in, out, buf)
-            );
-            in.reset();
-            out.reset();
-            assertEquals(
-                dataSize / 2,
-                IOKit.availableTo(in, out, dataSize / 2, buf)
-            );
-            in.reset();
-            out.reset();
-            assertEquals(
-                dataSize,
-                IOKit.availableTo(in, Channels.newChannel(out), buf)
-            );
-            in.reset();
-            out.reset();
-            assertEquals(
-                dataSize / 2,
-                IOKit.availableTo(in, Channels.newChannel(out), dataSize / 2, buf)
-            );
-            in.reset();
-            out.reset();
-        }
-        {
-            // channel
-            assertEquals(
-                dataSize,
-                IOKit.readTo(Channels.newChannel(in), out, buf)
-            );
-            in.reset();
-            out.reset();
-            assertEquals(
-                dataSize / 2,
-                IOKit.readTo(Channels.newChannel(in), out, dataSize / 2, buf)
-            );
-            in.reset();
-            out.reset();
-            assertEquals(
-                dataSize,
-                IOKit.readTo(Channels.newChannel(in), Channels.newChannel(out), buf)
-            );
-            in.reset();
-            out.reset();
-            assertEquals(
-                dataSize / 2,
-                IOKit.readTo(Channels.newChannel(in), Channels.newChannel(out), dataSize / 2, buf)
-            );
-            in.reset();
-            out.reset();
-            assertEquals(
-                dataSize,
-                IOKit.availableTo(Channels.newChannel(in), out, buf)
-            );
-            in.reset();
-            out.reset();
-            assertEquals(
-                dataSize / 2,
-                IOKit.availableTo(Channels.newChannel(in), out, dataSize / 2, buf)
-            );
-            in.reset();
-            out.reset();
-            assertEquals(
-                dataSize,
-                IOKit.availableTo(Channels.newChannel(in), Channels.newChannel(out), buf)
-            );
-            in.reset();
-            out.reset();
-            assertEquals(
-                dataSize / 2,
-                IOKit.availableTo(Channels.newChannel(in), Channels.newChannel(out), dataSize / 2, buf)
-            );
-            in.reset();
-            out.reset();
-        }
+        assertEquals(expected, op.run(dataSize, buf));
     }
 
-    private void testReadToWithBufferForChars(int dataSize, int bufSize) throws Exception {
-        char[] data = randomChars(dataSize);
+    @ParameterizedTest
+    @MethodSource("charBufferReadArgs")
+    public void testReadToWithBufferChars(int dataSize, int bufSize, long expected, CharBufferReadOp op)
+        throws Exception {
         char[] buf = new char[bufSize];
-        CharArrayReader in = new CharArrayReader(data);
-        CharArrayWriter out = new CharArrayWriter();
-        assertEquals(
-            dataSize,
-            IOKit.readTo(in, out, buf)
-        );
-        in.reset();
-        out.reset();
-        assertEquals(
-            dataSize / 2,
-            IOKit.readTo(in, out, dataSize / 2, buf)
-        );
-        in.reset();
-        out.reset();
-        assertEquals(
-            dataSize,
-            IOKit.availableTo(in, out, buf)
-        );
-        in.reset();
-        out.reset();
-        assertEquals(
-            dataSize / 2,
-            IOKit.availableTo(in, out, dataSize / 2, buf)
-        );
-        in.reset();
-        out.reset();
+        assertEquals(expected, op.run(dataSize, buf));
     }
 
     @Test
@@ -818,137 +520,515 @@ public class IOTest {
             }
         }
         X x = new X();
-        x.close();
+        assertDoesNotThrow(x::close);
     }
 
     @Test
-    public void testByteAndCharIOWrite() throws Exception {
-        ByteIO byteIO = ByteIO.defaultIO();
-        byte[] data = {1, 2, 3, 4};
-        {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byteIO.write(data, out);
-            assertArrayEquals(data, out.toByteArray());
+    public void testByteIOWriteBytesToStream() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ByteIO.defaultIO().write(WRITE_BYTES, out);
+        assertArrayEquals(WRITE_BYTES, out.toByteArray());
+    }
+
+    @Test
+    public void testByteIOWriteBytesRangeToStream() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ByteIO.defaultIO().write(WRITE_BYTES, 1, 2, out);
+        assertArrayEquals(Arrays.copyOfRange(WRITE_BYTES, 1, 3), out.toByteArray());
+    }
+
+    @Test
+    public void testByteIOWriteBufferToStream() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ByteIO.defaultIO().write(ByteBuffer.wrap(new byte[]{1, 2, 3, 4}), out);
+        assertArrayEquals(new byte[]{1, 2, 3, 4}, out.toByteArray());
+    }
+
+    @Test
+    public void testByteIOWriteBytesToChannel() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ByteIO.defaultIO().write(WRITE_BYTES, Channels.newChannel(out));
+        assertArrayEquals(WRITE_BYTES, out.toByteArray());
+    }
+
+    @Test
+    public void testByteIOWriteBufferToChannel() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ByteIO.defaultIO().write(
+            ByteBuffer.wrap(new byte[]{1, 2, 3, 4}), Channels.newChannel(out));
+        assertArrayEquals(new byte[]{1, 2, 3, 4}, out.toByteArray());
+    }
+
+    @Test
+    public void testByteIOWriteStringToStream() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ByteIO.defaultIO().write("abc", out);
+        assertEquals("abc", out.toString(CharsKit.defaultCharset().name()));
+    }
+
+    @Test
+    public void testByteIOWriteStringCharsetToStream() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ByteIO.defaultIO().write("abc", StandardCharsets.UTF_8, out);
+        assertEquals("abc", out.toString(StandardCharsets.UTF_8.name()));
+    }
+
+    @Test
+    public void testByteIOWriteStringToChannel() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ByteIO.defaultIO().write("abc", Channels.newChannel(out));
+        assertEquals("abc", out.toString(CharsKit.defaultCharset().name()));
+    }
+
+    @Test
+    public void testByteIOWriteStringCharsetToChannel() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ByteIO.defaultIO().write("abc", StandardCharsets.UTF_8, Channels.newChannel(out));
+        assertEquals("abc", out.toString(StandardCharsets.UTF_8.name()));
+    }
+
+    @Test
+    public void testCharIOWriteCharsToAppendable() throws Exception {
+        StringBuilder builder = new StringBuilder();
+        CharIO.defaultIO().write(WRITE_CHARS, builder);
+        assertEquals("abc", builder.toString());
+    }
+
+    @Test
+    public void testCharIOWriteCharsRangeToAppendable() throws Exception {
+        StringBuilder builder = new StringBuilder();
+        CharIO.defaultIO().write(WRITE_CHARS, 1, 1, builder);
+        assertEquals("b", builder.toString());
+    }
+
+    @Test
+    public void testCharIOWriteCharsToWriter() throws Exception {
+        StringWriter writer = new StringWriter();
+        CharIO.defaultIO().write(WRITE_CHARS, writer);
+        assertEquals("abc", writer.toString());
+    }
+
+    @Test
+    public void testCharIOWriteStringToWriter() throws Exception {
+        StringWriter writer = new StringWriter();
+        CharIO.defaultIO().write("abc", writer);
+        assertEquals("abc", writer.toString());
+    }
+
+    @Test
+    public void testCharIOWriteStringToAppendable() throws Exception {
+        StringBuilder builder = new StringBuilder();
+        CharIO.defaultIO().write("abc", builder);
+        assertEquals("abc", builder.toString());
+    }
+
+    @Test
+    public void testCharIOWriteStringToAbstractWriter() throws Exception {
+        char[] result = new char[3];
+        Writer writer = new AbstractWriter() {
+            @Override
+            protected void doWrite(char @Nonnull [] cbuf, int off, int len) {
+                System.arraycopy(cbuf, off, result, 0, len);
+            }
+
+            @Override
+            public void close() {
+            }
+
+            @Override
+            public void flush() {
+            }
+        };
+        writer.write("abc");
+        assertArrayEquals(WRITE_CHARS, result);
+    }
+
+    @Test
+    public void testCharIOWriteStringRangeToAbstractWriter() throws Exception {
+        char[] result = new char[3];
+        Writer writer = new AbstractWriter() {
+            @Override
+            protected void doWrite(char @Nonnull [] cbuf, int off, int len) {
+                System.arraycopy(cbuf, off, result, 0, len);
+            }
+
+            @Override
+            public void close() {
+            }
+
+            @Override
+            public void flush() {
+            }
+        };
+        writer.write("abc", 1, 1);
+        assertEquals('b', result[0]);
+    }
+
+    @ParameterizedTest
+    @MethodSource("charWriterOverflowArgs")
+    public void testCharIOWriteSmallBufferError(Executable executable) {
+        assertThrows(IOException.class, executable);
+    }
+
+    @ParameterizedTest
+    @MethodSource("charWriteThrowingAppenderArgs")
+    public void testCharIOWriteThrowingAppenderError(Executable executable) {
+        assertThrows(IORuntimeException.class, executable);
+    }
+
+    @ParameterizedTest
+    @MethodSource("charWriteThrowingWriterArgs")
+    public void testCharIOWriteThrowingWriterError(Executable executable) {
+        assertThrows(IORuntimeException.class, executable);
+    }
+
+    private static Stream<ByteReadToBuilderOp> byteReadToBuilderOps() {
+        return Stream.of(
+            (ByteReadToBuilderOp) (data, builder) ->
+                IOKit.readTo(new ByteArrayInputStream(data), builder),
+            (ByteReadToBuilderOp) (data, builder) ->
+                IOKit.readTo(new ByteArrayInputStream(data), Channels.newChannel(builder)),
+            (ByteReadToBuilderOp) (data, builder) ->
+                IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(data)), builder),
+            (ByteReadToBuilderOp) (data, builder) ->
+                IOKit.readTo(
+                    Channels.newChannel(new ByteArrayInputStream(data)),
+                    Channels.newChannel(builder)
+                ),
+            (ByteReadToBuilderOp) (data, builder) ->
+                IOKit.readTo(new ByteArrayInputStream(data), builder, data.length),
+            (ByteReadToBuilderOp) (data, builder) ->
+                IOKit.readTo(new ByteArrayInputStream(data), Channels.newChannel(builder), data.length),
+            (ByteReadToBuilderOp) (data, builder) ->
+                IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(data)), builder, data.length),
+            (ByteReadToBuilderOp) (data, builder) ->
+                IOKit.readTo(
+                    Channels.newChannel(new ByteArrayInputStream(data)),
+                    Channels.newChannel(builder),
+                    data.length
+                )
+        );
+    }
+
+    private static Stream<ByteReadToArrayOp> byteReadToArrayOps() {
+        return Stream.of(
+            (ByteReadToArrayOp) (data, dst) ->
+                IOKit.readTo(new ByteArrayInputStream(data), dst),
+            (ByteReadToArrayOp) (data, dst) ->
+                IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(data)), dst),
+            (ByteReadToArrayOp) (data, dst) ->
+                IOKit.readTo(new ByteArrayInputStream(data), dst, 0, dst.length),
+            (ByteReadToArrayOp) (data, dst) ->
+                IOKit.readTo(
+                    Channels.newChannel(new ByteArrayInputStream(data)), dst, 0, dst.length)
+        );
+    }
+
+    private static Stream<ByteReadToBufferOp> byteReadToBufferOps() {
+        return Stream.of(
+            (ByteReadToBufferOp) (data, dst) ->
+                IOKit.readTo(new ByteArrayInputStream(data), dst),
+            (ByteReadToBufferOp) (data, dst) ->
+                IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(data)), dst),
+            (ByteReadToBufferOp) (data, dst) ->
+                IOKit.readTo(new ByteArrayInputStream(data), dst, data.length),
+            (ByteReadToBufferOp) (data, dst) ->
+                IOKit.readTo(
+                    Channels.newChannel(new ByteArrayInputStream(data)), dst, data.length)
+        );
+    }
+
+    private static Stream<CharReadToBuilderOp> charReadToBuilderOps() {
+        return Stream.of(
+            (CharReadToBuilderOp) (data, builder) ->
+                IOKit.readTo(new CharArrayReader(data), builder),
+            (CharReadToBuilderOp) (data, builder) ->
+                IOKit.readTo(new CharArrayReader(data), builder, data.length)
+        );
+    }
+
+    private static Stream<CharReadToArrayOp> charReadToArrayOps() {
+        return Stream.of(
+            (CharReadToArrayOp) (data, dst) ->
+                IOKit.readTo(new CharArrayReader(data), dst),
+            (CharReadToArrayOp) (data, dst) ->
+                IOKit.readTo(new CharArrayReader(data), dst, 0, dst.length)
+        );
+    }
+
+    private static Stream<CharReadToBufferOp> charReadToBufferOps() {
+        return Stream.of(
+            (CharReadToBufferOp) (data, dst) ->
+                IOKit.readTo(new CharArrayReader(data), dst),
+            (CharReadToBufferOp) (data, dst) ->
+                IOKit.readTo(new CharArrayReader(data), dst, data.length)
+        );
+    }
+
+    private static Stream<Executable> writeBytesErrorArgs() {
+        OutputStream err = new ThrowingOutputStream();
+        return Stream.of(
+            () -> IOKit.write(new byte[10], err),
+            () -> IOKit.write(new byte[10], 0, 1, err),
+            () -> IOKit.write(ByteBuffer.allocate(10), err),
+            () -> IOKit.write(new byte[10], Channels.newChannel(err)),
+            () -> IOKit.write(new byte[10], 0, 1, Channels.newChannel(err)),
+            () -> IOKit.write(ByteBuffer.allocate(10), Channels.newChannel(err))
+        );
+    }
+
+    private static Stream<Executable> writeStringErrorArgs() {
+        OutputStream err = new ThrowingOutputStream();
+        return Stream.of(
+            () -> IOKit.write(WRITE_STRING, err),
+            () -> IOKit.write(WRITE_STRING, CharsKit.defaultCharset(), err),
+            () -> IOKit.write(WRITE_STRING, Channels.newChannel(err)),
+            () -> IOKit.write(
+                WRITE_STRING, CharsKit.defaultCharset(), Channels.newChannel(err))
+        );
+    }
+
+    private static Stream<Executable> closeAutoCloseableErrorArgs() {
+        return Stream.of(
+            () -> IOKit.close((AutoCloseable) () -> {
+                throw new IOException();
+            }),
+            () -> IOKit.close((AutoCloseable) () -> {
+                throw new Exception();
+            })
+        );
+    }
+
+    private static Stream<Executable> ioRuntimeExceptionArgs() {
+        return Stream.of(
+            () -> {
+                throw new IORuntimeException();
+            },
+            () -> {
+                throw new IORuntimeException("");
+            },
+            () -> {
+                throw new IORuntimeException("", new RuntimeException());
+            },
+            () -> {
+                throw new IORuntimeException(new RuntimeException());
+            },
+            () -> {
+                throw new IORuntimeException(new IOException());
+            }
+        );
+    }
+
+    private static Stream<Arguments> byteBufferReadArgs() {
+        Stream.Builder<Arguments> builder = Stream.builder();
+        for (int[] sizes : new int[][]{{128, 11}, {128, 128}, {129, 1111}, {0, 1}}) {
+            int dataSize = sizes[0];
+            int bufSize = sizes[1];
+            long fullExpected = dataSize == 0 ? -1 : dataSize;
+            long lenExpected = dataSize / 2;
+            byteBufferFullOps().forEach(op ->
+                builder.add(Arguments.of(dataSize, bufSize, fullExpected, op)));
+            byteBufferLenOps().forEach(op ->
+                builder.add(Arguments.of(dataSize, bufSize, lenExpected, op)));
         }
-        {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byteIO.write(data, 1, 2, out);
-            assertArrayEquals(new byte[]{2, 3}, out.toByteArray());
+        return builder.build();
+    }
+
+    private static Stream<ByteBufferReadOp> byteBufferFullOps() {
+        return Stream.of(
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.readTo(new ByteArrayInputStream(randomBytes(dataSize)),
+                    new ByteArrayOutputStream(), buf),
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.readTo(new ByteArrayInputStream(randomBytes(dataSize)),
+                    Channels.newChannel(new ByteArrayOutputStream()), buf),
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(randomBytes(dataSize))),
+                    new ByteArrayOutputStream(), buf),
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(randomBytes(dataSize))),
+                    Channels.newChannel(new ByteArrayOutputStream()), buf),
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.availableTo(new ByteArrayInputStream(randomBytes(dataSize)),
+                    new ByteArrayOutputStream(), buf),
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.availableTo(new ByteArrayInputStream(randomBytes(dataSize)),
+                    Channels.newChannel(new ByteArrayOutputStream()), buf),
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.availableTo(Channels.newChannel(new ByteArrayInputStream(randomBytes(dataSize))),
+                    new ByteArrayOutputStream(), buf),
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.availableTo(Channels.newChannel(new ByteArrayInputStream(randomBytes(dataSize))),
+                    Channels.newChannel(new ByteArrayOutputStream()), buf)
+        );
+    }
+
+    private static Stream<ByteBufferReadOp> byteBufferLenOps() {
+        return Stream.of(
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.readTo(new ByteArrayInputStream(randomBytes(dataSize)),
+                    new ByteArrayOutputStream(), dataSize / 2, buf),
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.readTo(new ByteArrayInputStream(randomBytes(dataSize)),
+                    Channels.newChannel(new ByteArrayOutputStream()), dataSize / 2, buf),
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(randomBytes(dataSize))),
+                    new ByteArrayOutputStream(), dataSize / 2, buf),
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.readTo(Channels.newChannel(new ByteArrayInputStream(randomBytes(dataSize))),
+                    Channels.newChannel(new ByteArrayOutputStream()), dataSize / 2, buf),
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.availableTo(new ByteArrayInputStream(randomBytes(dataSize)),
+                    new ByteArrayOutputStream(), dataSize / 2, buf),
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.availableTo(new ByteArrayInputStream(randomBytes(dataSize)),
+                    Channels.newChannel(new ByteArrayOutputStream()), dataSize / 2, buf),
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.availableTo(Channels.newChannel(new ByteArrayInputStream(randomBytes(dataSize))),
+                    new ByteArrayOutputStream(), dataSize / 2, buf),
+            (ByteBufferReadOp) (dataSize, buf) ->
+                IOKit.availableTo(Channels.newChannel(new ByteArrayInputStream(randomBytes(dataSize))),
+                    Channels.newChannel(new ByteArrayOutputStream()), dataSize / 2, buf)
+        );
+    }
+
+    private static Stream<Arguments> charBufferReadArgs() {
+        Stream.Builder<Arguments> builder = Stream.builder();
+        for (int[] sizes : new int[][]{{128, 11}, {128, 128}, {129, 1111}, {0, 1}}) {
+            int dataSize = sizes[0];
+            int bufSize = sizes[1];
+            long fullExpected = dataSize == 0 ? -1 : dataSize;
+            long lenExpected = dataSize / 2;
+            charBufferFullOps().forEach(op ->
+                builder.add(Arguments.of(dataSize, bufSize, fullExpected, op)));
+            charBufferLenOps().forEach(op ->
+                builder.add(Arguments.of(dataSize, bufSize, lenExpected, op)));
         }
-        {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byteIO.write(ByteBuffer.wrap(data), out);
-            assertArrayEquals(data, out.toByteArray());
-        }
-        {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            WritableByteChannel channel = Channels.newChannel(out);
-            byteIO.write(data, channel);
-            assertArrayEquals(data, out.toByteArray());
-        }
-        {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            WritableByteChannel channel = Channels.newChannel(out);
-            byteIO.write(ByteBuffer.wrap(data), channel);
-            assertArrayEquals(data, out.toByteArray());
-        }
-        {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byteIO.write("abc", out);
-            assertEquals("abc", out.toString(CharsKit.defaultCharset().name()));
-        }
-        {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byteIO.write("abc", StandardCharsets.UTF_8, out);
-            assertEquals("abc", out.toString(StandardCharsets.UTF_8.name()));
-        }
-        {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            WritableByteChannel channel = Channels.newChannel(out);
-            byteIO.write("abc", channel);
-            assertEquals("abc", out.toString(CharsKit.defaultCharset().name()));
-        }
-        {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            WritableByteChannel channel = Channels.newChannel(out);
-            byteIO.write("abc", StandardCharsets.UTF_8, channel);
-            assertEquals("abc", out.toString(StandardCharsets.UTF_8.name()));
+        return builder.build();
+    }
+
+    private static Stream<CharBufferReadOp> charBufferFullOps() {
+        return Stream.of(
+            (CharBufferReadOp) (dataSize, buf) ->
+                IOKit.readTo(new CharArrayReader(randomChars(dataSize)), new CharArrayWriter(), buf),
+            (CharBufferReadOp) (dataSize, buf) ->
+                IOKit.availableTo(
+                    new CharArrayReader(randomChars(dataSize)), new CharArrayWriter(), buf)
+        );
+    }
+
+    private static Stream<CharBufferReadOp> charBufferLenOps() {
+        return Stream.of(
+            (CharBufferReadOp) (dataSize, buf) ->
+                IOKit.readTo(
+                    new CharArrayReader(randomChars(dataSize)),
+                    new CharArrayWriter(), dataSize / 2, buf),
+            (CharBufferReadOp) (dataSize, buf) ->
+                IOKit.availableTo(
+                    new CharArrayReader(randomChars(dataSize)),
+                    new CharArrayWriter(), dataSize / 2, buf)
+        );
+    }
+
+    private static Stream<Executable> charWriterOverflowArgs() {
+        return Stream.of(
+            () -> IOKit.newWriter(CharBuffer.allocate(1)).write("ab"),
+            () -> IOKit.newWriter(CharBuffer.allocate(1)).write(new char[]{'a', 'b'})
+        );
+    }
+
+    private static Stream<Executable> charWriteThrowingAppenderArgs() {
+        return Stream.of(
+            () -> CharIO.defaultIO().write(WRITE_CHARS, new ThrowingAppender()),
+            () -> CharIO.defaultIO().write("abc", new ThrowingAppender())
+        );
+    }
+
+    private static Stream<Executable> charWriteThrowingWriterArgs() {
+        return Stream.of(
+            () -> CharIO.defaultIO().write(WRITE_CHARS, throwingWriter()),
+            () -> CharIO.defaultIO().write("abc", throwingWriter())
+        );
+    }
+
+    private static Writer throwingWriter() {
+        return new Writer() {
+            @Override
+            public void write(char @Nonnull [] cbuf, int off, int len) throws IOException {
+                throw new IOException("test");
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+    }
+
+    @FunctionalInterface
+    private interface ByteReadToBuilderOp {
+        long run(byte[] data, BytesBuilder builder) throws Exception;
+    }
+
+    @FunctionalInterface
+    private interface ByteReadToArrayOp {
+        int run(byte[] data, byte[] dst) throws Exception;
+    }
+
+    @FunctionalInterface
+    private interface ByteReadToBufferOp {
+        int run(byte[] data, ByteBuffer dst) throws Exception;
+    }
+
+    @FunctionalInterface
+    private interface CharReadToBuilderOp {
+        long run(char[] data, CharArrayWriter builder) throws Exception;
+    }
+
+    @FunctionalInterface
+    private interface CharReadToArrayOp {
+        int run(char[] data, char[] dst) throws Exception;
+    }
+
+    @FunctionalInterface
+    private interface CharReadToBufferOp {
+        int run(char[] data, CharBuffer dst) throws Exception;
+    }
+
+    @FunctionalInterface
+    private interface ByteBufferReadOp {
+        long run(int dataSize, byte[] buf) throws Exception;
+    }
+
+    @FunctionalInterface
+    private interface CharBufferReadOp {
+        long run(int dataSize, char[] buf) throws Exception;
+    }
+
+    private static final class RecordingAppendable implements Appendable {
+
+        private final CharArrayWriter appender = new CharArrayWriter();
+
+        @Override
+        public Appendable append(CharSequence csq) throws IOException {
+            return appender.append(csq);
         }
 
-        CharIO charIO = CharIO.defaultIO();
-        char[] chars = {'a', 'b', 'c'};
-        {
-            StringBuilder builder = new StringBuilder();
-            charIO.write(chars, builder);
-            assertEquals("abc", builder.toString());
+        @Override
+        public Appendable append(CharSequence csq, int start, int end) throws IOException {
+            return appender.append(csq, start, end);
         }
-        {
-            StringBuilder builder = new StringBuilder();
-            charIO.write(chars, 1, 1, builder);
-            assertEquals("b", builder.toString());
-        }
-        {
-            StringWriter writer = new StringWriter();
-            charIO.write(chars, writer);
-            assertEquals("abc", writer.toString());
-        }
-        {
-            StringWriter writer = new StringWriter();
-            charIO.write("abc", writer);
-            assertEquals("abc", writer.toString());
-        }
-        {
-            StringBuilder builder = new StringBuilder();
-            charIO.write("abc", builder);
-            assertEquals("abc", builder.toString());
-        }
-        {
-            char[] result = new char[3];
-            Writer writer = new AbstractWriter() {
-                @Override
-                protected void doWrite(char @Nonnull [] cbuf, int off, int len) {
-                    System.arraycopy(cbuf, off, result, 0, len);
-                }
 
-                @Override
-                public void close() {
-                }
-
-                @Override
-                public void flush() {
-                }
-            };
-            writer.write("abc");
-            assertArrayEquals(chars, result);
-            writer.write("abc", 1, 1);
-            assertEquals('b', result[0]);
+        @Override
+        public Appendable append(char c) throws IOException {
+            return appender.append(c);
         }
-        {
-            Writer writer = IOKit.newWriter(CharBuffer.allocate(1));
-            assertThrows(IOException.class, () -> writer.write("ab"));
-            assertThrows(IOException.class, () -> writer.write(new char[]{'a', 'b'}));
-        }
-        {
-            assertThrows(IORuntimeException.class, () -> charIO.write(chars, new ThrowingAppender()));
-            assertThrows(IORuntimeException.class, () -> charIO.write("abc", new ThrowingAppender()));
-        }
-        {
-            Writer writer = new Writer() {
-                @Override
-                public void write(char @Nonnull [] cbuf, int off, int len) throws IOException {
-                    throw new IOException("test");
-                }
 
-                @Override
-                public void flush() {
-                }
-
-                @Override
-                public void close() {
-                }
-            };
-            assertThrows(IORuntimeException.class, () -> charIO.write(chars, writer));
-            assertThrows(IORuntimeException.class, () -> charIO.write("abc", writer));
+        private char[] toCharArray() {
+            return appender.toCharArray();
         }
     }
 }

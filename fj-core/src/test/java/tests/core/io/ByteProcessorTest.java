@@ -4,6 +4,12 @@ import internal.test.io.scripted.ScriptedInputStream;
 import internal.test.io.scripted.ScriptedOp;
 import internal.test.throwing.ThrowingOutputStream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.opentest4j.AssertionFailedError;
+import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.lang.Var;
@@ -22,481 +28,491 @@ import java.nio.ByteBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.WritableByteChannel;
 import java.util.Arrays;
+import java.util.stream.Stream;
 
 import static internal.test.FjTester.invokeThrows;
 import static internal.test.FjTester.randomBytes;
 import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ByteProcessorTest {
 
-    @Test
-    public void testProcess() throws Exception {
-        testProcess(0, 123, 0);
-        testProcess(0, 123, 77);
-        testProcess(0, 123, 123);
-        testProcess(0, 123, 1333);
-        testProcess(1333, 123, 0);
-        testProcess(1333, 123, 77);
-        testProcess(1333, 123, 123);
-        testProcess(1333, 123, 777);
-        testProcess(123, 1333, 0);
-        testProcess(123, 1333, 77);
-        testProcess(123, 1333, 123);
-        testProcess(123, 1333, 777);
-        testProcess(123, 123, 1333);
-        testProcess(123, 77, 1333);
-        testProcess(77, 123, 1333);
-        {
-            // exceptions
-            assertThrows(IllegalArgumentException.class, () -> ByteProcessor.from(new byte[0]).readBlockSize(0));
-            assertThrows(IllegalArgumentException.class, () -> ByteProcessor.from(new byte[0]).readBlockSize(-1));
-            assertThrows(IllegalArgumentException.class, () -> ByteProcessor.from(new byte[0]).readLimit(-1));
-            assertThrows(IndexOutOfBoundsException.class, () -> ByteProcessor.from(new byte[0], 0, 1));
-            assertThrows(IndexOutOfBoundsException.class, () -> ByteProcessor.from(new byte[0]).processTo(new byte[0], 1));
-            ScriptedInputStream err = new ScriptedInputStream(new byte[0]);
-            err.nextOp(ScriptedOp.ioException(), 99);
-            assertThrows(IORuntimeException.class, () ->
-                ByteProcessor.from(err).process());
-            assertThrows(IORuntimeException.class, () ->
-                ByteProcessor.from(new byte[10]).processTo(new ThrowingOutputStream()));
-            assertThrows(IORuntimeException.class, () ->
-                ByteProcessor.from(new byte[10]).processTo(Channels.newChannel(new ThrowingOutputStream())));
-            assertThrows(IORuntimeException.class, () ->
-                ByteProcessor.from(new byte[10]).processTo(new byte[1]));
-            assertThrows(IORuntimeException.class, () ->
-                ByteProcessor.from(new byte[10], 0, 5).processTo(new byte[1], 0));
-            assertThrows(IORuntimeException.class, () ->
-                ByteProcessor.from(new byte[10]).processTo(ByteBuffer.allocate(0)));
-            Method writeTo = ByteProcessor.from(new byte[0]).getClass()
+    private static final @Nonnull Method WRITE_TO;
+
+    static {
+        try {
+            WRITE_TO = ByteProcessor.from(new byte[0]).getClass()
                 .getDeclaredMethod("writeTo", ByteBuffer.class, Object.class);
-            invokeThrows(UnsupportedOperationException.class, writeTo, ByteProcessor.from(new byte[0]),
-                ByteBuffer.allocate(10), String.class);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionFailedError("ByteProcessor.writeTo not found", e);
         }
     }
 
-    private void testProcess(int totalSize, int readBlockSize, int limit) throws Exception {
+    @ParameterizedTest
+    @MethodSource("processConfigArgs")
+    public void testProcess(
+        int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
+    ) throws Exception {
         Var<Integer> endCount = Var.of(0);
         byte[] data = randomBytes(totalSize);
-        byte[] limitedData = Arrays.copyOf(data, dstSize(totalSize, limit));
-        byte[] timesData = timesData(data);
-        byte[] limitedTimesData = timesData(limitedData);
-        {
-            // size effect
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).process(),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit).process(),
-                actualSize(totalSize, limit)
-            );
-            // with transformers
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .process(),
-                totalSize == 0 ? -1 : totalSize
-            );
+        ByteProcessor processor = configure(
+            ByteProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
+        assertEquals(expectedRead(totalSize, limit, useLimit), processor.process());
+        if (useTransformers) {
             assertEquals(2, endCount.get());
-            endCount.set(0);
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .process(),
-                actualSize(totalSize, limit)
-            );
-            assertEquals(2, endCount.get());
-            endCount.set(0);
         }
-        {
-            // to OutputStream
-            BytesBuilder builder = new BytesBuilder();
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).processTo(builder),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertArrayEquals(builder.toByteArray(), data);
-            builder.reset();
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit).processTo(builder),
-                actualSize(totalSize, limit)
-            );
-            assertArrayEquals(builder.toByteArray(), limitedData);
-            builder.reset();
-            // with transformers
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(builder),
-                totalSize == 0 ? -1 : totalSize
-            );
+    }
+
+    @ParameterizedTest
+    @MethodSource("processConfigArgs")
+    public void testProcessToOutputStream(
+        int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
+    ) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        byte[] data = randomBytes(totalSize);
+        byte[] expected = expectedData(data, totalSize, limit, useLimit, useTransformers);
+        BytesBuilder builder = new BytesBuilder();
+        ByteProcessor processor = configure(
+            ByteProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
+        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(builder));
+        assertArrayEquals(expected, builder.toByteArray());
+        if (useTransformers) {
             assertEquals(2, endCount.get());
-            assertArrayEquals(builder.toByteArray(), timesData);
-            builder.reset();
-            endCount.set(0);
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(builder),
-                actualSize(totalSize, limit)
-            );
-            assertEquals(2, endCount.get());
-            assertArrayEquals(builder.toByteArray(), limitedTimesData);
-            builder.reset();
-            endCount.set(0);
         }
-        {
-            // to channel
-            BytesBuilder builder = new BytesBuilder();
-            WritableByteChannel channel = Channels.newChannel(builder);
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).processTo(channel),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertArrayEquals(builder.toByteArray(), data);
-            builder.reset();
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit).processTo(channel),
-                actualSize(totalSize, limit)
-            );
-            assertArrayEquals(builder.toByteArray(), limitedData);
-            builder.reset();
-            // with transformers
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(channel),
-                totalSize == 0 ? -1 : totalSize
-            );
+    }
+
+    @ParameterizedTest
+    @MethodSource("processConfigArgs")
+    public void testProcessToChannel(
+        int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
+    ) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        byte[] data = randomBytes(totalSize);
+        byte[] expected = expectedData(data, totalSize, limit, useLimit, useTransformers);
+        BytesBuilder builder = new BytesBuilder();
+        WritableByteChannel channel = Channels.newChannel(builder);
+        ByteProcessor processor = configure(
+            ByteProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
+        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(channel));
+        assertArrayEquals(expected, builder.toByteArray());
+        if (useTransformers) {
             assertEquals(2, endCount.get());
-            assertArrayEquals(builder.toByteArray(), timesData);
-            builder.reset();
-            endCount.set(0);
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(channel),
-                actualSize(totalSize, limit)
-            );
-            assertEquals(2, endCount.get());
-            assertArrayEquals(builder.toByteArray(), limitedTimesData);
-            builder.reset();
-            endCount.set(0);
         }
-        {
-            // to array
-            byte[] dst = new byte[totalSize];
-            assertEquals(
-                ByteProcessor.from(ByteBuffer.wrap(data)).readBlockSize(readBlockSize).processTo(dst),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertArrayEquals(dst, data);
-            dst = new byte[limitedData.length];
-            assertEquals(
-                ByteProcessor.from(ByteBuffer.wrap(data)).readBlockSize(readBlockSize).readLimit(limit).processTo(dst),
-                actualSize(totalSize, limit)
-            );
-            assertArrayEquals(dst, limitedData);
-            // with transformers
-            dst = new byte[timesData.length];
-            assertEquals(
-                ByteProcessor.from(ByteBuffer.wrap(data)).readBlockSize(readBlockSize)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(dst),
-                totalSize == 0 ? -1 : totalSize
-            );
+    }
+
+    @ParameterizedTest
+    @MethodSource("processConfigArgs")
+    public void testProcessToArray(
+        int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
+    ) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        byte[] data = randomBytes(totalSize);
+        byte[] expected = expectedData(data, totalSize, limit, useLimit, useTransformers);
+        byte[] dst = new byte[expected.length];
+        ByteProcessor processor = configure(
+            ByteProcessor.from(ByteBuffer.wrap(data)),
+            readBlockSize, limit, useLimit, useTransformers, endCount);
+        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(dst));
+        assertArrayEquals(expected, dst);
+        if (useTransformers) {
             assertEquals(2, endCount.get());
-            assertArrayEquals(dst, timesData);
-            endCount.set(0);
-            dst = new byte[dstSize(totalSize, limit) * 4];
-            assertEquals(
-                ByteProcessor.from(ByteBuffer.wrap(data)).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(dst),
-                actualSize(totalSize, limit)
-            );
-            assertEquals(2, endCount.get());
-            assertArrayEquals(dst, limitedTimesData);
-            endCount.set(0);
         }
-        {
-            // to array offset
-            byte[] dst = new byte[totalSize + 5];
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).processTo(dst, 5),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertArrayEquals(Arrays.copyOfRange(dst, 5, dst.length), data);
-            dst = new byte[limitedData.length + 5];
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit).processTo(dst, 5),
-                actualSize(totalSize, limit)
-            );
-            assertArrayEquals(
-                Arrays.copyOfRange(dst, 5, dst.length),
-                limitedData
-            );
-            // with transformers
-            dst = new byte[timesData.length + 5];
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(dst, 5),
-                totalSize == 0 ? -1 : totalSize
-            );
+    }
+
+    @ParameterizedTest
+    @MethodSource("processConfigArgs")
+    public void testProcessToArrayWithOffset(
+        int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
+    ) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        byte[] data = randomBytes(totalSize);
+        byte[] expected = expectedData(data, totalSize, limit, useLimit, useTransformers);
+        byte[] dst = new byte[expected.length + 5];
+        ByteProcessor processor = configure(
+            ByteProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
+        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(dst, 5));
+        assertArrayEquals(expected, Arrays.copyOfRange(dst, 5, dst.length));
+        if (useTransformers) {
             assertEquals(2, endCount.get());
-            assertArrayEquals(Arrays.copyOfRange(dst, 5, dst.length), timesData);
-            endCount.set(0);
-            dst = new byte[limitedTimesData.length + 5];
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(dst, 5),
-                actualSize(totalSize, limit)
-            );
-            assertEquals(2, endCount.get());
-            assertArrayEquals(
-                Arrays.copyOfRange(dst, 5, dst.length),
-                limitedTimesData
-            );
-            endCount.set(0);
         }
-        {
-            // to buffer
-            ByteBuffer dst = ByteBuffer.allocate(totalSize);
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).processTo(dst),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertArrayEquals(BufferKit.copyContent((ByteBuffer) dst.flip()), data);
-            dst = ByteBuffer.allocate(limitedData.length);
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit).processTo(dst),
-                actualSize(totalSize, limit)
-            );
-            assertArrayEquals(
-                BufferKit.copyContent((ByteBuffer) dst.flip()),
-                limitedData
-            );
-            // with transformers
-            dst = ByteBuffer.allocate(timesData.length);
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(dst),
-                totalSize == 0 ? -1 : totalSize
-            );
+    }
+
+    @ParameterizedTest
+    @MethodSource("processConfigArgs")
+    public void testProcessToBuffer(
+        int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
+    ) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        byte[] data = randomBytes(totalSize);
+        byte[] expected = expectedData(data, totalSize, limit, useLimit, useTransformers);
+        ByteBuffer dst = ByteBuffer.allocate(expected.length);
+        ByteProcessor processor = configure(
+            ByteProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
+        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(dst));
+        dst.flip();
+        assertArrayEquals(expected, BufferKit.copyContent(dst));
+        if (useTransformers) {
             assertEquals(2, endCount.get());
-            assertArrayEquals(BufferKit.copyContent((ByteBuffer) dst.flip()), timesData);
-            endCount.set(0);
-            dst = ByteBuffer.allocate(limitedTimesData.length);
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(dst),
-                actualSize(totalSize, limit)
-            );
-            assertEquals(2, endCount.get());
-            assertArrayEquals(
-                BufferKit.copyContent((ByteBuffer) dst.flip()),
-                limitedTimesData
-            );
-            endCount.set(0);
         }
+    }
+
+    @ParameterizedTest
+    @MethodSource("asInputConfigArgs")
+    public void testAsInputStream(
+        int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
+    ) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        byte[] data = randomBytes(totalSize);
+        byte[] expected = expectedData(data, totalSize, limit, useLimit, useTransformers);
+        ByteProcessor processor = configure(
+            ByteProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
+        byte[] actual = IOKit.read(processor.asInputStream());
+        if (expected.length == 0) {
+            assertNull(actual);
+        } else {
+            assertArrayEquals(expected, actual);
+        }
+        if (useTransformers) {
+            assertEquals(2, endCount.get());
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("asInputSupportArgs")
+    public void testAsInputStreamSupport(
+        int totalSize, int readBlockSize, int limit, boolean useLimit
+    ) throws Exception {
+        byte[] data = randomBytes(totalSize);
+        byte[] expected = limitedData(data, totalSize, limit, useLimit);
+        ByteProcessor processor = ByteProcessor.from(data).readBlockSize(readBlockSize);
+        if (useLimit) {
+            processor = processor.readLimit(limit);
+        }
+        IOImplsTest.testInputStream(processor.asInputStream(), expected, false, false, true);
+    }
+
+    @ParameterizedTest
+    @MethodSource("asInputSupportArgs")
+    public void testAsInputStreamWithTransformersSupport(
+        int totalSize, int readBlockSize, int limit, boolean useLimit
+    ) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        byte[] data = randomBytes(totalSize);
+        byte[] expected = timesData(limitedData(data, totalSize, limit, useLimit));
+        ByteProcessor processor = ByteProcessor.from(data).readBlockSize(readBlockSize);
+        if (useLimit) {
+            processor = processor.readLimit(limit);
+        }
+        processor = processor
+            .transformer(timesTransformer(readBlockSize, endCount))
+            .transformer(timesTransformer(readBlockSize, endCount));
+        IOImplsTest.testInputStream(processor.asInputStream(), expected, false, true, false);
+        assertEquals(2, endCount.get());
+    }
+
+    @ParameterizedTest
+    @MethodSource("asInputSupportArgs")
+    public void testAsInputStreamWithIdentitySupport(
+        int totalSize, int readBlockSize, int limit, boolean useLimit
+    ) throws Exception {
+        byte[] data = randomBytes(totalSize);
+        byte[] expected = limitedData(data, totalSize, limit, useLimit);
+        ByteProcessor processor = ByteProcessor.from(data).readBlockSize(readBlockSize);
+        if (useLimit) {
+            processor = processor.readLimit(limit);
+        }
+        processor = processor.transformer(ByteTransformer.identity());
+        IOImplsTest.testInputStream(processor.asInputStream(), expected, false, true, false);
+    }
+
+    @ParameterizedTest
+    @MethodSource("asInputArgs")
+    public void testAsInputStreamReadOneByOne(int totalSize, int readBlockSize, int limit) throws Exception {
+        byte[] data = randomBytes(totalSize);
+        InputStream in = ByteProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(ByteTransformer.identity())
+            .asInputStream();
+        BytesBuilder builder = new BytesBuilder();
+        while (true) {
+            int next = in.read();
+            if (next < 0) {
+                break;
+            }
+            builder.append(next);
+        }
+        assertArrayEquals(data, builder.toByteArray());
+        assertEquals(-1, in.read());
     }
 
     @Test
-    public void testAsInputStreamAndReader() throws Exception {
-        testAsInputStreamAndReader(0, 123, 0);
-        testAsInputStreamAndReader(0, 123, 37);
-        testAsInputStreamAndReader(0, 123, 123);
-        testAsInputStreamAndReader(0, 123, 1333);
-        testAsInputStreamAndReader(1333, 123, 0);
-        testAsInputStreamAndReader(1333, 123, 37);
-        testAsInputStreamAndReader(1333, 123, 123);
-        testAsInputStreamAndReader(1333, 123, 777);
-        testAsInputStreamAndReader(123, 1333, 0);
-        testAsInputStreamAndReader(123, 1333, 37);
-        testAsInputStreamAndReader(123, 1333, 123);
-        testAsInputStreamAndReader(123, 1333, 777);
-        testAsInputStreamAndReader(123, 123, 1333);
-        testAsInputStreamAndReader(123, 77, 1333);
-        testAsInputStreamAndReader(77, 123, 1333);
-        {
-            // exception
-            ScriptedInputStream err = new ScriptedInputStream(new byte[0]);
-            err.nextOp(ScriptedOp.ioException(), 99);
-            ByteInput reader = ByteInput.from(err);
-            assertThrows(IOException.class, () ->
-                ByteProcessor.from(reader).transformer(ByteTransformer.identity()).asInputStream().read());
-            assertThrows(IOException.class, () ->
-                ByteProcessor.from(reader).transformer(ByteTransformer.identity()).asInputStream().close());
-        }
+    public void testAsInputStreamReadError() {
+        ScriptedInputStream err = new ScriptedInputStream(new byte[0]);
+        err.nextOp(ScriptedOp.ioException(), 99);
+        ByteInput reader = ByteInput.from(err);
+        assertThrows(IOException.class, () ->
+            ByteProcessor.from(reader).transformer(ByteTransformer.identity()).asInputStream().read());
     }
 
-    private void testAsInputStreamAndReader(int totalSize, int readBlockSize, int limit) throws Exception {
+    @Test
+    public void testAsInputStreamCloseError() {
+        ScriptedInputStream err = new ScriptedInputStream(new byte[0]);
+        err.nextOp(ScriptedOp.ioException(), 99);
+        ByteInput reader = ByteInput.from(err);
+        assertThrows(IOException.class, () ->
+            ByteProcessor.from(reader).transformer(ByteTransformer.identity()).asInputStream().close());
+    }
+
+    @ParameterizedTest
+    @MethodSource("asInputConfigArgs")
+    public void testAsByteInput(
+        int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
+    ) throws Exception {
         Var<Integer> endCount = Var.of(0);
         byte[] data = randomBytes(totalSize);
-        byte[] limitedData = Arrays.copyOf(data, dstSize(totalSize, limit));
-        byte[] timesData = timesData(data);
-        byte[] limitedTimesData = timesData(limitedData);
-        {
-            assertArrayEquals(
-                IOKit.read(ByteProcessor.from(data).readBlockSize(readBlockSize).asInputStream()),
-                data.length == 0 ? null : data
-            );
-            assertArrayEquals(
-                IOKit.read(ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit).asInputStream()),
-                limitedData.length == 0 ? null : limitedData
-            );
-            assertArrayEquals(
-                IOKit.read(ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .asInputStream()),
-                timesData.length == 0 ? null : timesData
-            );
+        byte[] expected = expectedData(data, totalSize, limit, useLimit, useTransformers);
+        ByteProcessor processor = configure(
+            ByteProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
+        ByteChunk readData = processor.asByteInput().read(expected.length + 1);
+        assertArrayEquals(expected, readData.copyArray());
+        assertTrue(readData.end());
+        if (useTransformers) {
             assertEquals(2, endCount.get());
-            endCount.set(0);
-            assertArrayEquals(
-                IOKit.read(ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .asInputStream()),
-                limitedTimesData.length == 0 ? null : limitedTimesData
-            );
-            assertEquals(2, endCount.get());
-            endCount.set(0);
-            IOImplsTest.testInputStream(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).asInputStream(),
-                data,
-                false, false, true
-            );
-            IOImplsTest.testInputStream(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit).asInputStream(),
-                limitedData,
-                false, false, true
-            );
-            IOImplsTest.testInputStream(
-                ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .asInputStream(),
-                timesData,
-                false, true, false
-            );
-            assertEquals(2, endCount.get());
-            endCount.set(0);
-            IOImplsTest.testInputStream(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .asInputStream(),
-                limitedTimesData,
-                false, true, false
-            );
-            assertEquals(2, endCount.get());
-            endCount.set(0);
         }
-        {
-            // for empty
-            assertArrayEquals(
-                IOKit.read(ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.identity())
-                    .asInputStream()),
-                data.length == 0 ? null : data
-            );
-            IOImplsTest.testInputStream(
-                ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.identity())
-                    .asInputStream(),
-                data,
-                false, true, false
-            );
-            IOImplsTest.testInputStream(
-                ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(ByteTransformer.identity())
-                    .asInputStream(),
-                limitedData,
-                false, true, false
-            );
-        }
-        {
-            // one by one
-            InputStream in = ByteProcessor.from(data).readBlockSize(readBlockSize)
-                .transformer(ByteTransformer.identity())
-                .asInputStream();
-            BytesBuilder builder = new BytesBuilder();
-            while (true) {
-                int next = in.read();
-                if (next < 0) {
-                    break;
+    }
+
+    @ParameterizedTest
+    @MethodSource("residualArgs")
+    public void testFixedSizeTransformer(int totalSize, int readBlockSize, int blockSize) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        byte[] data = randomBytes(totalSize);
+        BytesBuilder builder = new BytesBuilder();
+        long read = ByteProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(ByteTransformer.withFixedBlockSize((d, e) -> {
+                if (e) {
+                    incrementAndGet(endCount);
+                } else {
+                    assertEquals(blockSize, d.remaining());
                 }
-                builder.append(next);
-            }
-            assertArrayEquals(builder.toByteArray(), data);
-            assertEquals(-1, in.read());
-        }
-        {
-            // reader
-            ByteChunk readData = ByteProcessor.from(data).readBlockSize(readBlockSize)
-                .asByteInput().read(data.length + 1);
-            assertArrayEquals(readData.copyArray(), data);
-            assertTrue(readData.end());
-            readData = ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                .asByteInput().read(limitedData.length + 1);
-            assertArrayEquals(readData.copyArray(), limitedData);
-            assertTrue(readData.end());
-            readData = ByteProcessor.from(data).readBlockSize(readBlockSize)
-                .transformer(timesTransformer(readBlockSize, endCount))
-                .transformer(timesTransformer(readBlockSize, endCount))
-                .asByteInput().read(timesData.length + 1);
-            assertArrayEquals(readData.copyArray(), timesData);
-            assertTrue(readData.end());
-            assertEquals(2, endCount.get());
-            endCount.set(0);
-            readData = ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                .transformer(timesTransformer(readBlockSize, endCount))
-                .transformer(timesTransformer(readBlockSize, endCount))
-                .asByteInput().read(limitedTimesData.length + 1);
-            assertArrayEquals(readData.copyArray(), limitedTimesData);
-            assertTrue(readData.end());
-            assertEquals(2, endCount.get());
-            endCount.set(0);
-        }
+                return d;
+            }, blockSize))
+            .processTo(builder);
+        assertEquals(totalSize == 0 ? -1 : totalSize, read);
+        assertArrayEquals(data, builder.toByteArray());
+        assertEquals(1, endCount.get());
     }
 
-    private int actualSize(int totalSize, int limit) {
-        if (totalSize <= 0 || limit <= 0) {
-            return -1;
-        }
-        return Math.min(totalSize, limit);
+    @ParameterizedTest
+    @MethodSource("residualArgs")
+    public void testMultipleOfBlockSizeTransformer(
+        int totalSize, int readBlockSize, int blockSize
+    ) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        byte[] data = randomBytes(totalSize);
+        BytesBuilder builder = new BytesBuilder();
+        long read = ByteProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(ByteTransformer.withMultipleOfBlockSize((d, e) -> {
+                if (e) {
+                    incrementAndGet(endCount);
+                } else {
+                    assertEquals(0, d.remaining() % blockSize);
+                }
+                return d;
+            }, blockSize))
+            .processTo(builder);
+        assertEquals(totalSize == 0 ? -1 : totalSize, read);
+        assertArrayEquals(data, builder.toByteArray());
+        assertEquals(1, endCount.get());
     }
 
-    private int dstSize(int totalSize, int limit) {
-        if (totalSize <= 0 || limit <= 0) {
-            return 0;
-        }
-        return Math.min(totalSize, limit);
+    @ParameterizedTest
+    @MethodSource("invalidBlockSizeArgs")
+    public void testInvalidBlockSize(Executable executable) {
+        assertThrows(IllegalArgumentException.class, executable);
     }
 
-    private ByteTransformer timesTransformer(int readBlockSize, Var<Integer> endCount) {
+    @ParameterizedTest
+    @MethodSource("bufferedArgs")
+    public void testBufferedTransformer(int totalSize, int readBlockSize) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        byte[] data = randomBytes(totalSize);
+        BytesBuilder builder = new BytesBuilder();
+        long read = ByteProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(bufferedTransformer(endCount))
+            .processTo(builder);
+        assertEquals(totalSize == 0 ? -1 : totalSize, read);
+        assertArrayEquals(data, builder.toByteArray());
+        assertEquals(1, endCount.get());
+    }
+
+    @ParameterizedTest
+    @MethodSource("bufferedArgs")
+    public void testToByteArray(int totalSize, int readBlockSize) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        byte[] data = randomBytes(totalSize);
+        byte[] actual = ByteProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(bufferedTransformer(endCount))
+            .toByteArray();
+        assertArrayEquals(data, actual);
+        assertEquals(1, endCount.get());
+    }
+
+    @ParameterizedTest
+    @MethodSource("bufferedArgs")
+    public void testToByteBuffer(int totalSize, int readBlockSize) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        byte[] data = randomBytes(totalSize);
+        ByteBuffer actual = ByteProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(bufferedTransformer(endCount))
+            .toByteBuffer();
+        assertEquals(ByteBuffer.wrap(data), actual);
+        assertEquals(1, endCount.get());
+    }
+
+    @ParameterizedTest
+    @MethodSource("bufferedArgs")
+    public void testToStringDoesNotConsumeSource(int totalSize, int readBlockSize) throws Exception {
+        char[] chars = randomChars(totalSize, 'a', 'z');
+        String str = new String(chars);
+        byte[] data = str.getBytes(CharsKit.defaultCharset());
+        ByteProcessor processor = ByteProcessor.from(data);
+        assertNotNull(processor.toString());
+        assertEquals(str, processor.asString());
+    }
+
+    @ParameterizedTest
+    @MethodSource("bufferedArgs")
+    public void testAsString(int totalSize, int readBlockSize) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] chars = randomChars(totalSize, 'a', 'z');
+        String str = new String(chars);
+        byte[] data = str.getBytes(CharsKit.defaultCharset());
+        String actual = ByteProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(bufferedTransformer(endCount))
+            .asString();
+        assertEquals(str, actual);
+        assertEquals(1, endCount.get());
+    }
+
+    @ParameterizedTest
+    @MethodSource("bufferedArgs")
+    public void testAsStringWithCharset(int totalSize, int readBlockSize) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] chars = randomChars(totalSize, 'a', 'z');
+        String str = new String(chars);
+        byte[] data = str.getBytes(CharsKit.defaultCharset());
+        String actual = ByteProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(bufferedTransformer(endCount))
+            .asString(CharsKit.defaultCharset());
+        assertEquals(str, actual);
+        assertEquals(1, endCount.get());
+    }
+
+    @ParameterizedTest
+    @MethodSource("bufferedArgs")
+    public void testToCharDecoder(int totalSize, int readBlockSize) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] chars = randomChars(totalSize, 'a', 'z');
+        String str = new String(chars);
+        byte[] data = str.getBytes(CharsKit.defaultCharset());
+        String actual = ByteProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(bufferedTransformer(endCount))
+            .toCharDecoder(CharsKit.defaultCharset())
+            .asString();
+        assertEquals(str, actual);
+        assertEquals(1, endCount.get());
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidReadBlockSizeArgs")
+    public void testInvalidReadBlockSize(Executable executable) {
+        assertThrows(IllegalArgumentException.class, executable);
+    }
+
+    @Test
+    public void testInvalidReadLimit() {
+        assertThrows(IllegalArgumentException.class, () -> ByteProcessor.from(new byte[0]).readLimit(-1));
+    }
+
+    @Test
+    public void testInvalidFromRange() {
+        assertThrows(IndexOutOfBoundsException.class, () -> ByteProcessor.from(new byte[0], 0, 1));
+    }
+
+    @Test
+    public void testInvalidProcessToArrayOffset() {
+        assertThrows(IndexOutOfBoundsException.class, () ->
+            ByteProcessor.from(new byte[0]).processTo(new byte[0], 1));
+    }
+
+    @Test
+    public void testProcessIoError() {
+        ScriptedInputStream err = new ScriptedInputStream(new byte[0]);
+        err.nextOp(ScriptedOp.ioException(), 99);
+        assertThrows(IORuntimeException.class, () -> ByteProcessor.from(err).process());
+    }
+
+    @Test
+    public void testProcessToOutputStreamIoError() {
+        assertThrows(IORuntimeException.class, () ->
+            ByteProcessor.from(new byte[10]).processTo(new ThrowingOutputStream()));
+    }
+
+    @Test
+    public void testProcessToChannelIoError() {
+        assertThrows(IORuntimeException.class, () ->
+            ByteProcessor.from(new byte[10]).processTo(Channels.newChannel(new ThrowingOutputStream())));
+    }
+
+    @Test
+    public void testProcessToArrayOverflow() {
+        assertThrows(IORuntimeException.class, () ->
+            ByteProcessor.from(new byte[10]).processTo(new byte[1]));
+    }
+
+    @Test
+    public void testProcessToArrayWithOffsetOverflow() {
+        assertThrows(IORuntimeException.class, () ->
+            ByteProcessor.from(new byte[10], 0, 5).processTo(new byte[1], 0));
+    }
+
+    @Test
+    public void testProcessToBufferOverflow() {
+        assertThrows(IORuntimeException.class, () ->
+            ByteProcessor.from(new byte[10]).processTo(ByteBuffer.allocate(0)));
+    }
+
+    @Test
+    public void testWriteToUnsupported() {
+        invokeThrows(UnsupportedOperationException.class, WRITE_TO, ByteProcessor.from(new byte[0]),
+            ByteBuffer.allocate(10), String.class);
+    }
+
+    private static ByteProcessor configure(
+        ByteProcessor processor,
+        int readBlockSize,
+        int limit,
+        boolean useLimit,
+        boolean useTransformers,
+        Var<Integer> endCount
+    ) {
+        processor = processor.readBlockSize(readBlockSize);
+        if (useLimit) {
+            processor = processor.readLimit(limit);
+        }
+        if (useTransformers) {
+            processor = processor
+                .transformer(timesTransformer(readBlockSize, endCount))
+                .transformer(timesTransformer(readBlockSize, endCount));
+        }
+        return processor;
+    }
+
+    private static ByteTransformer timesTransformer(int readBlockSize, Var<Integer> endCount) {
         return ByteTransformer.withFixedBlockSize((d, e) -> {
             if (e) {
                 incrementAndGet(endCount);
@@ -512,7 +528,17 @@ public class ByteProcessorTest {
         }, readBlockSize + 1);
     }
 
-    private byte[] timesData(byte[] data) {
+    private static ByteTransformer bufferedTransformer(Var<Integer> endCount) {
+        return ByteTransformer.withRemainingBuffered((d, e) -> {
+            if (e) {
+                incrementAndGet(endCount);
+                return d;
+            }
+            return null;
+        });
+    }
+
+    private static byte[] timesData(byte[] data) {
         byte[] ret = new byte[data.length * 4];
         for (int i = 0; i < data.length; i++) {
             ret[i * 4] = data[i];
@@ -523,225 +549,33 @@ public class ByteProcessorTest {
         return ret;
     }
 
-    @Test
-    public void testResidualSizeTransformer() throws Exception {
-        testResidualSizeTransformer(0, 123, 37);
-        testResidualSizeTransformer(0, 123, 123);
-        testResidualSizeTransformer(0, 123, 1333);
-        testResidualSizeTransformer(1333, 123, 37);
-        testResidualSizeTransformer(1333, 123, 123);
-        testResidualSizeTransformer(1333, 123, 777);
-        testResidualSizeTransformer(123, 1333, 37);
-        testResidualSizeTransformer(123, 1333, 123);
-        testResidualSizeTransformer(123, 1333, 777);
-        testResidualSizeTransformer(123, 123, 1333);
-        testResidualSizeTransformer(123, 77, 1333);
-        testResidualSizeTransformer(77, 123, 1333);
-        testResidualSizeTransformer(256, 64, 32);
-        testResidualSizeTransformer(256, 32, 64);
-        {
-            // exception
-            assertThrows(IllegalArgumentException.class, () ->
-                ByteProcessor.from(new byte[0])
-                    .transformer(ByteTransformer.withFixedBlockSize(ByteTransformer.identity(), -1)));
-            assertThrows(IllegalArgumentException.class, () ->
-                ByteProcessor.from(new byte[0])
-                    .transformer(ByteTransformer.withFixedBlockSize(ByteTransformer.identity(), 0)));
-            assertThrows(IllegalArgumentException.class, () ->
-                ByteProcessor.from(new byte[0])
-                    .transformer(ByteTransformer.withMultipleOfBlockSize(ByteTransformer.identity(), -1)));
-            assertThrows(IllegalArgumentException.class, () ->
-                ByteProcessor.from(new byte[0])
-                    .transformer(ByteTransformer.withMultipleOfBlockSize(ByteTransformer.identity(), 0)));
-        }
+    private static byte[] limitedData(byte[] data, int totalSize, int limit, boolean useLimit) {
+        return useLimit ? Arrays.copyOf(data, dstSize(totalSize, limit)) : data;
     }
 
-    private void testResidualSizeTransformer(int totalSize, int readBlockSize, int blockSize) throws Exception {
-        Var<Integer> endCount = Var.of(0);
-        byte[] data = randomBytes(totalSize);
-        BytesBuilder builder = new BytesBuilder();
-        {
-            // FixedSizeHandler
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withFixedBlockSize((d, e) -> {
-                        if (e) {
-                            incrementAndGet(endCount);
-                        } else {
-                            assertEquals(d.remaining(), blockSize);
-                        }
-                        return d;
-                    }, blockSize))
-                    .processTo(builder),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertArrayEquals(builder.toByteArray(), data);
-            assertEquals(1, endCount.get());
-            builder.reset();
-            endCount.set(0);
-        }
-        {
-            // MultipleSizeHandler
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withMultipleOfBlockSize((d, e) -> {
-                        if (e) {
-                            incrementAndGet(endCount);
-                        } else {
-                            assertEquals(0, d.remaining() % blockSize);
-                        }
-                        return d;
-                    }, blockSize))
-                    .processTo(builder),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertArrayEquals(builder.toByteArray(), data);
-            assertEquals(1, endCount.get());
-            builder.reset();
-            endCount.set(0);
-        }
+    private static byte[] expectedData(
+        byte[] data, int totalSize, int limit, boolean useLimit, boolean useTransformers
+    ) {
+        byte[] limited = limitedData(data, totalSize, limit, useLimit);
+        return useTransformers ? timesData(limited) : limited;
     }
 
-    @Test
-    public void testBufferedTransformer() throws Exception {
-        testBufferedTransformer(0, 123);
-        testBufferedTransformer(123, 123);
-        testBufferedTransformer(123, 1234);
-        testBufferedTransformer(123, 1);
-        testBufferedTransformer(123, 2);
-        testBufferedTransformer(123, 3);
-        testBufferedTransformer(128, 16);
+    private static long expectedRead(int totalSize, int limit, boolean useLimit) {
+        return useLimit ? actualSize(totalSize, limit) : (totalSize == 0 ? -1 : totalSize);
     }
 
-    private void testBufferedTransformer(int totalSize, int readBlockSize) throws Exception {
-        Var<Integer> endCount = Var.of(0);
-        byte[] data = randomBytes(totalSize);
-        BytesBuilder builder = new BytesBuilder();
-        {
-            // BufferedHandler
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withRemainingBuffered((d, e) -> {
-                        if (e) {
-                            incrementAndGet(endCount);
-                            return d;
-                        }
-                        return null;
-                    }))
-                    .processTo(builder),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertArrayEquals(builder.toByteArray(), data);
-            assertEquals(1, endCount.get());
-            builder.reset();
-            endCount.set(0);
+    private static int actualSize(int totalSize, int limit) {
+        if (totalSize <= 0 || limit <= 0) {
+            return -1;
         }
+        return Math.min(totalSize, limit);
     }
 
-    @Test
-    public void testToMethods() throws Exception {
-        testToMethods(0, 123);
-        testToMethods(123, 123);
-        testToMethods(123, 1234);
-        testToMethods(123, 1);
-        testToMethods(123, 2);
-        testToMethods(123, 3);
-        testToMethods(128, 16);
-    }
-
-    private void testToMethods(int totalSize, int readBlockSize) throws Exception {
-        Var<Integer> endCount = Var.of(0);
-        char[] chars = randomChars(totalSize, 'a', 'z');
-        String str = new String(chars);
-        byte[] data = str.getBytes(CharsKit.defaultCharset());
-        {
-            // toArray
-            assertArrayEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withRemainingBuffered((d, e) -> {
-                        if (e) {
-                            incrementAndGet(endCount);
-                            return d;
-                        }
-                        return null;
-                    }))
-                    .toByteArray(),
-                data
-            );
-            assertEquals(1, endCount.get());
-            endCount.set(0);
+    private static int dstSize(int totalSize, int limit) {
+        if (totalSize <= 0 || limit <= 0) {
+            return 0;
         }
-        {
-            // toByteBuffer
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withRemainingBuffered((d, e) -> {
-                        if (e) {
-                            incrementAndGet(endCount);
-                            return d;
-                        }
-                        return null;
-                    }))
-                    .toByteBuffer(),
-                ByteBuffer.wrap(data)
-            );
-            assertEquals(1, endCount.get());
-            endCount.set(0);
-        }
-        {
-            ByteProcessor processor = ByteProcessor.from(data);
-            processor.toString();
-            assertEquals(str, processor.asString());
-        }
-        {
-            // asString
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withRemainingBuffered((d, e) -> {
-                        if (e) {
-                            incrementAndGet(endCount);
-                            return d;
-                        }
-                        return null;
-                    }))
-                    .asString(),
-                str
-            );
-            assertEquals(1, endCount.get());
-            endCount.set(0);
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withRemainingBuffered((d, e) -> {
-                        if (e) {
-                            incrementAndGet(endCount);
-                            return d;
-                        }
-                        return null;
-                    }))
-                    .asString(CharsKit.defaultCharset()),
-                str
-            );
-            assertEquals(1, endCount.get());
-            endCount.set(0);
-        }
-        {
-            // toEncoder
-            assertEquals(
-                ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withRemainingBuffered((d, e) -> {
-                        if (e) {
-                            incrementAndGet(endCount);
-                            return d;
-                        }
-                        return null;
-                    }))
-                    .toCharDecoder(CharsKit.defaultCharset())
-                    .asString(),
-                str
-            );
-            assertEquals(1, endCount.get());
-            endCount.set(0);
-        }
+        return Math.min(totalSize, limit);
     }
 
     private static int incrementAndGet(Var<Integer> ref) {
@@ -750,4 +584,128 @@ public class ByteProcessorTest {
         return value;
     }
 
+    private static Stream<Arguments> processArgs() {
+        return Stream.of(
+            Arguments.of(0, 123, 0),
+            Arguments.of(0, 123, 77),
+            Arguments.of(0, 123, 123),
+            Arguments.of(0, 123, 1333),
+            Arguments.of(1333, 123, 0),
+            Arguments.of(1333, 123, 77),
+            Arguments.of(1333, 123, 123),
+            Arguments.of(1333, 123, 777),
+            Arguments.of(123, 1333, 0),
+            Arguments.of(123, 1333, 77),
+            Arguments.of(123, 1333, 123),
+            Arguments.of(123, 1333, 777),
+            Arguments.of(123, 123, 1333),
+            Arguments.of(123, 77, 1333),
+            Arguments.of(77, 123, 1333)
+        );
+    }
+
+    private static Stream<Arguments> processConfigArgs() {
+        return processArgs().flatMap(args -> {
+            Object[] values = args.get();
+            return Stream.of(
+                Arguments.of(values[0], values[1], values[2], false, false),
+                Arguments.of(values[0], values[1], values[2], true, false),
+                Arguments.of(values[0], values[1], values[2], false, true),
+                Arguments.of(values[0], values[1], values[2], true, true)
+            );
+        });
+    }
+
+    private static Stream<Arguments> asInputArgs() {
+        return Stream.of(
+            Arguments.of(0, 123, 0),
+            Arguments.of(0, 123, 37),
+            Arguments.of(0, 123, 123),
+            Arguments.of(0, 123, 1333),
+            Arguments.of(1333, 123, 0),
+            Arguments.of(1333, 123, 37),
+            Arguments.of(1333, 123, 123),
+            Arguments.of(1333, 123, 777),
+            Arguments.of(123, 1333, 0),
+            Arguments.of(123, 1333, 37),
+            Arguments.of(123, 1333, 123),
+            Arguments.of(123, 1333, 777),
+            Arguments.of(123, 123, 1333),
+            Arguments.of(123, 77, 1333),
+            Arguments.of(77, 123, 1333)
+        );
+    }
+
+    private static Stream<Arguments> asInputConfigArgs() {
+        return asInputArgs().flatMap(args -> {
+            Object[] values = args.get();
+            return Stream.of(
+                Arguments.of(values[0], values[1], values[2], false, false),
+                Arguments.of(values[0], values[1], values[2], true, false),
+                Arguments.of(values[0], values[1], values[2], false, true),
+                Arguments.of(values[0], values[1], values[2], true, true)
+            );
+        });
+    }
+
+    private static Stream<Arguments> asInputSupportArgs() {
+        return asInputArgs().flatMap(args -> {
+            Object[] values = args.get();
+            return Stream.of(
+                Arguments.of(values[0], values[1], values[2], false),
+                Arguments.of(values[0], values[1], values[2], true)
+            );
+        });
+    }
+
+    private static Stream<Arguments> residualArgs() {
+        return Stream.of(
+            Arguments.of(0, 123, 37),
+            Arguments.of(0, 123, 123),
+            Arguments.of(0, 123, 1333),
+            Arguments.of(1333, 123, 37),
+            Arguments.of(1333, 123, 123),
+            Arguments.of(1333, 123, 777),
+            Arguments.of(123, 1333, 37),
+            Arguments.of(123, 1333, 123),
+            Arguments.of(123, 1333, 777),
+            Arguments.of(123, 123, 1333),
+            Arguments.of(123, 77, 1333),
+            Arguments.of(77, 123, 1333),
+            Arguments.of(256, 64, 32),
+            Arguments.of(256, 32, 64)
+        );
+    }
+
+    private static Stream<Arguments> bufferedArgs() {
+        return Stream.of(
+            Arguments.of(0, 123),
+            Arguments.of(123, 123),
+            Arguments.of(123, 1234),
+            Arguments.of(123, 1),
+            Arguments.of(123, 2),
+            Arguments.of(123, 3),
+            Arguments.of(128, 16)
+        );
+    }
+
+    private static Stream<Executable> invalidBlockSizeArgs() {
+        return Stream.<Executable>of(
+            () -> ByteProcessor.from(new byte[0])
+                .transformer(ByteTransformer.withFixedBlockSize(ByteTransformer.identity(), -1)),
+            () -> ByteProcessor.from(new byte[0])
+                .transformer(ByteTransformer.withFixedBlockSize(ByteTransformer.identity(), 0)),
+            () -> ByteProcessor.from(new byte[0])
+                .transformer(ByteTransformer.withMultipleOfBlockSize(ByteTransformer.identity(), -1)),
+            () -> ByteProcessor.from(new byte[0])
+                .transformer(ByteTransformer.withMultipleOfBlockSize(ByteTransformer.identity(), 0))
+        );
+    }
+
+    private static Stream<Executable> invalidReadBlockSizeArgs() {
+        return Stream.<Executable>of(
+            () -> ByteProcessor.from(new byte[0]).readBlockSize(0),
+            () -> ByteProcessor.from(new byte[0]).readBlockSize(-1)
+        );
+    }
 }

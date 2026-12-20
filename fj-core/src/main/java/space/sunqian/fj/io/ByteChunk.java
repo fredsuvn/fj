@@ -91,7 +91,7 @@ public interface ByteChunk {
     }
 
     /**
-     * Returns a clone of this chunk. The {@link #data()} of the returned clone is an independent copy, not be shared
+     * Returns a clone of this chunk. The {@link #data()} of the returned clone is an independent copy, not shared
      * with the {@link #data()} of this chunk.
      *
      * @return a clone of this chunk

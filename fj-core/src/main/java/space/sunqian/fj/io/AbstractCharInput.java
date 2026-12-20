@@ -23,16 +23,40 @@ public abstract class AbstractCharInput implements CharInput {
         return IOKit.bufferSize();
     }
 
+    /**
+     * Returns a new {@link CharInput} limited to the specified limit.
+     *
+     * @param limit the specified limit, must {@code >= 0}
+     * @return a new {@link CharInput} limited to the specified limit
+     * @throws IllegalArgumentException if the limit is negative
+     */
     @Override
     public @Nonnull CharInput limited(long limit) throws IllegalArgumentException {
         return CharInputBack.limited(this, limit);
     }
 
+    /**
+     * Reads data from this input into the specified appender, and returns the actual number of chars read.
+     *
+     * @param dst the specified appender
+     * @return the actual number of chars read
+     * @throws IORuntimeException if an I/O error occurs
+     */
     @Override
     public long readTo(@Nonnull Appendable dst) throws IORuntimeException {
         return readTo(dst, Long.MAX_VALUE);
     }
 
+    /**
+     * Reads data up to the specified length from this input into the specified appender, and returns the actual
+     * number of chars read.
+     *
+     * @param dst the specified appender
+     * @param len the specified length, must {@code >= 0}
+     * @return the actual number of chars read
+     * @throws IllegalArgumentException if the specified length is negative
+     * @throws IORuntimeException if an I/O error occurs
+     */
     @Override
     public long readTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException {
         IOChecker.checkLen(len);
@@ -54,11 +78,30 @@ public abstract class AbstractCharInput implements CharInput {
         return total == 0 ? -1 : total;
     }
 
+    /**
+     * Reads data from this input into the specified destination array, and returns the actual number of chars read.
+     *
+     * @param dst the specified destination array
+     * @return the actual number of chars read
+     * @throws IORuntimeException if an I/O error occurs
+     */
     @Override
     public int readTo(char @Nonnull [] dst) throws IORuntimeException {
         return readTo(dst, 0, dst.length);
     }
 
+    /**
+     * Reads data up to the specified length from this input into the specified destination array, and returns the
+     * actual number of chars read.
+     *
+     * @param dst the specified destination array
+     * @param off the specified offset of the destination array
+     * @param len the specified length, must {@code >= 0}
+     * @return the actual number of chars read
+     * @throws IllegalArgumentException if the specified length is negative
+     * @throws IndexOutOfBoundsException if the offset or length is out of bounds
+     * @throws IORuntimeException if an I/O error occurs
+     */
     @Override
     public int readTo(char @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException, IORuntimeException {
         IOChecker.checkOffLen(off, len, dst.length);
@@ -80,6 +123,14 @@ public abstract class AbstractCharInput implements CharInput {
         return total == 0 ? -1 : total;
     }
 
+    /**
+     * Reads data from this input into the specified destination buffer, and returns the actual number of chars
+     * read.
+     *
+     * @param dst the specified destination buffer
+     * @return the actual number of chars read
+     * @throws IORuntimeException if an I/O error occurs
+     */
     @Override
     public int readTo(@Nonnull CharBuffer dst) throws IORuntimeException {
         if (!dst.hasRemaining()) {
@@ -88,6 +139,16 @@ public abstract class AbstractCharInput implements CharInput {
         return readTo(dst, dst.remaining());
     }
 
+    /**
+     * Reads data up to the specified length from this input into the specified destination buffer, and returns the
+     * actual number of chars read.
+     *
+     * @param dst the specified destination buffer
+     * @param len the specified length, must {@code >= 0}
+     * @return the actual number of chars read
+     * @throws IllegalArgumentException if the specified length is negative
+     * @throws IORuntimeException if an I/O error occurs
+     */
     @Override
     public int readTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
         IOChecker.checkLen(len);
@@ -116,11 +177,29 @@ public abstract class AbstractCharInput implements CharInput {
         return total == 0 ? -1 : total;
     }
 
+    /**
+     * Reads available data from this input into the specified appender, and returns the actual number of chars
+     * read.
+     *
+     * @param dst the specified appender
+     * @return the actual number of chars read
+     * @throws IORuntimeException if an I/O error occurs
+     */
     @Override
     public long drainTo(@Nonnull Appendable dst) throws IORuntimeException {
         return drainTo(dst, Long.MAX_VALUE);
     }
 
+    /**
+     * Reads available data up to the specified length from this input into the specified appender, and returns the
+     * actual number of chars read.
+     *
+     * @param dst the specified appender
+     * @param len the specified length, must {@code >= 0}
+     * @return the actual number of chars read
+     * @throws IllegalArgumentException if the specified length is negative
+     * @throws IORuntimeException if an I/O error occurs
+     */
     @Override
     public long drainTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException {
         IOChecker.checkLen(len);
@@ -148,11 +227,31 @@ public abstract class AbstractCharInput implements CharInput {
         return total;
     }
 
+    /**
+     * Reads available data from this input into the specified destination array, and returns the actual number of
+     * chars read.
+     *
+     * @param dst the specified destination array
+     * @return the actual number of chars read
+     * @throws IORuntimeException if an I/O error occurs
+     */
     @Override
     public int drainTo(char @Nonnull [] dst) throws IORuntimeException {
         return drainTo(dst, 0, dst.length);
     }
 
+    /**
+     * Reads available data up to the specified length from this input into the specified destination array, and
+     * returns the actual number of chars read.
+     *
+     * @param dst the specified destination array
+     * @param off the specified offset of the destination array
+     * @param len the specified length, must {@code >= 0}
+     * @return the actual number of chars read
+     * @throws IllegalArgumentException if the specified length is negative
+     * @throws IndexOutOfBoundsException if the offset or length is out of bounds
+     * @throws IORuntimeException if an I/O error occurs
+     */
     @Override
     public int drainTo(char @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException, IORuntimeException {
         IOChecker.checkOffLen(off, len, dst.length);
@@ -180,6 +279,14 @@ public abstract class AbstractCharInput implements CharInput {
         return total;
     }
 
+    /**
+     * Reads available data from this input into the specified destination buffer, and returns the actual number of
+     * chars read.
+     *
+     * @param dst the specified destination buffer
+     * @return the actual number of chars read
+     * @throws IORuntimeException if an I/O error occurs
+     */
     @Override
     public int drainTo(@Nonnull CharBuffer dst) throws IORuntimeException {
         if (!dst.hasRemaining()) {
@@ -188,6 +295,16 @@ public abstract class AbstractCharInput implements CharInput {
         return drainTo(dst, dst.remaining());
     }
 
+    /**
+     * Reads available data up to the specified length from this input into the specified destination buffer, and
+     * returns the actual number of chars read.
+     *
+     * @param dst the specified destination buffer
+     * @param len the specified length, must {@code >= 0}
+     * @return the actual number of chars read
+     * @throws IllegalArgumentException if the specified length is negative
+     * @throws IORuntimeException if an I/O error occurs
+     */
     @Override
     public int drainTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
         IOChecker.checkLen(len);

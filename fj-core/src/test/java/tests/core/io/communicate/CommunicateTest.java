@@ -1,6 +1,8 @@
 package tests.core.io.communicate;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
@@ -32,86 +34,74 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CommunicateTest {
 
-    @Test
-    public void testChannel() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    public void testAvailableString(boolean abstractImpl) {
         byte[] data = "hello world".getBytes(CharsKit.defaultCharset());
-        ByteBuffer reader = ByteBuffer.wrap(data);
+        ChannelContext<ByteChannel> ctx = context(new TestByteChannel(data), abstractImpl);
+        assertEquals("hello world", ctx.availableString());
+        assertNull(ctx.availableString(CharsKit.defaultCharset()));
+        assertNull(ctx.availableString());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    public void testAvailableBytes(boolean abstractImpl) {
+        byte[] data = "hello world".getBytes(CharsKit.defaultCharset());
+        ChannelContext<ByteChannel> ctx = context(new TestByteChannel(data), abstractImpl);
+        assertArrayEquals(data, ctx.availableBytes());
+        assertNull(ctx.availableBytes());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    public void testWriteString(boolean abstractImpl) {
         BytesBuilder writer = new BytesBuilder();
-        class ByteChannelImpl implements ByteChannel {
+        ChannelContext<ByteChannel> ctx = context(new TestByteChannel(null, writer), abstractImpl);
+        ctx.writeString("hello world");
+        assertEquals("hello world", writer.toString());
+        writer.reset();
+        ctx.writeString("hello world", CharsKit.defaultCharset());
+        assertEquals("hello world", writer.toString());
+    }
 
-            private boolean closed = false;
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    public void testWriteBytesAndBuffer(boolean abstractImpl) {
+        byte[] data = "hello world".getBytes(CharsKit.defaultCharset());
+        BytesBuilder writer = new BytesBuilder();
+        ChannelContext<ByteChannel> ctx = context(new TestByteChannel(null, writer), abstractImpl);
+        ctx.writeBytes(data);
+        assertEquals("hello world", writer.toString());
+        writer.reset();
+        ctx.writeBuffer(ByteBuffer.wrap(data));
+        assertEquals("hello world", writer.toString());
+    }
 
-            @Override
-            public int read(ByteBuffer dst) {
-                return BufferKit.readTo(reader, dst);
-            }
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    public void testChannelAttachmentAndClose(boolean abstractImpl) {
+        ChannelContext<ByteChannel> ctx = context(new TestByteChannel(null), abstractImpl);
+        Object attachment = new Object();
+        ctx.attach(attachment);
+        assertTrue(ctx.channel().isOpen());
+        assertSame(attachment, ctx.attachment());
+        ctx.close();
+        assertFalse(ctx.channel().isOpen());
+        assertSame(attachment, ctx.attachment());
+    }
 
-            @Override
-            public int write(ByteBuffer src) throws IOException {
-                if (closed) {
-                    throw new ClosedChannelException();
-                }
-                int remaining = src.remaining();
-                writer.append(src);
-                return remaining;
-            }
-
-            @Override
-            public boolean isOpen() {
-                return !closed;
-            }
-
-            @Override
-            public void close() {
-                closed = true;
-            }
-        }
-        {
-            // interface
-            ByteChannel bc = new ByteChannelImpl();
-            ChannelContext<ByteChannel> ic = new ChannelContext<ByteChannel>() {
-
-                private Object attachment;
-
-                @Override
-                public @Nonnull ByteChannel channel() {
-                    return bc;
-                }
-
-                @Override
-                public void attach(Object attachment) {
-                    this.attachment = attachment;
-                }
-
-                @Override
-                public Object attachment() {
-                    return attachment;
-                }
-
-                @Override
-                public void close() {
-                    IOKit.close(bc);
-                }
-            };
-            testChannelContext(ic, reader, writer, data);
-        }
-        {
-            // abstract
-            ByteChannel bc = new ByteChannelImpl();
-            ByteIO byteIO = ByteIO.defaultIO();
-            ChannelContext<ByteChannel> ic = new AbstractChannelContext<ByteChannel>(bc) {
-
-                @Override
-                protected @Nonnull ByteIO byteIO() {
-                    return byteIO;
-                }
-            };
-            testChannelContext(ic, reader, writer, data);
-        }
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    public void testWriteAfterClose(boolean abstractImpl) {
+        ChannelContext<ByteChannel> ctx = context(new TestByteChannel(null), abstractImpl);
+        ctx.close();
+        assertThrows(IORuntimeException.class, () -> ctx.writeString("hello world"));
+        assertNull(ctx.availableString());
     }
 
     @Test
-    public void testAbstractChannelCloseAndPartialWrites() {
+    public void testAbstractChannelFlushPartialWrites() {
         byte[] data = "hello".getBytes(CharsKit.defaultCharset());
         BytesBuilder writer = new BytesBuilder();
         boolean[] closed = new boolean[1];
@@ -158,9 +148,45 @@ public class CommunicateTest {
             ctx.flushWrites();
         }
         assertArrayEquals(data, writer.toByteArray());
+    }
+
+    @Test
+    public void testAbstractChannelClose() {
+        boolean[] closed = new boolean[1];
+        ByteChannel partial = new ByteChannel() {
+
+            @Override
+            public int read(ByteBuffer dst) {
+                return -1;
+            }
+
+            @Override
+            public int write(ByteBuffer src) {
+                return 0;
+            }
+
+            @Override
+            public boolean isOpen() {
+                return !closed[0];
+            }
+
+            @Override
+            public void close() {
+                closed[0] = true;
+            }
+        };
+        ByteIO byteIO = ByteIO.defaultIO();
+        AbstractChannelContext<ByteChannel> ctx = new AbstractChannelContext<ByteChannel>(partial) {
+
+            @Override
+            protected @Nonnull ByteIO byteIO() {
+                return byteIO;
+            }
+        };
         ctx.close();
         assertFalse(partial.isOpen());
         ctx.close();
+        assertFalse(partial.isOpen());
     }
 
     @Test
@@ -253,8 +279,9 @@ public class CommunicateTest {
         }
     }
 
-    @Test
-    public void testWriteWithSelector() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    public void testWriteWithSelector(boolean preRegistered) throws Exception {
         ByteIO byteIO = ByteIO.defaultIO();
         SocketChannel[] pair = openSocketPair();
         SocketChannel sink = pair[0];
@@ -262,6 +289,10 @@ public class CommunicateTest {
             sink.configureBlocking(false);
             NetSelector selector = NetSelector.open();
             try {
+                Object marker = new Object();
+                SelectionKey existing = preRegistered
+                    ? sink.register(selector.selector(), SelectionKey.OP_READ, marker)
+                    : null;
                 AbstractChannelContext<SocketChannel> ctx = new AbstractChannelContext<SocketChannel>(sink) {
 
                     @Override
@@ -274,47 +305,19 @@ public class CommunicateTest {
                         return selector;
                     }
                 };
-                // The channel is unregistered and writable; the write completes and clears OP_WRITE without a key.
-                ctx.writeBytes(new byte[]{1});
-                // Fill the connection so the next write stays queued.
+                if (!preRegistered) {
+                    ctx.writeBytes(new byte[]{1});
+                }
                 fill(sink);
-                // The channel is unregistered, so OP_READ | OP_WRITE is registered with this context.
                 ctx.writeBytes(new byte[]{2});
                 SelectionKey key = sink.keyFor(selector.selector());
                 assertNotNull(key);
                 assertTrue(key.isValid());
                 assertEquals(SelectionKey.OP_READ | SelectionKey.OP_WRITE, key.interestOps());
-                ctx.close();
-            } finally {
-                selector.close();
-            }
-        } finally {
-            pair[0].close();
-            pair[1].close();
-        }
-        pair = openSocketPair();
-        sink = pair[0];
-        try {
-            sink.configureBlocking(false);
-            NetSelector selector = NetSelector.open();
-            try {
-                SelectionKey key = sink.register(selector.selector(), SelectionKey.OP_READ, new Object());
-                AbstractChannelContext<SocketChannel> ctx = new AbstractChannelContext<SocketChannel>(sink) {
-
-                    @Override
-                    protected @Nonnull ByteIO byteIO() {
-                        return byteIO;
-                    }
-
-                    @Override
-                    protected @Nonnull NetSelector selector() {
-                        return selector;
-                    }
-                };
-                fill(sink);
-                ctx.writeBytes(new byte[]{2});
-                assertTrue(key.isValid());
-                assertEquals(SelectionKey.OP_READ | SelectionKey.OP_WRITE, key.interestOps());
+                if (preRegistered) {
+                    assertSame(existing, key);
+                    assertSame(marker, key.attachment());
+                }
                 ctx.close();
             } finally {
                 selector.close();
@@ -358,6 +361,78 @@ public class CommunicateTest {
         }
     }
 
+    @Test
+    public void testUnregisterWriteWithValidKey() throws Exception {
+        ByteIO byteIO = ByteIO.defaultIO();
+        SocketChannel[] pair = openSocketPair();
+        SocketChannel sink = pair[0];
+        try {
+            sink.configureBlocking(false);
+            NetSelector selector = NetSelector.open();
+            try {
+                SelectionKey key = sink.register(selector.selector(), SelectionKey.OP_READ, new Object());
+                key.interestOps(SelectionKey.OP_READ | SelectionKey.OP_WRITE);
+                AbstractChannelContext<SocketChannel> ctx = new AbstractChannelContext<SocketChannel>(sink) {
+
+                    @Override
+                    protected @Nonnull ByteIO byteIO() {
+                        return byteIO;
+                    }
+
+                    @Override
+                    protected @Nonnull NetSelector selector() {
+                        return selector;
+                    }
+                };
+                ctx.flushWrites();
+                assertEquals(SelectionKey.OP_READ, key.interestOps());
+                ctx.close();
+            } finally {
+                selector.close();
+            }
+        } finally {
+            pair[0].close();
+            pair[1].close();
+        }
+    }
+
+    private static ChannelContext<ByteChannel> context(ByteChannel channel, boolean abstractImpl) {
+        if (abstractImpl) {
+            ByteIO byteIO = ByteIO.defaultIO();
+            return new AbstractChannelContext<ByteChannel>(channel) {
+
+                @Override
+                protected @Nonnull ByteIO byteIO() {
+                    return byteIO;
+                }
+            };
+        }
+        return new ChannelContext<ByteChannel>() {
+
+            private Object attachment;
+
+            @Override
+            public @Nonnull ByteChannel channel() {
+                return channel;
+            }
+
+            @Override
+            public void attach(Object attachment) {
+                this.attachment = attachment;
+            }
+
+            @Override
+            public Object attachment() {
+                return attachment;
+            }
+
+            @Override
+            public void close() {
+                IOKit.close(channel);
+            }
+        };
+    }
+
     private static SocketChannel[] openSocketPair() throws IOException {
         ServerSocketChannel server = ServerSocketChannel.open();
         try {
@@ -380,41 +455,44 @@ public class CommunicateTest {
         }
     }
 
-    private void testChannelContext(
-        ChannelContext<ByteChannel> ic, ByteBuffer reader, BytesBuilder writer, byte[] data
-    ) throws Exception {
-        reader.clear();
-        writer.reset();
-        Object attachment = new Object();
-        ic.attach(attachment);
-        assertTrue(ic.channel().isOpen());
-        assertEquals("hello world", ic.availableString());
-        assertTrue(ic.channel().isOpen());
-        assertNull(ic.availableString(CharsKit.defaultCharset()));
-        reader.clear();
-        assertArrayEquals(ic.availableBytes(), data);
-        assertNull(ic.availableBytes());
-        reader.clear();
-        assertArrayEquals(ic.availableBytes(), data);
-        assertNull(ic.availableBytes());
-        ic.writeString("hello world");
-        assertEquals("hello world", writer.toString());
-        writer.reset();
-        ic.writeString("hello world", CharsKit.defaultCharset());
-        assertEquals("hello world", writer.toString());
-        writer.reset();
-        ic.writeBytes(data);
-        assertEquals("hello world", writer.toString());
-        writer.reset();
-        ic.writeBuffer(ByteBuffer.wrap(data));
-        assertEquals("hello world", writer.toString());
-        writer.reset();
-        assertNull(ic.availableString());
-        assertTrue(ic.channel().isOpen());
-        ic.channel().close();
-        assertFalse(ic.channel().isOpen());
-        assertThrows(IORuntimeException.class, () -> ic.writeString("hello world"));
-        assertNull(ic.availableString());
-        assertSame(ic.attachment(), attachment);
+    private static final class TestByteChannel implements ByteChannel {
+
+        private final ByteBuffer reader;
+        private final BytesBuilder writer;
+        private boolean closed = false;
+
+        private TestByteChannel(byte[] data) {
+            this(data, new BytesBuilder());
+        }
+
+        private TestByteChannel(byte[] data, BytesBuilder writer) {
+            this.reader = data == null ? ByteBuffer.allocate(0) : ByteBuffer.wrap(data);
+            this.writer = writer;
+        }
+
+        @Override
+        public int read(ByteBuffer dst) {
+            return BufferKit.readTo(reader, dst);
+        }
+
+        @Override
+        public int write(ByteBuffer src) throws IOException {
+            if (closed) {
+                throw new ClosedChannelException();
+            }
+            int remaining = src.remaining();
+            writer.append(src);
+            return remaining;
+        }
+
+        @Override
+        public boolean isOpen() {
+            return !closed;
+        }
+
+        @Override
+        public void close() {
+            closed = true;
+        }
     }
 }

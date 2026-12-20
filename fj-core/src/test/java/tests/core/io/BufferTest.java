@@ -5,6 +5,11 @@ import internal.test.io.scripted.ScriptedOutputStream;
 import internal.test.throwing.ThrowingAppender;
 import internal.test.throwing.ThrowingOutputStream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.collect.ArrayKit;
@@ -20,12 +25,12 @@ import java.nio.CharBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.WritableByteChannel;
 import java.util.Arrays;
+import java.util.stream.Stream;
 
 import static internal.test.FjTester.randomBytes;
 import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -40,518 +45,490 @@ public class BufferTest {
         assertEquals(10, buffer.arrayOffset());
         assertEquals(1, buffer.position());
         assertEquals(99, buffer.remaining());
-        assertEquals(10 + 1, BufferKit.arrayStartIndex(buffer));
-        assertEquals(10 + 1 + 99, BufferKit.arrayEndIndex(buffer));
+        assertEquals(11, BufferKit.arrayStartIndex(buffer));
+        assertEquals(110, BufferKit.arrayEndIndex(buffer));
     }
 
     @Test
-    public void testDirect() {
-        {
-            // direct
-            char[] chars = randomChars(128);
-            CharBuffer heapBuffer = CharBuffer.wrap(chars);
-            CharBuffer directBuffer = BufferKit.directCharBuffer(chars.length);
-            directBuffer.put(chars);
-            directBuffer.flip();
-            assertEquals(directBuffer, heapBuffer);
-            assertTrue(directBuffer.isDirect());
-            assertThrows(IllegalArgumentException.class, () -> BufferKit.directCharBuffer(-1));
-        }
-        {
-            // byte
-            byte[] data = randomBytes(128);
-            ByteBuffer buffer = BufferKit.copyDirect(data);
-            assertEquals(buffer, ByteBuffer.wrap(data));
-            assertEquals(0, buffer.position());
-            assertEquals(buffer.limit(), data.length);
-            assertEquals(buffer.capacity(), data.length);
-            assertTrue(buffer.isDirect());
-            buffer = BufferKit.copyDirect(data, 6, 66);
-            assertEquals(buffer, ByteBuffer.wrap(data, 6, 66));
-            assertEquals(0, buffer.position());
-            assertEquals(66, buffer.limit());
-            assertEquals(66, buffer.capacity());
-            assertTrue(buffer.isDirect());
-        }
-        {
-            // char
-            char[] data = randomChars(128);
-            CharBuffer buffer = BufferKit.copyDirect(data);
-            assertEquals(buffer, CharBuffer.wrap(data));
-            assertEquals(0, buffer.position());
-            assertEquals(buffer.limit(), data.length);
-            assertEquals(buffer.capacity(), data.length);
-            assertTrue(buffer.isDirect());
-            buffer = BufferKit.copyDirect(data, 6, 66);
-            assertEquals(buffer, CharBuffer.wrap(data, 6, 66));
-            assertEquals(0, buffer.position());
-            assertEquals(66, buffer.limit());
-            assertEquals(66, buffer.capacity());
-            assertTrue(buffer.isDirect());
-        }
+    public void testDirectCharBuffer() {
+        char[] chars = randomChars(128);
+        CharBuffer heapBuffer = CharBuffer.wrap(chars);
+        CharBuffer directBuffer = BufferKit.directCharBuffer(chars.length);
+        directBuffer.put(chars);
+        directBuffer.flip();
+        assertEquals(heapBuffer, directBuffer);
+        assertTrue(directBuffer.isDirect());
+        assertThrows(IllegalArgumentException.class, () -> BufferKit.directCharBuffer(-1));
     }
 
     @Test
-    public void testCopy() {
-        {
-            // byte
-            byte[] data = randomBytes(128);
-            ByteBuffer b1 = ByteBuffer.wrap(data, 6, 66);
-            b1.get(new byte[5]);
-            ByteBuffer b2 = BufferKit.copy(b1);
-            assertEquals(b2, b1);
-            assertFalse(b2.isDirect());
-            ByteBuffer b3 = BufferKit.copyDirect(data);
-            b3.get(new byte[5]);
-            ByteBuffer b4 = BufferKit.copy(b3);
-            assertEquals(b4, b3);
-            assertTrue(b4.isDirect());
-            ByteBuffer b5 = ByteBuffer.wrap(data, 6, 66);
-            assertArrayEquals(BufferKit.copyContent(b5), Arrays.copyOfRange(data, 6, 6 + 66));
-            assertEquals(6, b5.position());
-            assertEquals(66, b5.remaining());
-        }
-        {
-            // char
-            char[] data = randomChars(128);
-            CharBuffer b1 = CharBuffer.wrap(data, 6, 66);
-            b1.get(new char[5]);
-            CharBuffer b2 = BufferKit.copy(b1);
-            assertEquals(b2, b1);
-            assertFalse(b2.isDirect());
-            CharBuffer b3 = BufferKit.directCharBuffer(data.length);
-            b3.put(data);
-            b3.flip();
-            b3.get(new char[5]);
-            CharBuffer b4 = BufferKit.copy(b3);
-            assertEquals(b4, b3);
-            assertTrue(b4.isDirect());
-            CharBuffer b5 = CharBuffer.wrap(data, 6, 66);
-            assertArrayEquals(BufferKit.copyContent(b5), Arrays.copyOfRange(data, 6, 6 + 66));
-            assertEquals(6, b5.position());
-            assertEquals(66, b5.remaining());
-        }
+    public void testCopyDirectBytes() {
+        byte[] data = randomBytes(128);
+        ByteBuffer buffer = BufferKit.copyDirect(data);
+        assertEquals(ByteBuffer.wrap(data), buffer);
+        assertEquals(0, buffer.position());
+        assertEquals(data.length, buffer.limit());
+        assertEquals(data.length, buffer.capacity());
+        assertTrue(buffer.isDirect());
+        buffer = BufferKit.copyDirect(data, 6, 66);
+        assertEquals(ByteBuffer.wrap(data, 6, 66), buffer);
+        assertEquals(0, buffer.position());
+        assertEquals(66, buffer.limit());
+        assertEquals(66, buffer.capacity());
+        assertTrue(buffer.isDirect());
     }
 
     @Test
-    public void testSlice() {
-        testSlice(0, 0, 0);
-        testSlice(1024, 0, 0);
-        testSlice(1024, 111, 0);
-        testSlice(1024, 0, 111);
-        testSlice(1024, 111, 111);
-        testSlice(1024, 111, 222);
-
-        {
-            // exceptions
-            // byte
-            assertThrows(IllegalArgumentException.class, () ->
-                BufferKit.slice(ByteBuffer.allocate(100), -1));
-            assertThrows(IndexOutOfBoundsException.class, () ->
-                BufferKit.slice(ByteBuffer.allocate(100), 0, -1));
-            assertThrows(IndexOutOfBoundsException.class, () ->
-                BufferKit.slice(ByteBuffer.allocate(100), -1, 0));
-            assertThrows(IndexOutOfBoundsException.class, () ->
-                BufferKit.slice(ByteBuffer.allocate(100), 50, 51));
-            // char
-            assertThrows(IllegalArgumentException.class, () ->
-                BufferKit.slice(CharBuffer.allocate(100), -1));
-            assertThrows(IndexOutOfBoundsException.class, () ->
-                BufferKit.slice(CharBuffer.allocate(100), 0, -1));
-            assertThrows(IndexOutOfBoundsException.class, () ->
-                BufferKit.slice(CharBuffer.allocate(100), -1, 0));
-            assertThrows(IndexOutOfBoundsException.class, () ->
-                BufferKit.slice(CharBuffer.allocate(100), 50, 51));
-        }
+    public void testCopyDirectChars() {
+        char[] data = randomChars(128);
+        CharBuffer buffer = BufferKit.copyDirect(data);
+        assertEquals(CharBuffer.wrap(data), buffer);
+        assertEquals(0, buffer.position());
+        assertEquals(data.length, buffer.limit());
+        assertEquals(data.length, buffer.capacity());
+        assertTrue(buffer.isDirect());
+        buffer = BufferKit.copyDirect(data, 6, 66);
+        assertEquals(CharBuffer.wrap(data, 6, 66), buffer);
+        assertEquals(0, buffer.position());
+        assertEquals(66, buffer.limit());
+        assertEquals(66, buffer.capacity());
+        assertTrue(buffer.isDirect());
     }
 
-    private void testSlice(int size, int offset, int length) {
-        {
-            // byte: slice(src, len)
-            byte[] data = ArrayKit.fill(new byte[size], (byte) 6);
-            ByteBuffer buffer = ByteBuffer.wrap(data);
-            ByteBuffer slice = BufferKit.slice(buffer, length);
-            assertEquals(0, buffer.position());
-            assertEquals(buffer.limit(), size);
-            assertEquals(buffer.capacity(), size);
-            assertEquals(0, slice.position());
-            assertEquals(slice.limit(), length);
-            assertEquals(slice.capacity(), length);
-            slice.put(ArrayKit.fill(new byte[length], (byte) 8));
-            assertArrayEquals(
-                Arrays.copyOf(data, length),
-                ArrayKit.fill(new byte[length], (byte) 8)
-            );
-            assertArrayEquals(
-                Arrays.copyOfRange(data, length, data.length),
-                ArrayKit.fill(new byte[size - length], (byte) 6)
-            );
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    public void testCopyBytes(boolean direct) {
+        byte[] data = randomBytes(128);
+        ByteBuffer source = direct
+            ? BufferKit.copyDirect(data)
+            : ByteBuffer.wrap(data, 6, 66);
+        source.get(new byte[5]);
+        ByteBuffer copy = BufferKit.copy(source);
+        assertEquals(source, copy);
+        assertEquals(direct, copy.isDirect());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    public void testCopyChars(boolean direct) {
+        char[] data = randomChars(128);
+        CharBuffer source;
+        if (direct) {
+            source = BufferKit.copyDirect(data);
+        } else {
+            source = CharBuffer.wrap(data, 6, 66);
         }
-        {
-            // byte: slice(src, off, len)
-            byte[] data = ArrayKit.fill(new byte[size], (byte) 6);
-            ByteBuffer buffer = ByteBuffer.wrap(data);
-            ByteBuffer slice = BufferKit.slice(buffer, offset, length);
-            assertEquals(0, buffer.position());
-            assertEquals(buffer.limit(), size);
-            assertEquals(buffer.capacity(), size);
-            assertEquals(0, slice.position());
-            assertEquals(slice.limit(), length);
-            assertEquals(slice.capacity(), length);
-            slice.put(ArrayKit.fill(new byte[length], (byte) 8));
-            assertArrayEquals(
-                Arrays.copyOfRange(data, offset, offset + length),
-                ArrayKit.fill(new byte[length], (byte) 8)
-            );
-            assertArrayEquals(
-                Arrays.copyOfRange(data, 0, offset),
-                ArrayKit.fill(new byte[offset], (byte) 6)
-            );
-            assertArrayEquals(
-                Arrays.copyOfRange(data, offset + length, data.length),
-                ArrayKit.fill(new byte[data.length - offset - length], (byte) 6)
-            );
-        }
-        {
-            // char: slice(src, len)
-            char[] data = ArrayKit.fill(new char[size], (char) 6);
-            CharBuffer buffer = CharBuffer.wrap(data);
-            CharBuffer slice = BufferKit.slice(buffer, length);
-            assertEquals(0, buffer.position());
-            assertEquals(buffer.limit(), size);
-            assertEquals(buffer.capacity(), size);
-            assertEquals(0, slice.position());
-            assertEquals(slice.limit(), length);
-            assertEquals(slice.capacity(), length);
-            slice.put(ArrayKit.fill(new char[length], (char) 8));
-            assertArrayEquals(
-                Arrays.copyOf(data, length),
-                ArrayKit.fill(new char[length], (char) 8)
-            );
-            assertArrayEquals(
-                Arrays.copyOfRange(data, length, data.length),
-                ArrayKit.fill(new char[size - length], (char) 6)
-            );
-        }
-        {
-            // char: slice(src, off, len)
-            char[] data = ArrayKit.fill(new char[size], (char) 6);
-            CharBuffer buffer = CharBuffer.wrap(data);
-            CharBuffer slice = BufferKit.slice(buffer, offset, length);
-            assertEquals(0, buffer.position());
-            assertEquals(buffer.limit(), size);
-            assertEquals(buffer.capacity(), size);
-            assertEquals(0, slice.position());
-            assertEquals(slice.limit(), length);
-            assertEquals(slice.capacity(), length);
-            slice.put(ArrayKit.fill(new char[length], (char) 8));
-            assertArrayEquals(
-                Arrays.copyOfRange(data, offset, offset + length),
-                ArrayKit.fill(new char[length], (char) 8)
-            );
-            assertArrayEquals(
-                Arrays.copyOfRange(data, 0, offset),
-                ArrayKit.fill(new char[offset], (char) 6)
-            );
-            assertArrayEquals(
-                Arrays.copyOfRange(data, offset + length, data.length),
-                ArrayKit.fill(new char[data.length - offset - length], (char) 6)
-            );
-        }
+        source.get(new char[5]);
+        CharBuffer copy = BufferKit.copy(source);
+        assertEquals(source, copy);
+        assertEquals(direct, copy.isDirect());
     }
 
     @Test
-    public void testByteRead() {
-        testByteRead(0, 0);
-        testByteRead(64, 0);
-        testByteRead(0, 64);
-        testByteRead(64, 64);
-        testByteRead(128, 64);
-        testByteRead(64, 128);
-
-        {
-            // byte to string
-            String hello = "hello";
-            byte[] bytes = hello.getBytes(CharsKit.defaultCharset());
-            assertEquals(hello, BufferKit.string(ByteBuffer.wrap(bytes)));
-            assertNull(BufferKit.string(ByteBuffer.allocate(0)));
-        }
-
-        {
-            // error
-            assertThrows(IllegalArgumentException.class, () ->
-                BufferKit.read(ByteBuffer.allocate(1), -1));
-            assertThrows(IllegalArgumentException.class, () ->
-                BufferKit.readTo(ByteBuffer.allocate(1), ByteBuffer.allocate(1), -1));
-            assertThrows(IORuntimeException.class, () ->
-                BufferKit.readTo(ByteBuffer.allocate(1), Channels.newChannel(new ThrowingOutputStream())));
-            assertThrows(IllegalArgumentException.class, () ->
-                BufferKit.readTo(ByteBuffer.allocate(1), Channels.newChannel(new ByteArrayOutputStream()), -1));
-            assertThrows(IORuntimeException.class, () ->
-                BufferKit.readTo(ByteBuffer.allocate(1), Channels.newChannel(new ThrowingOutputStream()), 1));
-            assertThrows(IORuntimeException.class, () ->
-                BufferKit.readTo(ByteBuffer.allocate(1), new ThrowingOutputStream()));
-            assertThrows(IllegalArgumentException.class, () ->
-                BufferKit.readTo(ByteBuffer.allocate(1), new ByteArrayOutputStream(), -1));
-            assertThrows(IORuntimeException.class, () ->
-                BufferKit.readTo(ByteBuffer.allocate(1), ByteBuffer.allocate(1).asReadOnlyBuffer()));
-            assertThrows(IORuntimeException.class, () ->
-                BufferKit.readTo(ByteBuffer.allocate(1), ByteBuffer.allocate(1).asReadOnlyBuffer(), 1));
-        }
-    }
-
-    private void testByteRead(int totalSize, int readSize) {
-        int actualLen = Math.min(totalSize, readSize);
-        {
-            // read all
-            byte[] data = randomBytes(totalSize);
-            ByteBuffer src = ByteBuffer.wrap(data);
-            byte[] ret = BufferKit.read(src);
-            if (totalSize == 0) {
-                assertNull(ret);
-            } else {
-                assertArrayEquals(ret, data);
-            }
-            assertEquals(src.position(), src.limit());
-            src.clear();
-            ret = BufferKit.read(src, readSize);
-            if (totalSize == 0 && readSize != 0) {
-                assertNull(ret);
-            } else {
-                assertArrayEquals(ret, Arrays.copyOf(data, actualLen));
-            }
-            assertEquals(src.position(), actualLen);
-        }
-        {
-            // buffer to array
-            byte[] data = randomBytes(totalSize);
-            ByteBuffer src = ByteBuffer.wrap(data);
-            byte[] dst = new byte[readSize];
-            assertEquals(BufferKit.readTo(src, dst), actualReadSize(totalSize, readSize));
-            assertArrayEquals(Arrays.copyOf(dst, actualLen), Arrays.copyOf(data, actualLen));
-            assertEquals(src.position(), actualLen);
-            src.clear();
-            dst = new byte[readSize];
-            assertEquals(BufferKit.readTo(src, dst, 0, readSize), actualReadSize(totalSize, readSize));
-            assertArrayEquals(Arrays.copyOf(dst, actualLen), Arrays.copyOf(data, actualLen));
-            assertEquals(src.position(), actualLen);
-        }
-        {
-            // buffer to buffer
-            byte[] data = randomBytes(totalSize);
-            ByteBuffer src = ByteBuffer.wrap(data);
-            byte[] dstData = new byte[readSize];
-            ByteBuffer dst = ByteBuffer.wrap(dstData);
-            assertEquals(BufferKit.readTo(src, dst), actualReadSize(totalSize, readSize));
-            assertArrayEquals(Arrays.copyOf(dstData, actualLen), Arrays.copyOf(data, actualLen));
-            assertEquals(src.position(), actualLen);
-            assertEquals(dst.position(), actualLen);
-            src.clear();
-            dstData = new byte[readSize];
-            dst = ByteBuffer.wrap(dstData);
-            assertEquals(BufferKit.readTo(src, dst, readSize), actualReadSize(totalSize, readSize));
-            assertArrayEquals(Arrays.copyOf(dstData, actualLen), Arrays.copyOf(data, actualLen));
-            assertEquals(src.position(), actualLen);
-            assertEquals(dst.position(), actualLen);
-            src.clear();
-            dst = ByteBuffer.allocate(0);
-            assertEquals(0, BufferKit.readTo(src, dst, readSize));
-            assertEquals(0, src.position());
-        }
-        {
-            // buffer to channel
-            byte[] data = randomBytes(totalSize);
-            BytesBuilder builder = new BytesBuilder();
-            ByteBuffer src = ByteBuffer.wrap(data);
-            WritableByteChannel dst = Channels.newChannel(builder);
-            assertEquals(BufferKit.readTo(src, dst), totalSize == 0 ? -1 : totalSize);
-            assertArrayEquals(builder.toByteArray(), data);
-            assertEquals(src.position(), src.limit());
-            src.clear();
-            builder.reset();
-            assertEquals(BufferKit.readTo(src, dst, readSize), actualReadSize(totalSize, readSize));
-            assertArrayEquals(builder.toByteArray(), Arrays.copyOf(data, actualLen));
-            assertEquals(src.position(), actualLen);
-            // short-write channel
-            ScriptedOutputStream shortOut = new ScriptedOutputStream();
-            dst = Channels.newChannel(shortOut);
-            src.clear();
-            assertEquals(BufferKit.readTo(src, dst), totalSize == 0 ? -1 : totalSize);
-            assertArrayEquals(shortOut.toByteArray(), data);
-            assertEquals(src.position(), src.limit());
-            src.clear();
-            shortOut = new ScriptedOutputStream();
-            dst = Channels.newChannel(shortOut);
-            assertEquals(BufferKit.readTo(src, dst, readSize), actualReadSize(totalSize, readSize));
-            assertArrayEquals(shortOut.toByteArray(), Arrays.copyOf(data, actualLen));
-            assertEquals(src.position(), actualLen);
-        }
-        {
-            // heap buffer to stream
-            byte[] data = randomBytes(totalSize);
-            BytesBuilder builder = new BytesBuilder();
-            ByteBuffer src = ByteBuffer.wrap(data);
-            assertEquals(BufferKit.readTo(src, builder), totalSize == 0 ? -1 : totalSize);
-            assertArrayEquals(builder.toByteArray(), data);
-            assertEquals(src.position(), src.limit());
-            src.clear();
-            builder.reset();
-            assertEquals(BufferKit.readTo(src, builder, readSize), actualReadSize(totalSize, readSize));
-            assertArrayEquals(builder.toByteArray(), Arrays.copyOf(data, actualLen));
-            assertEquals(src.position(), actualLen);
-        }
-        {
-            // direct buffer to stream
-            byte[] data = randomBytes(totalSize);
-            BytesBuilder builder = new BytesBuilder();
-            ByteBuffer src = BufferKit.copyDirect(data);
-            assertEquals(BufferKit.readTo(src, builder), totalSize == 0 ? -1 : totalSize);
-            assertArrayEquals(builder.toByteArray(), data);
-            assertEquals(src.position(), src.limit());
-            src.clear();
-            builder.reset();
-            assertEquals(BufferKit.readTo(src, builder, readSize), actualReadSize(totalSize, readSize));
-            assertArrayEquals(builder.toByteArray(), Arrays.copyOf(data, actualLen));
-            assertEquals(src.position(), actualLen);
-        }
+    public void testCopyContentBytes() {
+        byte[] data = randomBytes(128);
+        ByteBuffer source = ByteBuffer.wrap(data, 6, 66);
+        assertArrayEquals(Arrays.copyOfRange(data, 6, 72), BufferKit.copyContent(source));
+        assertEquals(6, source.position());
+        assertEquals(66, source.remaining());
     }
 
     @Test
-    public void testCharRead() {
-        testCharRead(0, 0);
-        testCharRead(64, 0);
-        testCharRead(0, 64);
-        testCharRead(64, 64);
-        testCharRead(128, 64);
-        testCharRead(64, 128);
-
-        {
-            // error
-            assertThrows(IllegalArgumentException.class, () ->
-                BufferKit.read(CharBuffer.allocate(1), -1));
-            assertThrows(IllegalArgumentException.class, () ->
-                BufferKit.readTo(CharBuffer.allocate(1), CharBuffer.allocate(1), -1));
-            assertThrows(IORuntimeException.class, () ->
-                BufferKit.readTo(CharBuffer.allocate(1), new ThrowingAppender()));
-            assertThrows(IllegalArgumentException.class, () ->
-                BufferKit.readTo(CharBuffer.allocate(1), new CharArrayWriter(), -1));
-            assertThrows(IORuntimeException.class, () ->
-                BufferKit.readTo(CharBuffer.allocate(1), CharBuffer.allocate(1).asReadOnlyBuffer()));
-            assertThrows(IORuntimeException.class, () ->
-                BufferKit.readTo(CharBuffer.allocate(1), CharBuffer.allocate(1).asReadOnlyBuffer(), 1));
-        }
+    public void testCopyContentChars() {
+        char[] data = randomChars(128);
+        CharBuffer source = CharBuffer.wrap(data, 6, 66);
+        assertArrayEquals(Arrays.copyOfRange(data, 6, 72), BufferKit.copyContent(source));
+        assertEquals(6, source.position());
+        assertEquals(66, source.remaining());
     }
 
-    private void testCharRead(int totalSize, int readSize) {
-        int actualLen = Math.min(totalSize, readSize);
-        {
-            // read all
-            char[] data = randomChars(totalSize);
-            CharBuffer src = CharBuffer.wrap(data);
-            char[] ret = BufferKit.read(src);
-            if (totalSize == 0) {
-                assertNull(ret);
-            } else {
-                assertArrayEquals(ret, data);
-            }
-            assertEquals(src.position(), src.limit());
-            src.clear();
-            ret = BufferKit.read(src, readSize);
-            if (totalSize == 0 && readSize != 0) {
-                assertNull(ret);
-            } else {
-                assertArrayEquals(ret, Arrays.copyOf(data, actualLen));
-            }
-            assertEquals(src.position(), actualLen);
-            // string
-            src.clear();
-            String str = BufferKit.string(src);
-            if (totalSize == 0) {
-                assertNull(str);
-            } else {
-                assertEquals(str, new String(data));
-            }
-            assertEquals(src.position(), src.limit());
-            src.clear();
-            str = BufferKit.string(src, readSize);
-            if (totalSize == 0 && readSize != 0) {
-                assertNull(str);
-            } else {
-                assertEquals(str, new String(Arrays.copyOf(data, actualLen)));
-            }
-            assertEquals(src.position(), actualLen);
-        }
-        {
-            // buffer to array
-            char[] data = randomChars(totalSize);
-            CharBuffer src = CharBuffer.wrap(data);
-            char[] dst = new char[readSize];
-            assertEquals(BufferKit.readTo(src, dst), actualReadSize(totalSize, readSize));
-            assertArrayEquals(Arrays.copyOf(dst, actualLen), Arrays.copyOf(data, actualLen));
-            assertEquals(src.position(), actualLen);
-            src.clear();
-            dst = new char[readSize];
-            assertEquals(BufferKit.readTo(src, dst, 0, readSize), actualReadSize(totalSize, readSize));
-            assertArrayEquals(Arrays.copyOf(dst, actualLen), Arrays.copyOf(data, actualLen));
-            assertEquals(src.position(), actualLen);
-        }
-        {
-            // buffer to buffer
-            char[] data = randomChars(totalSize);
-            CharBuffer src = CharBuffer.wrap(data);
-            char[] dstData = new char[readSize];
-            CharBuffer dst = CharBuffer.wrap(dstData);
-            assertEquals(BufferKit.readTo(src, dst), actualReadSize(totalSize, readSize));
-            assertArrayEquals(Arrays.copyOf(dstData, actualLen), Arrays.copyOf(data, actualLen));
-            assertEquals(src.position(), actualLen);
-            assertEquals(dst.position(), actualLen);
-            src.clear();
-            dstData = new char[readSize];
-            dst = CharBuffer.wrap(dstData);
-            assertEquals(BufferKit.readTo(src, dst, readSize), actualReadSize(totalSize, readSize));
-            assertArrayEquals(Arrays.copyOf(dstData, actualLen), Arrays.copyOf(data, actualLen));
-            assertEquals(src.position(), actualLen);
-            assertEquals(dst.position(), actualLen);
-            src.clear();
-            dst = CharBuffer.allocate(0);
-            assertEquals(0, BufferKit.readTo(src, dst, readSize));
-            assertEquals(0, src.position());
-        }
-        {
-            // heap buffer to appender
-            char[] data = randomChars(totalSize);
-            CharArrayWriter builder = new CharArrayWriter();
-            CharBuffer src = CharBuffer.wrap(data);
-            assertEquals(BufferKit.readTo(src, builder), totalSize == 0 ? -1 : totalSize);
-            assertArrayEquals(builder.toCharArray(), data);
-            assertEquals(src.position(), src.limit());
-            src.clear();
-            builder.reset();
-            assertEquals(BufferKit.readTo(src, builder, readSize), actualReadSize(totalSize, readSize));
-            assertArrayEquals(builder.toCharArray(), Arrays.copyOf(data, actualLen));
-            assertEquals(src.position(), actualLen);
-        }
-        {
-            // direct buffer to appender
-            char[] data = randomChars(totalSize);
-            CharArrayWriter builder = new CharArrayWriter();
-            CharBuffer src = BufferKit.copyDirect(data);
-            assertEquals(BufferKit.readTo(src, builder), totalSize == 0 ? -1 : totalSize);
-            assertArrayEquals(builder.toCharArray(), data);
-            assertEquals(src.position(), src.limit());
-            src.clear();
-            builder.reset();
-            assertEquals(BufferKit.readTo(src, builder, readSize), actualReadSize(totalSize, readSize));
-            assertArrayEquals(builder.toCharArray(), Arrays.copyOf(data, actualLen));
-            assertEquals(src.position(), actualLen);
-        }
+    @ParameterizedTest
+    @MethodSource("sliceArgs")
+    public void testByteSlice(int size, int offset, int length) {
+        byte[] data = ArrayKit.fill(new byte[size], (byte) 6);
+        ByteBuffer buffer = ByteBuffer.wrap(data);
+        ByteBuffer slice = BufferKit.slice(buffer, length);
+        assertEquals(0, buffer.position());
+        assertEquals(size, buffer.limit());
+        assertEquals(size, buffer.capacity());
+        assertEquals(0, slice.position());
+        assertEquals(length, slice.limit());
+        assertEquals(length, slice.capacity());
+        slice.put(ArrayKit.fill(new byte[length], (byte) 8));
+        assertArrayEquals(
+            ArrayKit.fill(new byte[length], (byte) 8),
+            Arrays.copyOf(data, length)
+        );
+        assertArrayEquals(
+            ArrayKit.fill(new byte[size - length], (byte) 6),
+            Arrays.copyOfRange(data, length, data.length)
+        );
     }
 
-    private int actualReadSize(int totalSize, int readSize) {
+    @ParameterizedTest
+    @MethodSource("sliceArgs")
+    public void testByteSliceWithOffset(int size, int offset, int length) {
+        byte[] data = ArrayKit.fill(new byte[size], (byte) 6);
+        ByteBuffer buffer = ByteBuffer.wrap(data);
+        ByteBuffer slice = BufferKit.slice(buffer, offset, length);
+        assertEquals(0, buffer.position());
+        assertEquals(size, buffer.limit());
+        assertEquals(size, buffer.capacity());
+        assertEquals(0, slice.position());
+        assertEquals(length, slice.limit());
+        assertEquals(length, slice.capacity());
+        slice.put(ArrayKit.fill(new byte[length], (byte) 8));
+        assertArrayEquals(
+            ArrayKit.fill(new byte[length], (byte) 8),
+            Arrays.copyOfRange(data, offset, offset + length)
+        );
+        assertArrayEquals(
+            ArrayKit.fill(new byte[offset], (byte) 6),
+            Arrays.copyOfRange(data, 0, offset)
+        );
+        assertArrayEquals(
+            ArrayKit.fill(new byte[size - offset - length], (byte) 6),
+            Arrays.copyOfRange(data, offset + length, data.length)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("sliceArgs")
+    public void testCharSlice(int size, int offset, int length) {
+        char[] data = ArrayKit.fill(new char[size], (char) 6);
+        CharBuffer buffer = CharBuffer.wrap(data);
+        CharBuffer slice = BufferKit.slice(buffer, length);
+        assertEquals(0, buffer.position());
+        assertEquals(size, buffer.limit());
+        assertEquals(size, buffer.capacity());
+        assertEquals(0, slice.position());
+        assertEquals(length, slice.limit());
+        assertEquals(length, slice.capacity());
+        slice.put(ArrayKit.fill(new char[length], (char) 8));
+        assertArrayEquals(
+            ArrayKit.fill(new char[length], (char) 8),
+            Arrays.copyOf(data, length)
+        );
+        assertArrayEquals(
+            ArrayKit.fill(new char[size - length], (char) 6),
+            Arrays.copyOfRange(data, length, data.length)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("sliceArgs")
+    public void testCharSliceWithOffset(int size, int offset, int length) {
+        char[] data = ArrayKit.fill(new char[size], (char) 6);
+        CharBuffer buffer = CharBuffer.wrap(data);
+        CharBuffer slice = BufferKit.slice(buffer, offset, length);
+        assertEquals(0, buffer.position());
+        assertEquals(size, buffer.limit());
+        assertEquals(size, buffer.capacity());
+        assertEquals(0, slice.position());
+        assertEquals(length, slice.limit());
+        assertEquals(length, slice.capacity());
+        slice.put(ArrayKit.fill(new char[length], (char) 8));
+        assertArrayEquals(
+            ArrayKit.fill(new char[length], (char) 8),
+            Arrays.copyOfRange(data, offset, offset + length)
+        );
+        assertArrayEquals(
+            ArrayKit.fill(new char[offset], (char) 6),
+            Arrays.copyOfRange(data, 0, offset)
+        );
+        assertArrayEquals(
+            ArrayKit.fill(new char[size - offset - length], (char) 6),
+            Arrays.copyOfRange(data, offset + length, data.length)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("sliceInvalidLengthArgs")
+    public void testSliceInvalidLength(Executable executable) {
+        assertThrows(IllegalArgumentException.class, executable);
+    }
+
+    @ParameterizedTest
+    @MethodSource("sliceInvalidBoundsArgs")
+    public void testSliceInvalidBounds(Executable executable) {
+        assertThrows(IndexOutOfBoundsException.class, executable);
+    }
+
+    @ParameterizedTest
+    @MethodSource("readArgs")
+    public void testByteReadAll(int totalSize, int readSize) {
+        byte[] data = randomBytes(totalSize);
+        ByteBuffer src = ByteBuffer.wrap(data);
+        byte[] ret = BufferKit.read(src);
         if (totalSize == 0) {
-            return readSize == 0 ? 0 : -1;
+            assertNull(ret);
+        } else {
+            assertArrayEquals(data, ret);
         }
-        return Math.min(totalSize, readSize);
+        assertEquals(src.limit(), src.position());
+    }
+
+    @ParameterizedTest
+    @MethodSource("readArgs")
+    public void testByteRead(int totalSize, int readSize) {
+        int actualLen = Math.min(totalSize, readSize);
+        byte[] data = randomBytes(totalSize);
+        ByteBuffer src = ByteBuffer.wrap(data);
+        byte[] ret = BufferKit.read(src, readSize);
+        if (totalSize == 0 && readSize != 0) {
+            assertNull(ret);
+        } else {
+            assertArrayEquals(Arrays.copyOf(data, actualLen), ret);
+        }
+        assertEquals(actualLen, src.position());
+    }
+
+    @ParameterizedTest
+    @MethodSource("readArgs")
+    public void testByteReadToArray(int totalSize, int readSize) {
+        int actualLen = Math.min(totalSize, readSize);
+        byte[] data = randomBytes(totalSize);
+        ByteBuffer src = ByteBuffer.wrap(data);
+        byte[] dst = new byte[readSize];
+        assertEquals(actualReadSize(totalSize, readSize), BufferKit.readTo(src, dst));
+        assertArrayEquals(Arrays.copyOf(data, actualLen), Arrays.copyOf(dst, actualLen));
+        assertEquals(actualLen, src.position());
+        src.clear();
+        dst = new byte[readSize];
+        assertEquals(actualReadSize(totalSize, readSize), BufferKit.readTo(src, dst, 0, readSize));
+        assertArrayEquals(Arrays.copyOf(data, actualLen), Arrays.copyOf(dst, actualLen));
+        assertEquals(actualLen, src.position());
+    }
+
+    @ParameterizedTest
+    @MethodSource("readArgs")
+    public void testByteReadToBuffer(int totalSize, int readSize) {
+        int actualLen = Math.min(totalSize, readSize);
+        byte[] data = randomBytes(totalSize);
+        ByteBuffer src = ByteBuffer.wrap(data);
+        byte[] dstData = new byte[readSize];
+        ByteBuffer dst = ByteBuffer.wrap(dstData);
+        assertEquals(actualReadSize(totalSize, readSize), BufferKit.readTo(src, dst));
+        assertArrayEquals(Arrays.copyOf(data, actualLen), Arrays.copyOf(dstData, actualLen));
+        assertEquals(actualLen, src.position());
+        assertEquals(actualLen, dst.position());
+        src.clear();
+        dstData = new byte[readSize];
+        dst = ByteBuffer.wrap(dstData);
+        assertEquals(actualReadSize(totalSize, readSize), BufferKit.readTo(src, dst, readSize));
+        assertArrayEquals(Arrays.copyOf(data, actualLen), Arrays.copyOf(dstData, actualLen));
+        assertEquals(actualLen, src.position());
+        assertEquals(actualLen, dst.position());
+        src.clear();
+        dst = ByteBuffer.allocate(0);
+        assertEquals(0, BufferKit.readTo(src, dst, readSize));
+        assertEquals(0, src.position());
+    }
+
+    @ParameterizedTest
+    @MethodSource("channelReadArgs")
+    public void testByteReadToChannelAll(int totalSize, int readSize, boolean scripted) {
+        byte[] data = randomBytes(totalSize);
+        ByteBuffer src = ByteBuffer.wrap(data);
+        ScriptedOutputStream shortOut = scripted ? new ScriptedOutputStream() : null;
+        BytesBuilder builder = scripted ? null : new BytesBuilder();
+        WritableByteChannel dst = scripted
+            ? Channels.newChannel(shortOut)
+            : Channels.newChannel(builder);
+        assertEquals(totalSize == 0 ? -1 : totalSize, BufferKit.readTo(src, dst));
+        assertArrayEquals(data, scripted ? shortOut.toByteArray() : builder.toByteArray());
+        assertEquals(src.limit(), src.position());
+    }
+
+    @ParameterizedTest
+    @MethodSource("channelReadArgs")
+    public void testByteReadToChannel(int totalSize, int readSize, boolean scripted) {
+        int actualLen = Math.min(totalSize, readSize);
+        byte[] data = randomBytes(totalSize);
+        ByteBuffer src = ByteBuffer.wrap(data);
+        ScriptedOutputStream shortOut = scripted ? new ScriptedOutputStream() : null;
+        BytesBuilder builder = scripted ? null : new BytesBuilder();
+        WritableByteChannel dst = scripted
+            ? Channels.newChannel(shortOut)
+            : Channels.newChannel(builder);
+        assertEquals(actualReadSize(totalSize, readSize), BufferKit.readTo(src, dst, readSize));
+        assertArrayEquals(
+            Arrays.copyOf(data, actualLen),
+            scripted ? shortOut.toByteArray() : builder.toByteArray()
+        );
+        assertEquals(actualLen, src.position());
+    }
+
+    @ParameterizedTest
+    @MethodSource("streamReadArgs")
+    public void testByteReadToStreamAll(int totalSize, int readSize, boolean direct) {
+        byte[] data = randomBytes(totalSize);
+        BytesBuilder builder = new BytesBuilder();
+        ByteBuffer src = direct ? BufferKit.copyDirect(data) : ByteBuffer.wrap(data);
+        assertEquals(totalSize == 0 ? -1 : totalSize, BufferKit.readTo(src, builder));
+        assertArrayEquals(data, builder.toByteArray());
+        assertEquals(src.limit(), src.position());
+    }
+
+    @ParameterizedTest
+    @MethodSource("streamReadArgs")
+    public void testByteReadToStream(int totalSize, int readSize, boolean direct) {
+        int actualLen = Math.min(totalSize, readSize);
+        byte[] data = randomBytes(totalSize);
+        BytesBuilder builder = new BytesBuilder();
+        ByteBuffer src = direct ? BufferKit.copyDirect(data) : ByteBuffer.wrap(data);
+        assertEquals(actualReadSize(totalSize, readSize), BufferKit.readTo(src, builder, readSize));
+        assertArrayEquals(Arrays.copyOf(data, actualLen), builder.toByteArray());
+        assertEquals(actualLen, src.position());
+    }
+
+    @Test
+    public void testByteString() {
+        String hello = "hello";
+        byte[] bytes = hello.getBytes(CharsKit.defaultCharset());
+        assertEquals(hello, BufferKit.string(ByteBuffer.wrap(bytes)));
+        assertNull(BufferKit.string(ByteBuffer.allocate(0)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("byteReadInvalidLengthArgs")
+    public void testByteReadInvalidLength(Executable executable) {
+        assertThrows(IllegalArgumentException.class, executable);
+    }
+
+    @ParameterizedTest
+    @MethodSource("byteReadIoErrorArgs")
+    public void testByteReadIoError(Executable executable) {
+        assertThrows(IORuntimeException.class, executable);
+    }
+
+    @ParameterizedTest
+    @MethodSource("readArgs")
+    public void testCharReadAll(int totalSize, int readSize) {
+        char[] data = randomChars(totalSize);
+        CharBuffer src = CharBuffer.wrap(data);
+        char[] ret = BufferKit.read(src);
+        if (totalSize == 0) {
+            assertNull(ret);
+        } else {
+            assertArrayEquals(data, ret);
+        }
+        assertEquals(src.limit(), src.position());
+    }
+
+    @ParameterizedTest
+    @MethodSource("readArgs")
+    public void testCharRead(int totalSize, int readSize) {
+        int actualLen = Math.min(totalSize, readSize);
+        char[] data = randomChars(totalSize);
+        CharBuffer src = CharBuffer.wrap(data);
+        char[] ret = BufferKit.read(src, readSize);
+        if (totalSize == 0 && readSize != 0) {
+            assertNull(ret);
+        } else {
+            assertArrayEquals(Arrays.copyOf(data, actualLen), ret);
+        }
+        assertEquals(actualLen, src.position());
+    }
+
+    @ParameterizedTest
+    @MethodSource("readArgs")
+    public void testCharString(int totalSize, int readSize) {
+        int actualLen = Math.min(totalSize, readSize);
+        char[] data = randomChars(totalSize);
+        CharBuffer src = CharBuffer.wrap(data);
+        String str = BufferKit.string(src);
+        if (totalSize == 0) {
+            assertNull(str);
+        } else {
+            assertEquals(new String(data), str);
+        }
+        assertEquals(src.limit(), src.position());
+        src.clear();
+        str = BufferKit.string(src, readSize);
+        if (totalSize == 0 && readSize != 0) {
+            assertNull(str);
+        } else {
+            assertEquals(new String(Arrays.copyOf(data, actualLen)), str);
+        }
+        assertEquals(actualLen, src.position());
+    }
+
+    @ParameterizedTest
+    @MethodSource("readArgs")
+    public void testCharReadToArray(int totalSize, int readSize) {
+        int actualLen = Math.min(totalSize, readSize);
+        char[] data = randomChars(totalSize);
+        CharBuffer src = CharBuffer.wrap(data);
+        char[] dst = new char[readSize];
+        assertEquals(actualReadSize(totalSize, readSize), BufferKit.readTo(src, dst));
+        assertArrayEquals(Arrays.copyOf(data, actualLen), Arrays.copyOf(dst, actualLen));
+        assertEquals(actualLen, src.position());
+        src.clear();
+        dst = new char[readSize];
+        assertEquals(actualReadSize(totalSize, readSize), BufferKit.readTo(src, dst, 0, readSize));
+        assertArrayEquals(Arrays.copyOf(data, actualLen), Arrays.copyOf(dst, actualLen));
+        assertEquals(actualLen, src.position());
+    }
+
+    @ParameterizedTest
+    @MethodSource("readArgs")
+    public void testCharReadToBuffer(int totalSize, int readSize) {
+        int actualLen = Math.min(totalSize, readSize);
+        char[] data = randomChars(totalSize);
+        CharBuffer src = CharBuffer.wrap(data);
+        char[] dstData = new char[readSize];
+        CharBuffer dst = CharBuffer.wrap(dstData);
+        assertEquals(actualReadSize(totalSize, readSize), BufferKit.readTo(src, dst));
+        assertArrayEquals(Arrays.copyOf(data, actualLen), Arrays.copyOf(dstData, actualLen));
+        assertEquals(actualLen, src.position());
+        assertEquals(actualLen, dst.position());
+        src.clear();
+        dstData = new char[readSize];
+        dst = CharBuffer.wrap(dstData);
+        assertEquals(actualReadSize(totalSize, readSize), BufferKit.readTo(src, dst, readSize));
+        assertArrayEquals(Arrays.copyOf(data, actualLen), Arrays.copyOf(dstData, actualLen));
+        assertEquals(actualLen, src.position());
+        assertEquals(actualLen, dst.position());
+        src.clear();
+        dst = CharBuffer.allocate(0);
+        assertEquals(0, BufferKit.readTo(src, dst, readSize));
+        assertEquals(0, src.position());
+    }
+
+    @ParameterizedTest
+    @MethodSource("charReadToAppenderArgs")
+    public void testCharReadToAppenderAll(int totalSize, int readSize, boolean direct) {
+        char[] data = randomChars(totalSize);
+        CharArrayWriter builder = new CharArrayWriter();
+        CharBuffer src = direct ? BufferKit.copyDirect(data) : CharBuffer.wrap(data);
+        assertEquals(totalSize == 0 ? -1 : totalSize, BufferKit.readTo(src, builder));
+        assertArrayEquals(data, builder.toCharArray());
+        assertEquals(src.limit(), src.position());
+    }
+
+    @ParameterizedTest
+    @MethodSource("charReadToAppenderArgs")
+    public void testCharReadToAppender(int totalSize, int readSize, boolean direct) {
+        int actualLen = Math.min(totalSize, readSize);
+        char[] data = randomChars(totalSize);
+        CharArrayWriter builder = new CharArrayWriter();
+        CharBuffer src = direct ? BufferKit.copyDirect(data) : CharBuffer.wrap(data);
+        assertEquals(actualReadSize(totalSize, readSize), BufferKit.readTo(src, builder, readSize));
+        assertArrayEquals(Arrays.copyOf(data, actualLen), builder.toCharArray());
+        assertEquals(actualLen, src.position());
+    }
+
+    @ParameterizedTest
+    @MethodSource("charReadInvalidLengthArgs")
+    public void testCharReadInvalidLength(Executable executable) {
+        assertThrows(IllegalArgumentException.class, executable);
+    }
+
+    @ParameterizedTest
+    @MethodSource("charReadIoErrorArgs")
+    public void testCharReadIoError(Executable executable) {
+        assertThrows(IORuntimeException.class, executable);
     }
 
     @Test
@@ -562,51 +539,46 @@ public class BufferTest {
         BufferKit.write(str, dst);
         dst.flip();
         assertEquals(str, BufferKit.string(dst));
-        ByteBuffer dst2 = ByteBuffer.allocate(strBytes.length - 1);
-        assertThrows(IORuntimeException.class, () -> BufferKit.write(str, dst2));
     }
 
     @Test
-    public void testUpdaterBufferUpdate() throws Exception {
-        ByteUpdater byteUpdater = (src, srcOff, len, dst, dstOff) -> {
-            System.arraycopy(src, srcOff, dst, dstOff, len);
-            return len;
-        };
-        ByteBuffer byteSrc = ByteBuffer.wrap(new byte[]{1, 2, 3});
-        ByteBuffer byteDst = ByteBuffer.allocate(3);
-        assertEquals(3, byteUpdater.update(byteSrc, byteDst));
-        assertArrayEquals(new byte[]{1, 2, 3}, byteDst.array());
-        assertEquals(3, byteSrc.position());
-        assertEquals(3, byteDst.position());
-
-        CharUpdater charUpdater = (src, srcOff, len, dst, dstOff) -> {
-            System.arraycopy(src, srcOff, dst, dstOff, len);
-            return len;
-        };
-        CharBuffer charSrc = CharBuffer.wrap(new char[]{'a', 'b', 'c'});
-        CharBuffer charDst = CharBuffer.allocate(3);
-        assertEquals(3, charUpdater.update(charSrc, charDst));
-        assertArrayEquals(new char[]{'a', 'b', 'c'}, charDst.array());
-        assertEquals(3, charSrc.position());
-        assertEquals(3, charDst.position());
+    public void testWriteError() {
+        String str = "hello world";
+        ByteBuffer dst = ByteBuffer.allocate(10);
+        assertThrows(IORuntimeException.class, () -> BufferKit.write(str, dst));
     }
 
     @Test
-    public void testProcess() {
-        testProcess(0);
-        testProcess(64);
-        testProcess(111);
+    public void testByteUpdaterBufferUpdate() throws Exception {
+        ByteUpdater updater = (src, srcOff, len, dst, dstOff) -> {
+            System.arraycopy(src, srcOff, dst, dstOff, len);
+            return len;
+        };
+        ByteBuffer src = ByteBuffer.wrap(new byte[]{1, 2, 3});
+        ByteBuffer dst = ByteBuffer.allocate(3);
+        assertEquals(3, updater.update(src, dst));
+        assertArrayEquals(new byte[]{1, 2, 3}, dst.array());
+        assertEquals(3, src.position());
+        assertEquals(3, dst.position());
     }
 
-    private void testProcess(int size) {
-        // Test byte buffer processing
-        testByteProcess(size);
-
-        // Test char buffer processing
-        testCharProcess(size);
+    @Test
+    public void testCharUpdaterBufferUpdate() throws Exception {
+        CharUpdater updater = (src, srcOff, len, dst, dstOff) -> {
+            System.arraycopy(src, srcOff, dst, dstOff, len);
+            return len;
+        };
+        CharBuffer src = CharBuffer.wrap(new char[]{'a', 'b', 'c'});
+        CharBuffer dst = CharBuffer.allocate(3);
+        assertEquals(3, updater.update(src, dst));
+        assertArrayEquals(new char[]{'a', 'b', 'c'}, dst.array());
+        assertEquals(3, src.position());
+        assertEquals(3, dst.position());
     }
 
-    private void testByteProcess(int size) {
+    @ParameterizedTest
+    @MethodSource("processArgs")
+    public void testByteProcess(int size, boolean srcDirect, boolean dstDirect) {
         ByteUpdater updater = (src, srcOff, len, dst, dstOff) -> {
             System.arraycopy(src, srcOff, dst, dstOff, len);
             System.arraycopy(src, srcOff, dst, dstOff + len, len);
@@ -616,52 +588,18 @@ public class BufferTest {
         byte[] expected = new byte[size * 2];
         System.arraycopy(data, 0, expected, 0, size);
         System.arraycopy(data, 0, expected, size, size);
-
-        // heap -> heap
-        ByteBuffer src1 = ByteBuffer.wrap(data);
-        ByteBuffer dst1 = ByteBuffer.allocate(size * 2);
-        assertEquals(BufferKit.process(src1, dst1, updater), size * 2);
-        assertEquals(src1.position(), size);
-        assertEquals(dst1.position(), size * 2);
-        dst1.flip();
-        assertArrayEquals(BufferKit.read(dst1), size == 0 ? null : expected);
-
-        // heap -> direct
-        ByteBuffer src2 = ByteBuffer.wrap(data);
-        ByteBuffer dst2 = ByteBuffer.allocateDirect(size * 2);
-        assertEquals(BufferKit.process(src2, dst2, updater), size * 2);
-        assertEquals(src2.position(), size);
-        assertEquals(dst2.position(), size * 2);
-        dst2.flip();
-        assertArrayEquals(BufferKit.read(dst2), size == 0 ? null : expected);
-
-        // direct -> heap
-        ByteBuffer src3 = BufferKit.copyDirect(data);
-        ByteBuffer dst3 = ByteBuffer.allocate(size * 2);
-        assertEquals(BufferKit.process(src3, dst3, updater), size * 2);
-        assertEquals(src3.position(), size);
-        assertEquals(dst3.position(), size * 2);
-        dst3.flip();
-        assertArrayEquals(BufferKit.read(dst3), size == 0 ? null : expected);
-
-        // direct -> direct
-        ByteBuffer src4 = BufferKit.copyDirect(data);
-        ByteBuffer dst4 = ByteBuffer.allocateDirect(size * 2);
-        assertEquals(BufferKit.process(src4, dst4, updater), size * 2);
-        assertEquals(src4.position(), size);
-        assertEquals(dst4.position(), size * 2);
-        dst4.flip();
-        assertArrayEquals(BufferKit.read(dst4), size == 0 ? null : expected);
-
-        // exception
-        assertThrows(IORuntimeException.class, () ->
-            BufferKit.process(src4, dst4, (src, srcOff, len, dst, dstOff) -> {
-                throw new Exception();
-            })
-        );
+        ByteBuffer src = srcDirect ? BufferKit.copyDirect(data) : ByteBuffer.wrap(data);
+        ByteBuffer dst = dstDirect ? ByteBuffer.allocateDirect(size * 2) : ByteBuffer.allocate(size * 2);
+        assertEquals(size * 2, BufferKit.process(src, dst, updater));
+        assertEquals(size, src.position());
+        assertEquals(size * 2, dst.position());
+        dst.flip();
+        assertArrayEquals(size == 0 ? null : expected, BufferKit.read(dst));
     }
 
-    private void testCharProcess(int size) {
+    @ParameterizedTest
+    @MethodSource("processArgs")
+    public void testCharProcess(int size, boolean srcDirect, boolean dstDirect) {
         CharUpdater updater = (src, srcOff, len, dst, dstOff) -> {
             System.arraycopy(src, srcOff, dst, dstOff, len);
             System.arraycopy(src, srcOff, dst, dstOff + len, len);
@@ -671,48 +609,151 @@ public class BufferTest {
         char[] expected = new char[size * 2];
         System.arraycopy(data, 0, expected, 0, size);
         System.arraycopy(data, 0, expected, size, size);
+        CharBuffer src = srcDirect ? BufferKit.copyDirect(data) : CharBuffer.wrap(data);
+        CharBuffer dst = dstDirect ? BufferKit.directCharBuffer(size * 2) : CharBuffer.allocate(size * 2);
+        assertEquals(size * 2, BufferKit.process(src, dst, updater));
+        assertEquals(size, src.position());
+        assertEquals(size * 2, dst.position());
+        dst.flip();
+        assertArrayEquals(size == 0 ? null : expected, BufferKit.read(dst));
+    }
 
-        // heap -> heap
-        CharBuffer src1 = CharBuffer.wrap(data);
-        CharBuffer dst1 = CharBuffer.allocate(size * 2);
-        assertEquals(BufferKit.process(src1, dst1, updater), size * 2);
-        assertEquals(src1.position(), size);
-        assertEquals(dst1.position(), size * 2);
-        dst1.flip();
-        assertArrayEquals(BufferKit.read(dst1), size == 0 ? null : expected);
-
-        // heap -> direct
-        CharBuffer src2 = CharBuffer.wrap(data);
-        CharBuffer dst2 = BufferKit.directCharBuffer(size * 2);
-        assertEquals(BufferKit.process(src2, dst2, updater), size * 2);
-        assertEquals(src2.position(), size);
-        assertEquals(dst2.position(), size * 2);
-        dst2.flip();
-        assertArrayEquals(BufferKit.read(dst2), size == 0 ? null : expected);
-
-        // direct -> heap
-        CharBuffer src3 = BufferKit.copyDirect(data);
-        CharBuffer dst3 = CharBuffer.allocate(size * 2);
-        assertEquals(BufferKit.process(src3, dst3, updater), size * 2);
-        assertEquals(src3.position(), size);
-        assertEquals(dst3.position(), size * 2);
-        dst3.flip();
-        assertArrayEquals(BufferKit.read(dst3), size == 0 ? null : expected);
-
-        // direct -> direct
-        CharBuffer src4 = BufferKit.copyDirect(data);
-        CharBuffer dst4 = BufferKit.directCharBuffer(size * 2);
-        assertEquals(BufferKit.process(src4, dst4, updater), size * 2);
-        assertEquals(src4.position(), size);
-        assertEquals(dst4.position(), size * 2);
-        dst4.flip();
-        assertArrayEquals(BufferKit.read(dst4), size == 0 ? null : expected);
-
-        // exception
+    @Test
+    public void testByteProcessError() {
+        ByteBuffer src = ByteBuffer.wrap(new byte[]{1});
+        ByteBuffer dst = ByteBuffer.allocate(2);
         assertThrows(IORuntimeException.class, () ->
-            BufferKit.process(src4, dst4, (src, srcOff, len, dst, dstOff) -> {
+            BufferKit.process(src, dst, (s, srcOff, len, d, dstOff) -> {
                 throw new Exception();
             })
         );
+    }
+
+    @Test
+    public void testCharProcessError() {
+        CharBuffer src = CharBuffer.wrap(new char[]{'a'});
+        CharBuffer dst = CharBuffer.allocate(2);
+        assertThrows(IORuntimeException.class, () ->
+            BufferKit.process(src, dst, (s, srcOff, len, d, dstOff) -> {
+                throw new Exception();
+            })
+        );
+    }
+
+    private static Stream<Arguments> sliceArgs() {
+        return Stream.of(
+            Arguments.of(0, 0, 0),
+            Arguments.of(1024, 0, 0),
+            Arguments.of(1024, 111, 0),
+            Arguments.of(1024, 0, 111),
+            Arguments.of(1024, 111, 111),
+            Arguments.of(1024, 111, 222)
+        );
+    }
+
+    private static Stream<Executable> sliceInvalidLengthArgs() {
+        return Stream.of(
+            () -> BufferKit.slice(ByteBuffer.allocate(100), -1),
+            () -> BufferKit.slice(CharBuffer.allocate(100), -1)
+        );
+    }
+
+    private static Stream<Executable> sliceInvalidBoundsArgs() {
+        return Stream.of(
+            () -> BufferKit.slice(ByteBuffer.allocate(100), 0, -1),
+            () -> BufferKit.slice(ByteBuffer.allocate(100), -1, 0),
+            () -> BufferKit.slice(ByteBuffer.allocate(100), 50, 51),
+            () -> BufferKit.slice(CharBuffer.allocate(100), 0, -1),
+            () -> BufferKit.slice(CharBuffer.allocate(100), -1, 0),
+            () -> BufferKit.slice(CharBuffer.allocate(100), 50, 51)
+        );
+    }
+
+    private static Stream<Arguments> readArgs() {
+        return Stream.of(
+            Arguments.of(0, 0),
+            Arguments.of(64, 0),
+            Arguments.of(0, 64),
+            Arguments.of(64, 64),
+            Arguments.of(128, 64),
+            Arguments.of(64, 128)
+        );
+    }
+
+    private static Stream<Arguments> channelReadArgs() {
+        return readArgs().flatMap(args -> Stream.of(
+            Arguments.of(args.get()[0], args.get()[1], false),
+            Arguments.of(args.get()[0], args.get()[1], true)
+        ));
+    }
+
+    private static Stream<Arguments> streamReadArgs() {
+        return readArgs().flatMap(args -> Stream.of(
+            Arguments.of(args.get()[0], args.get()[1], false),
+            Arguments.of(args.get()[0], args.get()[1], true)
+        ));
+    }
+
+    private static Stream<Arguments> charReadToAppenderArgs() {
+        return readArgs().flatMap(args -> Stream.of(
+            Arguments.of(args.get()[0], args.get()[1], false),
+            Arguments.of(args.get()[0], args.get()[1], true)
+        ));
+    }
+
+    private static Stream<Arguments> processArgs() {
+        return Stream.of(0, 64, 111).flatMap(size -> Stream.of(
+            Arguments.of(size, false, false),
+            Arguments.of(size, false, true),
+            Arguments.of(size, true, false),
+            Arguments.of(size, true, true)
+        ));
+    }
+
+    private static Stream<Executable> byteReadInvalidLengthArgs() {
+        return Stream.of(
+            () -> BufferKit.read(ByteBuffer.allocate(1), -1),
+            () -> BufferKit.readTo(ByteBuffer.allocate(1), ByteBuffer.allocate(1), -1),
+            () -> BufferKit.readTo(
+                ByteBuffer.allocate(1), Channels.newChannel(new ByteArrayOutputStream()), -1),
+            () -> BufferKit.readTo(ByteBuffer.allocate(1), new ByteArrayOutputStream(), -1)
+        );
+    }
+
+    private static Stream<Executable> byteReadIoErrorArgs() {
+        return Stream.of(
+            () -> BufferKit.readTo(
+                ByteBuffer.allocate(1), Channels.newChannel(new ThrowingOutputStream())),
+            () -> BufferKit.readTo(
+                ByteBuffer.allocate(1), Channels.newChannel(new ThrowingOutputStream()), 1),
+            () -> BufferKit.readTo(ByteBuffer.allocate(1), new ThrowingOutputStream()),
+            () -> BufferKit.readTo(ByteBuffer.allocate(1), ByteBuffer.allocate(1).asReadOnlyBuffer()),
+            () -> BufferKit.readTo(
+                ByteBuffer.allocate(1), ByteBuffer.allocate(1).asReadOnlyBuffer(), 1)
+        );
+    }
+
+    private static Stream<Executable> charReadInvalidLengthArgs() {
+        return Stream.of(
+            () -> BufferKit.read(CharBuffer.allocate(1), -1),
+            () -> BufferKit.readTo(CharBuffer.allocate(1), CharBuffer.allocate(1), -1),
+            () -> BufferKit.readTo(CharBuffer.allocate(1), new CharArrayWriter(), -1)
+        );
+    }
+
+    private static Stream<Executable> charReadIoErrorArgs() {
+        return Stream.of(
+            () -> BufferKit.readTo(CharBuffer.allocate(1), new ThrowingAppender()),
+            () -> BufferKit.readTo(CharBuffer.allocate(1), CharBuffer.allocate(1).asReadOnlyBuffer()),
+            () -> BufferKit.readTo(
+                CharBuffer.allocate(1), CharBuffer.allocate(1).asReadOnlyBuffer(), 1)
+        );
+    }
+
+    private static int actualReadSize(int totalSize, int readSize) {
+        if (totalSize == 0) {
+            return readSize == 0 ? 0 : -1;
+        }
+        return Math.min(totalSize, readSize);
     }
 }

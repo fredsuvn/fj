@@ -214,15 +214,16 @@ public interface ByteInput extends RuntimeCloseable {
     long skip(long len) throws IllegalArgumentException, IORuntimeException;
 
     /**
-     * Reads all data into the specified output stream, until reaches the end of this input, returns the actual number
+     * Reads all data into the specified output stream, until it reaches the end of this input, returns the actual
+     * number
      * of bytes read to.
      * <p>
-     * If reaches the end of this input and no data is read, returns {@code -1}.
+     * If it reaches the end of this input and no data is read, returns {@code -1}.
      * <p>
      * This method never invokes the {@link OutputStream#flush()} to force the backing buffer.
      *
      * @param dst the specified output stream
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of this input and no data is read
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this input and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
     long readTo(@Nonnull OutputStream dst) throws IORuntimeException;
@@ -231,29 +232,31 @@ public interface ByteInput extends RuntimeCloseable {
      * Reads a specified length of data into the specified output stream, until the read number reaches the specified
      * length or reaches the end of this input, returns the actual number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading; if reaches the end of this input and no
+     * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of this input and
+     * no
      * data is read, returns {@code -1}.
      * <p>
      * This method never invokes the {@link OutputStream#flush()} to force the backing buffer.
      *
      * @param dst the specified output stream
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of this input and no data is read
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this input and no data is read
      * @throws IllegalArgumentException if the specified length is illegal
      * @throws IORuntimeException       if an I/O error occurs
      */
     long readTo(@Nonnull OutputStream dst, long len) throws IllegalArgumentException, IORuntimeException;
 
     /**
-     * Reads all data into the specified output channel, until reaches the end of this input, returns the actual number
+     * Reads all data into the specified output channel, until it reaches the end of this input, returns the actual
+     * number
      * of bytes read to.
      * <p>
-     * If reaches the end of this input and no data is read, returns {@code -1}.
+     * If it reaches the end of this input and no data is read, returns {@code -1}.
      * <p>
      * This method never invokes the {@link OutputStream#flush()} to force the backing buffer.
      *
      * @param dst the specified output channel
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of this input and no data is read
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this input and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
     long readTo(@Nonnull WritableByteChannel dst) throws IORuntimeException;
@@ -262,14 +265,15 @@ public interface ByteInput extends RuntimeCloseable {
      * Reads a specified length of data into the specified output channel, until the read number reaches the specified
      * length or reaches the end of this input, returns the actual number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading; if reaches the end of this input and no
+     * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of this input and
+     * no
      * data is read, returns {@code -1}.
      * <p>
      * This method never invokes the {@link OutputStream#flush()} to force the backing buffer.
      *
      * @param dst the specified output channel
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of this input and no data is read
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this input and no data is read
      * @throws IllegalArgumentException if the specified length is illegal
      * @throws IORuntimeException       if an I/O error occurs
      */
@@ -279,11 +283,11 @@ public interface ByteInput extends RuntimeCloseable {
      * Reads data from this input into the destination array, until the read number reaches the array's length or
      * reaches the end of this input, and returns the actual number of bytes read to.
      * <p>
-     * If the array's length is {@code 0}, returns {@code 0} without reading. If reaches the end of this input and no
+     * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of this input and no
      * data is read, returns {@code -1}.
      *
      * @param dst the destination array
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of this input and no data is read
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this input and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
     int readTo(byte @Nonnull [] dst) throws IORuntimeException;
@@ -293,29 +297,32 @@ public interface ByteInput extends RuntimeCloseable {
      * until the read number reaches the specified length or reaches the end of this input, and returns the actual
      * number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading. If reaches the end of this input and no
+     * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of this input and
+     * no
      * data is read, returns {@code -1}.
      *
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of this input and no data is read
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this input and no data is read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
      */
     int readTo(byte @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException, IORuntimeException;
 
     /**
-     * Reads data from this input into the destination buffer, until reaches the end of the input or buffer, and returns
+     * Reads data from this input into the destination buffer, until it reaches the end of the input or buffer, and
+     * returns
      * the actual number of bytes read to.
      * <p>
-     * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if reaches the end of this
+     * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
+     * this
      * input and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
      * @param dst the destination buffer
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of this input and no data is read
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this input and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
     int readTo(@Nonnull ByteBuffer dst) throws IORuntimeException;
@@ -331,7 +338,7 @@ public interface ByteInput extends RuntimeCloseable {
      *
      * @param dst the specified buffer
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if reaches the end of this input and no data is read
+     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this input and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
      */
@@ -376,12 +383,12 @@ public interface ByteInput extends RuntimeCloseable {
      * Reads available data into the specified output stream, until no data is immediately available, returns the actual
      * number of bytes read to.
      * <p>
-     * If reaches the end of this input and no data is read, returns {@code -1}.
+     * If it reaches the end of this input and no data is read, returns {@code -1}.
      * <p>
      * This method never invokes the {@link OutputStream#flush()} to force the backing buffer.
      *
      * @param dst the specified output stream
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of this input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this input
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -391,14 +398,15 @@ public interface ByteInput extends RuntimeCloseable {
      * Reads a specified length of data into the specified output stream, until the read number reaches the specified
      * length or no data is immediately available, returns the actual number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading; if reaches the end of this input and no
+     * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of this input and
+     * no
      * data is read, returns {@code -1}.
      * <p>
      * This method never invokes the {@link OutputStream#flush()} to force the backing buffer.
      *
      * @param dst the specified output stream
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of this input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this input
      * and no data is read
      * @throws IllegalArgumentException if the specified length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -409,12 +417,12 @@ public interface ByteInput extends RuntimeCloseable {
      * Reads available data into the specified output channel, until no data is immediately available, returns the
      * actual number of bytes read to.
      * <p>
-     * If reaches the end of this input and no data is read, returns {@code -1}.
+     * If it reaches the end of this input and no data is read, returns {@code -1}.
      * <p>
      * This method never invokes the {@link OutputStream#flush()} to force the backing buffer.
      *
      * @param dst the specified output channel
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of this input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this input
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -424,14 +432,15 @@ public interface ByteInput extends RuntimeCloseable {
      * Reads a specified length of data into the specified output channel, until the read number reaches the specified
      * length or no data is immediately available, returns the actual number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading; if reaches the end of this input and no
+     * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of this input and
+     * no
      * data is read, returns {@code -1}.
      * <p>
      * This method never invokes the {@link OutputStream#flush()} to force the backing buffer.
      *
      * @param dst the specified output channel
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of this input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this input
      * and no data is read
      * @throws IllegalArgumentException if the specified length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -442,11 +451,11 @@ public interface ByteInput extends RuntimeCloseable {
      * Reads available data from this input into the destination array, until the read number reaches the array's length
      * or no data is immediately available, and returns the actual number of bytes read to.
      * <p>
-     * If the array's length is {@code 0}, returns {@code 0} without reading. If reaches the end of this input and no
+     * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of this input and no
      * data is read, returns {@code -1}.
      *
      * @param dst the destination array
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of this input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this input
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -457,13 +466,14 @@ public interface ByteInput extends RuntimeCloseable {
      * until the read number reaches the specified length or no data is immediately available, and returns the actual
      * number of bytes read to.
      * <p>
-     * If the specified length is {@code 0}, returns {@code 0} without reading. If reaches the end of this input and no
+     * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of this input and
+     * no
      * data is read, returns {@code -1}.
      *
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of this input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this input
      * and no data is read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
@@ -471,16 +481,18 @@ public interface ByteInput extends RuntimeCloseable {
     int drainTo(byte @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException, IORuntimeException;
 
     /**
-     * Reads available data from this input into the destination buffer, until reaches the end of the buffer or no data
+     * Reads available data from this input into the destination buffer, until it reaches the end of the buffer or no
+     * data
      * is immediately available, and returns the actual number of bytes read to.
      * <p>
-     * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if reaches the end of this
+     * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
+     * this
      * input and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
      * @param dst the destination buffer
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of this input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this input
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -498,7 +510,7 @@ public interface ByteInput extends RuntimeCloseable {
      *
      * @param dst the specified buffer
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if reaches the end of this input
+     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this input
      * and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -555,7 +567,8 @@ public interface ByteInput extends RuntimeCloseable {
     ByteInput limited(long limit) throws IllegalArgumentException;
 
     /**
-     * Returns an {@link InputStream} represents this input. Its content and status are shared with this input.
+     * Returns an instance of {@link InputStream} that represents this input. Its content and status are shared with
+     * this input.
      * <p>
      * The result's support is as follows:
      * <ul>
@@ -564,7 +577,8 @@ public interface ByteInput extends RuntimeCloseable {
      *     <li>thread safety: no;</li>
      * </ul>
      *
-     * @return an {@link InputStream} represents this input. Its content and status are shared with this input
+     * @return an instance of {@link InputStream} that represents this input. Its content and status are shared with
+     * this input
      */
     default @Nonnull InputStream asInputStream() {
         return ByteInputBack.asInputStream(this);

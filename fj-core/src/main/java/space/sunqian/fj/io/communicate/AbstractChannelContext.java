@@ -60,36 +60,77 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
         return null;
     }
 
+    /**
+     * Returns the underlying channel of this context.
+     *
+     * @return the underlying channel of this context
+     */
     @Override
     public @Nonnull C channel() {
         return channel;
     }
 
+    /**
+     * Attaches the given attachment to this context.
+     *
+     * @param attachment the given attachment to be attached
+     */
     @Override
     public void attach(Object attachment) {
         this.attachment = attachment;
     }
 
+    /**
+     * Returns the attachment of this context.
+     *
+     * @return the attachment of this context
+     */
     @Override
     public Object attachment() {
         return attachment;
     }
 
+    /**
+     * Writes the given bytes to the connected remote endpoint.
+     *
+     * @param src the given bytes
+     * @throws IORuntimeException if an error occurs
+     */
     @Override
     public void writeBytes(byte @Nonnull [] src) throws IORuntimeException {
         enqueue(ByteBuffer.wrap(src));
     }
 
+    /**
+     * Writes the given buffer to the connected remote endpoint.
+     *
+     * @param src the given buffer
+     * @throws IORuntimeException if an error occurs
+     */
     @Override
     public void writeBuffer(@Nonnull ByteBuffer src) throws IORuntimeException {
         enqueue(src);
     }
 
+    /**
+     * Writes bytes encoded from the given string to the connected remote endpoint, with
+     * {@link CharsKit#defaultCharset()}.
+     *
+     * @param src the given string
+     * @throws IORuntimeException if an error occurs
+     */
     @Override
     public void writeString(@Nonnull String src) throws IORuntimeException {
         writeString(src, CharsKit.defaultCharset());
     }
 
+    /**
+     * Writes bytes encoded from the given string to the connected remote endpoint, with the specified charset.
+     *
+     * @param src the given string
+     * @param charset the specified charset
+     * @throws IORuntimeException if an error occurs
+     */
     @Override
     public void writeString(@Nonnull String src, @Nonnull Charset charset) throws IORuntimeException {
         enqueue(ByteBuffer.wrap(src.getBytes(charset)));
@@ -149,6 +190,11 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
         }
     }
 
+    /**
+     * Closes this context and releases its underlying channel.
+     *
+     * @throws IORuntimeException if an error occurs
+     */
     @Override
     public synchronized void close() throws IORuntimeException {
         if (closed) {
@@ -174,16 +220,35 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
     protected void onClose() {
     }
 
+    /**
+     * Returns all available bytes in the underlying channel, possibly empty, or {@code null} if the channel is closed.
+     *
+     * @return the available bytes, possibly empty, or {@code null} if the channel is closed
+     * @throws IORuntimeException if an error occurs
+     */
     @Override
     public byte @Nullable [] availableBytes() throws IORuntimeException {
         return byteIO().availableBytes(channel());
     }
 
+    /**
+     * Returns all available bytes in the underlying channel as a string with {@link CharsKit#defaultCharset()}.
+     *
+     * @return the available bytes as a string, possibly empty, or {@code null} if the channel is closed
+     * @throws IORuntimeException if an error occurs
+     */
     @Override
     public @Nullable String availableString() throws IORuntimeException {
         return byteIO().availableString(channel());
     }
 
+    /**
+     * Returns all available bytes in the underlying channel as a string with the specified charset.
+     *
+     * @param charset the specified charset
+     * @return the available bytes as a string, possibly empty, or {@code null} if the channel is closed
+     * @throws IORuntimeException if an error occurs
+     */
     @Override
     public @Nullable String availableString(@Nonnull Charset charset) throws IORuntimeException {
         return byteIO().availableString(channel(), charset);

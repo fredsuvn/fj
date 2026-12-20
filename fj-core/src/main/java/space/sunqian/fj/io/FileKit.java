@@ -9,7 +9,7 @@ import java.nio.file.Paths;
 import java.nio.file.attribute.FileAttribute;
 
 /**
- * Utilities for file related.
+ * Utilities for files.
  *
  * @author sunqian
  */
@@ -19,7 +19,8 @@ public final class FileKit {
      * Returns the path to the system's temporary directory.
      * <p>
      * The directory is determined by the {@code java.io.tmpdir} system property, which is platform-dependent but always
-     * represents a valid temporary directory. Different OS may have different temporary directory, for examples:
+     * represents a valid temporary directory. Different operating systems may have different temporary directories,
+     * for example:
      * <table summary="System's Temporary Directory">
      *   <tr>
      *     <th>OS</th>
@@ -63,6 +64,7 @@ public final class FileKit {
      * @param suffix the suffix of the file name
      * @param attrs  an optional list of file attributes to set atomically when creating the file
      * @return a temporary file with the specified file name
+     * @throws IORuntimeException if an I/O error occurs
      */
     public static @Nonnull Path createTempFile(
         @Nullable String prefix,
@@ -92,6 +94,7 @@ public final class FileKit {
      * @param prefix the prefix of the file name
      * @param attrs  an optional list of file attributes to set atomically when creating the file
      * @return a temporary file with the specified file name
+     * @throws IORuntimeException if an I/O error occurs
      */
     public static @Nonnull Path createTempDir(
         @Nullable String prefix,

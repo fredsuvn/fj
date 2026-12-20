@@ -200,10 +200,10 @@ final class CharTransformerBack {
 
     private static final class BufferedHandler implements CharTransformer {
 
-        private final CharTransformer transformer;
+        private final @Nonnull CharTransformer transformer;
         private char @Nullable [] buffer = null;
 
-        BufferedHandler(CharTransformer transformer) {
+        BufferedHandler(@Nonnull CharTransformer transformer) {
             this.transformer = transformer;
         }
 

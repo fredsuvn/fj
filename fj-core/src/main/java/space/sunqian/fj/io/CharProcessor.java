@@ -191,17 +191,19 @@ public interface CharProcessor {
     CharProcessor transformer(@Nonnull CharTransformer transformer);
 
     /**
-     * Starts data processing and returns the actual number of chars read. If reaches the end of the data source and no
+     * Starts data processing and returns the actual number of chars read. If it reaches the end of the data source and
+     * no
      * data is read, returns {@code -1}.
      * <p>
      * The position of the data source, if any, will be incremented by the actual read number.
      * <p>
      * This is a terminal method, and it is typically used to produce side effects. This method is equivalent to:
      * <pre>{@code
-     * return processeTo(IOKit.nullWriter());
+     * return processTo(IOKit.nullWriter());
      * }</pre>
      *
-     * @return the actual number of chars read, or {@code -1} if reaches the end of the data source and no data is read
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the data source and no data is
+     * read
      * @throws IORuntimeException if an I/O error occurs
      */
     default long process() throws IORuntimeException {
@@ -210,7 +212,7 @@ public interface CharProcessor {
 
     /**
      * Starts data processing, writes the processing result to the specified destination, and returns the actual number
-     * of chars read. If reaches the end of the data source and no data is read, returns {@code -1}.
+     * of chars read. If it reaches the end of the data source and no data is read, returns {@code -1}.
      * <p>
      * The positions of the data source and destination, if any, will be incremented by the actual read and write
      * numbers.
@@ -218,14 +220,15 @@ public interface CharProcessor {
      * This is a terminal method.
      *
      * @param dst the specified destination
-     * @return the actual number of chars read, or {@code -1} if reaches the end of the data source and no data is read
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the data source and no data is
+     * read
      * @throws IORuntimeException if an I/O error occurs
      */
     long processTo(@Nonnull Appendable dst) throws IORuntimeException;
 
     /**
      * Starts data processing, writes the processing result to the specified destination, and returns the actual number
-     * of chars read. If reaches the end of the data source and no data is read, returns {@code -1}.
+     * of chars read. If it reaches the end of the data source and no data is read, returns {@code -1}.
      * <p>
      * The positions of the data source and destination, if any, will be incremented by the actual read and write
      * numbers.
@@ -233,14 +236,16 @@ public interface CharProcessor {
      * This is a terminal method.
      *
      * @param dst the specified destination
-     * @return the actual number of chars read, or {@code -1} if reaches the end of the data source and no data is read
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the data source and no data is
+     * read
      * @throws IORuntimeException if an I/O error occurs
      */
     long processTo(char @Nonnull [] dst) throws IORuntimeException;
 
     /**
      * Starts data processing, writes the processing result to the specified destination (starting at the specified
-     * offset), and returns the actual number of chars read. If reaches the end of the data source and no data is read,
+     * offset), and returns the actual number of chars read. If it reaches the end of the data source and no data is
+     * read,
      * returns {@code -1}.
      * <p>
      * The positions of the data source and destination, if any, will be incremented by the actual read and write
@@ -250,7 +255,8 @@ public interface CharProcessor {
      *
      * @param dst the specified destination
      * @param off the specified offset
-     * @return the actual number of chars read, or {@code -1} if reaches the end of the data source and no data is read
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the data source and no data is
+     * read
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
      */
@@ -258,7 +264,7 @@ public interface CharProcessor {
 
     /**
      * Starts data processing, writes the processing result to the specified destination, and returns the actual number
-     * of chars read. If reaches the end of the data source and no data is read, returns {@code -1}.
+     * of chars read. If it reaches the end of the data source and no data is read, returns {@code -1}.
      * <p>
      * The positions of the data source and destination, if any, will be incremented by the actual read and write
      * numbers.
@@ -266,7 +272,8 @@ public interface CharProcessor {
      * This is a terminal method.
      *
      * @param dst the specified destination
-     * @return the actual number of chars read, or {@code -1} if reaches the end of the data source and no data is read
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the data source and no data is
+     * read
      * @throws IORuntimeException if an I/O error occurs
      */
     long processTo(@Nonnull CharBuffer dst) throws IORuntimeException;
@@ -275,7 +282,7 @@ public interface CharProcessor {
      * Starts the processing, and returns the result as a new array. This method is equivalent to:
      * <pre>{@code
      * CharsBuilder builder = new CharsBuilder();
-     * processeTo(builder);
+     * processTo(builder);
      * return builder.toCharArray();
      * }</pre>
      * <p>
@@ -297,7 +304,7 @@ public interface CharProcessor {
      * Starts the processing, and returns the result as a new buffer. This method is equivalent to:
      * <pre>{@code
      * CharsBuilder builder = new CharsBuilder();
-     * processeTo(builder);
+     * processTo(builder);
      * return builder.toCharBuffer();
      * }</pre>
      * <p>
@@ -342,7 +349,8 @@ public interface CharProcessor {
     String toString();
 
     /**
-     * Returns this {@link CharProcessor} as a {@link Reader}. The status and data source of this processor are shared
+     * Returns this {@link CharProcessor} as an instance of {@link Reader}. The status and data source of this processor
+     * are shared
      * with the returned {@link Reader}, and the returned {@link Reader}'s content represents the processing result.
      * <p>
      * The result's support is as follows:
@@ -354,13 +362,14 @@ public interface CharProcessor {
      * <p>
      * This is a terminal method.
      *
-     * @return this {@link CharProcessor} as a {@link Reader}
+     * @return this {@link CharProcessor} as an instance of {@link Reader}
      */
     @Nonnull
     Reader asReader();
 
     /**
-     * Returns this {@link CharProcessor} as a {@link CharInput}. The status and data source of this processor are
+     * Returns this {@link CharProcessor} as an instance of {@link CharInput}. The status and data source of this
+     * processor are
      * shared with the returned {@link CharInput}, and the returned {@link CharInput}'s content represents the
      * processing result.
      * <p>
@@ -373,13 +382,13 @@ public interface CharProcessor {
      * <p>
      * This is a terminal method.
      *
-     * @return this {@link CharProcessor} as a {@link CharInput}
+     * @return this {@link CharProcessor} as an instance of {@link CharInput}
      */
     @Nonnull
     CharInput asCharInput();
 
     /**
-     * Converts this {@link CharProcessor} to a {@link ByteProcessor} with the specified charset.
+     * Converts this {@link CharProcessor} to a new {@link ByteProcessor} with the specified charset.
      * <p>
      * This is a terminal method.
      *

@@ -1,5 +1,6 @@
 package space.sunqian.fj.io;
 
+import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.CheckKit;
 
 final class IOChecker {
@@ -52,11 +53,11 @@ final class IOChecker {
         CheckKit.checkArgument(capacity >= 0, "capacity must >= 0");
     }
 
-    static EndChecker endChecker() {
+    static @Nonnull EndChecker endChecker() {
         return EndChecker.INST;
     }
 
-    static AvailableChecker availableChecker() {
+    static @Nonnull AvailableChecker availableChecker() {
         return AvailableChecker.INST;
     }
 

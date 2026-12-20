@@ -4,6 +4,12 @@ import internal.test.io.scripted.ScriptedOp;
 import internal.test.io.scripted.ScriptedReader;
 import internal.test.throwing.ThrowingOutputStream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.opentest4j.AssertionFailedError;
+import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.lang.Var;
 import space.sunqian.fj.io.BufferKit;
@@ -21,439 +27,453 @@ import java.io.Writer;
 import java.lang.reflect.Method;
 import java.nio.CharBuffer;
 import java.util.Arrays;
+import java.util.stream.Stream;
 
 import static internal.test.FjTester.invokeThrows;
 import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CharProcessorTest {
 
-    @Test
-    public void testProcess() throws Exception {
-        testProcess(0, 123, 0);
-        testProcess(0, 123, 37);
-        testProcess(0, 123, 123);
-        testProcess(0, 123, 1333);
-        testProcess(1333, 123, 0);
-        testProcess(1333, 123, 37);
-        testProcess(1333, 123, 123);
-        testProcess(1333, 123, 777);
-        testProcess(123, 1333, 0);
-        testProcess(123, 1333, 37);
-        testProcess(123, 1333, 123);
-        testProcess(123, 1333, 777);
-        testProcess(123, 123, 1333);
-        testProcess(123, 77, 1333);
-        testProcess(77, 123, 1333);
-        {
-            // exceptions
-            assertThrows(IllegalArgumentException.class, () -> CharProcessor.from(new char[0]).readBlockSize(0));
-            assertThrows(IllegalArgumentException.class, () -> CharProcessor.from(new char[0]).readBlockSize(-1));
-            assertThrows(IllegalArgumentException.class, () -> CharProcessor.from(new char[0]).readLimit(-1));
-            assertThrows(IndexOutOfBoundsException.class, () -> CharProcessor.from(new char[0], 0, 1));
-            assertThrows(IndexOutOfBoundsException.class, () -> CharProcessor.from(new char[0]).processTo(new char[0], 1));
-            ScriptedReader err = new ScriptedReader(new char[0]);
-            Writer errWriter = IOKit.newWriter(new ThrowingOutputStream());
-            err.nextOp(ScriptedOp.ioException(), 99);
-            assertThrows(IORuntimeException.class, () ->
-                CharProcessor.from(err).process());
-            assertThrows(IORuntimeException.class, () ->
-                CharProcessor.from(new char[10]).processTo(errWriter));
-            assertThrows(IORuntimeException.class, () ->
-                CharProcessor.from(new char[10]).processTo(new char[1]));
-            assertThrows(IORuntimeException.class, () ->
-                CharProcessor.from(new char[10], 0, 5).processTo(new char[1], 0));
-            assertThrows(IORuntimeException.class, () ->
-                CharProcessor.from(new char[10]).processTo(CharBuffer.allocate(0)));
-            Method writeTo = CharProcessor.from(new char[0]).getClass()
+    private static final @Nonnull Method WRITE_TO;
+
+    static {
+        try {
+            WRITE_TO = CharProcessor.from(new char[0]).getClass()
                 .getDeclaredMethod("writeTo", CharBuffer.class, Object.class);
-            invokeThrows(UnsupportedOperationException.class, writeTo, CharProcessor.from(new char[0]),
-                CharBuffer.allocate(10), String.class);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionFailedError("CharProcessor.writeTo not found", e);
         }
     }
 
-    private void testProcess(int totalSize, int readBlockSize, int limit) throws Exception {
+    @ParameterizedTest
+    @MethodSource("processConfigArgs")
+    public void testProcess(
+        int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
+    ) throws Exception {
         Var<Integer> endCount = Var.of(0);
         char[] data = randomChars(totalSize);
-        char[] limitedData = Arrays.copyOf(data, dstSize(totalSize, limit));
-        char[] timesData = timesData(data);
-        char[] limitedTimesData = timesData(limitedData);
-        {
-            // size effect
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize).process(),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit).process(),
-                actualSize(totalSize, limit)
-            );
-            // with transformers
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .process(),
-                totalSize == 0 ? -1 : totalSize
-            );
+        CharProcessor processor = configure(
+            CharProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
+        assertEquals(expectedRead(totalSize, limit, useLimit), processor.process());
+        if (useTransformers) {
             assertEquals(2, endCount.get());
-            endCount.set(0);
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .process(),
-                actualSize(totalSize, limit)
-            );
-            assertEquals(2, endCount.get());
-            endCount.set(0);
         }
-        {
-            // to OutputStream
-            CharArrayWriter builder = new CharArrayWriter();
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize).processTo(builder),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertArrayEquals(builder.toCharArray(), data);
-            builder.reset();
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit).processTo(builder),
-                actualSize(totalSize, limit)
-            );
-            assertArrayEquals(builder.toCharArray(), limitedData);
-            builder.reset();
-            // with transformers
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(builder),
-                totalSize == 0 ? -1 : totalSize
-            );
+    }
+
+    @ParameterizedTest
+    @MethodSource("processConfigArgs")
+    public void testProcessToAppendable(
+        int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
+    ) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] data = randomChars(totalSize);
+        char[] expected = expectedData(data, totalSize, limit, useLimit, useTransformers);
+        CharArrayWriter builder = new CharArrayWriter();
+        CharProcessor processor = configure(
+            CharProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
+        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(builder));
+        assertArrayEquals(expected, builder.toCharArray());
+        if (useTransformers) {
             assertEquals(2, endCount.get());
-            assertArrayEquals(builder.toCharArray(), timesData);
-            builder.reset();
-            endCount.set(0);
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(builder),
-                actualSize(totalSize, limit)
-            );
-            assertEquals(2, endCount.get());
-            assertArrayEquals(builder.toCharArray(), limitedTimesData);
-            builder.reset();
-            endCount.set(0);
         }
-        {
-            // to array
-            char[] dst = new char[totalSize];
-            assertEquals(
-                CharProcessor.from(CharBuffer.wrap(data)).readBlockSize(readBlockSize).processTo(dst),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertArrayEquals(dst, data);
-            dst = new char[limitedData.length];
-            assertEquals(
-                CharProcessor.from(CharBuffer.wrap(data)).readBlockSize(readBlockSize).readLimit(limit).processTo(dst),
-                actualSize(totalSize, limit)
-            );
-            assertArrayEquals(dst, limitedData);
-            // with transformers
-            dst = new char[timesData.length];
-            assertEquals(
-                CharProcessor.from(CharBuffer.wrap(data)).readBlockSize(readBlockSize)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(dst),
-                totalSize == 0 ? -1 : totalSize
-            );
+    }
+
+    @ParameterizedTest
+    @MethodSource("processConfigArgs")
+    public void testProcessToArray(
+        int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
+    ) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] data = randomChars(totalSize);
+        char[] expected = expectedData(data, totalSize, limit, useLimit, useTransformers);
+        char[] dst = new char[expected.length];
+        CharProcessor processor = configure(
+            CharProcessor.from(CharBuffer.wrap(data)),
+            readBlockSize, limit, useLimit, useTransformers, endCount);
+        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(dst));
+        assertArrayEquals(expected, dst);
+        if (useTransformers) {
             assertEquals(2, endCount.get());
-            assertArrayEquals(dst, timesData);
-            endCount.set(0);
-            dst = new char[dstSize(totalSize, limit) * 4];
-            assertEquals(
-                CharProcessor.from(CharBuffer.wrap(data)).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(dst),
-                actualSize(totalSize, limit)
-            );
-            assertEquals(2, endCount.get());
-            assertArrayEquals(dst, limitedTimesData);
-            endCount.set(0);
         }
-        {
-            // to array offset
-            char[] dst = new char[totalSize + 5];
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize).processTo(dst, 5),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertArrayEquals(Arrays.copyOfRange(dst, 5, dst.length), data);
-            dst = new char[limitedData.length + 5];
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit).processTo(dst, 5),
-                actualSize(totalSize, limit)
-            );
-            assertArrayEquals(
-                Arrays.copyOfRange(dst, 5, dst.length),
-                limitedData
-            );
-            // with transformers
-            dst = new char[timesData.length + 5];
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(dst, 5),
-                totalSize == 0 ? -1 : totalSize
-            );
+    }
+
+    @ParameterizedTest
+    @MethodSource("processConfigArgs")
+    public void testProcessToArrayWithOffset(
+        int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
+    ) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] data = randomChars(totalSize);
+        char[] expected = expectedData(data, totalSize, limit, useLimit, useTransformers);
+        char[] dst = new char[expected.length + 5];
+        CharProcessor processor = configure(
+            CharProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
+        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(dst, 5));
+        assertArrayEquals(expected, Arrays.copyOfRange(dst, 5, dst.length));
+        if (useTransformers) {
             assertEquals(2, endCount.get());
-            assertArrayEquals(Arrays.copyOfRange(dst, 5, dst.length), timesData);
-            endCount.set(0);
-            dst = new char[limitedTimesData.length + 5];
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(dst, 5),
-                actualSize(totalSize, limit)
-            );
-            assertEquals(2, endCount.get());
-            assertArrayEquals(
-                Arrays.copyOfRange(dst, 5, dst.length),
-                limitedTimesData
-            );
-            endCount.set(0);
         }
-        {
-            // to buffer
-            CharBuffer dst = CharBuffer.allocate(totalSize);
-            assertEquals(
-                CharProcessor.from(new String(data)).readBlockSize(readBlockSize).processTo(dst),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertArrayEquals(BufferKit.copyContent((CharBuffer) dst.flip()), data);
-            dst = CharBuffer.allocate(limitedData.length);
-            assertEquals(
-                CharProcessor.from(new String(data)).readBlockSize(readBlockSize).readLimit(limit).processTo(dst),
-                actualSize(totalSize, limit)
-            );
-            assertArrayEquals(
-                BufferKit.copyContent((CharBuffer) dst.flip()),
-                limitedData
-            );
-            // with transformers
-            dst = CharBuffer.allocate(timesData.length);
-            assertEquals(
-                CharProcessor.from(new String(data), 0, data.length).readBlockSize(readBlockSize)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(dst),
-                totalSize == 0 ? -1 : totalSize
-            );
+    }
+
+    @ParameterizedTest
+    @MethodSource("processConfigArgs")
+    public void testProcessToBuffer(
+        int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
+    ) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] data = randomChars(totalSize);
+        char[] expected = expectedData(data, totalSize, limit, useLimit, useTransformers);
+        CharBuffer dst = CharBuffer.allocate(expected.length);
+        String str = new String(data);
+        CharProcessor source = useTransformers
+            ? CharProcessor.from(str, 0, data.length)
+            : CharProcessor.from(str);
+        CharProcessor processor = configure(
+            source, readBlockSize, limit, useLimit, useTransformers, endCount);
+        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(dst));
+        dst.flip();
+        assertArrayEquals(expected, BufferKit.copyContent(dst));
+        if (useTransformers) {
             assertEquals(2, endCount.get());
-            assertArrayEquals(BufferKit.copyContent((CharBuffer) dst.flip()), timesData);
-            endCount.set(0);
-            dst = CharBuffer.allocate(limitedTimesData.length);
-            assertEquals(
-                CharProcessor.from(new String(data), 0, data.length).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .processTo(dst),
-                actualSize(totalSize, limit)
-            );
-            assertEquals(2, endCount.get());
-            assertArrayEquals(
-                BufferKit.copyContent((CharBuffer) dst.flip()),
-                limitedTimesData
-            );
-            endCount.set(0);
         }
+    }
+
+    @ParameterizedTest
+    @MethodSource("asInputConfigArgs")
+    public void testAsReader(
+        int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
+    ) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] data = randomChars(totalSize);
+        char[] expected = expectedData(data, totalSize, limit, useLimit, useTransformers);
+        CharProcessor processor = configure(
+            CharProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
+        char[] actual = IOKit.read(processor.asReader());
+        if (expected.length == 0) {
+            assertNull(actual);
+        } else {
+            assertArrayEquals(expected, actual);
+        }
+        if (useTransformers) {
+            assertEquals(2, endCount.get());
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("asInputSupportArgs")
+    public void testAsReaderSupport(
+        int totalSize, int readBlockSize, int limit, boolean useLimit
+    ) throws Exception {
+        char[] data = randomChars(totalSize);
+        char[] expected = limitedData(data, totalSize, limit, useLimit);
+        CharProcessor processor = CharProcessor.from(data).readBlockSize(readBlockSize);
+        if (useLimit) {
+            processor = processor.readLimit(limit);
+        }
+        IOImplsTest.testReader(processor.asReader(), expected, false, false, true);
+    }
+
+    @ParameterizedTest
+    @MethodSource("asInputSupportArgs")
+    public void testAsReaderWithTransformersSupport(
+        int totalSize, int readBlockSize, int limit, boolean useLimit
+    ) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] data = randomChars(totalSize);
+        char[] expected = timesData(limitedData(data, totalSize, limit, useLimit));
+        CharProcessor processor = CharProcessor.from(data).readBlockSize(readBlockSize);
+        if (useLimit) {
+            processor = processor.readLimit(limit);
+        }
+        processor = processor
+            .transformer(timesTransformer(readBlockSize, endCount))
+            .transformer(timesTransformer(readBlockSize, endCount));
+        IOImplsTest.testReader(processor.asReader(), expected, false, true, false);
+        assertEquals(2, endCount.get());
+    }
+
+    @ParameterizedTest
+    @MethodSource("asInputSupportArgs")
+    public void testAsReaderWithIdentitySupport(
+        int totalSize, int readBlockSize, int limit, boolean useLimit
+    ) throws Exception {
+        char[] data = randomChars(totalSize);
+        char[] expected = limitedData(data, totalSize, limit, useLimit);
+        CharProcessor processor = CharProcessor.from(data).readBlockSize(readBlockSize);
+        if (useLimit) {
+            processor = processor.readLimit(limit);
+        }
+        processor = processor.transformer(CharTransformer.identity());
+        IOImplsTest.testReader(processor.asReader(), expected, false, true, false);
+    }
+
+    @ParameterizedTest
+    @MethodSource("asInputArgs")
+    public void testAsReaderReadOneByOne(int totalSize, int readBlockSize, int limit) throws Exception {
+        char[] data = randomChars(totalSize);
+        Reader in = CharProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(CharTransformer.identity())
+            .asReader();
+        CharArrayWriter builder = new CharArrayWriter();
+        while (true) {
+            int next = in.read();
+            if (next < 0) {
+                break;
+            }
+            builder.write(next);
+        }
+        assertArrayEquals(data, builder.toCharArray());
+        assertEquals(-1, in.read());
     }
 
     @Test
-    public void testAsInputStreamAndReader() throws Exception {
-        testAsInputStreamAndReader(0, 123, 0);
-        testAsInputStreamAndReader(0, 123, 77);
-        testAsInputStreamAndReader(0, 123, 123);
-        testAsInputStreamAndReader(0, 123, 1333);
-        testAsInputStreamAndReader(1333, 123, 0);
-        testAsInputStreamAndReader(1333, 123, 77);
-        testAsInputStreamAndReader(1333, 123, 123);
-        testAsInputStreamAndReader(1333, 123, 777);
-        testAsInputStreamAndReader(123, 1333, 0);
-        testAsInputStreamAndReader(123, 1333, 77);
-        testAsInputStreamAndReader(123, 1333, 123);
-        testAsInputStreamAndReader(123, 1333, 777);
-        testAsInputStreamAndReader(123, 123, 1333);
-        testAsInputStreamAndReader(123, 77, 1333);
-        testAsInputStreamAndReader(77, 123, 1333);
-        {
-            // exception
-            ScriptedReader err = new ScriptedReader(new char[0]);
-            err.nextOp(ScriptedOp.ioException(), 99);
-            CharInput reader = CharInput.from(err);
-            assertThrows(IOException.class, () ->
-                CharProcessor.from(reader).transformer(CharTransformer.identity()).asReader().read());
-            assertThrows(IOException.class, () ->
-                CharProcessor.from(reader).transformer(CharTransformer.identity()).asReader().close());
-        }
+    public void testAsReaderReadError() {
+        ScriptedReader err = new ScriptedReader(new char[0]);
+        err.nextOp(ScriptedOp.ioException(), 99);
+        CharInput reader = CharInput.from(err);
+        assertThrows(IOException.class, () ->
+            CharProcessor.from(reader).transformer(CharTransformer.identity()).asReader().read());
     }
 
-    private void testAsInputStreamAndReader(int totalSize, int readBlockSize, int limit) throws Exception {
+    @Test
+    public void testAsReaderCloseError() {
+        ScriptedReader err = new ScriptedReader(new char[0]);
+        err.nextOp(ScriptedOp.ioException(), 99);
+        CharInput reader = CharInput.from(err);
+        assertThrows(IOException.class, () ->
+            CharProcessor.from(reader).transformer(CharTransformer.identity()).asReader().close());
+    }
+
+    @ParameterizedTest
+    @MethodSource("asInputConfigArgs")
+    public void testAsCharInput(
+        int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
+    ) throws Exception {
         Var<Integer> endCount = Var.of(0);
         char[] data = randomChars(totalSize);
-        char[] limitedData = Arrays.copyOf(data, dstSize(totalSize, limit));
-        char[] timesData = timesData(data);
-        char[] limitedTimesData = timesData(limitedData);
-        {
-            assertArrayEquals(
-                IOKit.read(CharProcessor.from(data).readBlockSize(readBlockSize).asReader()),
-                data.length == 0 ? null : data
-            );
-            assertArrayEquals(
-                IOKit.read(CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit).asReader()),
-                limitedData.length == 0 ? null : limitedData
-            );
-            assertArrayEquals(
-                IOKit.read(CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .asReader()),
-                timesData.length == 0 ? null : timesData
-            );
+        char[] expected = expectedData(data, totalSize, limit, useLimit, useTransformers);
+        CharProcessor processor = configure(
+            CharProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
+        CharChunk readData = processor.asCharInput().read(expected.length + 1);
+        assertArrayEquals(expected, readData.copyArray());
+        assertTrue(readData.end());
+        if (useTransformers) {
             assertEquals(2, endCount.get());
-            endCount.set(0);
-            assertArrayEquals(
-                IOKit.read(CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .asReader()),
-                limitedTimesData.length == 0 ? null : limitedTimesData
-            );
-            assertEquals(2, endCount.get());
-            endCount.set(0);
-            IOImplsTest.testReader(
-                CharProcessor.from(data).readBlockSize(readBlockSize).asReader(),
-                data,
-                false, false, true
-            );
-            IOImplsTest.testReader(
-                CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit).asReader(),
-                limitedData,
-                false, false, true
-            );
-            IOImplsTest.testReader(
-                CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .asReader(),
-                timesData,
-                false, true, false
-            );
-            assertEquals(2, endCount.get());
-            endCount.set(0);
-            IOImplsTest.testReader(
-                CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .transformer(timesTransformer(readBlockSize, endCount))
-                    .asReader(),
-                limitedTimesData,
-                false, true, false
-            );
-            assertEquals(2, endCount.get());
-            endCount.set(0);
         }
-        {
-            // for empty
-            assertArrayEquals(
-                IOKit.read(CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.identity())
-                    .asReader()),
-                data.length == 0 ? null : data
-            );
-            IOImplsTest.testReader(
-                CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.identity())
-                    .asReader(),
-                data,
-                false, true, false
-            );
-            IOImplsTest.testReader(
-                CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(CharTransformer.identity())
-                    .asReader(),
-                limitedData,
-                false, true, false
-            );
-        }
-        {
-            // one by one
-            Reader in = CharProcessor.from(data).readBlockSize(readBlockSize)
-                .transformer(CharTransformer.identity())
-                .asReader();
-            CharArrayWriter builder = new CharArrayWriter();
-            while (true) {
-                int next = in.read();
-                if (next < 0) {
-                    break;
+    }
+
+    @ParameterizedTest
+    @MethodSource("residualArgs")
+    public void testFixedSizeTransformer(int totalSize, int readBlockSize, int blockSize) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] data = randomChars(totalSize);
+        CharArrayWriter builder = new CharArrayWriter();
+        long read = CharProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(CharTransformer.withFixedBlockSize((d, e) -> {
+                if (e) {
+                    incrementAndGet(endCount);
+                } else {
+                    assertEquals(blockSize, d.remaining());
                 }
-                builder.write(next);
-            }
-            assertArrayEquals(builder.toCharArray(), data);
-            assertEquals(-1, in.read());
-        }
-        {
-            // reader
-            CharChunk readData = CharProcessor.from(data).readBlockSize(readBlockSize)
-                .asCharInput().read(data.length + 1);
-            assertArrayEquals(readData.copyArray(), data);
-            assertTrue(readData.end());
-            readData = CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                .asCharInput().read(limitedData.length + 1);
-            assertArrayEquals(readData.copyArray(), limitedData);
-            assertTrue(readData.end());
-            readData = CharProcessor.from(data).readBlockSize(readBlockSize)
-                .transformer(timesTransformer(readBlockSize, endCount))
-                .transformer(timesTransformer(readBlockSize, endCount))
-                .asCharInput().read(timesData.length + 1);
-            assertArrayEquals(readData.copyArray(), timesData);
-            assertTrue(readData.end());
-            assertEquals(2, endCount.get());
-            endCount.set(0);
-            readData = CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                .transformer(timesTransformer(readBlockSize, endCount))
-                .transformer(timesTransformer(readBlockSize, endCount))
-                .asCharInput().read(limitedTimesData.length + 1);
-            assertArrayEquals(readData.copyArray(), limitedTimesData);
-            assertTrue(readData.end());
-            assertEquals(2, endCount.get());
-            endCount.set(0);
-        }
+                return d;
+            }, blockSize))
+            .processTo(builder);
+        assertEquals(totalSize == 0 ? -1 : totalSize, read);
+        assertArrayEquals(data, builder.toCharArray());
+        assertEquals(1, endCount.get());
     }
 
-    private int actualSize(int totalSize, int limit) {
-        if (totalSize <= 0 || limit <= 0) {
-            return -1;
-        }
-        return Math.min(totalSize, limit);
+    @ParameterizedTest
+    @MethodSource("residualArgs")
+    public void testMultipleOfBlockSizeTransformer(
+        int totalSize, int readBlockSize, int blockSize
+    ) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] data = randomChars(totalSize);
+        CharArrayWriter builder = new CharArrayWriter();
+        long read = CharProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(CharTransformer.withMultipleOfBlockSize((d, e) -> {
+                if (e) {
+                    incrementAndGet(endCount);
+                } else {
+                    assertEquals(0, d.remaining() % blockSize);
+                }
+                return d;
+            }, blockSize))
+            .processTo(builder);
+        assertEquals(totalSize == 0 ? -1 : totalSize, read);
+        assertArrayEquals(data, builder.toCharArray());
+        assertEquals(1, endCount.get());
     }
 
-    private int dstSize(int totalSize, int limit) {
-        if (totalSize <= 0 || limit <= 0) {
-            return 0;
-        }
-        return Math.min(totalSize, limit);
+    @ParameterizedTest
+    @MethodSource("invalidBlockSizeArgs")
+    public void testInvalidBlockSize(Executable executable) {
+        assertThrows(IllegalArgumentException.class, executable);
     }
 
-    private CharTransformer timesTransformer(int readBlockSize, Var<Integer> endCount) {
+    @ParameterizedTest
+    @MethodSource("bufferedArgs")
+    public void testBufferedTransformer(int totalSize, int readBlockSize) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] data = randomChars(totalSize);
+        CharArrayWriter builder = new CharArrayWriter();
+        long read = CharProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(bufferedTransformer(endCount))
+            .processTo(builder);
+        assertEquals(totalSize == 0 ? -1 : totalSize, read);
+        assertArrayEquals(data, builder.toCharArray());
+        assertEquals(1, endCount.get());
+    }
+
+    @ParameterizedTest
+    @MethodSource("bufferedArgs")
+    public void testToCharArray(int totalSize, int readBlockSize) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] data = randomChars(totalSize, 'a', 'z');
+        char[] actual = CharProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(bufferedTransformer(endCount))
+            .toCharArray();
+        assertArrayEquals(data, actual);
+        assertEquals(1, endCount.get());
+    }
+
+    @ParameterizedTest
+    @MethodSource("bufferedArgs")
+    public void testToCharBuffer(int totalSize, int readBlockSize) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] data = randomChars(totalSize, 'a', 'z');
+        CharBuffer actual = CharProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(bufferedTransformer(endCount))
+            .toCharBuffer();
+        assertEquals(CharBuffer.wrap(data), actual);
+        assertEquals(1, endCount.get());
+    }
+
+    @ParameterizedTest
+    @MethodSource("bufferedArgs")
+    public void testToStringDoesNotConsumeSource(int totalSize, int readBlockSize) throws Exception {
+        char[] data = randomChars(totalSize, 'a', 'z');
+        String str = new String(data);
+        CharProcessor processor = CharProcessor.from(data);
+        assertNotNull(processor.toString());
+        assertEquals(str, processor.asString());
+    }
+
+    @ParameterizedTest
+    @MethodSource("bufferedArgs")
+    public void testAsString(int totalSize, int readBlockSize) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] data = randomChars(totalSize, 'a', 'z');
+        String str = new String(data);
+        String actual = CharProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(bufferedTransformer(endCount))
+            .asString();
+        assertEquals(str, actual);
+        assertEquals(1, endCount.get());
+    }
+
+    @ParameterizedTest
+    @MethodSource("bufferedArgs")
+    public void testToByteEncoder(int totalSize, int readBlockSize) throws Exception {
+        Var<Integer> endCount = Var.of(0);
+        char[] data = randomChars(totalSize, 'a', 'z');
+        String str = new String(data);
+        String actual = CharProcessor.from(data).readBlockSize(readBlockSize)
+            .transformer(bufferedTransformer(endCount))
+            .toByteEncoder(CharsKit.defaultCharset())
+            .asString(CharsKit.defaultCharset());
+        assertEquals(str, actual);
+        assertEquals(1, endCount.get());
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidReadBlockSizeArgs")
+    public void testInvalidReadBlockSize(Executable executable) {
+        assertThrows(IllegalArgumentException.class, executable);
+    }
+
+    @Test
+    public void testInvalidReadLimit() {
+        assertThrows(IllegalArgumentException.class, () -> CharProcessor.from(new char[0]).readLimit(-1));
+    }
+
+    @Test
+    public void testInvalidFromRange() {
+        assertThrows(IndexOutOfBoundsException.class, () -> CharProcessor.from(new char[0], 0, 1));
+    }
+
+    @Test
+    public void testInvalidProcessToArrayOffset() {
+        assertThrows(IndexOutOfBoundsException.class, () ->
+            CharProcessor.from(new char[0]).processTo(new char[0], 1));
+    }
+
+    @Test
+    public void testProcessIoError() {
+        ScriptedReader err = new ScriptedReader(new char[0]);
+        err.nextOp(ScriptedOp.ioException(), 99);
+        assertThrows(IORuntimeException.class, () -> CharProcessor.from(err).process());
+    }
+
+    @Test
+    public void testProcessToAppendableIoError() {
+        Writer errWriter = IOKit.newWriter(new ThrowingOutputStream());
+        assertThrows(IORuntimeException.class, () ->
+            CharProcessor.from(new char[10]).processTo(errWriter));
+    }
+
+    @Test
+    public void testProcessToArrayOverflow() {
+        assertThrows(IORuntimeException.class, () ->
+            CharProcessor.from(new char[10]).processTo(new char[1]));
+    }
+
+    @Test
+    public void testProcessToArrayWithOffsetOverflow() {
+        assertThrows(IORuntimeException.class, () ->
+            CharProcessor.from(new char[10], 0, 5).processTo(new char[1], 0));
+    }
+
+    @Test
+    public void testProcessToBufferOverflow() {
+        assertThrows(IORuntimeException.class, () ->
+            CharProcessor.from(new char[10]).processTo(CharBuffer.allocate(0)));
+    }
+
+    @Test
+    public void testWriteToUnsupported() {
+        invokeThrows(UnsupportedOperationException.class, WRITE_TO, CharProcessor.from(new char[0]),
+            CharBuffer.allocate(10), String.class);
+    }
+
+    private static CharProcessor configure(
+        CharProcessor processor,
+        int readBlockSize,
+        int limit,
+        boolean useLimit,
+        boolean useTransformers,
+        Var<Integer> endCount
+    ) {
+        processor = processor.readBlockSize(readBlockSize);
+        if (useLimit) {
+            processor = processor.readLimit(limit);
+        }
+        if (useTransformers) {
+            processor = processor
+                .transformer(timesTransformer(readBlockSize, endCount))
+                .transformer(timesTransformer(readBlockSize, endCount));
+        }
+        return processor;
+    }
+
+    private static CharTransformer timesTransformer(int readBlockSize, Var<Integer> endCount) {
         return CharTransformer.withFixedBlockSize((d, e) -> {
             if (e) {
                 incrementAndGet(endCount);
@@ -469,7 +489,17 @@ public class CharProcessorTest {
         }, readBlockSize + 1);
     }
 
-    private char[] timesData(char[] data) {
+    private static CharTransformer bufferedTransformer(Var<Integer> endCount) {
+        return CharTransformer.withRemainingBuffered((d, e) -> {
+            if (e) {
+                incrementAndGet(endCount);
+                return d;
+            }
+            return null;
+        });
+    }
+
+    private static char[] timesData(char[] data) {
         char[] ret = new char[data.length * 4];
         for (int i = 0; i < data.length; i++) {
             ret[i * 4] = data[i];
@@ -480,210 +510,33 @@ public class CharProcessorTest {
         return ret;
     }
 
-    @Test
-    public void testResidualSizeTransformer() throws Exception {
-        testResidualSizeTransformer(0, 123, 37);
-        testResidualSizeTransformer(0, 123, 123);
-        testResidualSizeTransformer(0, 123, 1333);
-        testResidualSizeTransformer(1333, 123, 37);
-        testResidualSizeTransformer(1333, 123, 123);
-        testResidualSizeTransformer(1333, 123, 777);
-        testResidualSizeTransformer(123, 1333, 37);
-        testResidualSizeTransformer(123, 1333, 123);
-        testResidualSizeTransformer(123, 1333, 777);
-        testResidualSizeTransformer(123, 123, 1333);
-        testResidualSizeTransformer(123, 77, 1333);
-        testResidualSizeTransformer(77, 123, 1333);
-        testResidualSizeTransformer(256, 64, 32);
-        testResidualSizeTransformer(256, 32, 64);
-        {
-            // exception
-            assertThrows(IllegalArgumentException.class, () ->
-                CharProcessor.from(new char[0])
-                    .transformer(CharTransformer.withFixedBlockSize(CharTransformer.identity(), -1)));
-            assertThrows(IllegalArgumentException.class, () ->
-                CharProcessor.from(new char[0])
-                    .transformer(CharTransformer.withFixedBlockSize(CharTransformer.identity(), 0)));
-            assertThrows(IllegalArgumentException.class, () ->
-                CharProcessor.from(new char[0])
-                    .transformer(CharTransformer.withMultipleOfBlockSize(CharTransformer.identity(), -1)));
-            assertThrows(IllegalArgumentException.class, () ->
-                CharProcessor.from(new char[0])
-                    .transformer(CharTransformer.withMultipleOfBlockSize(CharTransformer.identity(), 0)));
-        }
+    private static char[] limitedData(char[] data, int totalSize, int limit, boolean useLimit) {
+        return useLimit ? Arrays.copyOf(data, dstSize(totalSize, limit)) : data;
     }
 
-    private void testResidualSizeTransformer(int totalSize, int readBlockSize, int blockSize) throws Exception {
-        Var<Integer> endCount = Var.of(0);
-        char[] data = randomChars(totalSize);
-        CharArrayWriter builder = new CharArrayWriter();
-        {
-            // FixedSizeHandler
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.withFixedBlockSize((d, e) -> {
-                        if (e) {
-                            incrementAndGet(endCount);
-                        } else {
-                            assertEquals(d.remaining(), blockSize);
-                        }
-                        return d;
-                    }, blockSize))
-                    .processTo(builder),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertArrayEquals(builder.toCharArray(), data);
-            assertEquals(1, endCount.get());
-            builder.reset();
-            endCount.set(0);
-        }
-        {
-            // MultipleSizeHandler
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.withMultipleOfBlockSize((d, e) -> {
-                        if (e) {
-                            incrementAndGet(endCount);
-                        } else {
-                            assertEquals(0, d.remaining() % blockSize);
-                        }
-                        return d;
-                    }, blockSize))
-                    .processTo(builder),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertArrayEquals(builder.toCharArray(), data);
-            assertEquals(1, endCount.get());
-            builder.reset();
-            endCount.set(0);
-        }
+    private static char[] expectedData(
+        char[] data, int totalSize, int limit, boolean useLimit, boolean useTransformers
+    ) {
+        char[] limited = limitedData(data, totalSize, limit, useLimit);
+        return useTransformers ? timesData(limited) : limited;
     }
 
-    @Test
-    public void testBufferedTransformer() throws Exception {
-        testBufferedTransformer(0, 123);
-        testBufferedTransformer(123, 123);
-        testBufferedTransformer(123, 1234);
-        testBufferedTransformer(123, 1);
-        testBufferedTransformer(123, 2);
-        testBufferedTransformer(123, 3);
-        testBufferedTransformer(128, 16);
+    private static long expectedRead(int totalSize, int limit, boolean useLimit) {
+        return useLimit ? actualSize(totalSize, limit) : (totalSize == 0 ? -1 : totalSize);
     }
 
-    private void testBufferedTransformer(int totalSize, int readBlockSize) throws Exception {
-        Var<Integer> endCount = Var.of(0);
-        char[] data = randomChars(totalSize);
-        CharArrayWriter builder = new CharArrayWriter();
-        {
-            // BufferedHandler
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.withRemainingBuffered((d, e) -> {
-                        if (e) {
-                            incrementAndGet(endCount);
-                            return d;
-                        }
-                        return null;
-                    }))
-                    .processTo(builder),
-                totalSize == 0 ? -1 : totalSize
-            );
-            assertArrayEquals(builder.toCharArray(), data);
-            assertEquals(1, endCount.get());
-            builder.reset();
-            endCount.set(0);
+    private static int actualSize(int totalSize, int limit) {
+        if (totalSize <= 0 || limit <= 0) {
+            return -1;
         }
+        return Math.min(totalSize, limit);
     }
 
-    @Test
-    public void testToMethods() throws Exception {
-        testToMethods(0, 123);
-        testToMethods(123, 123);
-        testToMethods(123, 1234);
-        testToMethods(123, 1);
-        testToMethods(123, 2);
-        testToMethods(123, 3);
-        testToMethods(128, 16);
-    }
-
-    private void testToMethods(int totalSize, int readBlockSize) throws Exception {
-        Var<Integer> endCount = Var.of(0);
-        char[] data = randomChars(totalSize, 'a', 'z');
-        String str = new String(data);
-        {
-            // toArray
-            assertArrayEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.withRemainingBuffered((d, e) -> {
-                        if (e) {
-                            incrementAndGet(endCount);
-                            return d;
-                        }
-                        return null;
-                    }))
-                    .toCharArray(),
-                data
-            );
-            assertEquals(1, endCount.get());
-            endCount.set(0);
+    private static int dstSize(int totalSize, int limit) {
+        if (totalSize <= 0 || limit <= 0) {
+            return 0;
         }
-        {
-            // to buffer
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.withRemainingBuffered((d, e) -> {
-                        if (e) {
-                            incrementAndGet(endCount);
-                            return d;
-                        }
-                        return null;
-                    }))
-                    .toCharBuffer(),
-                CharBuffer.wrap(data)
-            );
-            assertEquals(1, endCount.get());
-            endCount.set(0);
-        }
-        {
-            CharProcessor processor = CharProcessor.from(data);
-            processor.toString();
-            assertEquals(str, processor.asString());
-        }
-        {
-            // to string
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.withRemainingBuffered((d, e) -> {
-                        if (e) {
-                            incrementAndGet(endCount);
-                            return d;
-                        }
-                        return null;
-                    }))
-                    .asString(),
-                str
-            );
-            assertEquals(1, endCount.get());
-            endCount.set(0);
-        }
-        {
-            // toEncoder
-            assertEquals(
-                CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.withRemainingBuffered((d, e) -> {
-                        if (e) {
-                            incrementAndGet(endCount);
-                            return d;
-                        }
-                        return null;
-                    }))
-                    .toByteEncoder(CharsKit.defaultCharset())
-                    .asString(CharsKit.defaultCharset()),
-                str
-            );
-            assertEquals(1, endCount.get());
-            endCount.set(0);
-        }
+        return Math.min(totalSize, limit);
     }
 
     private static int incrementAndGet(Var<Integer> ref) {
@@ -692,4 +545,128 @@ public class CharProcessorTest {
         return value;
     }
 
+    private static Stream<Arguments> processArgs() {
+        return Stream.of(
+            Arguments.of(0, 123, 0),
+            Arguments.of(0, 123, 37),
+            Arguments.of(0, 123, 123),
+            Arguments.of(0, 123, 1333),
+            Arguments.of(1333, 123, 0),
+            Arguments.of(1333, 123, 37),
+            Arguments.of(1333, 123, 123),
+            Arguments.of(1333, 123, 777),
+            Arguments.of(123, 1333, 0),
+            Arguments.of(123, 1333, 37),
+            Arguments.of(123, 1333, 123),
+            Arguments.of(123, 1333, 777),
+            Arguments.of(123, 123, 1333),
+            Arguments.of(123, 77, 1333),
+            Arguments.of(77, 123, 1333)
+        );
+    }
+
+    private static Stream<Arguments> processConfigArgs() {
+        return processArgs().flatMap(args -> {
+            Object[] values = args.get();
+            return Stream.of(
+                Arguments.of(values[0], values[1], values[2], false, false),
+                Arguments.of(values[0], values[1], values[2], true, false),
+                Arguments.of(values[0], values[1], values[2], false, true),
+                Arguments.of(values[0], values[1], values[2], true, true)
+            );
+        });
+    }
+
+    private static Stream<Arguments> asInputArgs() {
+        return Stream.of(
+            Arguments.of(0, 123, 0),
+            Arguments.of(0, 123, 77),
+            Arguments.of(0, 123, 123),
+            Arguments.of(0, 123, 1333),
+            Arguments.of(1333, 123, 0),
+            Arguments.of(1333, 123, 77),
+            Arguments.of(1333, 123, 123),
+            Arguments.of(1333, 123, 777),
+            Arguments.of(123, 1333, 0),
+            Arguments.of(123, 1333, 77),
+            Arguments.of(123, 1333, 123),
+            Arguments.of(123, 1333, 777),
+            Arguments.of(123, 123, 1333),
+            Arguments.of(123, 77, 1333),
+            Arguments.of(77, 123, 1333)
+        );
+    }
+
+    private static Stream<Arguments> asInputConfigArgs() {
+        return asInputArgs().flatMap(args -> {
+            Object[] values = args.get();
+            return Stream.of(
+                Arguments.of(values[0], values[1], values[2], false, false),
+                Arguments.of(values[0], values[1], values[2], true, false),
+                Arguments.of(values[0], values[1], values[2], false, true),
+                Arguments.of(values[0], values[1], values[2], true, true)
+            );
+        });
+    }
+
+    private static Stream<Arguments> asInputSupportArgs() {
+        return asInputArgs().flatMap(args -> {
+            Object[] values = args.get();
+            return Stream.of(
+                Arguments.of(values[0], values[1], values[2], false),
+                Arguments.of(values[0], values[1], values[2], true)
+            );
+        });
+    }
+
+    private static Stream<Arguments> residualArgs() {
+        return Stream.of(
+            Arguments.of(0, 123, 37),
+            Arguments.of(0, 123, 123),
+            Arguments.of(0, 123, 1333),
+            Arguments.of(1333, 123, 37),
+            Arguments.of(1333, 123, 123),
+            Arguments.of(1333, 123, 777),
+            Arguments.of(123, 1333, 37),
+            Arguments.of(123, 1333, 123),
+            Arguments.of(123, 1333, 777),
+            Arguments.of(123, 123, 1333),
+            Arguments.of(123, 77, 1333),
+            Arguments.of(77, 123, 1333),
+            Arguments.of(256, 64, 32),
+            Arguments.of(256, 32, 64)
+        );
+    }
+
+    private static Stream<Arguments> bufferedArgs() {
+        return Stream.of(
+            Arguments.of(0, 123),
+            Arguments.of(123, 123),
+            Arguments.of(123, 1234),
+            Arguments.of(123, 1),
+            Arguments.of(123, 2),
+            Arguments.of(123, 3),
+            Arguments.of(128, 16)
+        );
+    }
+
+    private static Stream<Executable> invalidBlockSizeArgs() {
+        return Stream.<Executable>of(
+            () -> CharProcessor.from(new char[0])
+                .transformer(CharTransformer.withFixedBlockSize(CharTransformer.identity(), -1)),
+            () -> CharProcessor.from(new char[0])
+                .transformer(CharTransformer.withFixedBlockSize(CharTransformer.identity(), 0)),
+            () -> CharProcessor.from(new char[0])
+                .transformer(CharTransformer.withMultipleOfBlockSize(CharTransformer.identity(), -1)),
+            () -> CharProcessor.from(new char[0])
+                .transformer(CharTransformer.withMultipleOfBlockSize(CharTransformer.identity(), 0))
+        );
+    }
+
+    private static Stream<Executable> invalidReadBlockSizeArgs() {
+        return Stream.<Executable>of(
+            () -> CharProcessor.from(new char[0]).readBlockSize(0),
+            () -> CharProcessor.from(new char[0]).readBlockSize(-1)
+        );
+    }
 }

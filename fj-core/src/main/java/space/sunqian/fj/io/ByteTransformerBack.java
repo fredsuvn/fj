@@ -200,10 +200,10 @@ final class ByteTransformerBack {
 
     private static final class BufferedHandler implements ByteTransformer {
 
-        private final ByteTransformer transformer;
+        private final @Nonnull ByteTransformer transformer;
         private byte @Nullable [] buffer = null;
 
-        BufferedHandler(ByteTransformer transformer) {
+        BufferedHandler(@Nonnull ByteTransformer transformer) {
             this.transformer = transformer;
         }
 
