@@ -41,9 +41,10 @@ public final class FooKit {
 Expose an interface. Put its implementations in a package-private `XxxBack` class as static factories with private
 implementation classes, put code related to the interface that is not public in `XxxBack` (Java 8 does not allow
 private members in interfaces), and put shared skeleton code in an `AbstractXxx` class. Static factory methods on the
-interface delegate directly to `XxxBack`; the interface carries no creation logic of its own. A non-public `AbstractXxx`
-class used for internal implementation does not need to be declared in a separate file; it may be declared inside
-`XxxBack`.
+interface delegate directly to `XxxBack`; the interface carries no creation logic of its own. A very simple
+implementation, such as a method reference or a single lambda expression, may be returned directly from the factory
+without a `XxxBack` class. A non-public `AbstractXxx` class used for internal implementation does not need to be
+declared in a separate file; it may be declared inside `XxxBack`.
 
 ```java
 public interface Foo {
@@ -83,6 +84,19 @@ final class FooBack {
 
 ```java
 public abstract class AbstractFoo implements Foo {
+}
+```
+
+A very simple implementation may be returned directly from a factory without an `XxxBack` class:
+
+```java
+public interface Foo<K, V> {
+
+    static <K, V> @Nonnull Foo<K, V> of(@Nonnull Map<K, V> map) {
+        return map::computeIfAbsent;
+    }
+
+    V get(K key, Function<? super K, ? extends V> loader);
 }
 ```
 
