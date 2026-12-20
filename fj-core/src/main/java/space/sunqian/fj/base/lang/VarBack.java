@@ -4,7 +4,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.annotation.Unmodifiable;
-import space.sunqian.fj.base.lock.LockerException;
+import space.sunqian.fj.base.lock.LockException;
 import space.sunqian.fj.base.lock.SimpleLocker;
 
 import java.util.Objects;
@@ -145,7 +145,7 @@ final class VarBack {
             }
             try {
                 return locker.call(this::initialize);
-            } catch (LockerException e) {
+            } catch (LockException e) {
                 // The monitor lock cannot fail to acquire; this is the wrapped runtime exception.
                 throw (RuntimeException) e.getCause();
             }

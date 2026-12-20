@@ -5,20 +5,20 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.exception.FjRuntimeException;
 
 /**
- * The exception thrown by locker operations.
+ * The exception thrown by lock operations.
  * <p>
  * The {@link #reason()} classifies the failure, and {@link #getCause()} keeps the original exception when there is
  * one.
  *
  * @author sunqian
  */
-public class LockerException extends FjRuntimeException {
+public class LockException extends FjRuntimeException {
 
     @SuppressWarnings("MissingSerialAnnotation")
     private static final long serialVersionUID = 1L;
 
     /**
-     * The reason why a locker operation failed.
+     * The reason why a lock operation failed.
      *
      * @author sunqian
      */
@@ -60,25 +60,25 @@ public class LockerException extends FjRuntimeException {
     /**
      * Constructs an exception with the given reason.
      *
-     * @param reason the reason why the locker operation failed
+     * @param reason the reason why the lock operation failed
      */
-    public LockerException(@Nonnull Reason reason) {
+    public LockException(@Nonnull Reason reason) {
         this(reason, null);
     }
 
     /**
      * Constructs an exception with the given reason and cause.
      *
-     * @param reason the reason why the locker operation failed
+     * @param reason the reason why the lock operation failed
      * @param cause  the original exception, or {@code null} when there is no cause
      */
-    public LockerException(@Nonnull Reason reason, @Nullable Throwable cause) {
+    public LockException(@Nonnull Reason reason, @Nullable Throwable cause) {
         super(cause);
         this.reason = reason;
     }
 
     /**
-     * Returns the reason why the locker operation failed.
+     * Returns the reason why the lock operation failed.
      *
      * @return the failure reason
      */

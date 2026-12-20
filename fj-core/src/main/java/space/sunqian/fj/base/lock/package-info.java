@@ -5,7 +5,7 @@
  * Types:
  * <ul>
  *     <li>{@link SimpleLocker}: executes actions under exclusive or shared locks;</li>
- *     <li>{@link LockerException}: reports why a locker operation failed.</li>
+ *     <li>{@link LockException}: reports why a lock operation failed.</li>
  * </ul>
  *
  * <pre>{@code

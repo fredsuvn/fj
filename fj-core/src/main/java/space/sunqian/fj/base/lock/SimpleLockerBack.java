@@ -32,84 +32,84 @@ final class SimpleLockerBack {
     abstract static class AbstractSimpleLocker implements SimpleLocker {
 
         @Override
-        public final void run(@Nonnull Runnable action) throws LockerException {
+        public final void run(@Nonnull Runnable action) throws LockException {
             runExclusive(action, null);
         }
 
         @Override
-        public final void run(@Nonnull Runnable action, @Nonnull Duration timeout) throws LockerException {
+        public final void run(@Nonnull Runnable action, @Nonnull Duration timeout) throws LockException {
             checkTimeout(timeout);
             runExclusive(action, timeout);
         }
 
         @Override
-        public final <T> T call(@Nonnull Callable<T> action) throws LockerException {
+        public final <T> T call(@Nonnull Callable<T> action) throws LockException {
             return callExclusive(action, null);
         }
 
         @Override
-        public final <T> T call(@Nonnull Callable<T> action, @Nonnull Duration timeout) throws LockerException {
+        public final <T> T call(@Nonnull Callable<T> action, @Nonnull Duration timeout) throws LockException {
             checkTimeout(timeout);
             return callExclusive(action, timeout);
         }
 
         @Override
-        public final void runRead(@Nonnull Runnable action) throws LockerException {
+        public final void runRead(@Nonnull Runnable action) throws LockException {
             runShared(action, null);
         }
 
         @Override
-        public final void runRead(@Nonnull Runnable action, @Nonnull Duration timeout) throws LockerException {
+        public final void runRead(@Nonnull Runnable action, @Nonnull Duration timeout) throws LockException {
             checkTimeout(timeout);
             runShared(action, timeout);
         }
 
         @Override
-        public final <T> T callRead(@Nonnull Callable<T> action) throws LockerException {
+        public final <T> T callRead(@Nonnull Callable<T> action) throws LockException {
             return callShared(action, null);
         }
 
         @Override
-        public final <T> T callRead(@Nonnull Callable<T> action, @Nonnull Duration timeout) throws LockerException {
+        public final <T> T callRead(@Nonnull Callable<T> action, @Nonnull Duration timeout) throws LockException {
             checkTimeout(timeout);
             return callShared(action, timeout);
         }
 
         protected abstract void runExclusive(
             @Nonnull Runnable action, @Nullable Duration timeout
-        ) throws LockerException;
+        ) throws LockException;
 
         protected abstract <T> T callExclusive(@Nonnull Callable<T> action, @Nullable Duration timeout)
-            throws LockerException;
+            throws LockException;
 
-        protected abstract void runShared(@Nonnull Runnable action, @Nullable Duration timeout) throws LockerException;
+        protected abstract void runShared(@Nonnull Runnable action, @Nullable Duration timeout) throws LockException;
 
         protected abstract <T> T callShared(@Nonnull Callable<T> action, @Nullable Duration timeout)
-            throws LockerException;
+            throws LockException;
 
-        protected static void checkTimeout(@Nonnull Duration timeout) throws LockerException {
+        protected static void checkTimeout(@Nonnull Duration timeout) throws LockException {
             if (timeout.isNegative()) {
-                throw new LockerException(LockerException.Reason.INVALID_TIMEOUT);
+                throw new LockException(LockException.Reason.INVALID_TIMEOUT);
             }
         }
 
-        protected static void runAction(@Nonnull Runnable action) throws LockerException {
+        protected static void runAction(@Nonnull Runnable action) throws LockException {
             try {
                 action.run();
             } catch (Exception e) {
-                throw new LockerException(LockerException.Reason.ACTION_FAILED, e);
+                throw new LockException(LockException.Reason.ACTION_FAILED, e);
             }
         }
 
-        protected static <T> T callAction(@Nonnull Callable<T> action) throws LockerException {
+        protected static <T> T callAction(@Nonnull Callable<T> action) throws LockException {
             try {
                 return action.call();
             } catch (Exception e) {
-                throw new LockerException(LockerException.Reason.ACTION_FAILED, e);
+                throw new LockException(LockException.Reason.ACTION_FAILED, e);
             }
         }
 
-        protected static void acquire(@Nonnull Lock lock, @Nullable Duration timeout) throws LockerException {
+        protected static void acquire(@Nonnull Lock lock, @Nullable Duration timeout) throws LockException {
             if (timeout == null) {
                 lock.lock();
                 return;
@@ -122,11 +122,11 @@ final class SimpleLockerBack {
                     acquired = lock.tryLock(toNanos(timeout), TimeUnit.NANOSECONDS);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    throw new LockerException(LockerException.Reason.INTERRUPTED, e);
+                    throw new LockException(LockException.Reason.INTERRUPTED, e);
                 }
             }
             if (!acquired) {
-                throw new LockerException(LockerException.Reason.TIMEOUT);
+                throw new LockException(LockException.Reason.TIMEOUT);
             }
         }
 
@@ -156,9 +156,9 @@ final class SimpleLockerBack {
         }
 
         @Override
-        protected void runExclusive(@Nonnull Runnable action, @Nullable Duration timeout) throws LockerException {
+        protected void runExclusive(@Nonnull Runnable action, @Nullable Duration timeout) throws LockException {
             if (timeout != null) {
-                throw new LockerException(LockerException.Reason.UNSUPPORTED_TIMEOUT);
+                throw new LockException(LockException.Reason.UNSUPPORTED_TIMEOUT);
             }
             synchronized (monitor) {
                 runAction(action);
@@ -167,9 +167,9 @@ final class SimpleLockerBack {
 
         @Override
         protected <T> T callExclusive(@Nonnull Callable<T> action, @Nullable Duration timeout)
-            throws LockerException {
+            throws LockException {
             if (timeout != null) {
-                throw new LockerException(LockerException.Reason.UNSUPPORTED_TIMEOUT);
+                throw new LockException(LockException.Reason.UNSUPPORTED_TIMEOUT);
             }
             synchronized (monitor) {
                 return callAction(action);
@@ -177,13 +177,13 @@ final class SimpleLockerBack {
         }
 
         @Override
-        protected void runShared(@Nonnull Runnable action, @Nullable Duration timeout) throws LockerException {
-            throw new LockerException(LockerException.Reason.UNSUPPORTED_READ);
+        protected void runShared(@Nonnull Runnable action, @Nullable Duration timeout) throws LockException {
+            throw new LockException(LockException.Reason.UNSUPPORTED_READ);
         }
 
         @Override
-        protected <T> T callShared(@Nonnull Callable<T> action, @Nullable Duration timeout) throws LockerException {
-            throw new LockerException(LockerException.Reason.UNSUPPORTED_READ);
+        protected <T> T callShared(@Nonnull Callable<T> action, @Nullable Duration timeout) throws LockException {
+            throw new LockException(LockException.Reason.UNSUPPORTED_READ);
         }
     }
 
@@ -203,7 +203,7 @@ final class SimpleLockerBack {
         }
 
         @Override
-        protected void runExclusive(@Nonnull Runnable action, @Nullable Duration timeout) throws LockerException {
+        protected void runExclusive(@Nonnull Runnable action, @Nullable Duration timeout) throws LockException {
             acquire(lock, timeout);
             try {
                 runAction(action);
@@ -214,7 +214,7 @@ final class SimpleLockerBack {
 
         @Override
         protected <T> T callExclusive(@Nonnull Callable<T> action, @Nullable Duration timeout)
-            throws LockerException {
+            throws LockException {
             acquire(lock, timeout);
             try {
                 return callAction(action);
@@ -224,13 +224,13 @@ final class SimpleLockerBack {
         }
 
         @Override
-        protected void runShared(@Nonnull Runnable action, @Nullable Duration timeout) throws LockerException {
-            throw new LockerException(LockerException.Reason.UNSUPPORTED_READ);
+        protected void runShared(@Nonnull Runnable action, @Nullable Duration timeout) throws LockException {
+            throw new LockException(LockException.Reason.UNSUPPORTED_READ);
         }
 
         @Override
-        protected <T> T callShared(@Nonnull Callable<T> action, @Nullable Duration timeout) throws LockerException {
-            throw new LockerException(LockerException.Reason.UNSUPPORTED_READ);
+        protected <T> T callShared(@Nonnull Callable<T> action, @Nullable Duration timeout) throws LockException {
+            throw new LockException(LockException.Reason.UNSUPPORTED_READ);
         }
     }
 
@@ -250,7 +250,7 @@ final class SimpleLockerBack {
         }
 
         @Override
-        protected void runExclusive(@Nonnull Runnable action, @Nullable Duration timeout) throws LockerException {
+        protected void runExclusive(@Nonnull Runnable action, @Nullable Duration timeout) throws LockException {
             Lock writeLock = lock.writeLock();
             acquire(writeLock, timeout);
             try {
@@ -262,7 +262,7 @@ final class SimpleLockerBack {
 
         @Override
         protected <T> T callExclusive(@Nonnull Callable<T> action, @Nullable Duration timeout)
-            throws LockerException {
+            throws LockException {
             Lock writeLock = lock.writeLock();
             acquire(writeLock, timeout);
             try {
@@ -273,7 +273,7 @@ final class SimpleLockerBack {
         }
 
         @Override
-        protected void runShared(@Nonnull Runnable action, @Nullable Duration timeout) throws LockerException {
+        protected void runShared(@Nonnull Runnable action, @Nullable Duration timeout) throws LockException {
             Lock readLock = lock.readLock();
             acquire(readLock, timeout);
             try {
@@ -285,7 +285,7 @@ final class SimpleLockerBack {
 
         @Override
         protected <T> T callShared(@Nonnull Callable<T> action, @Nullable Duration timeout)
-            throws LockerException {
+            throws LockException {
             Lock readLock = lock.readLock();
             acquire(readLock, timeout);
             try {

@@ -10,7 +10,7 @@ import space.sunqian.fj.base.date.DateKit;
 import java.time.ZonedDateTime;
 
 /**
- * A simple logger interface that writes messages whose level is the same as or higher than the logger's level.
+ * A simplified logger interface that writes messages whose level is the same as or higher than the logger's level.
  * <p>
  * The message parts are appended in order without separators after converting each part with
  * {@link String#valueOf(Object)}; line breaks in the parts are not escaped. The default implementation writes the
@@ -245,7 +245,8 @@ public interface SimpleLogger {
          *
          * @return the stack trace of this log message
          */
-        @Nonnull StackTraceElement @Nonnull [] stackTrace();
+        @Nonnull
+        StackTraceElement @Nonnull [] stackTrace();
 
         /**
          * Returns the thread where this log message is logged.

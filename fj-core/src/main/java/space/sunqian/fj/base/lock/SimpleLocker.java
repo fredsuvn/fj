@@ -9,7 +9,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
- * Executes actions while holding a lock.
+ * A simplified locker interface that executes actions while holding a lock.
  * <p>
  * A locker instance represents one lock: every access to the protected state must go through the same instance. Other
  * accesses to that state, or actions using another locker instance, are not protected.
@@ -19,8 +19,8 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * when {@link #supportsRead()} returns {@code true}. Whether operations are reentrant is determined by the
  * implementation.
  * <p>
- * Exceptions thrown by an action are wrapped in an instance of {@link LockerException} with reason
- * {@link LockerException.Reason#ACTION_FAILED}; {@link Error} is not caught.
+ * Exceptions thrown by an action are wrapped in an instance of {@link LockException} with reason
+ * {@link LockException.Reason#ACTION_FAILED}; {@link Error} is not caught.
  * <p>
  * A timeout applies only to acquiring the lock, not to running the action. A zero timeout makes one immediate attempt
  * without waiting. A negative timeout is invalid. A timeout duration too large to represent in nanoseconds is saturated
@@ -70,19 +70,19 @@ public interface SimpleLocker {
      * Runs the given action while holding the exclusive lock.
      *
      * @param action the action to run
-     * @throws LockerException if the action fails
+     * @throws LockException if the action fails
      */
-    void run(@Nonnull Runnable action) throws LockerException;
+    void run(@Nonnull Runnable action) throws LockException;
 
     /**
      * Runs the given action while holding the exclusive lock, waiting at most the given time to acquire it.
      *
      * @param action  the action to run
      * @param timeout the maximum time to wait for the lock; zero means try once
-     * @throws LockerException if timeouts are unsupported, the timeout is invalid, the lock cannot be acquired in time,
+     * @throws LockException if timeouts are unsupported, the timeout is invalid, the lock cannot be acquired in time,
      *                         the thread is interrupted, or the action fails
      */
-    void run(@Nonnull Runnable action, @Nonnull Duration timeout) throws LockerException;
+    void run(@Nonnull Runnable action, @Nonnull Duration timeout) throws LockException;
 
     /**
      * Calls the given action while holding the exclusive lock and returns its result.
@@ -90,9 +90,9 @@ public interface SimpleLocker {
      * @param action the action to call
      * @param <T>    the type of the result
      * @return the result of the action
-     * @throws LockerException if the action fails
+     * @throws LockException if the action fails
      */
-    <T> T call(@Nonnull Callable<T> action) throws LockerException;
+    <T> T call(@Nonnull Callable<T> action) throws LockException;
 
     /**
      * Calls the given action while holding the exclusive lock, waiting at most the given time to acquire it.
@@ -101,28 +101,28 @@ public interface SimpleLocker {
      * @param timeout the maximum time to wait for the lock; zero means try once
      * @param <T>     the type of the result
      * @return the result of the action
-     * @throws LockerException if timeouts are unsupported, the timeout is invalid, the lock cannot be acquired in time,
+     * @throws LockException if timeouts are unsupported, the timeout is invalid, the lock cannot be acquired in time,
      *                         the thread is interrupted, or the action fails
      */
-    <T> T call(@Nonnull Callable<T> action, @Nonnull Duration timeout) throws LockerException;
+    <T> T call(@Nonnull Callable<T> action, @Nonnull Duration timeout) throws LockException;
 
     /**
      * Runs the given action while holding the shared read lock.
      *
      * @param action the action to run
-     * @throws LockerException if read locks are unsupported or the action fails
+     * @throws LockException if read locks are unsupported or the action fails
      */
-    void runRead(@Nonnull Runnable action) throws LockerException;
+    void runRead(@Nonnull Runnable action) throws LockException;
 
     /**
      * Runs the given action while holding the shared read lock, waiting at most the given time to acquire it.
      *
      * @param action  the action to run
      * @param timeout the maximum time to wait for the lock; zero means try once
-     * @throws LockerException if read locks or timeouts are unsupported, the timeout is invalid, the lock cannot be
+     * @throws LockException if read locks or timeouts are unsupported, the timeout is invalid, the lock cannot be
      *                         acquired in time, the thread is interrupted, or the action fails
      */
-    void runRead(@Nonnull Runnable action, @Nonnull Duration timeout) throws LockerException;
+    void runRead(@Nonnull Runnable action, @Nonnull Duration timeout) throws LockException;
 
     /**
      * Calls the given action while holding the shared read lock and returns its result.
@@ -130,9 +130,9 @@ public interface SimpleLocker {
      * @param action the action to call
      * @param <T>    the type of the result
      * @return the result of the action
-     * @throws LockerException if read locks are unsupported or the action fails
+     * @throws LockException if read locks are unsupported or the action fails
      */
-    <T> T callRead(@Nonnull Callable<T> action) throws LockerException;
+    <T> T callRead(@Nonnull Callable<T> action) throws LockException;
 
     /**
      * Calls the given action while holding the shared read lock, waiting at most the given time to acquire it.
@@ -141,10 +141,10 @@ public interface SimpleLocker {
      * @param timeout the maximum time to wait for the lock; zero means try once
      * @param <T>     the type of the result
      * @return the result of the action
-     * @throws LockerException if read locks or timeouts are unsupported, the timeout is invalid, the lock cannot be
+     * @throws LockException if read locks or timeouts are unsupported, the timeout is invalid, the lock cannot be
      *                         acquired in time, the thread is interrupted, or the action fails
      */
-    <T> T callRead(@Nonnull Callable<T> action, @Nonnull Duration timeout) throws LockerException;
+    <T> T callRead(@Nonnull Callable<T> action, @Nonnull Duration timeout) throws LockException;
 
     /**
      * Returns whether this locker supports shared read locks.

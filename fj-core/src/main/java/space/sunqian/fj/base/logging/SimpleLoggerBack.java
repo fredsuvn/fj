@@ -7,7 +7,7 @@ import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.date.DateKit;
 import space.sunqian.fj.base.exception.ThrowKit;
-import space.sunqian.fj.base.lock.LockerException;
+import space.sunqian.fj.base.lock.LockException;
 import space.sunqian.fj.base.lock.SimpleLocker;
 import space.sunqian.fj.base.thread.TraceKit;
 
@@ -131,7 +131,7 @@ final class SimpleLoggerBack {
         private void runLocked(@Nonnull Runnable action) throws LoggingException {
             try {
                 locker.run(action);
-            } catch (LockerException e) {
+            } catch (LockException e) {
                 throw (LoggingException) e.getCause();
             }
         }
