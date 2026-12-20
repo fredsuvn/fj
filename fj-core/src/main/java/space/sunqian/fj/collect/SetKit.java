@@ -109,7 +109,9 @@ public final class SetKit {
 
     /**
      * Returns a new set instance with the given set type and initial capacity. If the given set type is unsupported,
-     * returns {@code null}. The supported set types are described by {@link #setGenerator(Type)}.
+     * returns {@code null}. The supported set types are described by {@link #setGenerator(Type)}. The capacity is used
+     * when the set type supports an initial capacity; {@link TreeSet}, {@link CopyOnWriteArraySet} and
+     * {@link ConcurrentSkipListSet} ignore it.
      *
      * @param setType         the given set type
      * @param initialCapacity the initial capacity
@@ -117,7 +119,9 @@ public final class SetKit {
      * @return a new set instance, or {@code null} if the given set type is unsupported
      * @throws IllegalArgumentException if the initial capacity is negative
      */
-    public static <T> @Nullable Set<T> newSet(@Nonnull Type setType, int initialCapacity) {
+    public static <T> @Nullable Set<T> newSet(
+        @Nonnull Type setType, int initialCapacity
+    ) throws IllegalArgumentException {
         if (initialCapacity < 0) {
             throw new IllegalArgumentException("initialCapacity must not be negative");
         }
@@ -142,6 +146,7 @@ public final class SetKit {
      *     <li>{@link CopyOnWriteArraySet}</li>
      *     <li>{@link ConcurrentSkipListSet}</li>
      * </ul>
+     * The capacity passed to the generator is used when the set type supports an initial capacity.
      *
      * @param setType the given set type
      * @param <T>     the type of the set elements

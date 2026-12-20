@@ -1,13 +1,19 @@
 package tests.core.collect;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import space.sunqian.fj.collect.SetGenerator;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Type;
 import java.util.AbstractSet;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -15,68 +21,159 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class SetTest {
 
-    @Test
-    public void testSet() {
-        // Test string array
-        String[] stringArray = {"hello", "world", "java", "tests", "array"};
-        Set<String> stringSet = SetKit.toSet(stringArray);
-        assertEquals(5, stringSet.size());
-        assertEquals(stringSet, new LinkedHashSet<>(Arrays.asList(stringArray)));
-        assertThrows(UnsupportedOperationException.class, () -> stringSet.add("modified"));
+    private interface SetFactory {
+        Set<Object> create(Object input);
+    }
+
+    @ParameterizedTest
+    @MethodSource("toSetArrayCases")
+    public void testToSetArray(Object[] elements, List<Object> expectedOrder) {
+        Set<Object> set = SetKit.toSet(elements);
+        assertEquals(expectedOrder, new ArrayList<>(set));
+        assertEquals(new LinkedHashSet<>(expectedOrder), set);
+        assertThrows(UnsupportedOperationException.class, set::clear);
+    }
+
+    @ParameterizedTest
+    @MethodSource("toSetIterableCases")
+    public void testToSetIterable(Iterable<Object> it, List<Object> expectedOrder) {
+        Set<Object> set = SetKit.toSet(it);
+        assertEquals(expectedOrder, new ArrayList<>(set));
+        assertEquals(new LinkedHashSet<>(expectedOrder), set);
+        assertThrows(UnsupportedOperationException.class, set::clear);
+    }
+
+    @ParameterizedTest
+    @MethodSource("hashSetCases")
+    public void testToHashSet(SetFactory factory, Object input, List<Object> expectedOrder) {
+        Set<Object> set = factory.create(input);
+        assertEquals(HashSet.class, set.getClass());
+        assertEquals(new HashSet<>(expectedOrder), set);
+    }
+
+    @ParameterizedTest
+    @MethodSource("linkedHashSetCases")
+    public void testToLinkedHashSet(SetFactory factory, Object input, List<Object> expectedOrder) {
+        Set<Object> set = factory.create(input);
+        assertEquals(LinkedHashSet.class, set.getClass());
+        assertEquals(expectedOrder, new ArrayList<>(set));
+        assertEquals(new LinkedHashSet<>(expectedOrder), set);
+    }
+
+    @ParameterizedTest
+    @MethodSource("supportedSetTypes")
+    public void testNewSetSupportedTypes(Type setType, Class<?> expectedClass) {
+        Set<?> set = SetKit.newSet(setType, 10);
+        assertInstanceOf(expectedClass, set);
+        assertTrue(set.isEmpty());
+    }
+
+    @ParameterizedTest
+    @MethodSource("unsupportedSetTypes")
+    public void testUnsupportedSetType(Type setType) {
+        assertNull(SetKit.newSet(setType, 10));
+        assertNull(SetKit.setGenerator(setType));
     }
 
     @Test
-    public void testNewSet() {
-        List<Integer> list = Arrays.asList(1, 2, 3);
-        assertEquals(SetKit.toHashSet(1, 2, 3), new HashSet<>(list));
-        assertEquals(HashSet.class, SetKit.toHashSet(1, 2, 3).getClass());
-        assertEquals(SetKit.toLinkedHashSet(1, 2, 3), new LinkedHashSet<>(list));
-        assertEquals(LinkedHashSet.class, SetKit.toLinkedHashSet(1, 2, 3).getClass());
-
-        // newSet
-        assertInstanceOf(HashSet.class, SetKit.newSet(Iterable.class, 10));
-        assertInstanceOf(HashSet.class, SetKit.newSet(Collection.class, 10));
-        assertInstanceOf(HashSet.class, SetKit.newSet(Set.class, 10));
-        assertInstanceOf(HashSet.class, SetKit.newSet(AbstractSet.class, 10));
-        assertInstanceOf(HashSet.class, SetKit.newSet(HashSet.class, 10));
-        assertInstanceOf(LinkedHashSet.class, SetKit.newSet(LinkedHashSet.class, 10));
-        assertInstanceOf(TreeSet.class, SetKit.newSet(TreeSet.class, 10));
-        assertInstanceOf(CopyOnWriteArraySet.class, SetKit.newSet(CopyOnWriteArraySet.class, 10));
-        assertInstanceOf(ConcurrentSkipListSet.class, SetKit.newSet(ConcurrentSkipListSet.class, 10));
-        assertNull(SetKit.newSet(Object.class, 10));
-        assertInstanceOf(HashSet.class, SetKit.newSet(new TypeRef<HashSet<String>>() {}.type(), 10));
+    public void testNewSetRejectsNegativeCapacity() {
         assertThrows(IllegalArgumentException.class, () -> SetKit.newSet(HashSet.class, -1));
-        assertNull(SetKit.newSet(new Type() {}, 10));
     }
 
-    @Test
-    public void testToSet() {
-        List<Integer> list = Arrays.asList(1, 2, 3);
-        assertEquals(SetKit.toSet(list), new LinkedHashSet<>(list));
-        assertNotSame(SetKit.toSet(list), new LinkedHashSet<>(list));
-        assertThrows(UnsupportedOperationException.class, () -> SetKit.toSet(list).add(10));
+    @ParameterizedTest
+    @MethodSource("supportedSetTypes")
+    public void testSetGenerator(Type setType, Class<?> expectedClass) {
+        SetGenerator<?> generator = SetKit.setGenerator(setType);
+        assertNotNull(generator);
+        assertInstanceOf(expectedClass, generator.generate(10));
+        assertInstanceOf(expectedClass, generator.apply(10));
+    }
 
-        assertEquals(SetKit.toHashSet(list), new HashSet<>(list));
-        assertNotSame(SetKit.toHashSet(list), new HashSet<>(list));
-        assertEquals(HashSet.class, SetKit.toHashSet(list).getClass());
-        assertEquals(SetKit.toHashSet(list::iterator), new HashSet<>(list));
-        assertNotSame(SetKit.toHashSet(list::iterator), new HashSet<>(list));
-        assertEquals(HashSet.class, SetKit.toHashSet(list::iterator).getClass());
+    private static Stream<Arguments> toSetArrayCases() {
+        return Stream.of(
+            Arguments.of(new String[]{"hello", "world", "java", "tests", "array"},
+                Arrays.asList("hello", "world", "java", "tests", "array")),
+            Arguments.of(new Object[]{"a", "b", "a"}, Arrays.asList("a", "b")),
+            Arguments.of(new Object[]{"a", null, "a"}, Arrays.asList("a", null)),
+            Arguments.of(new Object[0], Collections.emptyList())
+        );
+    }
 
-        assertEquals(SetKit.toLinkedHashSet(list), new LinkedHashSet<>(list));
-        assertNotSame(SetKit.toLinkedHashSet(list), new LinkedHashSet<>(list));
-        assertEquals(LinkedHashSet.class, SetKit.toLinkedHashSet(list).getClass());
-        assertEquals(SetKit.toLinkedHashSet(list::iterator), new LinkedHashSet<>(list));
-        assertNotSame(SetKit.toLinkedHashSet(list::iterator), new LinkedHashSet<>(list));
-        assertEquals(LinkedHashSet.class, SetKit.toLinkedHashSet(list::iterator).getClass());
+    private static Stream<Arguments> toSetIterableCases() {
+        Iterable<Object> iterable = () -> Arrays.<Object>asList("a", "b", "a").iterator();
+        Iterable<Object> emptyIterable = () -> Collections.<Object>emptyIterator();
+        return Stream.of(
+            Arguments.of(Arrays.asList("a", "b", "a"), Arrays.asList("a", "b")),
+            Arguments.of(iterable, Arrays.asList("a", "b")),
+            Arguments.of(Collections.emptyList(), Collections.emptyList()),
+            Arguments.of(emptyIterable, Collections.emptyList())
+        );
+    }
+
+    private static Stream<Arguments> hashSetCases() {
+        Object[] array = new Object[]{"a", "b", "a"};
+        Iterable<Object> iterable = () -> Arrays.<Object>asList("a", "b", "a").iterator();
+        Iterable<Object> emptyIterable = () -> Collections.<Object>emptyIterator();
+        return Stream.of(
+            Arguments.of((SetFactory) input -> SetKit.toHashSet((Object[]) input),
+                array, Arrays.asList("a", "b")),
+            Arguments.of((SetFactory) input -> SetKit.toHashSet((Object[]) input),
+                new Object[0], Collections.emptyList()),
+            Arguments.of((SetFactory) input -> SetKit.toHashSet((Iterable<Object>) input),
+                Arrays.asList("a", "b", "a"), Arrays.asList("a", "b")),
+            Arguments.of((SetFactory) input -> SetKit.toHashSet((Iterable<Object>) input),
+                iterable, Arrays.asList("a", "b")),
+            Arguments.of((SetFactory) input -> SetKit.toHashSet((Iterable<Object>) input),
+                emptyIterable, Collections.emptyList())
+        );
+    }
+
+    private static Stream<Arguments> linkedHashSetCases() {
+        Object[] array = new Object[]{"a", "b", "a"};
+        Iterable<Object> iterable = () -> Arrays.<Object>asList("a", "b", "a").iterator();
+        Iterable<Object> emptyIterable = () -> Collections.<Object>emptyIterator();
+        return Stream.of(
+            Arguments.of((SetFactory) input -> SetKit.toLinkedHashSet((Object[]) input),
+                array, Arrays.asList("a", "b")),
+            Arguments.of((SetFactory) input -> SetKit.toLinkedHashSet((Object[]) input),
+                new Object[0], Collections.emptyList()),
+            Arguments.of((SetFactory) input -> SetKit.toLinkedHashSet((Iterable<Object>) input),
+                Arrays.asList("a", "b", "a"), Arrays.asList("a", "b")),
+            Arguments.of((SetFactory) input -> SetKit.toLinkedHashSet((Iterable<Object>) input),
+                iterable, Arrays.asList("a", "b")),
+            Arguments.of((SetFactory) input -> SetKit.toLinkedHashSet((Iterable<Object>) input),
+                emptyIterable, Collections.emptyList())
+        );
+    }
+
+    private static Stream<Arguments> supportedSetTypes() {
+        Type hashSetType = new TypeRef<HashSet<String>>() {}.type();
+        return Stream.of(
+            Arguments.of(Iterable.class, HashSet.class),
+            Arguments.of(Collection.class, HashSet.class),
+            Arguments.of(Set.class, HashSet.class),
+            Arguments.of(AbstractSet.class, HashSet.class),
+            Arguments.of(HashSet.class, HashSet.class),
+            Arguments.of(hashSetType, HashSet.class),
+            Arguments.of(LinkedHashSet.class, LinkedHashSet.class),
+            Arguments.of(TreeSet.class, TreeSet.class),
+            Arguments.of(CopyOnWriteArraySet.class, CopyOnWriteArraySet.class),
+            Arguments.of(ConcurrentSkipListSet.class, ConcurrentSkipListSet.class)
+        );
+    }
+
+    private static Stream<Type> unsupportedSetTypes() {
+        return Stream.of(Object.class, new Type() {});
     }
 }

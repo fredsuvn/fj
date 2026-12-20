@@ -4,7 +4,6 @@ import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.OutParam;
-import space.sunqian.annotation.Unmodifiable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.reflect.TypeKit;
 
@@ -82,7 +81,7 @@ public final class MapKit {
     }
 
     /**
-     * Returns a new {@link LinkedHashMap} initialized with the given array
+     * Returns a new {@link LinkedHashMap} initialized with the given array.
      * <p>
      * Every two elements of the array form a key-value pair: {@code array[0]} and {@code array[1]} are the first pair,
      * {@code array[2]} and {@code array[3]} are the second pair, and so on. If the array has an odd length, the last
@@ -180,6 +179,8 @@ public final class MapKit {
      * Every two elements of the array form a key-value pair: {@code array[0]} and {@code array[1]} are the first pair,
      * {@code array[2]} and {@code array[3]} are the second pair, and so on. If the array has an odd length, the last
      * key is paired with {@code null}.
+     * <p>
+     * The given map must accept {@code null} keys and values when the array contains them or has an odd length.
      *
      * @param map   the given map
      * @param array the given array
@@ -211,6 +212,8 @@ public final class MapKit {
      * Every two elements of the iterable form a key-value pair: {@code it[0]} and {@code it[1]} are the first pair,
      * {@code it[2]} and {@code it[3]} are the second pair, and so on. If the iterable has an odd length, the last key
      * is paired with {@code null}.
+     * <p>
+     * The given map must accept {@code null} keys and values when the iterable contains them or has an odd length.
      *
      * @param map the given map
      * @param it  the given iterable
@@ -274,13 +277,14 @@ public final class MapKit {
      * @param <V>   the value type
      * @return a new immutable {@link Map.Entry} with the given key and value
      */
-    public static <K, V> @Unmodifiable Map.@Nonnull Entry<K, V> newEntry(K key, V value) {
+    public static <K, V> @Immutable Map.@Nonnull Entry<K, V> newEntry(K key, V value) {
         return new AbstractMap.SimpleImmutableEntry<>(key, value);
     }
 
     /**
      * Returns a new map instance with the given map type and initial capacity. If the given map type is unsupported,
-     * returns {@code null}. The supported map types are described by {@link #mapGenerator(Type)}.
+     * returns {@code null}. The supported map types are described by {@link #mapGenerator(Type)}. The capacity is used
+     * when the map type supports an initial capacity; {@link TreeMap} and {@link ConcurrentSkipListMap} ignore it.
      *
      * @param mapType         the given map type
      * @param initialCapacity the initial capacity
@@ -289,7 +293,9 @@ public final class MapKit {
      * @return a new map instance, or {@code null} if the given map type is unsupported
      * @throws IllegalArgumentException if the initial capacity is negative
      */
-    public static <K, V> @Nullable Map<K, V> newMap(@Nonnull Type mapType, int initialCapacity) {
+    public static <K, V> @Nullable Map<K, V> newMap(
+        @Nonnull Type mapType, int initialCapacity
+    ) throws IllegalArgumentException {
         if (initialCapacity < 0) {
             throw new IllegalArgumentException("initialCapacity must not be negative");
         }
@@ -314,6 +320,7 @@ public final class MapKit {
      *     <li>{@link Hashtable}</li>
      *     <li>{@link ConcurrentSkipListMap}</li>
      * </ul>
+     * The capacity passed to the generator is used when the map type supports an initial capacity.
      *
      * @param mapType the given map type
      * @param <K>     the type of the map keys

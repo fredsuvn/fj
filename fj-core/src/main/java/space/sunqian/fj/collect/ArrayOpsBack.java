@@ -1,10 +1,11 @@
 package space.sunqian.fj.collect;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Nullable;
 
-final class ArrayBack {
+final class ArrayOpsBack {
 
-    static @Nonnull ArrayOps operator(@Nonnull Class<?> arrayType) throws IllegalArgumentException {
+    static @Nonnull ArrayOps of(@Nonnull Class<?> arrayType) throws IllegalArgumentException {
         if (!arrayType.isArray()) {
             throw new IllegalArgumentException("Not an array type: " + arrayType.getTypeName() + ".");
         }
@@ -35,17 +36,17 @@ final class ArrayBack {
         return ObjectArrayOps.INST;
     }
 
-    enum BooleanArrayOps implements ArrayOps {
+    private enum BooleanArrayOps implements ArrayOps {
 
         INST;
 
         @Override
-        public Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
+        public @Nonnull Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
             return ((boolean[]) array)[index];
         }
 
         @Override
-        public void set(@Nonnull Object array, int index, Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(@Nonnull Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
             ((boolean[]) array)[index] = (boolean) value;
         }
 
@@ -55,17 +56,17 @@ final class ArrayBack {
         }
     }
 
-    enum ByteArrayOps implements ArrayOps {
+    private enum ByteArrayOps implements ArrayOps {
 
         INST;
 
         @Override
-        public Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
+        public @Nonnull Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
             return ((byte[]) array)[index];
         }
 
         @Override
-        public void set(@Nonnull Object array, int index, Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(@Nonnull Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
             ((byte[]) array)[index] = (byte) value;
         }
 
@@ -75,17 +76,17 @@ final class ArrayBack {
         }
     }
 
-    enum ShortArrayOps implements ArrayOps {
+    private enum ShortArrayOps implements ArrayOps {
 
         INST;
 
         @Override
-        public Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
+        public @Nonnull Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
             return ((short[]) array)[index];
         }
 
         @Override
-        public void set(@Nonnull Object array, int index, Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(@Nonnull Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
             ((short[]) array)[index] = (short) value;
         }
 
@@ -95,17 +96,17 @@ final class ArrayBack {
         }
     }
 
-    enum CharArrayOps implements ArrayOps {
+    private enum CharArrayOps implements ArrayOps {
 
         INST;
 
         @Override
-        public Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
+        public @Nonnull Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
             return ((char[]) array)[index];
         }
 
         @Override
-        public void set(@Nonnull Object array, int index, Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(@Nonnull Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
             ((char[]) array)[index] = (char) value;
         }
 
@@ -115,17 +116,17 @@ final class ArrayBack {
         }
     }
 
-    enum IntArrayOps implements ArrayOps {
+    private enum IntArrayOps implements ArrayOps {
 
         INST;
 
         @Override
-        public Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
+        public @Nonnull Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
             return ((int[]) array)[index];
         }
 
         @Override
-        public void set(@Nonnull Object array, int index, Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(@Nonnull Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
             ((int[]) array)[index] = (int) value;
         }
 
@@ -135,17 +136,17 @@ final class ArrayBack {
         }
     }
 
-    enum LongArrayOps implements ArrayOps {
+    private enum LongArrayOps implements ArrayOps {
 
         INST;
 
         @Override
-        public Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
+        public @Nonnull Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
             return ((long[]) array)[index];
         }
 
         @Override
-        public void set(@Nonnull Object array, int index, Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(@Nonnull Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
             ((long[]) array)[index] = (long) value;
         }
 
@@ -155,17 +156,17 @@ final class ArrayBack {
         }
     }
 
-    enum FloatArrayOps implements ArrayOps {
+    private enum FloatArrayOps implements ArrayOps {
 
         INST;
 
         @Override
-        public Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
+        public @Nonnull Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
             return ((float[]) array)[index];
         }
 
         @Override
-        public void set(@Nonnull Object array, int index, Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(@Nonnull Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
             ((float[]) array)[index] = (float) value;
         }
 
@@ -175,17 +176,17 @@ final class ArrayBack {
         }
     }
 
-    enum DoubleArrayOps implements ArrayOps {
+    private enum DoubleArrayOps implements ArrayOps {
 
         INST;
 
         @Override
-        public Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
+        public @Nonnull Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
             return ((double[]) array)[index];
         }
 
         @Override
-        public void set(@Nonnull Object array, int index, Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(@Nonnull Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
             ((double[]) array)[index] = (double) value;
         }
 
@@ -195,17 +196,19 @@ final class ArrayBack {
         }
     }
 
-    enum ObjectArrayOps implements ArrayOps {
+    private enum ObjectArrayOps implements ArrayOps {
 
         INST;
 
         @Override
-        public Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
+        public @Nullable Object get(@Nonnull Object array, int index) throws ArrayIndexOutOfBoundsException {
             return ((Object[]) array)[index];
         }
 
         @Override
-        public void set(@Nonnull Object array, int index, Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(
+            @Nonnull Object array, int index, @Nullable Object value
+        ) throws ArrayIndexOutOfBoundsException {
             ((Object[]) array)[index] = value;
         }
 
@@ -215,6 +218,6 @@ final class ArrayBack {
         }
     }
 
-    private ArrayBack() {
+    private ArrayOpsBack() {
     }
 }

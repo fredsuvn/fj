@@ -107,7 +107,8 @@ public final class ListKit {
      * reflected in the composite view.
      * <p>
      * The returned list is fixed-size, serializable and implements {@link RandomAccess}, and is mutable if the
-     * corresponding underlying list is mutable.
+     * corresponding underlying list is mutable. The total number of elements in all lists must not exceed
+     * {@link Integer#MAX_VALUE}; otherwise the size of the view overflows and its behavior is undefined.
      *
      * @param lists the lists to compose into the view
      * @param <T>   the type of elements
@@ -124,7 +125,8 @@ public final class ListKit {
      * reflected in the composite view.
      * <p>
      * The returned list is fixed-size, serializable and implements {@link RandomAccess}, and is mutable if the
-     * corresponding underlying list is mutable.
+     * corresponding underlying list is mutable. The total number of elements in all lists must not exceed
+     * {@link Integer#MAX_VALUE}; otherwise the size of the view overflows and its behavior is undefined.
      *
      * @param lists the lists to compose into the view
      * @param <T>   the type of elements
@@ -136,7 +138,9 @@ public final class ListKit {
 
     /**
      * Returns a new list instance with the given list type and initial capacity. If the given list type is unsupported,
-     * returns {@code null}. The supported list types are described by {@link #listGenerator(Type)}.
+     * returns {@code null}. The supported list types are described by {@link #listGenerator(Type)}. The capacity is
+     * used when the list type supports an initial capacity; {@link LinkedList} and {@link CopyOnWriteArrayList} ignore
+     * it.
      *
      * @param listType        the given list type
      * @param initialCapacity the initial capacity
@@ -144,7 +148,9 @@ public final class ListKit {
      * @return a new list instance, or {@code null} if the given list type is unsupported
      * @throws IllegalArgumentException if the initial capacity is negative
      */
-    public static <T> @Nullable List<T> newList(@Nonnull Type listType, int initialCapacity) {
+    public static <T> @Nullable List<T> newList(
+        @Nonnull Type listType, int initialCapacity
+    ) throws IllegalArgumentException {
         if (initialCapacity < 0) {
             throw new IllegalArgumentException("initialCapacity must not be negative");
         }
@@ -167,6 +173,7 @@ public final class ListKit {
      *     <li>{@link LinkedList}</li>
      *     <li>{@link CopyOnWriteArrayList}</li>
      * </ul>
+     * The capacity passed to the generator is used when the list type supports an initial capacity.
      *
      * @param listType the given list type
      * @param <T>      the type of the list elements

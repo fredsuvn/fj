@@ -17,13 +17,13 @@ public interface ArrayOps {
      * @throws IllegalArgumentException if the given array type is not an array type
      */
     static @Nonnull ArrayOps of(@Nonnull Class<?> arrayType) throws IllegalArgumentException {
-        return ArrayBack.operator(arrayType);
+        return ArrayOpsBack.of(arrayType);
     }
 
     /**
      * Returns the element at the specified index in the given array.
      *
-     * @param array the given array
+     * @param array the given array; must be an instance of the array type used to create this {@code ArrayOps}
      * @param index the specified index of the element
      * @return the element at the specified index in the given array
      * @throws ArrayIndexOutOfBoundsException if the specified index is out of bounds
@@ -33,18 +33,18 @@ public interface ArrayOps {
     /**
      * Sets the element at the specified index in the given array.
      *
-     * @param array the given array
+     * @param array the given array; must be an instance of the array type used to create this {@code ArrayOps}
      * @param index the specified index of the element
-     * @param value the value to be set
+     * @param value the value to be set; must be assignable to the array's component type, or for a primitive
+     *              array the corresponding non-null boxed value
      * @throws ArrayIndexOutOfBoundsException if the specified index is out of bounds
-     * @throws ClassCastException             if the value cannot be cast to the component type
      */
     void set(@Nonnull Object array, int index, Object value) throws ArrayIndexOutOfBoundsException;
 
     /**
      * Returns the length of the given array.
      *
-     * @param array the given array
+     * @param array the given array; must be an instance of the array type used to create this {@code ArrayOps}
      * @return the length of the given array
      */
     int length(@Nonnull Object array);

@@ -57,6 +57,9 @@ final class CollectBack {
             CLASS_MAP.put(Hashtable.class, Hashtable::new);
             CLASS_MAP.put(ConcurrentSkipListMap.class, size -> new ConcurrentSkipListMap<>());
         }
+
+        private MapClasses() {
+        }
     }
 
     private static final class SetClasses {
@@ -75,6 +78,9 @@ final class CollectBack {
             CLASS_MAP.put(CopyOnWriteArraySet.class, size -> new CopyOnWriteArraySet<>());
             CLASS_MAP.put(ConcurrentSkipListSet.class, size -> new ConcurrentSkipListSet<>());
         }
+
+        private SetClasses() {
+        }
     }
 
     private static final class ListClasses {
@@ -90,6 +96,9 @@ final class CollectBack {
             CLASS_MAP.put(ArrayList.class, ArrayList::new);
             CLASS_MAP.put(LinkedList.class, size -> new LinkedList<>());
             CLASS_MAP.put(CopyOnWriteArrayList.class, size -> new CopyOnWriteArrayList<>());
+        }
+
+        private ListClasses() {
         }
     }
 

@@ -18,7 +18,7 @@ import java.util.RandomAccess;
 import java.util.function.Function;
 
 /**
- * Utilities for array.
+ * Utilities for arrays.
  *
  * @author sunqian
  */
@@ -225,13 +225,16 @@ public final class ArrayKit {
     }
 
     /**
-     * Maps the source array to the dest array by specified mapper.
+     * Maps the source array to the dest array by the specified mapper.
      * <p>
-     * If the dest array's length equals to the source array's length, the dest array will be returned. Otherwise, a new
-     * array with same length of the source array will be created and returned.
+     * If the dest array's length equals the source array's length, the dest array will be returned. Otherwise, a new
+     * array with the same component type as the dest array and the length of the source array will be created and
+     * returned.
      * <p>
      * Each element of the source array will be mapped to a new element by the specified mapper, then be set into the
-     * result array at corresponding index.
+     * result array at corresponding index. If the mapper throws an exception, elements before the failing element may
+     * already have been written to the result array, which is the dest array when its length equals the source array's
+     * length.
      *
      * @param source the source array
      * @param dest   the dest array
@@ -256,19 +259,22 @@ public final class ArrayKit {
     }
 
     /**
-     * Maps the source array to the dest array by the specified mapper.
+     * Maps the source array to a new array by the specified mapper.
      * <p>
      * This method tries to create a new array to receive the mapping result and return. Each element of the source
      * array will be mapped to a new element by the specified mapper, then be set into the created new array at
-     * corresponding index. The component type of the new array is the type of the first nonnull new element. If all new
-     * elements are null, an {@link UnsupportedOperationException} will be thrown.
+     * corresponding index. The component type of the new array is the type of the first nonnull new element. If the
+     * source array is empty or all new elements are null, an {@link UnsupportedOperationException} will be thrown.
+     * <p>
+     * The nonnull results of the mapper must be assignable to the same component type; otherwise an
+     * {@link ArrayStoreException} may be thrown.
      *
      * @param source the source array
      * @param mapper the specified mapper
      * @param <T>    the type of elements of the source array
-     * @param <R>    the type of elements of the dest array
+     * @param <R>    the type of elements of the result array
      * @return a new result array
-     * @throws UnsupportedOperationException if all new elements are null
+     * @throws UnsupportedOperationException if the source array is empty or all new elements are null
      */
     public static <T, R> R @Nonnull [] map(
         T @Nonnull [] source,
@@ -302,8 +308,8 @@ public final class ArrayKit {
     /**
      * Creates a new empty array with the specified component type and length.
      *
-     * @param componentType the specified component type
-     * @param length        the specified length
+     * @param componentType the specified component type; must not be {@code void}
+     * @param length        the specified length; must not be negative
      * @param <A>           the type of created array, not the type of elements
      * @return the created array
      */
@@ -613,13 +619,13 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the first index of the element which can pass the specified predication (return true) at the given array.
-     * If none of the elements pass the predication, returns -1.
+     * Returns the first index of the element for which the specified predicate returns {@code true} in the given array.
+     * If no element passes the predicate, returns -1.
      *
      * @param array     the given array
-     * @param predicate the specified predication
+     * @param predicate the specified predicate
      * @param <T>       the type of elements
-     * @return the first index of the element which can pass the specified predication (return true) at the given array
+     * @return the first index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static <T> int indexOf(T @Nonnull [] array, @Nonnull IndexedPredicate<T> predicate) {
         for (int i = 0; i < array.length; i++) {
@@ -631,13 +637,13 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the first index of the element which can pass the specified predication (return true) at the given array.
-     * If the element is {@code true}, the passed argument is 1, otherwise 0. If none of the elements pass the
-     * predication, returns -1.
+     * Returns the first index of the element for which the specified predicate returns {@code true} in the given array.
+     * If the element is {@code true}, the passed argument is 1, otherwise 0.
+     * If no element passes the predicate, returns -1.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the first index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the first index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int indexOf(boolean @Nonnull [] array, @Nonnull IndexedIntPredicate predicate) {
         for (int i = 0; i < array.length; i++) {
@@ -650,12 +656,12 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the first index of the element which can pass the specified predication (return true) at the given array.
-     * Each element will be passed as {@code int}. If none of the elements pass the predication, returns -1.
+     * Returns the first index of the element for which the specified predicate returns {@code true} in the given array.
+     * Each element will be passed as {@code int}. If no element passes the predicate, returns -1.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the first index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the first index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int indexOf(byte @Nonnull [] array, @Nonnull IndexedIntPredicate predicate) {
         for (int i = 0; i < array.length; i++) {
@@ -668,12 +674,12 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the first index of the element which can pass the specified predication (return true) at the given array.
-     * Each element will be passed as {@code int}. If none of the elements pass the predication, returns -1.
+     * Returns the first index of the element for which the specified predicate returns {@code true} in the given array.
+     * Each element will be passed as {@code int}. If no element passes the predicate, returns -1.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the first index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the first index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int indexOf(short @Nonnull [] array, @Nonnull IndexedIntPredicate predicate) {
         for (int i = 0; i < array.length; i++) {
@@ -686,12 +692,12 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the first index of the element which can pass the specified predication (return true) at the given array.
-     * Each element will be passed as {@code int}. If none of the elements pass the predication, returns -1.
+     * Returns the first index of the element for which the specified predicate returns {@code true} in the given array.
+     * Each element will be passed as {@code int}. If no element passes the predicate, returns -1.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the first index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the first index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int indexOf(char @Nonnull [] array, @Nonnull IndexedIntPredicate predicate) {
         for (int i = 0; i < array.length; i++) {
@@ -704,12 +710,12 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the first index of the element which can pass the specified predication (return true) at the given array.
-     * If none of the elements pass the predication, returns -1.
+     * Returns the first index of the element for which the specified predicate returns {@code true} in the given array.
+     * If no element passes the predicate, returns -1.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the first index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the first index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int indexOf(int @Nonnull [] array, @Nonnull IndexedIntPredicate predicate) {
         for (int i = 0; i < array.length; i++) {
@@ -722,12 +728,12 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the first index of the element which can pass the specified predication (return true) at the given array.
-     * If none of the elements pass the predication, returns -1.
+     * Returns the first index of the element for which the specified predicate returns {@code true} in the given array.
+     * If no element passes the predicate, returns -1.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the first index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the first index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int indexOf(long @Nonnull [] array, @Nonnull IndexedLongPredicate predicate) {
         for (int i = 0; i < array.length; i++) {
@@ -740,12 +746,12 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the first index of the element which can pass the specified predication (return true) at the given array.
-     * Each element will be passed as {@code double}. If none of the elements pass the predication, returns -1.
+     * Returns the first index of the element for which the specified predicate returns {@code true} in the given array.
+     * Each element will be passed as {@code double}. If no element passes the predicate, returns -1.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the first index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the first index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int indexOf(float @Nonnull [] array, @Nonnull IndexedDoublePredicate predicate) {
         for (int i = 0; i < array.length; i++) {
@@ -758,12 +764,12 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the first index of the element which can pass the specified predication (return true) at the given array.
-     * If none of the elements pass the predication, returns -1.
+     * Returns the first index of the element for which the specified predicate returns {@code true} in the given array.
+     * If no element passes the predicate, returns -1.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the first index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the first index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int indexOf(double @Nonnull [] array, @Nonnull IndexedDoublePredicate predicate) {
         for (int i = 0; i < array.length; i++) {
@@ -949,15 +955,15 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the last index of the element which can pass the specified predication (return true) at the given array.
-     * If none of the elements pass the predication, returns -1.
+     * Returns the last index of the element for which the specified predicate returns {@code true} in the given array.
+     * If no element passes the predicate, returns -1.
      * <p>
      * It is the reverse order method of the {@link #indexOf(Object[], IndexedPredicate)}.
      *
      * @param array     the given array
-     * @param predicate the specified predication
+     * @param predicate the specified predicate
      * @param <T>       the type of elements
-     * @return the last index of the element which can pass the specified predication (return true) at the given array
+     * @return the last index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static <T> int lastIndexOf(T @Nonnull [] array, @Nonnull IndexedPredicate<T> predicate) {
         for (int i = array.length - 1; i >= 0; i--) {
@@ -969,15 +975,15 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the last index of the element which can pass the specified predication (return true) at the given array.
-     * If the element is {@code true}, the passed argument is 1, otherwise 0. If none of the elements pass the
-     * predication, returns -1.
+     * Returns the last index of the element for which the specified predicate returns {@code true} in the given array.
+     * If the element is {@code true}, the passed argument is 1, otherwise 0.
+     * If no element passes the predicate, returns -1.
      * <p>
      * It is the reverse order method of the {@link #indexOf(boolean[], IndexedIntPredicate)}.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the last index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the last index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int lastIndexOf(boolean @Nonnull [] array, @Nonnull IndexedIntPredicate predicate) {
         for (int i = array.length - 1; i >= 0; i--) {
@@ -990,14 +996,14 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the last index of the element which can pass the specified predication (return true) at the given array.
-     * Each element will be passed as {@code int}. If none of the elements pass the predication, returns -1.
+     * Returns the last index of the element for which the specified predicate returns {@code true} in the given array.
+     * Each element will be passed as {@code int}. If no element passes the predicate, returns -1.
      * <p>
      * It is the reverse order method of the {@link #indexOf(byte[], IndexedIntPredicate)}.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the last index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the last index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int lastIndexOf(byte @Nonnull [] array, @Nonnull IndexedIntPredicate predicate) {
         for (int i = array.length - 1; i >= 0; i--) {
@@ -1010,14 +1016,14 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the last index of the element which can pass the specified predication (return true) at the given array.
-     * Each element will be passed as {@code int}. If none of the elements pass the predication, returns -1.
+     * Returns the last index of the element for which the specified predicate returns {@code true} in the given array.
+     * Each element will be passed as {@code int}. If no element passes the predicate, returns -1.
      * <p>
      * It is the reverse order method of the {@link #indexOf(short[], IndexedIntPredicate)}.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the last index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the last index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int lastIndexOf(short @Nonnull [] array, @Nonnull IndexedIntPredicate predicate) {
         for (int i = array.length - 1; i >= 0; i--) {
@@ -1030,14 +1036,14 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the last index of the element which can pass the specified predication (return true) at the given array.
-     * Each element will be passed as {@code int}. If none of the elements pass the predication, returns -1.
+     * Returns the last index of the element for which the specified predicate returns {@code true} in the given array.
+     * Each element will be passed as {@code int}. If no element passes the predicate, returns -1.
      * <p>
      * It is the reverse order method of the {@link #indexOf(char[], IndexedIntPredicate)}.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the last index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the last index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int lastIndexOf(char @Nonnull [] array, @Nonnull IndexedIntPredicate predicate) {
         for (int i = array.length - 1; i >= 0; i--) {
@@ -1050,14 +1056,14 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the last index of the element which can pass the specified predication (return true) at the given array.
-     * If none of the elements pass the predication, returns -1.
+     * Returns the last index of the element for which the specified predicate returns {@code true} in the given array.
+     * If no element passes the predicate, returns -1.
      * <p>
      * It is the reverse order method of the {@link #indexOf(int[], IndexedIntPredicate)}.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the last index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the last index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int lastIndexOf(int @Nonnull [] array, @Nonnull IndexedIntPredicate predicate) {
         for (int i = array.length - 1; i >= 0; i--) {
@@ -1070,14 +1076,14 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the last index of the element which can pass the specified predication (return true) at the given array.
-     * If none of the elements pass the predication, returns -1.
+     * Returns the last index of the element for which the specified predicate returns {@code true} in the given array.
+     * If no element passes the predicate, returns -1.
      * <p>
      * It is the reverse order method of the {@link #indexOf(long[], IndexedLongPredicate)}.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the last index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the last index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int lastIndexOf(long @Nonnull [] array, @Nonnull IndexedLongPredicate predicate) {
         for (int i = array.length - 1; i >= 0; i--) {
@@ -1090,14 +1096,14 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the last index of the element which can pass the specified predication (return true) at the given array.
-     * Each element will be passed as {@code double}. If none of the elements pass the predication, returns -1.
+     * Returns the last index of the element for which the specified predicate returns {@code true} in the given array.
+     * Each element will be passed as {@code double}. If no element passes the predicate, returns -1.
      * <p>
      * It is the reverse order method of the {@link #indexOf(float[], IndexedDoublePredicate)}.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the last index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the last index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int lastIndexOf(float @Nonnull [] array, @Nonnull IndexedDoublePredicate predicate) {
         for (int i = array.length - 1; i >= 0; i--) {
@@ -1110,14 +1116,14 @@ public final class ArrayKit {
     }
 
     /**
-     * Returns the last index of the element which can pass the specified predication (return true) at the given array.
-     * If none of the elements pass the predication, returns -1.
+     * Returns the last index of the element for which the specified predicate returns {@code true} in the given array.
+     * If no element passes the predicate, returns -1.
      * <p>
      * It is the reverse order method of the {@link #indexOf(double[], IndexedDoublePredicate)}.
      *
      * @param array     the given array
-     * @param predicate the specified predication
-     * @return the last index of the element which can pass the specified predication (return true) at the given array
+     * @param predicate the specified predicate
+     * @return the last index of the element for which the specified predicate returns {@code true} in the given array
      */
     public static int lastIndexOf(double @Nonnull [] array, @Nonnull IndexedDoublePredicate predicate) {
         for (int i = array.length - 1; i >= 0; i--) {
@@ -1137,7 +1143,7 @@ public final class ArrayKit {
      * @return the given variable arguments as an array
      */
     @SafeVarargs
-    public static <T> T @Nonnull [] array(T @Nonnull @RetainedParam ... elements) {
+    public static <T> T @Nonnull [] array(T @Nonnull ... elements) {
         return elements;
     }
 
@@ -1247,21 +1253,9 @@ public final class ArrayKit {
      * and vice versa. The returned list is serializable and implements {@link RandomAccess}.
      *
      * @param array the given array
-     * @param <T>   the type of elements
      * @return a fixed-size list backed by the given array
      */
-    public static <T> @Nonnull List<T> asList(T @Nonnull @RetainedParam [] array) {
-        return Arrays.asList(array);
-    }
-
-    /**
-     * Returns a fixed-size list backed by the given array. Changes to the returned list "write through" to the array,
-     * and vice versa. The returned list is serializable and implements {@link RandomAccess}.
-     *
-     * @param array the given array
-     * @return a fixed-size list backed by the given array
-     */
-    public static @Nonnull List<@Nonnull Boolean> asList(boolean @Nonnull @RetainedParam [] array) {
+    public static @Nonnull List<@Nonnull Boolean> asList(boolean @Nonnull @RetainedParam ... array) {
         return ListBack.asList(array);
     }
 
@@ -1272,7 +1266,7 @@ public final class ArrayKit {
      * @param array the given array
      * @return a fixed-size list backed by the given array
      */
-    public static @Nonnull List<@Nonnull Byte> asList(byte @Nonnull @RetainedParam [] array) {
+    public static @Nonnull List<@Nonnull Byte> asList(byte @Nonnull @RetainedParam ... array) {
         return ListBack.asList(array);
     }
 
@@ -1283,7 +1277,7 @@ public final class ArrayKit {
      * @param array the given array
      * @return a fixed-size list backed by the given array
      */
-    public static @Nonnull List<@Nonnull Short> asList(short @Nonnull @RetainedParam [] array) {
+    public static @Nonnull List<@Nonnull Short> asList(short @Nonnull @RetainedParam ... array) {
         return ListBack.asList(array);
     }
 
@@ -1294,7 +1288,7 @@ public final class ArrayKit {
      * @param array the given array
      * @return a fixed-size list backed by the given array
      */
-    public static @Nonnull List<@Nonnull Character> asList(char @Nonnull @RetainedParam [] array) {
+    public static @Nonnull List<@Nonnull Character> asList(char @Nonnull @RetainedParam ... array) {
         return ListBack.asList(array);
     }
 
@@ -1305,7 +1299,7 @@ public final class ArrayKit {
      * @param array the given array
      * @return a fixed-size list backed by the given array
      */
-    public static @Nonnull List<@Nonnull Integer> asList(int @Nonnull @RetainedParam [] array) {
+    public static @Nonnull List<@Nonnull Integer> asList(int @Nonnull @RetainedParam ... array) {
         return ListBack.asList(array);
     }
 
@@ -1316,7 +1310,7 @@ public final class ArrayKit {
      * @param array the given array
      * @return a fixed-size list backed by the given array
      */
-    public static @Nonnull List<@Nonnull Long> asList(long @Nonnull @RetainedParam [] array) {
+    public static @Nonnull List<@Nonnull Long> asList(long @Nonnull @RetainedParam ... array) {
         return ListBack.asList(array);
     }
 
@@ -1327,7 +1321,7 @@ public final class ArrayKit {
      * @param array the given array
      * @return a fixed-size list backed by the given array
      */
-    public static @Nonnull List<@Nonnull Float> asList(float @Nonnull @RetainedParam [] array) {
+    public static @Nonnull List<@Nonnull Float> asList(float @Nonnull @RetainedParam ... array) {
         return ListBack.asList(array);
     }
 
@@ -1338,7 +1332,7 @@ public final class ArrayKit {
      * @param array the given array
      * @return a fixed-size list backed by the given array
      */
-    public static @Nonnull List<@Nonnull Double> asList(double @Nonnull @RetainedParam [] array) {
+    public static @Nonnull List<@Nonnull Double> asList(double @Nonnull @RetainedParam ... array) {
         return ListBack.asList(array);
     }
 

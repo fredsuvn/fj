@@ -1,141 +1,135 @@
 package tests.core.collect;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import space.sunqian.fj.collect.ArrayOps;
+
+import java.lang.reflect.Array;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class ArrayOpsTest {
 
-    @Test
-    public void testBooleanArrayOps() {
-        ArrayOps operator = ArrayOps.of(boolean[].class);
-        boolean[] array = new boolean[]{true};
-        assertEquals(true, operator.get(array, 0));
-        operator.set(array, 0, false);
-        assertEquals(false, operator.get(array, 0));
-        assertEquals(1, operator.length(array));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, -1));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, -1, false));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, 100));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, 100, false));
+    @ParameterizedTest
+    @MethodSource("arrayCases")
+    public void testGet(Object array, Object initial, Object newValue) {
+        ArrayOps ops = ArrayOps.of(array.getClass());
+        assertEquals(initial, ops.get(array, 0));
+    }
+
+    @ParameterizedTest
+    @MethodSource("arrayCases")
+    public void testSet(Object array, Object initial, Object newValue) {
+        ArrayOps ops = ArrayOps.of(array.getClass());
+        ops.set(array, 0, newValue);
+        assertEquals(newValue, Array.get(array, 0));
+    }
+
+    @ParameterizedTest
+    @MethodSource("lengthCases")
+    public void testLength(Object array, int expected) {
+        ArrayOps ops = ArrayOps.of(array.getClass());
+        assertEquals(expected, ops.length(array));
+    }
+
+    @ParameterizedTest
+    @MethodSource("outOfBoundsCases")
+    public void testGetRejectsOutOfBounds(Object array, int index) {
+        ArrayOps ops = ArrayOps.of(array.getClass());
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> ops.get(array, index));
+    }
+
+    @ParameterizedTest
+    @MethodSource("outOfBoundsCases")
+    public void testSetRejectsOutOfBounds(Object array, int index) {
+        ArrayOps ops = ArrayOps.of(array.getClass());
+        Object value = Array.get(array, 0);
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> ops.set(array, index, value));
     }
 
     @Test
-    public void testByteArrayOps() {
-        ArrayOps operator = ArrayOps.of(byte[].class);
-        byte[] array = new byte[]{6};
-        assertEquals((byte) 6, operator.get(array, 0));
-        operator.set(array, 0, (byte) 9);
-        assertEquals((byte) 9, operator.get(array, 0));
-        assertEquals(1, operator.length(array));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, -1));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, -1, (byte) 9));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, 100));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, 100, (byte) 9));
+    public void testRejectsMismatchedArrayType() {
+        ArrayOps ops = ArrayOps.of(int[].class);
+        long[] array = new long[1];
+        assertThrows(ClassCastException.class, () -> ops.length(array));
+        assertThrows(ClassCastException.class, () -> ops.get(array, 0));
+        assertThrows(ClassCastException.class, () -> ops.set(array, 0, 0L));
     }
 
     @Test
-    public void testShortArrayOps() {
-        ArrayOps operator = ArrayOps.of(short[].class);
-        short[] array = new short[]{6};
-        assertEquals((short) 6, operator.get(array, 0));
-        operator.set(array, 0, (short) 9);
-        assertEquals((short) 9, operator.get(array, 0));
-        assertEquals(1, operator.length(array));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, -1));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, -1, (short) 9));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, 100));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, 100, (short) 9));
+    public void testSetRejectsIncompatibleValue() {
+        assertThrows(ClassCastException.class, () -> ArrayOps.of(int[].class).set(new int[1], 0, "1"));
+        assertThrows(ArrayStoreException.class, () -> ArrayOps.of(String[].class).set(new String[1], 0, 1));
     }
 
-    @Test
-    public void testCharArrayOps() {
-        ArrayOps operator = ArrayOps.of(char[].class);
-        char[] array = new char[]{6};
-        assertEquals((char) 6, operator.get(array, 0));
-        operator.set(array, 0, (char) 9);
-        assertEquals((char) 9, operator.get(array, 0));
-        assertEquals(1, operator.length(array));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, -1));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, -1, (char) 9));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, 100));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, 100, (char) 9));
+    @ParameterizedTest
+    @MethodSource("invalidArrayTypes")
+    public void testOfRejectsNonArrayType(Class<?> arrayType) {
+        assertThrows(IllegalArgumentException.class, () -> ArrayOps.of(arrayType));
     }
 
-    @Test
-    public void testIntArrayOps() {
-        ArrayOps operator = ArrayOps.of(int[].class);
-        int[] array = new int[]{6};
-        assertEquals((int) 6, operator.get(array, 0));
-        operator.set(array, 0, (int) 9);
-        assertEquals((int) 9, operator.get(array, 0));
-        assertEquals(1, operator.length(array));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, -1));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, -1, (int) 9));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, 100));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, 100, (int) 9));
+    private static Stream<Arguments> arrayCases() {
+        return Stream.of(
+            Arguments.of(new boolean[]{true}, true, false),
+            Arguments.of(new byte[]{6}, (byte) 6, (byte) 9),
+            Arguments.of(new short[]{6}, (short) 6, (short) 9),
+            Arguments.of(new char[]{'a'}, 'a', 'b'),
+            Arguments.of(new int[]{6}, 6, 9),
+            Arguments.of(new long[]{6L}, 6L, 9L),
+            Arguments.of(new float[]{6.0f}, 6.0f, 9.0f),
+            Arguments.of(new double[]{6.0}, 6.0, 9.0),
+            Arguments.of(new Object[]{6}, 6, 9),
+            Arguments.of(new String[]{"a"}, "a", "b")
+        );
     }
 
-    @Test
-    public void testLongArrayOps() {
-        ArrayOps operator = ArrayOps.of(long[].class);
-        long[] array = new long[]{6};
-        assertEquals((long) 6, operator.get(array, 0));
-        operator.set(array, 0, (long) 9);
-        assertEquals((long) 9, operator.get(array, 0));
-        assertEquals(1, operator.length(array));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, -1));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, -1, (long) 9));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, 100));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, 100, (long) 9));
+    private static Stream<Arguments> lengthCases() {
+        return Stream.of(
+            Arguments.of(new boolean[]{true}, 1),
+            Arguments.of(new byte[]{6}, 1),
+            Arguments.of(new short[]{6}, 1),
+            Arguments.of(new char[]{'a'}, 1),
+            Arguments.of(new int[]{6}, 1),
+            Arguments.of(new long[]{6L}, 1),
+            Arguments.of(new float[]{6.0f}, 1),
+            Arguments.of(new double[]{6.0}, 1),
+            Arguments.of(new Object[]{6}, 1),
+            Arguments.of(new String[]{"a"}, 1),
+            Arguments.of(new int[0], 0),
+            Arguments.of(new Object[0], 0)
+        );
     }
 
-    @Test
-    public void testFloatArrayOps() {
-        ArrayOps operator = ArrayOps.of(float[].class);
-        float[] array = new float[]{6};
-        assertEquals((float) 6, operator.get(array, 0));
-        operator.set(array, 0, (float) 9);
-        assertEquals((float) 9, operator.get(array, 0));
-        assertEquals(1, operator.length(array));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, -1));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, -1, (float) 9));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, 100));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, 100, (float) 9));
+    private static Stream<Arguments> outOfBoundsCases() {
+        return Stream.of(
+            Arguments.of(new boolean[]{true}, -1),
+            Arguments.of(new boolean[]{true}, 1),
+            Arguments.of(new byte[]{6}, -1),
+            Arguments.of(new byte[]{6}, 1),
+            Arguments.of(new short[]{6}, -1),
+            Arguments.of(new short[]{6}, 1),
+            Arguments.of(new char[]{'a'}, -1),
+            Arguments.of(new char[]{'a'}, 1),
+            Arguments.of(new int[]{6}, -1),
+            Arguments.of(new int[]{6}, 1),
+            Arguments.of(new long[]{6L}, -1),
+            Arguments.of(new long[]{6L}, 1),
+            Arguments.of(new float[]{6.0f}, -1),
+            Arguments.of(new float[]{6.0f}, 1),
+            Arguments.of(new double[]{6.0}, -1),
+            Arguments.of(new double[]{6.0}, 1),
+            Arguments.of(new Object[]{6}, -1),
+            Arguments.of(new Object[]{6}, 1),
+            Arguments.of(new String[]{"a"}, -1),
+            Arguments.of(new String[]{"a"}, 1)
+        );
     }
 
-    @Test
-    public void testDoubleArrayOps() {
-        ArrayOps operator = ArrayOps.of(double[].class);
-        double[] array = new double[]{6};
-        assertEquals((double) 6, operator.get(array, 0));
-        operator.set(array, 0, (double) 9);
-        assertEquals((double) 9, operator.get(array, 0));
-        assertEquals(1, operator.length(array));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, -1));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, -1, (double) 9));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, 100));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, 100, (double) 9));
-    }
-
-    @Test
-    public void testObjectArrayOps() {
-        ArrayOps operator = ArrayOps.of(Object[].class);
-        Object[] array = new Object[]{6};
-        assertEquals((Object) 6, operator.get(array, 0));
-        operator.set(array, 0, (Object) 9);
-        assertEquals((Object) 9, operator.get(array, 0));
-        assertEquals(1, operator.length(array));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, -1));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, -1, (Object) 9));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.get(array, 100));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> operator.set(array, 100, (Object) 9));
-    }
-
-    @Test
-    public void testInvalidType() {
-        assertThrows(IllegalArgumentException.class, () -> ArrayOps.of(String.class));
+    private static Stream<Class<?>> invalidArrayTypes() {
+        return Stream.of(String.class, int.class);
     }
 }

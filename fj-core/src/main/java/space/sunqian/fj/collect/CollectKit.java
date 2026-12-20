@@ -3,6 +3,7 @@ package space.sunqian.fj.collect;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.OutParam;
+import space.sunqian.annotation.RetainedParam;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -12,7 +13,7 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * Utilities for collections and iterables.
+ * Utilities for collections, iterables, iterators and enumerations.
  *
  * @author sunqian
  */
@@ -52,7 +53,8 @@ public final class CollectKit {
      * Converts the given iterable into an array with the given component type.
      *
      * @param it            the given iterable
-     * @param componentType the type of elements
+     * @param componentType the component type of the returned array; must be a reference type compatible with the
+     *                      elements
      * @param <T>           the type of elements
      * @return the array
      */
@@ -61,8 +63,7 @@ public final class CollectKit {
             @SuppressWarnings("PatternVariableCanBeUsed")
             Collection<?> collection = (Collection<?>) it;
             T[] array = ArrayKit.newArray(componentType, collection.size());
-            collection.toArray(array);
-            return array;
+            return collection.toArray(array);
         }
         List<?> list = addAll(new ArrayList<>(), it);
         return toArray(list, componentType);
@@ -116,7 +117,9 @@ public final class CollectKit {
      * @param <T>         the type of elements
      * @return the given enumeration as an {@link Iterator}
      */
-    public static <T> @Nonnull Iterator<T> asIterator(@Nonnull Enumeration<? extends T> enumeration) {
+    public static <T> @Nonnull Iterator<T> asIterator(
+        @Nonnull @RetainedParam Enumeration<? extends T> enumeration
+    ) {
         return new Iterator<T>() {
             @Override
             public boolean hasNext() {
@@ -137,7 +140,9 @@ public final class CollectKit {
      * @param <T>      the type of elements
      * @return the given iterator as an {@link Enumeration}
      */
-    public static <T> @Nonnull Enumeration<T> asEnumeration(@Nonnull Iterator<? extends T> iterator) {
+    public static <T> @Nonnull Enumeration<T> asEnumeration(
+        @Nonnull @RetainedParam Iterator<? extends T> iterator
+    ) {
         return new Enumeration<T>() {
             @Override
             public boolean hasMoreElements() {
@@ -147,7 +152,6 @@ public final class CollectKit {
             @Override
             public T nextElement() {
                 return iterator.next();
-
             }
         };
     }

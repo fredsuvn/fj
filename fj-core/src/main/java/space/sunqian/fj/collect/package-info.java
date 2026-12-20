@@ -1,6 +1,6 @@
 /**
- * Utilities and types for arrays, collections and streams, such as array conversion, collection factories and array
- * slices.
+ * Utilities and types for arrays, collections and streams, such as array conversion, collection factories and
+ * array-backed list views.
  * <pre>{@code
  * Set<String> names = SetKit.toSet("a", "b");
  * }</pre>
@@ -17,24 +17,12 @@
  * Interfaces:
  * <ul>
  *     <li>{@link ArrayOps}: uniform element access to an array;</li>
- *     <li>{@link ArraySlice}: a view of an array;</li>
- *     <li>{@link ListGenerator}: creates a list with a given initial capacity;</li>
- *     <li>{@link SetGenerator}: creates a set with a given initial capacity;</li>
- *     <li>{@link MapGenerator}: creates a map with a given initial capacity.</li>
- * </ul>
- * Array slice implementations:
- * <ul>
- *     <li>{@link BooleanArraySlice}: for {@code boolean[]};</li>
- *     <li>{@link ByteArraySlice}: for {@code byte[]};</li>
- *     <li>{@link CharArraySlice}: for {@code char[]};</li>
- *     <li>{@link ShortArraySlice}: for {@code short[]};</li>
- *     <li>{@link IntArraySlice}: for {@code int[]};</li>
- *     <li>{@link LongArraySlice}: for {@code long[]};</li>
- *     <li>{@link FloatArraySlice}: for {@code float[]};</li>
- *     <li>{@link DoubleArraySlice}: for {@code double[]};</li>
- *     <li>{@link ObjectArraySlice}: for {@code T[]}.</li>
+ *     <li>{@link ListGenerator}: creates a list, using the given capacity where supported;</li>
+ *     <li>{@link SetGenerator}: creates a set, using the given capacity where supported;</li>
+ *     <li>{@link MapGenerator}: creates a map, using the given capacity where supported.</li>
  * </ul>
  *
  * @author sunqian
  */
 package space.sunqian.fj.collect;
+

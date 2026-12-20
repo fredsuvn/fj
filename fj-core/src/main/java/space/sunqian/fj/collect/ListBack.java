@@ -1,6 +1,7 @@
 package space.sunqian.fj.collect;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.Unmodifiable;
 
 import java.io.Serializable;
@@ -11,99 +12,99 @@ import java.util.RandomAccess;
 
 final class ListBack {
 
-    static @Nonnull List<Boolean> asList(boolean @Nonnull [] array) {
+    static @Nonnull List<@Nonnull Boolean> asList(boolean @Nonnull @RetainedParam [] array) {
         return new BooleanArrayList(array);
     }
 
-    static @Nonnull List<Byte> asList(byte @Nonnull [] array) {
+    static @Nonnull List<@Nonnull Byte> asList(byte @Nonnull @RetainedParam [] array) {
         return new ByteArrayList(array);
     }
 
-    static @Nonnull List<Short> asList(short @Nonnull [] array) {
+    static @Nonnull List<@Nonnull Short> asList(short @Nonnull @RetainedParam [] array) {
         return new ShortArrayList(array);
     }
 
-    static @Nonnull List<Character> asList(char @Nonnull [] array) {
+    static @Nonnull List<@Nonnull Character> asList(char @Nonnull @RetainedParam [] array) {
         return new CharArrayList(array);
     }
 
-    static @Nonnull List<Integer> asList(int @Nonnull [] array) {
+    static @Nonnull List<@Nonnull Integer> asList(int @Nonnull @RetainedParam [] array) {
         return new IntArrayList(array);
     }
 
-    static @Nonnull List<Long> asList(long @Nonnull [] array) {
+    static @Nonnull List<@Nonnull Long> asList(long @Nonnull @RetainedParam [] array) {
         return new LongArrayList(array);
     }
 
-    static @Nonnull List<Float> asList(float @Nonnull [] array) {
+    static @Nonnull List<@Nonnull Float> asList(float @Nonnull @RetainedParam [] array) {
         return new FloatArrayList(array);
     }
 
-    static @Nonnull List<Double> asList(double @Nonnull [] array) {
+    static @Nonnull List<@Nonnull Double> asList(double @Nonnull @RetainedParam [] array) {
         return new DoubleArrayList(array);
     }
 
-    static <T> @Nonnull @Unmodifiable List<T> unmodifiableList(T @Nonnull [] array) {
+    static <T> @Nonnull @Unmodifiable List<T> unmodifiableList(T @Nonnull @RetainedParam [] array) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new UnmodifiableList<>(array);
     }
 
-    static @Nonnull @Unmodifiable List<@Nonnull Boolean> unmodifiableList(boolean @Nonnull [] array) {
+    static @Nonnull @Unmodifiable List<@Nonnull Boolean> unmodifiableList(boolean @Nonnull @RetainedParam [] array) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new BooleanUnmodifiableList(array);
     }
 
-    static @Nonnull @Unmodifiable List<@Nonnull Byte> unmodifiableList(byte @Nonnull [] array) {
+    static @Nonnull @Unmodifiable List<@Nonnull Byte> unmodifiableList(byte @Nonnull @RetainedParam [] array) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new ByteUnmodifiableList(array);
     }
 
-    static @Nonnull @Unmodifiable List<@Nonnull Short> unmodifiableList(short @Nonnull [] array) {
+    static @Nonnull @Unmodifiable List<@Nonnull Short> unmodifiableList(short @Nonnull @RetainedParam [] array) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new ShortUnmodifiableList(array);
     }
 
-    static @Nonnull @Unmodifiable List<@Nonnull Character> unmodifiableList(char @Nonnull [] array) {
+    static @Nonnull @Unmodifiable List<@Nonnull Character> unmodifiableList(char @Nonnull @RetainedParam [] array) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new CharUnmodifiableList(array);
     }
 
-    static @Nonnull @Unmodifiable List<@Nonnull Integer> unmodifiableList(int @Nonnull [] array) {
+    static @Nonnull @Unmodifiable List<@Nonnull Integer> unmodifiableList(int @Nonnull @RetainedParam [] array) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new IntUnmodifiableList(array);
     }
 
-    static @Nonnull @Unmodifiable List<@Nonnull Long> unmodifiableList(long @Nonnull [] array) {
+    static @Nonnull @Unmodifiable List<@Nonnull Long> unmodifiableList(long @Nonnull @RetainedParam [] array) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new LongUnmodifiableList(array);
     }
 
-    static @Nonnull @Unmodifiable List<@Nonnull Float> unmodifiableList(float @Nonnull [] array) {
+    static @Nonnull @Unmodifiable List<@Nonnull Float> unmodifiableList(float @Nonnull @RetainedParam [] array) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new FloatUnmodifiableList(array);
     }
 
-    static @Nonnull @Unmodifiable List<@Nonnull Double> unmodifiableList(double @Nonnull [] array) {
+    static @Nonnull @Unmodifiable List<@Nonnull Double> unmodifiableList(double @Nonnull @RetainedParam [] array) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new DoubleUnmodifiableList(array);
     }
 
     @SafeVarargs
-    static <T> @Nonnull List<T> compositeList(@Nonnull List<T> @Nonnull ... lists) {
+    static <T> @Nonnull List<T> compositeList(@Nonnull List<T> @Nonnull @RetainedParam ... lists) {
         return new CompositeListOfArray<>(lists);
     }
 
-    static <T> @Nonnull List<T> compositeList(@Nonnull List<@Nonnull List<T>> lists) {
+    static <T> @Nonnull List<T> compositeList(@Nonnull @RetainedParam List<@Nonnull List<T>> lists) {
         return new CompositeListOfList<>(lists);
     }
 
     private static final class BooleanArrayList
-        extends AbstractList<Boolean> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Boolean> implements RandomAccess, Serializable {
 
-        private final boolean[] array;
+        private final boolean @Nonnull [] array;
 
-        private BooleanArrayList(boolean[] array) {
+        private BooleanArrayList(boolean @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Boolean get(int index) {
+        public @Nonnull Boolean get(int index) {
             return array[index];
         }
 
         @Override
-        public Boolean set(int index, Boolean element) {
+        public @Nonnull Boolean set(int index, @Nonnull Boolean element) {
             Boolean old = array[index];
             array[index] = element;
             return old;
@@ -116,21 +117,21 @@ final class ListBack {
     }
 
     private static final class ByteArrayList
-        extends AbstractList<Byte> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Byte> implements RandomAccess, Serializable {
 
-        private final byte[] array;
+        private final byte @Nonnull [] array;
 
-        private ByteArrayList(byte[] array) {
+        private ByteArrayList(byte @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Byte get(int index) {
+        public @Nonnull Byte get(int index) {
             return array[index];
         }
 
         @Override
-        public Byte set(int index, Byte element) {
+        public @Nonnull Byte set(int index, @Nonnull Byte element) {
             Byte old = array[index];
             array[index] = element;
             return old;
@@ -143,21 +144,21 @@ final class ListBack {
     }
 
     private static final class ShortArrayList
-        extends AbstractList<Short> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Short> implements RandomAccess, Serializable {
 
-        private final short[] array;
+        private final short @Nonnull [] array;
 
-        private ShortArrayList(short[] array) {
+        private ShortArrayList(short @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Short get(int index) {
+        public @Nonnull Short get(int index) {
             return array[index];
         }
 
         @Override
-        public Short set(int index, Short element) {
+        public @Nonnull Short set(int index, @Nonnull Short element) {
             short old = array[index];
             array[index] = element;
             return old;
@@ -170,21 +171,21 @@ final class ListBack {
     }
 
     private static final class CharArrayList
-        extends AbstractList<Character> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Character> implements RandomAccess, Serializable {
 
-        private final char[] array;
+        private final char @Nonnull [] array;
 
-        private CharArrayList(char[] array) {
+        private CharArrayList(char @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Character get(int index) {
+        public @Nonnull Character get(int index) {
             return array[index];
         }
 
         @Override
-        public Character set(int index, Character element) {
+        public @Nonnull Character set(int index, @Nonnull Character element) {
             Character old = array[index];
             array[index] = element;
             return old;
@@ -197,21 +198,21 @@ final class ListBack {
     }
 
     private static final class IntArrayList
-        extends AbstractList<Integer> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Integer> implements RandomAccess, Serializable {
 
-        private final int[] array;
+        private final int @Nonnull [] array;
 
-        private IntArrayList(int[] array) {
+        private IntArrayList(int @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Integer get(int index) {
+        public @Nonnull Integer get(int index) {
             return array[index];
         }
 
         @Override
-        public Integer set(int index, Integer element) {
+        public @Nonnull Integer set(int index, @Nonnull Integer element) {
             Integer old = array[index];
             array[index] = element;
             return old;
@@ -224,21 +225,21 @@ final class ListBack {
     }
 
     private static final class LongArrayList
-        extends AbstractList<Long> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Long> implements RandomAccess, Serializable {
 
-        private final long[] array;
+        private final long @Nonnull [] array;
 
-        private LongArrayList(long[] array) {
+        private LongArrayList(long @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Long get(int index) {
+        public @Nonnull Long get(int index) {
             return array[index];
         }
 
         @Override
-        public Long set(int index, Long element) {
+        public @Nonnull Long set(int index, @Nonnull Long element) {
             Long old = array[index];
             array[index] = element;
             return old;
@@ -251,21 +252,21 @@ final class ListBack {
     }
 
     private static final class FloatArrayList
-        extends AbstractList<Float> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Float> implements RandomAccess, Serializable {
 
-        private final float[] array;
+        private final float @Nonnull [] array;
 
-        private FloatArrayList(float[] array) {
+        private FloatArrayList(float @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Float get(int index) {
+        public @Nonnull Float get(int index) {
             return array[index];
         }
 
         @Override
-        public Float set(int index, Float element) {
+        public @Nonnull Float set(int index, @Nonnull Float element) {
             Float old = array[index];
             array[index] = element;
             return old;
@@ -278,21 +279,21 @@ final class ListBack {
     }
 
     private static final class DoubleArrayList
-        extends AbstractList<Double> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Double> implements RandomAccess, Serializable {
 
-        private final double[] array;
+        private final double @Nonnull [] array;
 
-        private DoubleArrayList(double[] array) {
+        private DoubleArrayList(double @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Double get(int index) {
+        public @Nonnull Double get(int index) {
             return array[index];
         }
 
         @Override
-        public Double set(int index, Double element) {
+        public @Nonnull Double set(int index, @Nonnull Double element) {
             Double old = array[index];
             array[index] = element;
             return old;
@@ -308,9 +309,9 @@ final class ListBack {
     private static final class UnmodifiableList<T>
         extends AbstractList<T> implements RandomAccess, Serializable {
 
-        private final T[] array;
+        private final T @Nonnull [] array;
 
-        private UnmodifiableList(T[] array) {
+        private UnmodifiableList(T @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
@@ -327,16 +328,16 @@ final class ListBack {
 
     @Unmodifiable
     private static final class BooleanUnmodifiableList
-        extends AbstractList<Boolean> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Boolean> implements RandomAccess, Serializable {
 
-        private final boolean[] array;
+        private final boolean @Nonnull [] array;
 
-        private BooleanUnmodifiableList(boolean[] array) {
+        private BooleanUnmodifiableList(boolean @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Boolean get(int index) {
+        public @Nonnull Boolean get(int index) {
             return array[index];
         }
 
@@ -348,16 +349,16 @@ final class ListBack {
 
     @Unmodifiable
     private static final class ByteUnmodifiableList
-        extends AbstractList<Byte> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Byte> implements RandomAccess, Serializable {
 
-        private final byte[] array;
+        private final byte @Nonnull [] array;
 
-        private ByteUnmodifiableList(byte[] array) {
+        private ByteUnmodifiableList(byte @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Byte get(int index) {
+        public @Nonnull Byte get(int index) {
             return array[index];
         }
 
@@ -369,16 +370,16 @@ final class ListBack {
 
     @Unmodifiable
     private static final class ShortUnmodifiableList
-        extends AbstractList<Short> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Short> implements RandomAccess, Serializable {
 
-        private final short[] array;
+        private final short @Nonnull [] array;
 
-        private ShortUnmodifiableList(short[] array) {
+        private ShortUnmodifiableList(short @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Short get(int index) {
+        public @Nonnull Short get(int index) {
             return array[index];
         }
 
@@ -390,16 +391,16 @@ final class ListBack {
 
     @Unmodifiable
     private static final class CharUnmodifiableList
-        extends AbstractList<Character> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Character> implements RandomAccess, Serializable {
 
-        private final char[] array;
+        private final char @Nonnull [] array;
 
-        private CharUnmodifiableList(char[] array) {
+        private CharUnmodifiableList(char @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Character get(int index) {
+        public @Nonnull Character get(int index) {
             return array[index];
         }
 
@@ -411,16 +412,16 @@ final class ListBack {
 
     @Unmodifiable
     private static final class IntUnmodifiableList
-        extends AbstractList<Integer> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Integer> implements RandomAccess, Serializable {
 
-        private final int[] array;
+        private final int @Nonnull [] array;
 
-        private IntUnmodifiableList(int[] array) {
+        private IntUnmodifiableList(int @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Integer get(int index) {
+        public @Nonnull Integer get(int index) {
             return array[index];
         }
 
@@ -432,16 +433,16 @@ final class ListBack {
 
     @Unmodifiable
     private static final class LongUnmodifiableList
-        extends AbstractList<Long> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Long> implements RandomAccess, Serializable {
 
-        private final long[] array;
+        private final long @Nonnull [] array;
 
-        private LongUnmodifiableList(long[] array) {
+        private LongUnmodifiableList(long @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Long get(int index) {
+        public @Nonnull Long get(int index) {
             return array[index];
         }
 
@@ -453,16 +454,16 @@ final class ListBack {
 
     @Unmodifiable
     private static final class FloatUnmodifiableList
-        extends AbstractList<Float> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Float> implements RandomAccess, Serializable {
 
-        private final float[] array;
+        private final float @Nonnull [] array;
 
-        private FloatUnmodifiableList(float[] array) {
+        private FloatUnmodifiableList(float @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Float get(int index) {
+        public @Nonnull Float get(int index) {
             return array[index];
         }
 
@@ -474,16 +475,16 @@ final class ListBack {
 
     @Unmodifiable
     private static final class DoubleUnmodifiableList
-        extends AbstractList<Double> implements RandomAccess, Serializable {
+        extends AbstractList<@Nonnull Double> implements RandomAccess, Serializable {
 
-        private final double[] array;
+        private final double @Nonnull [] array;
 
-        private DoubleUnmodifiableList(double[] array) {
+        private DoubleUnmodifiableList(double @Nonnull @RetainedParam [] array) {
             this.array = array;
         }
 
         @Override
-        public Double get(int index) {
+        public @Nonnull Double get(int index) {
             return array[index];
         }
 
@@ -498,7 +499,7 @@ final class ListBack {
 
         private final @Nonnull List<T> @Nonnull [] lists;
 
-        private CompositeListOfArray(@Nonnull List<T> @Nonnull [] lists) {
+        private CompositeListOfArray(@Nonnull List<T> @Nonnull @RetainedParam [] lists) {
             this.lists = lists;
         }
 
@@ -546,7 +547,7 @@ final class ListBack {
 
         private final @Nonnull List<@Nonnull List<T>> lists;
 
-        private CompositeListOfList(@Nonnull List<@Nonnull List<T>> lists) {
+        private CompositeListOfList(@Nonnull @RetainedParam List<@Nonnull List<T>> lists) {
             this.lists = lists;
         }
 
