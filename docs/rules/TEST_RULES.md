@@ -37,15 +37,9 @@ public class FooTest {
 ### 1.2 One behavior per test
 
 Normally one test method verifies one behavior. A method that covers unrelated behaviors is split into one method per
-behavior. Several inputs for that behavior go to a `@ParameterizedTest`; simple cases or scenario variants that do not
-share one data shape go into a `{ ... }` block, each labeled by a comment, which may be a line comment or a
-`/* ... */` block when one line is not enough. Prefer these blocks over several small `@Test` methods: the number of
-test methods reflects distinct behaviors or substantially different scenarios, not the number of cases. A case whose
-behavior or scenario differs substantially from the others gets its own test method even when the case itself is
-simple. Test methods are named `testXxx`, and related tests may be grouped in a `@Nested` class. A test class has at
-least one `@Test` or `@ParameterizedTest` method, directly or in a `@Nested` class. `@Nested` groups several small
-and simple units that each need only a few short tests; a class whose behavior is non-trivial (many operations, long
-tests) gets its own test class instead of being nested in another test class.
+behavior; a different behavior gets its own test method even when it is equally simple. Several inputs for the same
+behavior go to a `@ParameterizedTest`, with the input and the expected result (or the predicate to check) passed as
+parameters.
 
 ```java
 @ParameterizedTest
@@ -59,38 +53,77 @@ private static Stream<String> names() {
 }
 ```
 
-Simple cases that verify the same behavior share one test method; a different behavior gets its own method even when it
-is equally simple.
+Similar behaviors that have the same check shape are isomorphic checks: for example, different predicates that classify
+a cause type are tested by one `@ParameterizedTest` that passes the cause together with the corresponding predicate or
+expected value, instead of writing one test method per predicate.
+
+```java
+@ParameterizedTest
+@MethodSource("causePredicates")
+public void testIsCausedBy(
+    Throwable cause, Predicate<WaitException> predicate, boolean expected
+) {
+    assertEquals(expected, predicate.test(new WaitException(cause)));
+}
+
+private static Stream<Arguments> causePredicates() {
+    return Stream.of(
+        arguments(
+            new CancellationException(),
+            (Predicate<WaitException>) WaitException::isCausedByCancellation,
+            true
+        ),
+        arguments(
+            new ExecutionException(new RuntimeException()),
+            (Predicate<WaitException>) WaitException::isCausedByExecution,
+            true
+        ),
+        arguments(
+            new InterruptedException(),
+            (Predicate<WaitException>) WaitException::isCausedByInterruption,
+            true
+        ),
+        arguments(
+            new TimeoutException(),
+            (Predicate<WaitException>) WaitException::isCausedByTimeout,
+            true
+        ),
+        arguments(
+            new RuntimeException(),
+            (Predicate<WaitException>) WaitException::isCausedByTimeout,
+            false
+        )
+    );
+}
+```
+
+A `{ ... }` block may group related setup or assertions of one scenario inside a test method, labeled by a comment, but
+it does not replace separate test methods for different behaviors or a `@ParameterizedTest` for multiple inputs.
 
 ```java
 public class FooTest {
 
     @Test
-    public void testName() {
+    public void testCopy() {
+        Foo source = Foo.of("value");
+        Foo copy = source.copy();
         {
-            // empty name
-            assertEquals("", Foo.of("").name());
+            // the copy has the same name as the source
+            assertEquals(source.name(), copy.name());
         }
         {
-            /*
-             * A name with spaces: the spaces are kept as they are,
-             * not trimmed or collapsed.
-             */
-            assertEquals("a b", Foo.of("a b").name());
+            // the copy is independent of the source
+            copy.setName("changed");
+            assertEquals("value", source.name());
         }
-        {
-            // a name with leading and trailing spaces: they are preserved
-            assertEquals(" a ", Foo.of(" a ").name());
-        }
-    }
-
-    @Test
-    public void testNull() {
-        // rejecting null is a different behavior, so it gets its own method
-        assertThrows(NullPointerException.class, () -> Foo.of(null));
     }
 }
 ```
+
+Test methods are named `testXxx`, and related tests may be grouped in a `@Nested` class. A test class has at least one
+`@Test` or `@ParameterizedTest` method, directly or in a `@Nested` class. `@Nested` groups several small and simple
+units that each need only a few short tests; a class whose behavior is non-trivial (many operations, long tests) gets
+its own test class instead of being nested in another test class.
 
 ```java
 public class FooBarTest {
