@@ -38,13 +38,19 @@ public final class FooKit {
 
 ### 1.3 Interfaces and implementations
 
-Expose an interface. Put its implementations in a package-private `XxxBack` class as static factories with private
-implementation classes, put code related to the interface that is not public in `XxxBack` (Java 8 does not allow
-private members in interfaces), and put shared skeleton code in an `AbstractXxx` class. Static factory methods on the
-interface delegate directly to `XxxBack`; the interface carries no creation logic of its own. A very simple
-implementation, such as a method reference or a single lambda expression, may be returned directly from the factory
-without a `XxxBack` class. A non-public `AbstractXxx` class used for internal implementation does not need to be
-declared in a separate file; it may be declared inside `XxxBack`.
+Expose an interface. For an interface `Xxx`, put its implementations in a package-private `XxxBack` class as static
+factories with private implementation classes, and put code related to the interface that is not public in
+`XxxBack`. This placement is required because a Java 8 interface cannot contain private members or implementation
+classes; the `Back` suffix is used consistently for these interface-backing classes so they are easy to identify and
+manage. Static factory methods on the interface delegate directly to `XxxBack`; the interface carries no creation
+logic of its own. Put shared skeleton code in an `AbstractXxx` class. A very simple implementation, such as a method
+reference or a single lambda expression, may be returned directly from the factory without a `XxxBack` class. A
+non-public `AbstractXxx` class used for internal implementation does not need to be declared in a separate file; it
+may be declared inside `XxxBack`.
+
+Internal implementation groups that are not the backing implementation of an interface are not required to use the
+`Back` suffix. Name them after what they are, such as `XxxImpls` for a group of implementations or `XxxAdapters` for
+a group of adapters.
 
 ```java
 public interface Foo {
@@ -97,6 +103,20 @@ public interface Foo<K, V> {
     }
 
     V get(K key, Function<? super K, ? extends V> loader);
+}
+```
+
+A standalone internal implementation group is named after its role rather than with the `Back` suffix:
+
+```java
+final class FooImpls {
+
+    static @Nonnull FooInputStream from(@Nonnull byte[] data) {
+        return new ByteArrayFooInputStream(data);
+    }
+
+    private FooImpls() {
+    }
 }
 ```
 
