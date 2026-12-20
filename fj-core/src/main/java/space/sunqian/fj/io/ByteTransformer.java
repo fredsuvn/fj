@@ -15,23 +15,23 @@ public interface ByteTransformer {
 
     /**
      * Returns a {@link ByteTransformer} wrapper that wraps the given transformer to ensure that the size of the data
-     * passed to it is a specified fixed size.
+     * passed to it is a specified fixed block size.
      * <p>
-     * The wrapper splits the input data into blocks of a specified fixed size and sequentially passes each block to the
-     * given transformer. If any remaining data is insufficient to form a full block, it will be buffered and prepended
-     * to the next input data in subsequent invocations. The combined data will be processed with the same
-     * block-splitting logic.
+     * The wrapper splits the input data into blocks of a specified fixed block size and sequentially passes each
+     * block to the given transformer. If any remaining data is insufficient to form a full block, it will be
+     * buffered and prepended to the next input data in subsequent invocations. The combined data will be processed
+     * with the same block-splitting logic.
      * <p>
      * Specifically, if the {@code end} flag is {@code true}, even if the remaining data is insufficient to form a full
      * block, it will still be passed to the given transformer.
      *
      * @param transformer the given transformer
-     * @param size        the specified fixed size, must {@code > 0}
+     * @param size        the specified fixed block size, must {@code > 0}
      * @return a {@link ByteTransformer} wrapper that wraps the given transformer to ensure that the size of the data
-     * passed to it is a specified fixed size
-     * @throws IllegalArgumentException if the specified fixed size {@code <= 0}
+     * passed to it is a specified fixed block size
+     * @throws IllegalArgumentException if the specified fixed block size {@code <= 0}
      */
-    static @Nonnull ByteTransformer withFixedSize(
+    static @Nonnull ByteTransformer withFixedBlockSize(
         @Nonnull ByteTransformer transformer, int size
     ) throws IllegalArgumentException {
         IOChecker.checkSize(size);
@@ -40,24 +40,24 @@ public interface ByteTransformer {
 
     /**
      * Returns a {@link ByteTransformer} wrapper that wraps the given transformer to ensure that the size of the data
-     * passed to it is a multiple of the specified size. The multiple is calculated as the largest multiple of the
-     * specified size not exceeding the input length.
+     * passed to it is a multiple of the specified block size. The multiple is calculated as the largest multiple of
+     * the specified block size not exceeding the input length.
      * <p>
      * The wrapper truncates the input data to the calculated multiple length, and passes the truncated data to the
-     * given transformer. If any residual data remains after truncation (shorter than the specified size), it will be
-     * buffered and prepended to the next input data in subsequent invocations. The combined data will be processed with
-     * the same truncation logic.
+     * given transformer. If any residual data remains after truncation (shorter than the specified block size), it
+     * will be buffered and prepended to the next input data in subsequent invocations. The combined data will be
+     * processed with the same truncation logic.
      * <p>
      * Specifically, if the {@code end} flag is {@code true}, even if the residual data is shorter than the specified
-     * size, it will still be passed to the given transformer.
+     * block size, it will still be passed to the given transformer.
      *
      * @param transformer the given transformer
-     * @param size        the specified size, must {@code > 0}
+     * @param size        the specified block size, must {@code > 0}
      * @return a {@link ByteTransformer} wrapper that wraps the given transformer to ensure that the size of the data
-     * passed to it is a multiple of the specified size
-     * @throws IllegalArgumentException if the specified size {@code <= 0}
+     * passed to it is a multiple of the specified block size
+     * @throws IllegalArgumentException if the specified block size {@code <= 0}
      */
-    static @Nonnull ByteTransformer withMultipleSize(
+    static @Nonnull ByteTransformer withMultipleOfBlockSize(
         @Nonnull ByteTransformer transformer, int size
     ) throws IllegalArgumentException {
         IOChecker.checkSize(size);
@@ -76,17 +76,17 @@ public interface ByteTransformer {
      * @param transformer the given transformer
      * @return a {@link ByteTransformer} wrapper that wraps the given transformer to support buffering unconsumed data
      */
-    static @Nonnull ByteTransformer withBuffered(@Nonnull ByteTransformer transformer) {
+    static @Nonnull ByteTransformer withRemainingBuffered(@Nonnull ByteTransformer transformer) {
         return new ByteProcessorBack.BufferedHandler(transformer);
     }
 
     /**
-     * Returns an empty {@link ByteTransformer} which does nothing but only returns the input data directly.
+     * Returns an identity {@link ByteTransformer} which does nothing but only returns the input data directly.
      *
-     * @return an empty {@link ByteTransformer} which does nothing but only returns the input data directly
+     * @return an identity {@link ByteTransformer} which does nothing but only returns the input data directly
      */
-    static @Nonnull ByteTransformer empty() {
-        return ByteProcessorBack.EmptyHandler.INST;
+    static @Nonnull ByteTransformer identity() {
+        return ByteProcessorBack.IdentityHandler.INST;
     }
 
     /**

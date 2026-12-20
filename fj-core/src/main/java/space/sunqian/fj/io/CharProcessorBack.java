@@ -496,7 +496,7 @@ final class CharProcessorBack implements CharProcessor {
         }
     }
 
-    enum EmptyHandler implements CharTransformer {
+    enum IdentityHandler implements CharTransformer {
 
         INST;
 

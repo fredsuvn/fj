@@ -344,9 +344,9 @@ public class ByteProcessorTest {
             err.nextOp(ScriptedOp.ioException(), 99);
             ByteInput reader = ByteInput.from(err);
             assertThrows(IOException.class, () ->
-                ByteProcessor.from(reader).transformer(ByteTransformer.empty()).asInputStream().read());
+                ByteProcessor.from(reader).transformer(ByteTransformer.identity()).asInputStream().read());
             assertThrows(IOException.class, () ->
-                ByteProcessor.from(reader).transformer(ByteTransformer.empty()).asInputStream().close());
+                ByteProcessor.from(reader).transformer(ByteTransformer.identity()).asInputStream().close());
         }
     }
 
@@ -418,20 +418,20 @@ public class ByteProcessorTest {
             // for empty
             assertArrayEquals(
                 IOKit.read(ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.empty())
+                    .transformer(ByteTransformer.identity())
                     .asInputStream()),
                 data.length == 0 ? null : data
             );
             IOImplsTest.testInputStream(
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.empty())
+                    .transformer(ByteTransformer.identity())
                     .asInputStream(),
                 data,
                 false, true, false
             );
             IOImplsTest.testInputStream(
                 ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(ByteTransformer.empty())
+                    .transformer(ByteTransformer.identity())
                     .asInputStream(),
                 limitedData,
                 false, true, false
@@ -440,7 +440,7 @@ public class ByteProcessorTest {
         {
             // one by one
             InputStream in = ByteProcessor.from(data).readBlockSize(readBlockSize)
-                .transformer(ByteTransformer.empty())
+                .transformer(ByteTransformer.identity())
                 .asInputStream();
             BytesBuilder builder = new BytesBuilder();
             while (true) {
@@ -497,7 +497,7 @@ public class ByteProcessorTest {
     }
 
     private ByteTransformer timesTransformer(int readBlockSize, Var<Integer> endCount) {
-        return ByteTransformer.withFixedSize((d, e) -> {
+        return ByteTransformer.withFixedBlockSize((d, e) -> {
             if (e) {
                 incrementAndGet(endCount);
             }
@@ -543,16 +543,16 @@ public class ByteProcessorTest {
             // exception
             assertThrows(IllegalArgumentException.class, () ->
                 ByteProcessor.from(new byte[0])
-                    .transformer(ByteTransformer.withFixedSize(ByteTransformer.empty(), -1)));
+                    .transformer(ByteTransformer.withFixedBlockSize(ByteTransformer.identity(), -1)));
             assertThrows(IllegalArgumentException.class, () ->
                 ByteProcessor.from(new byte[0])
-                    .transformer(ByteTransformer.withFixedSize(ByteTransformer.empty(), 0)));
+                    .transformer(ByteTransformer.withFixedBlockSize(ByteTransformer.identity(), 0)));
             assertThrows(IllegalArgumentException.class, () ->
                 ByteProcessor.from(new byte[0])
-                    .transformer(ByteTransformer.withMultipleSize(ByteTransformer.empty(), -1)));
+                    .transformer(ByteTransformer.withMultipleOfBlockSize(ByteTransformer.identity(), -1)));
             assertThrows(IllegalArgumentException.class, () ->
                 ByteProcessor.from(new byte[0])
-                    .transformer(ByteTransformer.withMultipleSize(ByteTransformer.empty(), 0)));
+                    .transformer(ByteTransformer.withMultipleOfBlockSize(ByteTransformer.identity(), 0)));
         }
     }
 
@@ -564,7 +564,7 @@ public class ByteProcessorTest {
             // FixedSizeHandler
             assertEquals(
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withFixedSize((d, e) -> {
+                    .transformer(ByteTransformer.withFixedBlockSize((d, e) -> {
                         if (e) {
                             incrementAndGet(endCount);
                         } else {
@@ -584,7 +584,7 @@ public class ByteProcessorTest {
             // MultipleSizeHandler
             assertEquals(
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withMultipleSize((d, e) -> {
+                    .transformer(ByteTransformer.withMultipleOfBlockSize((d, e) -> {
                         if (e) {
                             incrementAndGet(endCount);
                         } else {
@@ -621,7 +621,7 @@ public class ByteProcessorTest {
             // BufferedHandler
             assertEquals(
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withBuffered((d, e) -> {
+                    .transformer(ByteTransformer.withRemainingBuffered((d, e) -> {
                         if (e) {
                             incrementAndGet(endCount);
                             return d;
@@ -658,7 +658,7 @@ public class ByteProcessorTest {
             // toArray
             assertArrayEquals(
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withBuffered((d, e) -> {
+                    .transformer(ByteTransformer.withRemainingBuffered((d, e) -> {
                         if (e) {
                             incrementAndGet(endCount);
                             return d;
@@ -675,7 +675,7 @@ public class ByteProcessorTest {
             // toByteBuffer
             assertEquals(
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withBuffered((d, e) -> {
+                    .transformer(ByteTransformer.withRemainingBuffered((d, e) -> {
                         if (e) {
                             incrementAndGet(endCount);
                             return d;
@@ -697,7 +697,7 @@ public class ByteProcessorTest {
             // asString
             assertEquals(
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withBuffered((d, e) -> {
+                    .transformer(ByteTransformer.withRemainingBuffered((d, e) -> {
                         if (e) {
                             incrementAndGet(endCount);
                             return d;
@@ -711,7 +711,7 @@ public class ByteProcessorTest {
             endCount.set(0);
             assertEquals(
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withBuffered((d, e) -> {
+                    .transformer(ByteTransformer.withRemainingBuffered((d, e) -> {
                         if (e) {
                             incrementAndGet(endCount);
                             return d;
@@ -728,7 +728,7 @@ public class ByteProcessorTest {
             // toEncoder
             assertEquals(
                 ByteProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(ByteTransformer.withBuffered((d, e) -> {
+                    .transformer(ByteTransformer.withRemainingBuffered((d, e) -> {
                         if (e) {
                             incrementAndGet(endCount);
                             return d;

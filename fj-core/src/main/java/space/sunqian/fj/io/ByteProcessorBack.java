@@ -520,7 +520,7 @@ final class ByteProcessorBack implements ByteProcessor {
         }
     }
 
-    enum EmptyHandler implements ByteTransformer {
+    enum IdentityHandler implements ByteTransformer {
 
         INST;
 

@@ -20,7 +20,7 @@ public final class DigestKit {
      * the {@code end} is {@code true}, the transformer returns {@code null}.
      * <p>
      * If the digest requires a specified input length, try using {@link ByteProcessor#readBlockSize(int)} or
-     * {@link ByteTransformer#withFixedSize(ByteTransformer, int)} to configure it.
+     * {@link ByteTransformer#withFixedBlockSize(ByteTransformer, int)} to configure it.
      *
      * @param digest the specified {@link MessageDigest}, should be initialized
      * @return a new {@link ByteTransformer} instance for the specified {@link MessageDigest}

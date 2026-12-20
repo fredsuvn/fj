@@ -301,9 +301,9 @@ public class CharProcessorTest {
             err.nextOp(ScriptedOp.ioException(), 99);
             CharInput reader = CharInput.from(err);
             assertThrows(IOException.class, () ->
-                CharProcessor.from(reader).transformer(CharTransformer.empty()).asReader().read());
+                CharProcessor.from(reader).transformer(CharTransformer.identity()).asReader().read());
             assertThrows(IOException.class, () ->
-                CharProcessor.from(reader).transformer(CharTransformer.empty()).asReader().close());
+                CharProcessor.from(reader).transformer(CharTransformer.identity()).asReader().close());
         }
     }
 
@@ -375,20 +375,20 @@ public class CharProcessorTest {
             // for empty
             assertArrayEquals(
                 IOKit.read(CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.empty())
+                    .transformer(CharTransformer.identity())
                     .asReader()),
                 data.length == 0 ? null : data
             );
             IOImplsTest.testReader(
                 CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.empty())
+                    .transformer(CharTransformer.identity())
                     .asReader(),
                 data,
                 false, true, false
             );
             IOImplsTest.testReader(
                 CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
-                    .transformer(CharTransformer.empty())
+                    .transformer(CharTransformer.identity())
                     .asReader(),
                 limitedData,
                 false, true, false
@@ -397,7 +397,7 @@ public class CharProcessorTest {
         {
             // one by one
             Reader in = CharProcessor.from(data).readBlockSize(readBlockSize)
-                .transformer(CharTransformer.empty())
+                .transformer(CharTransformer.identity())
                 .asReader();
             CharArrayWriter builder = new CharArrayWriter();
             while (true) {
@@ -454,7 +454,7 @@ public class CharProcessorTest {
     }
 
     private CharTransformer timesTransformer(int readBlockSize, Var<Integer> endCount) {
-        return CharTransformer.withFixedSize((d, e) -> {
+        return CharTransformer.withFixedBlockSize((d, e) -> {
             if (e) {
                 incrementAndGet(endCount);
             }
@@ -500,16 +500,16 @@ public class CharProcessorTest {
             // exception
             assertThrows(IllegalArgumentException.class, () ->
                 CharProcessor.from(new char[0])
-                    .transformer(CharTransformer.withFixedSize(CharTransformer.empty(), -1)));
+                    .transformer(CharTransformer.withFixedBlockSize(CharTransformer.identity(), -1)));
             assertThrows(IllegalArgumentException.class, () ->
                 CharProcessor.from(new char[0])
-                    .transformer(CharTransformer.withFixedSize(CharTransformer.empty(), 0)));
+                    .transformer(CharTransformer.withFixedBlockSize(CharTransformer.identity(), 0)));
             assertThrows(IllegalArgumentException.class, () ->
                 CharProcessor.from(new char[0])
-                    .transformer(CharTransformer.withMultipleSize(CharTransformer.empty(), -1)));
+                    .transformer(CharTransformer.withMultipleOfBlockSize(CharTransformer.identity(), -1)));
             assertThrows(IllegalArgumentException.class, () ->
                 CharProcessor.from(new char[0])
-                    .transformer(CharTransformer.withMultipleSize(CharTransformer.empty(), 0)));
+                    .transformer(CharTransformer.withMultipleOfBlockSize(CharTransformer.identity(), 0)));
         }
     }
 
@@ -521,7 +521,7 @@ public class CharProcessorTest {
             // FixedSizeHandler
             assertEquals(
                 CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.withFixedSize((d, e) -> {
+                    .transformer(CharTransformer.withFixedBlockSize((d, e) -> {
                         if (e) {
                             incrementAndGet(endCount);
                         } else {
@@ -541,7 +541,7 @@ public class CharProcessorTest {
             // MultipleSizeHandler
             assertEquals(
                 CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.withMultipleSize((d, e) -> {
+                    .transformer(CharTransformer.withMultipleOfBlockSize((d, e) -> {
                         if (e) {
                             incrementAndGet(endCount);
                         } else {
@@ -578,7 +578,7 @@ public class CharProcessorTest {
             // BufferedHandler
             assertEquals(
                 CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.withBuffered((d, e) -> {
+                    .transformer(CharTransformer.withRemainingBuffered((d, e) -> {
                         if (e) {
                             incrementAndGet(endCount);
                             return d;
@@ -614,7 +614,7 @@ public class CharProcessorTest {
             // toArray
             assertArrayEquals(
                 CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.withBuffered((d, e) -> {
+                    .transformer(CharTransformer.withRemainingBuffered((d, e) -> {
                         if (e) {
                             incrementAndGet(endCount);
                             return d;
@@ -631,7 +631,7 @@ public class CharProcessorTest {
             // to buffer
             assertEquals(
                 CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.withBuffered((d, e) -> {
+                    .transformer(CharTransformer.withRemainingBuffered((d, e) -> {
                         if (e) {
                             incrementAndGet(endCount);
                             return d;
@@ -648,7 +648,7 @@ public class CharProcessorTest {
             // to string
             assertEquals(
                 CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.withBuffered((d, e) -> {
+                    .transformer(CharTransformer.withRemainingBuffered((d, e) -> {
                         if (e) {
                             incrementAndGet(endCount);
                             return d;
@@ -665,7 +665,7 @@ public class CharProcessorTest {
             // toEncoder
             assertEquals(
                 CharProcessor.from(data).readBlockSize(readBlockSize)
-                    .transformer(CharTransformer.withBuffered((d, e) -> {
+                    .transformer(CharTransformer.withRemainingBuffered((d, e) -> {
                         if (e) {
                             incrementAndGet(endCount);
                             return d;

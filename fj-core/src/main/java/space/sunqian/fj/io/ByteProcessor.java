@@ -155,12 +155,12 @@ public interface ByteProcessor {
      * may be reflected in the data source.
      * <p>
      * Normally, for the data block passed to the transformer, the unconsumed portion is ignored by the processor and
-     * will not be prepended to the next passed block. Use {@link ByteTransformer#withBuffered(ByteTransformer)} if it
-     * is needed.
+     * will not be prepended to the next passed block. Use
+     * {@link ByteTransformer#withRemainingBuffered(ByteTransformer)} if it is needed.
      * <p>
      * This is an optional setting method. {@link ByteProcessor} also provides some specific transformer wrappers such
-     * as: {@link ByteTransformer#withFixedSize(ByteTransformer, int)} and
-     * {@link ByteTransformer#withMultipleSize(ByteTransformer, int)}.
+     * as: {@link ByteTransformer#withFixedBlockSize(ByteTransformer, int)} and
+     * {@link ByteTransformer#withMultipleOfBlockSize(ByteTransformer, int)}.
      *
      * @param transformer the given transformer
      * @return this

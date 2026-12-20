@@ -177,12 +177,12 @@ public interface CharProcessor {
      * may be reflected in the data source.
      * <p>
      * Normally, for the data block passed to the transformer, the unconsumed portion is ignored by the processor and
-     * will not be prepended to the next passed block. Use {@link CharTransformer#withBuffered(CharTransformer)} if it
-     * is needed.
+     * will not be prepended to the next passed block. Use
+     * {@link CharTransformer#withRemainingBuffered(CharTransformer)} if it is needed.
      * <p>
      * This is an optional setting method. {@link CharProcessor} also provides some specific transformer wrappers such
-     * as: {@link CharTransformer#withFixedSize(CharTransformer, int)} and
-     * {@link CharTransformer#withMultipleSize(CharTransformer, int)}.
+     * as: {@link CharTransformer#withFixedBlockSize(CharTransformer, int)} and
+     * {@link CharTransformer#withMultipleOfBlockSize(CharTransformer, int)}.
      *
      * @param transformer the given transformer
      * @return this

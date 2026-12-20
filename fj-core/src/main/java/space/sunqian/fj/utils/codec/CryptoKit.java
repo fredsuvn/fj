@@ -22,7 +22,7 @@ public final class CryptoKit {
      * processed as a stream.
      * <p>
      * If the cipher requires a specified input length, try using {@link ByteProcessor#readBlockSize(int)} or
-     * {@link ByteTransformer#withFixedSize(ByteTransformer, int)} to configure it.
+     * {@link ByteTransformer#withFixedBlockSize(ByteTransformer, int)} to configure it.
      *
      * @param cipher the specified {@link Cipher}, should be initialized
      * @return a new {@link ByteTransformer} instance for the specified {@link Cipher}
@@ -50,7 +50,7 @@ public final class CryptoKit {
      * {@code true}, the transformer returns {@code null}.
      * <p>
      * If the digest requires a specified input length, try using {@link ByteProcessor#readBlockSize(int)} or
-     * {@link ByteTransformer#withFixedSize(ByteTransformer, int)} to configure it.
+     * {@link ByteTransformer#withFixedBlockSize(ByteTransformer, int)} to configure it.
      *
      * @param mac the specified {@link Mac}, should be initialized
      * @return a new {@link ByteTransformer} instance for the specified {@link Mac}
