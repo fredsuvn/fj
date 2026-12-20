@@ -1015,7 +1015,7 @@ public final class Fj {
      * @see ArrayKit
      */
     @SafeVarargs
-    public static <T> T @Nonnull [] array(T @Nonnull @RetainedParam ... elements) {
+    public static <T> T @Nonnull [] array(T @Nonnull ... elements) {
         return ArrayKit.array(elements);
     }
 
@@ -1039,16 +1039,15 @@ public final class Fj {
      * Returns a fixed-size list backed by the given array. Changes to the returned list "write through" to the array,
      * and vice versa.
      * <p>
-     * This method is a shortcut to the {@link ArrayKit#asList(Object[])}.
+     * This method is a shortcut to the {@link Arrays#asList(Object[])}.
      *
      * @param array the given array
      * @param <T>   the component type
      * @return a fixed-size list backed by the given array
-     * @see ArrayKit
      */
     @SafeVarargs
     public static <T> @Nonnull List<T> asList(T @Nonnull @RetainedParam ... array) {
-        return ArrayKit.asList(array);
+        return Arrays.asList(array);
     }
 
     /**

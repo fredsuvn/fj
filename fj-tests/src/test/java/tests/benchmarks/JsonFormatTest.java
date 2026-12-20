@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import internal.api.JsonFormatApi;
 import internal.data.TestJsonData;
 import org.junit.jupiter.api.Test;
-import space.sunqian.fj.collect.ListKit;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;

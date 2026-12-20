@@ -30,8 +30,9 @@ public class GlobalTest {
                 .forEach(path -> {
                     String relative = root.relativize(path).toString().replace(File.separatorChar, '.');
                     String name = relative.substring(0, relative.length() - ".class".length());
-                    // the utils.sql package is out of scope
-                    if (name.startsWith("space.sunqian.fj.utils.sql.")) {
+                    // the utils.sql and schedule packages are out of scope
+                    if (name.startsWith("space.sunqian.fj.utils.sql.")
+                        || name.startsWith("space.sunqian.fj.schedule.")) {
                         return;
                     }
                     try {

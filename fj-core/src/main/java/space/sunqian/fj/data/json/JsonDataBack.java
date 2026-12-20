@@ -3,13 +3,13 @@ package space.sunqian.fj.data.json;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
-import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
 
 import java.io.OutputStream;
 import java.nio.channels.Channels;
 import java.nio.channels.WritableByteChannel;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -317,7 +317,7 @@ final class JsonDataBack {
         }
 
         JsonArray(@Nullable Object @Nonnull [] dataList) {
-            this.dataList = ArrayKit.asList(dataList);
+            this.dataList = Arrays.asList(dataList);
         }
 
         @Override
