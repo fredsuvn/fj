@@ -11,6 +11,7 @@ import java.nio.CharBuffer;
  *
  * @author sunqian
  */
+@FunctionalInterface
 public interface CharTransformer {
 
     /**
@@ -34,8 +35,7 @@ public interface CharTransformer {
     static @Nonnull CharTransformer withFixedBlockSize(
         @Nonnull CharTransformer transformer, int size
     ) throws IllegalArgumentException {
-        IOChecker.checkSize(size);
-        return new CharProcessorBack.FixedSizeHandler(transformer, size);
+        return CharTransformerBack.withFixedBlockSize(transformer, size);
     }
 
     /**
@@ -60,8 +60,7 @@ public interface CharTransformer {
     static @Nonnull CharTransformer withMultipleOfBlockSize(
         @Nonnull CharTransformer transformer, int size
     ) throws IllegalArgumentException {
-        IOChecker.checkSize(size);
-        return new CharProcessorBack.MultipleSizeHandler(transformer, size);
+        return CharTransformerBack.withMultipleOfBlockSize(transformer, size);
     }
 
     /**
@@ -77,7 +76,7 @@ public interface CharTransformer {
      * @return a {@link CharTransformer} wrapper that wraps the given transformer to support buffering unconsumed data
      */
     static @Nonnull CharTransformer withRemainingBuffered(@Nonnull CharTransformer transformer) {
-        return new CharProcessorBack.BufferedHandler(transformer);
+        return CharTransformerBack.withRemainingBuffered(transformer);
     }
 
     /**
@@ -86,7 +85,7 @@ public interface CharTransformer {
      * @return an identity {@link CharTransformer} which does nothing but only returns the input data directly
      */
     static @Nonnull CharTransformer identity() {
-        return CharProcessorBack.IdentityHandler.INST;
+        return CharTransformerBack.identity();
     }
 
     /**

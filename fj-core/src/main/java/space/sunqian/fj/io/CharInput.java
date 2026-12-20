@@ -191,19 +191,19 @@ public interface CharInput extends RuntimeCloseable {
     CharChunk read(int len) throws IllegalArgumentException, IORuntimeException;
 
     /**
-     * Reads all data from this input, and returns an array contains the data. This method reads continuously until
-     * reaches the end of this input. It may return {@code null} if this input has already reached the end of the source
-     * and no data read out.
+     * Reads all remaining data from this input and returns it as a buffer. This method reads continuously until it
+     * reaches the end of this input. It may return {@code null} if the input has already reached the end of the source
+     * and no data is read.
      * <p>
-     * The content of the returned chunk may be shared with the data source, depends on the implementation, such as the
-     * instances obtained from the {@link #from(char[])}, {@link #from(char[], int, int)}, {@link #from(CharSequence)},
-     * {@link #from(CharSequence, int, int)} and {@link #from(CharBuffer)}.
+     * The content of the returned buffer may be shared with the data source, depending on the implementation, such as
+     * the instances obtained from {@link #from(char[])}, {@link #from(char[], int, int)} and
+     * {@link #from(CharBuffer)}.
      *
-     * @return the all data as buffer
+     * @return all remaining data as a buffer, or {@code null} if no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
     @Nullable
-    CharBuffer read() throws IORuntimeException;
+    CharBuffer readAll() throws IORuntimeException;
 
     /**
      * Skips the next specified length of data chunk. This method skips continuously until the skipped number reaches
@@ -493,7 +493,7 @@ public interface CharInput extends RuntimeCloseable {
      * @throws IllegalArgumentException if the limit argument is negative
      */
     @Nonnull
-    CharInput limit(long limit) throws IllegalArgumentException;
+    CharInput limited(long limit) throws IllegalArgumentException;
 
     /**
      * Returns a {@link Reader} that represents this input. Its content and status are shared with this input.

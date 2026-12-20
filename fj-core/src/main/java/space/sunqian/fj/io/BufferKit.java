@@ -730,28 +730,28 @@ public final class BufferKit {
     }
 
     /**
-     * Writes string to the specified buffer with {@link CharsKit#defaultCharset()}.
+     * Writes the given string to the specified buffer with {@link CharsKit#defaultCharset()}.
      *
-     * @param dst the specified buffer
      * @param str the string to write to the buffer
+     * @param dst the specified buffer
      * @throws IORuntimeException if an I/O error occurs
      */
     public static void write(
-        @Nonnull ByteBuffer dst, @Nonnull String str
+        @Nonnull String str, @Nonnull ByteBuffer dst
     ) throws IORuntimeException {
-        write(dst, str, CharsKit.defaultCharset());
+        write(str, CharsKit.defaultCharset(), dst);
     }
 
     /**
-     * Writes string to the specified buffer with the specified charset.
+     * Writes the given string to the specified buffer with the specified charset.
      *
-     * @param dst     the specified buffer
      * @param str     the string to write to the buffer
      * @param charset the specified charset
+     * @param dst     the specified buffer
      * @throws IORuntimeException if an I/O error occurs
      */
     public static void write(
-        @Nonnull ByteBuffer dst, @Nonnull String str, @Nonnull Charset charset
+        @Nonnull String str, @Nonnull Charset charset, @Nonnull ByteBuffer dst
     ) throws IORuntimeException {
         try {
             byte[] bytes = str.getBytes(charset);

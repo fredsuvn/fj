@@ -50,7 +50,7 @@ final class ByteProcessorBack implements ByteProcessor {
     public long processTo(@Nonnull OutputStream dst) throws IORuntimeException {
         try {
             if (transformers == null) {
-                ByteInput reader = readLimit < 0 ? src : src.limit(readLimit);
+                ByteInput reader = readLimit < 0 ? src : src.limited(readLimit);
                 return reader.readTo(dst);
             }
             return process(dst, transformers);
@@ -63,7 +63,7 @@ final class ByteProcessorBack implements ByteProcessor {
     public long processTo(@Nonnull WritableByteChannel dst) throws IORuntimeException {
         try {
             if (transformers == null) {
-                ByteInput reader = readLimit < 0 ? src : src.limit(readLimit);
+                ByteInput reader = readLimit < 0 ? src : src.limited(readLimit);
                 return reader.readTo(dst);
             }
             return process(dst, transformers);
@@ -77,7 +77,7 @@ final class ByteProcessorBack implements ByteProcessor {
         try {
             OutputStream out = IOKit.newOutputStream(dst);
             if (transformers == null) {
-                ByteInput reader = readLimit < 0 ? src : src.limit(readLimit);
+                ByteInput reader = readLimit < 0 ? src : src.limited(readLimit);
                 return reader.readTo(out);
             }
             return process(out, transformers);
@@ -91,7 +91,7 @@ final class ByteProcessorBack implements ByteProcessor {
         OutputStream out = IOKit.newOutputStream(dst, off, dst.length - off);
         try {
             if (transformers == null) {
-                ByteInput reader = readLimit < 0 ? src : src.limit(readLimit);
+                ByteInput reader = readLimit < 0 ? src : src.limited(readLimit);
                 return reader.readTo(out);
             }
             return process(out, transformers);
@@ -105,7 +105,7 @@ final class ByteProcessorBack implements ByteProcessor {
         try {
             OutputStream out = IOKit.newOutputStream(dst);
             if (transformers == null) {
-                ByteInput reader = readLimit < 0 ? src : src.limit(readLimit);
+                ByteInput reader = readLimit < 0 ? src : src.limited(readLimit);
                 return reader.readTo(out);
             }
             return process(out, transformers);
@@ -125,7 +125,7 @@ final class ByteProcessorBack implements ByteProcessor {
     }
 
     private long process(@Nonnull Object dst, @Nonnull List<@Nonnull ByteTransformer> transformers) throws Exception {
-        ByteInput reader = readLimit < 0 ? src : src.limit(readLimit);
+        ByteInput reader = readLimit < 0 ? src : src.limited(readLimit);
         long count = 0;
         while (true) {
             ByteChunk block = reader.read(readBlockSize);
@@ -160,7 +160,7 @@ final class ByteProcessorBack implements ByteProcessor {
 
     @Override
     public @Nonnull InputStream asInputStream() {
-        ByteInput reader = readLimit < 0 ? src : src.limit(readLimit);
+        ByteInput reader = readLimit < 0 ? src : src.limited(readLimit);
         if (transformers == null) {
             return reader.asInputStream();
         }
@@ -170,7 +170,7 @@ final class ByteProcessorBack implements ByteProcessor {
     @Override
     public @Nonnull ByteInput asByteInput() {
         if (transformers == null) {
-            return readLimit < 0 ? src : src.limit(readLimit);
+            return readLimit < 0 ? src : src.limited(readLimit);
         }
         return ByteInput.from(asInputStream());
     }
@@ -319,214 +319,6 @@ final class ByteProcessorBack implements ByteProcessor {
             if (closed) {
                 throw new IOException("Stream closed.");
             }
-        }
-    }
-
-    private static abstract class ResidualSizeHandler implements ByteTransformer {
-
-        protected final @Nonnull ByteTransformer transformer;
-        protected final int size;
-
-        // Residual data;
-        // Its capacity is always the size.
-        private @Nullable ByteBuffer residual;
-
-        protected ResidualSizeHandler(@Nonnull ByteTransformer transformer, int size) throws IllegalArgumentException {
-            this.transformer = transformer;
-            this.size = size;
-        }
-
-        protected abstract @Nullable List<ByteBuffer> handleMultiple(
-            @Nonnull ByteBuffer data, boolean end
-        ) throws Exception;
-
-        @Override
-        public @Nullable ByteBuffer transform(@Nonnull ByteBuffer data, boolean end) throws Exception {
-
-            // clean buffer
-            ByteBuffer previousResult = null;
-            if (residual != null && residual.position() > 0) {
-                BufferKit.readTo(data, residual);
-                if (residual.hasRemaining()) {
-                    // in this case data must be empty
-                    if (end) {
-                        residual.flip();
-                        return transformer.transform(residual, true);
-                    } else {
-                        return null;
-                    }
-                } else {
-                    residual.flip();
-                    if (end) {
-                        if (data.hasRemaining()) {
-                            previousResult = transformer.transform(BufferKit.copy(residual), false);
-                        } else {
-                            return transformer.transform(residual, true);
-                        }
-                    } else {
-                        previousResult = transformer.transform(BufferKit.copy(residual), false);
-                    }
-                    residual.clear();
-                }
-            }
-
-            // multiple
-            List<ByteBuffer> multipleResult = handleMultiple(data, end);
-
-            // remainder
-            ByteBuffer residualResult = null;
-            if (data.hasRemaining()) {
-                if (residual == null) {
-                    residual = ByteBuffer.allocate(size);
-                }
-                BufferKit.readTo(data, residual);
-                if (end) {
-                    residual.flip();
-                    residualResult = transformer.transform(residual, true);
-                }
-            }
-
-            // empty end
-            if (end && previousResult == null && multipleResult == null && residualResult == null) {
-                return transformer.transform(ByteBuffer.allocate(0), true);
-            }
-
-            return mergeResult(previousResult, multipleResult, residualResult);
-        }
-
-        private @Nullable ByteBuffer mergeResult(
-            @Nullable ByteBuffer previousResult,
-            @Nullable List<@Nonnull ByteBuffer> multipleResult,
-            @Nullable ByteBuffer residualResult
-        ) {
-            int totalSize = 0;
-            if (previousResult != null) {
-                totalSize += previousResult.remaining();
-            }
-            if (multipleResult != null) {
-                for (ByteBuffer buf : multipleResult) {
-                    totalSize += buf.remaining();
-                }
-            }
-            if (residualResult != null) {
-                totalSize += residualResult.remaining();
-            }
-            if (totalSize == 0) {
-                return null;
-            }
-            ByteBuffer result = ByteBuffer.allocate(totalSize);
-            if (previousResult != null) {
-                BufferKit.readTo(previousResult, result);
-            }
-            if (multipleResult != null) {
-                for (ByteBuffer buf : multipleResult) {
-                    BufferKit.readTo(buf, result);
-                }
-            }
-            if (residualResult != null) {
-                BufferKit.readTo(residualResult, result);
-            }
-            result.flip();
-            return result;
-        }
-    }
-
-    static final class FixedSizeHandler extends ResidualSizeHandler {
-
-        FixedSizeHandler(@Nonnull ByteTransformer transformer, int size) throws IllegalArgumentException {
-            super(transformer, size);
-        }
-
-        @Override
-        protected @Nullable List<ByteBuffer> handleMultiple(@Nonnull ByteBuffer data, boolean end) throws Exception {
-            int remainingSize = data.remaining();
-            if (remainingSize <= 0) {
-                return null;
-            }
-            List<ByteBuffer> multipleResult = null;
-            int multipleSize = remainingSize / size * size;
-            if (multipleSize > 0) {
-                multipleResult = new ArrayList<>(multipleSize / size);
-                int curSize = multipleSize;
-                while (curSize > 0) {
-                    ByteBuffer multiple = BufferKit.slice0(data, 0, size);
-                    data.position(data.position() + size);
-                    ByteBuffer multipleRet = transformer.transform(
-                        multiple,
-                        end && multipleSize == remainingSize && curSize == size
-                    );
-                    multipleResult.add(multipleRet);
-                    curSize -= size;
-                }
-            }
-            return multipleResult;
-        }
-    }
-
-    static final class MultipleSizeHandler extends ResidualSizeHandler {
-
-        private final @Nonnull List<ByteBuffer> multipleResult = new ArrayList<>(1);
-
-        MultipleSizeHandler(@Nonnull ByteTransformer transformer, int size) throws IllegalArgumentException {
-            super(transformer, size);
-        }
-
-        @Override
-        protected @Nullable List<ByteBuffer> handleMultiple(@Nonnull ByteBuffer data, boolean end) throws Exception {
-            int remainingSize = data.remaining();
-            int multipleSize = remainingSize / size * size;
-            if (multipleSize <= 0) {
-                return null;
-            }
-            ByteBuffer multiple = BufferKit.slice0(data, 0, multipleSize);
-            data.position(data.position() + multipleSize);
-            ByteBuffer multipleRet = transformer.transform(
-                multiple,
-                end && multipleSize == remainingSize
-            );
-            multipleResult.add(multipleRet);
-            return multipleResult;
-        }
-    }
-
-    static final class BufferedHandler implements ByteTransformer {
-
-        private final ByteTransformer transformer;
-        private byte @Nullable [] buffer = null;
-
-        BufferedHandler(ByteTransformer transformer) {
-            this.transformer = transformer;
-        }
-
-        @Override
-        public @Nullable ByteBuffer transform(@Nonnull ByteBuffer data, boolean end) throws Exception {
-            ByteBuffer totalBuffer;
-            if (buffer != null) {
-                ByteBuffer newBuffer = ByteBuffer.allocate(buffer.length + data.remaining());
-                newBuffer.put(buffer);
-                newBuffer.put(data);
-                newBuffer.flip();
-                totalBuffer = newBuffer;
-            } else {
-                totalBuffer = data;
-            }
-            ByteBuffer ret = transformer.transform(totalBuffer, end);
-            if (end) {
-                buffer = null;
-            } else {
-                buffer = BufferKit.read(totalBuffer);
-            }
-            return ret;
-        }
-    }
-
-    enum IdentityHandler implements ByteTransformer {
-
-        INST;
-
-        @Override
-        public ByteBuffer transform(@Nonnull ByteBuffer data, boolean end) {
-            return data;
         }
     }
 }

@@ -457,17 +457,17 @@ public class ByteProcessorTest {
             // reader
             ByteChunk readData = ByteProcessor.from(data).readBlockSize(readBlockSize)
                 .asByteInput().read(data.length + 1);
-            assertArrayEquals(readData.array(), data);
+            assertArrayEquals(readData.copyArray(), data);
             assertTrue(readData.end());
             readData = ByteProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
                 .asByteInput().read(limitedData.length + 1);
-            assertArrayEquals(readData.array(), limitedData);
+            assertArrayEquals(readData.copyArray(), limitedData);
             assertTrue(readData.end());
             readData = ByteProcessor.from(data).readBlockSize(readBlockSize)
                 .transformer(timesTransformer(readBlockSize, endCount))
                 .transformer(timesTransformer(readBlockSize, endCount))
                 .asByteInput().read(timesData.length + 1);
-            assertArrayEquals(readData.array(), timesData);
+            assertArrayEquals(readData.copyArray(), timesData);
             assertTrue(readData.end());
             assertEquals(2, endCount.get());
             endCount.set(0);
@@ -475,7 +475,7 @@ public class ByteProcessorTest {
                 .transformer(timesTransformer(readBlockSize, endCount))
                 .transformer(timesTransformer(readBlockSize, endCount))
                 .asByteInput().read(limitedTimesData.length + 1);
-            assertArrayEquals(readData.array(), limitedTimesData);
+            assertArrayEquals(readData.copyArray(), limitedTimesData);
             assertTrue(readData.end());
             assertEquals(2, endCount.get());
             endCount.set(0);
@@ -736,7 +736,7 @@ public class ByteProcessorTest {
                         return null;
                     }))
                     .toCharDecoder(CharsKit.defaultCharset())
-                    .toString(),
+                    .asString(),
                 str
             );
             assertEquals(1, endCount.get());

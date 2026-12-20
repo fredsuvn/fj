@@ -32,7 +32,7 @@ final class ByteInputBack {
         return new ByteBufferReader(src);
     }
 
-    static @Nonnull ByteInput limit(@Nonnull ByteInput reader, long limit) throws IllegalArgumentException {
+    static @Nonnull ByteInput limited(@Nonnull ByteInput reader, long limit) throws IllegalArgumentException {
         IOChecker.checkLimit(limit);
         return new LimitedReader(reader, limit);
     }
@@ -133,7 +133,7 @@ final class ByteInputBack {
         }
 
         @Override
-        public @Nullable ByteBuffer read() throws IORuntimeException {
+        public @Nullable ByteBuffer readAll() throws IORuntimeException {
             byte[] buf = IOKit.read0(src, bufSize, IOChecker.endChecker());
             if (buf == null) {
                 return null;
@@ -253,7 +253,7 @@ final class ByteInputBack {
         }
 
         @Override
-        public @Nullable ByteBuffer read() throws IORuntimeException {
+        public @Nullable ByteBuffer readAll() throws IORuntimeException {
             return IOKit.read0(src, bufSize, IOChecker.endChecker());
         }
 
@@ -376,7 +376,7 @@ final class ByteInputBack {
         }
 
         @Override
-        public @Nullable ByteBuffer read() throws IORuntimeException {
+        public @Nullable ByteBuffer readAll() throws IORuntimeException {
             if (pos >= end) {
                 return null;
             }
@@ -462,7 +462,7 @@ final class ByteInputBack {
         }
 
         @Override
-        public @Nullable ByteBuffer read() throws IORuntimeException {
+        public @Nullable ByteBuffer readAll() throws IORuntimeException {
             if (!src.hasRemaining()) {
                 return null;
             }
@@ -543,7 +543,7 @@ final class ByteInputBack {
         }
 
         @Override
-        public @Nullable ByteBuffer read() throws IORuntimeException {
+        public @Nullable ByteBuffer readAll() throws IORuntimeException {
             if (pos >= limit) {
                 return null;
             }

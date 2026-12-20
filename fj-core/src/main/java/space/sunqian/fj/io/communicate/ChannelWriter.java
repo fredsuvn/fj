@@ -12,8 +12,8 @@ import java.nio.charset.Charset;
 /**
  * Channel writer for IO Communication, typically used for network or IPC (Inter-Process Communication).
  * <p>
- * The reader holds an underlying channel (can be accessed by {@link #channel()}) to write and provides advanced write
- * operations.
+ * The writer holds an underlying channel (can be accessed by {@link #channel()}) to write and provides advanced
+ * write operations.
  *
  * @param <C> the type of underlying channel
  * @author sunqian
@@ -28,7 +28,7 @@ public interface ChannelWriter<C extends WritableByteChannel> {
      * @throws IORuntimeException if an error occurs
      */
     default void writeBytes(byte @Nonnull [] src) throws IORuntimeException {
-        IOKit.write(channel(), src);
+        IOKit.write(src, channel());
     }
 
     /**
@@ -39,7 +39,7 @@ public interface ChannelWriter<C extends WritableByteChannel> {
      * @throws IORuntimeException if an error occurs
      */
     default void writeBuffer(@Nonnull ByteBuffer src) throws IORuntimeException {
-        IOKit.write(channel(), src);
+        IOKit.write(src, channel());
     }
 
     /**
@@ -50,7 +50,7 @@ public interface ChannelWriter<C extends WritableByteChannel> {
      * @throws IORuntimeException if an error occurs
      */
     default void writeString(@Nonnull String src) throws IORuntimeException {
-        IOKit.write(channel(), src);
+        IOKit.write(src, channel());
     }
 
     /**
@@ -61,7 +61,7 @@ public interface ChannelWriter<C extends WritableByteChannel> {
      * @throws IORuntimeException if an error occurs
      */
     default void writeString(@Nonnull String src, @Nonnull Charset charset) throws IORuntimeException {
-        IOKit.write(channel(), src, charset);
+        IOKit.write(src, charset, channel());
     }
 
     /**

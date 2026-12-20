@@ -330,7 +330,16 @@ public interface CharProcessor {
      * @see #toCharArray()
      */
     @Nonnull
-    String toString() throws IORuntimeException;
+    String asString() throws IORuntimeException;
+
+    /**
+     * Returns a short description of this processor. This method does not consume the data source.
+     *
+     * @return a short description of this processor
+     */
+    @Override
+    @Nonnull
+    String toString();
 
     /**
      * Returns this {@link CharProcessor} as a {@link Reader}. The status and data source of this processor are shared

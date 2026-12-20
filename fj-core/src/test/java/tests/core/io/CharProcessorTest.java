@@ -414,17 +414,17 @@ public class CharProcessorTest {
             // reader
             CharChunk readData = CharProcessor.from(data).readBlockSize(readBlockSize)
                 .asCharInput().read(data.length + 1);
-            assertArrayEquals(readData.array(), data);
+            assertArrayEquals(readData.copyArray(), data);
             assertTrue(readData.end());
             readData = CharProcessor.from(data).readBlockSize(readBlockSize).readLimit(limit)
                 .asCharInput().read(limitedData.length + 1);
-            assertArrayEquals(readData.array(), limitedData);
+            assertArrayEquals(readData.copyArray(), limitedData);
             assertTrue(readData.end());
             readData = CharProcessor.from(data).readBlockSize(readBlockSize)
                 .transformer(timesTransformer(readBlockSize, endCount))
                 .transformer(timesTransformer(readBlockSize, endCount))
                 .asCharInput().read(timesData.length + 1);
-            assertArrayEquals(readData.array(), timesData);
+            assertArrayEquals(readData.copyArray(), timesData);
             assertTrue(readData.end());
             assertEquals(2, endCount.get());
             endCount.set(0);
@@ -432,7 +432,7 @@ public class CharProcessorTest {
                 .transformer(timesTransformer(readBlockSize, endCount))
                 .transformer(timesTransformer(readBlockSize, endCount))
                 .asCharInput().read(limitedTimesData.length + 1);
-            assertArrayEquals(readData.array(), limitedTimesData);
+            assertArrayEquals(readData.copyArray(), limitedTimesData);
             assertTrue(readData.end());
             assertEquals(2, endCount.get());
             endCount.set(0);
@@ -645,6 +645,11 @@ public class CharProcessorTest {
             endCount.set(0);
         }
         {
+            CharProcessor processor = CharProcessor.from(data);
+            processor.toString();
+            assertEquals(str, processor.asString());
+        }
+        {
             // to string
             assertEquals(
                 CharProcessor.from(data).readBlockSize(readBlockSize)
@@ -655,7 +660,7 @@ public class CharProcessorTest {
                         }
                         return null;
                     }))
-                    .toString(),
+                    .asString(),
                 str
             );
             assertEquals(1, endCount.get());

@@ -6,7 +6,7 @@ import java.nio.CharBuffer;
 
 /**
  * Skeletal implementation of {@link CharInput}. It provides the {@code readTo} and {@code drainTo} operation matrix
- * based on {@link #read(int)} and {@link #readAvailable(int)}, and the {@link #limit(long)} operation.
+ * based on {@link #read(int)} and {@link #readAvailable(int)}, and the {@link #limited(long)} operation.
  * <p>
  * Subclasses only need to implement the core read operations.
  *
@@ -24,8 +24,8 @@ public abstract class AbstractCharInput implements CharInput {
     }
 
     @Override
-    public @Nonnull CharInput limit(long limit) throws IllegalArgumentException {
-        return CharInputBack.limit(this, limit);
+    public @Nonnull CharInput limited(long limit) throws IllegalArgumentException {
+        return CharInputBack.limited(this, limit);
     }
 
     @Override

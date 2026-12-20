@@ -8,7 +8,7 @@ import java.nio.channels.WritableByteChannel;
 
 /**
  * Skeletal implementation of {@link ByteInput}. It provides the {@code readTo} and {@code drainTo} operation matrix
- * based on {@link #read(int)} and {@link #readAvailable(int)}, and the {@link #limit(long)} operation.
+ * based on {@link #read(int)} and {@link #readAvailable(int)}, and the {@link #limited(long)} operation.
  * <p>
  * Subclasses only need to implement the core read operations.
  *
@@ -26,8 +26,8 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     @Override
-    public @Nonnull ByteInput limit(long limit) throws IllegalArgumentException {
-        return ByteInputBack.limit(this, limit);
+    public @Nonnull ByteInput limited(long limit) throws IllegalArgumentException {
+        return ByteInputBack.limited(this, limit);
     }
 
     @Override

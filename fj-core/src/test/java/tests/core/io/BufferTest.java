@@ -559,11 +559,11 @@ public class BufferTest {
         String str = "hello world";
         byte[] strBytes = str.getBytes(CharsKit.defaultCharset());
         ByteBuffer dst = ByteBuffer.allocate(strBytes.length);
-        BufferKit.write(dst, str);
+        BufferKit.write(str, dst);
         dst.flip();
         assertEquals(str, BufferKit.string(dst));
         ByteBuffer dst2 = ByteBuffer.allocate(strBytes.length - 1);
-        assertThrows(IORuntimeException.class, () -> BufferKit.write(dst2, str));
+        assertThrows(IORuntimeException.class, () -> BufferKit.write(str, dst2));
     }
 
     @Test

@@ -30,7 +30,7 @@ final class CharInputBack {
         return new CharBufferReader(src);
     }
 
-    static @Nonnull CharInput limit(@Nonnull CharInput reader, long limit) throws IllegalArgumentException {
+    static @Nonnull CharInput limited(@Nonnull CharInput reader, long limit) throws IllegalArgumentException {
         IOChecker.checkLimit(limit);
         return new LimitedReader(reader, limit);
     }
@@ -127,7 +127,7 @@ final class CharInputBack {
         }
 
         @Override
-        public @Nullable CharBuffer read() throws IORuntimeException {
+        public @Nullable CharBuffer readAll() throws IORuntimeException {
             char[] buf = IOKit.read0(src, bufSize, IOChecker.endChecker());
             if (buf == null) {
                 return null;
@@ -266,7 +266,7 @@ final class CharInputBack {
         }
 
         @Override
-        public @Nullable CharBuffer read() throws IORuntimeException {
+        public @Nullable CharBuffer readAll() throws IORuntimeException {
             if (pos >= end) {
                 return null;
             }
@@ -351,7 +351,7 @@ final class CharInputBack {
         }
 
         @Override
-        public @Nullable CharBuffer read() throws IORuntimeException {
+        public @Nullable CharBuffer readAll() throws IORuntimeException {
             if (pos >= endPos) {
                 return null;
             }
@@ -433,7 +433,7 @@ final class CharInputBack {
         }
 
         @Override
-        public @Nullable CharBuffer read() throws IORuntimeException {
+        public @Nullable CharBuffer readAll() throws IORuntimeException {
             if (!src.hasRemaining()) {
                 return null;
             }
@@ -510,7 +510,7 @@ final class CharInputBack {
         }
 
         @Override
-        public @Nullable CharBuffer read() throws IORuntimeException {
+        public @Nullable CharBuffer readAll() throws IORuntimeException {
             if (pos >= limit) {
                 return null;
             }

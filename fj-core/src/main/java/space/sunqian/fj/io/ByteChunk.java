@@ -1,6 +1,7 @@
 package space.sunqian.fj.io;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Nullable;
 
 import java.nio.ByteBuffer;
 
@@ -53,13 +54,17 @@ public interface ByteChunk {
     boolean end();
 
     /**
-     * Returns the remaining data as a new byte array from the {@link #data()}. This method never returns {@code null},
-     * but can return an empty array. The position of the {@link #data()} will not be changed.
+     * Returns the underlying array of {@link #data()}, or {@code null} if the buffer is not backed by an accessible
+     * array. The position of the {@link #data()} will not be changed.
+     * <p>
+     * The returned array may contain data outside the remaining range of the chunk. Use the buffer's position, limit
+     * and array offset to locate the chunk data in the array.
      *
-     * @return the remaining data as a new byte array from the {@link #data()}
+     * @return the underlying array, or {@code null} if the buffer is not backed by an accessible array
      */
-    default byte @Nonnull [] array() {
-        return BufferKit.copyContent(data());
+    default byte @Nullable [] array() {
+        ByteBuffer data = data();
+        return data.hasArray() ? data.array() : null;
     }
 
     /**

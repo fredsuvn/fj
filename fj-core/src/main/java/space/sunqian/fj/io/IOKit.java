@@ -2506,7 +2506,7 @@ public final class IOKit {
                 if (readChecker.readEnd(readSize)) {
                     return readChecker.actualCount(readSize, count);
                 }
-                IOKit.write(dst, buf, 0, readSize);
+                IOKit.write(buf, 0, readSize, dst);
                 count += readSize;
             }
         } catch (Exception e) {
@@ -2538,7 +2538,7 @@ public final class IOKit {
                 if (readChecker.readEnd(readSize)) {
                     return readChecker.actualCount(readSize, count);
                 }
-                IOKit.write(dst, buf, 0, readSize);
+                IOKit.write(buf, 0, readSize, dst);
                 count += readSize;
             }
             return count;
@@ -2604,163 +2604,163 @@ public final class IOKit {
     }
 
     /**
-     * Writes all data to the specified output stream from the given array.
+     * Writes all data from the given array to the specified output stream.
      *
-     * @param dst the specified output stream
      * @param src the given array
+     * @param dst the specified output stream
      * @throws IORuntimeException if an I/O error occurs
      */
-    public static void write(@Nonnull OutputStream dst, byte @Nonnull [] src) throws IORuntimeException {
+    public static void write(byte @Nonnull [] src, @Nonnull OutputStream dst) throws IORuntimeException {
         ByteIO.defaultIO().write(src, dst);
     }
 
     /**
-     * Writes a specified length of data to the specified output stream from the given array, starting at the specified
-     * offset.
+     * Writes a specified length of data from the given array, starting at the specified offset, to the specified output
+     * stream.
      *
-     * @param dst the specified output stream
      * @param src the given array
      * @param off the specified offset
      * @param len the specified length
+     * @param dst the specified output stream
      * @throws IndexOutOfBoundsException if the specified offset or length is out of bounds
      * @throws IORuntimeException        if an I/O error occurs
      */
     public static void write(
-        @Nonnull OutputStream dst, byte @Nonnull [] src, int off, int len
+        byte @Nonnull [] src, int off, int len, @Nonnull OutputStream dst
     ) throws IndexOutOfBoundsException, IORuntimeException {
         ByteIO.defaultIO().write(src, off, len, dst);
     }
 
     /**
-     * Writes all data to the specified output stream from the given {@link ByteBuffer}.
+     * Writes all data from the given {@link ByteBuffer} to the specified output stream.
      *
-     * @param dst the specified output stream
      * @param src the given {@link ByteBuffer}
+     * @param dst the specified output stream
      * @throws IORuntimeException if an I/O error occurs
      */
-    public static void write(@Nonnull OutputStream dst, @Nonnull ByteBuffer src) throws IORuntimeException {
+    public static void write(@Nonnull ByteBuffer src, @Nonnull OutputStream dst) throws IORuntimeException {
         ByteIO.defaultIO().write(src, dst);
     }
 
     /**
-     * Writes all data to the specified writable byte channel from the given array.
+     * Writes all data from the given array to the specified writable byte channel.
      *
-     * @param dst the specified writable byte channel
      * @param src the given array
+     * @param dst the specified writable byte channel
      * @throws IORuntimeException if an I/O error occurs
      */
-    public static void write(@Nonnull WritableByteChannel dst, byte @Nonnull [] src) throws IORuntimeException {
+    public static void write(byte @Nonnull [] src, @Nonnull WritableByteChannel dst) throws IORuntimeException {
         ByteIO.defaultIO().write(src, dst);
     }
 
     /**
-     * Writes a specified length of data to the specified writable byte channel from the given array, starting at the
-     * specified offset.
+     * Writes a specified length of data from the given array, starting at the specified offset, to the specified
+     * writable byte channel.
      *
-     * @param dst the specified writable byte channel
      * @param src the given array
      * @param off the specified offset
      * @param len the specified length
+     * @param dst the specified writable byte channel
      * @throws IndexOutOfBoundsException if the specified offset or length is out of bounds
      * @throws IORuntimeException        if an I/O error occurs
      */
     public static void write(
-        @Nonnull WritableByteChannel dst, byte @Nonnull [] src, int off, int len
+        byte @Nonnull [] src, int off, int len, @Nonnull WritableByteChannel dst
     ) throws IndexOutOfBoundsException, IORuntimeException {
         ByteIO.defaultIO().write(ByteBuffer.wrap(src, off, len), dst);
     }
 
     /**
-     * Writes all data to the specified writable byte channel from the given {@link ByteBuffer}.
+     * Writes all data from the given {@link ByteBuffer} to the specified writable byte channel.
      *
-     * @param dst the specified writable byte channel
      * @param src the given {@link ByteBuffer}
+     * @param dst the specified writable byte channel
      * @throws IORuntimeException if an I/O error occurs
      */
-    public static void write(@Nonnull WritableByteChannel dst, @Nonnull ByteBuffer src) throws IORuntimeException {
+    public static void write(@Nonnull ByteBuffer src, @Nonnull WritableByteChannel dst) throws IORuntimeException {
         ByteIO.defaultIO().write(src, dst);
     }
 
     /**
-     * Writes all data to the specified appender from the given array.
+     * Writes all data from the given array to the specified appender.
      *
-     * @param dst the specified appender
      * @param src the given array
+     * @param dst the specified appender
      * @throws IORuntimeException if an I/O error occurs
      */
-    public static void write(@Nonnull Appendable dst, char @Nonnull [] src) throws IORuntimeException {
-        write(dst, src, 0, src.length);
+    public static void write(char @Nonnull [] src, @Nonnull Appendable dst) throws IORuntimeException {
+        write(src, 0, src.length, dst);
     }
 
     /**
-     * Writes a specified length of data to the specified appender from the given array, starting at the specified
-     * offset.
+     * Writes a specified length of data from the given array, starting at the specified offset, to the specified
+     * appender.
      *
-     * @param dst the specified appender
      * @param src the given array
      * @param off the specified offset
      * @param len the specified length
+     * @param dst the specified appender
      * @throws IndexOutOfBoundsException if the specified offset or length is out of bounds
      * @throws IORuntimeException        if an I/O error occurs
      */
     public static void write(
-        @Nonnull Appendable dst, char @Nonnull [] src, int off, int len
+        char @Nonnull [] src, int off, int len, @Nonnull Appendable dst
     ) throws IndexOutOfBoundsException, IORuntimeException {
         CharIO.defaultIO().write(src, off, len, dst);
     }
 
     /**
-     * Writes string to the specified output stream with {@link CharsKit#defaultCharset()}.
+     * Writes the given string encoded with {@link CharsKit#defaultCharset()} to the specified output stream.
      *
+     * @param src the given string
      * @param dst the specified output stream
-     * @param str the string to write to the output stream
      * @throws IORuntimeException if an I/O error occurs
      */
     public static void write(
-        @Nonnull OutputStream dst, @Nonnull String str
+        @Nonnull String src, @Nonnull OutputStream dst
     ) throws IORuntimeException {
-        write(dst, str, CharsKit.defaultCharset());
+        write(src, CharsKit.defaultCharset(), dst);
     }
 
     /**
-     * Writes string to the specified output stream with the specified charset.
+     * Writes the given string encoded with the specified charset to the specified output stream.
      *
+     * @param src     the given string
+     * @param charset the specified charset
      * @param dst     the specified output stream
-     * @param str     the string to write to the output stream
-     * @param charset the specified charset
      * @throws IORuntimeException if an I/O error occurs
      */
     public static void write(
-        @Nonnull OutputStream dst, @Nonnull String str, @Nonnull Charset charset
+        @Nonnull String src, @Nonnull Charset charset, @Nonnull OutputStream dst
     ) throws IORuntimeException {
-        ByteIO.defaultIO().write(str, charset, dst);
+        ByteIO.defaultIO().write(src, charset, dst);
     }
 
     /**
-     * Writes string to the specified writable byte channel with {@link CharsKit#defaultCharset()}.
+     * Writes the given string encoded with {@link CharsKit#defaultCharset()} to the specified writable byte channel.
      *
+     * @param src the given string
      * @param dst the specified writable byte channel
-     * @param str the string to write to the writable byte channel
      * @throws IORuntimeException if an I/O error occurs
      */
     public static void write(
-        @Nonnull WritableByteChannel dst, @Nonnull String str
+        @Nonnull String src, @Nonnull WritableByteChannel dst
     ) throws IORuntimeException {
-        write(dst, str, CharsKit.defaultCharset());
+        write(src, CharsKit.defaultCharset(), dst);
     }
 
     /**
-     * Writes string to the specified writable byte channel with the specified charset.
+     * Writes the given string encoded with the specified charset to the specified writable byte channel.
      *
-     * @param dst     the specified writable byte channel
-     * @param str     the string to write to the writable byte channel
+     * @param src     the given string
      * @param charset the specified charset
+     * @param dst     the specified writable byte channel
      * @throws IORuntimeException if an I/O error occurs
      */
     public static void write(
-        @Nonnull WritableByteChannel dst, @Nonnull String str, @Nonnull Charset charset
+        @Nonnull String src, @Nonnull Charset charset, @Nonnull WritableByteChannel dst
     ) throws IORuntimeException {
-        ByteIO.defaultIO().write(str, charset, dst);
+        ByteIO.defaultIO().write(src, charset, dst);
     }
 
     /**

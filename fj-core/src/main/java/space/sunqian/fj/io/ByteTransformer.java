@@ -11,6 +11,7 @@ import java.nio.ByteBuffer;
  *
  * @author sunqian
  */
+@FunctionalInterface
 public interface ByteTransformer {
 
     /**
@@ -34,8 +35,7 @@ public interface ByteTransformer {
     static @Nonnull ByteTransformer withFixedBlockSize(
         @Nonnull ByteTransformer transformer, int size
     ) throws IllegalArgumentException {
-        IOChecker.checkSize(size);
-        return new ByteProcessorBack.FixedSizeHandler(transformer, size);
+        return ByteTransformerBack.withFixedBlockSize(transformer, size);
     }
 
     /**
@@ -60,8 +60,7 @@ public interface ByteTransformer {
     static @Nonnull ByteTransformer withMultipleOfBlockSize(
         @Nonnull ByteTransformer transformer, int size
     ) throws IllegalArgumentException {
-        IOChecker.checkSize(size);
-        return new ByteProcessorBack.MultipleSizeHandler(transformer, size);
+        return ByteTransformerBack.withMultipleOfBlockSize(transformer, size);
     }
 
     /**
@@ -77,7 +76,7 @@ public interface ByteTransformer {
      * @return a {@link ByteTransformer} wrapper that wraps the given transformer to support buffering unconsumed data
      */
     static @Nonnull ByteTransformer withRemainingBuffered(@Nonnull ByteTransformer transformer) {
-        return new ByteProcessorBack.BufferedHandler(transformer);
+        return ByteTransformerBack.withRemainingBuffered(transformer);
     }
 
     /**
@@ -86,7 +85,7 @@ public interface ByteTransformer {
      * @return an identity {@link ByteTransformer} which does nothing but only returns the input data directly
      */
     static @Nonnull ByteTransformer identity() {
-        return ByteProcessorBack.IdentityHandler.INST;
+        return ByteTransformerBack.identity();
     }
 
     /**

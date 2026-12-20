@@ -232,45 +232,45 @@ public class IOTest {
     private void testWriteBytes() throws Exception {
         ByteArrayOutputStream dst = new ByteArrayOutputStream();
         byte[] bytes = randomBytes(16);
-        IOKit.write(dst, bytes);
+        IOKit.write(bytes, dst);
         assertArrayEquals(bytes, dst.toByteArray());
         dst.reset();
         bytes = randomBytes(16);
-        IOKit.write(dst, bytes, 2, 10);
+        IOKit.write(bytes, 2, 10, dst);
         assertArrayEquals(Arrays.copyOfRange(bytes, 2, 12), dst.toByteArray());
         dst.reset();
         bytes = randomBytes(16);
-        IOKit.write(dst, ByteBuffer.wrap(bytes));
+        IOKit.write(ByteBuffer.wrap(bytes), dst);
         assertArrayEquals(bytes, dst.toByteArray());
         dst.reset();
         bytes = randomBytes(16);
-        IOKit.write(Channels.newChannel(dst), bytes);
+        IOKit.write(bytes, Channels.newChannel(dst));
         assertArrayEquals(bytes, dst.toByteArray());
         dst.reset();
         bytes = randomBytes(16);
-        IOKit.write(Channels.newChannel(dst), bytes, 2, 10);
+        IOKit.write(bytes, 2, 10, Channels.newChannel(dst));
         assertArrayEquals(Arrays.copyOfRange(bytes, 2, 12), dst.toByteArray());
         dst.reset();
         bytes = randomBytes(16);
-        IOKit.write(Channels.newChannel(dst), ByteBuffer.wrap(bytes));
+        IOKit.write(ByteBuffer.wrap(bytes), Channels.newChannel(dst));
         assertArrayEquals(bytes, dst.toByteArray());
         dst.reset();
         OutputStream err = new ThrowingOutputStream();
-        assertThrows(IORuntimeException.class, () -> IOKit.write(err, new byte[10]));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(err, new byte[10], 0, 1));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(err, ByteBuffer.allocate(10)));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(Channels.newChannel(err), new byte[10]));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(Channels.newChannel(err), new byte[10], 0, 1));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(Channels.newChannel(err), ByteBuffer.allocate(10)));
+        assertThrows(IORuntimeException.class, () -> IOKit.write(new byte[10], err));
+        assertThrows(IORuntimeException.class, () -> IOKit.write(new byte[10], 0, 1, err));
+        assertThrows(IORuntimeException.class, () -> IOKit.write(ByteBuffer.allocate(10), err));
+        assertThrows(IORuntimeException.class, () -> IOKit.write(new byte[10], Channels.newChannel(err)));
+        assertThrows(IORuntimeException.class, () -> IOKit.write(new byte[10], 0, 1, Channels.newChannel(err)));
+        assertThrows(IORuntimeException.class, () -> IOKit.write(ByteBuffer.allocate(10), Channels.newChannel(err)));
     }
 
     private void testWriteToAppender() throws Exception {
         char[] data = randomChars(1024);
         CharArrayWriter appender1 = new CharArrayWriter();
-        IOKit.write(appender1, data);
+        IOKit.write(data, appender1);
         assertArrayEquals(appender1.toCharArray(), data);
         appender1.reset();
-        IOKit.write(appender1, data, 33, 99);
+        IOKit.write(data, 33, 99, appender1);
         assertArrayEquals(appender1.toCharArray(), Arrays.copyOfRange(data, 33, 33 + 99));
         class Appender implements Appendable {
 
@@ -300,35 +300,36 @@ public class IOTest {
             }
         }
         Appender appender2 = new Appender();
-        IOKit.write(appender2, data);
+        IOKit.write(data, appender2);
         assertArrayEquals(appender2.toCharArray(), data);
         appender2.reset();
-        IOKit.write(appender2, data, 33, 99);
+        IOKit.write(data, 33, 99, appender2);
         assertArrayEquals(appender2.toCharArray(), Arrays.copyOfRange(data, 33, 33 + 99));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(new ThrowingAppender(), data));
+        assertThrows(IORuntimeException.class, () -> IOKit.write(data, new ThrowingAppender()));
     }
 
     private void testWriteString() throws Exception {
         String str = "hello world";
         byte[] strBytes = str.getBytes(CharsKit.defaultCharset());
         ByteArrayOutputStream dst = new ByteArrayOutputStream();
-        IOKit.write(dst, str);
+        IOKit.write(str, dst);
         assertArrayEquals(strBytes, dst.toByteArray());
         dst.reset();
-        IOKit.write(dst, str, CharsKit.defaultCharset());
+        IOKit.write(str, CharsKit.defaultCharset(), dst);
         assertArrayEquals(strBytes, dst.toByteArray());
         dst.reset();
-        IOKit.write(Channels.newChannel(dst), str);
+        IOKit.write(str, Channels.newChannel(dst));
         assertArrayEquals(strBytes, dst.toByteArray());
         dst.reset();
-        IOKit.write(Channels.newChannel(dst), str, CharsKit.defaultCharset());
+        IOKit.write(str, CharsKit.defaultCharset(), Channels.newChannel(dst));
         assertArrayEquals(strBytes, dst.toByteArray());
         dst.reset();
         OutputStream err = new ThrowingOutputStream();
-        assertThrows(IORuntimeException.class, () -> IOKit.write(err, str));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(err, str, CharsKit.defaultCharset()));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(Channels.newChannel(err), str));
-        assertThrows(IORuntimeException.class, () -> IOKit.write(Channels.newChannel(err), str, CharsKit.defaultCharset()));
+        assertThrows(IORuntimeException.class, () -> IOKit.write(str, err));
+        assertThrows(IORuntimeException.class, () -> IOKit.write(str, CharsKit.defaultCharset(), err));
+        assertThrows(IORuntimeException.class, () -> IOKit.write(str, Channels.newChannel(err)));
+        assertThrows(IORuntimeException.class, () ->
+            IOKit.write(str, CharsKit.defaultCharset(), Channels.newChannel(err)));
     }
 
     @Test

@@ -186,19 +186,19 @@ public interface ByteInput extends RuntimeCloseable {
     ByteChunk read(int len) throws IllegalArgumentException, IORuntimeException;
 
     /**
-     * Reads all data from this input, and returns an array contains the data. This method reads continuously until
+     * Reads all remaining data from this input and returns it as a buffer. This method reads continuously until it
      * reaches the end of this input. It may return {@code null} if the input has already reached the end of the source
-     * and no data read out.
+     * and no data is read.
      * <p>
-     * The content of the returned chunk may be shared with the data source, depends on the implementation, such as the
-     * instances obtained from the {@link #from(byte[])}, {@link #from(byte[], int, int)} and
+     * The content of the returned buffer may be shared with the data source, depending on the implementation, such as
+     * the instances obtained from {@link #from(byte[])}, {@link #from(byte[], int, int)} and
      * {@link #from(ByteBuffer)}.
      *
-     * @return the all data as buffer
+     * @return all remaining data as a buffer, or {@code null} if no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
     @Nullable
-    ByteBuffer read() throws IORuntimeException;
+    ByteBuffer readAll() throws IORuntimeException;
 
     /**
      * Skips the next specified length of data chunk. This method skips continuously until the skipped number reaches
@@ -552,7 +552,7 @@ public interface ByteInput extends RuntimeCloseable {
      * @throws IllegalArgumentException if the limit argument is negative
      */
     @Nonnull
-    ByteInput limit(long limit) throws IllegalArgumentException;
+    ByteInput limited(long limit) throws IllegalArgumentException;
 
     /**
      * Returns an {@link InputStream} represents this input. Its content and status are shared with this input.
