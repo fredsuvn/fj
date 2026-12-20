@@ -35,6 +35,7 @@ dependencies {
   testCompileOnly("org.projectlombok:lombok")
 
   testImplementation(platform(project(":fj-dependencies")))
+  testImplementation("org.junit.jupiter:junit-jupiter-params")
   testImplementation(project(":fj-internal"))
   testImplementation("com.google.protobuf:protobuf-java")
   testImplementation("org.bouncycastle:bcpkix-jdk18on")
