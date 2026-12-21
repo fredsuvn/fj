@@ -38,15 +38,19 @@ public final class FooKit {
 
 ### 1.3 Interfaces and implementations
 
-Expose an interface. For an interface `Xxx`, put its implementations in a package-private `XxxBack` class as static
-factories with private implementation classes, and put code related to the interface that is not public in
-`XxxBack`. This placement is required because a Java 8 interface cannot contain private members or implementation
-classes; the `Back` suffix is used consistently for these interface-backing classes so they are easy to identify and
-manage. Static factory methods on the interface delegate directly to `XxxBack`; the interface carries no creation
-logic of its own. Put shared skeleton code in an `AbstractXxx` class. A very simple implementation, such as a method
-reference or a single lambda expression, may be returned directly from the factory without a `XxxBack` class. A
-non-public `AbstractXxx` class used for internal implementation does not need to be declared in a separate file; it
-may be declared inside `XxxBack`.
+Expose an interface. When an interface `Xxx` has static factory methods that create implementations, put those
+implementations in a package-private `XxxBack` class as private implementation classes, and put non-public code
+that backs the interface in `XxxBack`. This placement is required because a Java 8 interface cannot contain private
+members or implementation classes; the `Back` suffix is used consistently for these interface-backing classes so
+they are easy to identify and manage. Static factory methods on the interface delegate directly to `XxxBack`; the
+interface carries no creation logic of its own. A very simple implementation, such as a method reference or a single
+lambda expression, may be returned directly from the factory without a `XxxBack` class.
+
+An interface that is implemented by other classes does not require a `XxxBack` class; those classes implement the
+interface directly. `XxxBack` is only the backing implementation of an interface's own factories and non-public
+supporting code, not a requirement for every implementation of the interface. Put shared skeleton code in an
+`AbstractXxx` class. A non-public `AbstractXxx` class used for internal implementation does not need to be declared
+in a separate file; it may be declared inside `XxxBack`.
 
 Internal implementation groups that are not the backing implementation of an interface are not required to use the
 `Back` suffix. Name them after what they are, such as `XxxImpls` for a group of implementations or `XxxAdapters` for
@@ -103,6 +107,63 @@ public interface Foo<K, V> {
     }
 
     V get(K key, Function<? super K, ? extends V> loader);
+}
+```
+
+An interface returned by another interface's factory needs no `XxxBack` of its own; its implementation may live in
+the backing class of the interface that owns or creates it. In this example, `FooBack` implements both `Foo` and
+`SubFoo`, and no `SubFooBack` is needed:
+
+```java
+public interface Foo {
+
+    static @Nonnull Foo of(@Nonnull String name) {
+        return FooBack.of(name);
+    }
+
+    @Nonnull
+    SubFoo subFoo();
+}
+
+public interface SubFoo {
+
+    @Nonnull
+    String name();
+}
+
+final class FooBack {
+
+    static @Nonnull Foo of(@Nonnull String name) {
+        return new NamedFoo(name);
+    }
+
+    private static final class NamedFoo implements Foo {
+
+        private final @Nonnull String name;
+
+        private NamedFoo(@Nonnull String name) {
+            this.name = name;
+        }
+
+        @Override
+        public @Nonnull SubFoo subFoo() {
+            return new NamedSubFoo(name);
+        }
+    }
+
+    private static final class NamedSubFoo implements SubFoo {
+
+        private final @Nonnull String name;
+
+        private NamedSubFoo(@Nonnull String name) {
+            this.name = name;
+        }
+
+        @Override
+        public @Nonnull String name() {
+            return name;
+        }
+    }
 }
 ```
 
