@@ -59,7 +59,7 @@ public class CharProcessorTest {
         char[] data = randomChars(totalSize);
         CharProcessor processor = configure(
             CharProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
-        assertEquals(expectedRead(totalSize, limit, useLimit), processor.process());
+        assertEquals(expectedWritten(totalSize, limit, useLimit, useTransformers), processor.process());
         if (useTransformers) {
             assertEquals(2, endCount.get());
         }
@@ -76,7 +76,7 @@ public class CharProcessorTest {
         CharArrayWriter builder = new CharArrayWriter();
         CharProcessor processor = configure(
             CharProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
-        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(builder));
+        assertEquals(expectedWritten(totalSize, limit, useLimit, useTransformers), processor.processTo(builder));
         assertArrayEquals(expected, builder.toCharArray());
         if (useTransformers) {
             assertEquals(2, endCount.get());
@@ -95,7 +95,7 @@ public class CharProcessorTest {
         CharProcessor processor = configure(
             CharProcessor.from(CharBuffer.wrap(data)),
             readBlockSize, limit, useLimit, useTransformers, endCount);
-        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(dst));
+        assertEquals(expectedWritten(totalSize, limit, useLimit, useTransformers), processor.processTo(dst));
         assertArrayEquals(expected, dst);
         if (useTransformers) {
             assertEquals(2, endCount.get());
@@ -113,7 +113,7 @@ public class CharProcessorTest {
         char[] dst = new char[expected.length + 5];
         CharProcessor processor = configure(
             CharProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
-        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(dst, 5));
+        assertEquals(expectedWritten(totalSize, limit, useLimit, useTransformers), processor.processTo(dst, 5));
         assertArrayEquals(expected, Arrays.copyOfRange(dst, 5, dst.length));
         if (useTransformers) {
             assertEquals(2, endCount.get());
@@ -135,12 +135,41 @@ public class CharProcessorTest {
             : CharProcessor.from(str);
         CharProcessor processor = configure(
             source, readBlockSize, limit, useLimit, useTransformers, endCount);
-        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(dst));
+        assertEquals(expectedWritten(totalSize, limit, useLimit, useTransformers), processor.processTo(dst));
         dst.flip();
         assertArrayEquals(expected, BufferKit.copyContent(dst));
         if (useTransformers) {
             assertEquals(2, endCount.get());
         }
+    }
+
+    @Test
+    public void testProcessEmptySourceFlush() {
+        CharArrayWriter builder = new CharArrayWriter();
+        long written = CharProcessor.from(new char[0])
+            .transformer((data, end) -> end ? CharBuffer.wrap(new char[]{'a', 'b'}) : CharBuffer.allocate(0))
+            .processTo(builder);
+        assertEquals(2, written);
+        assertArrayEquals(new char[]{'a', 'b'}, builder.toCharArray());
+    }
+
+    @Test
+    public void testProcessEmptyOutput() {
+        Var<Integer> secondEnd = Var.of(0);
+        CharArrayWriter builder = new CharArrayWriter();
+        long written = CharProcessor.from(new char[]{'a', 'b'})
+            .transformer((data, end) -> CharBuffer.allocate(0))
+            .transformer((data, end) -> {
+                assertEquals(0, data.remaining());
+                if (end) {
+                    incrementAndGet(secondEnd);
+                }
+                return data;
+            })
+            .processTo(builder);
+        assertEquals(0, written);
+        assertEquals(0, builder.size());
+        assertEquals(1, secondEnd.get());
     }
 
     @ParameterizedTest
@@ -497,7 +526,7 @@ public class CharProcessorTest {
                 incrementAndGet(endCount);
                 return d;
             }
-            return null;
+            return CharBuffer.allocate(0);
         });
     }
 
@@ -523,15 +552,14 @@ public class CharProcessorTest {
         return useTransformers ? timesData(limited) : limited;
     }
 
-    private static long expectedRead(int totalSize, int limit, boolean useLimit) {
-        return useLimit ? actualSize(totalSize, limit) : (totalSize == 0 ? -1 : totalSize);
-    }
-
-    private static int actualSize(int totalSize, int limit) {
-        if (totalSize <= 0 || limit <= 0) {
+    private static long expectedWritten(
+        int totalSize, int limit, boolean useLimit, boolean useTransformers
+    ) {
+        int size = useLimit ? dstSize(totalSize, limit) : totalSize;
+        if (size <= 0) {
             return -1;
         }
-        return Math.min(totalSize, limit);
+        return useTransformers ? size * 4L : size;
     }
 
     private static int dstSize(int totalSize, int limit) {

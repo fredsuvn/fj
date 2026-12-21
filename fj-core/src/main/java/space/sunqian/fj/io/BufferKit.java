@@ -1068,8 +1068,8 @@ public final class BufferKit {
     }
 
     /**
-     * Reads all data from the source buffer and processes them by the given updater, then writes the result into the
-     * destination buffer, returns the number of bytes written. The position of the source buffer will be increment to
+     * Updates the destination buffer with the results of applying the given updater to all remaining data of the
+     * source buffer, and returns the number of bytes written. The position of the source buffer will be increment to
      * its limit, and position of the destination buffer will be increment by the write number.
      * <p>
      * Note:
@@ -1084,17 +1084,17 @@ public final class BufferKit {
      * @return the number of bytes written
      * @throws IORuntimeException if an I/O error occurs
      */
-    public static int process(
+    public static int update(
         @Nonnull ByteBuffer src, @Nonnull ByteBuffer dst, @Nonnull ByteUpdater updater
     ) throws IORuntimeException {
         try {
-            return process0(src, dst, updater);
+            return update0(src, dst, updater);
         } catch (Exception e) {
             throw new IORuntimeException(e);
         }
     }
 
-    static int process0(
+    static int update0(
         @Nonnull ByteBuffer src, @Nonnull ByteBuffer dst, @Nonnull ByteUpdater updater
     ) throws Exception {
         int len = src.remaining();
@@ -1149,8 +1149,8 @@ public final class BufferKit {
     }
 
     /**
-     * Reads all data from the source buffer and processes them by the given updater, then writes the result into the
-     * destination buffer, returns the number of chars written. The position of the source buffer will be increment to
+     * Updates the destination buffer with the results of applying the given updater to all remaining data of the
+     * source buffer, and returns the number of chars written. The position of the source buffer will be increment to
      * its limit, and position of the destination buffer will be increment by the write number.
      * <p>
      * Note:
@@ -1165,17 +1165,17 @@ public final class BufferKit {
      * @return the number of chars written
      * @throws IORuntimeException if an I/O error occurs
      */
-    public static int process(
+    public static int update(
         @Nonnull CharBuffer src, @Nonnull CharBuffer dst, @Nonnull CharUpdater updater
     ) throws IORuntimeException {
         try {
-            return process0(src, dst, updater);
+            return update0(src, dst, updater);
         } catch (Exception e) {
             throw new IORuntimeException(e);
         }
     }
 
-    static int process0(
+    static int update0(
         @Nonnull CharBuffer src, @Nonnull CharBuffer dst, @Nonnull CharUpdater updater
     ) throws Exception {
         int len = src.remaining();

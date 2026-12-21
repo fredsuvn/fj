@@ -35,165 +35,145 @@ final class CharTransformerBack {
 
         protected final @Nonnull CharTransformer transformer;
         protected final int size;
+        protected @Nullable CharBuffer residual;
 
-        // Residual data;
-        // Its capacity is always the size.
-        private @Nullable CharBuffer residual;
-
-        protected ResidualSizeHandler(@Nonnull CharTransformer transformer, int size) throws IllegalArgumentException {
+        protected ResidualSizeHandler(@Nonnull CharTransformer transformer, int size) {
             this.transformer = transformer;
             this.size = size;
         }
 
-        protected abstract @Nullable List<CharBuffer> handleMultiple(
-            @Nonnull CharBuffer data, boolean end
-        ) throws Exception;
-
-        @Override
-        public @Nullable CharBuffer transform(@Nonnull CharBuffer data, boolean end) throws Exception {
-
-            // clean buffer
-            CharBuffer previousResult = null;
-            if (residual != null && residual.position() > 0) {
-                BufferKit.readTo(data, residual);
-                if (residual.hasRemaining()) {
-                    // in this case data must be empty
-                    if (end) {
-                        residual.flip();
-                        return transformer.transform(residual, true);
-                    } else {
-                        return null;
-                    }
-                } else {
-                    residual.flip();
-                    if (end) {
-                        if (data.hasRemaining()) {
-                            previousResult = transformer.transform(BufferKit.copy(residual), false);
-                        } else {
-                            return transformer.transform(residual, true);
-                        }
-                    } else {
-                        previousResult = transformer.transform(BufferKit.copy(residual), false);
-                    }
-                    residual.clear();
-                }
-            }
-
-            // multiple
-            List<CharBuffer> multipleResult = handleMultiple(data, end);
-
-            // remainder
-            CharBuffer residualResult = null;
-            if (data.hasRemaining()) {
-                if (residual == null) {
-                    residual = CharBuffer.allocate(size);
-                }
-                BufferKit.readTo(data, residual);
-                if (end) {
-                    residual.flip();
-                    residualResult = transformer.transform(residual, true);
-                }
-            }
-
-            // empty end
-            if (end && previousResult == null && multipleResult == null && residualResult == null) {
-                return transformer.transform(CharBuffer.allocate(0), true);
-            }
-
-            return mergeResult(previousResult, multipleResult, residualResult);
+        protected final @Nonnull CharBuffer emptyBuffer() {
+            return CharBuffer.allocate(0);
         }
 
-        private @Nullable CharBuffer mergeResult(
-            @Nullable CharBuffer previousResult,
-            @Nullable List<@Nonnull CharBuffer> multipleResult,
-            @Nullable CharBuffer residualResult
-        ) {
+        protected final @Nonnull CharBuffer storeResidual(@Nonnull CharBuffer data) {
+            if (residual == null) {
+                residual = CharBuffer.allocate(size);
+            }
+            BufferKit.readTo(data, residual);
+            return residual;
+        }
+
+        protected final @Nonnull CharBuffer mergeResults(@Nonnull List<@Nonnull CharBuffer> results) {
             int totalSize = 0;
-            if (previousResult != null) {
-                totalSize += previousResult.remaining();
-            }
-            if (residualResult != null) {
-                totalSize += residualResult.remaining();
-            }
-            if (multipleResult != null) {
-                for (CharBuffer buf : multipleResult) {
-                    totalSize += buf.remaining();
-                }
+            for (CharBuffer result : results) {
+                totalSize += result.remaining();
             }
             if (totalSize == 0) {
-                return null;
+                return emptyBuffer();
             }
-            CharBuffer result = CharBuffer.allocate(totalSize);
-            if (previousResult != null) {
-                BufferKit.readTo(previousResult, result);
+            CharBuffer merged = CharBuffer.allocate(totalSize);
+            for (CharBuffer result : results) {
+                BufferKit.readTo(result, merged);
             }
-            if (multipleResult != null) {
-                for (CharBuffer buf : multipleResult) {
-                    BufferKit.readTo(buf, result);
-                }
-            }
-            if (residualResult != null) {
-                BufferKit.readTo(residualResult, result);
-            }
-            result.flip();
-            return result;
+            merged.flip();
+            return merged;
         }
     }
 
     private static final class FixedSizeHandler extends ResidualSizeHandler {
 
-        FixedSizeHandler(@Nonnull CharTransformer transformer, int size) throws IllegalArgumentException {
+        private FixedSizeHandler(@Nonnull CharTransformer transformer, int size) {
             super(transformer, size);
         }
 
         @Override
-        protected @Nullable List<CharBuffer> handleMultiple(@Nonnull CharBuffer data, boolean end) throws Exception {
-            int remainingSize = data.remaining();
-            if (remainingSize <= 0) {
-                return null;
-            }
-            List<CharBuffer> multipleResult = null;
-            int multipleSize = remainingSize / size * size;
-            if (multipleSize > 0) {
-                multipleResult = new ArrayList<>(multipleSize / size);
-                int curSize = multipleSize;
-                while (curSize > 0) {
-                    CharBuffer multiple = BufferKit.slice0(data, 0, size);
-                    data.position(data.position() + size);
-                    CharBuffer multipleRet = transformer.transform(
-                        multiple,
-                        end && multipleSize == remainingSize && curSize == size
-                    );
-                    multipleResult.add(multipleRet);
-                    curSize -= size;
+        public @Nonnull CharBuffer transform(@Nonnull CharBuffer data, boolean end) throws Exception {
+            List<@Nonnull CharBuffer> results = new ArrayList<>();
+            if (residual != null) {
+                BufferKit.readTo(data, residual);
+                if (residual.hasRemaining()) {
+                    if (end) {
+                        residual.flip();
+                        results.add(transformer.transform(residual, true));
+                        residual = null;
+                    }
+                    return mergeResults(results);
+                }
+                residual.flip();
+                boolean residualEnd = end && !data.hasRemaining();
+                results.add(transformer.transform(residual, residualEnd));
+                residual = null;
+                if (residualEnd) {
+                    return mergeResults(results);
                 }
             }
-            return multipleResult;
+            int blockCount = data.remaining() / size;
+            for (int i = 0; i < blockCount; i++) {
+                CharBuffer block = BufferKit.slice0(data, 0, size);
+                data.position(data.position() + size);
+                boolean blockEnd = end && i == blockCount - 1 && !data.hasRemaining();
+                results.add(transformer.transform(block, blockEnd));
+            }
+            if (data.hasRemaining()) {
+                CharBuffer residualBuf = storeResidual(data);
+                if (end) {
+                    residualBuf.flip();
+                    results.add(transformer.transform(residualBuf, true));
+                    residual = null;
+                }
+            } else if (end && results.isEmpty()) {
+                results.add(transformer.transform(emptyBuffer(), true));
+            }
+            return mergeResults(results);
         }
     }
 
     private static final class MultipleSizeHandler extends ResidualSizeHandler {
 
-        MultipleSizeHandler(@Nonnull CharTransformer transformer, int size) throws IllegalArgumentException {
+        private MultipleSizeHandler(@Nonnull CharTransformer transformer, int size) {
             super(transformer, size);
         }
 
         @Override
-        protected @Nullable List<CharBuffer> handleMultiple(@Nonnull CharBuffer data, boolean end) throws Exception {
-            int remainingSize = data.remaining();
-            int multipleSize = remainingSize / size * size;
-            if (multipleSize <= 0) {
-                return null;
+        public @Nonnull CharBuffer transform(@Nonnull CharBuffer data, boolean end) throws Exception {
+            List<@Nonnull CharBuffer> results = new ArrayList<>();
+            int residualLength = residual == null ? 0 : residual.position();
+            int available = residualLength + data.remaining();
+            if (available < size) {
+                if (data.hasRemaining()) {
+                    storeResidual(data);
+                }
+                if (end) {
+                    if (residual != null) {
+                        residual.flip();
+                        results.add(transformer.transform(residual, true));
+                        residual = null;
+                    } else {
+                        results.add(transformer.transform(emptyBuffer(), true));
+                    }
+                }
+                return mergeResults(results);
             }
-            CharBuffer multiple = BufferKit.slice0(data, 0, multipleSize);
-            data.position(data.position() + multipleSize);
-            CharBuffer multipleRet = transformer.transform(
-                multiple,
-                end && multipleSize == remainingSize
-            );
-            List<CharBuffer> multipleResult = new ArrayList<>(1);
-            multipleResult.add(multipleRet);
-            return multipleResult;
+            int multipleSize = available / size * size;
+            int inputLength = multipleSize - residualLength;
+            CharBuffer block;
+            if (residualLength == 0) {
+                block = BufferKit.slice0(data, 0, multipleSize);
+                data.position(data.position() + multipleSize);
+            } else {
+                CharBuffer combined = CharBuffer.allocate(multipleSize);
+                CharBuffer residualBuf = residual;
+                residualBuf.flip();
+                combined.put(residualBuf);
+                residualBuf.clear();
+                CharBuffer inputPart = BufferKit.slice0(data, 0, inputLength);
+                data.position(data.position() + inputLength);
+                combined.put(inputPart);
+                combined.flip();
+                block = combined;
+            }
+            boolean blockEnd = end && !data.hasRemaining();
+            results.add(transformer.transform(block, blockEnd));
+            if (data.hasRemaining()) {
+                CharBuffer residualBuf = storeResidual(data);
+                if (end) {
+                    residualBuf.flip();
+                    results.add(transformer.transform(residualBuf, true));
+                    residual = null;
+                }
+            }
+            return mergeResults(results);
         }
     }
 
@@ -202,12 +182,12 @@ final class CharTransformerBack {
         private final @Nonnull CharTransformer transformer;
         private char @Nullable [] buffer = null;
 
-        BufferedHandler(@Nonnull CharTransformer transformer) {
+        private BufferedHandler(@Nonnull CharTransformer transformer) {
             this.transformer = transformer;
         }
 
         @Override
-        public @Nullable CharBuffer transform(@Nonnull CharBuffer data, boolean end) throws Exception {
+        public @Nonnull CharBuffer transform(@Nonnull CharBuffer data, boolean end) throws Exception {
             CharBuffer totalBuffer;
             if (buffer != null) {
                 CharBuffer newBuffer = CharBuffer.allocate(buffer.length + data.remaining());
@@ -233,7 +213,7 @@ final class CharTransformerBack {
         INST;
 
         @Override
-        public CharBuffer transform(@Nonnull CharBuffer data, boolean end) {
+        public @Nonnull CharBuffer transform(@Nonnull CharBuffer data, boolean end) {
             return data;
         }
     }

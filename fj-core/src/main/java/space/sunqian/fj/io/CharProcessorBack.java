@@ -111,31 +111,30 @@ final class CharProcessorBack implements CharProcessor {
 
     private long encode(@Nonnull Object dst, @Nonnull List<@Nonnull CharTransformer> transformers) throws Exception {
         CharInput reader = readLimit < 0 ? src : src.limited(readLimit);
-        long count = 0;
+        long sourceCount = 0;
+        long writtenCount = 0;
         while (true) {
             CharChunk block = reader.read(readBlockSize);
             CharBuffer data = block.data();
-            count += data.remaining();
+            sourceCount += data.remaining();
             boolean end = block.end();
             for (CharTransformer transformer : transformers) {
-                if (data == null) {
-                    break;
-                }
                 data = transformer.transform(data, end);
             }
-            if (data != null) {
-                writeTo(data, dst);
-            }
+            writtenCount += writeTo(data, dst);
             if (end) {
                 break;
             }
         }
-        return count == 0L ? -1 : count;
+        return sourceCount == 0L && writtenCount == 0L ? -1L : writtenCount;
     }
 
-    private void writeTo(@Nonnull CharBuffer data, @Nonnull Object dst) {
-        if (dst instanceof Writer) {
-            BufferKit.readTo(data, (Writer) dst);
+    private int writeTo(@Nonnull CharBuffer data, @Nonnull Object dst) {
+        if (!data.hasRemaining()) {
+            return 0;
+        }
+        if (dst instanceof Appendable) {
+            return BufferKit.readTo(data, (Appendable) dst);
         } else {
             throw new UnsupportedOperationException("Unsupported destination: " + dst.getClass() + ".");
         }
@@ -177,28 +176,18 @@ final class CharProcessorBack implements CharProcessor {
 
         private @Nonnull CharChunk nextSeg() throws IOException {
             try {
-                CharChunk next;
-                do {
-                    next = next();
-                } while (next == null);
-                return next;
+                return next();
             } catch (Exception e) {
                 throw new IOException(e);
             }
         }
 
-        private @Nullable CharChunk next() throws Exception {
+        private @Nonnull CharChunk next() throws Exception {
             CharChunk block = reader.read(readBlockSize);
             CharBuffer data = block.data();
             boolean end = block.end();
             for (CharTransformer transformer : transformers) {
-                if (data == null) {
-                    break;
-                }
                 data = transformer.transform(data, end);
-            }
-            if (data == null) {
-                return null;
             }
             if (data == block.data()) {
                 return block;

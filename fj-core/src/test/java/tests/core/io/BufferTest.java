@@ -578,7 +578,7 @@ public class BufferTest {
 
     @ParameterizedTest
     @MethodSource("processArgs")
-    public void testByteProcess(int size, boolean srcDirect, boolean dstDirect) {
+    public void testByteUpdate(int size, boolean srcDirect, boolean dstDirect) {
         ByteUpdater updater = (src, srcOff, len, dst, dstOff) -> {
             System.arraycopy(src, srcOff, dst, dstOff, len);
             System.arraycopy(src, srcOff, dst, dstOff + len, len);
@@ -590,7 +590,7 @@ public class BufferTest {
         System.arraycopy(data, 0, expected, size, size);
         ByteBuffer src = srcDirect ? BufferKit.copyDirect(data) : ByteBuffer.wrap(data);
         ByteBuffer dst = dstDirect ? ByteBuffer.allocateDirect(size * 2) : ByteBuffer.allocate(size * 2);
-        assertEquals(size * 2, BufferKit.process(src, dst, updater));
+        assertEquals(size * 2, BufferKit.update(src, dst, updater));
         assertEquals(size, src.position());
         assertEquals(size * 2, dst.position());
         dst.flip();
@@ -599,7 +599,7 @@ public class BufferTest {
 
     @ParameterizedTest
     @MethodSource("processArgs")
-    public void testCharProcess(int size, boolean srcDirect, boolean dstDirect) {
+    public void testCharUpdate(int size, boolean srcDirect, boolean dstDirect) {
         CharUpdater updater = (src, srcOff, len, dst, dstOff) -> {
             System.arraycopy(src, srcOff, dst, dstOff, len);
             System.arraycopy(src, srcOff, dst, dstOff + len, len);
@@ -611,7 +611,7 @@ public class BufferTest {
         System.arraycopy(data, 0, expected, size, size);
         CharBuffer src = srcDirect ? BufferKit.copyDirect(data) : CharBuffer.wrap(data);
         CharBuffer dst = dstDirect ? BufferKit.directCharBuffer(size * 2) : CharBuffer.allocate(size * 2);
-        assertEquals(size * 2, BufferKit.process(src, dst, updater));
+        assertEquals(size * 2, BufferKit.update(src, dst, updater));
         assertEquals(size, src.position());
         assertEquals(size * 2, dst.position());
         dst.flip();
@@ -619,22 +619,22 @@ public class BufferTest {
     }
 
     @Test
-    public void testByteProcessError() {
+    public void testByteUpdateError() {
         ByteBuffer src = ByteBuffer.wrap(new byte[]{1});
         ByteBuffer dst = ByteBuffer.allocate(2);
         assertThrows(IORuntimeException.class, () ->
-            BufferKit.process(src, dst, (s, srcOff, len, d, dstOff) -> {
+            BufferKit.update(src, dst, (s, srcOff, len, d, dstOff) -> {
                 throw new Exception();
             })
         );
     }
 
     @Test
-    public void testCharProcessError() {
+    public void testCharUpdateError() {
         CharBuffer src = CharBuffer.wrap(new char[]{'a'});
         CharBuffer dst = CharBuffer.allocate(2);
         assertThrows(IORuntimeException.class, () ->
-            BufferKit.process(src, dst, (s, srcOff, len, d, dstOff) -> {
+            BufferKit.update(src, dst, (s, srcOff, len, d, dstOff) -> {
                 throw new Exception();
             })
         );

@@ -61,7 +61,7 @@ public class ByteProcessorTest {
         byte[] data = randomBytes(totalSize);
         ByteProcessor processor = configure(
             ByteProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
-        assertEquals(expectedRead(totalSize, limit, useLimit), processor.process());
+        assertEquals(expectedWritten(totalSize, limit, useLimit, useTransformers), processor.process());
         if (useTransformers) {
             assertEquals(2, endCount.get());
         }
@@ -78,7 +78,7 @@ public class ByteProcessorTest {
         BytesBuilder builder = new BytesBuilder();
         ByteProcessor processor = configure(
             ByteProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
-        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(builder));
+        assertEquals(expectedWritten(totalSize, limit, useLimit, useTransformers), processor.processTo(builder));
         assertArrayEquals(expected, builder.toByteArray());
         if (useTransformers) {
             assertEquals(2, endCount.get());
@@ -97,7 +97,7 @@ public class ByteProcessorTest {
         WritableByteChannel channel = Channels.newChannel(builder);
         ByteProcessor processor = configure(
             ByteProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
-        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(channel));
+        assertEquals(expectedWritten(totalSize, limit, useLimit, useTransformers), processor.processTo(channel));
         assertArrayEquals(expected, builder.toByteArray());
         if (useTransformers) {
             assertEquals(2, endCount.get());
@@ -116,7 +116,7 @@ public class ByteProcessorTest {
         ByteProcessor processor = configure(
             ByteProcessor.from(ByteBuffer.wrap(data)),
             readBlockSize, limit, useLimit, useTransformers, endCount);
-        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(dst));
+        assertEquals(expectedWritten(totalSize, limit, useLimit, useTransformers), processor.processTo(dst));
         assertArrayEquals(expected, dst);
         if (useTransformers) {
             assertEquals(2, endCount.get());
@@ -134,7 +134,7 @@ public class ByteProcessorTest {
         byte[] dst = new byte[expected.length + 5];
         ByteProcessor processor = configure(
             ByteProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
-        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(dst, 5));
+        assertEquals(expectedWritten(totalSize, limit, useLimit, useTransformers), processor.processTo(dst, 5));
         assertArrayEquals(expected, Arrays.copyOfRange(dst, 5, dst.length));
         if (useTransformers) {
             assertEquals(2, endCount.get());
@@ -152,12 +152,41 @@ public class ByteProcessorTest {
         ByteBuffer dst = ByteBuffer.allocate(expected.length);
         ByteProcessor processor = configure(
             ByteProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
-        assertEquals(expectedRead(totalSize, limit, useLimit), processor.processTo(dst));
+        assertEquals(expectedWritten(totalSize, limit, useLimit, useTransformers), processor.processTo(dst));
         dst.flip();
         assertArrayEquals(expected, BufferKit.copyContent(dst));
         if (useTransformers) {
             assertEquals(2, endCount.get());
         }
+    }
+
+    @Test
+    public void testProcessEmptySourceFlush() {
+        BytesBuilder builder = new BytesBuilder();
+        long written = ByteProcessor.from(new byte[0])
+            .transformer((data, end) -> end ? ByteBuffer.wrap(new byte[]{1, 2}) : ByteBuffer.allocate(0))
+            .processTo(builder);
+        assertEquals(2, written);
+        assertArrayEquals(new byte[]{1, 2}, builder.toByteArray());
+    }
+
+    @Test
+    public void testProcessEmptyOutput() {
+        Var<Integer> secondEnd = Var.of(0);
+        BytesBuilder builder = new BytesBuilder();
+        long written = ByteProcessor.from(new byte[]{1, 2})
+            .transformer((data, end) -> ByteBuffer.allocate(0))
+            .transformer((data, end) -> {
+                assertEquals(0, data.remaining());
+                if (end) {
+                    incrementAndGet(secondEnd);
+                }
+                return data;
+            })
+            .processTo(builder);
+        assertEquals(0, written);
+        assertEquals(0, builder.length());
+        assertEquals(1, secondEnd.get());
     }
 
     @ParameterizedTest
@@ -536,7 +565,7 @@ public class ByteProcessorTest {
                 incrementAndGet(endCount);
                 return d;
             }
-            return null;
+            return ByteBuffer.allocate(0);
         });
     }
 
@@ -562,15 +591,14 @@ public class ByteProcessorTest {
         return useTransformers ? timesData(limited) : limited;
     }
 
-    private static long expectedRead(int totalSize, int limit, boolean useLimit) {
-        return useLimit ? actualSize(totalSize, limit) : (totalSize == 0 ? -1 : totalSize);
-    }
-
-    private static int actualSize(int totalSize, int limit) {
-        if (totalSize <= 0 || limit <= 0) {
+    private static long expectedWritten(
+        int totalSize, int limit, boolean useLimit, boolean useTransformers
+    ) {
+        int size = useLimit ? dstSize(totalSize, limit) : totalSize;
+        if (size <= 0) {
             return -1;
         }
-        return Math.min(totalSize, limit);
+        return useTransformers ? size * 4L : size;
     }
 
     private static int dstSize(int totalSize, int limit) {

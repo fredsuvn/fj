@@ -125,25 +125,20 @@ public interface ByteProcessor {
      * <p>
      * When the processing starts and there is at least one transformer, the processor reads a block of data from the
      * data source, then passes the data block to the first transformer, then passes the result of the first transformer
-     * to the next transformer, and so on. If any transformer returns {@code null}, the current transformation chain
-     * will break. The last result of the last transformer, which serves as the final result, will be written to the
-     * destination if the final result is not empty. The processor continues this read-transform loop, until it reaches
-     * the end of the data source, or read number reaches the limit value set by {@link #readLimit(long)}. The logic is
-     * as follows:
+     * to the next transformer, and so on. Every transformer is invoked even when the current buffer is empty. Returning
+     * {@code null} from a transformer violates the non-null contract and is not handled by the processor. The final
+     * result is written to the destination; an empty result writes no bytes. The processor continues this
+     * read-transform loop until it reaches the end of the data source, or the read number reaches the limit value set
+     * by {@link #readLimit(long)}. The logic is as follows:
      * <pre>{@code
      * while (true) {
      *     ByteChunk block = readNextBlock(blockSize, readLimit);
      *     ByteBuffer data = block.data();
      *     boolean end = block.end();
      *     for (ByteTransformer transformer : transformers) {
-     *         if (data == null) {
-     *             break;
-     *         }
      *         data = transformer.transform(data, end);
      *     }
-     *     if (notEmpty(data)) {
-     *         writeTo(data);
-     *     }
+     *     writeTo(data);
      *     if (end) {
      *         break;
      *     }
@@ -169,9 +164,8 @@ public interface ByteProcessor {
     ByteProcessor transformer(@Nonnull ByteTransformer transformer);
 
     /**
-     * Starts data processing and returns the actual number of bytes read. If it reaches the end of the data source and
-     * no
-     * data is read, returns {@code -1}.
+     * Starts data processing and returns the actual number of bytes written. If no data is read from the data source
+     * and no data is written, returns {@code -1}; if data is read but the output is empty, returns {@code 0}.
      * <p>
      * The position of the data source, if any, will be incremented by the actual read number.
      * <p>
@@ -180,8 +174,8 @@ public interface ByteProcessor {
      * return processTo(IOKit.nullOutputStream());
      * }</pre>
      *
-     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the data source and no data is
-     * read
+     * @return the actual number of bytes written, or {@code -1} if no data is read from the data source and no data is
+     * written
      * @throws IORuntimeException if an I/O error occurs
      */
     default long process() throws IORuntimeException {
@@ -190,7 +184,8 @@ public interface ByteProcessor {
 
     /**
      * Starts data processing, writes the processing result to the specified destination, and returns the actual number
-     * of bytes read. If it reaches the end of the data source and no data is read, returns {@code -1}.
+     * of bytes written. If no data is read from the data source and no data is written, returns {@code -1}; if data is
+     * read but the output is empty, returns {@code 0}.
      * <p>
      * The positions of the data source and destination, if any, will be incremented by the actual read and write
      * numbers.
@@ -198,15 +193,16 @@ public interface ByteProcessor {
      * This is a terminal method.
      *
      * @param dst the specified destination
-     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the data source and no data is
-     * read
+     * @return the actual number of bytes written, or {@code -1} if no data is read from the data source and no data is
+     * written
      * @throws IORuntimeException if an I/O error occurs
      */
     long processTo(@Nonnull OutputStream dst) throws IORuntimeException;
 
     /**
      * Starts data processing, writes the processing result to the specified destination, and returns the actual number
-     * of bytes read. If it reaches the end of the data source and no data is read, returns {@code -1}.
+     * of bytes written. If no data is read from the data source and no data is written, returns {@code -1}; if data is
+     * read but the output is empty, returns {@code 0}.
      * <p>
      * The positions of the data source and destination, if any, will be incremented by the actual read and write
      * numbers.
@@ -214,15 +210,16 @@ public interface ByteProcessor {
      * This is a terminal method.
      *
      * @param dst the specified destination
-     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the data source and no data is
-     * read
+     * @return the actual number of bytes written, or {@code -1} if no data is read from the data source and no data is
+     * written
      * @throws IORuntimeException if an I/O error occurs
      */
     long processTo(@Nonnull WritableByteChannel dst) throws IORuntimeException;
 
     /**
      * Starts data processing, writes the processing result to the specified destination, and returns the actual number
-     * of bytes read. If it reaches the end of the data source and no data is read, returns {@code -1}.
+     * of bytes written. If no data is read from the data source and no data is written, returns {@code -1}; if data is
+     * read but the output is empty, returns {@code 0}.
      * <p>
      * The positions of the data source and destination, if any, will be incremented by the actual read and write
      * numbers.
@@ -230,17 +227,16 @@ public interface ByteProcessor {
      * This is a terminal method.
      *
      * @param dst the specified destination
-     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the data source and no data is
-     * read
+     * @return the actual number of bytes written, or {@code -1} if no data is read from the data source and no data is
+     * written
      * @throws IORuntimeException if an I/O error occurs
      */
     long processTo(byte @Nonnull [] dst) throws IORuntimeException;
 
     /**
      * Starts data processing, writes the processing result to the specified destination (starting at the specified
-     * offset), and returns the actual number of bytes read. If it reaches the end of the data source and no data is
-     * read,
-     * returns {@code -1}.
+     * offset), and returns the actual number of bytes written. If no data is read from the data source and no data is
+     * written, returns {@code -1}; if data is read but the output is empty, returns {@code 0}.
      * <p>
      * The positions of the data source and destination, if any, will be incremented by the actual read and write
      * numbers.
@@ -249,8 +245,8 @@ public interface ByteProcessor {
      *
      * @param dst the specified destination
      * @param off the specified offset
-     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the data source and no data is
-     * read
+     * @return the actual number of bytes written, or {@code -1} if no data is read from the data source and no data is
+     * written
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
      */
@@ -258,7 +254,8 @@ public interface ByteProcessor {
 
     /**
      * Starts data processing, writes the processing result to the specified destination, and returns the actual number
-     * of bytes read. If it reaches the end of the data source and no data is read, returns {@code -1}.
+     * of bytes written. If no data is read from the data source and no data is written, returns {@code -1}; if data is
+     * read but the output is empty, returns {@code 0}.
      * <p>
      * The positions of the data source and destination, if any, will be incremented by the actual read and write
      * numbers.
@@ -266,8 +263,8 @@ public interface ByteProcessor {
      * This is a terminal method.
      *
      * @param dst the specified destination
-     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the data source and no data is
-     * read
+     * @return the actual number of bytes written, or {@code -1} if no data is read from the data source and no data is
+     * written
      * @throws IORuntimeException if an I/O error occurs
      */
     long processTo(@Nonnull ByteBuffer dst) throws IORuntimeException;

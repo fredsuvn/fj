@@ -101,7 +101,7 @@ public final class Base64Kit {
         public byte @Nonnull [] encode(@Nonnull ByteBuffer buffer) throws CodecException {
             byte[] dst = new byte[getLength(buffer.remaining())];
             ByteBuffer dstBuf = ByteBuffer.wrap(dst);
-            BufferKit.process(buffer, dstBuf, this);
+            BufferKit.update(buffer, dstBuf, this);
             return dst;
         }
 
@@ -192,7 +192,7 @@ public final class Base64Kit {
             byte[] dst = new byte[getLength(buffer.remaining())];
             ByteBuffer dstBuf = ByteBuffer.wrap(dst);
             try {
-                int actualLen = BufferKit.process(buffer, dstBuf, this);
+                int actualLen = BufferKit.update(buffer, dstBuf, this);
                 return actualLen == dst.length ? dst : Arrays.copyOfRange(dst, 0, actualLen);
             } catch (IORuntimeException e) {
                 throw (CodecException) e.getCause();

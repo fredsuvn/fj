@@ -9,7 +9,7 @@ import java.nio.ByteBuffer;
  * <p>
  * It is typically used to simplify processing between {@link ByteBuffer}s: there is no need to worry about whether the
  * {@link ByteBuffer} has an underlying array, because methods such as
- * {@link BufferKit#process(ByteBuffer, ByteBuffer, ByteUpdater)} handle it automatically.
+ * {@link BufferKit#update(ByteBuffer, ByteBuffer, ByteUpdater)} handle it automatically.
  *
  * @author sunqian
  */
@@ -47,6 +47,6 @@ public interface ByteUpdater {
      * @throws Exception if any error occurs
      */
     default int update(@Nonnull ByteBuffer src, @Nonnull ByteBuffer dst) throws Exception {
-        return BufferKit.process0(src, dst, this);
+        return BufferKit.update0(src, dst, this);
     }
 }

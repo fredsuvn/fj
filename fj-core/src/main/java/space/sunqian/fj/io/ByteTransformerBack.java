@@ -35,165 +35,145 @@ final class ByteTransformerBack {
 
         protected final @Nonnull ByteTransformer transformer;
         protected final int size;
+        protected @Nullable ByteBuffer residual;
 
-        // Residual data;
-        // Its capacity is always the size.
-        private @Nullable ByteBuffer residual;
-
-        protected ResidualSizeHandler(@Nonnull ByteTransformer transformer, int size) throws IllegalArgumentException {
+        protected ResidualSizeHandler(@Nonnull ByteTransformer transformer, int size) {
             this.transformer = transformer;
             this.size = size;
         }
 
-        protected abstract @Nullable List<ByteBuffer> handleMultiple(
-            @Nonnull ByteBuffer data, boolean end
-        ) throws Exception;
-
-        @Override
-        public @Nullable ByteBuffer transform(@Nonnull ByteBuffer data, boolean end) throws Exception {
-
-            // clean buffer
-            ByteBuffer previousResult = null;
-            if (residual != null && residual.position() > 0) {
-                BufferKit.readTo(data, residual);
-                if (residual.hasRemaining()) {
-                    // in this case data must be empty
-                    if (end) {
-                        residual.flip();
-                        return transformer.transform(residual, true);
-                    } else {
-                        return null;
-                    }
-                } else {
-                    residual.flip();
-                    if (end) {
-                        if (data.hasRemaining()) {
-                            previousResult = transformer.transform(BufferKit.copy(residual), false);
-                        } else {
-                            return transformer.transform(residual, true);
-                        }
-                    } else {
-                        previousResult = transformer.transform(BufferKit.copy(residual), false);
-                    }
-                    residual.clear();
-                }
-            }
-
-            // multiple
-            List<ByteBuffer> multipleResult = handleMultiple(data, end);
-
-            // remainder
-            ByteBuffer residualResult = null;
-            if (data.hasRemaining()) {
-                if (residual == null) {
-                    residual = ByteBuffer.allocate(size);
-                }
-                BufferKit.readTo(data, residual);
-                if (end) {
-                    residual.flip();
-                    residualResult = transformer.transform(residual, true);
-                }
-            }
-
-            // empty end
-            if (end && previousResult == null && multipleResult == null && residualResult == null) {
-                return transformer.transform(ByteBuffer.allocate(0), true);
-            }
-
-            return mergeResult(previousResult, multipleResult, residualResult);
+        protected final @Nonnull ByteBuffer emptyBuffer() {
+            return ByteBuffer.allocate(0);
         }
 
-        private @Nullable ByteBuffer mergeResult(
-            @Nullable ByteBuffer previousResult,
-            @Nullable List<@Nonnull ByteBuffer> multipleResult,
-            @Nullable ByteBuffer residualResult
-        ) {
+        protected final @Nonnull ByteBuffer storeResidual(@Nonnull ByteBuffer data) {
+            if (residual == null) {
+                residual = ByteBuffer.allocate(size);
+            }
+            BufferKit.readTo(data, residual);
+            return residual;
+        }
+
+        protected final @Nonnull ByteBuffer mergeResults(@Nonnull List<@Nonnull ByteBuffer> results) {
             int totalSize = 0;
-            if (previousResult != null) {
-                totalSize += previousResult.remaining();
-            }
-            if (multipleResult != null) {
-                for (ByteBuffer buf : multipleResult) {
-                    totalSize += buf.remaining();
-                }
-            }
-            if (residualResult != null) {
-                totalSize += residualResult.remaining();
+            for (ByteBuffer result : results) {
+                totalSize += result.remaining();
             }
             if (totalSize == 0) {
-                return null;
+                return emptyBuffer();
             }
-            ByteBuffer result = ByteBuffer.allocate(totalSize);
-            if (previousResult != null) {
-                BufferKit.readTo(previousResult, result);
+            ByteBuffer merged = ByteBuffer.allocate(totalSize);
+            for (ByteBuffer result : results) {
+                BufferKit.readTo(result, merged);
             }
-            if (multipleResult != null) {
-                for (ByteBuffer buf : multipleResult) {
-                    BufferKit.readTo(buf, result);
-                }
-            }
-            if (residualResult != null) {
-                BufferKit.readTo(residualResult, result);
-            }
-            result.flip();
-            return result;
+            merged.flip();
+            return merged;
         }
     }
 
     private static final class FixedSizeHandler extends ResidualSizeHandler {
 
-        FixedSizeHandler(@Nonnull ByteTransformer transformer, int size) throws IllegalArgumentException {
+        private FixedSizeHandler(@Nonnull ByteTransformer transformer, int size) {
             super(transformer, size);
         }
 
         @Override
-        protected @Nullable List<ByteBuffer> handleMultiple(@Nonnull ByteBuffer data, boolean end) throws Exception {
-            int remainingSize = data.remaining();
-            if (remainingSize <= 0) {
-                return null;
-            }
-            List<ByteBuffer> multipleResult = null;
-            int multipleSize = remainingSize / size * size;
-            if (multipleSize > 0) {
-                multipleResult = new ArrayList<>(multipleSize / size);
-                int curSize = multipleSize;
-                while (curSize > 0) {
-                    ByteBuffer multiple = BufferKit.slice0(data, 0, size);
-                    data.position(data.position() + size);
-                    ByteBuffer multipleRet = transformer.transform(
-                        multiple,
-                        end && multipleSize == remainingSize && curSize == size
-                    );
-                    multipleResult.add(multipleRet);
-                    curSize -= size;
+        public @Nonnull ByteBuffer transform(@Nonnull ByteBuffer data, boolean end) throws Exception {
+            List<@Nonnull ByteBuffer> results = new ArrayList<>();
+            if (residual != null) {
+                BufferKit.readTo(data, residual);
+                if (residual.hasRemaining()) {
+                    if (end) {
+                        residual.flip();
+                        results.add(transformer.transform(residual, true));
+                        residual = null;
+                    }
+                    return mergeResults(results);
+                }
+                residual.flip();
+                boolean residualEnd = end && !data.hasRemaining();
+                results.add(transformer.transform(residual, residualEnd));
+                residual = null;
+                if (residualEnd) {
+                    return mergeResults(results);
                 }
             }
-            return multipleResult;
+            int blockCount = data.remaining() / size;
+            for (int i = 0; i < blockCount; i++) {
+                ByteBuffer block = BufferKit.slice0(data, 0, size);
+                data.position(data.position() + size);
+                boolean blockEnd = end && i == blockCount - 1 && !data.hasRemaining();
+                results.add(transformer.transform(block, blockEnd));
+            }
+            if (data.hasRemaining()) {
+                ByteBuffer residualBuf = storeResidual(data);
+                if (end) {
+                    residualBuf.flip();
+                    results.add(transformer.transform(residualBuf, true));
+                    residual = null;
+                }
+            } else if (end && results.isEmpty()) {
+                results.add(transformer.transform(emptyBuffer(), true));
+            }
+            return mergeResults(results);
         }
     }
 
     private static final class MultipleSizeHandler extends ResidualSizeHandler {
 
-        MultipleSizeHandler(@Nonnull ByteTransformer transformer, int size) throws IllegalArgumentException {
+        private MultipleSizeHandler(@Nonnull ByteTransformer transformer, int size) {
             super(transformer, size);
         }
 
         @Override
-        protected @Nullable List<ByteBuffer> handleMultiple(@Nonnull ByteBuffer data, boolean end) throws Exception {
-            int remainingSize = data.remaining();
-            int multipleSize = remainingSize / size * size;
-            if (multipleSize <= 0) {
-                return null;
+        public @Nonnull ByteBuffer transform(@Nonnull ByteBuffer data, boolean end) throws Exception {
+            List<@Nonnull ByteBuffer> results = new ArrayList<>();
+            int residualLength = residual == null ? 0 : residual.position();
+            int available = residualLength + data.remaining();
+            if (available < size) {
+                if (data.hasRemaining()) {
+                    storeResidual(data);
+                }
+                if (end) {
+                    if (residual != null) {
+                        residual.flip();
+                        results.add(transformer.transform(residual, true));
+                        residual = null;
+                    } else {
+                        results.add(transformer.transform(emptyBuffer(), true));
+                    }
+                }
+                return mergeResults(results);
             }
-            ByteBuffer multiple = BufferKit.slice0(data, 0, multipleSize);
-            data.position(data.position() + multipleSize);
-            ByteBuffer multipleRet = transformer.transform(
-                multiple,
-                end && multipleSize == remainingSize
-            );
-            List<ByteBuffer> multipleResult = new ArrayList<>(1);
-            multipleResult.add(multipleRet);
-            return multipleResult;
+            int multipleSize = available / size * size;
+            int inputLength = multipleSize - residualLength;
+            ByteBuffer block;
+            if (residualLength == 0) {
+                block = BufferKit.slice0(data, 0, multipleSize);
+                data.position(data.position() + multipleSize);
+            } else {
+                ByteBuffer combined = ByteBuffer.allocate(multipleSize);
+                ByteBuffer residualBuf = residual;
+                residualBuf.flip();
+                combined.put(residualBuf);
+                residualBuf.clear();
+                ByteBuffer inputPart = BufferKit.slice0(data, 0, inputLength);
+                data.position(data.position() + inputLength);
+                combined.put(inputPart);
+                combined.flip();
+                block = combined;
+            }
+            boolean blockEnd = end && !data.hasRemaining();
+            results.add(transformer.transform(block, blockEnd));
+            if (data.hasRemaining()) {
+                ByteBuffer residualBuf = storeResidual(data);
+                if (end) {
+                    residualBuf.flip();
+                    results.add(transformer.transform(residualBuf, true));
+                    residual = null;
+                }
+            }
+            return mergeResults(results);
         }
     }
 
@@ -202,12 +182,12 @@ final class ByteTransformerBack {
         private final @Nonnull ByteTransformer transformer;
         private byte @Nullable [] buffer = null;
 
-        BufferedHandler(@Nonnull ByteTransformer transformer) {
+        private BufferedHandler(@Nonnull ByteTransformer transformer) {
             this.transformer = transformer;
         }
 
         @Override
-        public @Nullable ByteBuffer transform(@Nonnull ByteBuffer data, boolean end) throws Exception {
+        public @Nonnull ByteBuffer transform(@Nonnull ByteBuffer data, boolean end) throws Exception {
             ByteBuffer totalBuffer;
             if (buffer != null) {
                 ByteBuffer newBuffer = ByteBuffer.allocate(buffer.length + data.remaining());
@@ -233,7 +213,7 @@ final class ByteTransformerBack {
         INST;
 
         @Override
-        public ByteBuffer transform(@Nonnull ByteBuffer data, boolean end) {
+        public @Nonnull ByteBuffer transform(@Nonnull ByteBuffer data, boolean end) {
             return data;
         }
     }

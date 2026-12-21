@@ -126,33 +126,32 @@ final class ByteProcessorBack implements ByteProcessor {
 
     private long process(@Nonnull Object dst, @Nonnull List<@Nonnull ByteTransformer> transformers) throws Exception {
         ByteInput reader = readLimit < 0 ? src : src.limited(readLimit);
-        long count = 0;
+        long sourceCount = 0;
+        long writtenCount = 0;
         while (true) {
             ByteChunk block = reader.read(readBlockSize);
             ByteBuffer data = block.data();
-            count += data.remaining();
+            sourceCount += data.remaining();
             boolean end = block.end();
             for (ByteTransformer transformer : transformers) {
-                if (data == null) {
-                    break;
-                }
                 data = transformer.transform(data, end);
             }
-            if (data != null) {
-                writeTo(data, dst);
-            }
+            writtenCount += writeTo(data, dst);
             if (end) {
                 break;
             }
         }
-        return count == 0L ? -1 : count;
+        return sourceCount == 0L && writtenCount == 0L ? -1L : writtenCount;
     }
 
-    private void writeTo(@Nonnull ByteBuffer data, @Nonnull Object dst) {
+    private int writeTo(@Nonnull ByteBuffer data, @Nonnull Object dst) {
+        if (!data.hasRemaining()) {
+            return 0;
+        }
         if (dst instanceof OutputStream) {
-            BufferKit.readTo(data, (OutputStream) dst);
+            return BufferKit.readTo(data, (OutputStream) dst);
         } else if (dst instanceof WritableByteChannel) {
-            BufferKit.readTo(data, (WritableByteChannel) dst);
+            return BufferKit.readTo(data, (WritableByteChannel) dst);
         } else {
             throw new UnsupportedOperationException("Unsupported destination: " + dst.getClass() + ".");
         }
@@ -194,28 +193,18 @@ final class ByteProcessorBack implements ByteProcessor {
 
         private @Nonnull ByteChunk nextSeg() throws IOException {
             try {
-                ByteChunk next;
-                do {
-                    next = next();
-                } while (next == null);
-                return next;
+                return next();
             } catch (Exception e) {
                 throw new IOException(e);
             }
         }
 
-        private @Nullable ByteChunk next() throws Exception {
+        private @Nonnull ByteChunk next() throws Exception {
             ByteChunk block = reader.read(readBlockSize);
             ByteBuffer data = block.data();
             boolean end = block.end();
             for (ByteTransformer transformer : transformers) {
-                if (data == null) {
-                    break;
-                }
                 data = transformer.transform(data, end);
-            }
-            if (data == null) {
-                return null;
             }
             if (data == block.data()) {
                 return block;

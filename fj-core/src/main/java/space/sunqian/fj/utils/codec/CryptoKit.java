@@ -46,8 +46,9 @@ public final class CryptoKit {
 
     /**
      * Returns a new {@link ByteTransformer} instance for the specified {@link Mac}. The transformer uses
-     * {@link Mac#update(ByteBuffer)} and {@link Mac#doFinal()} to process the input data, and before the {@code end} is
-     * {@code true}, the transformer returns {@code null}.
+     * {@link Mac#update(ByteBuffer)} and {@link Mac#doFinal()} to process the input data; before the {@code end} is
+     * {@code true}, the transformer returns an empty buffer, and when {@code end} is {@code true}, it returns the MAC
+     * result.
      * <p>
      * If the digest requires a specified input length, try using {@link ByteProcessor#readBlockSize(int)} or
      * {@link ByteTransformer#withFixedBlockSize(ByteTransformer, int)} to configure it.
@@ -61,7 +62,7 @@ public final class CryptoKit {
             if (end) {
                 return ByteBuffer.wrap(mac.doFinal());
             } else {
-                return null;
+                return ByteBuffer.allocate(0);
             }
         };
     }
