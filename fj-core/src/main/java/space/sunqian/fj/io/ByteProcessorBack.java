@@ -17,7 +17,7 @@ final class ByteProcessorBack implements ByteProcessor {
     private final @Nonnull ByteInput src;
     private long readLimit = -1;
     private int readBlockSize = IOKit.bufferSize();
-    private @Nullable List<ByteTransformer> transformers = null;
+    private @Nullable List<@Nonnull ByteTransformer> transformers = null;
 
     ByteProcessorBack(@Nonnull ByteInput src) {
         this.src = src;

@@ -33,7 +33,6 @@ import static internal.test.FjTester.invokeThrows;
 import static internal.test.FjTester.randomChars;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -214,8 +213,8 @@ public class CharProcessorTest {
     }
 
     @ParameterizedTest
-    @MethodSource("asInputArgs")
-    public void testAsReaderReadOneByOne(int totalSize, int readBlockSize, int limit) throws Exception {
+    @MethodSource("asInputBlockArgs")
+    public void testAsReaderReadOneByOne(int totalSize, int readBlockSize) throws Exception {
         char[] data = randomChars(totalSize);
         Reader in = CharProcessor.from(data).readBlockSize(readBlockSize)
             .transformer(CharTransformer.identity())
@@ -361,8 +360,11 @@ public class CharProcessorTest {
     public void testToStringDoesNotConsumeSource(int totalSize, int readBlockSize) throws Exception {
         char[] data = randomChars(totalSize, 'a', 'z');
         String str = new String(data);
-        CharProcessor processor = CharProcessor.from(data);
-        assertNotNull(processor.toString());
+        CharProcessor processor = CharProcessor.from(data).readBlockSize(readBlockSize);
+        assertEquals(
+            "CharProcessor{readLimit=-1, readBlockSize=" + readBlockSize + "}",
+            processor.toString()
+        );
         assertEquals(str, processor.asString());
     }
 
@@ -594,6 +596,17 @@ public class CharProcessorTest {
             Arguments.of(123, 123, 1333),
             Arguments.of(123, 77, 1333),
             Arguments.of(77, 123, 1333)
+        );
+    }
+
+    private static Stream<Arguments> asInputBlockArgs() {
+        return Stream.of(
+            Arguments.of(0, 123),
+            Arguments.of(1333, 123),
+            Arguments.of(123, 1333),
+            Arguments.of(123, 123),
+            Arguments.of(123, 77),
+            Arguments.of(77, 123)
         );
     }
 

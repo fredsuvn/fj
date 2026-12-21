@@ -130,8 +130,8 @@ public class ByteInputTest {
     }
 
     @ParameterizedTest
-    @MethodSource("readToArgs")
-    public void testReadToOutputStream(int dataSize, int readSize, Source source) {
+    @MethodSource("readToAllArgs")
+    public void testReadToOutputStream(int dataSize, Source source) {
         byte[] data = randomBytes(dataSize);
         byte[] expected = source.expected(data);
         BytesBuilder builder = new BytesBuilder();
@@ -220,8 +220,8 @@ public class ByteInputTest {
     }
 
     @ParameterizedTest
-    @MethodSource("readToArgs")
-    public void testReadToByteArray(int dataSize, int readSize, Source source) {
+    @MethodSource("readToAllArgs")
+    public void testReadToByteArray(int dataSize, Source source) {
         byte[] data = randomBytes(dataSize);
         byte[] expected = source.expected(data);
         ByteInput reader = source.create(data);
@@ -1256,6 +1256,11 @@ public class ByteInputTest {
 
     private static Stream<Arguments> readToArgs() {
         return readArgs();
+    }
+    private static Stream<Arguments> readToAllArgs() {
+        return Stream.of(0, 1, 32, 128).flatMap(dataSize ->
+            Stream.of(Source.values()).map(source -> Arguments.of(dataSize, source))
+        );
     }
 
     private static Stream<Arguments> channelReadToArgs() {

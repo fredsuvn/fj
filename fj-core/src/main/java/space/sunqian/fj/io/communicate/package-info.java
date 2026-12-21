@@ -13,6 +13,21 @@
  *     <li>{@link AbstractChannelContext}</li>
  * </ul>
  *
+ * <h2>Handling channel events</h2>
+ * <p>
+ * An instance of {@link ChannelHandler} receives channel events with the corresponding {@link ChannelContext}, which
+ * exposes the underlying channel and stores an attachment:
+ *
+ * <pre>{@code
+ * import java.nio.channels.ByteChannel;
+ *
+ * void sendGreeting(ChannelContext<ByteChannel> context) {
+ *     context.attach("greeting");
+ *     context.writeString("hello");
+ *     String response = context.availableString();
+ * }
+ * }</pre>
+ *
  * @author sunqian
  */
 package space.sunqian.fj.io.communicate;

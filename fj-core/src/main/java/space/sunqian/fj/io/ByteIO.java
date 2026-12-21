@@ -30,10 +30,11 @@ public interface ByteIO {
     }
 
     /**
-     * Returns a new {@link ByteIO} instance with the given buffer size.
+     * Returns an instance of {@link ByteIO} with the given buffer size. If the buffer size is the default buffer size,
+     * the shared default instance is returned.
      *
      * @param bufferSize the given buffer size, must be {@code > 0}
-     * @return a new {@link ByteIO} instance with the given buffer size
+     * @return an instance of {@link ByteIO} with the given buffer size
      * @throws IllegalArgumentException if the buffer size is not positive
      */
     static @Nonnull ByteIO of(int bufferSize) throws IllegalArgumentException {
@@ -327,7 +328,7 @@ public interface ByteIO {
      * the specified length or reaches the end of the stream or buffer, and returns the actual number of bytes read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of the input stream and no data is read, returns {@code -1}.
+     * it reaches the end of the input stream and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
@@ -504,7 +505,7 @@ public interface ByteIO {
      * read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of the source channel and no data is read, returns {@code -1}.
+     * it reaches the end of the source channel and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
@@ -879,7 +880,7 @@ public interface ByteIO {
      * number of bytes read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of the input stream and no data is read, returns {@code -1}.
+     * it reaches the end of the input stream and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
@@ -1048,7 +1049,7 @@ public interface ByteIO {
      * the actual number of bytes read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of the source channel and no data is read, returns {@code -1}.
+     * it reaches the end of the source channel and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *

@@ -3,6 +3,7 @@ package space.sunqian.fj.io;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -82,7 +83,7 @@ public final class FileKit {
     ) throws IORuntimeException {
         try {
             return Files.createTempFile(dir, prefix, suffix, attrs);
-        } catch (Exception e) {
+        } catch (IOException e) {
             throw new IORuntimeException(e);
         }
     }
@@ -110,7 +111,7 @@ public final class FileKit {
     ) throws IORuntimeException {
         try {
             return Files.createTempDirectory(dir, prefix, attrs);
-        } catch (Exception e) {
+        } catch (IOException e) {
             throw new IORuntimeException(e);
         }
     }

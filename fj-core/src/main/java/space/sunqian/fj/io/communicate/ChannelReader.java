@@ -32,7 +32,8 @@ public interface ChannelReader<C extends ReadableByteChannel> {
      * @throws IORuntimeException if an error occurs
      */
     default byte @Nullable [] availableBytes() throws IORuntimeException {
-        return IOKit.availableBytes(channel());
+        C channel = channel();
+        return channel.isOpen() ? IOKit.availableBytes(channel) : null;
     }
 
     /**
@@ -45,7 +46,8 @@ public interface ChannelReader<C extends ReadableByteChannel> {
      * @throws IORuntimeException if an error occurs
      */
     default @Nullable String availableString() throws IORuntimeException {
-        return IOKit.availableString(channel());
+        C channel = channel();
+        return channel.isOpen() ? IOKit.availableString(channel) : null;
     }
 
     /**
@@ -59,7 +61,8 @@ public interface ChannelReader<C extends ReadableByteChannel> {
      * @throws IORuntimeException if an error occurs
      */
     default @Nullable String availableString(@Nonnull Charset charset) throws IORuntimeException {
-        return IOKit.availableString(channel(), charset);
+        C channel = channel();
+        return channel.isOpen() ? IOKit.availableString(channel, charset) : null;
     }
 
     /**

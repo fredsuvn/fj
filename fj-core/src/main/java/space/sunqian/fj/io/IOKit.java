@@ -417,7 +417,7 @@ public final class IOKit {
      * the specified length or reaches the end of the stream or buffer, and returns the actual number of bytes read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of the input stream and no data is read, returns {@code -1}.
+     * it reaches the end of the input stream and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
@@ -692,7 +692,7 @@ public final class IOKit {
      * read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of the source channel and no data is read, returns {@code -1}.
+     * it reaches the end of the source channel and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
@@ -1002,7 +1002,7 @@ public final class IOKit {
      * specified length or reaches the end of the reader or buffer, and returns the actual number of chars read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of the reader and no data is read, returns {@code -1}.
+     * it reaches the end of the reader and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
@@ -1375,7 +1375,7 @@ public final class IOKit {
      * number of bytes read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of the input stream and no data is read, returns {@code -1}.
+     * it reaches the end of the input stream and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
@@ -1636,7 +1636,7 @@ public final class IOKit {
      * the actual number of bytes read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of the source channel and no data is read, returns {@code -1}.
+     * it reaches the end of the source channel and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
@@ -1655,7 +1655,8 @@ public final class IOKit {
     }
 
     /**
-     * Reads available data from the reader, continuing until no data is immediately available, and returns the string.
+     * Reads available data from the reader into a new array, continuing until no data is immediately available, and
+     * returns the array.
      * <p>
      * If it reaches the end of the reader and no data is read, returns {@code null}.
      *
@@ -1669,9 +1670,9 @@ public final class IOKit {
     }
 
     /**
-     * Reads a specified length of data from the reader, and returns the string. If the specified length is {@code 0},
-     * returns an empty string without reading. Otherwise, this method keeps reading until the read number reaches the
-     * specified length or no data is immediately available.
+     * Reads a specified length of data from the reader into a new array, and returns the array. If the specified length
+     * is {@code 0}, returns an empty array without reading. Otherwise, this method keeps reading until the read number
+     * reaches the specified length or no data is immediately available.
      * <p>
      * If it reaches the end of the reader and no data is read, returns {@code null}.
      *
@@ -1945,7 +1946,7 @@ public final class IOKit {
      * number of chars read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of the reader and no data is read, returns {@code -1}.
+     * it reaches the end of the reader and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *

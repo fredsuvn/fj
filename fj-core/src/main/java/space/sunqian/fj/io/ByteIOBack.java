@@ -22,9 +22,6 @@ final class ByteIOBack {
         return bufferSize == DefaultIO.DEFAULT_BUFFER_SIZE ? DefaultIO.DEFAULT : new SizedByteIO(bufferSize);
     }
 
-    private ByteIOBack() {
-    }
-
     private static final class SizedByteIO implements ByteIO {
 
         private final int bufferSize;
@@ -68,5 +65,8 @@ final class ByteIOBack {
         @Nonnull String src, @Nonnull Charset charset, @Nonnull WritableByteChannel dst
     ) throws IORuntimeException {
         write(ByteBuffer.wrap(src.getBytes(charset)), dst);
+    }
+
+    private ByteIOBack() {
     }
 }

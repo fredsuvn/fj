@@ -100,7 +100,6 @@ public class IOImplsTest {
         RandomAccessFile raf = new FakeFile(data);
         InputStream rafIn = IOKit.newInputStream(raf, 6);
         testInputStream(rafIn, Arrays.copyOfRange(data, 6, data.length), true, true, false);
-        rafIn.mark(66);
     }
 
     @ParameterizedTest

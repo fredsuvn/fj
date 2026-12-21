@@ -98,7 +98,6 @@ public abstract class AbstractCharInput implements CharInput {
      * @param off the specified offset of the destination array
      * @param len the specified length, must {@code >= 0}
      * @return the actual number of chars read
-     * @throws IllegalArgumentException if the specified length is negative
      * @throws IndexOutOfBoundsException if the offset or length is out of bounds
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -248,7 +247,6 @@ public abstract class AbstractCharInput implements CharInput {
      * @param off the specified offset of the destination array
      * @param len the specified length, must {@code >= 0}
      * @return the actual number of chars read
-     * @throws IllegalArgumentException if the specified length is negative
      * @throws IndexOutOfBoundsException if the offset or length is out of bounds
      * @throws IORuntimeException if an I/O error occurs
      */

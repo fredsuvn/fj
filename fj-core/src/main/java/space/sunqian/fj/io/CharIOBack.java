@@ -19,9 +19,6 @@ final class CharIOBack {
         return bufferSize == DefaultIO.DEFAULT_BUFFER_SIZE ? DefaultIO.DEFAULT : new SizedCharIO(bufferSize);
     }
 
-    private CharIOBack() {
-    }
-
     private static final class SizedCharIO implements CharIO {
 
         private final int bufferSize;
@@ -68,5 +65,8 @@ final class CharIOBack {
         } catch (IOException e) {
             throw new IORuntimeException(e);
         }
+    }
+
+    private CharIOBack() {
     }
 }

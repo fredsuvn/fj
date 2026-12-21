@@ -26,10 +26,11 @@ public interface CharIO {
     }
 
     /**
-     * Returns a new {@link CharIO} instance with the given buffer size.
+     * Returns an instance of {@link CharIO} with the given buffer size. If the buffer size is the default buffer size,
+     * the shared default instance is returned.
      *
      * @param bufferSize the given buffer size, must be {@code > 0}
-     * @return a new {@link CharIO} instance with the given buffer size
+     * @return an instance of {@link CharIO} with the given buffer size
      * @throws IllegalArgumentException if the buffer size is not positive
      */
     static @Nonnull CharIO of(int bufferSize) throws IllegalArgumentException {
@@ -225,7 +226,7 @@ public interface CharIO {
      * specified length or reaches the end of the reader or buffer, and returns the actual number of chars read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of the reader and no data is read, returns {@code -1}.
+     * it reaches the end of the reader and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
@@ -244,7 +245,8 @@ public interface CharIO {
     }
 
     /**
-     * Reads available data from the reader, continuing until no data is immediately available, and returns the string.
+     * Reads available data from the reader into a new array, continuing until no data is immediately available, and
+     * returns the array.
      * <p>
      * If it reaches the end of the reader and no data is read, returns {@code null}.
      *
@@ -258,9 +260,9 @@ public interface CharIO {
     }
 
     /**
-     * Reads a specified length of data from the reader, and returns the string. If the specified length is {@code 0},
-     * returns an empty string without reading. Otherwise, this method keeps reading until the read number reaches the
-     * specified length or no data is immediately available.
+     * Reads a specified length of data from the reader into a new array, and returns the array. If the specified length
+     * is {@code 0}, returns an empty array without reading. Otherwise, this method keeps reading until the read number
+     * reaches the specified length or no data is immediately available.
      * <p>
      * If it reaches the end of the reader and no data is read, returns {@code null}.
      *
@@ -428,7 +430,7 @@ public interface CharIO {
      * number of chars read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of the reader and no data is read, returns {@code -1}.
+     * it reaches the end of the reader and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *

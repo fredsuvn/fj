@@ -71,7 +71,7 @@ public interface CharTransformer {
      * Returns a new {@link CharTransformer} wrapper that wraps the given transformer to support buffering unconsumed
      * data.
      * <p>
-     * The wrapper passes input data to the given transformer, after processing, the unconsumed data (if any) will be
+     * The wrapper passes input data to the given transformer. After processing, the unconsumed data (if any) will be
      * buffered and prepended to the next input data in subsequent invocations. The combined data will be processed with
      * the same buffering logic.
      * <p>

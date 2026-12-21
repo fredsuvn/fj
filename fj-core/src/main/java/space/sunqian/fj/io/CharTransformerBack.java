@@ -174,8 +174,6 @@ final class CharTransformerBack {
 
     private static final class MultipleSizeHandler extends ResidualSizeHandler {
 
-        private final @Nonnull List<CharBuffer> multipleResult = new ArrayList<>(1);
-
         MultipleSizeHandler(@Nonnull CharTransformer transformer, int size) throws IllegalArgumentException {
             super(transformer, size);
         }
@@ -193,6 +191,7 @@ final class CharTransformerBack {
                 multiple,
                 end && multipleSize == remainingSize
             );
+            List<CharBuffer> multipleResult = new ArrayList<>(1);
             multipleResult.add(multipleRet);
             return multipleResult;
         }

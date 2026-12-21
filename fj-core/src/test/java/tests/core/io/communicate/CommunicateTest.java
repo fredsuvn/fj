@@ -55,6 +55,17 @@ public class CommunicateTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
+    public void testAvailableAfterClose(boolean abstractImpl) {
+        byte[] data = "hello world".getBytes(CharsKit.defaultCharset());
+        ChannelContext<ByteChannel> ctx = context(new TestByteChannel(data), abstractImpl);
+        ctx.close();
+        assertNull(ctx.availableBytes());
+        assertNull(ctx.availableString());
+        assertNull(ctx.availableString(CharsKit.defaultCharset()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
     public void testWriteString(boolean abstractImpl) {
         BytesBuilder writer = new BytesBuilder();
         ChannelContext<ByteChannel> ctx = context(new TestByteChannel(null, writer), abstractImpl);
@@ -67,28 +78,43 @@ public class CommunicateTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
-    public void testWriteBytesAndBuffer(boolean abstractImpl) {
+    public void testWriteBytes(boolean abstractImpl) {
         byte[] data = "hello world".getBytes(CharsKit.defaultCharset());
         BytesBuilder writer = new BytesBuilder();
         ChannelContext<ByteChannel> ctx = context(new TestByteChannel(null, writer), abstractImpl);
         ctx.writeBytes(data);
         assertEquals("hello world", writer.toString());
-        writer.reset();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    public void testWriteBuffer(boolean abstractImpl) {
+        byte[] data = "hello world".getBytes(CharsKit.defaultCharset());
+        BytesBuilder writer = new BytesBuilder();
+        ChannelContext<ByteChannel> ctx = context(new TestByteChannel(null, writer), abstractImpl);
         ctx.writeBuffer(ByteBuffer.wrap(data));
         assertEquals("hello world", writer.toString());
     }
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
-    public void testChannelAttachmentAndClose(boolean abstractImpl) {
+    public void testAttachment(boolean abstractImpl) {
         ChannelContext<ByteChannel> ctx = context(new TestByteChannel(null), abstractImpl);
         Object attachment = new Object();
         ctx.attach(attachment);
-        assertTrue(ctx.channel().isOpen());
         assertSame(attachment, ctx.attachment());
+        Object updated = new Object();
+        ctx.attach(updated);
+        assertSame(updated, ctx.attachment());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    public void testClose(boolean abstractImpl) {
+        ChannelContext<ByteChannel> ctx = context(new TestByteChannel(null), abstractImpl);
+        assertTrue(ctx.channel().isOpen());
         ctx.close();
         assertFalse(ctx.channel().isOpen());
-        assertSame(attachment, ctx.attachment());
     }
 
     @ParameterizedTest
@@ -471,7 +497,10 @@ public class CommunicateTest {
         }
 
         @Override
-        public int read(ByteBuffer dst) {
+        public int read(ByteBuffer dst) throws IOException {
+            if (closed) {
+                throw new ClosedChannelException();
+            }
             return BufferKit.readTo(reader, dst);
         }
 

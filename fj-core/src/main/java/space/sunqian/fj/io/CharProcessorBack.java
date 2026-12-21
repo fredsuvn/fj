@@ -15,7 +15,7 @@ final class CharProcessorBack implements CharProcessor {
     private final @Nonnull CharInput src;
     private long readLimit = -1;
     private int readBlockSize = IOKit.bufferSize();
-    private @Nullable List<CharTransformer> transformers = null;
+    private @Nullable List<@Nonnull CharTransformer> transformers = null;
 
     CharProcessorBack(@Nonnull CharInput src) {
         this.src = src;

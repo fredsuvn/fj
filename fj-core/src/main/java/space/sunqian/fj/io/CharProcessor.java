@@ -340,9 +340,12 @@ public interface CharProcessor {
     String asString() throws IORuntimeException;
 
     /**
-     * Returns a short description of this processor. This method does not consume the data source.
+     * Returns a short description of this processor in the format
+     * {@code CharProcessor{readLimit=<readLimit>, readBlockSize=<readBlockSize>}}. This method does not consume the
+     * data source.
      *
-     * @return a short description of this processor
+     * @return a short description of this processor in the format
+     * {@code CharProcessor{readLimit=<readLimit>, readBlockSize=<readBlockSize>}}
      */
     @Override
     @Nonnull

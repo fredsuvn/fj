@@ -143,8 +143,8 @@ public class BufferTest {
     }
 
     @ParameterizedTest
-    @MethodSource("sliceArgs")
-    public void testByteSlice(int size, int offset, int length) {
+    @MethodSource("sliceLengthArgs")
+    public void testByteSlice(int size, int length) {
         byte[] data = ArrayKit.fill(new byte[size], (byte) 6);
         ByteBuffer buffer = ByteBuffer.wrap(data);
         ByteBuffer slice = BufferKit.slice(buffer, length);
@@ -193,8 +193,8 @@ public class BufferTest {
     }
 
     @ParameterizedTest
-    @MethodSource("sliceArgs")
-    public void testCharSlice(int size, int offset, int length) {
+    @MethodSource("sliceLengthArgs")
+    public void testCharSlice(int size, int length) {
         char[] data = ArrayKit.fill(new char[size], (char) 6);
         CharBuffer buffer = CharBuffer.wrap(data);
         CharBuffer slice = BufferKit.slice(buffer, length);
@@ -255,8 +255,8 @@ public class BufferTest {
     }
 
     @ParameterizedTest
-    @MethodSource("readArgs")
-    public void testByteReadAll(int totalSize, int readSize) {
+    @MethodSource("readTotalArgs")
+    public void testByteReadAll(int totalSize) {
         byte[] data = randomBytes(totalSize);
         ByteBuffer src = ByteBuffer.wrap(data);
         byte[] ret = BufferKit.read(src);
@@ -326,8 +326,8 @@ public class BufferTest {
     }
 
     @ParameterizedTest
-    @MethodSource("channelReadArgs")
-    public void testByteReadToChannelAll(int totalSize, int readSize, boolean scripted) {
+    @MethodSource("totalAndFlagArgs")
+    public void testByteReadToChannelAll(int totalSize, boolean scripted) {
         byte[] data = randomBytes(totalSize);
         ByteBuffer src = ByteBuffer.wrap(data);
         ScriptedOutputStream shortOut = scripted ? new ScriptedOutputStream() : null;
@@ -360,8 +360,8 @@ public class BufferTest {
     }
 
     @ParameterizedTest
-    @MethodSource("streamReadArgs")
-    public void testByteReadToStreamAll(int totalSize, int readSize, boolean direct) {
+    @MethodSource("totalAndFlagArgs")
+    public void testByteReadToStreamAll(int totalSize, boolean direct) {
         byte[] data = randomBytes(totalSize);
         BytesBuilder builder = new BytesBuilder();
         ByteBuffer src = direct ? BufferKit.copyDirect(data) : ByteBuffer.wrap(data);
@@ -403,8 +403,8 @@ public class BufferTest {
     }
 
     @ParameterizedTest
-    @MethodSource("readArgs")
-    public void testCharReadAll(int totalSize, int readSize) {
+    @MethodSource("readTotalArgs")
+    public void testCharReadAll(int totalSize) {
         char[] data = randomChars(totalSize);
         CharBuffer src = CharBuffer.wrap(data);
         char[] ret = BufferKit.read(src);
@@ -497,8 +497,8 @@ public class BufferTest {
     }
 
     @ParameterizedTest
-    @MethodSource("charReadToAppenderArgs")
-    public void testCharReadToAppenderAll(int totalSize, int readSize, boolean direct) {
+    @MethodSource("totalAndFlagArgs")
+    public void testCharReadToAppenderAll(int totalSize, boolean direct) {
         char[] data = randomChars(totalSize);
         CharArrayWriter builder = new CharArrayWriter();
         CharBuffer src = direct ? BufferKit.copyDirect(data) : CharBuffer.wrap(data);
@@ -649,6 +649,33 @@ public class BufferTest {
             Arguments.of(1024, 111, 111),
             Arguments.of(1024, 111, 222)
         );
+    }
+
+    private static Stream<Arguments> sliceLengthArgs() {
+        return Stream.of(
+            Arguments.of(0, 0),
+            Arguments.of(1024, 0),
+            Arguments.of(1024, 111),
+            Arguments.of(1024, 222)
+        );
+    }
+
+    private static Stream<Arguments> readTotalArgs() {
+        return Stream.of(
+            Arguments.of(0),
+            Arguments.of(64),
+            Arguments.of(128)
+        );
+    }
+
+    private static Stream<Arguments> totalAndFlagArgs() {
+        return readTotalArgs().flatMap(args -> {
+            Object[] values = args.get();
+            return Stream.of(
+                Arguments.of(values[0], false),
+                Arguments.of(values[0], true)
+            );
+        });
     }
 
     private static Stream<Executable> sliceInvalidLengthArgs() {

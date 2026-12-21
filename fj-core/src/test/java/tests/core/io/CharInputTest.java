@@ -127,8 +127,8 @@ public class CharInputTest {
     }
 
     @ParameterizedTest
-    @MethodSource("readToArgs")
-    public void testReadToAppendable(int dataSize, int readSize, Source source) {
+    @MethodSource("readToAllArgs")
+    public void testReadToAppendable(int dataSize, Source source) {
         char[] data = randomChars(dataSize);
         char[] expected = source.expected(data);
         CharArrayWriter builder = new CharArrayWriter();
@@ -178,8 +178,8 @@ public class CharInputTest {
     }
 
     @ParameterizedTest
-    @MethodSource("readToArgs")
-    public void testReadToCharArray(int dataSize, int readSize, Source source) {
+    @MethodSource("readToAllArgs")
+    public void testReadToCharArray(int dataSize, Source source) {
         char[] data = randomChars(dataSize);
         char[] expected = source.expected(data);
         CharInput reader = source.create(data);
@@ -1139,6 +1139,11 @@ public class CharInputTest {
 
     private static Stream<Arguments> readToArgs() {
         return readArgs();
+    }
+    private static Stream<Arguments> readToAllArgs() {
+        return Stream.of(0, 1, 32, 128).flatMap(dataSize ->
+            Stream.of(Source.values()).map(source -> Arguments.of(dataSize, source))
+        );
     }
 
     private static Stream<Arguments> bufferArgs() {

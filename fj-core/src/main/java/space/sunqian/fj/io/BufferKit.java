@@ -12,7 +12,6 @@ import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.CharBuffer;
-import java.nio.ReadOnlyBufferException;
 import java.nio.channels.WritableByteChannel;
 import java.nio.charset.Charset;
 
@@ -26,28 +25,20 @@ public final class BufferKit {
     /**
      * Returns the actual start index (inclusive) of the backing array in the given buffer.
      *
-     * @param buffer the given buffer
+     * @param buffer the given buffer, must be backed by an accessible, non-read-only array
      * @return the actual start index (inclusive) of the backing array in the given buffer
-     * @throws ReadOnlyBufferException       if the buffer is backed by an array but is read-only
-     * @throws UnsupportedOperationException if the buffer is not backed by an accessible array
      */
-    public static int arrayStartIndex(
-        @Nonnull Buffer buffer
-    ) throws ReadOnlyBufferException, UnsupportedOperationException {
+    public static int arrayStartIndex(@Nonnull Buffer buffer) {
         return buffer.arrayOffset() + buffer.position();
     }
 
     /**
      * Returns the actual start index (exclusive) of the backing array in the given buffer.
      *
-     * @param buffer the given buffer
+     * @param buffer the given buffer, must be backed by an accessible, non-read-only array
      * @return the actual start index (exclusive) of the backing array in the given buffer
-     * @throws ReadOnlyBufferException       if the buffer is backed by an array but is read-only
-     * @throws UnsupportedOperationException if the buffer is not backed by an accessible array
      */
-    public static int arrayEndIndex(
-        @Nonnull Buffer buffer
-    ) throws ReadOnlyBufferException, UnsupportedOperationException {
+    public static int arrayEndIndex(@Nonnull Buffer buffer) {
         return buffer.arrayOffset() + buffer.position() + buffer.remaining();
     }
 
@@ -159,7 +150,7 @@ public final class BufferKit {
      * the
      * source buffer and no data is read, returns {@code -1}.
      * <p>
-     * The both buffers' positions increments by the actual read number.
+     * Both buffers' positions increment by the actual read number.
      *
      * @param src the source buffer
      * @param dst the destination buffer
@@ -195,9 +186,9 @@ public final class BufferKit {
      * reaches the specified length or reaches the end of any buffer, and returns the actual number of bytes read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of the source buffer and no data is read, returns {@code -1}.
+     * it reaches the end of the source buffer and no data is read, returns {@code -1}.
      * <p>
-     * The both buffers' positions increments by the actual read number.
+     * Both buffers' positions increment by the actual read number.
      *
      * @param src the source buffer
      * @param dst the specified buffer
@@ -520,7 +511,7 @@ public final class BufferKit {
      * the
      * source buffer and no data is read, returns {@code -1}.
      * <p>
-     * The both buffers' positions increments by the actual read number.
+     * Both buffers' positions increment by the actual read number.
      *
      * @param src the source buffer
      * @param dst the destination buffer
@@ -556,9 +547,9 @@ public final class BufferKit {
      * reaches the specified length or reaches the end of any buffer, and returns the actual number of chars read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of the source buffer and no data is read, returns {@code -1}.
+     * it reaches the end of the source buffer and no data is read, returns {@code -1}.
      * <p>
-     * The both buffers' positions increments by the actual read number.
+     * Both buffers' positions increment by the actual read number.
      *
      * @param src the source buffer
      * @param dst the specified buffer
@@ -728,7 +719,7 @@ public final class BufferKit {
 
     /**
      * Reads all data from the source buffer as a string with {@link CharsKit#defaultCharset()}, continuing until
-     * reaches the end of the source buffer, and returns the string.
+     * it reaches the end of the source buffer, and returns the string.
      * <p>
      * If it reaches the end of the source buffer and no data is read, returns {@code null}.
      * <p>

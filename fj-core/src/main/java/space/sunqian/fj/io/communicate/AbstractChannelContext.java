@@ -31,7 +31,7 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
 
     private final @Nonnull C channel;
     private @Nullable Object attachment;
-    private final @Nonnull Queue<ByteBuffer> outbound = new ArrayDeque<>();
+    private final @Nonnull Queue<@Nonnull ByteBuffer> outbound = new ArrayDeque<>();
     private boolean closed = false;
 
     /**
@@ -228,7 +228,10 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
      */
     @Override
     public byte @Nullable [] availableBytes() throws IORuntimeException {
-        return byteIO().availableBytes(channel());
+        if (!channel.isOpen()) {
+            return null;
+        }
+        return byteIO().availableBytes(channel);
     }
 
     /**
@@ -239,7 +242,10 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
      */
     @Override
     public @Nullable String availableString() throws IORuntimeException {
-        return byteIO().availableString(channel());
+        if (!channel.isOpen()) {
+            return null;
+        }
+        return byteIO().availableString(channel);
     }
 
     /**
@@ -251,6 +257,9 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
      */
     @Override
     public @Nullable String availableString(@Nonnull Charset charset) throws IORuntimeException {
-        return byteIO().availableString(channel(), charset);
+        if (!channel.isOpen()) {
+            return null;
+        }
+        return byteIO().availableString(channel, charset);
     }
 }

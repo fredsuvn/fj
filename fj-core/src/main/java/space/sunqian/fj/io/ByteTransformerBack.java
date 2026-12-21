@@ -174,8 +174,6 @@ final class ByteTransformerBack {
 
     private static final class MultipleSizeHandler extends ResidualSizeHandler {
 
-        private final @Nonnull List<ByteBuffer> multipleResult = new ArrayList<>(1);
-
         MultipleSizeHandler(@Nonnull ByteTransformer transformer, int size) throws IllegalArgumentException {
             super(transformer, size);
         }
@@ -193,6 +191,7 @@ final class ByteTransformerBack {
                 multiple,
                 end && multipleSize == remainingSize
             );
+            List<ByteBuffer> multipleResult = new ArrayList<>(1);
             multipleResult.add(multipleRet);
             return multipleResult;
         }

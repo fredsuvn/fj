@@ -97,8 +97,8 @@ public interface CharInput extends RuntimeCloseable {
     /**
      * Wraps the given char sequence as a new {@link CharInput}.
      * <p>
-     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the array. Any changes in
-     * the array will be reflected to the chunk's content, but not vice versa.
+     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the char sequence. Any
+     * changes in the char sequence will be reflected to the chunk's content, but not vice versa.
      * <p>
      * The result's support is as follows:
      * <ul>
@@ -118,8 +118,8 @@ public interface CharInput extends RuntimeCloseable {
      * Wraps the given char sequence, starting at the specified start index inclusive and ending at the specified end
      * index exclusive, as a new {@link CharInput}.
      * <p>
-     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the array. Any changes in
-     * the array will be reflected to the chunk's content, but not vice versa.
+     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the char sequence. Any
+     * changes in the char sequence will be reflected to the chunk's content, but not vice versa.
      * <p>
      * The result's support is as follows:
      * <ul>
@@ -141,8 +141,8 @@ public interface CharInput extends RuntimeCloseable {
     /**
      * Wraps the given buffer as a new {@link CharInput}.
      * <p>
-     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the array. Any changes to
-     * the chunk's content will be reflected in the array (if it is not readonly), and vice versa.
+     * The content of the chunk returned from the {@link CharInput#read(int)} is shared with the buffer. Any changes to
+     * the chunk's content will be reflected in the buffer (if it is writable), and vice versa.
      * <p>
      * The result's support is as follows:
      * <ul>
@@ -162,7 +162,7 @@ public interface CharInput extends RuntimeCloseable {
      * Returns the chars number this input is ready to be read, may be {@code 0}.
      * <p>
      * Note some data sources are unpredictable, so even if this method returns {@code 0}, it does not necessarily mean
-     * that there is no data can be read out immediately
+     * that there is no data can be read immediately
      *
      * @return the chars number this input is ready to be read, may be {@code 0}
      * @throws IORuntimeException if an I/O error occurs
@@ -302,7 +302,7 @@ public interface CharInput extends RuntimeCloseable {
      * specified length or reaches the end of this input or buffer, and returns the actual number of chars read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of this input and no data is read, returns {@code -1}.
+     * it reaches the end of this input and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
@@ -440,7 +440,7 @@ public interface CharInput extends RuntimeCloseable {
      * number of chars read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of this input and no data is read, returns {@code -1}.
+     * it reaches the end of this input and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *

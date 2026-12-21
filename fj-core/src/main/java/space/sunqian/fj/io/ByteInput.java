@@ -136,8 +136,8 @@ public interface ByteInput extends RuntimeCloseable {
     /**
      * Wraps the given buffer as a new {@link ByteInput}.
      * <p>
-     * The content of the chunk returned from the {@link ByteInput#read(int)} is shared with the array. Any changes to
-     * the chunk's content will be reflected in the array (if it is not readonly), and vice versa.
+     * The content of the chunk returned from the {@link ByteInput#read(int)} is shared with the buffer. Any changes to
+     * the chunk's content will be reflected in the buffer (if it is writable), and vice versa.
      * <p>
      * The result's support is as follows:
      * <ul>
@@ -157,7 +157,7 @@ public interface ByteInput extends RuntimeCloseable {
      * Returns the bytes number this input is ready to be read, may be {@code 0}.
      * <p>
      * Note some data sources are unpredictable, so even if this method returns {@code 0}, it does not necessarily mean
-     * that there is no data can be read out immediately
+     * that there is no data can be read immediately
      *
      * @return the bytes number this input is ready to be read, may be {@code 0}
      * @throws IORuntimeException if an I/O error occurs
@@ -252,8 +252,6 @@ public interface ByteInput extends RuntimeCloseable {
      * of bytes read to.
      * <p>
      * If it reaches the end of this input and no data is read, returns {@code -1}.
-     * <p>
-     * This method never invokes the {@link OutputStream#flush()} to force the backing buffer.
      *
      * @param dst the specified output channel
      * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this input and no data is read
@@ -268,8 +266,6 @@ public interface ByteInput extends RuntimeCloseable {
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of this input and
      * no
      * data is read, returns {@code -1}.
-     * <p>
-     * This method never invokes the {@link OutputStream#flush()} to force the backing buffer.
      *
      * @param dst the specified output channel
      * @param len the specified length, must {@code >= 0}
@@ -332,7 +328,7 @@ public interface ByteInput extends RuntimeCloseable {
      * specified length or reaches the end of the input or buffer, and returns the actual number of bytes read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of this input and no data is read, returns {@code -1}.
+     * it reaches the end of this input and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
@@ -418,8 +414,6 @@ public interface ByteInput extends RuntimeCloseable {
      * actual number of bytes read to.
      * <p>
      * If it reaches the end of this input and no data is read, returns {@code -1}.
-     * <p>
-     * This method never invokes the {@link OutputStream#flush()} to force the backing buffer.
      *
      * @param dst the specified output channel
      * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this input
@@ -435,8 +429,6 @@ public interface ByteInput extends RuntimeCloseable {
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of this input and
      * no
      * data is read, returns {@code -1}.
-     * <p>
-     * This method never invokes the {@link OutputStream#flush()} to force the backing buffer.
      *
      * @param dst the specified output channel
      * @param len the specified length, must {@code >= 0}
@@ -504,7 +496,7 @@ public interface ByteInput extends RuntimeCloseable {
      * number of bytes read to.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
-     * reaches the end of this input and no data is read, returns {@code -1}.
+     * it reaches the end of this input and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
