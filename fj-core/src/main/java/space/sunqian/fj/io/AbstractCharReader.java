@@ -126,7 +126,7 @@ public abstract class AbstractCharReader implements CharReader {
      * Reads data from this reader into the specified destination buffer, and returns the actual number of chars
      * read.
      *
-     * @param dst the specified destination buffer
+     * @param dst the specified destination buffer, must be writable
      * @return the actual number of chars read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -142,7 +142,7 @@ public abstract class AbstractCharReader implements CharReader {
      * Reads data up to the specified length from this reader into the specified destination buffer, and returns the
      * actual number of chars read.
      *
-     * @param dst the specified destination buffer
+     * @param dst the specified destination buffer, must be writable
      * @param len the specified length, must {@code >= 0}
      * @return the actual number of chars read
      * @throws IllegalArgumentException if the specified length is negative
@@ -281,7 +281,7 @@ public abstract class AbstractCharReader implements CharReader {
      * Reads available data from this reader into the specified destination buffer, and returns the actual number of
      * chars read.
      *
-     * @param dst the specified destination buffer
+     * @param dst the specified destination buffer, must be writable
      * @return the actual number of chars read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -297,7 +297,7 @@ public abstract class AbstractCharReader implements CharReader {
      * Reads available data up to the specified length from this reader into the specified destination buffer, and
      * returns the actual number of chars read.
      *
-     * @param dst the specified destination buffer
+     * @param dst the specified destination buffer, must be writable
      * @param len the specified length, must {@code >= 0}
      * @return the actual number of chars read
      * @throws IllegalArgumentException if the specified length is negative

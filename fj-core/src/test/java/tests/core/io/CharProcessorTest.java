@@ -224,7 +224,7 @@ public class CharProcessorTest {
     }
 
     @ParameterizedTest
-    @MethodSource("asInputConfigArgs")
+    @MethodSource("asReaderConfigArgs")
     public void testAsReader(
         int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
     ) throws Exception {
@@ -245,7 +245,7 @@ public class CharProcessorTest {
     }
 
     @ParameterizedTest
-    @MethodSource("asInputSupportArgs")
+    @MethodSource("asReaderSupportArgs")
     public void testAsReaderSupport(
         int totalSize, int readBlockSize, int limit, boolean useLimit
     ) throws Exception {
@@ -259,7 +259,7 @@ public class CharProcessorTest {
     }
 
     @ParameterizedTest
-    @MethodSource("asInputSupportArgs")
+    @MethodSource("asReaderSupportArgs")
     public void testAsReaderWithTransformersSupport(
         int totalSize, int readBlockSize, int limit, boolean useLimit
     ) throws Exception {
@@ -278,7 +278,7 @@ public class CharProcessorTest {
     }
 
     @ParameterizedTest
-    @MethodSource("asInputSupportArgs")
+    @MethodSource("asReaderSupportArgs")
     public void testAsReaderWithIdentitySupport(
         int totalSize, int readBlockSize, int limit, boolean useLimit
     ) throws Exception {
@@ -293,7 +293,7 @@ public class CharProcessorTest {
     }
 
     @ParameterizedTest
-    @MethodSource("asInputBlockArgs")
+    @MethodSource("asReaderBlockArgs")
     public void testAsReaderReadOneByOne(int totalSize, int readBlockSize) throws Exception {
         char[] data = randomChars(totalSize);
         Reader in = CharProcessor.from(data).readBlockSize(readBlockSize)
@@ -353,7 +353,7 @@ public class CharProcessorTest {
     }
 
     @ParameterizedTest
-    @MethodSource("asInputConfigArgs")
+    @MethodSource("asReaderConfigArgs")
     public void testAsCharReader(
         int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
     ) throws Exception {
@@ -681,7 +681,7 @@ public class CharProcessorTest {
         });
     }
 
-    private static Stream<Arguments> asInputArgs() {
+    private static Stream<Arguments> asReaderArgs() {
         return Stream.of(
             Arguments.of(0, 123, 0),
             Arguments.of(0, 123, 77),
@@ -701,7 +701,7 @@ public class CharProcessorTest {
         );
     }
 
-    private static Stream<Arguments> asInputBlockArgs() {
+    private static Stream<Arguments> asReaderBlockArgs() {
         return Stream.of(
             Arguments.of(0, 123),
             Arguments.of(1333, 123),
@@ -712,8 +712,8 @@ public class CharProcessorTest {
         );
     }
 
-    private static Stream<Arguments> asInputConfigArgs() {
-        return asInputArgs().flatMap(args -> {
+    private static Stream<Arguments> asReaderConfigArgs() {
+        return asReaderArgs().flatMap(args -> {
             Object[] values = args.get();
             return Stream.of(
                 Arguments.of(values[0], values[1], values[2], false, false),
@@ -724,8 +724,8 @@ public class CharProcessorTest {
         });
     }
 
-    private static Stream<Arguments> asInputSupportArgs() {
-        return asInputArgs().flatMap(args -> {
+    private static Stream<Arguments> asReaderSupportArgs() {
+        return asReaderArgs().flatMap(args -> {
             Object[] values = args.get();
             return Stream.of(
                 Arguments.of(values[0], values[1], values[2], false),

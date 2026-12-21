@@ -39,10 +39,10 @@ public interface CharUpdater {
      * the number of chars written. The position of the source buffer is incremented to its limit, and the position of
      * the destination buffer is incremented by the number of chars written.
      * <p>
-     * Make sure that the destination buffer has enough space to write.
+     * Make sure that the destination buffer is writable and has enough space to write.
      *
      * @param src the source buffer
-     * @param dst the destination buffer
+     * @param dst the destination buffer, must be writable
      * @return the actual number of chars written
      * @throws Exception if any error occurs
      */

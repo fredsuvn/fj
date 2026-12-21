@@ -591,7 +591,7 @@ final class CharReaderBack {
     static final class AsReader extends AbstractReader {
 
         private final @Nonnull CharReader in;
-        private char[] oneChar;
+        private char @Nullable [] oneChar;
 
         private AsReader(@Nonnull CharReader in) {
             this.in = in;

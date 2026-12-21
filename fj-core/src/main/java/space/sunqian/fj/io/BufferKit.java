@@ -97,7 +97,7 @@ public final class BufferKit {
 
     /**
      * Reads data from the source buffer into the destination array, until the read number reaches the array's length or
-     * reaches the end of the source buffer, and returns the actual number of bytes read to.
+     * reaches the end of the source buffer, and returns the actual number of bytes read.
      * <p>
      * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the source buffer
      * and no data is read, returns {@code -1}.
@@ -106,7 +106,7 @@ public final class BufferKit {
      *
      * @param src the source buffer
      * @param dst the destination array
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source buffer and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source buffer and no data
      * is
      * read
      */
@@ -117,7 +117,7 @@ public final class BufferKit {
     /**
      * Reads a specified length of data from the source buffer into the destination array, starting at the specified
      * offset, until the read number reaches the specified length or reaches the end of the source buffer, and returns
-     * the actual number of bytes read to.
+     * the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the source
      * buffer
@@ -129,7 +129,7 @@ public final class BufferKit {
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source buffer and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source buffer and no data
      * is
      * read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
@@ -144,7 +144,7 @@ public final class BufferKit {
     /**
      * Reads data from the source buffer into the destination buffer, until it reaches the end of any buffer, and
      * returns
-     * the actual number of bytes read to.
+     * the actual number of bytes read.
      * <p>
      * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
      * the
@@ -153,8 +153,8 @@ public final class BufferKit {
      * Both buffers' positions increment by the actual read number.
      *
      * @param src the source buffer
-     * @param dst the destination buffer
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source buffer and no data
+     * @param dst the destination buffer, must be writable
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source buffer and no data
      * is
      * read
      * @throws IORuntimeException if an I/O error occurs
@@ -183,7 +183,7 @@ public final class BufferKit {
 
     /**
      * Reads a specified length of data from the source buffer into the destination buffer, until the read number
-     * reaches the specified length or reaches the end of any buffer, and returns the actual number of bytes read to.
+     * reaches the specified length or reaches the end of any buffer, and returns the actual number of bytes read.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
      * it reaches the end of the source buffer and no data is read, returns {@code -1}.
@@ -191,9 +191,9 @@ public final class BufferKit {
      * Both buffers' positions increment by the actual read number.
      *
      * @param src the source buffer
-     * @param dst the specified buffer
+     * @param dst the specified buffer, must be writable
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source buffer and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source buffer and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
@@ -233,7 +233,7 @@ public final class BufferKit {
     /**
      * Reads data from the source buffer into the destination channel, until it reaches the end of the source buffer,
      * and
-     * returns the actual number of bytes read to.
+     * returns the actual number of bytes read.
      * <p>
      * If it reaches the end of the source buffer and no data is read, returns {@code -1}.
      * <p>
@@ -241,7 +241,7 @@ public final class BufferKit {
      *
      * @param src the source buffer
      * @param dst the destination channel
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source buffer and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source buffer and no data
      * is
      * read
      * @throws IORuntimeException if an I/O error occurs
@@ -275,7 +275,7 @@ public final class BufferKit {
      * @param src the source buffer
      * @param dst the destination channel
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source buffer and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source buffer and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
@@ -291,7 +291,7 @@ public final class BufferKit {
     /**
      * Reads data from the source buffer into the output stream, until it reaches the end of the source buffer, and
      * returns
-     * the actual number of bytes read to.
+     * the actual number of bytes read.
      * <p>
      * If it reaches the end of the source buffer and no data is read, returns {@code -1}.
      * <p>
@@ -299,7 +299,7 @@ public final class BufferKit {
      *
      * @param src the source buffer
      * @param dst the output stream
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source buffer and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source buffer and no data
      * is
      * read
      * @throws IORuntimeException if an I/O error occurs
@@ -313,7 +313,7 @@ public final class BufferKit {
 
     /**
      * Reads a specified length of data from the source buffer into the output stream, until the read number reaches the
-     * specified length or reaches the end of the source buffer, returns the actual number of bytes read to.
+     * specified length or reaches the end of the source buffer, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the source
      * buffer
@@ -324,7 +324,7 @@ public final class BufferKit {
      * @param src the source buffer
      * @param dst the output stream
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source buffer and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source buffer and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
@@ -458,7 +458,7 @@ public final class BufferKit {
 
     /**
      * Reads data from the source buffer into the destination array, until the read number reaches the array's length or
-     * reaches the end of the source buffer, and returns the actual number of chars read to.
+     * reaches the end of the source buffer, and returns the actual number of chars read.
      * <p>
      * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the source buffer
      * and no data is read, returns {@code -1}.
@@ -467,7 +467,7 @@ public final class BufferKit {
      *
      * @param src the source buffer
      * @param dst the destination array
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of the source buffer and no data
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the source buffer and no data
      * is
      * read
      */
@@ -478,7 +478,7 @@ public final class BufferKit {
     /**
      * Reads a specified length of data from the source buffer into the destination array, starting at the specified
      * offset, until the read number reaches the specified length or reaches the end of the source buffer, and returns
-     * the actual number of chars read to.
+     * the actual number of chars read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the source
      * buffer
@@ -490,7 +490,7 @@ public final class BufferKit {
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of the source buffer and no data
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the source buffer and no data
      * is
      * read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
@@ -505,7 +505,7 @@ public final class BufferKit {
     /**
      * Reads data from the source buffer into the destination buffer, until it reaches the end of any buffer, and
      * returns
-     * the actual number of chars read to.
+     * the actual number of chars read.
      * <p>
      * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
      * the
@@ -514,8 +514,8 @@ public final class BufferKit {
      * Both buffers' positions increment by the actual read number.
      *
      * @param src the source buffer
-     * @param dst the destination buffer
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of the source buffer and no data
+     * @param dst the destination buffer, must be writable
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the source buffer and no data
      * is
      * read
      * @throws IORuntimeException if an I/O error occurs
@@ -544,7 +544,7 @@ public final class BufferKit {
 
     /**
      * Reads a specified length of data from the source buffer into the destination buffer, until the read number
-     * reaches the specified length or reaches the end of any buffer, and returns the actual number of chars read to.
+     * reaches the specified length or reaches the end of any buffer, and returns the actual number of chars read.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
      * it reaches the end of the source buffer and no data is read, returns {@code -1}.
@@ -552,9 +552,9 @@ public final class BufferKit {
      * Both buffers' positions increment by the actual read number.
      *
      * @param src the source buffer
-     * @param dst the specified buffer
+     * @param dst the specified buffer, must be writable
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of the source buffer and no data
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the source buffer and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
@@ -593,7 +593,7 @@ public final class BufferKit {
 
     /**
      * Reads data from the source buffer into the output appender, until it reaches the end of the source buffer, and
-     * returns the actual number of bytes read to.
+     * returns the actual number of bytes read.
      * <p>
      * If it reaches the end of the source buffer and no data is read, returns {@code -1}.
      * <p>
@@ -601,7 +601,7 @@ public final class BufferKit {
      *
      * @param src the source buffer
      * @param dst the output appender
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source buffer and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source buffer and no data
      * is
      * read
      * @throws IORuntimeException if an I/O error occurs
@@ -615,7 +615,7 @@ public final class BufferKit {
 
     /**
      * Reads a specified length of data from the source buffer into the output appender, until the read number reaches
-     * the specified length or reaches the end of the source buffer, returns the actual number of bytes read to.
+     * the specified length or reaches the end of the source buffer, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the source
      * buffer
@@ -626,7 +626,7 @@ public final class BufferKit {
      * @param src the source buffer
      * @param dst the output appender
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source buffer and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source buffer and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
@@ -687,9 +687,8 @@ public final class BufferKit {
      * The buffer's position increments by the actual read number.
      *
      * @param src the source buffer
-     * @return a string represents the read data, or {@code null} if it reaches the end of the source buffer and no data
-     * is
-     * read
+     * @return a string representing the read data, or {@code null} if it reaches the end of the source buffer and no
+     * data is read
      */
     public static @Nullable String string(@Nonnull CharBuffer src) {
         char[] chars = read(src);
@@ -707,9 +706,8 @@ public final class BufferKit {
      *
      * @param src the source buffer
      * @param len the specified read length, must {@code >= 0}
-     * @return a string represents the read data, or {@code null} if it reaches the end of the source buffer and no data
-     * is
-     * read
+     * @return a string representing the read data, or {@code null} if it reaches the end of the source buffer and no
+     * data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      */
     public static @Nullable String string(@Nonnull CharBuffer src, int len) throws IllegalArgumentException {
@@ -726,9 +724,8 @@ public final class BufferKit {
      * The buffer's position increments by the actual read number.
      *
      * @param src the source buffer
-     * @return a string represents the read data, with {@link CharsKit#defaultCharset()}, or {@code null} if it reaches
-     * the
-     * end of the source buffer and no data is read
+     * @return a string representing the read data, with {@link CharsKit#defaultCharset()}, or {@code null} if it
+     * reaches the end of the source buffer and no data is read
      */
     public static @Nullable String string(@Nonnull ByteBuffer src) {
         return string(src, CharsKit.defaultCharset());
@@ -745,9 +742,8 @@ public final class BufferKit {
      *
      * @param src the source buffer
      * @param cs  the specified charset
-     * @return a string represents the read data, with the specified charset, or {@code null} if it reaches the end of
-     * the
-     * source buffer and no data is read
+     * @return a string representing the read data, with the specified charset, or {@code null} if it reaches the end
+     * of the source buffer and no data is read
      */
     public static @Nullable String string(@Nonnull ByteBuffer src, @Nonnull Charset cs) {
         byte[] bytes = read(src);
@@ -758,7 +754,7 @@ public final class BufferKit {
      * Writes the given string to the specified buffer with {@link CharsKit#defaultCharset()}.
      *
      * @param str the string to write to the buffer
-     * @param dst the specified buffer
+     * @param dst the specified buffer, must be writable and have enough space to write
      * @throws IORuntimeException if an I/O error occurs
      */
     public static void write(
@@ -772,7 +768,7 @@ public final class BufferKit {
      *
      * @param str     the string to write to the buffer
      * @param charset the specified charset
-     * @param dst     the specified buffer
+     * @param dst     the specified buffer, must be writable and have enough space to write
      * @throws IORuntimeException if an I/O error occurs
      */
     public static void write(
@@ -898,7 +894,7 @@ public final class BufferKit {
      * Returns a new buffer copied from the given source buffer. The content of the new buffer is independent and copied
      * from {@code 0} to {@code src.capacity()} (not {@code src.position()} to {@code src.limit()}).
      * <p>
-     * Position of the source buffer will not be changed. The new buffer's position, limit and capacity are same with
+     * Position of the source buffer will not be changed. The new buffer's position, limit and capacity are the same as
      * the source buffer's, and the new buffer is direct if, and only if, the source buffer is direct.
      *
      * @param src the given source buffer
@@ -925,7 +921,7 @@ public final class BufferKit {
      * Returns a new buffer copied from the given source buffer. The content of the new buffer is independent and copied
      * from {@code 0} to {@code src.capacity()} (not {@code src.position()} to {@code src.limit()}).
      * <p>
-     * Position of the source buffer will not be changed. The new buffer's position, limit and capacity are same with
+     * Position of the source buffer will not be changed. The new buffer's position, limit and capacity are the same as
      * the source buffer's, and the new buffer is direct if, and only if, the source buffer is direct.
      *
      * @param src the given source buffer
@@ -1056,7 +1052,7 @@ public final class BufferKit {
      * Returns a new direct {@link CharBuffer} with the specified capacity, and its endian is
      * {@link ByteOrder#BIG_ENDIAN}.
      * <p>
-     * Returned buffer's position is {@code 0}, limit equals to the capacity.
+     * Returned buffer's position is {@code 0}, limit equals the capacity.
      *
      * @param capacity the specified capacity
      * @return a new direct {@link CharBuffer} with the specified capacity
@@ -1074,12 +1070,12 @@ public final class BufferKit {
      * <p>
      * Note:
      * <ul>
-     *     <li>Make sure the destination has enough space to write;</li>
+     *     <li>Make sure the destination is writable and has enough space to write;</li>
      *     <li>If an exception occurs during processing, the state of the two buffers is undefined;</li>
      * </ul>
      *
      * @param src     the given source buffer
-     * @param dst     the given destination buffer
+     * @param dst     the given destination buffer, must be writable
      * @param updater the given updater
      * @return the number of bytes written
      * @throws IORuntimeException if an I/O error occurs
@@ -1155,12 +1151,12 @@ public final class BufferKit {
      * <p>
      * Note:
      * <ul>
-     *     <li>Make sure the destination has enough space to write;</li>
+     *     <li>Make sure the destination is writable and has enough space to write;</li>
      *     <li>If an exception occurs during processing, the state of the two buffers is undefined;</li>
      * </ul>
      *
      * @param src     the given source buffer
-     * @param dst     the given destination buffer
+     * @param dst     the given destination buffer, must be writable
      * @param updater the given updater
      * @return the number of chars written
      * @throws IORuntimeException if an I/O error occurs

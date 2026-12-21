@@ -10,8 +10,8 @@ import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.WritableByteChannel;
 
 /**
- * This interface represents the byte data reader to read byte data as {@link ByteChunk} from the data source, which may
- * be a byte sequence or a stream.
+ * This interface represents a byte reader that reads byte data as {@link ByteChunk} from the data source, which may be
+ * a byte sequence or a stream.
  *
  * @author sunqian
  */
@@ -154,12 +154,12 @@ public interface ByteReader extends RuntimeCloseable {
     }
 
     /**
-     * Returns the bytes number this reader is ready to be read, may be {@code 0}.
+     * Returns the number of bytes this reader is ready to read, possibly {@code 0}.
      * <p>
      * Note some data sources are unpredictable, so even if this method returns {@code 0}, it does not necessarily mean
      * that there is no data can be read immediately
      *
-     * @return the bytes number this reader is ready to be read, may be {@code 0}
+     * @return the number of bytes this reader is ready to read, possibly {@code 0}
      * @throws IORuntimeException if an I/O error occurs
      */
     int available() throws IORuntimeException;
@@ -217,14 +217,14 @@ public interface ByteReader extends RuntimeCloseable {
     /**
      * Reads all data into the specified output stream, until it reaches the end of this reader, returns the actual
      * number
-     * of bytes read to.
+     * of bytes read.
      * <p>
      * If it reaches the end of this reader and no data is read, returns {@code -1}.
      * <p>
      * This method never invokes the {@link OutputStream#flush()} to force the backing buffer.
      *
      * @param dst the specified output stream
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this reader and no data is
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of this reader and no data is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -232,7 +232,7 @@ public interface ByteReader extends RuntimeCloseable {
 
     /**
      * Reads a specified length of data into the specified output stream, until the read number reaches the specified
-     * length or reaches the end of this reader, returns the actual number of bytes read to.
+     * length or reaches the end of this reader, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of this reader and
      * no
@@ -242,7 +242,7 @@ public interface ByteReader extends RuntimeCloseable {
      *
      * @param dst the specified output stream
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this reader and no data is
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of this reader and no data is
      * read
      * @throws IllegalArgumentException if the specified length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -252,12 +252,12 @@ public interface ByteReader extends RuntimeCloseable {
     /**
      * Reads all data into the specified output channel, until it reaches the end of this reader, returns the actual
      * number
-     * of bytes read to.
+     * of bytes read.
      * <p>
      * If it reaches the end of this reader and no data is read, returns {@code -1}.
      *
      * @param dst the specified output channel
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this reader and no data is
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of this reader and no data is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -265,7 +265,7 @@ public interface ByteReader extends RuntimeCloseable {
 
     /**
      * Reads a specified length of data into the specified output channel, until the read number reaches the specified
-     * length or reaches the end of this reader, returns the actual number of bytes read to.
+     * length or reaches the end of this reader, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of this reader and
      * no
@@ -273,7 +273,7 @@ public interface ByteReader extends RuntimeCloseable {
      *
      * @param dst the specified output channel
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this reader and no data is
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of this reader and no data is
      * read
      * @throws IllegalArgumentException if the specified length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -282,14 +282,14 @@ public interface ByteReader extends RuntimeCloseable {
 
     /**
      * Reads data from this reader into the destination array, until the read number reaches the array's length or
-     * reaches the end of this reader, and returns the actual number of bytes read to.
+     * reaches the end of this reader, and returns the actual number of bytes read.
      * <p>
      * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of this reader and
      * no
      * data is read, returns {@code -1}.
      *
      * @param dst the destination array
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this reader and no data is
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of this reader and no data is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -298,7 +298,7 @@ public interface ByteReader extends RuntimeCloseable {
     /**
      * Reads a specified length of data from this reader into the destination array, starting at the specified offset,
      * until the read number reaches the specified length or reaches the end of this reader, and returns the actual
-     * number of bytes read to.
+     * number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of this reader and
      * no
@@ -307,7 +307,7 @@ public interface ByteReader extends RuntimeCloseable {
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this reader and no data is
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of this reader and no data is
      * read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
@@ -317,7 +317,7 @@ public interface ByteReader extends RuntimeCloseable {
     /**
      * Reads data from this reader into the destination buffer, until it reaches the end of the reader or buffer, and
      * returns
-     * the actual number of bytes read to.
+     * the actual number of bytes read.
      * <p>
      * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
      * this
@@ -325,8 +325,8 @@ public interface ByteReader extends RuntimeCloseable {
      * <p>
      * The buffer's position increments by the actual read number.
      *
-     * @param dst the destination buffer
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this reader and no data is
+     * @param dst the destination buffer, must be writable
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of this reader and no data is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -334,16 +334,16 @@ public interface ByteReader extends RuntimeCloseable {
 
     /**
      * Reads a specified length of data from this reader into the destination buffer, until the read number reaches the
-     * specified length or reaches the end of the reader or buffer, and returns the actual number of bytes read to.
+     * specified length or reaches the end of the reader or buffer, and returns the actual number of bytes read.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
      * it reaches the end of this reader and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
-     * @param dst the specified buffer
+     * @param dst the specified buffer, must be writable
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of this reader and no data is
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of this reader and no data is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -387,14 +387,14 @@ public interface ByteReader extends RuntimeCloseable {
 
     /**
      * Reads available data into the specified output stream, until no data is immediately available, returns the actual
-     * number of bytes read to.
+     * number of bytes read.
      * <p>
      * If it reaches the end of this reader and no data is read, returns {@code -1}.
      * <p>
      * This method never invokes the {@link OutputStream#flush()} to force the backing buffer.
      *
      * @param dst the specified output stream
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of this
      * reader
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
@@ -403,7 +403,7 @@ public interface ByteReader extends RuntimeCloseable {
 
     /**
      * Reads a specified length of data into the specified output stream, until the read number reaches the specified
-     * length or no data is immediately available, returns the actual number of bytes read to.
+     * length or no data is immediately available, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of this reader and
      * no
@@ -413,7 +413,7 @@ public interface ByteReader extends RuntimeCloseable {
      *
      * @param dst the specified output stream
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of this
      * reader
      * and no data is read
      * @throws IllegalArgumentException if the specified length is illegal
@@ -423,12 +423,12 @@ public interface ByteReader extends RuntimeCloseable {
 
     /**
      * Reads available data into the specified output channel, until no data is immediately available, returns the
-     * actual number of bytes read to.
+     * actual number of bytes read.
      * <p>
      * If it reaches the end of this reader and no data is read, returns {@code -1}.
      *
      * @param dst the specified output channel
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of this
      * reader
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
@@ -437,7 +437,7 @@ public interface ByteReader extends RuntimeCloseable {
 
     /**
      * Reads a specified length of data into the specified output channel, until the read number reaches the specified
-     * length or no data is immediately available, returns the actual number of bytes read to.
+     * length or no data is immediately available, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of this reader and
      * no
@@ -445,7 +445,7 @@ public interface ByteReader extends RuntimeCloseable {
      *
      * @param dst the specified output channel
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of this
      * reader
      * and no data is read
      * @throws IllegalArgumentException if the specified length is illegal
@@ -456,14 +456,14 @@ public interface ByteReader extends RuntimeCloseable {
     /**
      * Reads available data from this reader into the destination array, until the read number reaches the array's
      * length
-     * or no data is immediately available, and returns the actual number of bytes read to.
+     * or no data is immediately available, and returns the actual number of bytes read.
      * <p>
      * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of this reader and
      * no
      * data is read, returns {@code -1}.
      *
      * @param dst the destination array
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of this
      * reader
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
@@ -473,7 +473,7 @@ public interface ByteReader extends RuntimeCloseable {
     /**
      * Reads a specified length of data from this reader into the destination array, starting at the specified offset,
      * until the read number reaches the specified length or no data is immediately available, and returns the actual
-     * number of bytes read to.
+     * number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of this reader and
      * no
@@ -482,7 +482,7 @@ public interface ByteReader extends RuntimeCloseable {
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of this
      * reader
      * and no data is read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
@@ -493,7 +493,7 @@ public interface ByteReader extends RuntimeCloseable {
     /**
      * Reads available data from this reader into the destination buffer, until it reaches the end of the buffer or no
      * data
-     * is immediately available, and returns the actual number of bytes read to.
+     * is immediately available, and returns the actual number of bytes read.
      * <p>
      * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
      * this
@@ -501,8 +501,8 @@ public interface ByteReader extends RuntimeCloseable {
      * <p>
      * The buffer's position increments by the actual read number.
      *
-     * @param dst the destination buffer
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this
+     * @param dst the destination buffer, must be writable
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of this
      * reader
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
@@ -512,16 +512,16 @@ public interface ByteReader extends RuntimeCloseable {
     /**
      * Reads a specified length of data from this reader into the destination buffer, until the read number reaches the
      * specified length or reaches the end of the buffer or no data is immediately available, and returns the actual
-     * number of bytes read to.
+     * number of bytes read.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
      * it reaches the end of this reader and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
-     * @param dst the specified buffer
+     * @param dst the specified buffer, must be writable
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of this
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of this
      * reader
      * and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal

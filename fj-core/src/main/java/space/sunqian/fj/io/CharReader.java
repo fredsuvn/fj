@@ -7,8 +7,8 @@ import java.io.Reader;
 import java.nio.CharBuffer;
 
 /**
- * This interface represents the char data reader to read char data as {@link CharChunk} from the data source, which may
- * be a char sequence or a stream.
+ * This interface represents a char reader that reads char data as {@link CharChunk} from the data source, which may be
+ * a char sequence or a stream.
  *
  * @author sunqian
  */
@@ -159,12 +159,12 @@ public interface CharReader extends RuntimeCloseable {
     }
 
     /**
-     * Returns the chars number this reader is ready to be read, may be {@code 0}.
+     * Returns the number of chars this reader is ready to read, possibly {@code 0}.
      * <p>
      * Note some data sources are unpredictable, so even if this method returns {@code 0}, it does not necessarily mean
      * that there is no data can be read immediately
      *
-     * @return the chars number this reader is ready to be read, may be {@code 0}
+     * @return the number of chars this reader is ready to read, possibly {@code 0}
      * @throws IORuntimeException if an I/O error occurs
      */
     int available() throws IORuntimeException;
@@ -221,14 +221,14 @@ public interface CharReader extends RuntimeCloseable {
 
     /**
      * Reads all data into the specified appender, until it reaches the end of this reader, returns the actual number of
-     * chars read to.
+     * chars read.
      * <p>
      * If it reaches the end of this reader and no data is read, returns {@code -1}.
      * <p>
      * This method does not flush the destination.
      *
      * @param dst the specified appender
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of this reader and no data is
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of this reader and no data is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -236,7 +236,7 @@ public interface CharReader extends RuntimeCloseable {
 
     /**
      * Reads a specified length of data into the specified appender, until the read number reaches the specified length
-     * or reaches the end of this reader, returns the actual number of chars read to.
+     * or reaches the end of this reader, returns the actual number of chars read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of this reader and
      * no
@@ -246,7 +246,7 @@ public interface CharReader extends RuntimeCloseable {
      *
      * @param dst the specified appender
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of this reader and no data is
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of this reader and no data is
      * read
      * @throws IllegalArgumentException if the specified length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -255,14 +255,14 @@ public interface CharReader extends RuntimeCloseable {
 
     /**
      * Reads data from this reader into the destination array, until the read number reaches the array's length or
-     * reaches the end of this reader, and returns the actual number of chars read to.
+     * reaches the end of this reader, and returns the actual number of chars read.
      * <p>
      * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of this reader and
      * no
      * data is read, returns {@code -1}.
      *
      * @param dst the destination array
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of this reader and no data is
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of this reader and no data is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -271,7 +271,7 @@ public interface CharReader extends RuntimeCloseable {
     /**
      * Reads a specified length of data from this reader into the destination array, starting at the specified offset,
      * until the read number reaches the specified length or reaches the end of this reader, and returns the actual
-     * number of chars read to.
+     * number of chars read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of this reader and
      * no
@@ -280,7 +280,7 @@ public interface CharReader extends RuntimeCloseable {
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of this reader and no data is
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of this reader and no data is
      * read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
@@ -289,7 +289,7 @@ public interface CharReader extends RuntimeCloseable {
 
     /**
      * Reads data from this reader into the destination buffer, until it reaches the end of this reader or buffer, and
-     * returns the actual number of chars read to.
+     * returns the actual number of chars read.
      * <p>
      * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
      * this
@@ -297,8 +297,8 @@ public interface CharReader extends RuntimeCloseable {
      * <p>
      * The buffer's position increments by the actual read number.
      *
-     * @param dst the destination buffer
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of this reader and no data is
+     * @param dst the destination buffer, must be writable
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of this reader and no data is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -306,16 +306,16 @@ public interface CharReader extends RuntimeCloseable {
 
     /**
      * Reads a specified length of data from this reader into the destination buffer, until the read number reaches the
-     * specified length or reaches the end of this reader or buffer, and returns the actual number of chars read to.
+     * specified length or reaches the end of this reader or buffer, and returns the actual number of chars read.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
      * it reaches the end of this reader and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
-     * @param dst the specified buffer
+     * @param dst the specified buffer, must be writable
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of this reader and no data is
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of this reader and no data is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -359,14 +359,14 @@ public interface CharReader extends RuntimeCloseable {
 
     /**
      * Reads available data into the specified appender, until no data is immediately available, returns the actual
-     * number of chars read to.
+     * number of chars read.
      * <p>
      * If it reaches the end of this reader and no data is read, returns {@code -1}.
      * <p>
      * This method does not flush the destination.
      *
      * @param dst the specified appender
-     * @return the actual number of chars read to, possibly {@code 0}, or {@code -1} if it reaches the end of this
+     * @return the actual number of chars read, possibly {@code 0}, or {@code -1} if it reaches the end of this
      * reader
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
@@ -375,7 +375,7 @@ public interface CharReader extends RuntimeCloseable {
 
     /**
      * Reads a specified length of data into the specified appender, until the read number reaches the specified length
-     * or no data is immediately available, returns the actual number of chars read to.
+     * or no data is immediately available, returns the actual number of chars read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of this reader and
      * no
@@ -385,7 +385,7 @@ public interface CharReader extends RuntimeCloseable {
      *
      * @param dst the specified appender
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of chars read to, possibly {@code 0}, or {@code -1} if it reaches the end of this
+     * @return the actual number of chars read, possibly {@code 0}, or {@code -1} if it reaches the end of this
      * reader
      * and no data is read
      * @throws IllegalArgumentException if the specified length is illegal
@@ -396,14 +396,14 @@ public interface CharReader extends RuntimeCloseable {
     /**
      * Reads available data from this reader into the destination array, until the read number reaches the array's
      * length
-     * or no data is immediately available, and returns the actual number of chars read to.
+     * or no data is immediately available, and returns the actual number of chars read.
      * <p>
      * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of this reader and
      * no
      * data is read, returns {@code -1}.
      *
      * @param dst the destination array
-     * @return the actual number of chars read to, possibly {@code 0}, or {@code -1} if it reaches the end of this
+     * @return the actual number of chars read, possibly {@code 0}, or {@code -1} if it reaches the end of this
      * reader
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
@@ -413,7 +413,7 @@ public interface CharReader extends RuntimeCloseable {
     /**
      * Reads a specified length of data from this reader into the destination array, starting at the specified offset,
      * until the read number reaches the specified length or no data is immediately available, and returns the actual
-     * number of chars read to.
+     * number of chars read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of this reader and
      * no
@@ -422,7 +422,7 @@ public interface CharReader extends RuntimeCloseable {
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of chars read to, possibly {@code 0}, or {@code -1} if it reaches the end of this
+     * @return the actual number of chars read, possibly {@code 0}, or {@code -1} if it reaches the end of this
      * reader
      * and no data is read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
@@ -433,7 +433,7 @@ public interface CharReader extends RuntimeCloseable {
     /**
      * Reads available data from this reader into the destination buffer, until it reaches the end of the buffer or no
      * data
-     * is immediately available, and returns the actual number of chars read to.
+     * is immediately available, and returns the actual number of chars read.
      * <p>
      * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
      * this
@@ -441,8 +441,8 @@ public interface CharReader extends RuntimeCloseable {
      * <p>
      * The buffer's position increments by the actual read number.
      *
-     * @param dst the destination buffer
-     * @return the actual number of chars read to, possibly {@code 0}, or {@code -1} if it reaches the end of this
+     * @param dst the destination buffer, must be writable
+     * @return the actual number of chars read, possibly {@code 0}, or {@code -1} if it reaches the end of this
      * reader
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
@@ -452,16 +452,16 @@ public interface CharReader extends RuntimeCloseable {
     /**
      * Reads a specified length of data from this reader into the destination buffer, until the read number reaches the
      * specified length or reaches the end of the buffer or no data is immediately available, and returns the actual
-     * number of chars read to.
+     * number of chars read.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
      * it reaches the end of this reader and no data is read, returns {@code -1}.
      * <p>
      * The buffer's position increments by the actual read number.
      *
-     * @param dst the specified buffer
+     * @param dst the specified buffer, must be writable
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of chars read to, possibly {@code 0}, or {@code -1} if it reaches the end of this
+     * @return the actual number of chars read, possibly {@code 0}, or {@code -1} if it reaches the end of this
      * reader
      * and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal

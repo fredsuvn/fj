@@ -37,11 +37,11 @@ final class IOImpls {
         return "Insufficient remaining space: " + len + " to " + remaining + ".";
     }
 
-    private static @Nonnull String encodingFailed(CoderResult result) {
+    private static @Nonnull String encodingFailed(@Nonnull CoderResult result) {
         return "Chars encoding failed: " + result + ".";
     }
 
-    private static @Nonnull String decodingFailed(CoderResult result) {
+    private static @Nonnull String decodingFailed(@Nonnull CoderResult result) {
         return "Bytes decoding failed: " + result + ".";
     }
 
@@ -355,7 +355,7 @@ final class IOImpls {
 
         @Override
         public int available() throws IOException {
-            return MathKit.safeInt(raf.length() - raf.getFilePointer());
+            return Math.max(0, MathKit.safeInt(raf.length() - raf.getFilePointer()));
         }
 
         @Override
@@ -396,8 +396,8 @@ final class IOImpls {
         private final byte @Nonnull [] buf = {0};
 
         // snapshot for mark/reset
-        private CharBuffer inCopy;
-        private ByteBuffer outCopy;
+        private @Nullable CharBuffer inCopy;
+        private @Nullable ByteBuffer outCopy;
         private boolean endCopy;
 
         private CharsInputStream(
@@ -826,15 +826,15 @@ final class IOImpls {
 
         private final @Nonnull InputStream inputStream;
         private final @Nonnull CharsetDecoder decoder;
-        private ByteBuffer inBuffer;
-        private CharBuffer outBuffer;
+        private @Nonnull ByteBuffer inBuffer;
+        private @Nonnull CharBuffer outBuffer;
         private boolean endOfInput = false;
         private boolean closed = false;
         private final char @Nonnull [] cbuf = {0};
 
         // snapshot for mark/reset
-        private ByteBuffer inCopy;
-        private CharBuffer outCopy;
+        private @Nullable ByteBuffer inCopy;
+        private @Nullable CharBuffer outCopy;
         private boolean endCopy;
 
         private BytesReader(
@@ -1266,21 +1266,7 @@ final class IOImpls {
                 int actualLen = Math.min(inBuffer.remaining(), len - count);
                 inBuffer.put(b, off + count, actualLen);
                 inBuffer.flip();
-                while (true) {
-                    CoderResult coderResult = decoder.decode(inBuffer, outBuffer, false);
-                    if (coderResult.isOverflow()) {
-                        outBuffer.flip();
-                        appender.append(outBuffer);
-                        outBuffer.clear();
-                    } else if (coderResult.isUnderflow()) {
-                        outBuffer.flip();
-                        appender.append(outBuffer);
-                        outBuffer.clear();
-                        break;
-                    } else {
-                        throw new IOException(decodingFailed(coderResult));
-                    }
-                }
+                drainDecoder(false);
                 count += actualLen;
                 inBuffer.compact();
             }
@@ -1299,10 +1285,39 @@ final class IOImpls {
             if (closed) {
                 return;
             }
-            if (appender instanceof AutoCloseable) {
-                IOKit.close((AutoCloseable) appender);
-            }
             closed = true;
+            try {
+                finishDecoding();
+            } finally {
+                if (appender instanceof AutoCloseable) {
+                    IOKit.close((AutoCloseable) appender);
+                }
+            }
+        }
+
+        private void finishDecoding() throws IOException {
+            inBuffer.flip();
+            drainDecoder(true);
+        }
+
+        private void drainDecoder(boolean endOfInput) throws IOException {
+            while (true) {
+                CoderResult coderResult = decoder.decode(inBuffer, outBuffer, endOfInput);
+                if (coderResult.isOverflow()) {
+                    outBuffer.flip();
+                    appender.append(outBuffer);
+                    outBuffer.clear();
+                } else if (coderResult.isUnderflow()) {
+                    outBuffer.flip();
+                    if (outBuffer.hasRemaining()) {
+                        appender.append(outBuffer);
+                    }
+                    outBuffer.clear();
+                    return;
+                } else {
+                    throw new IOException(decodingFailed(coderResult));
+                }
+            }
         }
 
         private void checkClosed() throws IOException {
@@ -1426,7 +1441,7 @@ final class IOImpls {
 
     private static final class BufferWriter extends AbstractWriter {
 
-        private final CharBuffer buffer;
+        private final @Nonnull CharBuffer buffer;
 
         private BufferWriter(@Nonnull CharBuffer buffer) {
             this.buffer = buffer;
@@ -1539,21 +1554,7 @@ final class IOImpls {
                     inBuffer.put((String) cbuf, off + count, off + count + actualLen);
                 }
                 inBuffer.flip();
-                while (true) {
-                    CoderResult coderResult = encoder.encode(inBuffer, outBuffer, false);
-                    if (coderResult.isOverflow()) {
-                        outBuffer.flip();
-                        BufferKit.readTo(outBuffer, outputStream);
-                        outBuffer.clear();
-                    } else if (coderResult.isUnderflow()) {
-                        outBuffer.flip();
-                        BufferKit.readTo(outBuffer, outputStream);
-                        outBuffer.clear();
-                        break;
-                    } else {
-                        throw new IOException(encodingFailed(coderResult));
-                    }
-                }
+                drainEncoder(false);
                 count += actualLen;
                 inBuffer.compact();
             }
@@ -1570,8 +1571,37 @@ final class IOImpls {
             if (closed) {
                 return;
             }
-            outputStream.close();
             closed = true;
+            try {
+                finishEncoding();
+            } finally {
+                outputStream.close();
+            }
+        }
+
+        private void finishEncoding() throws IOException {
+            inBuffer.flip();
+            drainEncoder(true);
+        }
+
+        private void drainEncoder(boolean endOfInput) throws IOException {
+            while (true) {
+                CoderResult coderResult = encoder.encode(inBuffer, outBuffer, endOfInput);
+                if (coderResult.isOverflow()) {
+                    outBuffer.flip();
+                    BufferKit.readTo(outBuffer, outputStream);
+                    outBuffer.clear();
+                } else if (coderResult.isUnderflow()) {
+                    outBuffer.flip();
+                    if (outBuffer.hasRemaining()) {
+                        BufferKit.readTo(outBuffer, outputStream);
+                    }
+                    outBuffer.clear();
+                    return;
+                } else {
+                    throw new IOException(encodingFailed(coderResult));
+                }
+            }
         }
 
         private void checkClosed() throws IOException {
@@ -1650,13 +1680,14 @@ final class IOImpls {
         }
 
         @Override
-        public Writer append(CharSequence csq) {
+        public @Nonnull Writer append(@Nullable CharSequence csq) {
             return this;
         }
 
         @Override
-        public Writer append(CharSequence csq, int start, int end) {
-            IOChecker.checkOffLen(start, end - start, csq.length());
+        public @Nonnull Writer append(@Nullable CharSequence csq, int start, int end) {
+            CharSequence chars = csq == null ? "null" : csq;
+            IOChecker.checkOffLen(start, end - start, chars.length());
             return this;
         }
 

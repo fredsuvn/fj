@@ -174,7 +174,7 @@ public abstract class AbstractByteReader implements ByteReader {
      * Reads data from this reader into the specified destination buffer, and returns the actual number of bytes
      * read.
      *
-     * @param dst the specified destination buffer
+     * @param dst the specified destination buffer, must be writable
      * @return the actual number of bytes read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -190,7 +190,7 @@ public abstract class AbstractByteReader implements ByteReader {
      * Reads data up to the specified length from this reader into the specified destination buffer, and returns the
      * actual number of bytes read.
      *
-     * @param dst the specified destination buffer
+     * @param dst the specified destination buffer, must be writable
      * @param len the specified length, must {@code >= 0}
      * @return the actual number of bytes read
      * @throws IllegalArgumentException if the specified length is negative
@@ -381,7 +381,7 @@ public abstract class AbstractByteReader implements ByteReader {
      * Reads available data from this reader into the specified destination buffer, and returns the actual number of
      * bytes read.
      *
-     * @param dst the specified destination buffer
+     * @param dst the specified destination buffer, must be writable
      * @return the actual number of bytes read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -397,7 +397,7 @@ public abstract class AbstractByteReader implements ByteReader {
      * Reads available data up to the specified length from this reader into the specified destination buffer, and
      * returns the actual number of bytes read.
      *
-     * @param dst the specified destination buffer
+     * @param dst the specified destination buffer, must be writable
      * @param len the specified length, must {@code >= 0}
      * @return the actual number of bytes read
      * @throws IllegalArgumentException if the specified length is negative

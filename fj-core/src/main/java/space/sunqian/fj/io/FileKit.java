@@ -64,7 +64,7 @@ public final class FileKit {
      * @param prefix the prefix of the file name
      * @param suffix the suffix of the file name
      * @param attrs  an optional list of file attributes to set atomically when creating the file
-     * @return a temporary file with the specified file name
+     * @return a temporary file created with the specified prefix and suffix
      * @throws IORuntimeException if an I/O error occurs
      */
     public static @Nonnull Path createTempFile(

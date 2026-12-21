@@ -262,7 +262,7 @@ public interface ByteProcessor {
      * <p>
      * This is a terminal method.
      *
-     * @param dst the specified destination
+     * @param dst the specified destination, must be writable
      * @return the actual number of bytes written, or {@code -1} if no data is read from the data source and no data is
      * written
      * @throws IORuntimeException if an I/O error occurs

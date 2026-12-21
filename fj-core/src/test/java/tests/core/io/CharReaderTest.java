@@ -1234,34 +1234,34 @@ public class CharReaderTest {
 
     private static Stream<Executable> zeroAvailableDrainCalls() {
         return Stream.of(
-            () -> assertEquals(0, noAvailableInput().drainTo(IOKit.nullWriter())),
-            () -> assertEquals(0, noAvailableInput().drainTo(IOKit.nullWriter(), 100)),
-            () -> assertEquals(0, noAvailableInput().drainTo(new char[1])),
-            () -> assertEquals(0, noAvailableInput().drainTo(new char[1], 0, 1)),
-            () -> assertEquals(0, noAvailableInput().drainTo(CharBuffer.allocate(1))),
-            () -> assertEquals(0, noAvailableInput().drainTo(CharBuffer.allocate(1), 1))
+            () -> assertEquals(0, noAvailableReader().drainTo(IOKit.nullWriter())),
+            () -> assertEquals(0, noAvailableReader().drainTo(IOKit.nullWriter(), 100)),
+            () -> assertEquals(0, noAvailableReader().drainTo(new char[1])),
+            () -> assertEquals(0, noAvailableReader().drainTo(new char[1], 0, 1)),
+            () -> assertEquals(0, noAvailableReader().drainTo(CharBuffer.allocate(1))),
+            () -> assertEquals(0, noAvailableReader().drainTo(CharBuffer.allocate(1), 1))
         );
     }
 
     private static Stream<Executable> drainAtEndCalls() {
         return Stream.of(
-            () -> assertEquals(-1, exhaustedLimitedInput().drainTo(IOKit.nullWriter())),
-            () -> assertEquals(-1, exhaustedLimitedInput().drainTo(IOKit.nullWriter(), 1)),
-            () -> assertEquals(-1, exhaustedLimitedInput().drainTo(new char[1])),
-            () -> assertEquals(-1, exhaustedLimitedInput().drainTo(new char[1], 0, 1)),
-            () -> assertEquals(-1, exhaustedLimitedInput().drainTo(CharBuffer.allocate(1))),
-            () -> assertEquals(-1, exhaustedLimitedInput().drainTo(CharBuffer.allocate(1), 1))
+            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(IOKit.nullWriter())),
+            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(IOKit.nullWriter(), 1)),
+            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(new char[1])),
+            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(new char[1], 0, 1)),
+            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(CharBuffer.allocate(1))),
+            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(CharBuffer.allocate(1), 1))
         );
     }
 
     private static Stream<Executable> drainZeroLengthCalls() {
         return Stream.of(
-            () -> assertEquals(0, exhaustedLimitedInput().drainTo(IOKit.nullWriter(), 0)),
-            () -> assertEquals(0, exhaustedLimitedInput().drainTo(new char[0])),
-            () -> assertEquals(0, exhaustedLimitedInput().drainTo(new char[1], 0, 0)),
-            () -> assertEquals(0, exhaustedLimitedInput().drainTo(CharBuffer.allocate(0))),
-            () -> assertEquals(0, exhaustedLimitedInput().drainTo(CharBuffer.allocate(0), 1)),
-            () -> assertEquals(0, exhaustedLimitedInput().drainTo(CharBuffer.allocate(1), 0))
+            () -> assertEquals(0, exhaustedLimitedReader().drainTo(IOKit.nullWriter(), 0)),
+            () -> assertEquals(0, exhaustedLimitedReader().drainTo(new char[0])),
+            () -> assertEquals(0, exhaustedLimitedReader().drainTo(new char[1], 0, 0)),
+            () -> assertEquals(0, exhaustedLimitedReader().drainTo(CharBuffer.allocate(0))),
+            () -> assertEquals(0, exhaustedLimitedReader().drainTo(CharBuffer.allocate(0), 1)),
+            () -> assertEquals(0, exhaustedLimitedReader().drainTo(CharBuffer.allocate(1), 0))
         );
     }
 
@@ -1280,13 +1280,13 @@ public class CharReaderTest {
         return reader;
     }
 
-    private static CharReader exhaustedLimitedInput() {
+    private static CharReader exhaustedLimitedReader() {
         CharReader reader = CharReader.from(new char[10]).limited(1);
         reader.skip(1);
         return reader;
     }
 
-    private static CharReader noAvailableInput() {
+    private static CharReader noAvailableReader() {
         return CharReader.from(new ZeroInReader()).limited(11);
     }
 

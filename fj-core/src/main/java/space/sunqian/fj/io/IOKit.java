@@ -169,13 +169,13 @@ public final class IOKit {
     /**
      * Reads data from the input stream into the output stream, until it reaches the end of the input stream, and
      * returns
-     * the actual number of bytes read to.
+     * the actual number of bytes read.
      * <p>
      * If it reaches the end of the input stream and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output stream
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input stream and no data
      * is
      * read
      * @throws IORuntimeException if an I/O error occurs
@@ -186,7 +186,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the input stream into the output stream, until the read number reaches the
-     * specified length or reaches the end of the input stream, returns the actual number of bytes read to.
+     * specified length or reaches the end of the input stream, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
      * stream
@@ -195,7 +195,7 @@ public final class IOKit {
      * @param src the input stream
      * @param dst the output stream
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input stream and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
@@ -210,13 +210,13 @@ public final class IOKit {
     /**
      * Reads data from the input stream into the output channel, until it reaches the end of the input stream, and
      * returns
-     * the actual number of bytes read to.
+     * the actual number of bytes read.
      * <p>
      * If it reaches the end of the input stream and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output channel
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input stream and no data
      * is
      * read
      * @throws IORuntimeException if an I/O error occurs
@@ -227,7 +227,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the input stream into the output channel, until the read number reaches the
-     * specified length or reaches the end of the input stream, returns the actual number of bytes read to.
+     * specified length or reaches the end of the input stream, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
      * stream
@@ -236,7 +236,7 @@ public final class IOKit {
      * @param src the input stream
      * @param dst the output channel
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input stream and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
@@ -251,14 +251,14 @@ public final class IOKit {
     /**
      * Reads data from the input stream into the output stream, until it reaches the end of the input stream, and
      * returns
-     * the actual number of bytes read to.
+     * the actual number of bytes read.
      * <p>
      * If it reaches the end of the input stream and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output stream
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input stream and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified buffer size is illegal
@@ -273,7 +273,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the input stream into the output stream, until the read number reaches the
-     * specified length or reaches the end of the input stream, returns the actual number of bytes read to.
+     * specified length or reaches the end of the input stream, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
      * stream
@@ -283,7 +283,7 @@ public final class IOKit {
      * @param dst the output stream
      * @param len the specified length, must {@code >= 0}
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input stream and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified read length or buffer size is illegal
@@ -300,14 +300,14 @@ public final class IOKit {
     /**
      * Reads data from the input stream into the output channel, until it reaches the end of the input stream, and
      * returns
-     * the actual number of bytes read to.
+     * the actual number of bytes read.
      * <p>
      * If it reaches the end of the input stream and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output channel
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input stream and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified buffer size is illegal
@@ -322,7 +322,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the input stream into the output channel, until the read number reaches the
-     * specified length or reaches the end of the input stream, returns the actual number of bytes read to.
+     * specified length or reaches the end of the input stream, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
      * stream
@@ -332,7 +332,7 @@ public final class IOKit {
      * @param dst the output channel
      * @param len the specified length, must {@code >= 0}
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input stream and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified read length or buffer size is illegal
@@ -348,7 +348,7 @@ public final class IOKit {
 
     /**
      * Reads data from the input stream into the destination array, until the read number reaches the array's length or
-     * reaches the end of the input stream, and returns the actual number of bytes read to.
+     * reaches the end of the input stream, and returns the actual number of bytes read.
      * <p>
      * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the input stream
      * and
@@ -356,7 +356,7 @@ public final class IOKit {
      *
      * @param src the input stream
      * @param dst the destination array
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input stream and no data
      * is
      * read
      * @throws IORuntimeException if an I/O error occurs
@@ -368,7 +368,7 @@ public final class IOKit {
     /**
      * Reads a specified length of data from the input stream into the destination array, starting at the specified
      * offset, until the read number reaches the specified length or reaches the end of the input stream, and returns
-     * the actual number of bytes read to.
+     * the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the input
      * stream
@@ -378,7 +378,7 @@ public final class IOKit {
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input stream and no data
      * is
      * read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
@@ -393,7 +393,7 @@ public final class IOKit {
     /**
      * Reads data from the input stream into the destination buffer, until it reaches the end of the stream or buffer,
      * and
-     * returns the actual number of bytes read to.
+     * returns the actual number of bytes read.
      * <p>
      * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
      * the
@@ -402,8 +402,8 @@ public final class IOKit {
      * The buffer's position increments by the actual read number.
      *
      * @param src the input stream
-     * @param dst the destination buffer
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * @param dst the destination buffer, must be writable
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input stream and no data
      * is
      * read
      * @throws IORuntimeException if an I/O error occurs
@@ -414,7 +414,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the input stream into the destination buffer, until the read number reaches
-     * the specified length or reaches the end of the stream or buffer, and returns the actual number of bytes read to.
+     * the specified length or reaches the end of the stream or buffer, and returns the actual number of bytes read.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
      * it reaches the end of the input stream and no data is read, returns {@code -1}.
@@ -422,9 +422,9 @@ public final class IOKit {
      * The buffer's position increments by the actual read number.
      *
      * @param src the input stream
-     * @param dst the specified buffer
+     * @param dst the specified buffer, must be writable
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input stream and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input stream and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
@@ -439,13 +439,13 @@ public final class IOKit {
     /**
      * Reads data from the input channel into the output stream, until it reaches the end of the input channel, and
      * returns
-     * the actual number of bytes read to.
+     * the actual number of bytes read.
      * <p>
      * If it reaches the end of the input channel and no data is read, returns {@code -1}.
      *
      * @param src the input channel
      * @param dst the output stream
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input channel and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input channel and no data
      * is
      * read
      * @throws IORuntimeException if an I/O error occurs
@@ -456,7 +456,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the input channel into the output stream, until the read number reaches the
-     * specified length or reaches the end of the input channel, returns the actual number of bytes read to.
+     * specified length or reaches the end of the input channel, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
      * channel
@@ -465,7 +465,7 @@ public final class IOKit {
      * @param src the input channel
      * @param dst the output stream
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input channel and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input channel and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
@@ -480,13 +480,13 @@ public final class IOKit {
     /**
      * Reads data from the source channel into the destination channel, until it reaches the end of the source channel,
      * and
-     * returns the actual number of bytes read to.
+     * returns the actual number of bytes read.
      * <p>
      * If it reaches the end of the source channel and no data is read, returns {@code -1}.
      *
      * @param src the source channel
      * @param dst the destination channel
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source channel and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source channel and no data
      * is
      * read
      * @throws IORuntimeException if an I/O error occurs
@@ -509,7 +509,7 @@ public final class IOKit {
      * @param src the source channel
      * @param dst the destination channel
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source channel and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source channel and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
@@ -524,14 +524,14 @@ public final class IOKit {
     /**
      * Reads data from the input channel into the output stream, until it reaches the end of the input channel, and
      * returns
-     * the actual number of bytes read to.
+     * the actual number of bytes read.
      * <p>
      * If it reaches the end of the input channel and no data is read, returns {@code -1}.
      *
      * @param src the input channel
      * @param dst the output stream
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input channel and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input channel and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified buffer size is illegal
@@ -546,7 +546,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the input channel into the output stream, until the read number reaches the
-     * specified length or reaches the end of the input channel, returns the actual number of bytes read to.
+     * specified length or reaches the end of the input channel, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
      * channel
@@ -556,7 +556,7 @@ public final class IOKit {
      * @param dst the output stream
      * @param len the specified length, must {@code >= 0}
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the input channel and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the input channel and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified read length or buffer size is illegal
@@ -573,14 +573,14 @@ public final class IOKit {
     /**
      * Reads data from the source channel into the destination channel, until it reaches the end of the source channel,
      * and
-     * returns the actual number of bytes read to.
+     * returns the actual number of bytes read.
      * <p>
      * If it reaches the end of the source channel and no data is read, returns {@code -1}.
      *
      * @param src the source channel
      * @param dst the destination channel
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source channel and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source channel and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified buffer size is illegal
@@ -606,7 +606,7 @@ public final class IOKit {
      * @param dst the destination channel
      * @param len the specified length, must {@code >= 0}
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source channel and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source channel and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified read length or buffer size is illegal
@@ -622,7 +622,7 @@ public final class IOKit {
 
     /**
      * Reads data from the source channel into the destination array, until the read number reaches the array's length
-     * or reaches the end of the source channel, and returns the actual number of bytes read to.
+     * or reaches the end of the source channel, and returns the actual number of bytes read.
      * <p>
      * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the source
      * channel
@@ -630,7 +630,7 @@ public final class IOKit {
      *
      * @param src the source channel
      * @param dst the destination array
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source channel and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source channel and no data
      * is
      * read
      * @throws IORuntimeException if an I/O error occurs
@@ -642,7 +642,7 @@ public final class IOKit {
     /**
      * Reads a specified length of data from the source channel into the destination array, starting at the specified
      * offset, until the read number reaches the specified length or reaches the end of the source channel, and returns
-     * the actual number of bytes read to.
+     * the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the source
      * channel
@@ -652,7 +652,7 @@ public final class IOKit {
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source channel and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source channel and no data
      * is
      * read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
@@ -667,7 +667,7 @@ public final class IOKit {
     /**
      * Reads data from the source channel into the destination buffer, until it reaches the end of the channel or
      * buffer,
-     * and returns the actual number of bytes read to.
+     * and returns the actual number of bytes read.
      * <p>
      * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
      * the
@@ -676,8 +676,8 @@ public final class IOKit {
      * The buffer's position increments by the actual read number.
      *
      * @param src the source channel
-     * @param dst the destination buffer
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source channel and no data
+     * @param dst the destination buffer, must be writable
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source channel and no data
      * is
      * read
      * @throws IORuntimeException if an I/O error occurs
@@ -689,7 +689,7 @@ public final class IOKit {
     /**
      * Reads a specified length of data from the source channel into the destination buffer, until the read number
      * reaches the specified length or reaches the end of the channel or buffer, and returns the actual number of bytes
-     * read to.
+     * read.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
      * it reaches the end of the source channel and no data is read, returns {@code -1}.
@@ -697,9 +697,9 @@ public final class IOKit {
      * The buffer's position increments by the actual read number.
      *
      * @param src the source channel
-     * @param dst the specified buffer
+     * @param dst the specified buffer, must be writable
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, or {@code -1} if it reaches the end of the source channel and no data
+     * @return the actual number of bytes read, or {@code -1} if it reaches the end of the source channel and no data
      * is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
@@ -757,7 +757,7 @@ public final class IOKit {
      * If it reaches the end of the reader and no data is read, returns {@code null}.
      *
      * @param src the reader
-     * @return a string represents the read data, or {@code null} if it reaches the end of the reader and no data is
+     * @return a string representing the read data, or {@code null} if it reaches the end of the reader and no data is
      * read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -774,7 +774,7 @@ public final class IOKit {
      *
      * @param src the reader
      * @param len the specified read length, must {@code >= 0}
-     * @return a string represents the read data, or {@code null} if it reaches the end of the reader and no data is
+     * @return a string representing the read data, or {@code null} if it reaches the end of the reader and no data is
      * read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -860,13 +860,13 @@ public final class IOKit {
     /**
      * Reads data from the reader into the appender, until it reaches the end of the reader, and returns the actual
      * number
-     * of chars read to.
+     * of chars read.
      * <p>
      * If it reaches the end of the reader and no data is read, returns {@code -1}.
      *
      * @param src the reader
      * @param dst the appender
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of the reader and no data is read
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the reader and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
     public static long readTo(@Nonnull Reader src, @Nonnull Appendable dst) throws IORuntimeException {
@@ -875,7 +875,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the reader into the appender, until the read number reaches the specified
-     * length or reaches the end of the reader, returns the actual number of chars read to.
+     * length or reaches the end of the reader, returns the actual number of chars read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the reader and
      * no
@@ -884,7 +884,7 @@ public final class IOKit {
      * @param src the reader
      * @param dst the appender
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of the reader and no data is read
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the reader and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
      */
@@ -897,14 +897,14 @@ public final class IOKit {
     /**
      * Reads data from the reader into the appender, until it reaches the end of the reader, and returns the actual
      * number
-     * of chars read to.
+     * of chars read.
      * <p>
      * If it reaches the end of the reader and no data is read, returns {@code -1}.
      *
      * @param src the reader
      * @param dst the appender
      * @param buf the buffer used to read data
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of the reader and no data is read
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the reader and no data is read
      * @throws IllegalArgumentException if the specified buffer size is illegal
      * @throws IORuntimeException       if an I/O error occurs
      */
@@ -917,7 +917,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the reader into the appender, until the read number reaches the specified
-     * length or reaches the end of the reader, returns the actual number of chars read to.
+     * length or reaches the end of the reader, returns the actual number of chars read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the reader and
      * no
@@ -927,7 +927,7 @@ public final class IOKit {
      * @param dst the appender
      * @param len the specified length, must {@code >= 0}
      * @param buf the buffer used to read data
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of the reader and no data is read
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the reader and no data is read
      * @throws IllegalArgumentException if the specified buffer size or length is illegal
      * @throws IORuntimeException       if an I/O error occurs
      */
@@ -941,14 +941,14 @@ public final class IOKit {
 
     /**
      * Reads data from the reader into the destination array, until the read number reaches the array's length or
-     * reaches the end of the reader, and returns the actual number of chars read to.
+     * reaches the end of the reader, and returns the actual number of chars read.
      * <p>
      * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the reader and no
      * data is read, returns {@code -1}.
      *
      * @param src the reader
      * @param dst the destination array
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of the reader and no data is read
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the reader and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
     public static int readTo(@Nonnull Reader src, char @Nonnull [] dst) throws IORuntimeException {
@@ -958,7 +958,7 @@ public final class IOKit {
     /**
      * Reads a specified length of data from the reader into the destination array, starting at the specified offset,
      * until the read number reaches the specified length or reaches the end of the reader, and returns the actual
-     * number of chars read to.
+     * number of chars read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the reader and
      * no
@@ -968,7 +968,7 @@ public final class IOKit {
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of the reader and no data is read
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the reader and no data is read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
      */
@@ -980,7 +980,7 @@ public final class IOKit {
 
     /**
      * Reads data from the reader into the destination buffer, until it reaches the end of the reader or buffer, and
-     * returns the actual number of chars read to.
+     * returns the actual number of chars read.
      * <p>
      * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
      * the
@@ -989,8 +989,8 @@ public final class IOKit {
      * The buffer's position increments by the actual read number.
      *
      * @param src the reader
-     * @param dst the destination buffer
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of the reader and no data is read
+     * @param dst the destination buffer, must be writable
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the reader and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
     public static int readTo(@Nonnull Reader src, @Nonnull CharBuffer dst) throws IORuntimeException {
@@ -999,7 +999,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the reader into the destination buffer, until the read number reaches the
-     * specified length or reaches the end of the reader or buffer, and returns the actual number of chars read to.
+     * specified length or reaches the end of the reader or buffer, and returns the actual number of chars read.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
      * it reaches the end of the reader and no data is read, returns {@code -1}.
@@ -1007,9 +1007,9 @@ public final class IOKit {
      * The buffer's position increments by the actual read number.
      *
      * @param src the reader
-     * @param dst the specified buffer
+     * @param dst the specified buffer, must be writable
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of chars read to, or {@code -1} if it reaches the end of the reader and no data is read
+     * @return the actual number of chars read, or {@code -1} if it reaches the end of the reader and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
      */
@@ -1138,13 +1138,13 @@ public final class IOKit {
 
     /**
      * Reads available data from the input stream into the output stream, until no data is immediately available, and
-     * returns the actual number of bytes read to.
+     * returns the actual number of bytes read.
      * <p>
      * If it reaches the end of the input stream and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output stream
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -1154,7 +1154,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the input stream into the output stream, until the read number reaches the
-     * specified length or no data is immediately available, returns the actual number of bytes read to.
+     * specified length or no data is immediately available, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
      * stream
@@ -1163,7 +1163,7 @@ public final class IOKit {
      * @param src the input stream
      * @param dst the output stream
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1176,13 +1176,13 @@ public final class IOKit {
 
     /**
      * Reads available data from the input stream into the output channel, until no data is immediately available, and
-     * returns the actual number of bytes read to.
+     * returns the actual number of bytes read.
      * <p>
      * If it reaches the end of the input stream and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output channel
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -1194,7 +1194,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the input stream into the output channel, until the read number reaches the
-     * specified length or no data is immediately available, returns the actual number of bytes read to.
+     * specified length or no data is immediately available, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
      * stream
@@ -1203,7 +1203,7 @@ public final class IOKit {
      * @param src the input stream
      * @param dst the output channel
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1216,14 +1216,14 @@ public final class IOKit {
 
     /**
      * Reads available data from the input stream into the output stream, until no data is immediately available, and
-     * returns the actual number of bytes read to.
+     * returns the actual number of bytes read.
      * <p>
      * If it reaches the end of the input stream and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output stream
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IllegalArgumentException if the specified buffer size is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1237,7 +1237,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the input stream into the output stream, until the read number reaches the
-     * specified length or no data is immediately available, returns the actual number of bytes read to.
+     * specified length or no data is immediately available, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
      * stream
@@ -1247,7 +1247,7 @@ public final class IOKit {
      * @param dst the output stream
      * @param len the specified length, must {@code >= 0}
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IllegalArgumentException if the specified read length or buffer size is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1262,14 +1262,14 @@ public final class IOKit {
 
     /**
      * Reads available data from the input stream into the output channel, until no data is immediately available, and
-     * returns the actual number of bytes read to.
+     * returns the actual number of bytes read.
      * <p>
      * If it reaches the end of the input stream and no data is read, returns {@code -1}.
      *
      * @param src the input stream
      * @param dst the output channel
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IllegalArgumentException if the specified buffer size is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1283,7 +1283,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the input stream into the output channel, until the read number reaches the
-     * specified length or no data is immediately available, returns the actual number of bytes read to.
+     * specified length or no data is immediately available, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
      * stream
@@ -1293,7 +1293,7 @@ public final class IOKit {
      * @param dst the output channel
      * @param len the specified length, must {@code >= 0}
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IllegalArgumentException if the specified read length or buffer size is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1308,7 +1308,7 @@ public final class IOKit {
 
     /**
      * Reads available data from the input stream into the destination array, until the read number reaches the array's
-     * length or no data is immediately available, and returns the actual number of bytes read to.
+     * length or no data is immediately available, and returns the actual number of bytes read.
      * <p>
      * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the input stream
      * and
@@ -1316,7 +1316,7 @@ public final class IOKit {
      *
      * @param src the input stream
      * @param dst the destination array
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -1327,7 +1327,7 @@ public final class IOKit {
     /**
      * Reads a specified length of data from the input stream into the destination array, starting at the specified
      * offset, until the read number reaches the specified length or no data is immediately available, and returns the
-     * actual number of bytes read to.
+     * actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the input
      * stream
@@ -1337,7 +1337,7 @@ public final class IOKit {
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
@@ -1351,7 +1351,7 @@ public final class IOKit {
     /**
      * Reads available data from the input stream into the destination buffer, until it reaches the end of the buffer or
      * no
-     * data is immediately available, and returns the actual number of bytes read to.
+     * data is immediately available, and returns the actual number of bytes read.
      * <p>
      * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
      * the
@@ -1360,8 +1360,8 @@ public final class IOKit {
      * The buffer's position increments by the actual read number.
      *
      * @param src the input stream
-     * @param dst the destination buffer
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @param dst the destination buffer, must be writable
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -1372,7 +1372,7 @@ public final class IOKit {
     /**
      * Reads a specified length of data from the input stream into the destination buffer, until the read number reaches
      * the specified length or reaches the end of the buffer or no data is immediately available, and returns the actual
-     * number of bytes read to.
+     * number of bytes read.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
      * it reaches the end of the input stream and no data is read, returns {@code -1}.
@@ -1380,9 +1380,9 @@ public final class IOKit {
      * The buffer's position increments by the actual read number.
      *
      * @param src the input stream
-     * @param dst the specified buffer
+     * @param dst the specified buffer, must be writable
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * stream and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1395,13 +1395,13 @@ public final class IOKit {
 
     /**
      * Reads available data from the input channel into the output stream, until no data is immediately available, and
-     * returns the actual number of bytes read to.
+     * returns the actual number of bytes read.
      * <p>
      * If it reaches the end of the input channel and no data is read, returns {@code -1}.
      *
      * @param src the input channel
      * @param dst the output stream
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * channel and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -1413,7 +1413,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the input channel into the output stream, until the read number reaches the
-     * specified length or no data is immediately available, returns the actual number of bytes read to.
+     * specified length or no data is immediately available, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
      * channel
@@ -1422,7 +1422,7 @@ public final class IOKit {
      * @param src the input channel
      * @param dst the output stream
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * channel and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1435,13 +1435,13 @@ public final class IOKit {
 
     /**
      * Reads available data from the source channel into the destination channel, until no data is immediately
-     * available, and returns the actual number of bytes read to.
+     * available, and returns the actual number of bytes read.
      * <p>
      * If it reaches the end of the source channel and no data is read, returns {@code -1}.
      *
      * @param src the source channel
      * @param dst the destination channel
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the source
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the source
      * channel and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -1453,7 +1453,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the source channel into the destination channel, until the read number
-     * reaches the specified length or no data is immediately available, returns the actual number of bytes read to.
+     * reaches the specified length or no data is immediately available, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the source
      * channel
@@ -1462,7 +1462,7 @@ public final class IOKit {
      * @param src the source channel
      * @param dst the destination channel
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the source
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the source
      * channel and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1475,14 +1475,14 @@ public final class IOKit {
 
     /**
      * Reads available data from the input channel into the output stream, until no data is immediately available, and
-     * returns the actual number of bytes read to.
+     * returns the actual number of bytes read.
      * <p>
      * If it reaches the end of the input channel and no data is read, returns {@code -1}.
      *
      * @param src the input channel
      * @param dst the output stream
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * channel and no data is read
      * @throws IllegalArgumentException if the specified buffer size is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1496,7 +1496,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the input channel into the output stream, until the read number reaches the
-     * specified length or no data is immediately available, returns the actual number of bytes read to.
+     * specified length or no data is immediately available, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the input
      * channel
@@ -1506,7 +1506,7 @@ public final class IOKit {
      * @param dst the output stream
      * @param len the specified length, must {@code >= 0}
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the input
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the input
      * channel and no data is read
      * @throws IllegalArgumentException if the specified read length or buffer size is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1521,14 +1521,14 @@ public final class IOKit {
 
     /**
      * Reads available data from the source channel into the destination channel, until no data is immediately
-     * available, and returns the actual number of bytes read to.
+     * available, and returns the actual number of bytes read.
      * <p>
      * If it reaches the end of the source channel and no data is read, returns {@code -1}.
      *
      * @param src the source channel
      * @param dst the destination channel
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the source
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the source
      * channel and no data is read
      * @throws IllegalArgumentException if the specified buffer size is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1542,7 +1542,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the source channel into the destination channel, until the read number
-     * reaches the specified length or no data is immediately available, returns the actual number of bytes read to.
+     * reaches the specified length or no data is immediately available, returns the actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the source
      * channel
@@ -1552,7 +1552,7 @@ public final class IOKit {
      * @param dst the destination channel
      * @param len the specified length, must {@code >= 0}
      * @param buf the buffer used to read data
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the source
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the source
      * channel and no data is read
      * @throws IllegalArgumentException if the specified read length or buffer size is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1567,7 +1567,7 @@ public final class IOKit {
 
     /**
      * Reads available data from the source channel into the destination array, until the read number reaches the
-     * array's length or no data is immediately available, and returns the actual number of bytes read to.
+     * array's length or no data is immediately available, and returns the actual number of bytes read.
      * <p>
      * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the source
      * channel
@@ -1575,7 +1575,7 @@ public final class IOKit {
      *
      * @param src the source channel
      * @param dst the destination array
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the source
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the source
      * channel and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -1586,7 +1586,7 @@ public final class IOKit {
     /**
      * Reads a specified length of data from the source channel into the destination array, starting at the specified
      * offset, until the read number reaches the specified length or no data is immediately available, and returns the
-     * actual number of bytes read to.
+     * actual number of bytes read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the source
      * channel
@@ -1596,7 +1596,7 @@ public final class IOKit {
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the source
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the source
      * channel and no data is read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
@@ -1610,7 +1610,7 @@ public final class IOKit {
     /**
      * Reads available data from the source channel into the destination buffer, until it reaches the end of the buffer
      * or
-     * no data is immediately available, and returns the actual number of bytes read to.
+     * no data is immediately available, and returns the actual number of bytes read.
      * <p>
      * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
      * the
@@ -1619,8 +1619,8 @@ public final class IOKit {
      * The buffer's position increments by the actual read number.
      *
      * @param src the source channel
-     * @param dst the destination buffer
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the source
+     * @param dst the destination buffer, must be writable
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the source
      * channel and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -1633,7 +1633,7 @@ public final class IOKit {
     /**
      * Reads a specified length of data from the source channel into the destination buffer, until the read number
      * reaches the specified length or reaches the end of the buffer or no data is immediately available, and returns
-     * the actual number of bytes read to.
+     * the actual number of bytes read.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
      * it reaches the end of the source channel and no data is read, returns {@code -1}.
@@ -1641,9 +1641,9 @@ public final class IOKit {
      * The buffer's position increments by the actual read number.
      *
      * @param src the source channel
-     * @param dst the specified buffer
+     * @param dst the specified buffer, must be writable
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of bytes read to, possibly {@code 0}, or {@code -1} if it reaches the end of the source
+     * @return the actual number of bytes read, possibly {@code 0}, or {@code -1} if it reaches the end of the source
      * channel and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1696,7 +1696,7 @@ public final class IOKit {
      * If it reaches the end of the reader and no data is read, returns {@code null}.
      *
      * @param src the reader
-     * @return a string represents the read data, possibly empty, or {@code null} if it reaches the end of the reader
+     * @return a string representing the read data, possibly empty, or {@code null} if it reaches the end of the reader
      * and
      * no data is read
      * @throws IORuntimeException if an I/O error occurs
@@ -1714,7 +1714,7 @@ public final class IOKit {
      *
      * @param src the reader
      * @param len the specified read length, must {@code >= 0}
-     * @return a string represents the read data, possibly empty, or {@code null} if it reaches the end of the reader
+     * @return a string representing the read data, possibly empty, or {@code null} if it reaches the end of the reader
      * and
      * no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
@@ -1796,13 +1796,13 @@ public final class IOKit {
 
     /**
      * Reads available data from the reader into the appender, until no data is immediately available, and returns the
-     * actual number of chars read to.
+     * actual number of chars read.
      * <p>
      * If it reaches the end of the reader and no data is read, returns {@code -1}.
      *
      * @param src the reader
      * @param dst the appender
-     * @return the actual number of chars read to, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
+     * @return the actual number of chars read, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -1812,7 +1812,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the reader into the appender, until the read number reaches the specified
-     * length or no data is immediately available, returns the actual number of chars read to.
+     * length or no data is immediately available, returns the actual number of chars read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the reader and
      * no
@@ -1821,7 +1821,7 @@ public final class IOKit {
      * @param src the reader
      * @param dst the appender
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of chars read to, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
+     * @return the actual number of chars read, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
      * and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1834,14 +1834,14 @@ public final class IOKit {
 
     /**
      * Reads available data from the reader into the appender, until no data is immediately available, and returns the
-     * actual number of chars read to.
+     * actual number of chars read.
      * <p>
      * If it reaches the end of the reader and no data is read, returns {@code -1}.
      *
      * @param src the reader
      * @param dst the appender
      * @param buf the buffer used to read data
-     * @return the actual number of chars read to, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
+     * @return the actual number of chars read, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
      * and no data is read
      * @throws IllegalArgumentException if the specified buffer size is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1855,7 +1855,7 @@ public final class IOKit {
 
     /**
      * Reads a specified length of data from the reader into the appender, until the read number reaches the specified
-     * length or no data is immediately available, returns the actual number of chars read to.
+     * length or no data is immediately available, returns the actual number of chars read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading; if it reaches the end of the reader and
      * no
@@ -1865,7 +1865,7 @@ public final class IOKit {
      * @param dst the appender
      * @param len the specified length, must {@code >= 0}
      * @param buf the buffer used to read data
-     * @return the actual number of chars read to, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
+     * @return the actual number of chars read, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
      * and no data is read
      * @throws IllegalArgumentException if the specified buffer size or length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -1880,14 +1880,14 @@ public final class IOKit {
 
     /**
      * Reads available data from the reader into the destination array, until the read number reaches the array's length
-     * or no data is immediately available, and returns the actual number of chars read to.
+     * or no data is immediately available, and returns the actual number of chars read.
      * <p>
      * If the array's length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the reader and no
      * data is read, returns {@code -1}.
      *
      * @param src the reader
      * @param dst the destination array
-     * @return the actual number of chars read to, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
+     * @return the actual number of chars read, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -1898,7 +1898,7 @@ public final class IOKit {
     /**
      * Reads a specified length of data from the reader into the destination array, starting at the specified offset,
      * until the read number reaches the specified length or no data is immediately available, and returns the actual
-     * number of chars read to.
+     * number of chars read.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} without reading. If it reaches the end of the reader and
      * no
@@ -1908,7 +1908,7 @@ public final class IOKit {
      * @param dst the destination array
      * @param off the specified offset of the array
      * @param len the specified length to read
-     * @return the actual number of chars read to, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
+     * @return the actual number of chars read, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
      * and no data is read
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
@@ -1922,7 +1922,7 @@ public final class IOKit {
     /**
      * Reads available data from the reader into the destination buffer, until it reaches the end of the buffer or no
      * data
-     * is immediately available, and returns the actual number of chars read to.
+     * is immediately available, and returns the actual number of chars read.
      * <p>
      * If the destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if it reaches the end of
      * the
@@ -1931,8 +1931,8 @@ public final class IOKit {
      * The buffer's position increments by the actual read number.
      *
      * @param src the reader
-     * @param dst the destination buffer
-     * @return the actual number of chars read to, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
+     * @param dst the destination buffer, must be writable
+     * @return the actual number of chars read, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -1943,7 +1943,7 @@ public final class IOKit {
     /**
      * Reads a specified length of data from the reader into the destination buffer, until the read number reaches the
      * specified length or reaches the end of the buffer or no data is immediately available, and returns the actual
-     * number of chars read to.
+     * number of chars read.
      * <p>
      * If the specified length or destination buffer's remaining is {@code 0}, returns {@code 0} without reading; if
      * it reaches the end of the reader and no data is read, returns {@code -1}.
@@ -1951,9 +1951,9 @@ public final class IOKit {
      * The buffer's position increments by the actual read number.
      *
      * @param src the reader
-     * @param dst the specified buffer
+     * @param dst the specified buffer, must be writable
      * @param len the specified length, must {@code >= 0}
-     * @return the actual number of chars read to, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
+     * @return the actual number of chars read, possibly {@code 0}, or {@code -1} if it reaches the end of the reader
      * and no data is read
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
@@ -2945,7 +2945,7 @@ public final class IOKit {
      * <p>
      * The result's support is as follows:
      * <ul>
-     *     <li>mark/reset: supports via {@link RandomAccessFile#seek(long)};</li>
+     *     <li>mark/reset: supported via {@link RandomAccessFile#seek(long)};</li>
      *     <li>close: closes the random access file;</li>
      *     <li>thread safety: no;</li>
      * </ul>
@@ -3240,7 +3240,7 @@ public final class IOKit {
      *     <li>thread safety: no;</li>
      * </ul>
      *
-     * @param buffer the given buffer
+     * @param buffer the given buffer, must be writable
      * @return the given buffer as a new {@link OutputStream}
      */
     public static @Nonnull OutputStream newOutputStream(@Nonnull ByteBuffer buffer) {
@@ -3331,9 +3331,9 @@ public final class IOKit {
     }
 
     /**
-     * Returns a singleton {@link OutputStream} which supports writing infinitely data but immediately discards them.
+     * Returns a singleton {@link OutputStream} which supports writing unlimited data but immediately discards it.
      *
-     * @return a singleton {@link OutputStream} which supports writing infinitely data but immediately discards them.
+     * @return a singleton {@link OutputStream} which supports writing unlimited data but immediately discards it.
      */
     public static @Nonnull OutputStream nullOutputStream() {
         return IOImpls.nullOutputStream();
@@ -3392,7 +3392,7 @@ public final class IOKit {
      *     <li>thread safety: no;</li>
      * </ul>
      *
-     * @param buffer the given buffer
+     * @param buffer the given buffer, must be writable
      * @return the given buffer as a new {@link Writer}
      */
     public static @Nonnull Writer newWriter(@Nonnull CharBuffer buffer) {
@@ -3457,9 +3457,9 @@ public final class IOKit {
     }
 
     /**
-     * Returns a singleton {@link Writer} which supports writing infinitely data but immediately discards them.
+     * Returns a singleton {@link Writer} which supports writing unlimited data but immediately discards it.
      *
-     * @return a singleton {@link Writer} which supports writing infinitely data but immediately discards them.
+     * @return a singleton {@link Writer} which supports writing unlimited data but immediately discards it.
      */
     public static @Nonnull Writer nullWriter() {
         return IOImpls.nullWriter();

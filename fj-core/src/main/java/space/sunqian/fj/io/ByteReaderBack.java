@@ -624,7 +624,7 @@ final class ByteReaderBack {
     private static final class AsInputStream extends AbstractInputStream {
 
         private final @Nonnull ByteReader in;
-        private byte[] oneByte;
+        private byte @Nullable [] oneByte;
 
         private AsInputStream(@Nonnull ByteReader in) {
             this.in = in;

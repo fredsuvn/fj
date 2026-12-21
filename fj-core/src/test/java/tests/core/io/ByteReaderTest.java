@@ -102,7 +102,7 @@ public class ByteReaderTest {
     }
 
     @ParameterizedTest
-    @MethodSource("errorInputs")
+    @MethodSource("errorReaders")
     public void testSkipError(Supplier<ByteReader> source) {
         assertThrows(IORuntimeException.class, () -> source.get().skip(100));
     }
@@ -766,7 +766,7 @@ public class ByteReaderTest {
     }
 
     @ParameterizedTest
-    @MethodSource("errorInputs")
+    @MethodSource("errorReaders")
     public void testMarkResetCloseErrors(Supplier<ByteReader> source) {
         assertThrows(IORuntimeException.class, () -> source.get().mark());
         assertThrows(IORuntimeException.class, () -> source.get().reset());
@@ -1320,7 +1320,7 @@ public class ByteReaderTest {
         );
     }
 
-    private static Stream<Supplier<ByteReader>> errorInputs() {
+    private static Stream<Supplier<ByteReader>> errorReaders() {
         return Stream.of(
             (Supplier<ByteReader>) () -> ByteReader.from(errorInputStream()),
             (Supplier<ByteReader>) () -> ByteReader.from(Channels.newChannel(errorInputStream()))
@@ -1366,44 +1366,44 @@ public class ByteReaderTest {
 
     private static Stream<Executable> zeroAvailableDrainCalls() {
         return Stream.of(
-            () -> assertEquals(0, noAvailableInput().drainTo(IOKit.nullOutputStream())),
-            () -> assertEquals(0, noAvailableInput().drainTo(IOKit.nullOutputStream(), 100)),
-            () -> assertEquals(0, noAvailableInput().drainTo(
+            () -> assertEquals(0, noAvailableReader().drainTo(IOKit.nullOutputStream())),
+            () -> assertEquals(0, noAvailableReader().drainTo(IOKit.nullOutputStream(), 100)),
+            () -> assertEquals(0, noAvailableReader().drainTo(
                 Channels.newChannel(IOKit.nullOutputStream()))),
-            () -> assertEquals(0, noAvailableInput().drainTo(
+            () -> assertEquals(0, noAvailableReader().drainTo(
                 Channels.newChannel(IOKit.nullOutputStream()), 100)),
-            () -> assertEquals(0, noAvailableInput().drainTo(new byte[1])),
-            () -> assertEquals(0, noAvailableInput().drainTo(new byte[1], 0, 1)),
-            () -> assertEquals(0, noAvailableInput().drainTo(ByteBuffer.allocate(1))),
-            () -> assertEquals(0, noAvailableInput().drainTo(ByteBuffer.allocate(1), 1))
+            () -> assertEquals(0, noAvailableReader().drainTo(new byte[1])),
+            () -> assertEquals(0, noAvailableReader().drainTo(new byte[1], 0, 1)),
+            () -> assertEquals(0, noAvailableReader().drainTo(ByteBuffer.allocate(1))),
+            () -> assertEquals(0, noAvailableReader().drainTo(ByteBuffer.allocate(1), 1))
         );
     }
 
     private static Stream<Executable> drainAtEndCalls() {
         return Stream.of(
-            () -> assertEquals(-1, exhaustedLimitedInput().drainTo(IOKit.nullOutputStream())),
-            () -> assertEquals(-1, exhaustedLimitedInput().drainTo(IOKit.nullOutputStream(), 1)),
-            () -> assertEquals(-1, exhaustedLimitedInput().drainTo(
+            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(IOKit.nullOutputStream())),
+            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(IOKit.nullOutputStream(), 1)),
+            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(
                 Channels.newChannel(IOKit.nullOutputStream()))),
-            () -> assertEquals(-1, exhaustedLimitedInput().drainTo(
+            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(
                 Channels.newChannel(IOKit.nullOutputStream()), 1)),
-            () -> assertEquals(-1, exhaustedLimitedInput().drainTo(new byte[1])),
-            () -> assertEquals(-1, exhaustedLimitedInput().drainTo(new byte[1], 0, 1)),
-            () -> assertEquals(-1, exhaustedLimitedInput().drainTo(ByteBuffer.allocate(1))),
-            () -> assertEquals(-1, exhaustedLimitedInput().drainTo(ByteBuffer.allocate(1), 1))
+            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(new byte[1])),
+            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(new byte[1], 0, 1)),
+            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(ByteBuffer.allocate(1))),
+            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(ByteBuffer.allocate(1), 1))
         );
     }
 
     private static Stream<Executable> drainZeroLengthCalls() {
         return Stream.of(
-            () -> assertEquals(0, exhaustedLimitedInput().drainTo(IOKit.nullOutputStream(), 0)),
-            () -> assertEquals(0, exhaustedLimitedInput().drainTo(
+            () -> assertEquals(0, exhaustedLimitedReader().drainTo(IOKit.nullOutputStream(), 0)),
+            () -> assertEquals(0, exhaustedLimitedReader().drainTo(
                 Channels.newChannel(IOKit.nullOutputStream()), 0)),
-            () -> assertEquals(0, exhaustedLimitedInput().drainTo(new byte[0])),
-            () -> assertEquals(0, exhaustedLimitedInput().drainTo(new byte[1], 0, 0)),
-            () -> assertEquals(0, exhaustedLimitedInput().drainTo(ByteBuffer.allocate(0))),
-            () -> assertEquals(0, exhaustedLimitedInput().drainTo(ByteBuffer.allocate(0), 1)),
-            () -> assertEquals(0, exhaustedLimitedInput().drainTo(ByteBuffer.allocate(1), 0))
+            () -> assertEquals(0, exhaustedLimitedReader().drainTo(new byte[0])),
+            () -> assertEquals(0, exhaustedLimitedReader().drainTo(new byte[1], 0, 0)),
+            () -> assertEquals(0, exhaustedLimitedReader().drainTo(ByteBuffer.allocate(0))),
+            () -> assertEquals(0, exhaustedLimitedReader().drainTo(ByteBuffer.allocate(0), 1)),
+            () -> assertEquals(0, exhaustedLimitedReader().drainTo(ByteBuffer.allocate(1), 0))
         );
     }
 
@@ -1422,13 +1422,13 @@ public class ByteReaderTest {
         return in;
     }
 
-    private static ByteReader exhaustedLimitedInput() {
+    private static ByteReader exhaustedLimitedReader() {
         ByteReader reader = ByteReader.from(new byte[10]).limited(1);
         reader.skip(1);
         return reader;
     }
 
-    private static ByteReader noAvailableInput() {
+    private static ByteReader noAvailableReader() {
         return ByteReader.from(new ZeroInStream()).limited(11);
     }
 

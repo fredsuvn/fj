@@ -102,6 +102,15 @@ public class IOImplsTest {
         testInputStream(rafIn, Arrays.copyOfRange(data, 6, data.length), true, true, false);
     }
 
+    @Test
+    public void testNewInputStreamFileOffsetBeyondEnd() throws Exception {
+        RandomAccessFile raf = new FakeFile(randomBytes(4));
+        try (InputStream in = IOKit.newInputStream(raf, 10)) {
+            assertEquals(0, in.available());
+            assertEquals(-1, in.read());
+        }
+    }
+
     @ParameterizedTest
     @MethodSource("dataSizesAndCharKinds")
     public void testNewInputStreamChars(int dataSize, int kind) throws Exception {
@@ -788,6 +797,14 @@ public class IOImplsTest {
     }
 
     @Test
+    public void testNewOutputStreamCloseCharsetError() throws Exception {
+        StringBuilder builder = new StringBuilder();
+        OutputStream out = IOKit.newOutputStream(builder, StandardCharsets.UTF_8);
+        out.write(new byte[]{(byte) 0xE4, (byte) 0xB8});
+        assertThrows(IOException.class, out::close);
+    }
+
+    @Test
     public void testNullOutputStream() throws Exception {
         testOutputStream(IOKit.nullOutputStream(), new byte[1024], false, false);
     }
@@ -946,8 +963,28 @@ public class IOImplsTest {
     }
 
     @Test
+    public void testNewWriterCloseCharsetError() throws Exception {
+        BytesBuilder builder = new BytesBuilder();
+        Writer out = IOKit.newWriter(builder, StandardCharsets.UTF_8);
+        out.write('\uD83D');
+        assertThrows(IOException.class, out::close);
+    }
+
+    @Test
     public void testNullWriter() throws Exception {
         testWriter(IOKit.nullWriter(), new char[1024], false, false);
+    }
+
+    @Test
+    public void testNullWriterAppendNull() throws Exception {
+        Writer writer = IOKit.nullWriter();
+        assertSame(writer, writer.append(null));
+        assertSame(writer, writer.append(null, 0, 4));
+    }
+
+    @Test
+    public void testNullWriterAppendNullInvalidBounds() {
+        assertThrows(IndexOutOfBoundsException.class, () -> IOKit.nullWriter().append(null, 0, 5));
     }
 
     @Test

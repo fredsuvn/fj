@@ -239,7 +239,7 @@ public class ByteProcessorTest {
     }
 
     @ParameterizedTest
-    @MethodSource("asInputConfigArgs")
+    @MethodSource("asReaderConfigArgs")
     public void testAsInputStream(
         int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
     ) throws Exception {
@@ -260,7 +260,7 @@ public class ByteProcessorTest {
     }
 
     @ParameterizedTest
-    @MethodSource("asInputSupportArgs")
+    @MethodSource("asReaderSupportArgs")
     public void testAsInputStreamSupport(
         int totalSize, int readBlockSize, int limit, boolean useLimit
     ) throws Exception {
@@ -274,7 +274,7 @@ public class ByteProcessorTest {
     }
 
     @ParameterizedTest
-    @MethodSource("asInputSupportArgs")
+    @MethodSource("asReaderSupportArgs")
     public void testAsInputStreamWithTransformersSupport(
         int totalSize, int readBlockSize, int limit, boolean useLimit
     ) throws Exception {
@@ -293,7 +293,7 @@ public class ByteProcessorTest {
     }
 
     @ParameterizedTest
-    @MethodSource("asInputSupportArgs")
+    @MethodSource("asReaderSupportArgs")
     public void testAsInputStreamWithIdentitySupport(
         int totalSize, int readBlockSize, int limit, boolean useLimit
     ) throws Exception {
@@ -308,7 +308,7 @@ public class ByteProcessorTest {
     }
 
     @ParameterizedTest
-    @MethodSource("asInputBlockArgs")
+    @MethodSource("asReaderBlockArgs")
     public void testAsInputStreamReadOneByOne(int totalSize, int readBlockSize) throws Exception {
         byte[] data = randomBytes(totalSize);
         InputStream in = ByteProcessor.from(data).readBlockSize(readBlockSize)
@@ -368,7 +368,7 @@ public class ByteProcessorTest {
     }
 
     @ParameterizedTest
-    @MethodSource("asInputConfigArgs")
+    @MethodSource("asReaderConfigArgs")
     public void testAsByteReader(
         int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
     ) throws Exception {
@@ -718,7 +718,7 @@ public class ByteProcessorTest {
         });
     }
 
-    private static Stream<Arguments> asInputArgs() {
+    private static Stream<Arguments> asReaderArgs() {
         return Stream.of(
             Arguments.of(0, 123, 0),
             Arguments.of(0, 123, 37),
@@ -738,7 +738,7 @@ public class ByteProcessorTest {
         );
     }
 
-    private static Stream<Arguments> asInputBlockArgs() {
+    private static Stream<Arguments> asReaderBlockArgs() {
         return Stream.of(
             Arguments.of(0, 123),
             Arguments.of(1333, 123),
@@ -749,8 +749,8 @@ public class ByteProcessorTest {
         );
     }
 
-    private static Stream<Arguments> asInputConfigArgs() {
-        return asInputArgs().flatMap(args -> {
+    private static Stream<Arguments> asReaderConfigArgs() {
+        return asReaderArgs().flatMap(args -> {
             Object[] values = args.get();
             return Stream.of(
                 Arguments.of(values[0], values[1], values[2], false, false),
@@ -761,8 +761,8 @@ public class ByteProcessorTest {
         });
     }
 
-    private static Stream<Arguments> asInputSupportArgs() {
-        return asInputArgs().flatMap(args -> {
+    private static Stream<Arguments> asReaderSupportArgs() {
+        return asReaderArgs().flatMap(args -> {
             Object[] values = args.get();
             return Stream.of(
                 Arguments.of(values[0], values[1], values[2], false),
