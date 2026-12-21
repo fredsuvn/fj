@@ -189,6 +189,55 @@ public class ByteProcessorTest {
         assertEquals(1, secondEnd.get());
     }
 
+    @Test
+    public void testBufferedTransformerPartialConsumption() throws Exception {
+        ByteTransformer transformer = ByteTransformer.withRemainingBuffered((data, end) -> {
+            int consumed = Math.min(2, data.remaining());
+            byte[] result = new byte[consumed];
+            data.get(result);
+            return ByteBuffer.wrap(result);
+        });
+        assertArrayEquals(
+            new byte[]{1, 2},
+            BufferKit.copyContent(transformer.transform(ByteBuffer.wrap(new byte[]{1, 2, 3, 4, 5, 6}), false))
+        );
+        assertArrayEquals(
+            new byte[]{3, 4},
+            BufferKit.copyContent(transformer.transform(ByteBuffer.wrap(new byte[]{7, 8}), false))
+        );
+        assertArrayEquals(
+            new byte[]{5, 6},
+            BufferKit.copyContent(transformer.transform(ByteBuffer.allocate(0), true))
+        );
+        assertArrayEquals(
+            new byte[0],
+            BufferKit.copyContent(transformer.transform(ByteBuffer.allocate(0), true))
+        );
+    }
+
+    @Test
+    public void testBufferedTransformerReturnsSameBuffer() throws Exception {
+        ByteTransformer transformer = ByteTransformer.withRemainingBuffered((data, end) -> {
+            data.get();
+            return data;
+        });
+        assertArrayEquals(
+            new byte[]{2, 3},
+            BufferKit.copyContent(transformer.transform(ByteBuffer.wrap(new byte[]{1, 2, 3}), false))
+        );
+        assertArrayEquals(
+            new byte[]{3},
+            BufferKit.copyContent(transformer.transform(ByteBuffer.allocate(0), true))
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("transformerErrorCalls")
+    public void testProcessToTransformerError(Executable call) {
+        IORuntimeException exception = assertThrows(IORuntimeException.class, call);
+        assertTrue(exception.getCause() instanceof IOException);
+    }
+
     @ParameterizedTest
     @MethodSource("asInputConfigArgs")
     public void testAsInputStream(
@@ -284,6 +333,29 @@ public class ByteProcessorTest {
         ByteInput reader = ByteInput.from(err);
         assertThrows(IOException.class, () ->
             ByteProcessor.from(reader).transformer(ByteTransformer.identity()).asInputStream().read());
+    }
+
+    @Test
+    public void testAsInputStreamTransformerCheckedError() {
+        IOException exception = assertThrows(IOException.class, () ->
+            ByteProcessor.from(new byte[]{1})
+                .transformer((data, end) -> {
+                    throw new IOException("test");
+                })
+                .asInputStream()
+                .read());
+        assertTrue(exception.getCause() instanceof IOException);
+    }
+
+    @Test
+    public void testAsInputStreamTransformerRuntimeError() {
+        assertThrows(IllegalStateException.class, () ->
+            ByteProcessor.from(new byte[]{1})
+                .transformer((data, end) -> {
+                    throw new IllegalStateException("test");
+                })
+                .asInputStream()
+                .read());
     }
 
     @Test
@@ -727,6 +799,24 @@ public class ByteProcessorTest {
             Arguments.of(123, 2),
             Arguments.of(123, 3),
             Arguments.of(128, 16)
+        );
+    }
+
+    private static ByteProcessor throwingTransformerProcessor() {
+        return ByteProcessor.from(new byte[]{1})
+            .transformer((data, end) -> {
+                throw new IOException("test");
+            });
+    }
+
+    private static Stream<Executable> transformerErrorCalls() {
+        return Stream.of(
+            () -> throwingTransformerProcessor().process(),
+            () -> throwingTransformerProcessor().processTo(IOKit.nullOutputStream()),
+            () -> throwingTransformerProcessor().processTo(Channels.newChannel(IOKit.nullOutputStream())),
+            () -> throwingTransformerProcessor().processTo(new byte[1]),
+            () -> throwingTransformerProcessor().processTo(new byte[1], 0),
+            () -> throwingTransformerProcessor().processTo(ByteBuffer.allocate(1))
         );
     }
 

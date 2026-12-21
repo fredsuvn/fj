@@ -581,6 +581,9 @@ final class IOImpls {
 
         @Override
         protected int doRead(byte @Nonnull [] b, int off, int len) throws IOException {
+            if (len == 0) {
+                return 0;
+            }
             if (pos >= limit) {
                 return -1;
             }
@@ -683,6 +686,9 @@ final class IOImpls {
 
         @Override
         public int read(@Nonnull CharBuffer target) {
+            if (!target.hasRemaining()) {
+                return 0;
+            }
             if (pos >= end) {
                 return -1;
             }
@@ -767,6 +773,9 @@ final class IOImpls {
 
         @Override
         public int read(@Nonnull CharBuffer target) throws IOException {
+            if (!target.hasRemaining()) {
+                return 0;
+            }
             return buffer.read(target);
         }
 
@@ -1010,6 +1019,9 @@ final class IOImpls {
 
         @Override
         protected int doRead(char @Nonnull [] b, int off, int len) throws IOException {
+            if (len == 0) {
+                return 0;
+            }
             if (pos >= limit) {
                 return -1;
             }
@@ -1064,7 +1076,7 @@ final class IOImpls {
 
         @Override
         public int read(@Nonnull CharBuffer target) {
-            return -1;
+            return target.hasRemaining() ? -1 : 0;
         }
 
         @Override
@@ -1532,16 +1544,14 @@ final class IOImpls {
                     if (coderResult.isOverflow()) {
                         outBuffer.flip();
                         BufferKit.readTo(outBuffer, outputStream);
-                        // outputStream.append(outBuffer);
                         outBuffer.clear();
                     } else if (coderResult.isUnderflow()) {
                         outBuffer.flip();
                         BufferKit.readTo(outBuffer, outputStream);
-                        // appender.append(outBuffer);
                         outBuffer.clear();
                         break;
                     } else {
-                        throw new IOException(decodingFailed(coderResult));
+                        throw new IOException(encodingFailed(coderResult));
                     }
                 }
                 count += actualLen;

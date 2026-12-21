@@ -55,7 +55,7 @@ public class IORuntimeException extends FjRuntimeException {
     /**
      * Constructs with the {@link IOException}.
      *
-     * @param cause the {@link IOException}
+     * @param cause the underlying I/O exception
      */
     public IORuntimeException(@Nonnull IOException cause) {
         this(cause.getMessage(), cause);

@@ -1303,8 +1303,6 @@ public class ByteInputTest {
     private static Stream<Arguments> readAllArgs() {
         return Stream.of(0, 16, 32, IOKit.bufferSize(), IOKit.bufferSize() + 1).flatMap(size ->
             Stream.of(Source.values())
-                .filter(source ->
-                    source != Source.LIMITED_LARGER && source != Source.LIMITED_STREAM_LARGER)
                 .map(source -> Arguments.of(size, source))
         );
     }

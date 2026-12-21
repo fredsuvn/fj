@@ -2131,7 +2131,6 @@ public final class IOKit {
         @Nonnull InputStream src, @Nonnull OutputStream dst, byte @Nonnull [] buf, @Nonnull ReadChecker readChecker
     ) throws IORuntimeException {
         try {
-            // byte[] buf = new byte[bufSize];
             long count = 0;
             while (true) {
                 int readSize = src.read(buf);
@@ -2164,7 +2163,6 @@ public final class IOKit {
             return 0;
         }
         try {
-            // byte[] buf = new byte[(int) Math.min(len, bufSize)];
             long count = 0;
             while (count < len) {
                 int readSize = src.read(buf, 0, (int) Math.min(buf.length, len - count));
@@ -2192,7 +2190,6 @@ public final class IOKit {
         @Nonnull ReadChecker readChecker
     ) throws IORuntimeException {
         try {
-            // byte[] arr = new byte[bufSize];
             ByteBuffer bufWrapper = ByteBuffer.wrap(buf);
             long count = 0;
             while (true) {
@@ -2235,7 +2232,6 @@ public final class IOKit {
             return 0;
         }
         try {
-            // byte[] arr = new byte[(int) Math.min(len, bufSize)];
             ByteBuffer bufWrapper = ByteBuffer.wrap(buf);
             long count = 0;
             while (count < len) {
@@ -2597,7 +2593,6 @@ public final class IOKit {
         @Nonnull Reader src, @Nonnull Appendable dst, char @Nonnull [] buf, @Nonnull ReadChecker readChecker
     ) throws IORuntimeException {
         try {
-            // char[] buf = new char[bufSize];
             long count = 0;
             while (true) {
                 int readSize = src.read(buf);
@@ -2629,7 +2624,6 @@ public final class IOKit {
             return 0;
         }
         try {
-            // char[] buf = new char[(int) Math.min(len, bufSize)];
             long count = 0;
             while (count < len) {
                 int readSize = src.read(buf, 0, (int) Math.min(buf.length, len - count));
@@ -2732,7 +2726,7 @@ public final class IOKit {
     /**
      * Writes all data from the given {@link ByteBuffer} to the specified output stream.
      *
-     * @param src the given {@link ByteBuffer}
+     * @param src the given buffer
      * @param dst the specified output stream
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -2771,7 +2765,7 @@ public final class IOKit {
     /**
      * Writes all data from the given {@link ByteBuffer} to the specified writable byte channel.
      *
-     * @param src the given {@link ByteBuffer}
+     * @param src the given buffer
      * @param dst the specified writable byte channel
      * @throws IORuntimeException if an I/O error occurs
      */
@@ -3259,7 +3253,7 @@ public final class IOKit {
      * <p>
      * The result's support is as follows:
      * <ul>
-     *     <li>capacity:determined by the random access file;</li>
+     *     <li>capacity: determined by the random access file;</li>
      *     <li>close: closes the random access file;</li>
      *     <li>flush: flushes the random access file;</li>
      *     <li>thread safety: no;</li>
@@ -3282,14 +3276,14 @@ public final class IOKit {
      * <p>
      * The result's support is as follows:
      * <ul>
-     *     <li>capacity:determined by the appender;</li>
-     *     <li>close: closes the appender;</li>
-     *     <li>flush: flushes the appender;</li>
+     *     <li>capacity: determined by the appender;</li>
+     *     <li>close: closes the appender if it is {@link AutoCloseable};</li>
+     *     <li>flush: flushes the appender if it is {@link Flushable};</li>
      *     <li>thread safety: no;</li>
      * </ul>
      *
      * @param appender the given appender
-     * @return the given appender as a new {@link InputStream}
+     * @return the given appender as a new {@link OutputStream}
      */
     public static @Nonnull OutputStream newOutputStream(@Nonnull Appendable appender) {
         return newOutputStream(appender, CharsKit.defaultCharset());
@@ -3300,9 +3294,9 @@ public final class IOKit {
      * <p>
      * The result's support is as follows:
      * <ul>
-     *     <li>capacity:determined by the appender;</li>
-     *     <li>close: closes the appender;</li>
-     *     <li>flush: flushes the appender;</li>
+     *     <li>capacity: determined by the appender;</li>
+     *     <li>close: closes the appender if it is {@link AutoCloseable};</li>
+     *     <li>flush: flushes the appender if it is {@link Flushable};</li>
      *     <li>thread safety: no;</li>
      * </ul>
      *
@@ -3410,14 +3404,14 @@ public final class IOKit {
      * <p>
      * The result's support is as follows:
      * <ul>
-     *     <li>capacity:determined by the stream;</li>
+     *     <li>capacity: determined by the stream;</li>
      *     <li>close: closes the stream;</li>
      *     <li>flush: flushes the stream;</li>
      *     <li>thread safety: no;</li>
      * </ul>
      *
      * @param stream the given stream
-     * @return the given stream as a new {@link InputStream}
+     * @return the given stream as a new {@link Writer}
      */
     public static @Nonnull Writer newWriter(@Nonnull OutputStream stream) {
         return newWriter(stream, CharsKit.defaultCharset());
@@ -3428,7 +3422,7 @@ public final class IOKit {
      * <p>
      * The result's support is as follows:
      * <ul>
-     *     <li>capacity:determined by the stream;</li>
+     *     <li>capacity: determined by the stream;</li>
      *     <li>close: closes the stream;</li>
      *     <li>flush: flushes the stream;</li>
      *     <li>thread safety: no;</li>

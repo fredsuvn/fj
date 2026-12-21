@@ -89,12 +89,12 @@ public final class FileKit {
     }
 
     /**
-     * Creates a temporary file in the system's temporary directory (specified by {@link #getTempDir()}), and returns
-     * the created file. The file name is generated using the specified prefix.
+     * Creates a temporary directory in the system's temporary directory (specified by {@link #getTempDir()}), and
+     * returns the created directory. The directory name is generated using the specified prefix.
      *
-     * @param prefix the prefix of the file name
-     * @param attrs  an optional list of file attributes to set atomically when creating the file
-     * @return a temporary file with the specified file name
+     * @param prefix the prefix of the directory name
+     * @param attrs  an optional list of file attributes to set atomically when creating the directory
+     * @return a temporary directory created with the specified prefix
      * @throws IORuntimeException if an I/O error occurs
      */
     public static @Nonnull Path createTempDir(

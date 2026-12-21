@@ -88,8 +88,8 @@ public interface ByteProcessor {
     /**
      * Returns a new {@link ByteProcessor} whose data source is the specified {@link ByteInput}.
      *
-     * @param src the specified {@link ByteInput}
-     * @return a new {@link ByteProcessor} whose data source is the specified {@link ByteInput}
+     * @param src the specified input
+     * @return a new {@link ByteProcessor} whose data source is the specified input
      */
     static @Nonnull ByteProcessor from(@Nonnull ByteInput src) {
         return new ByteProcessorBack(src);

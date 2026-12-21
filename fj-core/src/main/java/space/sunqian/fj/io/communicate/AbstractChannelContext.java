@@ -221,9 +221,11 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
     }
 
     /**
-     * Returns all available bytes in the underlying channel, possibly empty, or {@code null} if the channel is closed.
+     * Returns all available bytes in the underlying channel, possibly empty, or {@code null} if the channel is closed
+     * or the underlying read has reached the end without reading data.
      *
-     * @return the available bytes, possibly empty, or {@code null} if the channel is closed
+     * @return the available bytes, possibly empty, or {@code null} if the channel is closed or the underlying read has
+     * reached the end without reading data
      * @throws IORuntimeException if an error occurs
      */
     @Override
@@ -235,9 +237,12 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
     }
 
     /**
-     * Returns all available bytes in the underlying channel as a string with {@link CharsKit#defaultCharset()}.
+     * Returns all available bytes in the underlying channel as a string with {@link CharsKit#defaultCharset()},
+     * possibly empty, or {@code null} if the channel is closed or the underlying read has reached the end without
+     * reading data.
      *
-     * @return the available bytes as a string, possibly empty, or {@code null} if the channel is closed
+     * @return the available bytes as a string, possibly empty, or {@code null} if the channel is closed or the
+     * underlying read has reached the end without reading data
      * @throws IORuntimeException if an error occurs
      */
     @Override
@@ -249,10 +254,12 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
     }
 
     /**
-     * Returns all available bytes in the underlying channel as a string with the specified charset.
+     * Returns all available bytes in the underlying channel as a string with the specified charset, possibly empty, or
+     * {@code null} if the channel is closed or the underlying read has reached the end without reading data.
      *
      * @param charset the specified charset
-     * @return the available bytes as a string, possibly empty, or {@code null} if the channel is closed
+     * @return the available bytes as a string, possibly empty, or {@code null} if the channel is closed or the
+     * underlying read has reached the end without reading data
      * @throws IORuntimeException if an error occurs
      */
     @Override

@@ -54,6 +54,8 @@ final class ByteProcessorBack implements ByteProcessor {
                 return reader.readTo(dst);
             }
             return process(dst, transformers);
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
             throw new IORuntimeException(e);
         }
@@ -67,6 +69,8 @@ final class ByteProcessorBack implements ByteProcessor {
                 return reader.readTo(dst);
             }
             return process(dst, transformers);
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
             throw new IORuntimeException(e);
         }
@@ -81,6 +85,8 @@ final class ByteProcessorBack implements ByteProcessor {
                 return reader.readTo(out);
             }
             return process(out, transformers);
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
             throw new IORuntimeException(e);
         }
@@ -95,6 +101,8 @@ final class ByteProcessorBack implements ByteProcessor {
                 return reader.readTo(out);
             }
             return process(out, transformers);
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
             throw new IORuntimeException(e);
         }
@@ -109,6 +117,8 @@ final class ByteProcessorBack implements ByteProcessor {
                 return reader.readTo(out);
             }
             return process(out, transformers);
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
             throw new IORuntimeException(e);
         }
@@ -192,19 +202,22 @@ final class ByteProcessorBack implements ByteProcessor {
         }
 
         private @Nonnull ByteChunk nextSeg() throws IOException {
+            ByteChunk block;
             try {
-                return next();
-            } catch (Exception e) {
+                block = reader.read(readBlockSize);
+            } catch (RuntimeException e) {
                 throw new IOException(e);
             }
-        }
-
-        private @Nonnull ByteChunk next() throws Exception {
-            ByteChunk block = reader.read(readBlockSize);
             ByteBuffer data = block.data();
             boolean end = block.end();
             for (ByteTransformer transformer : transformers) {
-                data = transformer.transform(data, end);
+                try {
+                    data = transformer.transform(data, end);
+                } catch (RuntimeException e) {
+                    throw e;
+                } catch (Exception e) {
+                    throw new IOException(e);
+                }
             }
             if (data == block.data()) {
                 return block;

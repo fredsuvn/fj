@@ -153,6 +153,14 @@ public class IOImplsTest {
         );
     }
 
+    @Test
+    public void testLimitedInputStreamZeroLengthAtLimit() throws Exception {
+        InputStream in = IOKit.limitedInputStream(new ByteArrayInputStream(new byte[]{1}), 1);
+        assertEquals(1, in.read());
+        assertEquals(0, in.read(new byte[0]));
+        assertEquals(0, in.read(new byte[10], 0, 0));
+    }
+
     @ParameterizedTest
     @MethodSource("byteInputAsInputStreamErrorArgs")
     public void testByteInputAsInputStreamError(Executable executable) throws Exception {
@@ -427,6 +435,14 @@ public class IOImplsTest {
         testReader(IOKit.emptyReader(), new char[0], true, false, false);
     }
 
+    @ParameterizedTest
+    @MethodSource("emptyReaders")
+    public void testReadEmptyBufferAtEof(Reader reader) throws Exception {
+        try (Reader in = reader) {
+            assertEquals(0, in.read(CharBuffer.allocate(0)));
+        }
+    }
+
     @Test
     public void testLimitedReaderZero() throws Exception {
         assertEquals(-1, IOKit.limitedReader(new CharArrayReader(new char[100]), 0).read());
@@ -434,6 +450,15 @@ public class IOImplsTest {
             -1,
             IOKit.limitedReader(new CharArrayReader(new char[100]), 0).read(new char[100])
         );
+    }
+
+    @Test
+    public void testLimitedReaderZeroLengthAtLimit() throws Exception {
+        Reader in = IOKit.limitedReader(new CharArrayReader(new char[]{'a'}), 1);
+        assertEquals('a', in.read());
+        assertEquals(0, in.read(new char[0]));
+        assertEquals(0, in.read(new char[10], 0, 0));
+        assertEquals(0, in.read(CharBuffer.allocate(0)));
     }
 
     @ParameterizedTest
@@ -1224,6 +1249,14 @@ public class IOImplsTest {
             Arguments.of(size, size * 2),
             Arguments.of(size, size - 5)
         ));
+    }
+
+    private static Stream<Reader> emptyReaders() {
+        return Stream.of(
+            IOKit.newReader(new char[0]),
+            IOKit.newReader(""),
+            IOKit.emptyReader()
+        );
     }
 
     private static Stream<Arguments> limitedOutputArgs() {

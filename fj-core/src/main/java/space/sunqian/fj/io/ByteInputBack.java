@@ -548,7 +548,8 @@ final class ByteInputBack {
                 return null;
             }
             int len = MathKit.safeInt(limit - pos);
-            return read(len).data();
+            ByteBuffer data = read(len).data();
+            return data.hasRemaining() ? data : null;
         }
 
         @Override

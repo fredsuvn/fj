@@ -26,9 +26,11 @@ public interface ChannelReader<C extends ReadableByteChannel> {
 
     /**
      * Returns all available bytes in the underlying channel, possibly empty if no data is available but the channel is
-     * still alive, or {@code null} if the channel is closed.
+     * still alive, or {@code null} if the channel is closed or the underlying read has reached the end without
+     * reading data.
      *
-     * @return the available bytes in the underlying channel, possibly empty, or {@code null} if the channel is closed.
+     * @return the available bytes in the underlying channel, possibly empty, or {@code null} if the channel is closed
+     * or the underlying read has reached the end without reading data
      * @throws IORuntimeException if an error occurs
      */
     default byte @Nullable [] availableBytes() throws IORuntimeException {
@@ -38,11 +40,11 @@ public interface ChannelReader<C extends ReadableByteChannel> {
 
     /**
      * Returns all available bytes as a string in the underlying channel, possibly empty if no data is available but the
-     * channel is still alive, or {@code null} if the channel is closed. The string is decoded by the
-     * {@link CharsKit#defaultCharset()}.
+     * channel is still alive, or {@code null} if the channel is closed or the underlying read has reached the end
+     * without reading data. The string is decoded by the {@link CharsKit#defaultCharset()}.
      *
      * @return the available bytes as a string in the underlying channel, possibly empty, may be {@code null} if the
-     * channel is closed.
+     * channel is closed or the underlying read has reached the end without reading data
      * @throws IORuntimeException if an error occurs
      */
     default @Nullable String availableString() throws IORuntimeException {
@@ -52,12 +54,12 @@ public interface ChannelReader<C extends ReadableByteChannel> {
 
     /**
      * Returns all available bytes as a string in the underlying channel, possibly empty if no data is available but the
-     * channel is still alive, or {@code null} if the channel is closed. The string is decoded by the specified
-     * charset.
+     * channel is still alive, or {@code null} if the channel is closed or the underlying read has reached the end
+     * without reading data. The string is decoded by the specified charset.
      *
      * @param charset the specified charset
      * @return the available bytes as a string in the underlying channel, possibly empty, may be {@code null} if the
-     * channel is closed.
+     * channel is closed or the underlying read has reached the end without reading data
      * @throws IORuntimeException if an error occurs
      */
     default @Nullable String availableString(@Nonnull Charset charset) throws IORuntimeException {

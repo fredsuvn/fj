@@ -202,7 +202,7 @@ final class ByteTransformerBack {
             if (end) {
                 buffer = null;
             } else {
-                buffer = BufferKit.read(totalBuffer);
+                buffer = BufferKit.read(totalBuffer.duplicate());
             }
             return ret;
         }

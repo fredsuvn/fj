@@ -515,7 +515,8 @@ final class CharInputBack {
                 return null;
             }
             int len = MathKit.safeInt(limit - pos);
-            return read(len).data();
+            CharBuffer data = read(len).data();
+            return data.hasRemaining() ? data : null;
         }
 
         @Override

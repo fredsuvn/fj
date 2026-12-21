@@ -1069,13 +1069,13 @@ public final class BufferKit {
 
     /**
      * Updates the destination buffer with the results of applying the given updater to all remaining data of the
-     * source buffer, and returns the number of bytes written. The position of the source buffer will be increment to
-     * its limit, and position of the destination buffer will be increment by the write number.
+     * source buffer, and returns the number of bytes written. The position of the source buffer will be incremented
+     * to its limit, and the position of the destination buffer will be incremented by the write number.
      * <p>
      * Note:
      * <ul>
      *     <li>Make sure the destination has enough space to write;</li>
-     *     <li>If an exception occurs during processing, the status of two buffers are undefined;</li>
+     *     <li>If an exception occurs during processing, the state of the two buffers is undefined;</li>
      * </ul>
      *
      * @param src     the given source buffer
@@ -1150,13 +1150,13 @@ public final class BufferKit {
 
     /**
      * Updates the destination buffer with the results of applying the given updater to all remaining data of the
-     * source buffer, and returns the number of chars written. The position of the source buffer will be increment to
-     * its limit, and position of the destination buffer will be increment by the write number.
+     * source buffer, and returns the number of chars written. The position of the source buffer will be incremented
+     * to its limit, and the position of the destination buffer will be incremented by the write number.
      * <p>
      * Note:
      * <ul>
      *     <li>Make sure the destination has enough space to write;</li>
-     *     <li>If an exception occurs during processing, the status of two buffers are undefined;</li>
+     *     <li>If an exception occurs during processing, the state of the two buffers is undefined;</li>
      * </ul>
      *
      * @param src     the given source buffer

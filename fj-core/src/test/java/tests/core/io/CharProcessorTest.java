@@ -172,6 +172,57 @@ public class CharProcessorTest {
         assertEquals(1, secondEnd.get());
     }
 
+    @Test
+    public void testBufferedTransformerPartialConsumption() throws Exception {
+        CharTransformer transformer = CharTransformer.withRemainingBuffered((data, end) -> {
+            int consumed = Math.min(2, data.remaining());
+            char[] result = new char[consumed];
+            data.get(result);
+            return CharBuffer.wrap(result);
+        });
+        assertArrayEquals(
+            new char[]{'a', 'b'},
+            BufferKit.copyContent(
+                transformer.transform(CharBuffer.wrap(new char[]{'a', 'b', 'c', 'd', 'e', 'f'}), false)
+            )
+        );
+        assertArrayEquals(
+            new char[]{'c', 'd'},
+            BufferKit.copyContent(transformer.transform(CharBuffer.wrap(new char[]{'g', 'h'}), false))
+        );
+        assertArrayEquals(
+            new char[]{'e', 'f'},
+            BufferKit.copyContent(transformer.transform(CharBuffer.allocate(0), true))
+        );
+        assertArrayEquals(
+            new char[0],
+            BufferKit.copyContent(transformer.transform(CharBuffer.allocate(0), true))
+        );
+    }
+
+    @Test
+    public void testBufferedTransformerReturnsSameBuffer() throws Exception {
+        CharTransformer transformer = CharTransformer.withRemainingBuffered((data, end) -> {
+            data.get();
+            return data;
+        });
+        assertArrayEquals(
+            new char[]{'b', 'c'},
+            BufferKit.copyContent(transformer.transform(CharBuffer.wrap(new char[]{'a', 'b', 'c'}), false))
+        );
+        assertArrayEquals(
+            new char[]{'c'},
+            BufferKit.copyContent(transformer.transform(CharBuffer.allocate(0), true))
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("transformerErrorCalls")
+    public void testProcessToTransformerError(Executable call) {
+        IORuntimeException exception = assertThrows(IORuntimeException.class, call);
+        assertTrue(exception.getCause() instanceof IOException);
+    }
+
     @ParameterizedTest
     @MethodSource("asInputConfigArgs")
     public void testAsReader(
@@ -267,6 +318,29 @@ public class CharProcessorTest {
         CharInput reader = CharInput.from(err);
         assertThrows(IOException.class, () ->
             CharProcessor.from(reader).transformer(CharTransformer.identity()).asReader().read());
+    }
+
+    @Test
+    public void testAsReaderTransformerCheckedError() {
+        IOException exception = assertThrows(IOException.class, () ->
+            CharProcessor.from(new char[]{'a'})
+                .transformer((data, end) -> {
+                    throw new IOException("test");
+                })
+                .asReader()
+                .read());
+        assertTrue(exception.getCause() instanceof IOException);
+    }
+
+    @Test
+    public void testAsReaderTransformerRuntimeError() {
+        assertThrows(IllegalStateException.class, () ->
+            CharProcessor.from(new char[]{'a'})
+                .transformer((data, end) -> {
+                    throw new IllegalStateException("test");
+                })
+                .asReader()
+                .read());
     }
 
     @Test
@@ -688,6 +762,23 @@ public class CharProcessorTest {
             Arguments.of(123, 2),
             Arguments.of(123, 3),
             Arguments.of(128, 16)
+        );
+    }
+
+    private static CharProcessor throwingTransformerProcessor() {
+        return CharProcessor.from(new char[]{'a'})
+            .transformer((data, end) -> {
+                throw new IOException("test");
+            });
+    }
+
+    private static Stream<Executable> transformerErrorCalls() {
+        return Stream.of(
+            () -> throwingTransformerProcessor().process(),
+            () -> throwingTransformerProcessor().processTo(IOKit.nullWriter()),
+            () -> throwingTransformerProcessor().processTo(new char[1]),
+            () -> throwingTransformerProcessor().processTo(new char[1], 0),
+            () -> throwingTransformerProcessor().processTo(CharBuffer.allocate(1))
         );
     }
 

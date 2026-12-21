@@ -52,6 +52,8 @@ final class CharProcessorBack implements CharProcessor {
                 return reader.readTo(dst);
             }
             return encode(dst, transformers);
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
             throw new IORuntimeException(e);
         }
@@ -66,6 +68,8 @@ final class CharProcessorBack implements CharProcessor {
                 return reader.readTo(out);
             }
             return encode(out, transformers);
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
             throw new IORuntimeException(e);
         }
@@ -80,6 +84,8 @@ final class CharProcessorBack implements CharProcessor {
                 return reader.readTo(out);
             }
             return encode(out, transformers);
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
             throw new IORuntimeException(e);
         }
@@ -94,6 +100,8 @@ final class CharProcessorBack implements CharProcessor {
                 return reader.readTo(out);
             }
             return encode(out, transformers);
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
             throw new IORuntimeException(e);
         }
@@ -175,19 +183,22 @@ final class CharProcessorBack implements CharProcessor {
         }
 
         private @Nonnull CharChunk nextSeg() throws IOException {
+            CharChunk block;
             try {
-                return next();
-            } catch (Exception e) {
+                block = reader.read(readBlockSize);
+            } catch (RuntimeException e) {
                 throw new IOException(e);
             }
-        }
-
-        private @Nonnull CharChunk next() throws Exception {
-            CharChunk block = reader.read(readBlockSize);
             CharBuffer data = block.data();
             boolean end = block.end();
             for (CharTransformer transformer : transformers) {
-                data = transformer.transform(data, end);
+                try {
+                    data = transformer.transform(data, end);
+                } catch (RuntimeException e) {
+                    throw e;
+                } catch (Exception e) {
+                    throw new IOException(e);
+                }
             }
             if (data == block.data()) {
                 return block;

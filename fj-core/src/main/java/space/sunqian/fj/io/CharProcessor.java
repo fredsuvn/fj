@@ -110,8 +110,8 @@ public interface CharProcessor {
     /**
      * Returns a new {@link CharProcessor} whose data source is the specified {@link CharInput}.
      *
-     * @param src the specified {@link CharInput}
-     * @return a new {@link CharProcessor} whose data source is the specified {@link CharInput}
+     * @param src the specified input
+     * @return a new {@link CharProcessor} whose data source is the specified input
      */
     static @Nonnull CharProcessor from(@Nonnull CharInput src) {
         return new CharProcessorBack(src);
