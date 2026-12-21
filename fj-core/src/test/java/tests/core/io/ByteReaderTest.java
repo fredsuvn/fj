@@ -13,7 +13,7 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.ByteChunk;
-import space.sunqian.fj.io.ByteInput;
+import space.sunqian.fj.io.ByteReader;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
 
@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class ByteInputTest {
+public class ByteReaderTest {
 
     private static final int DST_SIZE = 256;
 
@@ -49,7 +49,7 @@ public class ByteInputTest {
     public void testRead(int dataSize, int readSize, Source source) {
         byte[] data = randomBytes(dataSize);
         byte[] expected = source.expected(data);
-        ByteInput reader = source.create(data);
+        ByteReader reader = source.create(data);
         assertFalse(reader.read(0).end());
         assertFalse(reader.read(0).data().hasRemaining());
         int hasRead = 0;
@@ -80,7 +80,7 @@ public class ByteInputTest {
     public void testSkip(int dataSize, int readSize, Source source) {
         byte[] data = randomBytes(dataSize);
         byte[] expected = source.expected(data);
-        ByteInput reader = source.create(data);
+        ByteReader reader = source.create(data);
         assertEquals(0, reader.skip(0));
         int hasRead = 0;
         while (hasRead < expected.length) {
@@ -98,12 +98,12 @@ public class ByteInputTest {
         byte[] data = randomBytes(10);
         ScriptedInputStream in = new ScriptedInputStream(data);
         in.nextOp(ScriptedOp.readZero());
-        assertEquals(data.length, ByteInput.from(in).skip(data.length));
+        assertEquals(data.length, ByteReader.from(in).skip(data.length));
     }
 
     @ParameterizedTest
     @MethodSource("errorInputs")
-    public void testSkipError(Supplier<ByteInput> source) {
+    public void testSkipError(Supplier<ByteReader> source) {
         assertThrows(IORuntimeException.class, () -> source.get().skip(100));
     }
 
@@ -112,7 +112,7 @@ public class ByteInputTest {
     public void testMarkReset(Source source) {
         byte[] data = randomBytes(32);
         byte[] expected = source.expected(data);
-        ByteInput reader = source.create(data);
+        ByteReader reader = source.create(data);
         if (!reader.markSupported()) {
             assertThrows(IORuntimeException.class, reader::mark);
             assertThrows(IORuntimeException.class, reader::reset);
@@ -135,7 +135,7 @@ public class ByteInputTest {
         byte[] data = randomBytes(dataSize);
         byte[] expected = source.expected(data);
         BytesBuilder builder = new BytesBuilder();
-        ByteInput reader = source.create(data);
+        ByteReader reader = source.create(data);
         if (expected.length == 0) {
             assertEquals(-1, reader.readTo(builder));
         } else {
@@ -151,7 +151,7 @@ public class ByteInputTest {
         byte[] data = randomBytes(dataSize);
         byte[] expected = source.expected(data);
         BytesBuilder builder = new BytesBuilder();
-        ByteInput reader = source.create(data);
+        ByteReader reader = source.create(data);
         if (expected.length == 0) {
             assertEquals(0, reader.readTo(builder, 0));
             reader.close();
@@ -180,7 +180,7 @@ public class ByteInputTest {
         BytesBuilder builder = new BytesBuilder();
         ScriptedOutputStream out = shortWrite ? new ScriptedOutputStream() : null;
         WritableByteChannel channel = Channels.newChannel(shortWrite ? out : builder);
-        ByteInput reader = source.create(data);
+        ByteReader reader = source.create(data);
         if (expected.length == 0) {
             assertEquals(-1, reader.readTo(channel));
         } else {
@@ -200,7 +200,7 @@ public class ByteInputTest {
         BytesBuilder builder = new BytesBuilder();
         ScriptedOutputStream out = shortWrite ? new ScriptedOutputStream() : null;
         WritableByteChannel channel = Channels.newChannel(shortWrite ? out : builder);
-        ByteInput reader = source.create(data);
+        ByteReader reader = source.create(data);
         if (expected.length == 0) {
             assertEquals(0, reader.readTo(channel, 0));
             reader.close();
@@ -224,7 +224,7 @@ public class ByteInputTest {
     public void testReadToByteArray(int dataSize, Source source) {
         byte[] data = randomBytes(dataSize);
         byte[] expected = source.expected(data);
-        ByteInput reader = source.create(data);
+        ByteReader reader = source.create(data);
         if (expected.length == 0) {
             assertEquals(0, reader.readTo(new byte[0]));
             assertEquals(-1, reader.readTo(new byte[1]));
@@ -236,7 +236,7 @@ public class ByteInputTest {
             int actualLen = reader.readTo(dst);
             assertEquals(Math.min(expected.length, DST_SIZE), actualLen);
             assertArrayEquals(Arrays.copyOf(expected, actualLen), Arrays.copyOf(dst, actualLen));
-            ByteInput allReader = source.create(data);
+            ByteReader allReader = source.create(data);
             byte[] allDst = new byte[expected.length];
             assertEquals(expected.length, allReader.readTo(allDst));
             assertArrayEquals(expected, allDst);
@@ -251,7 +251,7 @@ public class ByteInputTest {
     public void testReadToByteArrayWithOffset(int dataSize, int readSize, Source source) {
         byte[] data = randomBytes(dataSize);
         byte[] expected = source.expected(data);
-        ByteInput reader = source.create(data);
+        ByteReader reader = source.create(data);
         if (expected.length == 0) {
             assertEquals(0, reader.readTo(new byte[0], 0, 0));
             assertEquals(-1, reader.readTo(new byte[1], 0, 1));
@@ -266,7 +266,7 @@ public class ByteInputTest {
                 Arrays.copyOf(expected, actualLen),
                 Arrays.copyOfRange(dst, 3, 3 + actualLen)
             );
-            ByteInput allReader = source.create(data);
+            ByteReader allReader = source.create(data);
             byte[] allDst = new byte[expected.length + 2];
             assertEquals(expected.length, allReader.readTo(allDst, 1, expected.length));
             assertArrayEquals(expected, Arrays.copyOfRange(allDst, 1, 1 + expected.length));
@@ -285,7 +285,7 @@ public class ByteInputTest {
         byte[] expected = source.expected(data);
         ByteBuffer empty = direct ? ByteBuffer.allocateDirect(0) : ByteBuffer.allocate(0);
         ByteBuffer one = direct ? ByteBuffer.allocateDirect(1) : ByteBuffer.allocate(1);
-        ByteInput reader = source.create(data);
+        ByteReader reader = source.create(data);
         if (expected.length == 0) {
             assertEquals(0, reader.readTo(empty));
             assertEquals(-1, reader.readTo(one));
@@ -298,7 +298,7 @@ public class ByteInputTest {
             assertEquals(Math.min(expected.length, DST_SIZE), actualLen);
             dst.flip();
             assertArrayEquals(Arrays.copyOf(expected, actualLen), BufferKit.copyContent(dst));
-            ByteInput allReader = source.create(data);
+            ByteReader allReader = source.create(data);
             ByteBuffer allDst = direct
                 ? ByteBuffer.allocateDirect(expected.length)
                 : ByteBuffer.allocate(expected.length);
@@ -320,7 +320,7 @@ public class ByteInputTest {
         byte[] expected = source.expected(data);
         ByteBuffer empty = direct ? ByteBuffer.allocateDirect(0) : ByteBuffer.allocate(0);
         ByteBuffer one = direct ? ByteBuffer.allocateDirect(1) : ByteBuffer.allocate(1);
-        ByteInput reader = source.create(data);
+        ByteReader reader = source.create(data);
         if (expected.length == 0) {
             assertEquals(0, reader.readTo(one, 0));
             assertEquals(0, reader.readTo(empty, 1));
@@ -336,7 +336,7 @@ public class ByteInputTest {
             assertEquals(minSize(expected.length, readSize, DST_SIZE), actualLen);
             dst.flip();
             assertArrayEquals(Arrays.copyOf(expected, actualLen), BufferKit.copyContent(dst));
-            ByteInput allReader = source.create(data);
+            ByteReader allReader = source.create(data);
             ByteBuffer allDst = direct
                 ? ByteBuffer.allocateDirect(expected.length)
                 : ByteBuffer.allocate(expected.length);
@@ -397,7 +397,7 @@ public class ByteInputTest {
     public void testReadAvailable(int size, AvailableSource source) {
         byte[] src = randomBytes(size);
         byte[] expected = source.expected(src);
-        ByteInput reader = source.create(src);
+        ByteReader reader = source.create(src);
         assertFalse(reader.readAvailable(0).end());
         assertFalse(reader.readAvailable(0).data().hasRemaining());
         if (source.preKnown()) {
@@ -432,7 +432,7 @@ public class ByteInputTest {
         byte[] src = randomBytes(size);
         byte[] expected = source.expected(src);
         BytesBuilder builder = new BytesBuilder();
-        ByteInput reader = source.create(src);
+        ByteReader reader = source.create(src);
         assertEquals(source.preKnown() ? expected.length : 0, reader.drainTo(builder));
         while (true) {
             long readSize = reader.drainTo(builder);
@@ -449,7 +449,7 @@ public class ByteInputTest {
         byte[] src = randomBytes(size);
         byte[] expected = source.expected(src);
         BytesBuilder builder = new BytesBuilder();
-        ByteInput reader = source.create(src);
+        ByteReader reader = source.create(src);
         long limit = expected.length;
         assertEquals(source.preKnown() ? expected.length : 0, reader.drainTo(builder, limit));
         while (true) {
@@ -468,7 +468,7 @@ public class ByteInputTest {
         byte[] expected = source.expected(src);
         BytesBuilder builder = new BytesBuilder();
         WritableByteChannel channel = Channels.newChannel(builder);
-        ByteInput reader = source.create(src);
+        ByteReader reader = source.create(src);
         assertEquals(source.preKnown() ? expected.length : 0, reader.drainTo(channel));
         while (true) {
             long readSize = reader.drainTo(channel);
@@ -486,7 +486,7 @@ public class ByteInputTest {
         byte[] expected = source.expected(src);
         BytesBuilder builder = new BytesBuilder();
         WritableByteChannel channel = Channels.newChannel(builder);
-        ByteInput reader = source.create(src);
+        ByteReader reader = source.create(src);
         long limit = expected.length;
         assertEquals(source.preKnown() ? expected.length : 0, reader.drainTo(channel, limit));
         while (true) {
@@ -504,7 +504,7 @@ public class ByteInputTest {
         byte[] src = randomBytes(size);
         byte[] expected = source.expected(src);
         byte[] dst = new byte[expected.length * 2];
-        ByteInput reader = source.create(src);
+        ByteReader reader = source.create(src);
         if (source.preKnown()) {
             assertEquals(expected.length, reader.drainTo(dst));
             assertArrayEquals(expected, Arrays.copyOf(dst, expected.length));
@@ -520,7 +520,7 @@ public class ByteInputTest {
         byte[] src = randomBytes(size);
         byte[] expected = source.expected(src);
         byte[] dst = new byte[expected.length * 2];
-        ByteInput reader = source.create(src);
+        ByteReader reader = source.create(src);
         int c = 0;
         while (c < expected.length) {
             long readSize = reader.drainTo(dst, c, expected.length - c);
@@ -538,7 +538,7 @@ public class ByteInputTest {
         byte[] src = randomBytes(size);
         byte[] expected = source.expected(src);
         ByteBuffer dst = ByteBuffer.allocate(expected.length * 2);
-        ByteInput reader = source.create(src);
+        ByteReader reader = source.create(src);
         if (source.preKnown()) {
             assertEquals(expected.length, reader.drainTo(dst));
             dst.flip();
@@ -554,7 +554,7 @@ public class ByteInputTest {
         byte[] src = randomBytes(size);
         byte[] expected = source.expected(src);
         ByteBuffer dst = ByteBuffer.allocate(expected.length * 2);
-        ByteInput reader = source.create(src);
+        ByteReader reader = source.create(src);
         int c = 0;
         while (c < expected.length) {
             long readSize = reader.drainTo(dst, expected.length);
@@ -600,14 +600,14 @@ public class ByteInputTest {
     @Test
     public void testDrainToByteArrayPartialEnd() {
         InputStream src = partialEndInputStream();
-        assertEquals(2, ByteInput.from(src).drainTo(new byte[10]));
+        assertEquals(2, ByteReader.from(src).drainTo(new byte[10]));
     }
 
     @Test
     public void testDrainToByteBufferPartialEnd() {
         InputStream src = partialEndInputStream();
         ByteBuffer dst = ByteBuffer.allocate(10);
-        assertEquals(2, ByteInput.from(src).drainTo(dst));
+        assertEquals(2, ByteReader.from(src).drainTo(dst));
         dst.flip();
         assertArrayEquals(new byte[]{1, 2}, BufferKit.copyContent(dst));
     }
@@ -645,7 +645,7 @@ public class ByteInputTest {
     public void testReadAll(int size, Source source) {
         byte[] data = randomBytes(size);
         byte[] expected = source.expected(data);
-        ByteInput reader = source.create(data);
+        ByteReader reader = source.create(data);
         ByteBuffer buffer = reader.readAll();
         if (expected.length == 0) {
             assertNull(buffer);
@@ -686,7 +686,7 @@ public class ByteInputTest {
     @Test
     public void testByteChunkSharesArray() {
         byte[] bytes = randomBytes(64);
-        ByteChunk segment = ByteInput.from(bytes).read(bytes.length * 2);
+        ByteChunk segment = ByteReader.from(bytes).read(bytes.length * 2);
         assertSame(bytes, segment.data().array());
         assertTrue(segment.end());
         ByteChunk segmentCopy = segment.clone();
@@ -701,7 +701,7 @@ public class ByteInputTest {
     @Test
     public void testByteChunkReadArray() {
         byte[] bytes = randomBytes(64);
-        ByteChunk segment = ByteInput.from(bytes).read(bytes.length * 2);
+        ByteChunk segment = ByteReader.from(bytes).read(bytes.length * 2);
         assertArrayEquals(bytes, segment.readArray());
         assertSame(bytes, segment.array());
     }
@@ -709,7 +709,7 @@ public class ByteInputTest {
     @Test
     public void testByteChunkEquality() {
         byte[] bytes = randomBytes(64);
-        ByteChunk segment = ByteInput.from(bytes).read(bytes.length * 2);
+        ByteChunk segment = ByteReader.from(bytes).read(bytes.length * 2);
         assertEquals(segment, ByteChunk.of(ByteBuffer.wrap(bytes.clone()), segment.end()));
         assertEquals(
             ByteChunk.of(ByteBuffer.wrap(bytes.clone()), segment.end()).hashCode(),
@@ -748,7 +748,7 @@ public class ByteInputTest {
         byte[] data = randomBytes(size);
         byte[] expected = source.expected(data);
         BytesBuilder builder = new BytesBuilder(size);
-        ByteInput reader = source.createForShare(data);
+        ByteReader reader = source.createForShare(data);
         InputStream asIn = reader.asInputStream();
         reader.readTo(builder, 1);
         IOKit.readTo(asIn, builder);
@@ -759,7 +759,7 @@ public class ByteInputTest {
     @MethodSource("availableTestArgs")
     public void testAvailable(int size, Source source) {
         byte[] data = randomBytes(size);
-        ByteInput reader = source.create(data);
+        ByteReader reader = source.create(data);
         assertEquals(source.available(data), reader.available());
         reader.readAll();
         assertEquals(0, reader.available());
@@ -767,7 +767,7 @@ public class ByteInputTest {
 
     @ParameterizedTest
     @MethodSource("errorInputs")
-    public void testMarkResetCloseErrors(Supplier<ByteInput> source) {
+    public void testMarkResetCloseErrors(Supplier<ByteReader> source) {
         assertThrows(IORuntimeException.class, () -> source.get().mark());
         assertThrows(IORuntimeException.class, () -> source.get().reset());
         assertThrows(IORuntimeException.class, () -> source.get().close());
@@ -775,12 +775,12 @@ public class ByteInputTest {
 
     @Test
     public void testResetWithoutMark() {
-        assertThrows(IORuntimeException.class, () -> ByteInput.from(ByteBuffer.allocate(1)).reset());
+        assertThrows(IORuntimeException.class, () -> ByteReader.from(ByteBuffer.allocate(1)).reset());
     }
 
     @Test
     public void testAvailableError() {
-        assertThrows(IORuntimeException.class, () -> ByteInput.from(errorInputStream()).available());
+        assertThrows(IORuntimeException.class, () -> ByteReader.from(errorInputStream()).available());
     }
 
     @ParameterizedTest
@@ -792,85 +792,85 @@ public class ByteInputTest {
     private enum Source {
         STREAM(false) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(new ByteArrayInputStream(data));
+            ByteReader create(byte[] data) {
+                return ByteReader.from(new ByteArrayInputStream(data));
             }
         },
         SCRIPTED_STREAM(false) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(new ScriptedInputStream(data).maxReadSize(1));
+            ByteReader create(byte[] data) {
+                return ByteReader.from(new ScriptedInputStream(data).maxReadSize(1));
             }
         },
         CHANNEL(false) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(Channels.newChannel(new ByteArrayInputStream(data)));
+            ByteReader create(byte[] data) {
+                return ByteReader.from(Channels.newChannel(new ByteArrayInputStream(data)));
             }
         },
         SCRIPTED_CHANNEL(false) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(
+            ByteReader create(byte[] data) {
+                return ByteReader.from(
                     Channels.newChannel(new ScriptedInputStream(data).maxReadSize(1))
                 );
             }
         },
         ARRAY(true) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(data);
+            ByteReader create(byte[] data) {
+                return ByteReader.from(data);
             }
         },
         ARRAY_OFFSET(true) {
             @Override
-            ByteInput create(byte[] data) {
+            ByteReader create(byte[] data) {
                 byte[] padded = new byte[data.length + 66];
                 System.arraycopy(data, 0, padded, 33, data.length);
-                return ByteInput.from(padded, 33, data.length);
+                return ByteReader.from(padded, 33, data.length);
             }
         },
         BUFFER(true) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(ByteBuffer.wrap(data));
+            ByteReader create(byte[] data) {
+                return ByteReader.from(ByteBuffer.wrap(data));
             }
         },
         DIRECT_BUFFER(true) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(BufferKit.copyDirect(data));
+            ByteReader create(byte[] data) {
+                return ByteReader.from(BufferKit.copyDirect(data));
             }
         },
         LIMITED_EXACT(true) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(data).limited(data.length);
+            ByteReader create(byte[] data) {
+                return ByteReader.from(data).limited(data.length);
             }
         },
         LIMITED_LARGER(true) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(data).limited(data.length + 5);
+            ByteReader create(byte[] data) {
+                return ByteReader.from(data).limited(data.length + 5);
             }
         },
         LIMITED_STREAM_LARGER(false) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(new ByteArrayInputStream(data)).limited(data.length + 5);
+            ByteReader create(byte[] data) {
+                return ByteReader.from(new ByteArrayInputStream(data)).limited(data.length + 5);
             }
         },
         LIMITED_CHANNEL(true) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(Channels.newChannel(new ByteArrayInputStream(data)))
+            ByteReader create(byte[] data) {
+                return ByteReader.from(Channels.newChannel(new ByteArrayInputStream(data)))
                     .limited(data.length);
             }
         },
         LIMITED_SMALLER(true) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(data).limited(expected(data).length);
+            ByteReader create(byte[] data) {
+                return ByteReader.from(data).limited(expected(data).length);
             }
         };
 
@@ -880,7 +880,7 @@ public class ByteInputTest {
             this.preKnown = preKnown;
         }
 
-        abstract ByteInput create(byte[] data);
+        abstract ByteReader create(byte[] data);
 
         boolean preKnown() {
             return preKnown;
@@ -904,62 +904,62 @@ public class ByteInputTest {
     private enum AvailableSource {
         ZERO_STREAM(false) {
             @Override
-            ByteInput create(byte[] src) {
-                return ByteInput.from(new ZeroAwareInputStream(src));
+            ByteReader create(byte[] src) {
+                return ByteReader.from(new ZeroAwareInputStream(src));
             }
         },
         ZERO_CHANNEL(false) {
             @Override
-            ByteInput create(byte[] src) {
-                return ByteInput.from(new ZeroAwareChannel(src));
+            ByteReader create(byte[] src) {
+                return ByteReader.from(new ZeroAwareChannel(src));
             }
         },
         ARRAY(true) {
             @Override
-            ByteInput create(byte[] src) {
-                return ByteInput.from(src);
+            ByteReader create(byte[] src) {
+                return ByteReader.from(src);
             }
         },
         BUFFER(true) {
             @Override
-            ByteInput create(byte[] src) {
-                return ByteInput.from(ByteBuffer.wrap(src));
+            ByteReader create(byte[] src) {
+                return ByteReader.from(ByteBuffer.wrap(src));
             }
         },
         LIMITED_ZERO_STREAM_EXACT(false) {
             @Override
-            ByteInput create(byte[] src) {
-                return ByteInput.from(new ZeroAwareInputStream(src)).limited(src.length);
+            ByteReader create(byte[] src) {
+                return ByteReader.from(new ZeroAwareInputStream(src)).limited(src.length);
             }
         },
         LIMITED_ZERO_STREAM_LARGER(false) {
             @Override
-            ByteInput create(byte[] src) {
-                return ByteInput.from(new ZeroAwareInputStream(src)).limited(src.length + 1);
+            ByteReader create(byte[] src) {
+                return ByteReader.from(new ZeroAwareInputStream(src)).limited(src.length + 1);
             }
         },
         LIMITED_ZERO_STREAM_SMALLER(false) {
             @Override
-            ByteInput create(byte[] src) {
-                return ByteInput.from(new ZeroAwareInputStream(src)).limited(src.length - 1);
+            ByteReader create(byte[] src) {
+                return ByteReader.from(new ZeroAwareInputStream(src)).limited(src.length - 1);
             }
         },
         LIMITED_ARRAY_EXACT(true) {
             @Override
-            ByteInput create(byte[] src) {
-                return ByteInput.from(src).limited(src.length);
+            ByteReader create(byte[] src) {
+                return ByteReader.from(src).limited(src.length);
             }
         },
         LIMITED_ARRAY_LARGER(true) {
             @Override
-            ByteInput create(byte[] src) {
-                return ByteInput.from(src).limited(src.length + 1);
+            ByteReader create(byte[] src) {
+                return ByteReader.from(src).limited(src.length + 1);
             }
         },
         LIMITED_ARRAY_SMALLER(true) {
             @Override
-            ByteInput create(byte[] src) {
-                return ByteInput.from(src).limited(src.length - 1);
+            ByteReader create(byte[] src) {
+                return ByteReader.from(src).limited(src.length - 1);
             }
         };
 
@@ -969,7 +969,7 @@ public class ByteInputTest {
             this.preKnown = preKnown;
         }
 
-        abstract ByteInput create(byte[] src);
+        abstract ByteReader create(byte[] src);
 
         boolean preKnown() {
             return preKnown;
@@ -987,21 +987,21 @@ public class ByteInputTest {
         STREAM(false, false) {
             @Override
             ShareSetup create(byte[] data, boolean limited, int limit) {
-                ByteInput input = ByteInput.from(new ByteArrayInputStream(data));
+                ByteReader reader = ByteReader.from(new ByteArrayInputStream(data));
                 if (limited) {
-                    input = input.limited(limit);
+                    reader = reader.limited(limit);
                 }
-                return new ShareSetup(input, ByteBuffer.wrap(data, 0, limit));
+                return new ShareSetup(reader, ByteBuffer.wrap(data, 0, limit));
             }
         },
         ARRAY(true, true) {
             @Override
             ShareSetup create(byte[] data, boolean limited, int limit) {
-                ByteInput input = ByteInput.from(data);
+                ByteReader reader = ByteReader.from(data);
                 if (limited) {
-                    input = input.limited(limit);
+                    reader = reader.limited(limit);
                 }
-                return new ShareSetup(input, ByteBuffer.wrap(data, 0, limit));
+                return new ShareSetup(reader, ByteBuffer.wrap(data, 0, limit));
             }
         },
         ARRAY_OFFSET(true, true) {
@@ -1009,33 +1009,33 @@ public class ByteInputTest {
             ShareSetup create(byte[] data, boolean limited, int limit) {
                 byte[] padded = new byte[data.length + 66];
                 System.arraycopy(data, 0, padded, 33, data.length);
-                ByteInput input = ByteInput.from(padded, 33, data.length);
+                ByteReader reader = ByteReader.from(padded, 33, data.length);
                 if (limited) {
-                    input = input.limited(limit);
+                    reader = reader.limited(limit);
                 }
-                return new ShareSetup(input, ByteBuffer.wrap(padded, 33, limit));
+                return new ShareSetup(reader, ByteBuffer.wrap(padded, 33, limit));
             }
         },
         BUFFER(true, true) {
             @Override
             ShareSetup create(byte[] data, boolean limited, int limit) {
-                ByteInput input = ByteInput.from(ByteBuffer.wrap(data));
+                ByteReader reader = ByteReader.from(ByteBuffer.wrap(data));
                 if (limited) {
-                    input = input.limited(limit);
+                    reader = reader.limited(limit);
                 }
-                return new ShareSetup(input, ByteBuffer.wrap(data, 0, limit));
+                return new ShareSetup(reader, ByteBuffer.wrap(data, 0, limit));
             }
         },
         DIRECT_BUFFER(true, true) {
             @Override
             ShareSetup create(byte[] data, boolean limited, int limit) {
                 ByteBuffer direct = BufferKit.copyDirect(data);
-                ByteInput input = ByteInput.from(direct);
+                ByteReader reader = ByteReader.from(direct);
                 if (limited) {
-                    input = input.limited(limit);
+                    reader = reader.limited(limit);
                 }
                 ByteBuffer expected = limited ? BufferKit.slice(direct, limit) : direct.slice();
-                return new ShareSetup(input, expected);
+                return new ShareSetup(reader, expected);
             }
         };
 
@@ -1052,10 +1052,10 @@ public class ByteInputTest {
 
     private static final class ShareSetup {
 
-        private final ByteInput reader;
+        private final ByteReader reader;
         private final ByteBuffer expected;
 
-        private ShareSetup(ByteInput reader, ByteBuffer expected) {
+        private ShareSetup(ByteReader reader, ByteBuffer expected) {
             this.reader = reader;
             this.expected = expected;
         }
@@ -1064,56 +1064,56 @@ public class ByteInputTest {
     private enum AsInputStreamSource {
         STREAM(true, true, false) {
             @Override
-            ByteInput create(byte[] data) throws Exception {
-                return ByteInput.from(IOKit.newInputStream(new FakeFile(data), 0));
+            ByteReader create(byte[] data) throws Exception {
+                return ByteReader.from(IOKit.newInputStream(new FakeFile(data), 0));
             }
 
             @Override
-            ByteInput createForShare(byte[] data) {
-                return ByteInput.from(new ByteArrayInputStream(data));
+            ByteReader createForShare(byte[] data) {
+                return ByteReader.from(new ByteArrayInputStream(data));
             }
         },
         CHANNEL(false, false, false) {
             @Override
-            ByteInput create(byte[] data) throws Exception {
-                return ByteInput.from(
+            ByteReader create(byte[] data) throws Exception {
+                return ByteReader.from(
                     Channels.newChannel(IOKit.newInputStream(new FakeFile(data), 0))
                 );
             }
 
             @Override
-            ByteInput createForShare(byte[] data) {
-                return ByteInput.from(Channels.newChannel(new ByteArrayInputStream(data)));
+            ByteReader createForShare(byte[] data) {
+                return ByteReader.from(Channels.newChannel(new ByteArrayInputStream(data)));
             }
         },
         ARRAY(true, false, true) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(data);
+            ByteReader create(byte[] data) {
+                return ByteReader.from(data);
             }
         },
         BUFFER(true, false, false) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(ByteBuffer.wrap(data));
+            ByteReader create(byte[] data) {
+                return ByteReader.from(ByteBuffer.wrap(data));
             }
         },
         LIMITED_EXACT(false, false, true) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(data).limited(data.length);
+            ByteReader create(byte[] data) {
+                return ByteReader.from(data).limited(data.length);
             }
         },
         LIMITED_SMALLER(false, false, true) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(data).limited(data.length - 5);
+            ByteReader create(byte[] data) {
+                return ByteReader.from(data).limited(data.length - 5);
             }
         },
         LIMITED_LARGER(false, false, true) {
             @Override
-            ByteInput create(byte[] data) {
-                return ByteInput.from(data).limited(data.length + 5);
+            ByteReader create(byte[] data) {
+                return ByteReader.from(data).limited(data.length + 5);
             }
         };
 
@@ -1127,9 +1127,9 @@ public class ByteInputTest {
             this.resetFirst = resetFirst;
         }
 
-        abstract ByteInput create(byte[] data) throws Exception;
+        abstract ByteReader create(byte[] data) throws Exception;
 
-        ByteInput createForShare(byte[] data) throws Exception {
+        ByteReader createForShare(byte[] data) throws Exception {
             return create(data);
         }
 
@@ -1320,20 +1320,20 @@ public class ByteInputTest {
         );
     }
 
-    private static Stream<Supplier<ByteInput>> errorInputs() {
+    private static Stream<Supplier<ByteReader>> errorInputs() {
         return Stream.of(
-            (Supplier<ByteInput>) () -> ByteInput.from(errorInputStream()),
-            (Supplier<ByteInput>) () -> ByteInput.from(Channels.newChannel(errorInputStream()))
+            (Supplier<ByteReader>) () -> ByteReader.from(errorInputStream()),
+            (Supplier<ByteReader>) () -> ByteReader.from(Channels.newChannel(errorInputStream()))
         );
     }
 
     private static Stream<Executable> asInputStreamErrorCalls() {
         return Stream.of(
-            () -> ByteInput.from(ByteBuffer.allocate(1)).limited(1).asInputStream().reset(),
-            () -> ByteInput.from(errorInputStream()).limited(1).asInputStream().skip(1),
-            () -> ByteInput.from(errorInputStream()).limited(1).asInputStream().close(),
-            () -> ByteInput.from(errorInputStream()).limited(1).asInputStream().read(),
-            () -> ByteInput.from(errorInputStream()).limited(1).asInputStream().read(new byte[2])
+            () -> ByteReader.from(ByteBuffer.allocate(1)).limited(1).asInputStream().reset(),
+            () -> ByteReader.from(errorInputStream()).limited(1).asInputStream().skip(1),
+            () -> ByteReader.from(errorInputStream()).limited(1).asInputStream().close(),
+            () -> ByteReader.from(errorInputStream()).limited(1).asInputStream().read(),
+            () -> ByteReader.from(errorInputStream()).limited(1).asInputStream().read(new byte[2])
         );
     }
 
@@ -1341,24 +1341,24 @@ public class ByteInputTest {
         return Stream.of(
             () -> {
                 BytesBuilder out = new BytesBuilder();
-                assertEquals(4, ByteInput.from(new byte[16]).drainTo(out, 4));
+                assertEquals(4, ByteReader.from(new byte[16]).drainTo(out, 4));
                 assertEquals(4, out.length());
             },
             () -> {
                 BytesBuilder out = new BytesBuilder();
-                assertEquals(4, ByteInput.from(new byte[16]).drainTo(Channels.newChannel(out), 4));
+                assertEquals(4, ByteReader.from(new byte[16]).drainTo(Channels.newChannel(out), 4));
                 assertEquals(4, out.length());
             },
-            () -> assertEquals(4, ByteInput.from(new byte[16]).drainTo(new byte[4])),
-            () -> assertEquals(4, ByteInput.from(new byte[16]).drainTo(new byte[4], 0, 4)),
+            () -> assertEquals(4, ByteReader.from(new byte[16]).drainTo(new byte[4])),
+            () -> assertEquals(4, ByteReader.from(new byte[16]).drainTo(new byte[4], 0, 4)),
             () -> {
                 ByteBuffer buf = ByteBuffer.allocate(4);
-                assertEquals(4, ByteInput.from(new byte[16]).drainTo(buf));
+                assertEquals(4, ByteReader.from(new byte[16]).drainTo(buf));
                 assertEquals(4, buf.position());
             },
             () -> {
                 ByteBuffer buf = ByteBuffer.allocate(4);
-                assertEquals(4, ByteInput.from(new byte[16]).drainTo(buf, 4));
+                assertEquals(4, ByteReader.from(new byte[16]).drainTo(buf, 4));
                 assertEquals(4, buf.position());
             }
         );
@@ -1410,9 +1410,9 @@ public class ByteInputTest {
     private static Stream<Executable> drainReadOnlyBufferCalls() {
         return Stream.of(
             () -> assertThrows(IORuntimeException.class, () ->
-                ByteInput.from(new byte[16]).drainTo(ByteBuffer.allocate(1).asReadOnlyBuffer())),
+                ByteReader.from(new byte[16]).drainTo(ByteBuffer.allocate(1).asReadOnlyBuffer())),
             () -> assertThrows(IORuntimeException.class, () ->
-                ByteInput.from(new byte[16]).drainTo(ByteBuffer.allocate(1).asReadOnlyBuffer(), 1))
+                ByteReader.from(new byte[16]).drainTo(ByteBuffer.allocate(1).asReadOnlyBuffer(), 1))
         );
     }
 
@@ -1422,14 +1422,14 @@ public class ByteInputTest {
         return in;
     }
 
-    private static ByteInput exhaustedLimitedInput() {
-        ByteInput reader = ByteInput.from(new byte[10]).limited(1);
+    private static ByteReader exhaustedLimitedInput() {
+        ByteReader reader = ByteReader.from(new byte[10]).limited(1);
         reader.skip(1);
         return reader;
     }
 
-    private static ByteInput noAvailableInput() {
-        return ByteInput.from(new ZeroInStream()).limited(11);
+    private static ByteReader noAvailableInput() {
+        return ByteReader.from(new ZeroInStream()).limited(11);
     }
 
     private static int minSize(int totalSize, int readSize, int remaining) {

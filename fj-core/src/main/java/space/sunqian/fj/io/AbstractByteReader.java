@@ -7,14 +7,14 @@ import java.nio.ByteBuffer;
 import java.nio.channels.WritableByteChannel;
 
 /**
- * Skeletal implementation of {@link ByteInput}. It provides the {@code readTo} and {@code drainTo} operation matrix
+ * Skeletal implementation of {@link ByteReader}. It provides the {@code readTo} and {@code drainTo} operation matrix
  * based on {@link #read(int)} and {@link #readAvailable(int)}, and the {@link #limited(long)} operation.
  * <p>
  * Subclasses only need to implement the core read operations.
  *
  * @author sunqian
  */
-public abstract class AbstractByteInput implements ByteInput {
+public abstract class AbstractByteReader implements ByteReader {
 
     /**
      * Returns the buffer size used by the bulk read operations. The default is {@link IOKit#bufferSize()}.
@@ -26,19 +26,19 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Returns a new {@link ByteInput} limited to the specified limit.
+     * Returns a new {@link ByteReader} limited to the specified limit.
      *
      * @param limit the specified limit, must {@code >= 0}
-     * @return a new {@link ByteInput} limited to the specified limit
+     * @return a new {@link ByteReader} limited to the specified limit
      * @throws IllegalArgumentException if the limit is negative
      */
     @Override
-    public @Nonnull ByteInput limited(long limit) throws IllegalArgumentException {
-        return ByteInputBack.limited(this, limit);
+    public @Nonnull ByteReader limited(long limit) throws IllegalArgumentException {
+        return ByteReaderBack.limited(this, limit);
     }
 
     /**
-     * Reads data from this input into the specified output stream, and returns the actual number of bytes read.
+     * Reads data from this reader into the specified output stream, and returns the actual number of bytes read.
      *
      * @param dst the specified output stream
      * @return the actual number of bytes read
@@ -50,7 +50,7 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Reads data up to the specified length from this input into the specified output stream, and returns the
+     * Reads data up to the specified length from this reader into the specified output stream, and returns the
      * actual number of bytes read.
      *
      * @param dst the specified output stream
@@ -81,7 +81,7 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Reads data from this input into the specified writable byte channel, and returns the actual number of bytes
+     * Reads data from this reader into the specified writable byte channel, and returns the actual number of bytes
      * read.
      *
      * @param dst the specified writable byte channel
@@ -94,7 +94,7 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Reads data up to the specified length from this input into the specified writable byte channel, and returns
+     * Reads data up to the specified length from this reader into the specified writable byte channel, and returns
      * the actual number of bytes read.
      *
      * @param dst the specified writable byte channel
@@ -127,7 +127,7 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Reads data from this input into the specified destination array, and returns the actual number of bytes read.
+     * Reads data from this reader into the specified destination array, and returns the actual number of bytes read.
      *
      * @param dst the specified destination array
      * @return the actual number of bytes read
@@ -139,7 +139,7 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Reads data up to the specified length from this input into the specified destination array, and returns the
+     * Reads data up to the specified length from this reader into the specified destination array, and returns the
      * actual number of bytes read.
      *
      * @param dst the specified destination array
@@ -171,7 +171,7 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Reads data from this input into the specified destination buffer, and returns the actual number of bytes
+     * Reads data from this reader into the specified destination buffer, and returns the actual number of bytes
      * read.
      *
      * @param dst the specified destination buffer
@@ -187,7 +187,7 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Reads data up to the specified length from this input into the specified destination buffer, and returns the
+     * Reads data up to the specified length from this reader into the specified destination buffer, and returns the
      * actual number of bytes read.
      *
      * @param dst the specified destination buffer
@@ -225,7 +225,7 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Reads available data from this input into the specified output stream, and returns the actual number of bytes
+     * Reads available data from this reader into the specified output stream, and returns the actual number of bytes
      * read.
      *
      * @param dst the specified output stream
@@ -238,7 +238,7 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Reads available data up to the specified length from this input into the specified output stream, and returns
+     * Reads available data up to the specified length from this reader into the specified output stream, and returns
      * the actual number of bytes read.
      *
      * @param dst the specified output stream
@@ -275,7 +275,7 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Reads available data from this input into the specified writable byte channel, and returns the actual number
+     * Reads available data from this reader into the specified writable byte channel, and returns the actual number
      * of bytes read.
      *
      * @param dst the specified writable byte channel
@@ -288,7 +288,7 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Reads available data up to the specified length from this input into the specified writable byte channel, and
+     * Reads available data up to the specified length from this reader into the specified writable byte channel, and
      * returns the actual number of bytes read.
      *
      * @param dst the specified writable byte channel
@@ -327,7 +327,7 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Reads available data from this input into the specified destination array, and returns the actual number of
+     * Reads available data from this reader into the specified destination array, and returns the actual number of
      * bytes read.
      *
      * @param dst the specified destination array
@@ -340,7 +340,7 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Reads available data up to the specified length from this input into the specified destination array, and
+     * Reads available data up to the specified length from this reader into the specified destination array, and
      * returns the actual number of bytes read.
      *
      * @param dst the specified destination array
@@ -378,7 +378,7 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Reads available data from this input into the specified destination buffer, and returns the actual number of
+     * Reads available data from this reader into the specified destination buffer, and returns the actual number of
      * bytes read.
      *
      * @param dst the specified destination buffer
@@ -394,7 +394,7 @@ public abstract class AbstractByteInput implements ByteInput {
     }
 
     /**
-     * Reads available data up to the specified length from this input into the specified destination buffer, and
+     * Reads available data up to the specified length from this reader into the specified destination buffer, and
      * returns the actual number of bytes read.
      *
      * @param dst the specified destination buffer

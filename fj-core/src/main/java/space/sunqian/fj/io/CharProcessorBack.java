@@ -12,12 +12,12 @@ import java.util.List;
 
 final class CharProcessorBack implements CharProcessor {
 
-    private final @Nonnull CharInput src;
+    private final @Nonnull CharReader src;
     private long readLimit = -1;
     private int readBlockSize = IOKit.bufferSize();
     private @Nullable List<@Nonnull CharTransformer> transformers = null;
 
-    CharProcessorBack(@Nonnull CharInput src) {
+    CharProcessorBack(@Nonnull CharReader src) {
         this.src = src;
     }
 
@@ -48,7 +48,7 @@ final class CharProcessorBack implements CharProcessor {
     public long processTo(@Nonnull Appendable dst) throws IORuntimeException {
         try {
             if (transformers == null) {
-                CharInput reader = readLimit < 0 ? src : src.limited(readLimit);
+                CharReader reader = readLimit < 0 ? src : src.limited(readLimit);
                 return reader.readTo(dst);
             }
             return encode(dst, transformers);
@@ -64,7 +64,7 @@ final class CharProcessorBack implements CharProcessor {
         try {
             Writer out = IOKit.newWriter(dst);
             if (transformers == null) {
-                CharInput reader = readLimit < 0 ? src : src.limited(readLimit);
+                CharReader reader = readLimit < 0 ? src : src.limited(readLimit);
                 return reader.readTo(out);
             }
             return encode(out, transformers);
@@ -80,7 +80,7 @@ final class CharProcessorBack implements CharProcessor {
         Writer out = IOKit.newWriter(dst, off, dst.length - off);
         try {
             if (transformers == null) {
-                CharInput reader = readLimit < 0 ? src : src.limited(readLimit);
+                CharReader reader = readLimit < 0 ? src : src.limited(readLimit);
                 return reader.readTo(out);
             }
             return encode(out, transformers);
@@ -96,7 +96,7 @@ final class CharProcessorBack implements CharProcessor {
         try {
             Writer out = IOKit.newWriter(dst);
             if (transformers == null) {
-                CharInput reader = readLimit < 0 ? src : src.limited(readLimit);
+                CharReader reader = readLimit < 0 ? src : src.limited(readLimit);
                 return reader.readTo(out);
             }
             return encode(out, transformers);
@@ -118,7 +118,7 @@ final class CharProcessorBack implements CharProcessor {
     }
 
     private long encode(@Nonnull Object dst, @Nonnull List<@Nonnull CharTransformer> transformers) throws Exception {
-        CharInput reader = readLimit < 0 ? src : src.limited(readLimit);
+        CharReader reader = readLimit < 0 ? src : src.limited(readLimit);
         long sourceCount = 0;
         long writtenCount = 0;
         while (true) {
@@ -150,7 +150,7 @@ final class CharProcessorBack implements CharProcessor {
 
     @Override
     public @Nonnull Reader asReader() {
-        CharInput reader = readLimit < 0 ? src : src.limited(readLimit);
+        CharReader reader = readLimit < 0 ? src : src.limited(readLimit);
         if (transformers == null) {
             return reader.asReader();
         }
@@ -158,16 +158,16 @@ final class CharProcessorBack implements CharProcessor {
     }
 
     @Override
-    public @Nonnull CharInput asCharInput() {
+    public @Nonnull CharReader asCharReader() {
         if (transformers == null) {
             return readLimit < 0 ? src : src.limited(readLimit);
         }
-        return CharInput.from(asReader());
+        return CharReader.from(asReader());
     }
 
     private static final class EncoderReader extends Reader {
 
-        private final @Nonnull CharInput reader;
+        private final @Nonnull CharReader reader;
         private final int readBlockSize;
         private final @Nonnull List<@Nonnull CharTransformer> transformers;
 
@@ -175,7 +175,7 @@ final class CharProcessorBack implements CharProcessor {
         private boolean closed = false;
 
         private EncoderReader(
-            @Nonnull CharInput reader, int readBlockSize, @Nonnull List<@Nonnull CharTransformer> transformers
+            @Nonnull CharReader reader, int readBlockSize, @Nonnull List<@Nonnull CharTransformer> transformers
         ) {
             this.reader = reader;
             this.readBlockSize = readBlockSize;

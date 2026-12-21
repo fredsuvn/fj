@@ -16,8 +16,8 @@ import space.sunqian.fj.io.AbstractInputStream;
 import space.sunqian.fj.io.AbstractOutputStream;
 import space.sunqian.fj.io.AbstractReader;
 import space.sunqian.fj.io.AbstractWriter;
-import space.sunqian.fj.io.ByteInput;
-import space.sunqian.fj.io.CharInput;
+import space.sunqian.fj.io.ByteReader;
+import space.sunqian.fj.io.CharReader;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
 
@@ -162,8 +162,8 @@ public class IOImplsTest {
     }
 
     @ParameterizedTest
-    @MethodSource("byteInputAsInputStreamErrorArgs")
-    public void testByteInputAsInputStreamError(Executable executable) throws Exception {
+    @MethodSource("byteReaderAsInputStreamErrorArgs")
+    public void testByteReaderAsInputStreamError(Executable executable) throws Exception {
         assertThrows(IOException.class, executable);
     }
 
@@ -180,17 +180,17 @@ public class IOImplsTest {
 
     @ParameterizedTest
     @ValueSource(ints = {128, 256, 512, 1024})
-    public void testByteInputAsInputStream(int dataSize) throws Exception {
+    public void testByteReaderAsInputStream(int dataSize) throws Exception {
         byte[] data = randomBytes(dataSize);
-        ByteInput reader = ByteInput.from(data);
+        ByteReader reader = ByteReader.from(data);
         testInputStream(reader.asInputStream(), data, false, false, true);
     }
 
     @ParameterizedTest
     @ValueSource(ints = {128, 256, 512, 1024})
-    public void testByteInputAsInputStreamRange(int dataSize) throws Exception {
+    public void testByteReaderAsInputStreamRange(int dataSize) throws Exception {
         byte[] data = randomBytes(dataSize + 12);
-        ByteInput reader = ByteInput.from(data, 6, dataSize);
+        ByteReader reader = ByteReader.from(data, 6, dataSize);
         testInputStream(
             reader.asInputStream(),
             Arrays.copyOfRange(data, 6, data.length - 6),
@@ -462,8 +462,8 @@ public class IOImplsTest {
     }
 
     @ParameterizedTest
-    @MethodSource("charInputAsReaderErrorArgs")
-    public void testCharInputAsReaderError(Executable executable) throws Exception {
+    @MethodSource("charReaderAsReaderErrorArgs")
+    public void testCharReaderAsReaderError(Executable executable) throws Exception {
         assertThrows(IOException.class, executable);
     }
 
@@ -514,17 +514,17 @@ public class IOImplsTest {
 
     @ParameterizedTest
     @ValueSource(ints = {128, 256, 512, 1024})
-    public void testCharInputAsReader(int dataSize) throws Exception {
+    public void testCharReaderAsReader(int dataSize) throws Exception {
         char[] data = randomChars(dataSize);
-        CharInput reader = CharInput.from(data);
+        CharReader reader = CharReader.from(data);
         testReader(reader.asReader(), data, false, false, true);
     }
 
     @ParameterizedTest
     @ValueSource(ints = {128, 256, 512, 1024})
-    public void testCharInputAsReaderRange(int dataSize) throws Exception {
+    public void testCharReaderAsReaderRange(int dataSize) throws Exception {
         char[] data = randomChars(dataSize + 12);
-        CharInput reader = CharInput.from(data, 6, dataSize);
+        CharReader reader = CharReader.from(data, 6, dataSize);
         testReader(
             reader.asReader(),
             Arrays.copyOfRange(data, 6, data.length - 6),
@@ -1275,10 +1275,10 @@ public class IOImplsTest {
         );
     }
 
-    private static Stream<Executable> byteInputAsInputStreamErrorArgs() {
+    private static Stream<Executable> byteReaderAsInputStreamErrorArgs() {
         ScriptedInputStream tin = new ScriptedInputStream(new byte[0]);
         tin.nextOp(ScriptedOp.ioException(), 99);
-        InputStream in = ByteInput.from(tin).asInputStream();
+        InputStream in = ByteReader.from(tin).asInputStream();
         return Stream.of(
             (Executable) in::read,
             () -> in.read(new byte[10]),
@@ -1288,10 +1288,10 @@ public class IOImplsTest {
         );
     }
 
-    private static Stream<Executable> charInputAsReaderErrorArgs() {
+    private static Stream<Executable> charReaderAsReaderErrorArgs() {
         ScriptedReader tin = new ScriptedReader(new char[0]);
         tin.nextOp(ScriptedOp.ioException(), 99);
-        Reader in = CharInput.from(tin).asReader();
+        Reader in = CharReader.from(tin).asReader();
         return Stream.of(
             (Executable) in::read,
             () -> in.read(new char[10]),

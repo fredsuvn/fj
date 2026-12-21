@@ -15,7 +15,7 @@ import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.lang.Var;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.ByteChunk;
-import space.sunqian.fj.io.ByteInput;
+import space.sunqian.fj.io.ByteReader;
 import space.sunqian.fj.io.ByteProcessor;
 import space.sunqian.fj.io.ByteTransformer;
 import space.sunqian.fj.io.IOKit;
@@ -330,7 +330,7 @@ public class ByteProcessorTest {
     public void testAsInputStreamReadError() {
         ScriptedInputStream err = new ScriptedInputStream(new byte[0]);
         err.nextOp(ScriptedOp.ioException(), 99);
-        ByteInput reader = ByteInput.from(err);
+        ByteReader reader = ByteReader.from(err);
         assertThrows(IOException.class, () ->
             ByteProcessor.from(reader).transformer(ByteTransformer.identity()).asInputStream().read());
     }
@@ -362,14 +362,14 @@ public class ByteProcessorTest {
     public void testAsInputStreamCloseError() {
         ScriptedInputStream err = new ScriptedInputStream(new byte[0]);
         err.nextOp(ScriptedOp.ioException(), 99);
-        ByteInput reader = ByteInput.from(err);
+        ByteReader reader = ByteReader.from(err);
         assertThrows(IOException.class, () ->
             ByteProcessor.from(reader).transformer(ByteTransformer.identity()).asInputStream().close());
     }
 
     @ParameterizedTest
     @MethodSource("asInputConfigArgs")
-    public void testAsByteInput(
+    public void testAsByteReader(
         int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
     ) throws Exception {
         Var<Integer> endCount = Var.of(0);
@@ -377,7 +377,7 @@ public class ByteProcessorTest {
         byte[] expected = expectedData(data, totalSize, limit, useLimit, useTransformers);
         ByteProcessor processor = configure(
             ByteProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
-        ByteChunk readData = processor.asByteInput().read(expected.length + 1);
+        ByteChunk readData = processor.asByteReader().read(expected.length + 1);
         assertArrayEquals(expected, readData.copyArray());
         assertTrue(readData.end());
         if (useTransformers) {

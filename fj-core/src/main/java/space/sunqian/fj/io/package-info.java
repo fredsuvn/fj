@@ -11,8 +11,8 @@
  * In addition, this package provides convenient data reading interfaces to simplify the complexity of reading.
  * Here are the data reading interfaces:
  * <ul>
- *     <li>{@link ByteInput}</li>
- *     <li>{@link CharInput}</li>
+ *     <li>{@link ByteReader}</li>
+ *     <li>{@link CharReader}</li>
  *     <li>{@link ByteChunk}</li>
  *     <li>{@link CharChunk}</li>
  * </ul>
@@ -31,8 +31,8 @@
  *     <li>{@link AbstractReader}</li>
  *     <li>{@link AbstractOutputStream}</li>
  *     <li>{@link AbstractWriter}</li>
- *     <li>{@link AbstractByteInput}</li>
- *     <li>{@link AbstractCharInput}</li>
+ *     <li>{@link AbstractByteReader}</li>
+ *     <li>{@link AbstractCharReader}</li>
  * </ul>
  * Runtime support:
  * <ul>
@@ -42,11 +42,11 @@
  *
  * <h2>Reading data</h2>
  * <p>
- * {@link ByteInput} and {@link CharInput} read data as chunks from arrays, buffers, streams, readers or channels.
+ * {@link ByteReader} and {@link CharReader} read data as chunks from arrays, buffers, streams, readers or channels.
  *
  * <pre>{@code
- * ByteInput input = ByteInput.from(new byte[]{1, 2, 3});
- * ByteChunk chunk = input.read(2);
+ * ByteReader reader = ByteReader.from(new byte[]{1, 2, 3});
+ * ByteChunk chunk = reader.read(2);
  * byte[] copy = chunk.copyArray();
  * }</pre>
  *

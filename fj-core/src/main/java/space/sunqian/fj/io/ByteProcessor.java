@@ -47,7 +47,7 @@ public interface ByteProcessor {
      * @return a new {@link ByteProcessor} whose data source is the specified input stream
      */
     static @Nonnull ByteProcessor from(@Nonnull InputStream src) {
-        return new ByteProcessorBack(ByteInput.from(src));
+        return new ByteProcessorBack(ByteReader.from(src));
     }
 
     /**
@@ -57,7 +57,7 @@ public interface ByteProcessor {
      * @return a new {@link ByteProcessor} whose data source is the specified array
      */
     static @Nonnull ByteProcessor from(byte @Nonnull [] src) {
-        return new ByteProcessorBack(ByteInput.from(src));
+        return new ByteProcessorBack(ByteReader.from(src));
     }
 
     /**
@@ -72,7 +72,7 @@ public interface ByteProcessor {
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      */
     static @Nonnull ByteProcessor from(byte @Nonnull [] src, int off, int len) throws IndexOutOfBoundsException {
-        return new ByteProcessorBack(ByteInput.from(src, off, len));
+        return new ByteProcessorBack(ByteReader.from(src, off, len));
     }
 
     /**
@@ -82,16 +82,16 @@ public interface ByteProcessor {
      * @return a new {@link ByteProcessor} whose data source is the specified buffer
      */
     static @Nonnull ByteProcessor from(@Nonnull ByteBuffer src) {
-        return new ByteProcessorBack(ByteInput.from(src));
+        return new ByteProcessorBack(ByteReader.from(src));
     }
 
     /**
-     * Returns a new {@link ByteProcessor} whose data source is the specified {@link ByteInput}.
+     * Returns a new {@link ByteProcessor} whose data source is the specified {@link ByteReader}.
      *
      * @param src the specified input
      * @return a new {@link ByteProcessor} whose data source is the specified input
      */
-    static @Nonnull ByteProcessor from(@Nonnull ByteInput src) {
+    static @Nonnull ByteProcessor from(@Nonnull ByteReader src) {
         return new ByteProcessorBack(src);
     }
 
@@ -146,7 +146,7 @@ public interface ByteProcessor {
      * }</pre>
      * <p>
      * The block size is typically determined by {@link #readBlockSize(int)}. And the data blocks are typically read by
-     * {@link ByteInput#read(int)}, thus, their content may be shared with the data source. Changes to the data blocks
+     * {@link ByteReader#read(int)}, thus, their content may be shared with the data source. Changes to the data blocks
      * may be reflected in the data source.
      * <p>
      * Normally, for the data block passed to the transformer, the unconsumed portion is ignored by the processor and
@@ -385,9 +385,9 @@ public interface ByteProcessor {
     InputStream asInputStream();
 
     /**
-     * Returns this {@link ByteProcessor} as an instance of {@link ByteInput}. The status and data source of this
+     * Returns this {@link ByteProcessor} as an instance of {@link ByteReader}. The status and data source of this
      * processor are
-     * shared with the returned {@link ByteInput}, and the returned {@link ByteInput}'s content represents the
+     * shared with the returned {@link ByteReader}, and the returned {@link ByteReader}'s content represents the
      * processing result.
      * <p>
      * The result's support is as follows:
@@ -399,10 +399,10 @@ public interface ByteProcessor {
      * <p>
      * This is a terminal method.
      *
-     * @return this {@link ByteProcessor} as an instance of {@link ByteInput}
+     * @return this {@link ByteProcessor} as an instance of {@link ByteReader}
      */
     @Nonnull
-    ByteInput asByteInput();
+    ByteReader asByteReader();
 
     /**
      * Converts this {@link ByteProcessor} to a new {@link CharProcessor} with the specified charset.

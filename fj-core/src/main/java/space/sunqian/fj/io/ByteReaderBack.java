@@ -11,28 +11,28 @@ import java.nio.ByteBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 
-final class ByteInputBack {
+final class ByteReaderBack {
 
-    static @Nonnull ByteInput from(@Nonnull InputStream src, int bufSize) throws IllegalArgumentException {
+    static @Nonnull ByteReader from(@Nonnull InputStream src, int bufSize) throws IllegalArgumentException {
         IOChecker.checkBufSize(bufSize);
         return new ByteStreamReader(src, bufSize);
     }
 
-    static @Nonnull ByteInput from(@Nonnull ReadableByteChannel src, int bufSize) throws IllegalArgumentException {
+    static @Nonnull ByteReader from(@Nonnull ReadableByteChannel src, int bufSize) throws IllegalArgumentException {
         IOChecker.checkBufSize(bufSize);
         return new ByteChannelReader(src, bufSize);
     }
 
-    static @Nonnull ByteInput from(byte @Nonnull [] src, int off, int len) throws IndexOutOfBoundsException {
+    static @Nonnull ByteReader from(byte @Nonnull [] src, int off, int len) throws IndexOutOfBoundsException {
         IOChecker.checkOffLen(off, len, src.length);
         return new ByteArrayReader(src, off, len);
     }
 
-    static @Nonnull ByteInput from(@Nonnull ByteBuffer src) {
+    static @Nonnull ByteReader from(@Nonnull ByteBuffer src) {
         return new ByteBufferReader(src);
     }
 
-    static @Nonnull ByteInput limited(@Nonnull ByteInput reader, long limit) throws IllegalArgumentException {
+    static @Nonnull ByteReader limited(@Nonnull ByteReader reader, long limit) throws IllegalArgumentException {
         IOChecker.checkLimit(limit);
         return new LimitedReader(reader, limit);
     }
@@ -45,7 +45,7 @@ final class ByteInputBack {
         return end ? ByteChunkImpl.EMPTY_END : ByteChunkImpl.EMPTY_SEG;
     }
 
-    static @Nonnull InputStream asInputStream(@Nonnull ByteInput reader) {
+    static @Nonnull InputStream asInputStream(@Nonnull ByteReader reader) {
         return new AsInputStream(reader);
     }
 
@@ -103,7 +103,7 @@ final class ByteInputBack {
         }
     }
 
-    private static final class ByteStreamReader extends AbstractByteInput {
+    private static final class ByteStreamReader extends AbstractByteReader {
 
         private final @Nonnull InputStream src;
         private final int bufSize;
@@ -227,7 +227,7 @@ final class ByteInputBack {
         }
     }
 
-    private static final class ByteChannelReader extends AbstractByteInput {
+    private static final class ByteChannelReader extends AbstractByteReader {
 
         private final @Nonnull ReadableByteChannel src;
         private final int bufSize;
@@ -331,7 +331,7 @@ final class ByteInputBack {
         }
     }
 
-    private static abstract class InMemoryReader extends AbstractByteInput {
+    private static abstract class InMemoryReader extends AbstractByteReader {
 
         @Override
         public @Nonnull ByteChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
@@ -519,15 +519,15 @@ final class ByteInputBack {
         }
     }
 
-    private static final class LimitedReader extends AbstractByteInput {
+    private static final class LimitedReader extends AbstractByteReader {
 
-        private final @Nonnull ByteInput src;
+        private final @Nonnull ByteReader src;
         private final long limit;
 
         private long pos = 0;
         private long mark = 0;
 
-        private LimitedReader(@Nonnull ByteInput src, long limit) {
+        private LimitedReader(@Nonnull ByteReader src, long limit) {
             this.src = src;
             this.limit = limit;
         }
@@ -623,10 +623,10 @@ final class ByteInputBack {
 
     private static final class AsInputStream extends AbstractInputStream {
 
-        private final @Nonnull ByteInput in;
+        private final @Nonnull ByteReader in;
         private byte[] oneByte;
 
-        private AsInputStream(@Nonnull ByteInput in) {
+        private AsInputStream(@Nonnull ByteReader in) {
             this.in = in;
         }
 
@@ -698,6 +698,6 @@ final class ByteInputBack {
         }
     }
 
-    private ByteInputBack() {
+    private ByteReaderBack() {
     }
 }

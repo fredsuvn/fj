@@ -21,7 +21,7 @@ public interface CharChunk {
      * @return a new {@link CharChunk} with the given data and end flag
      */
     static @Nonnull CharChunk of(@Nonnull CharBuffer data, boolean end) {
-        return CharInputBack.newSeg(data, end);
+        return CharReaderBack.newSeg(data, end);
     }
 
     /**
@@ -31,7 +31,7 @@ public interface CharChunk {
      * @return an empty singleton {@link CharChunk} with the end flag
      */
     static @Nonnull CharChunk empty(boolean end) {
-        return CharInputBack.emptySeg(end);
+        return CharReaderBack.emptySeg(end);
     }
 
     /**

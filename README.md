@@ -165,8 +165,8 @@ String response = resp.bodyString();
 ### I/O Operations
 ```java
 // Byte/Char processing
-ByteInput byteInput = ByteInput.from(inputStream);
-CharInput charInput = CharInput.from(reader);
+ByteReader byteReader = ByteReader.from(inputStream);
+CharReader charReader = CharReader.from(reader);
 
 // Building data
 BytesBuilder bytesBuilder = new BytesBuilder();
@@ -221,7 +221,7 @@ The refactor updates the following public contracts (`old` to `new`):
 | Data and utils | mutable `JsonData.asMap()`/`asList()`; subscriber exceptions propagated; `SemVer.hashCode` with build metadata | unmodifiable views; subscriber exceptions swallowed; hash excludes build metadata |
 | Proxy | `ProxySpec.newInstance()`; handler first parameter was the proxy; non-public methods proxiable | `newInstance(Object target)`; first parameter is `target`; only public methods proxiable |
 | Aspects | `dynamic.aspect` (`AspectMaker`, `AspectHandler`, `AspectSpec`, `AspectException`, `AsmAspectMaker`) | DI `DIAspectHandler` through `ProxyMaker`; old types removed |
-| I/O | `ready()`, `available([int])`, `availableTo*`; terminal `ByteProcessor.toString`; chunks `Cloneable`; `IOKit.close`/`flush` throws `IOException` | `available()`, `readAvailable*`, `drainTo*`, `asString*`; chunks no longer `Cloneable`; `IORuntimeException`; `ByteInput`/`CharInput.limit` abstract and `ChannelContext` is `RuntimeCloseable` |
+| I/O | `ready()`, `available([int])`, `availableTo*`; terminal `ByteProcessor.toString`; chunks `Cloneable`; `IOKit.close`/`flush` throws `IOException` | `available()`, `readAvailable*`, `drainTo*`, `asString*`; chunks no longer `Cloneable`; `IORuntimeException`; `ByteReader`/`CharReader.limit` abstract and `ChannelContext` is `RuntimeCloseable` |
 | Array and Ret | `ArrayOperator`/`ByteArrayOperator`/`CharArrayOperator`; `Ret.of(Throwable)` | `ArrayOps`/`ByteArrayOps`/`CharArrayOps`; `Ret.ofThrowable(Throwable)` |
 
 ---
@@ -243,7 +243,7 @@ Explore the [samples directory](fj-tests/src/samples) for detailed usage example
 | Sample | Description |
 |--------|-------------|
 | `BaseSample` | Base utilities (string, date, system, thread) |
-| `IOSample` | I/O operations (ByteInput, CharInput, builders) |
+| `IOSample` | I/O operations (ByteReader, CharReader, builders) |
 | `ObjectSamples` | Object conversion and property copying |
 | `MetaSample` | Object bean introspection |
 | `ProxySample` | Dynamic proxy creation |

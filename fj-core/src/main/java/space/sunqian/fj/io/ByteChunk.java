@@ -21,7 +21,7 @@ public interface ByteChunk {
      * @return a new {@link ByteChunk} with the given data and end flag
      */
     static @Nonnull ByteChunk of(@Nonnull ByteBuffer data, boolean end) {
-        return ByteInputBack.newSeg(data, end);
+        return ByteReaderBack.newSeg(data, end);
     }
 
     /**
@@ -31,7 +31,7 @@ public interface ByteChunk {
      * @return an empty singleton {@link ByteChunk} with the end flag
      */
     static @Nonnull ByteChunk empty(boolean end) {
-        return ByteInputBack.emptySeg(end);
+        return ByteReaderBack.emptySeg(end);
     }
 
     /**

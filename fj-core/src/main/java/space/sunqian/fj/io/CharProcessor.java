@@ -44,7 +44,7 @@ public interface CharProcessor {
      * @return a new {@link CharProcessor} whose data source is the specified reader
      */
     static @Nonnull CharProcessor from(@Nonnull Reader src) {
-        return new CharProcessorBack(CharInput.from(src));
+        return new CharProcessorBack(CharReader.from(src));
     }
 
     /**
@@ -54,7 +54,7 @@ public interface CharProcessor {
      * @return a new {@link CharProcessor} whose data source is the specified array
      */
     static @Nonnull CharProcessor from(char @Nonnull [] src) {
-        return new CharProcessorBack(CharInput.from(src));
+        return new CharProcessorBack(CharReader.from(src));
     }
 
     /**
@@ -69,7 +69,7 @@ public interface CharProcessor {
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      */
     static @Nonnull CharProcessor from(char @Nonnull [] src, int off, int len) throws IndexOutOfBoundsException {
-        return new CharProcessorBack(CharInput.from(src, off, len));
+        return new CharProcessorBack(CharReader.from(src, off, len));
     }
 
     /**
@@ -79,7 +79,7 @@ public interface CharProcessor {
      * @return a new {@link CharProcessor} whose data source is the specified char sequence
      */
     static @Nonnull CharProcessor from(@Nonnull CharSequence src) {
-        return new CharProcessorBack(CharInput.from(src));
+        return new CharProcessorBack(CharReader.from(src));
     }
 
     /**
@@ -94,7 +94,7 @@ public interface CharProcessor {
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      */
     static @Nonnull CharProcessor from(@Nonnull CharSequence src, int start, int end) throws IndexOutOfBoundsException {
-        return new CharProcessorBack(CharInput.from(src, start, end));
+        return new CharProcessorBack(CharReader.from(src, start, end));
     }
 
     /**
@@ -104,16 +104,16 @@ public interface CharProcessor {
      * @return a new {@link CharProcessor} whose data source is the specified buffer
      */
     static @Nonnull CharProcessor from(@Nonnull CharBuffer src) {
-        return new CharProcessorBack(CharInput.from(src));
+        return new CharProcessorBack(CharReader.from(src));
     }
 
     /**
-     * Returns a new {@link CharProcessor} whose data source is the specified {@link CharInput}.
+     * Returns a new {@link CharProcessor} whose data source is the specified {@link CharReader}.
      *
      * @param src the specified input
      * @return a new {@link CharProcessor} whose data source is the specified input
      */
-    static @Nonnull CharProcessor from(@Nonnull CharInput src) {
+    static @Nonnull CharProcessor from(@Nonnull CharReader src) {
         return new CharProcessorBack(src);
     }
 
@@ -168,7 +168,7 @@ public interface CharProcessor {
      * }</pre>
      * <p>
      * The block size is typically determined by {@link #readBlockSize(int)}. And the data blocks are typically read by
-     * {@link CharInput#read(int)}, thus, their content may be shared with the data source. Changes to the data blocks
+     * {@link CharReader#read(int)}, thus, their content may be shared with the data source. Changes to the data blocks
      * may be reflected in the data source.
      * <p>
      * Normally, for the data block passed to the transformer, the unconsumed portion is ignored by the processor and
@@ -367,9 +367,9 @@ public interface CharProcessor {
     Reader asReader();
 
     /**
-     * Returns this {@link CharProcessor} as an instance of {@link CharInput}. The status and data source of this
+     * Returns this {@link CharProcessor} as an instance of {@link CharReader}. The status and data source of this
      * processor are
-     * shared with the returned {@link CharInput}, and the returned {@link CharInput}'s content represents the
+     * shared with the returned {@link CharReader}, and the returned {@link CharReader}'s content represents the
      * processing result.
      * <p>
      * The result's support is as follows:
@@ -381,10 +381,10 @@ public interface CharProcessor {
      * <p>
      * This is a terminal method.
      *
-     * @return this {@link CharProcessor} as an instance of {@link CharInput}
+     * @return this {@link CharProcessor} as an instance of {@link CharReader}
      */
     @Nonnull
-    CharInput asCharInput();
+    CharReader asCharReader();
 
     /**
      * Converts this {@link CharProcessor} to a new {@link ByteProcessor} with the specified charset.

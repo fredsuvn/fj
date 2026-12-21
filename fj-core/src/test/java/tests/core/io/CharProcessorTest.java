@@ -14,7 +14,7 @@ import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.lang.Var;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.CharChunk;
-import space.sunqian.fj.io.CharInput;
+import space.sunqian.fj.io.CharReader;
 import space.sunqian.fj.io.CharProcessor;
 import space.sunqian.fj.io.CharTransformer;
 import space.sunqian.fj.io.IOKit;
@@ -315,7 +315,7 @@ public class CharProcessorTest {
     public void testAsReaderReadError() {
         ScriptedReader err = new ScriptedReader(new char[0]);
         err.nextOp(ScriptedOp.ioException(), 99);
-        CharInput reader = CharInput.from(err);
+        CharReader reader = CharReader.from(err);
         assertThrows(IOException.class, () ->
             CharProcessor.from(reader).transformer(CharTransformer.identity()).asReader().read());
     }
@@ -347,14 +347,14 @@ public class CharProcessorTest {
     public void testAsReaderCloseError() {
         ScriptedReader err = new ScriptedReader(new char[0]);
         err.nextOp(ScriptedOp.ioException(), 99);
-        CharInput reader = CharInput.from(err);
+        CharReader reader = CharReader.from(err);
         assertThrows(IOException.class, () ->
             CharProcessor.from(reader).transformer(CharTransformer.identity()).asReader().close());
     }
 
     @ParameterizedTest
     @MethodSource("asInputConfigArgs")
-    public void testAsCharInput(
+    public void testAsCharReader(
         int totalSize, int readBlockSize, int limit, boolean useLimit, boolean useTransformers
     ) throws Exception {
         Var<Integer> endCount = Var.of(0);
@@ -362,7 +362,7 @@ public class CharProcessorTest {
         char[] expected = expectedData(data, totalSize, limit, useLimit, useTransformers);
         CharProcessor processor = configure(
             CharProcessor.from(data), readBlockSize, limit, useLimit, useTransformers, endCount);
-        CharChunk readData = processor.asCharInput().read(expected.length + 1);
+        CharChunk readData = processor.asCharReader().read(expected.length + 1);
         assertArrayEquals(expected, readData.copyArray());
         assertTrue(readData.end());
         if (useTransformers) {

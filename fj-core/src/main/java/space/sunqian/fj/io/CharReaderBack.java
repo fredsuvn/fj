@@ -9,28 +9,28 @@ import java.io.IOException;
 import java.io.Reader;
 import java.nio.CharBuffer;
 
-final class CharInputBack {
+final class CharReaderBack {
 
-    static @Nonnull CharInput from(@Nonnull Reader src, int bufSize) throws IllegalArgumentException {
+    static @Nonnull CharReader from(@Nonnull Reader src, int bufSize) throws IllegalArgumentException {
         IOChecker.checkBufSize(bufSize);
         return new CharStreamReader(src, bufSize);
     }
 
-    static @Nonnull CharInput from(char @Nonnull [] src, int off, int len) throws IndexOutOfBoundsException {
+    static @Nonnull CharReader from(char @Nonnull [] src, int off, int len) throws IndexOutOfBoundsException {
         IOChecker.checkOffLen(off, len, src.length);
         return new CharArrayReader(src, off, len);
     }
 
-    static @Nonnull CharInput from(@Nonnull CharSequence src, int start, int end) throws IndexOutOfBoundsException {
+    static @Nonnull CharReader from(@Nonnull CharSequence src, int start, int end) throws IndexOutOfBoundsException {
         IOChecker.checkStartEnd(start, end, src.length());
         return new CharSequenceReader(src, start, end);
     }
 
-    static @Nonnull CharInput from(@Nonnull CharBuffer src) {
+    static @Nonnull CharReader from(@Nonnull CharBuffer src) {
         return new CharBufferReader(src);
     }
 
-    static @Nonnull CharInput limited(@Nonnull CharInput reader, long limit) throws IllegalArgumentException {
+    static @Nonnull CharReader limited(@Nonnull CharReader reader, long limit) throws IllegalArgumentException {
         IOChecker.checkLimit(limit);
         return new LimitedReader(reader, limit);
     }
@@ -43,7 +43,7 @@ final class CharInputBack {
         return end ? CharChunkImpl.EMPTY_END : CharChunkImpl.EMPTY_SEG;
     }
 
-    static @Nonnull Reader asReader(@Nonnull CharInput reader) {
+    static @Nonnull Reader asReader(@Nonnull CharReader reader) {
         return new AsReader(reader);
     }
 
@@ -101,7 +101,7 @@ final class CharInputBack {
         }
     }
 
-    private static final class CharStreamReader extends AbstractCharInput {
+    private static final class CharStreamReader extends AbstractCharReader {
 
         private final @Nonnull Reader src;
         private final int bufSize;
@@ -221,7 +221,7 @@ final class CharInputBack {
         }
     }
 
-    private static abstract class InMemoryReader extends AbstractCharInput {
+    private static abstract class InMemoryReader extends AbstractCharReader {
 
         @Override
         public @Nonnull CharChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
@@ -486,15 +486,15 @@ final class CharInputBack {
         }
     }
 
-    private static final class LimitedReader extends AbstractCharInput {
+    private static final class LimitedReader extends AbstractCharReader {
 
-        private final @Nonnull CharInput src;
+        private final @Nonnull CharReader src;
         private final long limit;
 
         private long pos = 0;
         private long mark = 0;
 
-        private LimitedReader(@Nonnull CharInput src, long limit) {
+        private LimitedReader(@Nonnull CharReader src, long limit) {
             this.src = src;
             this.limit = limit;
         }
@@ -590,10 +590,10 @@ final class CharInputBack {
 
     static final class AsReader extends AbstractReader {
 
-        private final @Nonnull CharInput in;
+        private final @Nonnull CharReader in;
         private char[] oneChar;
 
-        private AsReader(@Nonnull CharInput in) {
+        private AsReader(@Nonnull CharReader in) {
             this.in = in;
         }
 
@@ -663,6 +663,6 @@ final class CharInputBack {
         }
     }
 
-    private CharInputBack() {
+    private CharReaderBack() {
     }
 }

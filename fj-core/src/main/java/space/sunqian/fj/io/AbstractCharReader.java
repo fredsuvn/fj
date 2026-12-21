@@ -5,14 +5,14 @@ import space.sunqian.annotation.Nonnull;
 import java.nio.CharBuffer;
 
 /**
- * Skeletal implementation of {@link CharInput}. It provides the {@code readTo} and {@code drainTo} operation matrix
+ * Skeletal implementation of {@link CharReader}. It provides the {@code readTo} and {@code drainTo} operation matrix
  * based on {@link #read(int)} and {@link #readAvailable(int)}, and the {@link #limited(long)} operation.
  * <p>
  * Subclasses only need to implement the core read operations.
  *
  * @author sunqian
  */
-public abstract class AbstractCharInput implements CharInput {
+public abstract class AbstractCharReader implements CharReader {
 
     /**
      * Returns the buffer size used by the bulk read operations. The default is {@link IOKit#bufferSize()}.
@@ -24,19 +24,19 @@ public abstract class AbstractCharInput implements CharInput {
     }
 
     /**
-     * Returns a new {@link CharInput} limited to the specified limit.
+     * Returns a new {@link CharReader} limited to the specified limit.
      *
      * @param limit the specified limit, must {@code >= 0}
-     * @return a new {@link CharInput} limited to the specified limit
+     * @return a new {@link CharReader} limited to the specified limit
      * @throws IllegalArgumentException if the limit is negative
      */
     @Override
-    public @Nonnull CharInput limited(long limit) throws IllegalArgumentException {
-        return CharInputBack.limited(this, limit);
+    public @Nonnull CharReader limited(long limit) throws IllegalArgumentException {
+        return CharReaderBack.limited(this, limit);
     }
 
     /**
-     * Reads data from this input into the specified appender, and returns the actual number of chars read.
+     * Reads data from this reader into the specified appender, and returns the actual number of chars read.
      *
      * @param dst the specified appender
      * @return the actual number of chars read
@@ -48,7 +48,7 @@ public abstract class AbstractCharInput implements CharInput {
     }
 
     /**
-     * Reads data up to the specified length from this input into the specified appender, and returns the actual
+     * Reads data up to the specified length from this reader into the specified appender, and returns the actual
      * number of chars read.
      *
      * @param dst the specified appender
@@ -79,7 +79,7 @@ public abstract class AbstractCharInput implements CharInput {
     }
 
     /**
-     * Reads data from this input into the specified destination array, and returns the actual number of chars read.
+     * Reads data from this reader into the specified destination array, and returns the actual number of chars read.
      *
      * @param dst the specified destination array
      * @return the actual number of chars read
@@ -91,7 +91,7 @@ public abstract class AbstractCharInput implements CharInput {
     }
 
     /**
-     * Reads data up to the specified length from this input into the specified destination array, and returns the
+     * Reads data up to the specified length from this reader into the specified destination array, and returns the
      * actual number of chars read.
      *
      * @param dst the specified destination array
@@ -123,7 +123,7 @@ public abstract class AbstractCharInput implements CharInput {
     }
 
     /**
-     * Reads data from this input into the specified destination buffer, and returns the actual number of chars
+     * Reads data from this reader into the specified destination buffer, and returns the actual number of chars
      * read.
      *
      * @param dst the specified destination buffer
@@ -139,7 +139,7 @@ public abstract class AbstractCharInput implements CharInput {
     }
 
     /**
-     * Reads data up to the specified length from this input into the specified destination buffer, and returns the
+     * Reads data up to the specified length from this reader into the specified destination buffer, and returns the
      * actual number of chars read.
      *
      * @param dst the specified destination buffer
@@ -177,7 +177,7 @@ public abstract class AbstractCharInput implements CharInput {
     }
 
     /**
-     * Reads available data from this input into the specified appender, and returns the actual number of chars
+     * Reads available data from this reader into the specified appender, and returns the actual number of chars
      * read.
      *
      * @param dst the specified appender
@@ -190,7 +190,7 @@ public abstract class AbstractCharInput implements CharInput {
     }
 
     /**
-     * Reads available data up to the specified length from this input into the specified appender, and returns the
+     * Reads available data up to the specified length from this reader into the specified appender, and returns the
      * actual number of chars read.
      *
      * @param dst the specified appender
@@ -227,7 +227,7 @@ public abstract class AbstractCharInput implements CharInput {
     }
 
     /**
-     * Reads available data from this input into the specified destination array, and returns the actual number of
+     * Reads available data from this reader into the specified destination array, and returns the actual number of
      * chars read.
      *
      * @param dst the specified destination array
@@ -240,7 +240,7 @@ public abstract class AbstractCharInput implements CharInput {
     }
 
     /**
-     * Reads available data up to the specified length from this input into the specified destination array, and
+     * Reads available data up to the specified length from this reader into the specified destination array, and
      * returns the actual number of chars read.
      *
      * @param dst the specified destination array
@@ -278,7 +278,7 @@ public abstract class AbstractCharInput implements CharInput {
     }
 
     /**
-     * Reads available data from this input into the specified destination buffer, and returns the actual number of
+     * Reads available data from this reader into the specified destination buffer, and returns the actual number of
      * chars read.
      *
      * @param dst the specified destination buffer
@@ -294,7 +294,7 @@ public abstract class AbstractCharInput implements CharInput {
     }
 
     /**
-     * Reads available data up to the specified length from this input into the specified destination buffer, and
+     * Reads available data up to the specified length from this reader into the specified destination buffer, and
      * returns the actual number of chars read.
      *
      * @param dst the specified destination buffer
