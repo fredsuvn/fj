@@ -1,6 +1,5 @@
 package space.sunqian.fj.base.string;
 
-import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.OutParam;
@@ -39,7 +38,6 @@ final class NameFormatterBack {
         return new FileNamingFormatter();
     }
 
-    @CachedResult
     static @Nonnull NameFormatter.Appender simpleAppender() {
         return SimpleAppender.INST;
     }

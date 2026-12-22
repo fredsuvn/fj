@@ -1,6 +1,5 @@
 package space.sunqian.fj.base.lang;
 
-import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -55,7 +54,6 @@ public interface Option<K, V> {
      * @param <V> the value type
      * @return a shared empty {@link Option} array
      */
-    @CachedResult
     static <K, V> @Nonnull Option<K, V> @Nonnull [] emptyOptions() {
         return OptionBack.emptyOptions();
     }

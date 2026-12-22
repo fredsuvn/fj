@@ -2057,7 +2057,7 @@ public final class IOKit {
                         dst.position(lastIndex);
                         int r = src.read(dst);
                         dst.position(0);
-                        if (readChecker.readEnd(r) || r == 0) {
+                        if (r <= 0) {
                             return dst;
                         }
                         builder = new BytesBuilder(dst.capacity() + 1);
@@ -3544,7 +3544,9 @@ public final class IOKit {
     }
 
     /**
-     * Wraps the given {@link Appendable} object as an instance of {@link Writer}.
+     * Wraps the given {@link Appendable} object as an instance of {@link Writer}. If the given appendable is already a
+     * {@link Writer}, it is returned directly. Otherwise, the returned writer delegates writes to the appendable, and
+     * its {@code flush} and {@code close} methods do nothing.
      *
      * @param appendable the given appendable
      * @return the given appendable as an instance of {@link Writer}

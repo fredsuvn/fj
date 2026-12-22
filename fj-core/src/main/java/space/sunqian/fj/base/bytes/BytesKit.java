@@ -1,6 +1,5 @@
 package space.sunqian.fj.base.bytes;
 
-import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.CheckKit;
@@ -30,7 +29,6 @@ public final class BytesKit {
      *
      * @return an empty byte array
      */
-    @CachedResult
     public static byte @Nonnull [] empty() {
         return EMPTY;
     }

@@ -93,7 +93,7 @@ final class StringViewBack {
             for (int i = 0; ; i++) {
                 CharSequence sequence = sequences[i];
                 int sequenceLength = sequence.length();
-                if (index < length + sequenceLength || i == sequences.length - 1) {
+                if (index < length + sequenceLength) {
                     return new Node(i, index - length);
                 }
                 length += sequenceLength;

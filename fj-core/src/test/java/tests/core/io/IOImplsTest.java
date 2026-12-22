@@ -892,6 +892,92 @@ public class IOImplsTest {
         assertArrayEquals(bytes, output.toByteArray());
     }
 
+    @Test
+    public void testConversionStreamsOverflowBuffers() throws Exception {
+        byte[] emojiBytes = "😀".getBytes(StandardCharsets.UTF_8);
+        StringBuilder appender = new StringBuilder();
+        OutputStream outputStream = IOKit.wrapOutputStream(appender, StandardCharsets.UTF_8, 1);
+        outputStream.write(emojiBytes);
+        outputStream.close();
+        assertEquals("😀", appender.toString());
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        Writer writer = IOKit.wrapWriter(output, StandardCharsets.UTF_8, 1);
+        writer.write("😀");
+        writer.close();
+        assertArrayEquals(emojiBytes, output.toByteArray());
+        byte[] ascii = "abcd".getBytes(StandardCharsets.UTF_8);
+        StringBuilder asciiAppender = new StringBuilder();
+        OutputStream asciiOutput = IOKit.wrapOutputStream(asciiAppender, StandardCharsets.UTF_8, 1);
+        asciiOutput.write(ascii);
+        asciiOutput.close();
+        assertEquals("abcd", asciiAppender.toString());
+        ByteArrayOutputStream asciiBytes = new ByteArrayOutputStream();
+        Writer asciiWriter = IOKit.wrapWriter(asciiBytes, StandardCharsets.UTF_8, 1);
+        asciiWriter.write("abcd");
+        asciiWriter.close();
+        assertArrayEquals(ascii, asciiBytes.toByteArray());
+        assertArrayEquals(
+            "😀".toCharArray(),
+            IOKit.read(IOKit.wrapReader(new ByteArrayInputStream(emojiBytes), StandardCharsets.UTF_8, 1))
+        );
+        assertArrayEquals(
+            emojiBytes,
+            IOKit.read(IOKit.wrapInputStream(new StringReader("😀"), StandardCharsets.UTF_8, 1))
+        );
+        assertArrayEquals(
+            ascii,
+            IOKit.read(IOKit.wrapInputStream(new StringReader("abcd"), StandardCharsets.UTF_8, 1))
+        );
+        assertArrayEquals(
+            "abcd".toCharArray(),
+            IOKit.read(IOKit.wrapReader(new ByteArrayInputStream(ascii), StandardCharsets.UTF_8, 1))
+        );
+        assertEquals(
+            "aa",
+            new String(IOKit.read(IOKit.wrapReader(
+                new ByteArrayInputStream(new byte[]{1, 2}), new LeftoverDecoderCharset(), 2
+            )))
+        );
+        StringBuilder expanded = new StringBuilder();
+        OutputStream expandedOut = IOKit.wrapOutputStream(
+            expanded, new ByteToNCharCharset(2), 2
+        );
+        expandedOut.write(new byte[]{1, 2});
+        expandedOut.close();
+        assertEquals(new String(new char[]{1, 1, 2, 2}), expanded.toString());
+        ByteArrayOutputStream chineseOut = new ByteArrayOutputStream();
+        Writer chineseWriter = IOKit.wrapWriter(chineseOut, StandardCharsets.UTF_8, 3);
+        chineseWriter.write("中中中");
+        chineseWriter.close();
+        assertArrayEquals("中中中".getBytes(StandardCharsets.UTF_8), chineseOut.toByteArray());
+        assertArrayEquals(
+            new byte[]{'a', 'a', 'a'},
+            IOKit.read(IOKit.wrapInputStream(
+                new CharArrayReader(new char[]{'x', 'y'}), new LeftoverEncoderCharset(), 2
+            ))
+        );
+    }
+
+    @Test
+    public void testAppenderOutputStreamClosePreservesRuntimeFailure() throws Exception {
+        RuntimeException failure = new RuntimeException("append");
+        OutputStream out = IOKit.wrapOutputStream(
+            new FailingAppender(failure, null, null), new DelayedDecoderCharset(), 1
+        );
+        out.write(new byte[]{1});
+        assertSame(failure, assertThrows(RuntimeException.class, out::close));
+    }
+
+    @Test
+    public void testAppenderOutputStreamClosePreservesError() throws Exception {
+        AssertionError failure = new AssertionError("append");
+        OutputStream out = IOKit.wrapOutputStream(
+            new FailingAppender(failure, null, null), new DelayedDecoderCharset(), 1
+        );
+        out.write(new byte[]{1});
+        assertSame(failure, assertThrows(AssertionError.class, out::close));
+    }
+
     @ParameterizedTest
     @ValueSource(ints = {-1, 0})
     public void testConversionStreamsRejectInvalidBufferSize(int bufferSize) {
@@ -1690,14 +1776,142 @@ public class IOImplsTest {
         }
     }
 
+    private static final class LeftoverEncoderCharset extends Charset {
+
+        private LeftoverEncoderCharset() {
+            super("leftover-encoder", new String[0]);
+        }
+
+        @Override
+        public CharsetEncoder newEncoder() {
+            return new CharsetEncoder(this, 1f, 1f) {
+                private int calls;
+
+                @Override
+                protected CoderResult encodeLoop(CharBuffer in, ByteBuffer out) {
+                    int call = calls++;
+                    if (call == 0) {
+                        return CoderResult.UNDERFLOW;
+                    }
+                    if (call == 1) {
+                        out.put((byte) 'a');
+                        return CoderResult.OVERFLOW;
+                    }
+                    if (in.hasRemaining()) {
+                        in.get();
+                        out.put((byte) 'a');
+                        return in.hasRemaining() ? CoderResult.OVERFLOW : CoderResult.UNDERFLOW;
+                    }
+                    return CoderResult.UNDERFLOW;
+                }
+
+                @Override
+                public boolean isLegalReplacement(byte[] repl) {
+                    return true;
+                }
+            };
+        }
+
+        @Override
+        public CharsetDecoder newDecoder() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean contains(Charset cs) {
+            return cs == this;
+        }
+    }
+
+    private static final class LeftoverDecoderCharset extends Charset {
+
+        private LeftoverDecoderCharset() {
+            super("leftover-decoder", new String[0]);
+        }
+
+        @Override
+        public CharsetEncoder newEncoder() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean contains(Charset cs) {
+            return cs == this;
+        }
+
+        @Override
+        public CharsetDecoder newDecoder() {
+            return new CharsetDecoder(this, 1f, 1f) {
+                private int calls;
+
+                @Override
+                protected CoderResult decodeLoop(ByteBuffer in, CharBuffer out) {
+                    int call = calls++;
+                    if (call == 0) {
+                        return CoderResult.UNDERFLOW;
+                    }
+                    if (call == 1) {
+                        if (in.hasRemaining()) {
+                            in.get();
+                        }
+                        out.put('a');
+                        return CoderResult.OVERFLOW;
+                    }
+                    if (in.hasRemaining()) {
+                        in.get();
+                        out.put('a');
+                        return in.hasRemaining() ? CoderResult.OVERFLOW : CoderResult.UNDERFLOW;
+                    }
+                    return CoderResult.UNDERFLOW;
+                }
+            };
+        }
+    }
+
+    private static final class DelayedDecoderCharset extends Charset {
+
+        private DelayedDecoderCharset() {
+            super("delayed-decoder", new String[0]);
+        }
+
+        @Override
+        public CharsetEncoder newEncoder() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean contains(Charset cs) {
+            return cs == this;
+        }
+
+        @Override
+        public CharsetDecoder newDecoder() {
+            return new CharsetDecoder(this, 1f, 1f) {
+                private int calls;
+
+                @Override
+                protected CoderResult decodeLoop(ByteBuffer in, CharBuffer out) {
+                    if (calls++ == 0) {
+                        return CoderResult.UNDERFLOW;
+                    }
+                    if (in.hasRemaining()) {
+                        in.get();
+                        out.put('a');
+                    }
+                    return CoderResult.UNDERFLOW;
+                }
+            };
+        }
+    }
+
     private static final class FailingAppender implements Appendable, Flushable, AutoCloseable {
 
-        private final IOException appendFailure;
+        private final Throwable appendFailure;
         private final IOException flushFailure;
         private final Exception closeFailure;
 
         private FailingAppender(
-            IOException appendFailure, IOException flushFailure, Exception closeFailure
+            Throwable appendFailure, IOException flushFailure, Exception closeFailure
         ) {
             this.appendFailure = appendFailure;
             this.flushFailure = flushFailure;
@@ -1706,8 +1920,14 @@ public class IOImplsTest {
 
         @Override
         public Appendable append(CharSequence csq) throws IOException {
-            if (appendFailure != null) {
-                throw appendFailure;
+            if (appendFailure instanceof IOException) {
+                throw (IOException) appendFailure;
+            }
+            if (appendFailure instanceof RuntimeException) {
+                throw (RuntimeException) appendFailure;
+            }
+            if (appendFailure instanceof Error) {
+                throw (Error) appendFailure;
             }
             return this;
         }

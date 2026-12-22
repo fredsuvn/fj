@@ -1,6 +1,5 @@
 package space.sunqian.fj.base.logging;
 
-import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
@@ -41,7 +40,6 @@ public interface SimpleLogger {
      *
      * @return the shared system default logger, with level of {@link Level#INFO} and appender of {@link System#out}
      */
-    @CachedResult
     static @Nonnull SimpleLogger system() {
         return SimpleLoggerBack.system();
     }

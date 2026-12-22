@@ -1,6 +1,5 @@
 package space.sunqian.fj.base.random;
 
-import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.OutParam;
 import space.sunqian.annotation.RetainedParam;
@@ -66,7 +65,6 @@ public interface Randomizer extends IntSupplier, LongSupplier, DoubleSupplier {
      *
      * @return an instance of {@link Randomizer} based on the {@link ThreadLocalRandom}
      */
-    @CachedResult
     static @Nonnull Randomizer threadLocal() {
         return RandomizerBack.threadLocal();
     }

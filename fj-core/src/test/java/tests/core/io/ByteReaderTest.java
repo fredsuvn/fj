@@ -392,6 +392,15 @@ public class ByteReaderTest {
         assertThrows(IORuntimeException.class, () -> source.create(data).readTo(readOnly, 1));
     }
 
+    @Test
+    public void testLimitedReadAvailableAtEnd() {
+        ByteReader reader = ByteReader.from(new byte[]{1}).limited(1);
+        assertEquals(1, reader.read(1).data().remaining());
+        ByteChunk chunk = reader.readAvailable();
+        assertTrue(chunk.end());
+        assertFalse(chunk.data().hasRemaining());
+    }
+
     @ParameterizedTest
     @MethodSource("availableArgs")
     public void testReadAvailable(int size, AvailableSource source) {

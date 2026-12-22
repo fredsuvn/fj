@@ -1,6 +1,5 @@
 package space.sunqian.fj.base.string;
 
-import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.OutParam;
 import space.sunqian.annotation.RetainedParam;
@@ -133,7 +132,6 @@ public interface NameFormatter {
      *
      * @return an instance of {@link NameFormatter.Appender} which simply adds the word without any modifications
      */
-    @CachedResult
     static @Nonnull NameFormatter.Appender simpleAppender() {
         return NameFormatterBack.simpleAppender();
     }

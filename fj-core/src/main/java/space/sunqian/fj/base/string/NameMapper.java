@@ -1,6 +1,5 @@
 package space.sunqian.fj.base.string;
 
-import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.RetainedParam;
 
@@ -16,7 +15,6 @@ public interface NameMapper {
      *
      * @return a name mapper that keeps the name as it is
      */
-    @CachedResult
     static @Nonnull NameMapper keep() {
         return NameMapperBack.KEEP;
     }

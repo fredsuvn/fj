@@ -37,7 +37,6 @@ public interface NumberFormatter {
      *
      * @return a common {@link NumberFormatter}
      */
-    @CachedResult
     static @Nonnull NumberFormatter common() {
         return NumberBack.common();
     }

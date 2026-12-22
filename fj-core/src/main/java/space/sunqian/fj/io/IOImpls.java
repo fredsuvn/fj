@@ -569,13 +569,27 @@ final class IOImpls {
         }
 
         private void flushOutBuffer() throws IOException {
-            outBuffer.compact();
-            CoderResult coderResult = encoder.encode(inBuffer, outBuffer, endOfInput);
-            if (coderResult.isUnderflow() || coderResult.isOverflow()) {
-                outBuffer.flip();
-                return;
+            while (true) {
+                outBuffer.compact();
+                CoderResult coderResult = encoder.encode(inBuffer, outBuffer, endOfInput);
+                if (coderResult.isOverflow() && outBuffer.position() == 0) {
+                    outBuffer = ByteBuffer.allocate(outBuffer.capacity() * 2);
+                    outBuffer.flip();
+                    continue;
+                }
+                if (coderResult.isUnderflow() || coderResult.isOverflow()) {
+                    if (coderResult.isUnderflow() && inBuffer.position() == 0
+                        && inBuffer.limit() == inBuffer.capacity()) {
+                        CharBuffer grown = CharBuffer.allocate(inBuffer.capacity() * 2);
+                        grown.put(inBuffer);
+                        grown.flip();
+                        inBuffer = grown;
+                    }
+                    outBuffer.flip();
+                    return;
+                }
+                throw new IOException(encodingFailed(coderResult));
             }
-            throw new IOException(encodingFailed(coderResult));
         }
 
         private void checkClosed() throws IOException {
@@ -1011,13 +1025,27 @@ final class IOImpls {
         }
 
         private void flushOutBuffer() throws IOException {
-            outBuffer.compact();
-            CoderResult coderResult = decoder.decode(inBuffer, outBuffer, endOfInput);
-            if (coderResult.isUnderflow() || coderResult.isOverflow()) {
-                outBuffer.flip();
-                return;
+            while (true) {
+                outBuffer.compact();
+                CoderResult coderResult = decoder.decode(inBuffer, outBuffer, endOfInput);
+                if (coderResult.isOverflow() && outBuffer.position() == 0) {
+                    outBuffer = CharBuffer.allocate(outBuffer.capacity() * 2);
+                    outBuffer.flip();
+                    continue;
+                }
+                if (coderResult.isUnderflow() || coderResult.isOverflow()) {
+                    if (coderResult.isUnderflow() && inBuffer.position() == 0
+                        && inBuffer.limit() == inBuffer.capacity()) {
+                        ByteBuffer grown = ByteBuffer.allocate(inBuffer.capacity() * 2);
+                        grown.put(inBuffer);
+                        grown.flip();
+                        inBuffer = grown;
+                    }
+                    outBuffer.flip();
+                    return;
+                }
+                throw new IOException(decodingFailed(coderResult));
             }
-            throw new IOException(decodingFailed(coderResult));
         }
 
         private void checkClosed() throws IOException {
@@ -1244,8 +1272,8 @@ final class IOImpls {
 
         private final @Nonnull Appendable appender;
         private final @Nonnull CharsetDecoder decoder;
-        private final @Nonnull ByteBuffer inBuffer;
-        private final @Nonnull CharBuffer outBuffer;
+        private @Nonnull ByteBuffer inBuffer;
+        private @Nonnull CharBuffer outBuffer;
 
         private boolean closed = false;
         private byte @Nullable [] writeOneBuf;
@@ -1304,6 +1332,13 @@ final class IOImpls {
             int count = 0;
             while (count < len) {
                 int actualLen = Math.min(inBuffer.remaining(), len - count);
+                if (actualLen == 0) {
+                    ByteBuffer grown = ByteBuffer.allocate(inBuffer.capacity() * 2);
+                    inBuffer.flip();
+                    grown.put(inBuffer);
+                    inBuffer = grown;
+                    continue;
+                }
                 inBuffer.put(b, off + count, actualLen);
                 inBuffer.flip();
                 drainDecoder(false);
@@ -1365,6 +1400,10 @@ final class IOImpls {
             while (true) {
                 CoderResult coderResult = decoder.decode(inBuffer, outBuffer, endOfInput);
                 if (coderResult.isOverflow()) {
+                    if (outBuffer.position() == 0) {
+                        outBuffer = CharBuffer.allocate(outBuffer.capacity() * 2);
+                        continue;
+                    }
                     outBuffer.flip();
                     appender.append(outBuffer);
                     outBuffer.clear();
@@ -1548,8 +1587,8 @@ final class IOImpls {
 
         private final @Nonnull OutputStream outputStream;
         private final @Nonnull CharsetEncoder encoder;
-        private final @Nonnull CharBuffer inBuffer;
-        private final @Nonnull ByteBuffer outBuffer;
+        private @Nonnull CharBuffer inBuffer;
+        private @Nonnull ByteBuffer outBuffer;
 
         private boolean closed = false;
         private char @Nullable [] writeOneBuf;
@@ -1613,6 +1652,13 @@ final class IOImpls {
             int count = 0;
             while (count < len) {
                 int actualLen = Math.min(inBuffer.remaining(), len - count);
+                if (actualLen == 0) {
+                    CharBuffer grown = CharBuffer.allocate(inBuffer.capacity() * 2);
+                    inBuffer.flip();
+                    grown.put(inBuffer);
+                    inBuffer = grown;
+                    continue;
+                }
                 if (cbuf instanceof char[]) {
                     inBuffer.put((char[]) cbuf, off + count, actualLen);
                 } else {
@@ -1653,6 +1699,10 @@ final class IOImpls {
             while (true) {
                 CoderResult coderResult = encoder.encode(inBuffer, outBuffer, endOfInput);
                 if (coderResult.isOverflow()) {
+                    if (outBuffer.position() == 0) {
+                        outBuffer = ByteBuffer.allocate(outBuffer.capacity() * 2);
+                        continue;
+                    }
                     outBuffer.flip();
                     BufferKit.readTo(outBuffer, outputStream);
                     outBuffer.clear();

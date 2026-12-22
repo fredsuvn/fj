@@ -1,6 +1,5 @@
 package space.sunqian.fj.base.chars;
 
-import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.OutParam;
@@ -37,7 +36,6 @@ public final class CharsKit {
      *
      * @return an empty char array
      */
-    @CachedResult
     public static char @Nonnull [] empty() {
         return EMPTY;
     }
@@ -57,7 +55,6 @@ public final class CharsKit {
      *
      * @return the default charset of this library, which is {@code UTF-8}
      */
-    @CachedResult
     public static @Nonnull Charset defaultCharset() {
         return UTF_8;
     }
@@ -67,7 +64,6 @@ public final class CharsKit {
      *
      * @return the charset of {@code ISO-8859-1}
      */
-    @CachedResult
     public static @Nonnull Charset latin1Charset() {
         return ISO_8859_1;
     }
@@ -105,7 +101,6 @@ public final class CharsKit {
      *
      * @return the charset from the host environment, which is typically the charset of the current OS
      */
-    @CachedResult
     public static @Nullable Charset nativeCharset() {
         return Natives.NATIVE_CHARSET;
     }

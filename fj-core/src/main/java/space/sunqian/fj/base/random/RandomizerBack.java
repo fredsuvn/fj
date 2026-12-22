@@ -1,6 +1,5 @@
 package space.sunqian.fj.base.random;
 
-import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.OutParam;
 import space.sunqian.annotation.RetainedParam;
@@ -32,7 +31,6 @@ final class RandomizerBack {
         return new RandomizerImpl(random);
     }
 
-    @CachedResult
     static @Nonnull Randomizer threadLocal() {
         return ThreadLocalRandomizer.INST;
     }

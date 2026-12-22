@@ -1,6 +1,5 @@
 package space.sunqian.fj.base.lang;
 
-import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -40,7 +39,6 @@ public final class Range {
      *
      * @return the empty {@link Range}
      */
-    @CachedResult
     public static @Nonnull Range empty() {
         return EMPTY;
     }

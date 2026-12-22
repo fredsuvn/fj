@@ -549,7 +549,7 @@ final class ByteReaderBack {
                 return null;
             }
             BytesBuilder builder = new BytesBuilder();
-            while (pos < limit) {
+            while (true) {
                 int len = MathKit.safeInt(Math.min(limit - pos, IOKit.bufferSize()));
                 ByteChunk chunk = read(len);
                 if (chunk.data().hasRemaining()) {
@@ -590,7 +590,7 @@ final class ByteReaderBack {
             }
             BytesBuilder builder = new BytesBuilder();
             boolean end = false;
-            while (pos < limit) {
+            while (true) {
                 int len = MathKit.safeInt(Math.min(limit - pos, IOKit.bufferSize()));
                 ByteChunk chunk = readAvailable(len);
                 boolean hasData = chunk.data().hasRemaining();

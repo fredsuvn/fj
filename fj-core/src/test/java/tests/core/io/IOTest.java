@@ -532,6 +532,35 @@ public class IOTest {
 
     @ParameterizedTest
     @ValueSource(ints = {-1, 0})
+    public void testChannelReturningNoDataStops(int readResult) {
+        ReadableByteChannel channel = new ReadableByteChannel() {
+
+            @Override
+            public int read(ByteBuffer dst) {
+                return readResult;
+            }
+
+            @Override
+            public boolean isOpen() {
+                return true;
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        assertNull(IOKit.read(channel));
+        assertNull(IOKit.read(channel, 5));
+        assertEquals(-1L, IOKit.readTo(channel, new ByteArrayOutputStream()));
+        assertEquals(-1L, IOKit.readTo(channel, new ByteArrayOutputStream(), 5));
+        assertEquals(-1L, IOKit.readTo(channel, Channels.newChannel(new ByteArrayOutputStream())));
+        assertEquals(
+            -1L, IOKit.readTo(channel, Channels.newChannel(new ByteArrayOutputStream()), 5)
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 0})
     public void testReadToChannelBufferRestoresLimitWhenNoData(int readResult) {
         ReadableByteChannel channel = new ReadableByteChannel() {
 

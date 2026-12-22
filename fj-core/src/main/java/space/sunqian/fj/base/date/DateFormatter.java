@@ -38,7 +38,6 @@ public interface DateFormatter {
      *
      * @return the default {@link DateFormatter}
      */
-    @CachedResult
     static @Nonnull DateFormatter defaultFormatter() {
         return DateBack.defaultFormatter();
     }

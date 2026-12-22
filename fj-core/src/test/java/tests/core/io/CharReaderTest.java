@@ -331,6 +331,15 @@ public class CharReaderTest {
         assertThrows(IORuntimeException.class, () -> source.create(data).readTo(readOnly, 1));
     }
 
+    @Test
+    public void testLimitedReadAvailableAtEnd() {
+        CharReader reader = CharReader.from(new char[]{'a'}).limited(1);
+        assertEquals(1, reader.read(1).data().remaining());
+        CharChunk chunk = reader.readAvailable();
+        assertTrue(chunk.end());
+        assertFalse(chunk.data().hasRemaining());
+    }
+
     @ParameterizedTest
     @MethodSource("availableArgs")
     public void testReadAvailable(int size, AvailableSource source) {

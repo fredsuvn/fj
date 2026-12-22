@@ -516,7 +516,7 @@ final class CharReaderBack {
                 return null;
             }
             CharsBuilder builder = new CharsBuilder();
-            while (pos < limit) {
+            while (true) {
                 int len = MathKit.safeInt(Math.min(limit - pos, IOKit.bufferSize()));
                 CharChunk chunk = read(len);
                 if (chunk.data().hasRemaining()) {
@@ -557,7 +557,7 @@ final class CharReaderBack {
             }
             CharsBuilder builder = new CharsBuilder();
             boolean end = false;
-            while (pos < limit) {
+            while (true) {
                 int len = MathKit.safeInt(Math.min(limit - pos, IOKit.bufferSize()));
                 CharChunk chunk = readAvailable(len);
                 boolean hasData = chunk.data().hasRemaining();

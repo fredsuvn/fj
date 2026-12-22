@@ -1,6 +1,5 @@
 package space.sunqian.fj.base.logging;
 
-import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
@@ -19,7 +18,6 @@ final class SimpleLoggerBack {
     private static final @Nonnull SimpleLogger SYSTEM =
         new SimpleLoggerImpl(SimpleLogger.Level.INFO, System.out);
 
-    @CachedResult
     static @Nonnull SimpleLogger system() {
         return SYSTEM;
     }

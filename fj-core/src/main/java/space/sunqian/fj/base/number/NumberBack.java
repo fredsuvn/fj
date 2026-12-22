@@ -25,7 +25,6 @@ final class NumberBack {
         return Locale.getDefault(Locale.Category.FORMAT);
     }
 
-    @CachedResult
     static @Nonnull NumberFormatter common() {
         return Common.INST;
     }

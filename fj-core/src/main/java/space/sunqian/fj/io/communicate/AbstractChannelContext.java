@@ -187,14 +187,7 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
         try {
             locker.run(action);
         } catch (LockException e) {
-            Throwable cause = e.getCause();
-            if (cause instanceof RuntimeException) {
-                throw (RuntimeException) cause;
-            }
-            if (cause instanceof Error) {
-                throw (Error) cause;
-            }
-            throw e;
+            throw (RuntimeException) e.getCause();
         }
     }
 

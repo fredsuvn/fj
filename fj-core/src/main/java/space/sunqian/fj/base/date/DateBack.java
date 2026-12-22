@@ -30,7 +30,6 @@ final class DateBack {
 
     private static final @Nonnull DateFormatter defaultFormatter = ofPattern(DatePattern.DEFAULT_PATTERN);
 
-    @CachedResult
     static @Nonnull DateFormatter defaultFormatter() {
         return defaultFormatter;
     }
