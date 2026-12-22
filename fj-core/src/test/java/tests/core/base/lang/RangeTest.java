@@ -26,6 +26,11 @@ public class RangeTest {
     }
 
     @Test
+    public void testRangeLengthOverflow() {
+        assertEquals(-1, Range.of(Integer.MIN_VALUE, Integer.MAX_VALUE).length());
+    }
+
+    @Test
     public void testEmptyRange() {
         assertTrue(Range.empty().isEmpty());
         assertEquals(0, Range.empty().startIndex());
@@ -70,6 +75,11 @@ public class RangeTest {
         assertEquals(3L, range.endIndex());
         assertEquals(2L, range.length());
         assertFalse(range.isEmpty());
+    }
+
+    @Test
+    public void testLRangeLengthOverflow() {
+        assertEquals(-1L, LRange.of(Long.MIN_VALUE, Long.MAX_VALUE).length());
     }
 
     @Test

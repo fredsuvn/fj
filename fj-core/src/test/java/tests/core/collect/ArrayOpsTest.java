@@ -83,7 +83,9 @@ public class ArrayOpsTest {
             Arguments.of(new float[]{6.0f}, 6.0f, 9.0f),
             Arguments.of(new double[]{6.0}, 6.0, 9.0),
             Arguments.of(new Object[]{6}, 6, 9),
-            Arguments.of(new String[]{"a"}, "a", "b")
+            Arguments.of(new Object[]{null}, null, null),
+            Arguments.of(new String[]{"a"}, "a", "b"),
+            Arguments.of(new String[]{null}, null, null)
         );
     }
 

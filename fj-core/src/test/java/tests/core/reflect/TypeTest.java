@@ -86,7 +86,7 @@ public class TypeTest {
         Type listType = X.class.getDeclaredField("list").getGenericType();
         assertEquals(List.class, TypeKit.getRawClass(listType));
         assertNull(TypeKit.getRawClass(List.class.getTypeParameters()[0]));
-        assertNull(TypeKit.getRawClass(TypeTest.errorParameterizedType()));
+        assertNull(TypeKit.getRawClass(TypeFixtures.errorParameterizedType()));
     }
 
     @Test
@@ -297,7 +297,7 @@ public class TypeTest {
             Method mapTypeVariables = TypeKit.class.getDeclaredMethod("mapTypeVariables", Type.class, Map.class);
             mapTypeVariables.setAccessible(true);
             Map<@Nonnull TypeVariable<?>, @Nullable Type> mapping = new HashMap<>();
-            Type errorParam = TypeTest.errorParameterizedType();
+            Type errorParam = TypeFixtures.errorParameterizedType();
             mapTypeVariables.invoke(null, errorParam, mapping);
             assertTrue(mapping.isEmpty());
         }
@@ -305,7 +305,7 @@ public class TypeTest {
             Method mapTypeVariables = TypeKit.class.getDeclaredMethod("mapTypeVariables", Type[].class, Map.class);
             mapTypeVariables.setAccessible(true);
             Map<@Nonnull TypeVariable<?>, @Nullable Type> mapping = new HashMap<>();
-            Type errorParam = TypeTest.errorParameterizedType();
+            Type errorParam = TypeFixtures.errorParameterizedType();
             mapTypeVariables.invoke(null, Fj.array(errorParam), mapping);
             assertTrue(mapping.isEmpty());
         }
@@ -381,7 +381,7 @@ public class TypeTest {
 
         // special:
         assertThrows(ReflectionException.class, () ->
-            TypeKit.replaceType(TypeTest.errorParameterizedType(), String.class, Integer.class));
+            TypeKit.replaceType(TypeFixtures.errorParameterizedType(), String.class, Integer.class));
         Type p1 = TypeKit.parameterizedType(List.class, Fj.array(), Integer.class);
         Type p2 = TypeKit.parameterizedType(List.class, Fj.array(), Long.class);
         assertEquals(TypeKit.replaceType(p1, Integer.class, Long.class), p2);
@@ -516,25 +516,6 @@ public class TypeTest {
         assertNotEquals(other1, other2);
         assertEquals(other1.toString(), other2.toString());
         assertEquals(other1.hashCode(), other2.hashCode());
-    }
-
-    public static ParameterizedType errorParameterizedType() {
-        return new ParameterizedType() {
-            @Override
-            public Type @Nonnull [] getActualTypeArguments() {
-                return new Type[0];
-            }
-
-            @Override
-            public @Nonnull Type getRawType() {
-                return null;
-            }
-
-            @Override
-            public Type getOwnerType() {
-                return null;
-            }
-        };
     }
 
     public interface MappingInterA1<A11, A12> {

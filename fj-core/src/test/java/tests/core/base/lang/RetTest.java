@@ -11,76 +11,81 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class RetTest {
 
     @Test
-    public void testGetValue() {
-        assertEquals("foo", Ret.of("foo").get());
+    public void testValue() {
+        Ret<String> ret = Ret.of("foo");
+        {
+            // get returns the value
+            assertEquals("foo", ret.get());
+        }
+        {
+            // get with handler returns the value
+            assertEquals("foo", ret.get(error -> "fallback"));
+        }
+        {
+            // toString shows the value
+            assertEquals("[foo]", ret.toString());
+        }
     }
 
     @Test
-    public void testGetValueWithHandler() {
-        assertEquals("foo", Ret.of("foo").get(error -> "fallback"));
-    }
-
-    @Test
-    public void testValueToString() {
-        assertEquals("[foo]", Ret.of("foo").toString());
-    }
-
-    @Test
-    public void testGetError() {
+    public void testError() {
         IllegalStateException error = new IllegalStateException("boom");
         Ret<String> ret = Ret.ofThrowable(error);
-        assertThrows(WrappedException.class, ret::get);
+        {
+            // get throws the wrapped error
+            WrappedException thrown = assertThrows(WrappedException.class, ret::get);
+            assertSame(error, thrown.getCause());
+        }
+        {
+            // get with handler receives the original error
+            IllegalStateException[] received = new IllegalStateException[1];
+            assertEquals("fallback", ret.get(e -> {
+                received[0] = (IllegalStateException) e;
+                return "fallback";
+            }));
+            assertSame(error, received[0]);
+        }
+        {
+            // toString shows the error
+            assertEquals("[err: " + error + "]", ret.toString());
+        }
     }
 
     @Test
-    public void testGetErrorWithHandler() {
-        IllegalStateException error = new IllegalStateException("boom");
-        Ret<String> ret = Ret.ofThrowable(error);
-        assertEquals("fallback", ret.get(e -> "fallback"));
-    }
-
-    @Test
-    public void testErrorToString() {
-        IllegalStateException error = new IllegalStateException("boom");
-        Ret<String> ret = Ret.ofThrowable(error);
-        assertEquals("[err: " + error + "]", ret.toString());
-    }
-
-    @Test
-    public void testGetThrowableAsValue() {
+    public void testThrowableAsValue() {
         IllegalStateException throwable = new IllegalStateException("value");
         Ret<IllegalStateException> ret = Ret.of(throwable);
-        assertEquals(throwable, ret.get());
+        {
+            // a throwable passed as value is returned as a value
+            assertSame(throwable, ret.get());
+        }
+        {
+            // toString shows it as a value
+            assertEquals("[" + throwable + "]", ret.toString());
+        }
     }
 
     @Test
-    public void testThrowableAsValueToString() {
-        IllegalStateException throwable = new IllegalStateException("value");
-        Ret<IllegalStateException> ret = Ret.of(throwable);
-        assertEquals("[" + throwable + "]", ret.toString());
-    }
-
-    @Test
-    public void testGetNullValue() {
+    public void testNullValue() {
         Ret<Object> ret = Ret.of(null);
-        assertNull(ret.get());
-    }
-
-    @Test
-    public void testGetNullValueWithHandler() {
-        Ret<Object> ret = Ret.of(null);
-        assertNull(ret.get(error -> "fallback"));
-    }
-
-    @Test
-    public void testNullValueToString() {
-        Ret<Object> ret = Ret.of(null);
-        assertEquals("[null]", ret.toString());
+        {
+            // get returns null
+            assertNull(ret.get());
+        }
+        {
+            // get with handler returns null
+            assertNull(ret.get(error -> "fallback"));
+        }
+        {
+            // toString shows null as a value
+            assertEquals("[null]", ret.toString());
+        }
     }
 
     @ParameterizedTest

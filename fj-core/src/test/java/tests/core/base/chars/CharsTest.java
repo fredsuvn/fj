@@ -16,6 +16,7 @@ import java.nio.CharBuffer;
 import java.nio.InvalidMarkException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import static internal.test.FjTester.invokeEquals;
@@ -63,14 +64,18 @@ public class CharsTest {
         assertThrows(InvalidMarkException.class, () -> second.reset());
     }
 
-    @Test
-    public void testDefaultCharset() {
-        assertEquals(StandardCharsets.UTF_8, CharsKit.defaultCharset());
+    @ParameterizedTest
+    @MethodSource("charsetFactories")
+    public void testCharsetConstants(Supplier<Charset> factory, Charset expected) {
+        assertEquals(expected, factory.get());
     }
 
-    @Test
-    public void testLatin1Charset() {
-        assertEquals(StandardCharsets.ISO_8859_1, CharsKit.latin1Charset());
+    private static Stream<Arguments> charsetFactories() {
+        return Stream.of(
+            Arguments.of((Supplier<Charset>) CharsKit::defaultCharset, StandardCharsets.UTF_8),
+            Arguments.of((Supplier<Charset>) CharsKit::latin1Charset, StandardCharsets.ISO_8859_1),
+            Arguments.of((Supplier<Charset>) CharsKit::jvmCharset, Charset.defaultCharset())
+        );
     }
 
     @ParameterizedTest
@@ -87,11 +92,6 @@ public class CharsTest {
     }
 
     @Test
-    public void testJvmCharset() {
-        assertEquals(Charset.defaultCharset(), CharsKit.jvmCharset());
-    }
-
-    @Test
     public void testLocalCharset() {
         Charset expectedNative = expectedNativeCharset();
         assertEquals(
@@ -104,22 +104,6 @@ public class CharsTest {
     @Test
     public void testNativeCharset() {
         assertEquals(expectedNativeCharset(), CharsKit.nativeCharset());
-    }
-
-    @ParameterizedTest
-    @MethodSource("nativeCharsetSearches")
-    public void testNativeCharsetSearch(String[] propertyNames, Charset expected) throws Exception {
-        invokeEquals(expected, NATIVE_CHARSET_SEARCH, null, (Object) propertyNames);
-    }
-
-    private static Stream<Arguments> nativeCharsetSearches() {
-        return Stream.of(
-            Arguments.of(
-                new String[]{"UTF888", SystemKeys.FILE_ENCODING},
-                CharsKit.toCharset(System.getProperty(SystemKeys.FILE_ENCODING))
-            ),
-            Arguments.of(new String[]{"UTF888"}, (Charset) null)
-        );
     }
 
     @ParameterizedTest

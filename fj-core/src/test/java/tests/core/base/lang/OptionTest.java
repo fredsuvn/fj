@@ -17,8 +17,9 @@ import static space.sunqian.fj.collect.ArrayKit.array;
 
 public class OptionTest {
 
-    private static final Option<String, String>[] DEFAULTS =
-        array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"));
+    private static Option<String, String>[] defaults() {
+        return array(Option.of("a", "1"), Option.of("b", "2"), Option.of("c", "3"));
+    }
 
     @Test
     public void testOptionOfWithValue() {
@@ -70,9 +71,10 @@ public class OptionTest {
 
     private static Stream<Arguments> findValueCases() {
         Option<?, ?>[] empty = Option.emptyOptions();
+        Option<?, ?>[] defaults = defaults();
         return Stream.of(
-            Arguments.of("b", DEFAULTS, "2"),
-            Arguments.of("d", DEFAULTS, (Object) null),
+            Arguments.of("b", defaults, "2"),
+            Arguments.of("d", defaults, (Object) null),
             Arguments.of("d", empty, (Object) null)
         );
     }
@@ -87,7 +89,7 @@ public class OptionTest {
     @ParameterizedTest
     @MethodSource("containsKeyCases")
     public void testContainsKey(Object key, boolean expected) {
-        assertEquals(expected, OptionKit.containsKey(key, DEFAULTS));
+        assertEquals(expected, OptionKit.containsKey(key, defaults()));
     }
 
     private static Stream<Arguments> containsKeyCases() {
@@ -99,17 +101,18 @@ public class OptionTest {
 
     @ParameterizedTest
     @MethodSource("unchangedMergeOptions")
-    public void testMergeOptionsUnchanged(Option<?, ?>[] additional) {
-        assertSame(DEFAULTS, OptionKit.mergeOptions(DEFAULTS, additional));
+    public void testMergeOptionsUnchanged(Option<?, ?>[] defaults, Option<?, ?>[] additional) {
+        assertSame(defaults, OptionKit.mergeOptions(defaults, additional));
     }
 
     private static Stream<Arguments> unchangedMergeOptions() {
+        Option<?, ?>[] defaults = defaults();
         Option<?, ?>[] empty = array();
         Option<?, ?>[] sameSubset = array(Option.of("a", "1"), Option.of("c", "3"));
         return Stream.of(
-            Arguments.of((Object) empty),
-            Arguments.of((Object) DEFAULTS),
-            Arguments.of((Object) sameSubset)
+            Arguments.of(defaults, empty),
+            Arguments.of(defaults, defaults),
+            Arguments.of(defaults, sameSubset)
         );
     }
 
@@ -122,6 +125,7 @@ public class OptionTest {
     }
 
     private static Stream<Arguments> mergedOptions() {
+        Option<?, ?>[] defaults = defaults();
         Option<?, ?>[] empty = array();
         Option<?, ?>[] override = array(Option.of("b", "22"));
         Option<?, ?>[] expectedOverride =
@@ -137,16 +141,17 @@ public class OptionTest {
         );
         Option<?, ?>[] additional = array(Option.of("a", "1"), Option.of("b", "2"));
         return Stream.of(
-            Arguments.of(DEFAULTS, override, expectedOverride),
-            Arguments.of(DEFAULTS, appended, expectedAppended),
-            Arguments.of(DEFAULTS, overrideAndAppend, expectedOverrideAndAppend),
+            Arguments.of(defaults, override, expectedOverride),
+            Arguments.of(defaults, appended, expectedAppended),
+            Arguments.of(defaults, overrideAndAppend, expectedOverrideAndAppend),
             Arguments.of(empty, additional, additional)
         );
     }
 
     @Test
     public void testMergeOptionUnchanged() {
-        assertSame(DEFAULTS, OptionKit.mergeOption(DEFAULTS, Option.of("b", "2")));
+        Option<?, ?>[] defaults = defaults();
+        assertSame(defaults, OptionKit.mergeOption(defaults, Option.of("b", "2")));
     }
 
     @ParameterizedTest
@@ -161,7 +166,7 @@ public class OptionTest {
         Option<?, ?>[] empty = array();
         return Stream.of(
             Arguments.of(
-                DEFAULTS,
+                defaults(),
                 Option.of("b", "3"),
                 array(Option.of("a", "1"), Option.of("b", "3"), Option.of("c", "3"))
             ),

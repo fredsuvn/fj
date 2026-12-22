@@ -10,6 +10,7 @@ import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Type;
 import java.util.AbstractMap;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -49,6 +50,10 @@ public class MapTest {
         Map<Integer, Integer> map = MapKit.toMap(elements);
         assertEquals(expected, map);
         assertThrows(UnsupportedOperationException.class, () -> map.put(7, 8));
+        if (elements.length > 0) {
+            elements[0] = "changed";
+            assertEquals(expected, map);
+        }
     }
 
     @ParameterizedTest
@@ -73,6 +78,7 @@ public class MapTest {
         Map<Integer, Integer> map = factory.create(input);
         assertEquals(LinkedHashMap.class, map.getClass());
         assertEquals(expected, map);
+        assertEquals(new ArrayList<>(expected.entrySet()), new ArrayList<>(map.entrySet()));
     }
 
     @ParameterizedTest
@@ -85,6 +91,7 @@ public class MapTest {
     ) {
         Map<Integer, Integer> result = MapKit.toMap(map, keyMapper, valueMapper);
         assertEquals(expected, result);
+        assertEquals(new ArrayList<>(expected.entrySet()), new ArrayList<>(result.entrySet()));
         assertThrows(UnsupportedOperationException.class, () -> result.put(0, 0));
     }
 

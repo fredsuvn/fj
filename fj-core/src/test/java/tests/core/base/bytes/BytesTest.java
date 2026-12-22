@@ -65,9 +65,13 @@ public class BytesTest {
     private static Stream<Arguments> bytesToIntStartIndexCases() {
         byte[] bytes = {0x01, 0x02, 0x03, 0x04};
         return Stream.of(
+            // start from zero
+            Arguments.of(bytes, 0, 0x01020304),
             // explicit start index
             Arguments.of(bytes, 1, 0x00020304),
-            Arguments.of(bytes, 3, 0x00000004)
+            Arguments.of(bytes, 3, 0x00000004),
+            // bytes after the start index exceed four: only the first four are used
+            Arguments.of(new byte[]{0x01, 0x02, 0x03, 0x04, 0x05}, 1, 0x02030405)
         );
     }
 
@@ -130,9 +134,17 @@ public class BytesTest {
     private static Stream<Arguments> bytesToLongStartIndexCases() {
         byte[] bytes = {0x01, 0x02, 0x03, 0x04};
         return Stream.of(
+            // start from zero
+            Arguments.of(bytes, 0, 0x0000000001020304L),
             // explicit start index
             Arguments.of(bytes, 2, 0x0000000000000304L),
-            Arguments.of(bytes, 3, 0x0000000000000004L)
+            Arguments.of(bytes, 3, 0x0000000000000004L),
+            // bytes after the start index exceed eight: only the first eight are used
+            Arguments.of(
+                new byte[]{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09},
+                1,
+                0x0203040506070809L
+            )
         );
     }
 

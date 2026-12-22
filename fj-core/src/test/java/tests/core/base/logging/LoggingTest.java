@@ -49,8 +49,6 @@ public class LoggingTest {
 
     private static final @Nonnull String TIMESTAMP_PATTERN =
         "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3}";
-    private static final @Nonnull RuntimeException LOGGING_CAUSE = new RuntimeException("cause");
-
     @Nested
     public class SimpleLoggerTest {
 
@@ -226,16 +224,18 @@ public class LoggingTest {
 
         @Test
         public void testMessageAndCauseConstructor() {
-            LoggingException exception = new LoggingException("message", LOGGING_CAUSE);
+            RuntimeException cause = new RuntimeException("cause");
+            LoggingException exception = new LoggingException("message", cause);
             assertEquals("message", exception.getMessage());
-            assertSame(LOGGING_CAUSE, exception.getCause());
+            assertSame(cause, exception.getCause());
         }
 
         @Test
         public void testCauseConstructor() {
-            LoggingException exception = new LoggingException(LOGGING_CAUSE);
-            assertEquals(LOGGING_CAUSE.toString(), exception.getMessage());
-            assertSame(LOGGING_CAUSE, exception.getCause());
+            RuntimeException cause = new RuntimeException("cause");
+            LoggingException exception = new LoggingException(cause);
+            assertEquals(cause.toString(), exception.getMessage());
+            assertSame(cause, exception.getCause());
         }
     }
 

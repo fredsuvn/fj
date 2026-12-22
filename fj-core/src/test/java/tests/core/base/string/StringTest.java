@@ -14,6 +14,8 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Objects;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import static internal.test.FjTester.randomChars;
@@ -26,7 +28,7 @@ public class StringTest {
     private static final String TEXT = "123";
     private static final String LONGER_TEXT = "1234";
     private static final StringView VIEW = StringView.of(TEXT);
-    private static final char[] RANDOM_CHARS = randomChars(20, 'a', 'z');
+    private static final String RANDOM_TEXT = new String(randomChars(20, 'a', 'z'));
     private static final String CHARSET_TEXT = "abc中";
     private static final Charset CHARSET = StandardCharsets.UTF_16BE;
 
@@ -500,134 +502,77 @@ public class StringTest {
     }
 
     @ParameterizedTest
-    @MethodSource("isEmptyCases")
-    public void testIsEmpty(CharSequence str, boolean expected) {
-        assertEquals(expected, StringKit.isEmpty(str));
+    @MethodSource("emptyPredicates")
+    public void testEmptyPredicates(
+        Predicate<CharSequence> predicate, CharSequence str, boolean expected
+    ) {
+        assertEquals(expected, predicate.test(str));
     }
 
-    private static Stream<Arguments> isEmptyCases() {
+    private static Stream<Arguments> emptyPredicates() {
         return Stream.of(
-            Arguments.of("", true),
-            Arguments.of((CharSequence) null, true),
-            Arguments.of(" ", false)
-        );
+            predicateCases(StringKit::isEmpty,
+                Arguments.of("", true), Arguments.of((CharSequence) null, true), Arguments.of(" ", false)),
+            predicateCases(StringKit::isNonEmpty,
+                Arguments.of("", false), Arguments.of((CharSequence) null, false), Arguments.of(" a ", true)),
+            predicateCases(StringKit::isBlank,
+                Arguments.of("", true), Arguments.of(" ", true), Arguments.of(" \t\n", true),
+                Arguments.of((CharSequence) null, true), Arguments.of(" a ", false)),
+            predicateCases(StringKit::isNonBlank,
+                Arguments.of("", false), Arguments.of(" ", false),
+                Arguments.of((CharSequence) null, false), Arguments.of(" a ", true))
+        ).flatMap(Function.identity());
     }
 
     @ParameterizedTest
-    @MethodSource("isNonEmptyCases")
-    public void testIsNonEmpty(CharSequence str, boolean expected) {
-        assertEquals(expected, StringKit.isNonEmpty(str));
+    @MethodSource("arrayPredicates")
+    public void testArrayPredicates(
+        Predicate<CharSequence[]> predicate, CharSequence[] strings, boolean expected
+    ) {
+        assertEquals(expected, predicate.test(strings));
     }
 
-    private static Stream<Arguments> isNonEmptyCases() {
+    private static Stream<Arguments> arrayPredicates() {
         return Stream.of(
-            Arguments.of("", false),
-            Arguments.of((CharSequence) null, false),
-            Arguments.of(" a ", true)
-        );
+            predicateCases((Predicate<CharSequence[]>) StringKit::anyEmpty,
+                Arguments.of(new CharSequence[]{" ", ""}, true),
+                Arguments.of(new CharSequence[]{null, "x"}, true),
+                Arguments.of(new CharSequence[]{" ", " "}, false),
+                Arguments.of(new CharSequence[0], false)),
+            predicateCases((Predicate<CharSequence[]>) StringKit::allEmpty,
+                Arguments.of(new CharSequence[]{"", ""}, true),
+                Arguments.of(new CharSequence[]{null, ""}, true),
+                Arguments.of(new CharSequence[]{"", " "}, false),
+                Arguments.of(new CharSequence[0], true)),
+            predicateCases((Predicate<CharSequence[]>) StringKit::anyBlank,
+                Arguments.of(new CharSequence[]{"a", ""}, true),
+                Arguments.of(new CharSequence[]{null, "x"}, true),
+                Arguments.of(new CharSequence[]{"a", "a"}, false),
+                Arguments.of(new CharSequence[0], false)),
+            predicateCases((Predicate<CharSequence[]>) StringKit::allBlank,
+                Arguments.of(new CharSequence[]{" ", ""}, true),
+                Arguments.of(new CharSequence[]{null, " "}, true),
+                Arguments.of(new CharSequence[]{"", "a"}, false),
+                Arguments.of(new CharSequence[0], true))
+        ).flatMap(Function.identity());
     }
 
-    @ParameterizedTest
-    @MethodSource("isBlankCases")
-    public void testIsBlank(CharSequence str, boolean expected) {
-        assertEquals(expected, StringKit.isBlank(str));
-    }
-
-    private static Stream<Arguments> isBlankCases() {
-        return Stream.of(
-            Arguments.of("", true),
-            Arguments.of(" ", true),
-            Arguments.of(" \t\n", true),
-            Arguments.of((CharSequence) null, true),
-            Arguments.of(" a ", false)
-        );
-    }
-
-    @ParameterizedTest
-    @MethodSource("isNonBlankCases")
-    public void testIsNonBlank(CharSequence str, boolean expected) {
-        assertEquals(expected, StringKit.isNonBlank(str));
-    }
-
-    private static Stream<Arguments> isNonBlankCases() {
-        return Stream.of(
-            Arguments.of("", false),
-            Arguments.of(" ", false),
-            Arguments.of((CharSequence) null, false),
-            Arguments.of(" a ", true)
-        );
-    }
-
-    @ParameterizedTest
-    @MethodSource("anyEmptyCases")
-    public void testAnyEmpty(CharSequence[] strings, boolean expected) {
-        assertEquals(expected, StringKit.anyEmpty(strings));
-    }
-
-    private static Stream<Arguments> anyEmptyCases() {
-        return Stream.of(
-            Arguments.of(new CharSequence[]{" ", ""}, true),
-            Arguments.of(new CharSequence[]{null, "x"}, true),
-            Arguments.of(new CharSequence[]{" ", " "}, false),
-            Arguments.of(new CharSequence[0], false)
-        );
-    }
-
-    @ParameterizedTest
-    @MethodSource("allEmptyCases")
-    public void testAllEmpty(CharSequence[] strings, boolean expected) {
-        assertEquals(expected, StringKit.allEmpty(strings));
-    }
-
-    private static Stream<Arguments> allEmptyCases() {
-        return Stream.of(
-            Arguments.of(new CharSequence[]{"", ""}, true),
-            Arguments.of(new CharSequence[]{null, ""}, true),
-            Arguments.of(new CharSequence[]{"", " "}, false),
-            Arguments.of(new CharSequence[0], true)
-        );
-    }
-
-    @ParameterizedTest
-    @MethodSource("anyBlankCases")
-    public void testAnyBlank(CharSequence[] strings, boolean expected) {
-        assertEquals(expected, StringKit.anyBlank(strings));
-    }
-
-    private static Stream<Arguments> anyBlankCases() {
-        return Stream.of(
-            Arguments.of(new CharSequence[]{"a", ""}, true),
-            Arguments.of(new CharSequence[]{null, "x"}, true),
-            Arguments.of(new CharSequence[]{"a", "a"}, false),
-            Arguments.of(new CharSequence[0], false)
-        );
-    }
-
-    @ParameterizedTest
-    @MethodSource("allBlankCases")
-    public void testAllBlank(CharSequence[] strings, boolean expected) {
-        assertEquals(expected, StringKit.allBlank(strings));
-    }
-
-    private static Stream<Arguments> allBlankCases() {
-        return Stream.of(
-            Arguments.of(new CharSequence[]{" ", ""}, true),
-            Arguments.of(new CharSequence[]{null, " "}, true),
-            Arguments.of(new CharSequence[]{"", "a"}, false),
-            Arguments.of(new CharSequence[0], true)
-        );
+    private static <T> Stream<Arguments> predicateCases(
+        Predicate<T> predicate, Arguments... cases
+    ) {
+        return Stream.of(cases).map(args -> Arguments.of(predicate, args.get()[0], args.get()[1]));
     }
 
     @Test
     public void testToBytesFromChars() {
-        byte[] expected = new String(RANDOM_CHARS).getBytes(CharsKit.defaultCharset());
-        assertArrayEquals(expected, StringKit.toBytes(RANDOM_CHARS));
+        byte[] expected = RANDOM_TEXT.getBytes(CharsKit.defaultCharset());
+        assertArrayEquals(expected, StringKit.toBytes(RANDOM_TEXT.toCharArray()));
     }
 
     @Test
     public void testToBytesFromCharSequence() {
-        byte[] expected = new String(RANDOM_CHARS).getBytes(CharsKit.defaultCharset());
-        assertArrayEquals(expected, StringKit.toBytes(CharBuffer.wrap(RANDOM_CHARS)));
+        byte[] expected = RANDOM_TEXT.getBytes(CharsKit.defaultCharset());
+        assertArrayEquals(expected, StringKit.toBytes(CharBuffer.wrap(RANDOM_TEXT.toCharArray())));
     }
 
     @Test
@@ -643,35 +588,22 @@ public class StringTest {
     }
 
     @ParameterizedTest
-    @MethodSource("allUpperCaseCases")
-    public void testAllUpperCase(CharSequence str, boolean expected) {
-        assertEquals(expected, StringKit.allUpperCase(str));
+    @MethodSource("casePredicates")
+    public void testCasePredicates(
+        Predicate<CharSequence> predicate, CharSequence str, boolean expected
+    ) {
+        assertEquals(expected, predicate.test(str));
     }
 
-    private static Stream<Arguments> allUpperCaseCases() {
+    private static Stream<Arguments> casePredicates() {
         return Stream.of(
-            Arguments.of("ABC", true),
-            Arguments.of("ABc", false),
-            Arguments.of("AB中", false),
-            Arguments.of("A1", false),
-            Arguments.of("", true)
-        );
-    }
-
-    @ParameterizedTest
-    @MethodSource("allLowerCaseCases")
-    public void testAllLowerCase(CharSequence str, boolean expected) {
-        assertEquals(expected, StringKit.allLowerCase(str));
-    }
-
-    private static Stream<Arguments> allLowerCaseCases() {
-        return Stream.of(
-            Arguments.of("abc", true),
-            Arguments.of("ABc", false),
-            Arguments.of("ab中", false),
-            Arguments.of("a1", false),
-            Arguments.of("", true)
-        );
+            predicateCases(StringKit::allUpperCase,
+                Arguments.of("ABC", true), Arguments.of("ABc", false), Arguments.of("AB中", false),
+                Arguments.of("A1", false), Arguments.of("", true)),
+            predicateCases(StringKit::allLowerCase,
+                Arguments.of("abc", true), Arguments.of("ABc", false), Arguments.of("ab中", false),
+                Arguments.of("a1", false), Arguments.of("", true))
+        ).flatMap(Function.identity());
     }
 
     @ParameterizedTest

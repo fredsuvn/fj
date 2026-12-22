@@ -138,8 +138,11 @@ public class IOImplsTest {
     @Test
     public void testNewInputStreamInvalidLength() throws Exception {
         RandomAccessFile raf = new FakeFile(new byte[0]);
-        raf.close();
-        assertThrows(IllegalArgumentException.class, () -> IOKit.wrapInputStream(raf, -1));
+        try {
+            assertThrows(IllegalArgumentException.class, () -> IOKit.wrapInputStream(raf, -1));
+        } finally {
+            raf.close();
+        }
     }
 
     @Test
@@ -814,8 +817,11 @@ public class IOImplsTest {
     @Test
     public void testNewOutputStreamInvalidLength() throws Exception {
         RandomAccessFile raf = new FakeFile(new byte[0]);
-        raf.close();
-        assertThrows(IllegalArgumentException.class, () -> IOKit.wrapOutputStream(raf, -1));
+        try {
+            assertThrows(IllegalArgumentException.class, () -> IOKit.wrapOutputStream(raf, -1));
+        } finally {
+            raf.close();
+        }
     }
 
     @Test

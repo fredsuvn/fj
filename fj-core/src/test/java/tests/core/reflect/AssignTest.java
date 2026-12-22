@@ -51,11 +51,11 @@ public class AssignTest {
     @Test
     public <T> void testSpecials() {
         assertFalse(TypeKit.isAssignable(TypeKit.otherType(), String.class));
-        assertFalse(TypeKit.isAssignable(String.class, TypeTest.errorParameterizedType()));
-        assertFalse(TypeKit.isAssignable(TypeTest.errorParameterizedType(), new TypeRef<List<String>>() {}.type()));
-        assertFalse(TypeKit.isAssignable(new TypeRef<List<String>>() {}.type(), TypeTest.errorParameterizedType()));
+        assertFalse(TypeKit.isAssignable(String.class, TypeFixtures.errorParameterizedType()));
+        assertFalse(TypeKit.isAssignable(TypeFixtures.errorParameterizedType(), new TypeRef<List<String>>() {}.type()));
+        assertFalse(TypeKit.isAssignable(new TypeRef<List<String>>() {}.type(), TypeFixtures.errorParameterizedType()));
         assertFalse(TypeKit.isAssignable(String.class, TypeKit.otherType()));
-        assertFalse(TypeKit.isAssignable(TypeTest.errorParameterizedType(), TypeKit.otherType()));
+        assertFalse(TypeKit.isAssignable(TypeFixtures.errorParameterizedType(), TypeKit.otherType()));
         assertFalse(TypeKit.isAssignable(new TypeRef<T>() {}.type(), TypeKit.otherType()));
         assertFalse(TypeKit.isAssignable(TypeKit.wildcardChar(), TypeKit.otherType()));
         assertFalse(TypeKit.isAssignable(new TypeRef<T[]>() {}.type(), TypeKit.otherType()));

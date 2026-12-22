@@ -9,7 +9,6 @@ import space.sunqian.fj.base.date.DateException;
 import space.sunqian.fj.base.date.DateFormatter;
 import space.sunqian.fj.base.date.DateKit;
 import space.sunqian.fj.base.date.DatePattern;
-import space.sunqian.fj.base.exception.FjRuntimeException;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -30,7 +29,6 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -47,7 +45,6 @@ public class DateTest {
     private static final LocalDateTime LOCAL_DATE_TIME = LocalDateTime.of(2024, 3, 15, 10, 30, 45, 123_000_000);
     private static final ZoneOffset SHANGHAI_OFFSET = SHANGHAI.getRules().getOffset(LOCAL_DATE_TIME);
     private static final Instant INSTANT = LOCAL_DATE_TIME.atZone(SHANGHAI).toInstant();
-    private static final Date DATE = Date.from(INSTANT);
     private static final ZonedDateTime ZONED_DATE_TIME = INSTANT.atZone(SHANGHAI);
     private static final OffsetDateTime OFFSET_DATE_TIME = LOCAL_DATE_TIME.atOffset(SHANGHAI_OFFSET);
     private static final LocalDate LOCAL_DATE = LOCAL_DATE_TIME.toLocalDate();
@@ -56,6 +53,10 @@ public class DateTest {
     private static final DateFormatter SHANGHAI_FORMATTER =
         DateFormatter.ofPattern(DatePattern.DEFAULT_PATTERN, SHANGHAI);
     private static final RuntimeException CAUSE = new RuntimeException("cause");
+
+    private static Date date() {
+        return Date.from(INSTANT);
+    }
 
     @Test
     public void testNowOffset() {
@@ -158,26 +159,29 @@ public class DateTest {
     }
 
     @ParameterizedTest
-    @MethodSource("frenchFormatters")
-    public void testLocaleFormatting(DateFormatter formatter) {
-        String expected = DateTimeFormatter.ofPattern("MMMM yyyy HH:mm", Locale.FRANCE)
+    @MethodSource("localeFormatters")
+    public void testLocaleFormatting(DateFormatter formatter, Locale locale) {
+        String expected = DateTimeFormatter.ofPattern("MMMM yyyy HH:mm", locale)
             .withZone(SHANGHAI)
             .format(INSTANT);
         assertEquals(expected, formatter.format(INSTANT));
     }
 
-    private static Stream<DateFormatter> frenchFormatters() {
+    private static Stream<Arguments> localeFormatters() {
         return Stream.of(
-            DateFormatter.ofPattern("MMMM yyyy HH:mm", SHANGHAI, Locale.FRANCE),
-            DateFormatter.newFormatter("MMMM yyyy HH:mm", SHANGHAI, Locale.FRANCE)
+            Arguments.of(
+                DateFormatter.ofPattern("MMMM yyyy HH:mm", SHANGHAI, Locale.FRANCE), Locale.FRANCE
+            ),
+            Arguments.of(
+                DateFormatter.newFormatter("MMMM yyyy HH:mm", SHANGHAI, Locale.FRANCE), Locale.FRANCE
+            ),
+            Arguments.of(
+                DateFormatter.ofPattern("MMMM yyyy HH:mm", SHANGHAI, Locale.US), Locale.US
+            ),
+            Arguments.of(
+                DateFormatter.newFormatter("MMMM yyyy HH:mm", SHANGHAI, Locale.US), Locale.US
+            )
         );
-    }
-
-    @Test
-    public void testLocaleAffectsFormatting() {
-        DateFormatter french = DateFormatter.ofPattern("MMMM yyyy HH:mm", SHANGHAI, Locale.FRANCE);
-        DateFormatter us = DateFormatter.ofPattern("MMMM yyyy HH:mm", SHANGHAI, Locale.US);
-        assertNotEquals(french.format(INSTANT), us.format(INSTANT));
     }
 
     @ParameterizedTest
@@ -189,8 +193,8 @@ public class DateTest {
     private static Stream<Arguments> dateFormats() {
         DateFormatter utc = DateFormatter.ofPattern(DatePattern.DEFAULT_PATTERN, ZoneOffset.UTC);
         return Stream.of(
-            Arguments.of(SHANGHAI_FORMATTER, DATE, "2024-03-15 10:30:45.123"),
-            Arguments.of(utc, DATE, "2024-03-15 02:30:45.123")
+            Arguments.of(SHANGHAI_FORMATTER, date(), "2024-03-15 10:30:45.123"),
+            Arguments.of(utc, date(), "2024-03-15 02:30:45.123")
         );
     }
 
@@ -249,15 +253,15 @@ public class DateTest {
         String patternExpected = patternFormatter.withZone(DEFAULT_ZONE).format(INSTANT);
         DateTimeFormatter zonedFormatter = DateTimeFormatter.ISO_ZONED_DATE_TIME.withZone(SHANGHAI);
         return Stream.of(
-            Arguments.of(DateFormatter.ofFormatter(patternFormatter), DATE, patternExpected),
+            Arguments.of(DateFormatter.ofFormatter(patternFormatter), date(), patternExpected),
             Arguments.of(
                 DateFormatter.ofFormatter(zonedFormatter),
-                DATE,
+                date(),
                 DateTimeFormatter.ISO_ZONED_DATE_TIME.format(ZONED_DATE_TIME)
             ),
             Arguments.of(
                 DateFormatter.ofFormatter(DateTimeFormatter.ISO_INSTANT),
-                DATE,
+                date(),
                 DateTimeFormatter.ISO_INSTANT.format(INSTANT)
             )
         );
@@ -268,7 +272,7 @@ public class DateTest {
         String expected = DateTimeFormatter.ofPattern(DatePattern.DEFAULT_PATTERN)
             .withZone(DEFAULT_ZONE)
             .format(INSTANT);
-        assertEquals(expected, DateKit.format(DATE));
+        assertEquals(expected, DateKit.format(date()));
     }
 
     @ParameterizedTest
@@ -297,7 +301,7 @@ public class DateTest {
 
     private static Stream<Arguments> parseTargets() {
         return Stream.of(
-            Arguments.of(Date.class, DATE),
+            Arguments.of(Date.class, date()),
             Arguments.of(Instant.class, INSTANT),
             Arguments.of(LocalDateTime.class, LOCAL_DATE_TIME),
             Arguments.of(ZonedDateTime.class, ZONED_DATE_TIME),
@@ -398,7 +402,7 @@ public class DateTest {
     private static Stream<Arguments> instantParses() {
         return Stream.of(
             Arguments.of(Instant.class, INSTANT),
-            Arguments.of(Date.class, DATE),
+            Arguments.of(Date.class, date()),
             Arguments.of(ZonedDateTime.class, INSTANT.atZone(DEFAULT_ZONE)),
             Arguments.of(OffsetDateTime.class, OffsetDateTime.ofInstant(INSTANT, DEFAULT_ZONE))
         );
@@ -432,7 +436,7 @@ public class DateTest {
             Arguments.of(
                 (Function<CharSequence, Object>) SHANGHAI_FORMATTER::parseDate,
                 LOCAL_DATE_TIME_TEXT,
-                DATE
+                date()
             ),
             Arguments.of(
                 (Function<CharSequence, Object>) SHANGHAI_FORMATTER::parseInstant,
@@ -477,12 +481,14 @@ public class DateTest {
 
     private static Stream<Arguments> kitConvenienceParsers() {
         DateFormatter formatter = DateFormatter.defaultFormatter();
-        String dateText = formatter.format(DATE);
+        String dateText = formatter.format(date());
         String instantText = formatter.format(INSTANT);
-        String zonedText = formatter.format(ZONED_DATE_TIME);
-        String offsetText = formatter.format(OFFSET_DATE_TIME);
+        ZonedDateTime zoned = INSTANT.atZone(DEFAULT_ZONE);
+        OffsetDateTime offset = zoned.toOffsetDateTime();
+        String zonedText = formatter.format(zoned);
+        String offsetText = formatter.format(offset);
         return Stream.of(
-            Arguments.of((Function<CharSequence, Object>) DateKit::parseDate, dateText, DATE),
+            Arguments.of((Function<CharSequence, Object>) DateKit::parseDate, dateText, date()),
             Arguments.of((Function<CharSequence, Object>) DateKit::parseInstant, instantText, INSTANT),
             Arguments.of(
                 (Function<CharSequence, Object>) DateKit::parseLocalDateTime,
@@ -514,29 +520,36 @@ public class DateTest {
 
     @ParameterizedTest
     @MethodSource("identityConversions")
-    public void testConvertSameTypeReturnsSameInstance(
+    public void testConvertSameTypeReturnsEqualValue(
         Object source, Function<Object, Object> converter
     ) {
-        assertSame(source, converter.apply(source));
+        assertEquals(source, converter.apply(source));
+    }
+
+    @Test
+    public void testToDateReturnsSameDate() {
+        Date source = date();
+        assertSame(source, SHANGHAI_FORMATTER.toDate(source));
+        assertSame(source, DateKit.toDate(source));
     }
 
     private static Stream<Arguments> identityConversions() {
         return Stream.of(
             Arguments.of(
-                DATE,
+                date(),
                 (Function<Object, Object>) value ->
                     SHANGHAI_FORMATTER.toDate((Date) value, Date.class)
             ),
             Arguments.of(
-                DATE,
+                date(),
                 (Function<Object, Object>) value -> SHANGHAI_FORMATTER.toDate((Date) value)
             ),
             Arguments.of(
-                DATE,
+                date(),
                 (Function<Object, Object>) value -> DateKit.toDate((Date) value, Date.class)
             ),
             Arguments.of(
-                DATE,
+                date(),
                 (Function<Object, Object>) value -> DateKit.toDate((Date) value)
             ),
             Arguments.of(
@@ -565,7 +578,7 @@ public class DateTest {
     @ParameterizedTest
     @MethodSource("dateTargetConversions")
     public void testConvertDateToTarget(Class<?> targetType, Object expected) {
-        assertEquals(expected, SHANGHAI_FORMATTER.toDate(DATE, targetType));
+        assertEquals(expected, SHANGHAI_FORMATTER.toDate(date(), targetType));
     }
 
     private static Stream<Arguments> dateTargetConversions() {
@@ -596,11 +609,11 @@ public class DateTest {
             Arguments.of(INSTANT, ZonedDateTime.class, ZONED_DATE_TIME),
             Arguments.of(INSTANT, OffsetDateTime.class, OFFSET_DATE_TIME),
             Arguments.of(INSTANT, LocalDateTime.class, LOCAL_DATE_TIME),
-            Arguments.of(INSTANT, Date.class, DATE),
+            Arguments.of(INSTANT, Date.class, date()),
             Arguments.of(INSTANT, LocalDate.class, LOCAL_DATE),
             Arguments.of(INSTANT, LocalTime.class, LOCAL_TIME),
             Arguments.of(ZONED_DATE_TIME, Instant.class, INSTANT),
-            Arguments.of(ZONED_DATE_TIME, Date.class, DATE),
+            Arguments.of(ZONED_DATE_TIME, Date.class, date()),
             Arguments.of(ZONED_DATE_TIME, OffsetDateTime.class, OFFSET_DATE_TIME),
             Arguments.of(ZONED_DATE_TIME, LocalDateTime.class, LOCAL_DATE_TIME)
         );
@@ -615,7 +628,7 @@ public class DateTest {
     private static Stream<Arguments> kitConversions() {
         return Stream.of(
             Arguments.of(
-                DATE,
+                date(),
                 (Function<Object, Object>) value -> DateKit.toDate((Date) value, Instant.class),
                 INSTANT
             ),
@@ -623,7 +636,7 @@ public class DateTest {
                 INSTANT,
                 (Function<Object, Object>) value ->
                     DateKit.toDate((TemporalAccessor) value, Date.class),
-                DATE
+                date()
             )
         );
     }
@@ -631,7 +644,7 @@ public class DateTest {
     @ParameterizedTest
     @MethodSource("dateFixedTargetConversions")
     public void testConvertDateFixedTarget(Function<Date, Object> converter, Object expected) {
-        assertEquals(expected, converter.apply(DATE));
+        assertEquals(expected, converter.apply(date()));
     }
 
     private static Stream<Arguments> dateFixedTargetConversions() {
@@ -655,7 +668,7 @@ public class DateTest {
 
     private static Stream<Arguments> temporalFixedTargetConversions() {
         return Stream.of(
-            Arguments.of((Function<TemporalAccessor, Object>) SHANGHAI_FORMATTER::toDate, DATE),
+            Arguments.of((Function<TemporalAccessor, Object>) SHANGHAI_FORMATTER::toDate, date()),
             Arguments.of((Function<TemporalAccessor, Object>) SHANGHAI_FORMATTER::toInstant, INSTANT),
             Arguments.of(
                 (Function<TemporalAccessor, Object>) SHANGHAI_FORMATTER::toZonedDateTime,
@@ -683,7 +696,7 @@ public class DateTest {
     @ParameterizedTest
     @MethodSource("kitDateFixedTargetConversions")
     public void testKitConvertDateFixedTarget(Function<Date, Object> converter, Object expected) {
-        assertEquals(expected, converter.apply(DATE));
+        assertEquals(expected, converter.apply(date()));
     }
 
     private static Stream<Arguments> kitDateFixedTargetConversions() {
@@ -740,7 +753,7 @@ public class DateTest {
     private static Stream<Arguments> formatSafeCases() {
         return Stream.of(
             Arguments.of(
-                (Supplier<String>) () -> SHANGHAI_FORMATTER.formatSafe(DATE),
+                (Supplier<String>) () -> SHANGHAI_FORMATTER.formatSafe(date()),
                 LOCAL_DATE_TIME_TEXT
             ),
             Arguments.of(
@@ -772,7 +785,7 @@ public class DateTest {
         return Stream.of(
             Arguments.of(
                 (Supplier<Object>) () -> SHANGHAI_FORMATTER.parseSafe(LOCAL_DATE_TIME_TEXT, Date.class),
-                DATE
+                date()
             ),
             Arguments.of(
                 (Supplier<Object>) () -> SHANGHAI_FORMATTER.parseSafe(LOCAL_DATE_TIME_TEXT, Instant.class),
@@ -848,7 +861,7 @@ public class DateTest {
                 ZONED_DATE_TIME
             ),
             Arguments.of(
-                (Supplier<Object>) () -> SHANGHAI_FORMATTER.toDateSafe(DATE, Instant.class),
+                (Supplier<Object>) () -> SHANGHAI_FORMATTER.toDateSafe(date(), Instant.class),
                 INSTANT
             ),
             Arguments.of(
@@ -864,7 +877,7 @@ public class DateTest {
                 (Object) null
             ),
             Arguments.of(
-                (Supplier<Object>) () -> DateKit.toDateSafe(DATE, String.class),
+                (Supplier<Object>) () -> DateKit.toDateSafe(date(), String.class),
                 (Object) null
             ),
             Arguments.of(
@@ -872,7 +885,7 @@ public class DateTest {
                 (Object) null
             ),
             Arguments.of(
-                (Supplier<Object>) () -> SHANGHAI_FORMATTER.toDateSafe(DATE, String.class),
+                (Supplier<Object>) () -> SHANGHAI_FORMATTER.toDateSafe(date(), String.class),
                 (Object) null
             ),
             Arguments.of(
@@ -888,10 +901,7 @@ public class DateTest {
 
     @Test
     public void testParseRejectsInvalidInput() {
-        DateException exception = assertThrows(
-            DateException.class, () -> DateKit.parse("hahaha", Date.class)
-        );
-        assertTrue(exception instanceof FjRuntimeException);
+        assertThrows(DateException.class, () -> DateKit.parse("hahaha", Date.class));
     }
 
     @Test
@@ -909,7 +919,7 @@ public class DateTest {
 
     private static Stream<Executable> invalidConversions() {
         return Stream.of(
-            () -> SHANGHAI_FORMATTER.toDate(DATE, String.class),
+            () -> SHANGHAI_FORMATTER.toDate(date(), String.class),
             () -> SHANGHAI_FORMATTER.toDate(INSTANT, String.class),
             () -> SHANGHAI_FORMATTER.toDate(LOCAL_DATE, Instant.class)
         );

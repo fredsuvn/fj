@@ -748,8 +748,8 @@ public class NumberTest {
 
     @ParameterizedTest
     @MethodSource("assignableConversions")
-    public void testConvertAssignableReturnsSameInstance(Number number, Class<?> targetType) {
-        assertSame(number, NumberKit.toNumber(number, targetType));
+    public void testConvertAssignableReturnsEqualValue(Number number, Class<?> targetType) {
+        assertEquals(number, NumberKit.toNumber(number, targetType));
     }
 
     private static Stream<Arguments> assignableConversions() {

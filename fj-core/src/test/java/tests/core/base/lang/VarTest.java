@@ -11,6 +11,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -61,12 +62,13 @@ public class VarTest {
 
     @ParameterizedTest
     @MethodSource("lazyValues")
-    public void testLazyValCachesResult(String expected) {
+    public void testLazyValCachesResult(Boolean threadSafe, String expected) {
         AtomicInteger calls = new AtomicInteger();
-        Val<String> lazy = Val.ofLazy(() -> {
+        Supplier<String> supplier = () -> {
             calls.incrementAndGet();
             return expected;
-        });
+        };
+        Val<String> lazy = threadSafe == null ? Val.ofLazy(supplier) : Val.ofLazy(supplier, threadSafe);
         assertEquals(0, calls.get());
         assertEquals(expected, lazy.get());
         assertEquals(expected, lazy.get());
@@ -74,10 +76,10 @@ public class VarTest {
     }
 
     private static Stream<Arguments> lazyValues() {
-        return Stream.of(
-            Arguments.of("lazy"),
-            Arguments.of((Object) null)
-        );
+        return Stream.of(null, false, true).flatMap(threadSafe -> Stream.of(
+            Arguments.of(threadSafe, "lazy"),
+            Arguments.of(threadSafe, null)
+        ));
     }
 
     @Test
@@ -113,47 +115,25 @@ public class VarTest {
         assertEquals(1, calls.get());
     }
 
-    @Test
-    public void testLazyValNotThreadSafe() {
-        Val<String> lazy = Val.ofLazy(() -> "lazy", false);
-        assertEquals("lazy", lazy.get());
-        assertEquals("lazy", lazy.get());
-    }
-
-    @Test
-    public void testLazyValFailure() {
+    @ParameterizedTest
+    @MethodSource("lazyFailureModes")
+    public void testLazyValFailure(Boolean threadSafe) {
         AtomicInteger calls = new AtomicInteger();
-        Val<String> lazy = Val.ofLazy(() -> {
+        Supplier<String> supplier = () -> {
             if (calls.getAndIncrement() == 0) {
                 throw new IllegalStateException("boom");
             }
             return "ok";
-        });
+        };
+        Val<String> lazy = threadSafe == null ? Val.ofLazy(supplier) : Val.ofLazy(supplier, threadSafe);
         IllegalStateException error = assertThrows(IllegalStateException.class, lazy::get);
         assertEquals("boom", error.getMessage());
         assertEquals("ok", lazy.get());
         assertEquals(2, calls.get());
     }
 
-    @ParameterizedTest
-    @MethodSource("threadSafeLazyValues")
-    public void testThreadSafeLazyValCachesResult(String expected) {
-        AtomicInteger calls = new AtomicInteger();
-        Val<String> lazy = Val.ofLazy(() -> {
-            calls.incrementAndGet();
-            return expected;
-        }, true);
-        assertEquals(0, calls.get());
-        assertEquals(expected, lazy.get());
-        assertEquals(expected, lazy.get());
-        assertEquals(1, calls.get());
-    }
-
-    private static Stream<Arguments> threadSafeLazyValues() {
-        return Stream.of(
-            Arguments.of("safe"),
-            Arguments.of((Object) null)
-        );
+    private static Stream<Boolean> lazyFailureModes() {
+        return Stream.of(null, false, true);
     }
 
     @Test
@@ -190,21 +170,6 @@ public class VarTest {
         assertTrue(done.await(1, TimeUnit.SECONDS));
         assertEquals("shared", value.get());
         assertEquals(1, calls.get());
-    }
-
-    @Test
-    public void testThreadSafeLazyValFailure() {
-        AtomicInteger calls = new AtomicInteger();
-        Val<String> lazy = Val.ofLazy(() -> {
-            if (calls.getAndIncrement() == 0) {
-                throw new IllegalStateException("boom");
-            }
-            return "ok";
-        }, true);
-        IllegalStateException error = assertThrows(IllegalStateException.class, lazy::get);
-        assertEquals("boom", error.getMessage());
-        assertEquals("ok", lazy.get());
-        assertEquals(2, calls.get());
     }
 
     @Test

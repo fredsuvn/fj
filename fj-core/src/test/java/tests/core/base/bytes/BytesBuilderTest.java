@@ -249,7 +249,9 @@ public class BytesBuilderTest {
             // default charset
             Arguments.of(text.getBytes(StandardCharsets.UTF_8), (Charset) null, expected),
             // specified charset
-            Arguments.of(text.getBytes(StandardCharsets.UTF_16BE), StandardCharsets.UTF_16BE, expected)
+            Arguments.of(text.getBytes(StandardCharsets.UTF_16BE), StandardCharsets.UTF_16BE, expected),
+            // malformed input is replaced
+            Arguments.of(new byte[]{(byte) 0xFF}, StandardCharsets.UTF_8, new char[]{'\uFFFD'})
         );
     }
 

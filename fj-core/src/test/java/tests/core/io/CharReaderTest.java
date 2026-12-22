@@ -916,7 +916,8 @@ public class CharReaderTest {
         CHAR_SEQUENCE(false, true) {
             @Override
             ShareSetup create(char[] data, boolean limited, int limit) {
-                CharReader reader = CharReader.from(CharBuffer.wrap(data));
+                CharSequence sequence = CharBuffer.wrap(data);
+                CharReader reader = CharReader.from(sequence);
                 if (limited) {
                     reader = reader.limited(limit);
                 }

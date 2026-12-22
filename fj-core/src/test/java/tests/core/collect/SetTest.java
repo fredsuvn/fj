@@ -43,6 +43,10 @@ public class SetTest {
         assertEquals(expectedOrder, new ArrayList<>(set));
         assertEquals(new LinkedHashSet<>(expectedOrder), set);
         assertThrows(UnsupportedOperationException.class, set::clear);
+        if (elements.length > 0) {
+            elements[0] = "changed";
+            assertEquals(expectedOrder, new ArrayList<>(set));
+        }
     }
 
     @ParameterizedTest

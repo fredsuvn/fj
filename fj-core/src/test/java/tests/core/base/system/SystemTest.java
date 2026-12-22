@@ -45,32 +45,31 @@ public class SystemTest {
 
     @Test
     public void testGetProperties() {
-        {
-            // the returned map equals the current system properties
-            assertEquals(System.getProperties(), SystemKit.getProperties());
-        }
-        {
-            // the returned map is unmodifiable
-            assertThrows(
-                UnsupportedOperationException.class,
-                () -> SystemKit.getProperties().put("system.test.key", "value")
-            );
-        }
-        {
-            // the returned map is a snapshot isolated from later property changes
-            String key = "fj.test.snapshot.key";
-            String previous = System.getProperty(key);
-            try {
+        assertEquals(System.getProperties(), SystemKit.getProperties());
+    }
+
+    @Test
+    public void testGetPropertiesIsUnmodifiable() {
+        assertThrows(
+            UnsupportedOperationException.class,
+            () -> SystemKit.getProperties().put("system.test.key", "value")
+        );
+    }
+
+    @Test
+    public void testGetPropertiesIsSnapshot() {
+        String key = "fj.test.snapshot.key";
+        String previous = System.getProperty(key);
+        try {
+            System.clearProperty(key);
+            Map<String, String> snapshot = SystemKit.getProperties();
+            System.setProperty(key, "value");
+            assertNull(snapshot.get(key));
+        } finally {
+            if (previous == null) {
                 System.clearProperty(key);
-                Map<String, String> snapshot = SystemKit.getProperties();
-                System.setProperty(key, "value");
-                assertNull(snapshot.get(key));
-            } finally {
-                if (previous == null) {
-                    System.clearProperty(key);
-                } else {
-                    System.setProperty(key, previous);
-                }
+            } else {
+                System.setProperty(key, previous);
             }
         }
     }

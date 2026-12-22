@@ -14,8 +14,9 @@ import space.sunqian.fj.asm.Type;
 import space.sunqian.fj.base.exception.UnknownPrimitiveTypeException;
 import space.sunqian.fj.base.system.JvmException;
 import space.sunqian.fj.base.system.JvmKit;
+import space.sunqian.fj.base.system.SystemKeys;
 import space.sunqian.fj.reflect.TypeKit;
-import tests.core.reflect.TypeTest;
+import tests.core.reflect.TypeFixtures;
 
 import java.io.Serializable;
 import java.lang.reflect.Constructor;
@@ -31,7 +32,6 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static internal.test.FjTester.invokeThrows;
-import static internal.test.FjTester.printFor;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -49,12 +49,17 @@ public class JvmTest {
 
     @Test
     public void testJvmDescription() {
-        printFor("JVM description", JvmKit.jvmDescription());
+        assertEquals(
+            System.getProperty(SystemKeys.JAVA_VM_NAME)
+                + ":" + System.getProperty(SystemKeys.JAVA_VM_VERSION)
+                + ":" + System.getProperty(SystemKeys.JAVA_VERSION),
+            JvmKit.jvmDescription()
+        );
     }
 
     @Test
     public void testCurrentJavaMajorVersion() {
-        printFor("JDK major version", JvmKit.javaMajorVersion());
+        assertTrue(JvmKit.javaMajorVersion() >= 8);
     }
 
     @ParameterizedTest
@@ -380,10 +385,8 @@ public class JvmTest {
     private static Stream<Arguments> constructorSignatures() {
         return constructorDescriptors().map(arguments -> {
             Constructor<?> constructor = (Constructor<?>) arguments.get()[0];
-            return Arguments.of(
-                constructor,
-                DS_PARSER.constructorSignature(JvmKit.toDescriptor(constructor))
-            );
+            String descriptor = (String) arguments.get()[1];
+            return Arguments.of(constructor, DS_PARSER.constructorSignature(descriptor));
         });
     }
 
@@ -402,7 +405,7 @@ public class JvmTest {
         return Stream.of(
             Arguments.of(
                 declaredMethod(JvmKit.class, "toRawClass", ParameterizedType.class),
-                TypeTest.errorParameterizedType()
+                TypeFixtures.errorParameterizedType()
             ),
             Arguments.of(
                 declaredMethod(JvmKit.class, "toRawClass", GenericArrayType.class),

@@ -326,7 +326,9 @@ public class CharsBuilderTest {
             // default charset
             Arguments.of(text, (Charset) null, text.getBytes(StandardCharsets.UTF_8)),
             // specified charset
-            Arguments.of(text, StandardCharsets.UTF_16BE, text.getBytes(StandardCharsets.UTF_16BE))
+            Arguments.of(text, StandardCharsets.UTF_16BE, text.getBytes(StandardCharsets.UTF_16BE)),
+            // unmappable characters are replaced
+            Arguments.of("中", StandardCharsets.ISO_8859_1, new byte[]{'?'})
         );
     }
 

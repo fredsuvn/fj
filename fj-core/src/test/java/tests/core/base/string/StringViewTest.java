@@ -17,7 +17,10 @@ public class StringViewTest {
     private static final String FULL_STRING = "0123456789";
     private static final StringView MULTI_VIEW = StringView.of("012", "345", "678", "9");
     private static final StringView BOUNDS_VIEW = StringView.of("012", "345");
-    private static final StringView ARRAY_VIEW = StringView.of("012345".toCharArray());
+
+    private static StringView arrayView() {
+        return StringView.of("012345".toCharArray());
+    }
 
     @ParameterizedTest
     @MethodSource("views")
@@ -62,17 +65,9 @@ public class StringViewTest {
     @ParameterizedTest
     @MethodSource("emptyViews")
     public void testEmptyView(StringView view) {
-        {
-            // empty content
-            assertEquals(0, view.length());
-            assertEquals("", view.toString());
-            assertEquals("", view.subSequence(0, 0).toString());
-        }
-        {
-            // out-of-bounds access is rejected
-            assertThrows(IndexOutOfBoundsException.class, () -> view.charAt(0));
-            assertThrows(IndexOutOfBoundsException.class, () -> view.subSequence(0, 1));
-        }
+        assertEquals(0, view.length());
+        assertEquals("", view.toString());
+        assertEquals("", view.subSequence(0, 0).toString());
     }
 
     private static Stream<StringView> emptyViews() {
@@ -91,11 +86,14 @@ public class StringViewTest {
     }
 
     private static Stream<Arguments> outOfBoundsChars() {
-        return Stream.of(
-            Arguments.of(BOUNDS_VIEW, -1),
-            Arguments.of(BOUNDS_VIEW, 6),
-            Arguments.of(ARRAY_VIEW, -1),
-            Arguments.of(ARRAY_VIEW, 6)
+        return Stream.concat(
+            Stream.of(
+                Arguments.of(BOUNDS_VIEW, -1),
+                Arguments.of(BOUNDS_VIEW, 6),
+                Arguments.of(arrayView(), -1),
+                Arguments.of(arrayView(), 6)
+            ),
+            emptyViews().map(view -> Arguments.of(view, 0))
         );
     }
 
@@ -106,15 +104,26 @@ public class StringViewTest {
     }
 
     private static Stream<Arguments> outOfBoundsSubSequences() {
-        return Stream.of(
-            Arguments.of(BOUNDS_VIEW, -1, 5),
-            Arguments.of(BOUNDS_VIEW, 0, 7),
-            Arguments.of(BOUNDS_VIEW, 4, 3),
-            Arguments.of(BOUNDS_VIEW, 7, 7),
-            Arguments.of(ARRAY_VIEW, -1, 2),
-            Arguments.of(ARRAY_VIEW, 0, 7),
-            Arguments.of(ARRAY_VIEW, 3, 2)
+        return Stream.concat(
+            Stream.of(
+                Arguments.of(BOUNDS_VIEW, -1, 5),
+                Arguments.of(BOUNDS_VIEW, 0, 7),
+                Arguments.of(BOUNDS_VIEW, 4, 3),
+                Arguments.of(BOUNDS_VIEW, 7, 7),
+                Arguments.of(arrayView(), -1, 2),
+                Arguments.of(arrayView(), 0, 7),
+                Arguments.of(arrayView(), 3, 2)
+            ),
+            emptyViews().map(view -> Arguments.of(view, 0, 1))
         );
+    }
+
+    @Test
+    public void testArrayViewRejectsInvalidBounds() {
+        char[] chars = "012345".toCharArray();
+        assertThrows(IndexOutOfBoundsException.class, () -> StringView.of(chars, -1, 2));
+        assertThrows(IndexOutOfBoundsException.class, () -> StringView.of(chars, 0, 7));
+        assertThrows(IndexOutOfBoundsException.class, () -> StringView.of(chars, 4, 3));
     }
 
     @Test

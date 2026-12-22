@@ -54,6 +54,23 @@ public class SliceTest {
     }
 
     @Test
+    public void testSliceLengthOverflow() {
+        Slice<String> slice = new Slice<String>() {
+
+            @Override
+            public @Nonnull String source() {
+                return "abcdef";
+            }
+
+            @Override
+            public @Nonnull Range range() {
+                return Range.of(Integer.MIN_VALUE, Integer.MAX_VALUE);
+            }
+        };
+        assertEquals(-1, slice.length());
+    }
+
+    @Test
     public void testLSlice() {
         {
             // source is the original object

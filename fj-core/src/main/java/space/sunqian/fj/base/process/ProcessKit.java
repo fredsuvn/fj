@@ -19,7 +19,7 @@ public final class ProcessKit {
      * To pass an argument containing whitespace or quotes, use {@link #start(String...)} with the executable and each
      * argument as separate elements rather than this overload.
      *
-     * @param command the command string, with arguments separated by whitespace
+     * @param command the command string, with arguments separated by whitespace; must not be empty
      * @return the started process
      * @throws IORuntimeException if an error occurs while starting the process
      * @see #start(String...)
@@ -34,7 +34,7 @@ public final class ProcessKit {
      * The first element is the executable and each remaining element is passed as one argument without further
      * tokenization or quote processing.
      *
-     * @param command the executable followed by its arguments
+     * @param command the executable followed by its arguments; must not be empty
      * @return the started process
      * @throws IORuntimeException if an error occurs while starting the process
      */

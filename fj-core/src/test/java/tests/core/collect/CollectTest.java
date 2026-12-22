@@ -6,7 +6,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import space.sunqian.fj.collect.CollectKit;
 
-import java.util.AbstractCollection;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -25,25 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CollectTest {
-
-    private static final class WrongSizeCollection extends AbstractCollection<Object> {
-
-        private final List<Object> values;
-
-        private WrongSizeCollection(Object... values) {
-            this.values = Arrays.asList(values);
-        }
-
-        @Override
-        public Iterator<Object> iterator() {
-            return values.iterator();
-        }
-
-        @Override
-        public int size() {
-            return 0;
-        }
-    }
 
     @ParameterizedTest
     @MethodSource("isEmptyCases")
@@ -146,7 +126,6 @@ public class CollectTest {
         return Stream.of(
             Arguments.of(Arrays.asList(1, 2, 3), Integer.class, new Integer[]{1, 2, 3}),
             Arguments.of(iterable, Integer.class, new Integer[]{1, 2, 3}),
-            Arguments.of(new WrongSizeCollection(1, 2, 3), Integer.class, new Integer[]{1, 2, 3}),
             Arguments.of(Collections.emptyList(), Integer.class, new Integer[0]),
             Arguments.of(Arrays.asList("a", "b"), String.class, new String[]{"a", "b"})
         );

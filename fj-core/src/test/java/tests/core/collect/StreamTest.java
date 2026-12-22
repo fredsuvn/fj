@@ -38,18 +38,10 @@ public class StreamTest {
 
     @ParameterizedTest
     @MethodSource("supplierCases")
-    public void testSupplier(
-        Supplier<Object> supplier, Object expected1, Object expected2, Object expected3
-    ) {
-        assertEquals(expected1, supplier.get());
-        assertEquals(expected2, supplier.get());
-        assertEquals(expected3, supplier.get());
-        assertThrows(NoSuchElementException.class, supplier::get);
-    }
-
-    @ParameterizedTest
-    @MethodSource("emptySupplierCases")
-    public void testSupplierEmpty(Supplier<Object> supplier) {
+    public void testSupplier(Supplier<Object> supplier, Object[] expected) {
+        for (Object value : expected) {
+            assertEquals(value, supplier.get());
+        }
         assertThrows(NoSuchElementException.class, supplier::get);
     }
 
@@ -77,24 +69,19 @@ public class StreamTest {
         IntSupplier intSupplier = StreamKit.toSupplier(IntStream.of(1, 2, 3));
         LongSupplier longSupplier = StreamKit.toSupplier(LongStream.of(1, 2, 3));
         DoubleSupplier doubleSupplier = StreamKit.toSupplier(DoubleStream.of(1, 2, 3));
+        Supplier<String> emptyObjectSupplier = StreamKit.toSupplier(Stream.<String>empty());
+        IntSupplier emptyIntSupplier = StreamKit.toSupplier(IntStream.empty());
+        LongSupplier emptyLongSupplier = StreamKit.toSupplier(LongStream.empty());
+        DoubleSupplier emptyDoubleSupplier = StreamKit.toSupplier(DoubleStream.empty());
         return Stream.of(
-            Arguments.of((Supplier<Object>) objectSupplier::get, "1", "2", "3"),
-            Arguments.of((Supplier<Object>) () -> intSupplier.getAsInt(), 1, 2, 3),
-            Arguments.of((Supplier<Object>) () -> longSupplier.getAsLong(), 1L, 2L, 3L),
-            Arguments.of((Supplier<Object>) () -> doubleSupplier.getAsDouble(), 1.0, 2.0, 3.0)
-        );
-    }
-
-    private static Stream<Supplier<Object>> emptySupplierCases() {
-        Supplier<String> objectSupplier = StreamKit.toSupplier(Stream.<String>empty());
-        IntSupplier intSupplier = StreamKit.toSupplier(IntStream.empty());
-        LongSupplier longSupplier = StreamKit.toSupplier(LongStream.empty());
-        DoubleSupplier doubleSupplier = StreamKit.toSupplier(DoubleStream.empty());
-        return Stream.of(
-            (Supplier<Object>) objectSupplier::get,
-            (Supplier<Object>) () -> intSupplier.getAsInt(),
-            (Supplier<Object>) () -> longSupplier.getAsLong(),
-            (Supplier<Object>) () -> doubleSupplier.getAsDouble()
+            Arguments.of((Supplier<Object>) objectSupplier::get, new Object[]{"1", "2", "3"}),
+            Arguments.of((Supplier<Object>) () -> intSupplier.getAsInt(), new Object[]{1, 2, 3}),
+            Arguments.of((Supplier<Object>) () -> longSupplier.getAsLong(), new Object[]{1L, 2L, 3L}),
+            Arguments.of((Supplier<Object>) () -> doubleSupplier.getAsDouble(), new Object[]{1.0, 2.0, 3.0}),
+            Arguments.of((Supplier<Object>) emptyObjectSupplier::get, new Object[0]),
+            Arguments.of((Supplier<Object>) () -> emptyIntSupplier.getAsInt(), new Object[0]),
+            Arguments.of((Supplier<Object>) () -> emptyLongSupplier.getAsLong(), new Object[0]),
+            Arguments.of((Supplier<Object>) () -> emptyDoubleSupplier.getAsDouble(), new Object[0])
         );
     }
 }
