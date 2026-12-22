@@ -118,6 +118,7 @@ publication without a happens-before edge.
 
 ```java
 // defect: count is incremented without synchronization or volatile.
+@ThreadSafe
 public final class Counter {
 
     private int count;
@@ -130,7 +131,9 @@ public final class Counter {
 
 ### 2.7 Resources
 
-Every stream, channel, connection and process is released on the success path and on the failure path.
+Every stream, channel, connection and process owned by the code under review is released on the success path and on the
+failure path. If ownership is transferred to the caller, the contract states that transfer; the resource is released if
+the operation fails before the transfer.
 
 ```java
 // defect: an exception before close() leaks the stream.
@@ -157,8 +160,9 @@ public void save(@Nonnull List<@Nonnull String> rows) throws IOException {
 
 ### 2.9 Duplication and leftovers
 
-The same logic written twice, a class that has grown into a subsystem of its own, and code that is dead or left over
-from an earlier name are defects of the change.
+Logic that expresses one contract and must change in lockstep must not be duplicated. Merely similar code that can
+evolve independently is not, by itself, a defect. A class that has grown into a subsystem of its own, and code that is
+dead or left over from an earlier name, are defects of the change.
 
 ```java
 // defect: dead code kept as a comment.
@@ -186,7 +190,7 @@ public void testFormat() {
 // defect: only the special case the implementation accepts is tested, so a wrong result elsewhere passes.
 @Test
 public void testJoin() {
-    assertEquals("", TextKit.join(List.of()));
+    assertEquals("", TextKit.join(Collections.emptyList()));
 }
 ```
 
@@ -198,9 +202,12 @@ Every finding has one of three levels. A documentation defect is graded by wheth
 contract is a blocker, a stale package or project document is a should-fix, a wording problem is a nit. A defect is
 graded by its level alone, whether the change introduced it or it already existed in the touched file.
 
+An unresolved defect remains recorded and is reported again in later reviews until it is fixed. When to fix it, and in
+which round, is decided as needed rather than prescribed by these rules.
+
 ```text
 Blocker     The Javadoc promises closing; the code never closes the stream
-Should-fix  The same validation is written twice
+Should-fix  Two copies of one range-invariant validation must be kept in sync
 Nit         "recieve" in a comment
 ```
 
@@ -211,7 +218,7 @@ the suggested fix. The basis is the standard that is violated or the failure the
 
 ```text
 F1 | Foo.java:42    | Javadoc promises closing; the stream is never closed | CODE_RULES | Blocker    | Close the stream, or fix the Javadoc
-F2 | FooBack.java:17 | The same range check is written twice              | CODE_RULES | Should-fix | Extract one helper
+F2 | FooBack.java:17 | Two copies of one range-invariant check must change in lockstep | CODE_RULES | Should-fix | Extract one helper
 ```
 
 ### 3.3 No forced findings

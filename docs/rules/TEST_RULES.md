@@ -34,12 +34,11 @@ public class FooTest {
 }
 ```
 
-### 1.2 One behavior per test
+### 1.2 Divide tests by behavior and scenario
 
-Normally one test method verifies one behavior. A method that covers unrelated behaviors is split into one method per
-behavior; a different behavior gets its own test method even when it is equally simple. Several inputs for the same
-behavior go to a `@ParameterizedTest`, with the input and the expected result (or the predicate to check) passed as
-parameters.
+Tests are divided by the behavior or scenario they verify. A test method fully verifies one cohesive behavior or
+scenario; a different behavior or scenario belongs in a different test. Several inputs for the same behavior may be
+organized as parameterized tests.
 
 ```java
 @ParameterizedTest
@@ -109,7 +108,7 @@ public class FooTest {
         Foo copy = source.copy();
         {
             // the copy has the same name as the source
-            assertEquals(source.name(), copy.name());
+            assertEquals("value", copy.name());
         }
         {
             // the copy is independent of the source
@@ -174,12 +173,13 @@ assertThrows(NullPointerException.class, () -> Foo.of(null));
 ### 2.2 Shared fixtures and exceptions
 
 Data used by several tests — sample objects, expected values, converters, reflective `Method`, `Field` or
-`Constructor` objects — is held in `private static final` fields and initialized once. Handle exceptions as the test
-requires: `throws Exception`, `try/catch`, or `assertThrows`; a checked exception raised while initializing a static
-fixture is converted to `AssertionFailedError` with the cause kept.
+`Constructor` objects — is held in `private static final` fields and initialized once. A shared fixture must be
+immutable; create a fresh fixture for each test when the data is mutable. Handle exceptions as the test requires:
+`throws Exception`, `try/catch`, or `assertThrows`; a checked exception raised while initializing a static fixture is
+converted to `AssertionFailedError` with the cause kept.
 
 ```java
-private static final @Nonnull Foo SAMPLE = new Foo("foo");
+private static final @Nonnull String SAMPLE = "foo";
 
 private static final @Nonnull Method NAME;
 
@@ -201,8 +201,9 @@ public void testRejectsNull() {
 
 ### 2.3 Test data classes
 
-Test data classes use Lombok (`@Data` and friends). Data used by one module only is defined in the test file; data
-shared by several modules lives in `fj-tests/src/main/java/internal/data`.
+Test data classes use Lombok (`@Data` and friends). Data used by one test file only is defined in that file; data
+shared by several test classes in one module lives in an independent file in that module's test source set; data shared
+by several modules lives in `fj-tests/src/main/java/internal/data`.
 
 ```java
 @Data
@@ -224,10 +225,10 @@ nothing about the general behaviour and must be replaced.
 ```java
 // defect: only the empty input is tested because the implementation special-cases it;
 // joining a non-empty list is never checked
-assertEquals("", TextKit.join(List.of()));
+assertEquals("", TextKit.join(Collections.emptyList()));
 
 // the behaviour includes elements, so the join is verified with a non-empty list
-assertEquals("a,b", TextKit.join(List.of("a", "b")));
+assertEquals("a,b", TextKit.join(Arrays.asList("a", "b")));
 ```
 
 ### 3.2 Assertions that can fail
@@ -262,12 +263,15 @@ public class FooTestJ17 {
 ### 4.2 Coverage
 
 Coverage must be 100% for every metric in the coverage report, not just one of them, and is checked against the report
-rather than assumed. The reporting tool is not prescribed — currently JaCoCo — and the requirement is independent of
-it.
+rather than assumed. The requirement covers all project-owned code, including generated code such as
+Lombok-generated methods. The only permitted exclusions are imported code, such as the `fj-asm` module, and explicitly
+unfinished code, such as the SQL utilities. The reporting tool is not prescribed — currently JaCoCo — and the
+requirement is independent of it.
 
 A public member exists because a caller needs it, never to raise the coverage figure. A member without a real caller is
-deleted; a class that only holds constants is excluded from the coverage requirement rather than given a method that
-exists only to be covered.
+deleted. A class that only holds constants and has no executable code is outside coverage measurement, not an exclusion.
+If it contains executable code, such as a constructor, that code remains subject to the 100% requirement. No member may
+be added solely to raise the coverage figure.
 
 ### 4.3 Expected exceptions
 

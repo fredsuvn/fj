@@ -4,7 +4,10 @@ Rules for writing production code in this project.
 
 ## 1. Types, names and format
 
-The rules apply to all code, not only the public API. Non-public types and members may omit the contract description
+These rules govern project-owned code. Imported code, such as the `fj-asm` module, is not governed by these rules; it
+belongs to its originating library.
+
+The rules apply to all project-owned code, not only the public API. Non-public types and members may omit the contract description
 from public-facing Javadoc because they are not part of the documented API; all other requirements — naming, nullness,
 annotations, exceptions, formatting and concurrency — apply to them as they do to public code.
 
@@ -38,8 +41,9 @@ public final class FooKit {
 
 ### 1.3 Interfaces and implementations
 
-Expose an interface. When an interface `Xxx` has static factory methods that create implementations, put those
-implementations in a package-private `XxxBack` class as private implementation classes, and put non-public code
+When an abstraction needs polymorphic or replaceable implementations, expose an interface. When an interface `Xxx` has
+static factory methods that create implementations, put those implementations in a package-private `XxxBack` class as
+private implementation classes, and put non-public code
 that backs the interface in `XxxBack`. This placement is required because a Java 8 interface cannot contain private
 members or implementation classes; the `Back` suffix is used consistently for these interface-backing classes so
 they are easy to identify and manage. Static factory methods on the interface delegate directly to `XxxBack`; the
@@ -250,13 +254,14 @@ not a fixed suffix:
 ```text
 of(...)          the arguments are the parts the value is made of
 from(...)        the arguments are another representation, parsed or adapted
-as...(...)       the result is a view of an argument, without copying
-wrap(...)        same relation as as..., when the view is backed by an argument
+as...(...)       the argument is presented as the result, usually under another role or interface, without copying
+wrap(...)        the result is a wrapper around an argument and is backed by that argument
 new...(...)      the result is independent, owning its state or a resource
 empty()          the result is an empty container
-ofNull(...)      the value may be null; ofNulls(...) when several elements may be null
-default...()     the result is a shared default instance
-getInstance()    the result is a shared instance
+ofNull(...)      the result is non-null but holds or represents null
+ofNulls(...)     the result is non-null but holds or represents several null elements
+default...()     a default instance for that factory; different defaults may have different states
+getInstance()    a singleton instance; callers normally receive the same instance
 ```
 
 The list is a set of examples, not a closed vocabulary. When no relationship word is accurate, name the factory after
@@ -277,8 +282,9 @@ Foo.wrap(values);
 Foo.newFoo(true);
 ```
 
-A `toString` writes a value container as `[a, b]`, an interval or a slice as `[a, b)`, a key-value pair as `[k: v]`, and
-a result as `[v]` for a value or `[err: e]` for an error. The Javadoc of every `toString` states the exact format.
+A `toString` with a defined format contract writes a value container as `[a, b]`, an interval or a slice as `[a, b)`, a
+key-value pair as `[k: v]`, and a result as `[v]` for a value or `[err: e]` for an error. Its Javadoc states the exact
+format. A diagnostic `toString` without a stable format contract need not specify its exact output.
 
 ### 1.7 Versioned implementations
 
@@ -400,7 +406,7 @@ public interface Foo {
 }
 ```
 
-Static methods are stateless and therefore thread-safe; do not annotate them with `@ThreadSafe`.
+Static methods are stateless or effectively stateless by convention, so they need no `@ThreadSafe` annotation.
 
 ```java
 public static void run() {
@@ -409,8 +415,9 @@ public static void run() {
 
 ### 2.4 Internal API
 
-Mark API outside the public contract with `@Internal`: it may change or disappear without notice. A Javadoc sentence does
-not replace the annotation.
+Mark public or protected API outside the public contract with `@Internal`: it may change or disappear without notice. A
+Javadoc sentence does not replace the annotation. Package-private and private declarations need no `@Internal` because
+their visibility already marks them as implementation details.
 
 ```java
 @Internal
@@ -490,13 +497,13 @@ public static <K, V> @Nonnull Cache<K, V> backedBy(@Nonnull Map<K, V> map) {
 
 ### 2.7 SimpleLocker
 
-Library code above the low-level synchronization layer uses `SimpleLocker` for mutual exclusion and read/write
-protection. This includes business logic, services and public APIs. Do not scatter `synchronized`,
-`ReentrantLock`, `ReadWriteLock` or manual lock/unlock code through that code; use the capability-appropriate
-`SimpleLocker` operation instead.
+Higher-level library code, such as business logic, services and public APIs, should use `SimpleLocker` for mutual
+exclusion and read/write protection when its capabilities fit. Prefer the capability-appropriate `SimpleLocker`
+operation over scattering `synchronized`, `ReentrantLock`, `ReadWriteLock` or manual lock/unlock code through that
+code.
 
-Low-level synchronization code, such as `ThreadGate`, the implementations in `base.lock`, and other primitives that
-exist to build synchronization, may use JDK locks and monitors directly.
+Low-level code may use JDK locks and monitors directly. This includes `ThreadGate`, the implementations in `base.lock`,
+and other primitives that exist to build synchronization.
 
 ```java
 SimpleLocker locker = SimpleLocker.newReadWrite();
@@ -546,7 +553,8 @@ public static void fill(@Nonnull ByteBuffer buffer, byte @Nonnull [] data) {
 ```
 
 Passing a read-only buffer raises `ReadOnlyBufferException`, which is not listed because the writable precondition is
-documented instead.
+documented instead. Likewise, passing {@code null} to a {@code @Nonnull} parameter may raise
+{@link NullPointerException}; the method does not declare it because the caller has violated the nullness precondition.
 
 ## 4. Code style
 
@@ -605,9 +613,10 @@ public static void copy(
 
 ### 4.4 Group and segment code with comments
 
-A run of related statements that should not be extracted into a method goes into a `{ ... }` block labeled by a comment;
-a long method is split into phases separated by blank lines, each introduced by a one-line comment that states its intent
-rather than restating the code. The comment may be a line comment or a `/* ... */` block when one line is not enough.
+A run of related statements that should not be extracted into a method may go into a `{ ... }` block labeled by a comment
+when a separate scope or phase improves readability; it is not required for every statement group. A long method is
+split into phases separated by blank lines, each introduced by a one-line comment that states its intent rather than
+restating the code. The comment may be a line comment or a `/* ... */` block when one line is not enough.
 
 ```java
 public static List<Foo> merge(List<Foo> defaults, Foo... additional) {
