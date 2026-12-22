@@ -31,8 +31,7 @@ public interface HttpResp {
      *
      * @return the status code of the response
      */
-    @Nonnull
-    String statusCode();
+    int statusCode();
 
     /**
      * Returns the status text of the response, such as {@code OK}, {@code Not Found}, {@code Internal Server Error},
@@ -52,7 +51,8 @@ public interface HttpResp {
     Map<String, List<String>> headers();
 
     /**
-     * Returns the body of the response.
+     * Returns the body of the response. The caller owns the returned stream and should close it when no longer needed;
+     * closing the stream releases the underlying response resources.
      *
      * @return the body of the response
      */

@@ -4,25 +4,16 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.CheckKit;
-import space.sunqian.fj.base.exception.WrappedException;
-import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.net.NetException;
-import space.sunqian.fj.net.NetSelector;
 
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.net.SocketOption;
 import java.net.StandardSocketOptions;
-import java.nio.ByteBuffer;
 import java.nio.channels.DatagramChannel;
-import java.nio.channels.SelectionKey;
-import java.util.Collections;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ThreadFactory;
 
 /**
@@ -51,8 +42,8 @@ public class UdpServerBuilder {
     }
 
     /**
-     * Sets the main thread factory to create main thread. The main thread is responsible for accepting new client, and
-     * then the worker thread will take over the already connected clients.
+     * Sets the main thread factory to create the receive thread. The receive thread waits for datagrams and invokes
+     * {@link UdpServerHandler#channelRead(DatagramChannel, byte[], java.net.SocketAddress)} for each packet.
      * <p>
      * If the factory is not configured, the server will use {@link Thread#Thread(Runnable)}.
      *
@@ -125,125 +116,4 @@ public class UdpServerBuilder {
         );
     }
 
-    private static final class UdpServerImpl implements UdpServer, Runnable {
-
-        private final @Nonnull DatagramChannel server;
-        private final @Nonnull NetSelector mainSelector;
-        private final @Nonnull Thread mainThread;
-        private final @Nonnull UdpServerHandler handler;
-        private final @Nonnull InetSocketAddress localAddress;
-        private final @Nonnull ByteBuffer buffer;
-
-        private volatile boolean closed = false;
-
-        @SuppressWarnings("resource")
-        private UdpServerImpl(
-            @Nullable InetSocketAddress localAddress,
-            @Nonnull UdpServerHandler handler,
-            @Nullable ThreadFactory mainthreadFactory,
-            int maxPacketSize,
-            Map<SocketOption<?>, Object> socketOptions
-        ) throws Exception {
-            this.server = DatagramChannel.open();
-            this.mainSelector = NetSelector.open();
-            this.handler = handler;
-            this.mainThread = newThread(mainthreadFactory, this);
-            socketOptions.forEach((name, value) ->
-                Fj.uncheck(() -> server.setOption(Fj.as(name), value), NetException::new));
-            server.configureBlocking(false);
-            server.register(mainSelector.selector(), SelectionKey.OP_READ);
-            this.buffer = ByteBuffer.allocate(maxPacketSize);
-            server.bind(localAddress);
-            this.localAddress = (InetSocketAddress) server.getLocalAddress();
-            mainThread.start();
-        }
-
-        private @Nonnull Thread newThread(@Nullable ThreadFactory factory, @Nonnull Runnable runnable) {
-            return factory == null ? new Thread(runnable) : factory.newThread(runnable);
-        }
-
-        @Override
-        public void await() throws NetException {
-            Fj.uncheck(() -> {
-                mainThread.join();
-            }, NetException::new);
-        }
-
-        @Override
-        public synchronized void close() throws NetException {
-            if (closed) {
-                return;
-            }
-            Fj.uncheck(() -> {
-                    server.close();
-                    mainSelector.close();
-                    mainSelector.wakeup();
-                    mainThread.interrupt();
-                },
-                NetException::new
-            );
-            closed = true;
-        }
-
-        @Override
-        public @Nonnull InetSocketAddress localAddress() throws NetException {
-            return localAddress;
-        }
-
-        @Override
-        public @Nonnull List<@Nonnull Worker> workers() {
-            return Collections.emptyList();
-        }
-
-        @Override
-        public boolean isClosed() {
-            return closed;
-        }
-
-        @Override
-        public void run() {
-            while (!mainThread.isInterrupted()) {
-                doWork(() -> Fj.uncheck(this::doMainWork), closed);
-            }
-            Fj.uncheck(() -> {
-                server.close();
-                mainSelector.close();
-            }, NetException::new);
-        }
-
-        private void doMainWork() throws Exception {
-            mainSelector.select(0);
-            Set<SelectionKey> selectedKeys = mainSelector.selectedKeys();
-            Iterator<SelectionKey> keys = selectedKeys.iterator();
-            while (keys.hasNext()) {
-                SelectionKey key = keys.next();
-                keys.remove();
-                handleRead(key);
-                // key.cancel();
-            }
-        }
-
-        private void handleRead(SelectionKey key) throws Exception {
-            DatagramChannel channel = (DatagramChannel) key.channel();
-            buffer.clear();
-            SocketAddress address = channel.receive(buffer);
-            buffer.flip();
-            byte[] data = new byte[buffer.remaining()];
-            BufferKit.readTo(buffer, data);
-            UdpKit.channelRead(handler, channel, data, address);
-        }
-
-        private void doWork(Runnable work, boolean closed) {
-            if (closed) {
-                return;
-            }
-            try {
-                work.run();
-            } catch (WrappedException e) {
-                handler.exceptionCaught(null, e.getCause());
-            } catch (RuntimeException e) {
-                handler.exceptionCaught(null, e);
-            }
-        }
-    }
 }

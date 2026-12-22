@@ -11,7 +11,7 @@ import java.nio.channels.Channel;
  * @param <C> the type of the underlying channel
  * @author sunqian
  */
-public interface NetClient<A, C extends Channel> extends Cloneable {
+public interface NetClient<A, C extends Channel> {
 
     /**
      * Disconnects and closes this client.

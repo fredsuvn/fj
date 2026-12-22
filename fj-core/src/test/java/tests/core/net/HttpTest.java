@@ -156,7 +156,7 @@ public class HttpTest {
             .body("no-body")
             .build();
         HttpResp resp = HttpKit.request(req);
-        assertEquals("200", resp.statusCode());
+        assertEquals(200, resp.statusCode());
         assertEquals("OK", resp.statusText());
         checkRespHeaders(resp);
         assertNull(resp.bodyString());
@@ -169,7 +169,7 @@ public class HttpTest {
             .body("no-code")
             .build();
         HttpResp resp = HttpKit.request(req);
-        assertEquals("999", resp.statusCode());
+        assertEquals(999, resp.statusCode());
         assertEquals("Unknown", resp.statusText());
         checkRespHeaders(resp);
         assertEquals("hello, world2!", resp.bodyString());
@@ -182,7 +182,7 @@ public class HttpTest {
             .body("accepted")
             .build();
         HttpResp resp = HttpKit.request(req, null);
-        assertEquals("202", resp.statusCode());
+        assertEquals(202, resp.statusCode());
         assertEquals("Accepted", resp.statusText());
         checkRespHeaders(resp);
         assertEquals("hello, world2!", resp.bodyString());
@@ -411,7 +411,7 @@ public class HttpTest {
     }
 
     private void assertSuccessfulResponse(HttpResp resp, String expectedBody) {
-        assertEquals("200", resp.statusCode());
+        assertEquals(200, resp.statusCode());
         assertEquals("OK", resp.statusText());
         checkRespHeaders(resp);
         assertEquals(expectedBody, resp.bodyString());

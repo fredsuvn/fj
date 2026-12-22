@@ -1,7 +1,6 @@
 package space.sunqian.fj.net.http;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.io.IOKit;
 
@@ -71,38 +70,14 @@ enum HttpServiceImplByJ11 implements HttpService {
                 .timeout(req.timeout())
                 .build();
             HttpResponse<InputStream> response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream());
-            return new HttpResp() {
-
-                @Override
-                public @Nonnull String protocolVersion() {
-                    return VERSION_TEXTS.getOrDefault(response.version(), "Unknown");
-                }
-
-                @Override
-                public @Nonnull String statusCode() {
-                    return Integer.toString(response.statusCode());
-                }
-
-                @Override
-                public @Nonnull String statusText() {
-                    return STATUS_TEXTS.getOrDefault(response.statusCode(), "Unknown");
-                }
-
-                @Override
-                public @Nonnull Map<String, List<String>> headers() {
-                    return response.headers().map();
-                }
-
-                @Override
-                public @Nonnull InputStream body() {
-                    return Fj.nonnull(response.body(), IOKit.emptyInputStream());
-                }
-
-                @Override
-                public @Nullable String contentType() {
-                    return response.headers().firstValue("Content-Type").orElse(null);
-                }
-            };
+            return new HttpRespImpl(
+                VERSION_TEXTS.getOrDefault(response.version(), "Unknown"),
+                response.statusCode(),
+                STATUS_TEXTS.getOrDefault(response.statusCode(), "Unknown"),
+                response.headers().map(),
+                Fj.nonnull(response.body(), IOKit.emptyInputStream()),
+                response.headers().firstValue("Content-Type").orElse(null)
+            );
         }
 
         @SuppressWarnings("EnhancedSwitchMigration")

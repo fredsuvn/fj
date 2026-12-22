@@ -10,7 +10,7 @@ import java.util.List;
  * @param <A> the type of the address in the current network
  * @author sunqian
  */
-public interface NetServer<A> extends Cloneable {
+public interface NetServer<A> {
 
     /**
      * Blocks current thread until all threads of this server terminates, or interrupted via an
@@ -38,7 +38,7 @@ public interface NetServer<A> extends Cloneable {
     A localAddress();
 
     /**
-     * Returns all current workers of this server.
+     * Returns all current workers of this server. Protocols that do not use worker threads return an empty list.
      *
      * @return all current workers of this server
      */

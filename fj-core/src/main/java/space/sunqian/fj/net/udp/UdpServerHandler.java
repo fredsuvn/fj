@@ -23,7 +23,8 @@ public interface UdpServerHandler {
     }
 
     /**
-     * This method is invoked after the server receives a data packet.
+     * This method is invoked after the server receives a data packet. It runs on the server's receive thread, so a
+     * blocking implementation blocks further packet reception.
      *
      * @param channel the channel where the data is received
      * @param data    the array contains the received data

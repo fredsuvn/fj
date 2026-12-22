@@ -58,12 +58,13 @@ public interface NetSelector {
     }
 
     /**
-     * Returns the underlying {@link Selector} instance. This method always returns a valid {@link Selector} that is
-     * safe to use for channel registration and selection operations.
+     * Returns the underlying {@link Selector} instance for advanced low-level operations. This method always returns a
+     * valid {@link Selector} that is safe to use for channel registration and selection operations.
      * <p>
      * The returned {@link Selector} may be replaced internally if the implementation detects issues such as the epoll
-     * empty poll bug. Callers should cache the result of this method only for short periods and should call this method
-     * again if they need to ensure they have the current {@link Selector} instance.
+     * empty poll bug, including during {@link #select(long)} or an explicit {@link #rebuildSelector()}. A reference
+     * obtained before a replacement becomes stale and must not be reused. Callers must not retain the returned selector
+     * across operations; call this method again whenever the current selector is needed.
      *
      * @return the underlying {@link Selector} instance, never {@code null}
      */
@@ -130,6 +131,8 @@ public interface NetSelector {
      * registered channels to it.
      * <p>
      * This method should be invoked automatically by the implementation when the empty select thresholds are exceeded.
+     * Any {@link Selector} reference obtained from {@link #selector()} before this call becomes stale; call
+     * {@link #selector()} again to obtain the replacement.
      *
      * @throws NetException if an I/O error occurs
      */

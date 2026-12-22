@@ -1,7 +1,6 @@
 package space.sunqian.fj.net.http;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.math.MathKit;
 import space.sunqian.fj.io.IOKit;
@@ -67,38 +66,9 @@ enum HttpServiceImpl implements HttpService {
             String respContentType = connection.getContentType();
             InputStream errBody = connection.getErrorStream();
             InputStream respBody = errBody != null ? errBody : connection.getInputStream();
-            return new HttpResp() {
-
-                @Override
-                public @Nonnull String protocolVersion() {
-                    return protocol;
-                }
-
-                @Override
-                public @Nonnull String statusCode() {
-                    return Integer.toString(respCode);
-                }
-
-                @Override
-                public @Nonnull String statusText() {
-                    return respMsg;
-                }
-
-                @Override
-                public @Nonnull Map<String, List<String>> headers() {
-                    return respHeaders;
-                }
-
-                @Override
-                public @Nonnull InputStream body() {
-                    return respBody;
-                }
-
-                @Override
-                public @Nullable String contentType() {
-                    return respContentType;
-                }
-            };
+            return new HttpRespImpl(
+                protocol, respCode, respMsg, respHeaders, respBody, respContentType
+            );
         }
     }
 }

@@ -18,7 +18,7 @@ import java.nio.charset.Charset;
  *
  * @author sunqian
  */
-public interface UdpSender extends Cloneable {
+public interface UdpSender {
 
     /**
      * Returns a new UDP sender which disables broadcast. This method is equivalent to {@code newSender(false)}.

@@ -17,11 +17,11 @@ final class UdpSenderBack {
         return broadcast ? new BroadcastUdpSender() : new CommonUdpSender();
     }
 
-    private static class AbsUdpSender implements UdpSender {
+    private static class AbstractUdpSender implements UdpSender {
 
         protected final @Nonnull DatagramChannel channel;
 
-        private AbsUdpSender() throws Exception {
+        private AbstractUdpSender() throws Exception {
             this.channel = DatagramChannel.open();
             channel.configureBlocking(true);
         }
@@ -54,12 +54,12 @@ final class UdpSenderBack {
         }
     }
 
-    private static final class CommonUdpSender extends AbsUdpSender {
+    private static final class CommonUdpSender extends AbstractUdpSender {
         private CommonUdpSender() throws Exception {
         }
     }
 
-    private static final class BroadcastUdpSender extends AbsUdpSender {
+    private static final class BroadcastUdpSender extends AbstractUdpSender {
 
         private @Nonnull InetAddress broadcastIp;
 
