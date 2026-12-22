@@ -7,7 +7,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.FjRuntimeException;
 import space.sunqian.fj.base.logging.AbstractSimpleLogger;
 import space.sunqian.fj.base.logging.LazyLog;
@@ -264,8 +263,8 @@ public class LoggingTest {
 
         @Test
         public void testEmptyFrame() {
-            assertEquals(Fj.NULL_STRING, SimpleLogger.EMPTY_FRAME.getClassName());
-            assertEquals(Fj.NULL_STRING, SimpleLogger.EMPTY_FRAME.getMethodName());
+            assertEquals("null", SimpleLogger.EMPTY_FRAME.getClassName());
+            assertEquals("null", SimpleLogger.EMPTY_FRAME.getMethodName());
             assertNull(SimpleLogger.EMPTY_FRAME.getFileName());
             assertEquals(-1, SimpleLogger.EMPTY_FRAME.getLineNumber());
         }

@@ -12,7 +12,6 @@ import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
 import space.sunqian.fj.io.communicate.AbstractChannelContext;
 import space.sunqian.fj.io.communicate.ChannelContext;
-import space.sunqian.fj.net.NetException;
 import space.sunqian.fj.net.NetSelector;
 
 import java.io.IOException;
@@ -459,7 +458,7 @@ public class CommunicateTest {
             }
         };
         ByteIO byteIO = ByteIO.defaultIO();
-        NetSelector selector = NetSelector.open();
+        NetSelector selector = new TestNetSelector();
         try {
             AbstractChannelContext<ByteChannel> ctx = new AbstractChannelContext<ByteChannel>(partial) {
 
@@ -492,28 +491,28 @@ public class CommunicateTest {
         SocketChannel sink = pair[0];
         try {
             sink.configureBlocking(false);
-            NetSelector selector = NetSelector.open();
+            NetSelector selector = new TestNetSelector();
             try {
                 Object marker = new Object();
                 SelectionKey existing = preRegistered
                     ? sink.register(selector.selector(), SelectionKey.OP_READ, marker)
                     : null;
-                AbstractChannelContext<SocketChannel> ctx = new AbstractChannelContext<SocketChannel>(sink) {
+                AbstractChannelContext<ByteChannel> ctx =
+                    new AbstractChannelContext<ByteChannel>(new ZeroWriteSocketChannel(sink)) {
 
-                    @Override
-                    protected @Nonnull ByteIO byteIO() {
-                        return byteIO;
-                    }
+                        @Override
+                        protected @Nonnull ByteIO byteIO() {
+                            return byteIO;
+                        }
 
-                    @Override
-                    protected @Nonnull NetSelector selector() {
-                        return selector;
-                    }
-                };
+                        @Override
+                        protected @Nonnull NetSelector selector() {
+                            return selector;
+                        }
+                    };
                 if (!preRegistered) {
                     ctx.writeBytes(new byte[]{1});
                 }
-                fill(sink);
                 ctx.writeBytes(new byte[]{2});
                 SelectionKey key = sink.keyFor(selector.selector());
                 assertNotNull(key);
@@ -540,7 +539,7 @@ public class CommunicateTest {
         SocketChannel sink = pair[0];
         try {
             sink.configureBlocking(false);
-            NetSelector selector = NetSelector.open();
+            NetSelector selector = new TestNetSelector();
             try {
                 sink.register(selector.selector(), SelectionKey.OP_READ, new Object());
                 AbstractChannelContext<SocketChannel> ctx = new AbstractChannelContext<SocketChannel>(sink) {
@@ -573,7 +572,7 @@ public class CommunicateTest {
         SocketChannel sink = pair[0];
         try {
             sink.configureBlocking(false);
-            NetSelector selector = NetSelector.open();
+            NetSelector selector = new TestNetSelector();
             try {
                 SelectionKey key = sink.register(selector.selector(), SelectionKey.OP_READ, new Object());
                 key.interestOps(SelectionKey.OP_READ | SelectionKey.OP_WRITE);
@@ -650,13 +649,69 @@ public class CommunicateTest {
         }
     }
 
-    private static void fill(SocketChannel channel) throws IOException {
-        ByteBuffer buffer = ByteBuffer.allocate(64 * 1024);
-        while (true) {
-            buffer.clear();
-            if (channel.write(buffer) == 0) {
-                break;
-            }
+    private static final class ZeroWriteSocketChannel extends SelectableChannel
+        implements ByteChannel {
+
+        private final @Nonnull SocketChannel delegate;
+
+        private ZeroWriteSocketChannel(@Nonnull SocketChannel delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        protected void implCloseChannel() throws IOException {
+            delegate.close();
+        }
+
+        @Override
+        public int read(ByteBuffer dst) throws IOException {
+            return delegate.read(dst);
+        }
+
+        @Override
+        public int write(ByteBuffer src) {
+            return 0;
+        }
+
+        @Override
+        public SelectorProvider provider() {
+            return delegate.provider();
+        }
+
+        @Override
+        public Object blockingLock() {
+            return delegate.blockingLock();
+        }
+
+        @Override
+        public SelectableChannel configureBlocking(boolean block) throws IOException {
+            delegate.configureBlocking(block);
+            return this;
+        }
+
+        @Override
+        public SelectionKey register(Selector sel, int ops, Object att) throws ClosedChannelException {
+            return delegate.register(sel, ops, att);
+        }
+
+        @Override
+        public boolean isRegistered() {
+            return delegate.isRegistered();
+        }
+
+        @Override
+        public SelectionKey keyFor(Selector sel) {
+            return delegate.keyFor(sel);
+        }
+
+        @Override
+        public boolean isBlocking() {
+            return delegate.isBlocking();
+        }
+
+        @Override
+        public int validOps() {
+            return delegate.validOps();
         }
     }
 
@@ -719,48 +774,74 @@ public class CommunicateTest {
         }
     }
 
-    private static final class FailingCancelSelector implements NetSelector {
+    private static class TestNetSelector implements NetSelector {
 
-        private final @Nonnull NetSelector delegate = NetSelector.open();
+        private final @Nonnull Selector selector;
+
+        private TestNetSelector() {
+            try {
+                selector = Selector.open();
+            } catch (IOException e) {
+                throw new IORuntimeException(e);
+            }
+        }
 
         @Override
         public @Nonnull Selector selector() {
-            return delegate.selector();
+            return selector;
         }
 
         @Override
-        public int select(long timeout) throws NetException {
-            return delegate.select(timeout);
+        public int select(long timeout) {
+            try {
+                return selector.select(timeout);
+            } catch (IOException e) {
+                throw new IORuntimeException(e);
+            }
         }
 
         @Override
-        public @Nonnull Set<SelectionKey> selectedKeys() throws NetException {
-            return delegate.selectedKeys();
+        public @Nonnull Set<SelectionKey> selectedKeys() {
+            return selector.selectedKeys();
         }
 
         @Override
-        public @Nonnull Set<SelectionKey> keys() throws NetException {
-            return delegate.keys();
+        public @Nonnull Set<SelectionKey> keys() {
+            return selector.keys();
         }
 
         @Override
         public void wakeup() {
-            delegate.wakeup();
+            selector.wakeup();
         }
 
         @Override
-        public void close() throws NetException {
-            delegate.close();
+        public void close() {
+            try {
+                selector.close();
+            } catch (IOException e) {
+                throw new IORuntimeException(e);
+            }
         }
 
         @Override
-        public void cancel(@Nonnull SelectableChannel channel) throws NetException {
+        public void cancel(@Nonnull SelectableChannel channel) {
+            SelectionKey key = channel.keyFor(selector);
+            if (key != null) {
+                key.cancel();
+            }
+        }
+
+        @Override
+        public void rebuildSelector() {
+        }
+    }
+
+    private static final class FailingCancelSelector extends TestNetSelector {
+
+        @Override
+        public void cancel(@Nonnull SelectableChannel channel) {
             throw new IllegalStateException("cancel");
-        }
-
-        @Override
-        public void rebuildSelector() throws NetException {
-            delegate.rebuildSelector();
         }
     }
 

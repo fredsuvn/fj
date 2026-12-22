@@ -298,3 +298,11 @@ public void setUp() {
     foo = Foo.of("foo");
 }
 ```
+
+### 4.5 Acceptance scope and dependencies
+
+Acceptance tests for a package or module are isolated from project-owned code outside the acceptance scope. Use deterministic
+fakes or stubs for project dependencies that are not accepted yet; do not call their real implementations. A real dependency
+implementation may be used only when that dependency is already accepted or is included in the same acceptance scope.
+Imported libraries and the test framework are external dependencies, not project code under acceptance. Coverage of code
+outside the acceptance scope is not evidence for the current acceptance.

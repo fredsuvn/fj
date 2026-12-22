@@ -15,7 +15,6 @@ import space.sunqian.fj.base.exception.UnknownPrimitiveTypeException;
 import space.sunqian.fj.base.system.JvmException;
 import space.sunqian.fj.base.system.JvmKit;
 import space.sunqian.fj.base.system.SystemKeys;
-import space.sunqian.fj.reflect.TypeKit;
 import tests.core.reflect.TypeFixtures;
 
 import java.io.Serializable;
@@ -24,6 +23,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.WildcardType;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -258,7 +258,21 @@ public class JvmTest {
 
     @Test
     public void testToDescriptorRejectsUnknownType() {
-        assertThrows(JvmException.class, () -> JvmKit.toDescriptor(TypeKit.upperWildcard(String.class)));
+        assertThrows(JvmException.class, () -> JvmKit.toDescriptor(upperWildcard()));
+    }
+
+    private static WildcardType upperWildcard() {
+        return new WildcardType() {
+            @Override
+            public java.lang.reflect.Type[] getUpperBounds() {
+                return new java.lang.reflect.Type[]{String.class};
+            }
+
+            @Override
+            public java.lang.reflect.Type[] getLowerBounds() {
+                return new java.lang.reflect.Type[0];
+            }
+        };
     }
 
     @Test
@@ -392,7 +406,12 @@ public class JvmTest {
 
     @Test
     public void testToSignatureRejectsUnknownType() {
-        assertThrows(JvmException.class, () -> JvmKit.toSignature(TypeKit.otherType()));
+        assertThrows(JvmException.class, () -> JvmKit.toSignature(otherType()));
+    }
+
+    private static java.lang.reflect.Type otherType() {
+        return new java.lang.reflect.Type() {
+        };
     }
 
     @ParameterizedTest
@@ -409,7 +428,7 @@ public class JvmTest {
             ),
             Arguments.of(
                 declaredMethod(JvmKit.class, "toRawClass", GenericArrayType.class),
-                TypeKit.arrayType(TypeKit.otherType())
+                genericArrayOfOtherType()
             )
         );
     }
@@ -505,6 +524,15 @@ public class JvmTest {
         } catch (NoSuchMethodException e) {
             throw new AssertionFailedError(e.getMessage(), e);
         }
+    }
+
+    private static GenericArrayType genericArrayOfOtherType() {
+        return new GenericArrayType() {
+            @Override
+            public java.lang.reflect.Type getGenericComponentType() {
+                return otherType();
+            }
+        };
     }
 
     private static String asmInternalName(Class<?> cls) {

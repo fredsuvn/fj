@@ -6,7 +6,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import space.sunqian.fj.collect.SetGenerator;
 import space.sunqian.fj.collect.SetKit;
-import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Type;
 import java.util.AbstractSet;
@@ -162,7 +161,7 @@ public class SetTest {
     }
 
     private static Stream<Arguments> supportedSetTypes() {
-        Type hashSetType = new TypeRef<HashSet<String>>() {}.type();
+        Type hashSetType = CollectTypeFixtures.parameterizedType(HashSet.class);
         return Stream.of(
             Arguments.of(Iterable.class, HashSet.class),
             Arguments.of(Collection.class, HashSet.class),

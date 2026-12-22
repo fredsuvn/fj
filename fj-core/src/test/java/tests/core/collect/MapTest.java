@@ -6,7 +6,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import space.sunqian.fj.collect.MapGenerator;
 import space.sunqian.fj.collect.MapKit;
-import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Type;
 import java.util.AbstractMap;
@@ -314,7 +313,7 @@ public class MapTest {
     }
 
     private static Stream<Arguments> supportedMapTypes() {
-        Type hashMapType = new TypeRef<HashMap<String, String>>() {}.type();
+        Type hashMapType = CollectTypeFixtures.parameterizedType(HashMap.class);
         return Stream.of(
             Arguments.of(Map.class, HashMap.class),
             Arguments.of(AbstractMap.class, HashMap.class),

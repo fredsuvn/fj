@@ -6,7 +6,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import space.sunqian.fj.collect.ListGenerator;
 import space.sunqian.fj.collect.ListKit;
-import space.sunqian.fj.reflect.TypeRef;
 
 import java.io.Serializable;
 import java.lang.reflect.Type;
@@ -269,7 +268,7 @@ public class ListTest {
     }
 
     private static Stream<Arguments> supportedListTypes() {
-        Type arrayListType = new TypeRef<ArrayList<String>>() {}.type();
+        Type arrayListType = CollectTypeFixtures.parameterizedType(ArrayList.class);
         return Stream.of(
             Arguments.of(Iterable.class, ArrayList.class),
             Arguments.of(Collection.class, ArrayList.class),

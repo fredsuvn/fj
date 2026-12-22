@@ -9,12 +9,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.base.exception.UnknownTypeException;
 import space.sunqian.fj.base.system.JvmKit;
-import space.sunqian.fj.object.bean.handlers.RecordMetaHandler;
 
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -57,26 +55,24 @@ public class FjLoaderTestJ17 {
         );
     }
 
-    @Test
-    public void testRecordMetaHandlerGetInstance() {
-        assertSame(RecordMetaHandler.getInstance(), RecordMetaHandler.getInstance());
-    }
-
     @ParameterizedTest
-    @MethodSource("recordHandlerLoads")
-    public void testTryLoadClassForRecordHandler(int minimumJdkVersion, Class<?> expected) {
+    @MethodSource("loadTargets")
+    public void testTryLoadClassByMinimumJdkVersion(int minimumJdkVersion, Class<?> expected) {
         assertEquals(
             expected,
-            FjLoader.tryLoadClass(RecordMetaHandler.class.getName(), minimumJdkVersion)
+            FjLoader.tryLoadClass(LoadTarget.class.getName(), minimumJdkVersion)
         );
     }
 
-    private static Stream<Arguments> recordHandlerLoads() {
+    private static Stream<Arguments> loadTargets() {
         return Stream.of(
-            Arguments.of(16, RecordMetaHandler.class),
-            Arguments.of(17, RecordMetaHandler.class),
+            Arguments.of(16, LoadTarget.class),
+            Arguments.of(17, LoadTarget.class),
             Arguments.of(JvmKit.javaMajorVersion() + 1, (Class<?>) null)
         );
+    }
+
+    private static final class LoadTarget {
     }
 
     private interface PickService {

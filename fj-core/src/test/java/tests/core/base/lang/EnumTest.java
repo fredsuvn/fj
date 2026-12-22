@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.lang.EnumKit;
 
 import java.util.stream.Stream;
@@ -35,7 +34,12 @@ public class EnumTest {
 
     @Test
     public void testFindEnumByNameWithNonEnumType() {
-        assertNull(EnumKit.findEnum(Fj.as(String.class), "A"));
+        assertNull(EnumKit.findEnum(nonEnumType(), "A"));
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Class<Sample> nonEnumType() {
+        return (Class) String.class;
     }
 
     @ParameterizedTest
@@ -67,7 +71,7 @@ public class EnumTest {
 
     @Test
     public void testFindEnumByIndexWithNonEnumType() {
-        assertNull(EnumKit.findEnum(Fj.as(String.class), 0));
+        assertNull(EnumKit.findEnum(nonEnumType(), 0));
     }
 
     enum Sample {
