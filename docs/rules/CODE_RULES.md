@@ -42,13 +42,14 @@ public final class FooKit {
 ### 1.3 Interfaces and implementations
 
 When an abstraction needs polymorphic or replaceable implementations, expose an interface. When an interface `Xxx` has
-static factory methods that create implementations, put those implementations in a package-private `XxxBack` class as
-private implementation classes, and put non-public code
-that backs the interface in `XxxBack`. This placement is required because a Java 8 interface cannot contain private
-members or implementation classes; the `Back` suffix is used consistently for these interface-backing classes so
-they are easy to identify and manage. Static factory methods on the interface delegate directly to `XxxBack`; the
-interface carries no creation logic of its own. A very simple implementation, such as a method reference or a single
-lambda expression, may be returned directly from the factory without a `XxxBack` class.
+static factory methods that create implementations, the standard placement is a package-private `XxxBack` class with
+private implementation classes, also holding non-public code that backs the interface. This placement keeps
+implementation classes out of the public interface, because a Java 8 interface cannot contain private members or
+implementation classes; the `Back` suffix is used consistently for these interface-backing classes so they are easy
+to identify and manage. Static factory methods on the interface delegate directly to `XxxBack`; the interface carries
+no creation logic of its own. A very simple implementation, such as a method reference or a single lambda expression,
+may be returned directly from the factory without a `XxxBack` class. Other package-private placement is acceptable when
+it keeps implementation details out of the public API.
 
 An interface that is implemented by other classes does not require a `XxxBack` class; those classes implement the
 interface directly. `XxxBack` is only the backing implementation of an interface's own factories and non-public
@@ -208,7 +209,8 @@ public interface Reader {
 
 A method that searches, computes or creates names the action with a verb: `findByName`, `merge`, `of`. A noun is
 reserved for an accessor that reads a stored property without noticeable cost, such as a record component or
-`name()`.
+`name()`. Conventional JDK-style methods such as `size()`, `iterator()`, `stream()`, `hashCode()` and `toString()`,
+and methods returning lightweight views whose cost is expected from the API, are exempt from this preference.
 
 ```java
 // preferred: the element is searched in the collection
@@ -677,8 +679,10 @@ public void copyTo(@Nonnull Path source, @Nonnull Path target) {
 
 ### 5.2 Document every public and protected member
 
-Every public and protected member has Javadoc; only the depth varies. An obvious method needs one sentence, a
-non-obvious contract needs all the details.
+Every public and protected member has Javadoc, either written directly or inherited from an overridden declaration;
+only the depth varies. An obvious method needs one sentence, a non-obvious contract needs all the details. An
+overriding method whose contract is unchanged may rely on the inherited Javadoc or use `{@inheritDoc}` instead of
+repeating the description.
 
 ```java
 /**
