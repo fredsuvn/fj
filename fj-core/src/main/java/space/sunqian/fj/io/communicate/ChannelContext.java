@@ -1,6 +1,7 @@
 package space.sunqian.fj.io.communicate;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.RuntimeCloseable;
 
@@ -34,16 +35,17 @@ public interface ChannelContext<C extends ByteChannel> extends
 
     /**
      * Attaches the given attachment to this context. The given attachment object is bound to this context for its
-     * remaining lifetime. This method can be invoked multiple times to update the attachment.
+     * remaining lifetime. This method can be invoked multiple times to update the attachment. Passing {@code null}
+     * clears the attachment.
      *
-     * @param attachment the given attachment to be attached
+     * @param attachment the given attachment to be attached, or {@code null} to clear it
      */
-    void attach(Object attachment);
+    void attach(@Nullable Object attachment);
 
     /**
      * Returns the attachment of this context. The attachment is bound to this context by {@link #attach(Object)}.
      *
-     * @return the attachment of this context
+     * @return the attachment of this context, or {@code null} if no attachment is set
      */
-    Object attachment();
+    @Nullable Object attachment();
 }

@@ -432,7 +432,7 @@ final class NameFormatterBack {
 
     @Immutable
     @ThreadSafe
-    enum SimpleAppender implements NameFormatter.Appender {
+    private enum SimpleAppender implements NameFormatter.Appender {
 
         INST;
 
@@ -446,7 +446,7 @@ final class NameFormatterBack {
 
     @Immutable
     @ThreadSafe
-    enum LowerAppender implements NameFormatter.Appender {
+    private enum LowerAppender implements NameFormatter.Appender {
 
         INST;
 
@@ -462,7 +462,7 @@ final class NameFormatterBack {
 
     @Immutable
     @ThreadSafe
-    enum UpperAppender implements NameFormatter.Appender {
+    private enum UpperAppender implements NameFormatter.Appender {
 
         INST;
 

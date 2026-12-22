@@ -7,7 +7,7 @@ import java.io.InputStream;
 
 /**
  * This class simplifies the implementation of {@link InputStream#read(byte[])} and
- * {@link InputStream#read(byte[], int, int)}. Both methods validate the bounds and then delegate to
+ * {@link InputStream#read(byte[], int, int)}. The range overload validates the bounds, and both methods delegate to
  * {@link #doRead(byte[], int, int)}, so an implementation of {@link #doRead(byte[], int, int)} does not need to
  * validate the passed bounds again.
  *

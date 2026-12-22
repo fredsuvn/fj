@@ -7,7 +7,7 @@ import java.io.OutputStream;
 
 /**
  * This class simplifies the implementation of {@link OutputStream#write(byte[])} and
- * {@link OutputStream#write(byte[], int, int)}. Both methods validate the bounds and then delegate to
+ * {@link OutputStream#write(byte[], int, int)}. The range overload validates the bounds, and both methods delegate to
  * {@link #doWrite(byte[], int, int)}, so an implementation of {@link #doWrite(byte[], int, int)} does not need to
  * validate the passed bounds again.
  *

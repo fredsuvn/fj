@@ -79,7 +79,7 @@ final class ByteProcessorBack implements ByteProcessor {
     @Override
     public long processTo(byte @Nonnull [] dst) throws IORuntimeException {
         try {
-            OutputStream out = IOKit.newOutputStream(dst);
+            OutputStream out = IOKit.wrapOutputStream(dst);
             if (transformers == null) {
                 ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
                 return reader.readTo(out);
@@ -94,7 +94,7 @@ final class ByteProcessorBack implements ByteProcessor {
 
     @Override
     public long processTo(byte @Nonnull [] dst, int off) throws IndexOutOfBoundsException, IORuntimeException {
-        OutputStream out = IOKit.newOutputStream(dst, off, dst.length - off);
+        OutputStream out = IOKit.wrapOutputStream(dst, off, dst.length - off);
         try {
             if (transformers == null) {
                 ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
@@ -111,7 +111,7 @@ final class ByteProcessorBack implements ByteProcessor {
     @Override
     public long processTo(@Nonnull ByteBuffer dst) throws IORuntimeException {
         try {
-            OutputStream out = IOKit.newOutputStream(dst);
+            OutputStream out = IOKit.wrapOutputStream(dst);
             if (transformers == null) {
                 ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
                 return reader.readTo(out);

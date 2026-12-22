@@ -523,6 +523,55 @@ public class IOTest {
         assertDoesNotThrow(x::close);
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 0})
+    public void testReadToChannelBufferRestoresLimitWhenNoData(int readResult) {
+        ReadableByteChannel channel = new ReadableByteChannel() {
+
+            @Override
+            public int read(ByteBuffer dst) {
+                return readResult;
+            }
+
+            @Override
+            public boolean isOpen() {
+                return true;
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        ByteBuffer dst = ByteBuffer.allocate(10);
+        assertEquals(readResult, IOKit.readTo(channel, dst, 5));
+        assertEquals(10, dst.limit());
+        assertEquals(0, dst.position());
+    }
+
+    @Test
+    public void testReadToChannelBufferRestoresLimitOnError() {
+        ReadableByteChannel channel = new ReadableByteChannel() {
+
+            @Override
+            public int read(ByteBuffer dst) throws IOException {
+                throw new IOException("test");
+            }
+
+            @Override
+            public boolean isOpen() {
+                return true;
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        ByteBuffer dst = ByteBuffer.allocate(10);
+        assertThrows(IORuntimeException.class, () -> IOKit.readTo(channel, dst, 5));
+        assertEquals(10, dst.limit());
+        assertEquals(0, dst.position());
+    }
+
     @Test
     public void testByteIOWriteBytesToStream() throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -932,8 +981,8 @@ public class IOTest {
 
     private static Stream<Executable> charWriterOverflowArgs() {
         return Stream.of(
-            () -> IOKit.newWriter(CharBuffer.allocate(1)).write("ab"),
-            () -> IOKit.newWriter(CharBuffer.allocate(1)).write(new char[]{'a', 'b'})
+            () -> IOKit.wrapWriter(CharBuffer.allocate(1)).write("ab"),
+            () -> IOKit.wrapWriter(CharBuffer.allocate(1)).write(new char[]{'a', 'b'})
         );
     }
 

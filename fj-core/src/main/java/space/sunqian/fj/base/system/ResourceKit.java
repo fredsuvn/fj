@@ -1,5 +1,6 @@
 package space.sunqian.fj.base.system;
 
+import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
@@ -37,10 +38,12 @@ public final class ResourceKit {
      * given path to start with "/".
      *
      * @param path the given resource path
-     * @return all resource URLs of the given resource path, which may be empty if not found
+     * @return an immutable set of all resource URLs of the given resource path, which may be empty if not found
      * @throws IORuntimeException if the classpath resources cannot be enumerated
      */
-    public static @Nonnull Set<@Nonnull URL> findResources(@Nonnull String path) throws IORuntimeException {
+    public static @Nonnull @Immutable Set<@Nonnull URL> findResources(
+        @Nonnull String path
+    ) throws IORuntimeException {
         ClassLoader classLoader = ClassLoader.getSystemClassLoader();
         Enumeration<URL> urls = Fj.uncheck(() -> classLoader.getResources(path), IORuntimeException::new);
         return SetKit.toSet(() -> CollectKit.asIterator(urls));
@@ -51,7 +54,8 @@ public final class ResourceKit {
      * the given path to start with "/".
      *
      * @param path the given resource path
-     * @return the resource stream of the given resource path, or {@code null} if not found
+     * @return the resource stream of the given resource path, or {@code null} if not found; the caller is responsible
+     * for closing the returned stream
      */
     public static @Nullable InputStream findStream(@Nonnull String path) {
         ClassLoader classLoader = ClassLoader.getSystemClassLoader();

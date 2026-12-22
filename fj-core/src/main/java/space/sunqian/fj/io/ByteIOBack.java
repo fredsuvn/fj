@@ -1,6 +1,7 @@
 package space.sunqian.fj.io;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.ThreadSafe;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -22,6 +23,7 @@ final class ByteIOBack {
         return bufferSize == DefaultIO.DEFAULT_BUFFER_SIZE ? DefaultIO.DEFAULT : new SizedByteIO(bufferSize);
     }
 
+    @ThreadSafe
     private static final class SizedByteIO implements ByteIO {
 
         private final int bufferSize;

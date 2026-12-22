@@ -29,7 +29,7 @@ public final class CodingKit {
      * @param value  the value to add
      * @return the composed value
      */
-    public static Object ifAdd(@Nullable @OutParam Object target, @Nullable Object value) {
+    public static @Nullable Object ifAdd(@Nullable @OutParam Object target, @Nullable Object value) {
         if (target == null) {
             return value;
         }
@@ -59,7 +59,9 @@ public final class CodingKit {
      * @param <T>               the component type of the collection
      * @return the result of the merger
      */
-    public static <T> T ifMerge(@Nullable Object valueOrCollection, @Nonnull Function<Collection<T>, T> merger) {
+    public static <T> T ifMerge(
+        @Nullable Object valueOrCollection, @Nonnull Function<@Nonnull Collection<T>, T> merger
+    ) {
         if (valueOrCollection == null) {
             return merger.apply(Collections.emptyList());
         }

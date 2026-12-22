@@ -2,6 +2,7 @@ package space.sunqian.fj.base.lang;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.annotation.Unmodifiable;
 import space.sunqian.fj.base.lock.LockException;
@@ -12,7 +13,7 @@ import java.util.function.Supplier;
 
 final class VarBack {
 
-    static <T> @Nonnull Val<T> ofVal(T value) {
+    static <T> @Nonnull Val<T> ofVal(@RetainedParam T value) {
         return new ValImpl<>(value);
     }
 
@@ -20,11 +21,13 @@ final class VarBack {
         return new ValImpl<>(null);
     }
 
-    static <T> @Nonnull Val<T> ofValLazy(@Nonnull Supplier<? extends T> supplier, boolean threadSafe) {
+    static <T> @Nonnull Val<T> ofValLazy(
+        @Nonnull @RetainedParam Supplier<? extends T> supplier, boolean threadSafe
+    ) {
         return threadSafe ? new ThreadSafeLazyValImpl<>(supplier) : new LazyValImpl<>(supplier);
     }
 
-    static <T> @Nonnull Var<T> ofVar(T value) {
+    static <T> @Nonnull Var<T> ofVar(@RetainedParam T value) {
         return new VarImpl<>(value);
     }
 
@@ -63,7 +66,7 @@ final class VarBack {
 
         private final T value;
 
-        private ValImpl(T value) {
+        private ValImpl(@RetainedParam T value) {
             this.value = value;
         }
 
@@ -77,7 +80,7 @@ final class VarBack {
 
         private T value;
 
-        private VarImpl(T value) {
+        private VarImpl(@RetainedParam T value) {
             this.value = value;
         }
 
@@ -87,7 +90,7 @@ final class VarBack {
         }
 
         @Override
-        public @Nonnull Var<T> set(T value) {
+        public @Nonnull Var<T> set(@RetainedParam T value) {
             this.value = value;
             return this;
         }
@@ -111,7 +114,7 @@ final class VarBack {
         private T value;
         private boolean initialized;
 
-        private LazyValImpl(@Nonnull Supplier<? extends T> supplier) {
+        private LazyValImpl(@Nonnull @RetainedParam Supplier<? extends T> supplier) {
             this.supplier = supplier;
         }
 
@@ -134,7 +137,7 @@ final class VarBack {
         private volatile T value;
         private volatile boolean initialized;
 
-        private ThreadSafeLazyValImpl(@Nonnull Supplier<? extends T> supplier) {
+        private ThreadSafeLazyValImpl(@Nonnull @RetainedParam Supplier<? extends T> supplier) {
             this.supplier = supplier;
         }
 

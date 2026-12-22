@@ -2,6 +2,7 @@ package space.sunqian.fj.base.system;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.OutParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.UnknownPrimitiveTypeException;
 import space.sunqian.fj.reflect.TypeKit;
@@ -169,7 +170,7 @@ public final class JvmKit {
         return appender.toString();
     }
 
-    private static void appendDescriptor(@Nonnull Class<?> cls, @Nonnull StringBuilder appender) {
+    private static void appendDescriptor(@Nonnull Class<?> cls, @Nonnull @OutParam StringBuilder appender) {
         Class<?> curCls = cls;
         while (curCls.isArray()) {
             appender.append('[');
@@ -412,7 +413,7 @@ public final class JvmKit {
 
     private static void appendSignature(
         @Nonnull Executable executable,
-        @Nonnull StringBuilder appender
+        @Nonnull @OutParam StringBuilder appender
     ) {
         appendSignature(executable.getTypeParameters(), appender);
         appender.append('(');
@@ -424,7 +425,7 @@ public final class JvmKit {
 
     private static void appendThrowsSignature(
         @Nonnull Executable executable,
-        @Nonnull StringBuilder appender
+        @Nonnull @OutParam StringBuilder appender
     ) {
         Type[] exceptionTypes = executable.getGenericExceptionTypes();
         boolean needThrows = false;
@@ -445,7 +446,7 @@ public final class JvmKit {
 
     private static void appendSignature(
         @Nonnull TypeVariable<?> @Nonnull [] typeVariables,
-        @Nonnull StringBuilder appender
+        @Nonnull @OutParam StringBuilder appender
     ) {
         if (typeVariables.length > 0) {
             appender.append('<');
@@ -458,7 +459,7 @@ public final class JvmKit {
 
     private static void appendTypeVariableDeclaringSignature(
         @Nonnull TypeVariable<?> type,
-        @Nonnull StringBuilder appender
+        @Nonnull @OutParam StringBuilder appender
     ) {
         appender.append(type.getName());
         Type[] bounds = type.getBounds();
@@ -489,7 +490,7 @@ public final class JvmKit {
         }
     }
 
-    private static void appendSignature(@Nonnull Type type, @Nonnull StringBuilder appender) {
+    private static void appendSignature(@Nonnull Type type, @Nonnull @OutParam StringBuilder appender) {
         if (TypeKit.isClass(type)) {
             appendSignature((Class<?>) type, appender);
             return;
@@ -513,11 +514,11 @@ public final class JvmKit {
         throw new JvmException("Unknown type: " + type + ".");
     }
 
-    private static void appendSignature(@Nonnull Class<?> type, @Nonnull StringBuilder appender) {
+    private static void appendSignature(@Nonnull Class<?> type, @Nonnull @OutParam StringBuilder appender) {
         appender.append(toDescriptor(type));
     }
 
-    private static void appendSignature(@Nonnull ParameterizedType type, @Nonnull StringBuilder appender) {
+    private static void appendSignature(@Nonnull ParameterizedType type, @Nonnull @OutParam StringBuilder appender) {
         Type owner = type.getOwnerType();
         Class<?> rawClass = toRawClass(type);
         if (owner != null) {
@@ -542,7 +543,7 @@ public final class JvmKit {
         appender.append(">;");
     }
 
-    private static void appendSignature(@Nonnull WildcardType type, @Nonnull StringBuilder appender) {
+    private static void appendSignature(@Nonnull WildcardType type, @Nonnull @OutParam StringBuilder appender) {
         @Nullable Type lower = TypeKit.getLowerBound(type);
         Type[] bounds;
         if (lower != null) {
@@ -559,11 +560,11 @@ public final class JvmKit {
         }
     }
 
-    private static void appendSignature(@Nonnull TypeVariable<?> type, @Nonnull StringBuilder appender) {
+    private static void appendSignature(@Nonnull TypeVariable<?> type, @Nonnull @OutParam StringBuilder appender) {
         appender.append('T').append(type.getTypeName()).append(';');
     }
 
-    private static void appendSignature(@Nonnull GenericArrayType type, @Nonnull StringBuilder appender) {
+    private static void appendSignature(@Nonnull GenericArrayType type, @Nonnull @OutParam StringBuilder appender) {
         @Nonnull Type curType = type;
         while (TypeKit.isArray(curType)) {
             appender.append('[');

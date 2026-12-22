@@ -1,6 +1,7 @@
 package space.sunqian.fj.base.thread;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 
 import java.util.function.Supplier;
@@ -35,7 +36,7 @@ public interface ThreadVal<T> {
      * @param <T>         the type of the value
      * @return a new read-only thread value with the given initializer
      */
-    static <T> @Nonnull ThreadVal<T> of(@Nonnull Supplier<? extends T> initializer) {
+    static <T> @Nonnull ThreadVal<T> of(@Nonnull @RetainedParam Supplier<? extends T> initializer) {
         return ThreadVarBack.ofVal(initializer);
     }
 
@@ -49,7 +50,7 @@ public interface ThreadVal<T> {
      * @param <T>   the type of the value
      * @return a new read-only thread value with the given initial value
      */
-    static <T> @Nonnull ThreadVal<T> of(T value) {
+    static <T> @Nonnull ThreadVal<T> of(@RetainedParam T value) {
         return ThreadVarBack.ofVal(value);
     }
 

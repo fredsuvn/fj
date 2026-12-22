@@ -1,6 +1,7 @@
 package space.sunqian.fj.collect;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.RetainedParam;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -32,7 +33,7 @@ public final class StreamKit {
      * @return a {@link Stream} from the given elements
      */
     @SafeVarargs
-    public static <T> @Nonnull Stream<T> stream(T @Nonnull ... elements) {
+    public static <T> @Nonnull Stream<T> stream(T @Nonnull @RetainedParam ... elements) {
         if (ArrayKit.isEmpty(elements)) {
             return Stream.empty();
         }
@@ -46,7 +47,7 @@ public final class StreamKit {
      * @param <T>      the type of elements
      * @return a {@link Stream} from the given iterable
      */
-    public static <T> @Nonnull Stream<T> stream(@Nonnull Iterable<T> elements) {
+    public static <T> @Nonnull Stream<T> stream(@Nonnull @RetainedParam Iterable<T> elements) {
         if (elements instanceof Collection) {
             return ((Collection<T>) elements).stream();
         }
@@ -61,7 +62,7 @@ public final class StreamKit {
      * @param <T>    the type of elements
      * @return a {@link Supplier} whose result is the next element of the given {@link Stream}
      */
-    public static <T> @Nonnull Supplier<T> toSupplier(@Nonnull Stream<? extends T> stream) {
+    public static <T> @Nonnull Supplier<T> toSupplier(@Nonnull @RetainedParam Stream<? extends T> stream) {
         return new Supplier<T>() {
 
             private final @Nonnull Iterator<? extends T> iterator = stream.iterator();
@@ -80,7 +81,7 @@ public final class StreamKit {
      * @param stream the given stream
      * @return a {@link IntSupplier} whose result is the next element of the given {@link IntStream}
      */
-    public static @Nonnull IntSupplier toSupplier(@Nonnull IntStream stream) {
+    public static @Nonnull IntSupplier toSupplier(@Nonnull @RetainedParam IntStream stream) {
         return new IntSupplier() {
 
             private final @Nonnull PrimitiveIterator.OfInt iterator = stream.iterator();
@@ -99,7 +100,7 @@ public final class StreamKit {
      * @param stream the given stream
      * @return a {@link LongSupplier} whose result is the next element of the given {@link LongStream}
      */
-    public static @Nonnull LongSupplier toSupplier(@Nonnull LongStream stream) {
+    public static @Nonnull LongSupplier toSupplier(@Nonnull @RetainedParam LongStream stream) {
         return new LongSupplier() {
 
             private final @Nonnull PrimitiveIterator.OfLong iterator = stream.iterator();
@@ -118,7 +119,7 @@ public final class StreamKit {
      * @param stream the given stream
      * @return a {@link DoubleSupplier} whose result is the next element of the given {@link DoubleStream}
      */
-    public static @Nonnull DoubleSupplier toSupplier(@Nonnull DoubleStream stream) {
+    public static @Nonnull DoubleSupplier toSupplier(@Nonnull @RetainedParam DoubleStream stream) {
         return new DoubleSupplier() {
 
             private final @Nonnull PrimitiveIterator.OfDouble iterator = stream.iterator();

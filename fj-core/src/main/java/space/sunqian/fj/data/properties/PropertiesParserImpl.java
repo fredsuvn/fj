@@ -19,13 +19,13 @@ enum PropertiesParserImpl implements PropertiesParser {
 
     @Override
     public @Nonnull PropertiesData parse(byte @Nonnull [] bytes) throws DataParsingException {
-        Reader reader = IOKit.newReader(new ByteArrayInputStream(bytes), CharsKit.defaultCharset());
+        Reader reader = IOKit.wrapReader(new ByteArrayInputStream(bytes), CharsKit.defaultCharset());
         return parse(reader);
     }
 
     @Override
     public @Nonnull PropertiesData parse(@Nonnull InputStream input) throws DataParsingException {
-        Reader reader = IOKit.newReader(input, CharsKit.defaultCharset());
+        Reader reader = IOKit.wrapReader(input, CharsKit.defaultCharset());
         return parse(reader);
     }
 
@@ -45,7 +45,7 @@ enum PropertiesParserImpl implements PropertiesParser {
 
     @Override
     public @Nonnull PropertiesData parse(@Nonnull CharSequence charSequence) throws DataParsingException {
-        Reader reader = IOKit.newReader(charSequence);
+        Reader reader = IOKit.wrapReader(charSequence);
         return parse(reader);
     }
 

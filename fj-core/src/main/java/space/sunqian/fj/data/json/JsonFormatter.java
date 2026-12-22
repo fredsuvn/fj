@@ -93,7 +93,7 @@ public interface JsonFormatter extends ByteDataFormatter<Object>, CharDataFormat
      */
     @Override
     default void formatTo(@Nullable Object data, @Nonnull OutputStream out) throws DataFormattingException {
-        formatTo(data, IOKit.newWriter(out));
+        formatTo(data, IOKit.wrapWriter(out));
     }
 
     /**

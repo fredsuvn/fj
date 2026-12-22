@@ -65,11 +65,11 @@ public class JsonParseJmh extends AbstractJmhBenchmark {
     // public void parseInputJson(Blackhole blackhole) throws Exception {
     //     if ("object".equals(parseType)) {
     //         // dataJsonInput.reset();
-    //         Object data = jsonParseApi.parse(IOKit.newInputStream(dataJsonBytes), TestJsonData.class);
+    //         Object data = jsonParseApi.parse(IOKit.wrapInputStream(dataJsonBytes), TestJsonData.class);
     //         blackhole.consume(data);
     //     } else {
     //         // mapJsonInput.reset();
-    //         Object map = jsonParseApi.parse(IOKit.newInputStream(mapJsonBytes), Map.class);
+    //         Object map = jsonParseApi.parse(IOKit.wrapInputStream(mapJsonBytes), Map.class);
     //         blackhole.consume(map);
     //     }
     // }

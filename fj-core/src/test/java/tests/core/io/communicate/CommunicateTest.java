@@ -240,14 +240,21 @@ public class CommunicateTest {
             }
         };
         ByteIO byteIO = ByteIO.defaultIO();
+        boolean[] onClosed = new boolean[1];
         AbstractChannelContext<ByteChannel> ctx = new AbstractChannelContext<ByteChannel>(failing) {
 
             @Override
             protected @Nonnull ByteIO byteIO() {
                 return byteIO;
             }
+
+            @Override
+            protected void onClose() {
+                onClosed[0] = true;
+            }
         };
         assertThrows(IORuntimeException.class, ctx::close);
+        assertTrue(onClosed[0]);
     }
 
     @Test

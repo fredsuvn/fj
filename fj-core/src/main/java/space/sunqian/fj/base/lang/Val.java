@@ -2,6 +2,7 @@ package space.sunqian.fj.base.lang;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.Unmodifiable;
 
 import java.util.function.Supplier;
@@ -28,7 +29,7 @@ public interface Val<T> {
      * @param <T>   the type of the value
      * @return a read-only reference holding the given value
      */
-    static <T> @Nonnull Val<T> of(T value) {
+    static <T> @Nonnull Val<T> of(@RetainedParam T value) {
         return VarBack.ofVal(value);
     }
 
@@ -57,8 +58,8 @@ public interface Val<T> {
      * @param <T>      the type of the value
      * @return a lazy read-only reference
      */
-    static <T> @Nonnull Val<T> ofLazy(@Nonnull Supplier<? extends T> supplier) {
-        return ofLazy(supplier, false);
+    static <T> @Nonnull Val<T> ofLazy(@Nonnull @RetainedParam Supplier<? extends T> supplier) {
+        return VarBack.ofValLazy(supplier, false);
     }
 
     /**
@@ -76,7 +77,7 @@ public interface Val<T> {
      * @return a lazy read-only reference
      */
     static <T> @Nonnull Val<T> ofLazy(
-        @Nonnull Supplier<? extends T> supplier, boolean threadSafe
+        @Nonnull @RetainedParam Supplier<? extends T> supplier, boolean threadSafe
     ) {
         return VarBack.ofValLazy(supplier, threadSafe);
     }

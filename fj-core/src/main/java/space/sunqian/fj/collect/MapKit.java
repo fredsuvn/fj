@@ -333,7 +333,24 @@ public final class MapKit {
         if (rawClass == null) {
             return null;
         }
-        return Fj.as(CollectBack.mapGenerator(rawClass));
+        return Fj.as(MAP_GENERATORS.get(rawClass));
+    }
+
+    private static final @Nonnull Map<@Nonnull Type, @Nonnull MapGenerator<?, ?>> MAP_GENERATORS =
+        mapGenerators();
+
+    private static @Nonnull Map<@Nonnull Type, @Nonnull MapGenerator<?, ?>> mapGenerators() {
+        Map<Type, MapGenerator<?, ?>> map = new HashMap<>();
+        map.put(Map.class, HashMap::new);
+        map.put(AbstractMap.class, HashMap::new);
+        map.put(HashMap.class, HashMap::new);
+        map.put(LinkedHashMap.class, LinkedHashMap::new);
+        map.put(TreeMap.class, size -> new TreeMap<>());
+        map.put(ConcurrentMap.class, ConcurrentHashMap::new);
+        map.put(ConcurrentHashMap.class, ConcurrentHashMap::new);
+        map.put(Hashtable.class, Hashtable::new);
+        map.put(ConcurrentSkipListMap.class, size -> new ConcurrentSkipListMap<>());
+        return map;
     }
 
     private MapKit() {

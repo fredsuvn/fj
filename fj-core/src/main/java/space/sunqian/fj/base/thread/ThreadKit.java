@@ -41,6 +41,9 @@ public final class ThreadKit {
     public static void sleep(
         @Nonnull Duration duration
     ) throws WaitException, IllegalArgumentException, ArithmeticException {
+        if (duration.isNegative()) {
+            throw new IllegalArgumentException("Duration must not be negative");
+        }
         long millis = duration.toMillis();
         int nanos = duration.getNano() % 1_000_000;
         try {

@@ -1,17 +1,18 @@
 package space.sunqian.fj.base.thread;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 
 import java.util.function.Supplier;
 
 final class ThreadVarBack {
 
-    static <T> @Nonnull ThreadVal<T> ofVal(@Nonnull Supplier<? extends T> initializer) {
+    static <T> @Nonnull ThreadVal<T> ofVal(@Nonnull @RetainedParam Supplier<? extends T> initializer) {
         return new ThreadValImpl<>(initializer);
     }
 
-    static <T> @Nonnull ThreadVal<T> ofVal(T value) {
+    static <T> @Nonnull ThreadVal<T> ofVal(@RetainedParam T value) {
         return new ThreadValImpl<>(() -> value);
     }
 
@@ -19,11 +20,11 @@ final class ThreadVarBack {
         return new ThreadValImpl<>(() -> null);
     }
 
-    static <T> @Nonnull ThreadVar<T> of(@Nonnull Supplier<? extends T> initializer) {
+    static <T> @Nonnull ThreadVar<T> of(@Nonnull @RetainedParam Supplier<? extends T> initializer) {
         return new ThreadVarImpl<>(initializer);
     }
 
-    static <T> @Nonnull ThreadVar<T> of(T value) {
+    static <T> @Nonnull ThreadVar<T> of(@RetainedParam T value) {
         return new ThreadVarImpl<>(() -> value);
     }
 
@@ -36,7 +37,7 @@ final class ThreadVarBack {
 
         protected final @Nonnull ThreadLocal<T> local;
 
-        private ThreadValImpl(@Nonnull Supplier<? extends T> initializer) {
+        private ThreadValImpl(@Nonnull @RetainedParam Supplier<? extends T> initializer) {
             this.local = ThreadLocal.withInitial(initializer);
         }
 
@@ -54,12 +55,12 @@ final class ThreadVarBack {
     @ThreadSafe
     private static final class ThreadVarImpl<T> extends ThreadValImpl<T> implements ThreadVar<T> {
 
-        private ThreadVarImpl(@Nonnull Supplier<? extends T> initializer) {
+        private ThreadVarImpl(@Nonnull @RetainedParam Supplier<? extends T> initializer) {
             super(initializer);
         }
 
         @Override
-        public void set(T value) {
+        public void set(@RetainedParam T value) {
             local.set(value);
         }
     }

@@ -363,7 +363,7 @@ public interface HttpReq {
 
                 @Override
                 public @Nonnull InputStream toInputStream() {
-                    return IOKit.newInputStream(body);
+                    return IOKit.wrapInputStream(body);
                 }
 
                 @Override

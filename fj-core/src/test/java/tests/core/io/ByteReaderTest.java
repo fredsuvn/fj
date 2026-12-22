@@ -1065,7 +1065,7 @@ public class ByteReaderTest {
         STREAM(true, true, false) {
             @Override
             ByteReader create(byte[] data) throws Exception {
-                return ByteReader.from(IOKit.newInputStream(new FakeFile(data), 0));
+                return ByteReader.from(IOKit.wrapInputStream(new FakeFile(data), 0));
             }
 
             @Override
@@ -1077,7 +1077,7 @@ public class ByteReaderTest {
             @Override
             ByteReader create(byte[] data) throws Exception {
                 return ByteReader.from(
-                    Channels.newChannel(IOKit.newInputStream(new FakeFile(data), 0))
+                    Channels.newChannel(IOKit.wrapInputStream(new FakeFile(data), 0))
                 );
             }
 

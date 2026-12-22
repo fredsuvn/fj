@@ -3,6 +3,8 @@ package space.sunqian.fj.io.communicate;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.chars.CharsKit;
+import space.sunqian.fj.base.lock.LockException;
+import space.sunqian.fj.base.lock.SimpleLocker;
 import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.IORuntimeException;
 import space.sunqian.fj.net.NetSelector;
@@ -14,6 +16,7 @@ import java.nio.channels.SelectableChannel;
 import java.nio.channels.SelectionKey;
 import java.nio.charset.Charset;
 import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.Queue;
 
 /**
@@ -32,6 +35,7 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
     private final @Nonnull C channel;
     private @Nullable Object attachment;
     private final @Nonnull Queue<@Nonnull ByteBuffer> outbound = new ArrayDeque<>();
+    private final @Nonnull SimpleLocker locker = SimpleLocker.newMonitor();
     private boolean closed = false;
 
     /**
@@ -71,45 +75,50 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
     }
 
     /**
-     * Attaches the given attachment to this context.
+     * Attaches the given attachment to this context, or clears it when {@code null}.
      *
-     * @param attachment the given attachment to be attached
+     * @param attachment the given attachment to be attached, or {@code null} to clear it
      */
     @Override
-    public void attach(Object attachment) {
+    public void attach(@Nullable Object attachment) {
         this.attachment = attachment;
     }
 
     /**
      * Returns the attachment of this context.
      *
-     * @return the attachment of this context
+     * @return the attachment of this context, or {@code null} if no attachment is set
      */
     @Override
-    public Object attachment() {
+    public @Nullable Object attachment() {
         return attachment;
     }
 
     /**
-     * Writes the given bytes to the connected remote endpoint.
+     * Writes the given bytes to the connected remote endpoint. The bytes are copied before being queued, so the caller
+     * may modify the array after this method returns.
      *
      * @param src the given bytes
      * @throws IORuntimeException if an error occurs
      */
     @Override
     public void writeBytes(byte @Nonnull [] src) throws IORuntimeException {
-        enqueue(ByteBuffer.wrap(src));
+        enqueue(ByteBuffer.wrap(Arrays.copyOf(src, src.length)));
     }
 
     /**
-     * Writes the given buffer to the connected remote endpoint.
+     * Writes the given buffer to the connected remote endpoint. The remaining bytes are copied before being queued, and
+     * the position of the given buffer is advanced to its limit.
      *
      * @param src the given buffer
      * @throws IORuntimeException if an error occurs
      */
     @Override
     public void writeBuffer(@Nonnull ByteBuffer src) throws IORuntimeException {
-        enqueue(src);
+        ByteBuffer copy = ByteBuffer.allocate(src.remaining());
+        copy.put(src);
+        copy.flip();
+        enqueue(copy);
     }
 
     /**
@@ -142,7 +151,11 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
      *
      * @throws IORuntimeException if an I/O error occurs
      */
-    public synchronized void flushWrites() throws IORuntimeException {
+    public void flushWrites() throws IORuntimeException {
+        locked(this::flushWrites0);
+    }
+
+    private void flushWrites0() throws IORuntimeException {
         try {
             while (!outbound.isEmpty()) {
                 ByteBuffer buffer = outbound.peek();
@@ -160,9 +173,29 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
         }
     }
 
-    private synchronized void enqueue(@Nonnull ByteBuffer buffer) {
-        outbound.add(buffer);
-        flushWrites();
+    private void enqueue(@Nonnull ByteBuffer buffer) {
+        locked(() -> {
+            if (closed) {
+                throw new IORuntimeException("Context closed.");
+            }
+            outbound.add(buffer);
+            flushWrites0();
+        });
+    }
+
+    private void locked(@Nonnull Runnable action) {
+        try {
+            locker.run(action);
+        } catch (LockException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException) {
+                throw (RuntimeException) cause;
+            }
+            if (cause instanceof Error) {
+                throw (Error) cause;
+            }
+            throw e;
+        }
     }
 
     private void registerWrite() throws IOException {
@@ -191,26 +224,58 @@ public abstract class AbstractChannelContext<C extends ByteChannel> implements C
     }
 
     /**
-     * Closes this context and releases its underlying channel.
+     * Closes this context and releases its underlying channel. Once invoked, the context is considered closed even if
+     * closing the channel fails; subsequent calls do nothing. Selector cancellation and {@link #onClose()} are
+     * performed regardless of whether closing the channel succeeds.
      *
      * @throws IORuntimeException if an error occurs
      */
     @Override
-    public synchronized void close() throws IORuntimeException {
+    public void close() throws IORuntimeException {
+        locked(this::close0);
+    }
+
+    private void close0() throws IORuntimeException {
         if (closed) {
             return;
         }
         closed = true;
         outbound.clear();
+        Throwable failure = null;
         try {
             channel.close();
+        } catch (Exception e) {
+            failure = e;
+        }
+        try {
             NetSelector selector = selector();
             if (selector != null && channel instanceof SelectableChannel) {
                 selector.cancel((SelectableChannel) channel);
             }
+        } catch (RuntimeException | Error e) {
+            if (failure == null) {
+                failure = e;
+            } else {
+                failure.addSuppressed(e);
+            }
+        }
+        try {
             onClose();
-        } catch (Exception e) {
-            throw new IORuntimeException(e);
+        } catch (RuntimeException | Error e) {
+            if (failure == null) {
+                failure = e;
+            } else {
+                failure.addSuppressed(e);
+            }
+        }
+        if (failure instanceof RuntimeException) {
+            throw (RuntimeException) failure;
+        }
+        if (failure instanceof Error) {
+            throw (Error) failure;
+        }
+        if (failure != null) {
+            throw new IORuntimeException(failure);
         }
     }
 

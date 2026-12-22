@@ -63,6 +63,10 @@ public class ThreadTest {
                 IllegalArgumentException.class
             ),
             Arguments.of(
+                (Executable) () -> ThreadKit.sleep(Duration.ofNanos(-1)),
+                IllegalArgumentException.class
+            ),
+            Arguments.of(
                 (Executable) () -> ThreadKit.sleep(Duration.ofSeconds(Long.MAX_VALUE)),
                 ArithmeticException.class
             )

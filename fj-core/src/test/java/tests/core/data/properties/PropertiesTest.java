@@ -93,7 +93,7 @@ public class PropertiesTest {
     private void testReaderLoading() throws Exception {
         // with reader
         PropertiesData properties = PropertiesData.from(
-            IOKit.newReader(ResourceKit.findStream("data/x.properties"), CharsKit.defaultCharset())
+            IOKit.wrapReader(ResourceKit.findStream("data/x.properties"), CharsKit.defaultCharset())
         );
         checkProperties(properties);
     }
@@ -165,7 +165,7 @@ public class PropertiesTest {
 
     private void checkOutput(ByteArrayOutputStream output) throws Exception {
         Properties properties = new Properties();
-        Reader reader = IOKit.newReader(new ByteArrayInputStream(output.toByteArray()), CharsKit.defaultCharset());
+        Reader reader = IOKit.wrapReader(new ByteArrayInputStream(output.toByteArray()), CharsKit.defaultCharset());
         properties.load(reader);
         assertEquals("1000", properties.getProperty("x1"));
         assertNull(properties.getProperty("x2"));

@@ -58,7 +58,7 @@ public interface Ret<T> {
      * @param handler the handler for the error
      * @return the return value, or the result of the handler
      */
-    T get(@Nonnull Function<Throwable, ? extends T> handler);
+    T get(@Nonnull Function<@Nonnull Throwable, ? extends T> handler);
 
     /**
      * Returns the string representation of this result, in the form {@code [value]} for a return value or

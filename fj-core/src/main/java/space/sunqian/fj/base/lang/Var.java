@@ -1,6 +1,7 @@
 package space.sunqian.fj.base.lang;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.RetainedParam;
 
 /**
  * A mutable reference to a value: {@link #set(Object)} replaces the referenced value.
@@ -17,7 +18,7 @@ public interface Var<T> extends Val<T> {
      * @param <T>   the type of the value
      * @return a mutable reference initialized with the given value
      */
-    static <T> @Nonnull Var<T> of(T value) {
+    static <T> @Nonnull Var<T> of(@RetainedParam T value) {
         return VarBack.ofVar(value);
     }
 
@@ -38,7 +39,7 @@ public interface Var<T> extends Val<T> {
      * @return this reference itself
      */
     @Nonnull
-    Var<T> set(T value);
+    Var<T> set(@RetainedParam T value);
 
     /**
      * Replaces the referenced value with {@code null}.

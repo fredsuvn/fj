@@ -2,6 +2,7 @@ package space.sunqian.fj.base.process;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.WaitException;
 import space.sunqian.fj.base.function.CheckedRunnable;
@@ -100,7 +101,7 @@ public class VirtualProcess extends Process {
      * @param input the input stream
      * @return this virtual process
      */
-    public @Nonnull VirtualProcess setInputStream(@Nonnull InputStream input) {
+    public @Nonnull VirtualProcess setInputStream(@Nonnull @RetainedParam InputStream input) {
         this.input = input;
         return this;
     }
@@ -111,7 +112,7 @@ public class VirtualProcess extends Process {
      * @param error the error stream
      * @return this virtual process
      */
-    public @Nonnull VirtualProcess setErrorStream(@Nonnull InputStream error) {
+    public @Nonnull VirtualProcess setErrorStream(@Nonnull @RetainedParam InputStream error) {
         this.error = error;
         return this;
     }
@@ -122,7 +123,7 @@ public class VirtualProcess extends Process {
      * @param output the output stream
      * @return this virtual process
      */
-    public @Nonnull VirtualProcess setOutputStream(@Nonnull OutputStream output) {
+    public @Nonnull VirtualProcess setOutputStream(@Nonnull @RetainedParam OutputStream output) {
         this.output = output;
         return this;
     }

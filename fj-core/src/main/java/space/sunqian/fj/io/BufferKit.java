@@ -358,17 +358,18 @@ public final class BufferKit {
         if (src.remaining() == 0) {
             return -1;
         }
+        int actualLen = Math.min(src.remaining(), len);
+        int oldLimit = src.limit();
+        src.limit(src.position() + actualLen);
         try {
-            int actualLen = Math.min(src.remaining(), len);
-            int oldLimit = src.limit();
-            src.limit(src.position() + actualLen);
             while (src.remaining() > 0) {
                 dst.write(src);
             }
-            src.limit(oldLimit);
             return actualLen;
         } catch (Exception e) {
             throw new IORuntimeException(e);
+        } finally {
+            src.limit(oldLimit);
         }
     }
 
@@ -793,12 +794,17 @@ public final class BufferKit {
      * The position and limit of the given buffer will not be changed.
      *
      * @param src the given buffer
-     * @param len the specified length
+     * @param len the specified length; must not be negative or greater than the given buffer's remaining bytes
      * @return a new buffer whose content is a shared subsequence of the given buffer's content
-     * @throws IllegalArgumentException if the specified read length is illegal
+     * @throws IllegalArgumentException if the specified length is negative or greater than the remaining bytes
      */
     public static @Nonnull ByteBuffer slice(@Nonnull ByteBuffer src, int len) throws IllegalArgumentException {
         IOChecker.checkLen(len);
+        if (len > src.remaining()) {
+            throw new IllegalArgumentException(
+                "Length " + len + " exceeds remaining bytes " + src.remaining()
+            );
+        }
         return slice0(src, 0, len);
     }
 
@@ -847,12 +853,17 @@ public final class BufferKit {
      * The position and limit of the given buffer will not be changed.
      *
      * @param src the given buffer
-     * @param len the specified length
+     * @param len the specified length; must not be negative or greater than the given buffer's remaining chars
      * @return a new buffer whose content is a shared subsequence of the given buffer's content
-     * @throws IllegalArgumentException if the specified read length is illegal
+     * @throws IllegalArgumentException if the specified length is negative or greater than the remaining chars
      */
     public static @Nonnull CharBuffer slice(@Nonnull CharBuffer src, int len) throws IllegalArgumentException {
         IOChecker.checkLen(len);
+        if (len > src.remaining()) {
+            throw new IllegalArgumentException(
+                "Length " + len + " exceeds remaining chars " + src.remaining()
+            );
+        }
         return slice0(src, 0, len);
     }
 

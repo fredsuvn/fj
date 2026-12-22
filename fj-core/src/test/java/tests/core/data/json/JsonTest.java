@@ -143,7 +143,7 @@ public class JsonTest {
                 }
                 JsonData result2 = null;
                 try {
-                    result2 = parser.parse(IOKit.newInputStream(charSequence.toString().getBytes(CharsKit.defaultCharset())));
+                    result2 = parser.parse(IOKit.wrapInputStream(charSequence.toString().getBytes(CharsKit.defaultCharset())));
                 } catch (RuntimeException e) {
                     err = e;
                 }
@@ -604,8 +604,8 @@ public class JsonTest {
             ScriptedReader tr = new ScriptedReader(new char[0]);
             tr.nextOp(ScriptedOp.ioException(), 999);
             assertThrows(JsonDataParsingException.class, () -> JsonKit.parse(tr));
-            assertThrows(JsonDataParsingException.class, () -> JsonKit.parse(IOKit.newInputStream(tr)));
-            assertThrows(JsonDataParsingException.class, () -> JsonKit.parse(Channels.newChannel(IOKit.newInputStream(tr))));
+            assertThrows(JsonDataParsingException.class, () -> JsonKit.parse(IOKit.wrapInputStream(tr)));
+            assertThrows(JsonDataParsingException.class, () -> JsonKit.parse(Channels.newChannel(IOKit.wrapInputStream(tr))));
         }
         {
             // whitespace
@@ -701,11 +701,11 @@ public class JsonTest {
         );
         assertEquals(
             map,
-            JsonKit.parse(IOKit.newInputStream(new StringReader(json))).asMap()
+            JsonKit.parse(IOKit.wrapInputStream(new StringReader(json))).asMap()
         );
         assertEquals(
             map,
-            JsonKit.parse(Channels.newChannel(IOKit.newInputStream(new StringReader(json)))).asMap()
+            JsonKit.parse(Channels.newChannel(IOKit.wrapInputStream(new StringReader(json)))).asMap()
         );
     }
 

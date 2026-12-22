@@ -49,7 +49,7 @@ enum JsonParserImpl implements JsonParser {
 
     @Override
     public @Nonnull JsonData parse(@Nonnull InputStream input) throws JsonDataParsingException {
-        Reader reader = IOKit.newReader(input, CharsKit.defaultCharset());
+        Reader reader = IOKit.wrapReader(input, CharsKit.defaultCharset());
         return parse(reader);
     }
 

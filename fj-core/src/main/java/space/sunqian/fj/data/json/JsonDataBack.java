@@ -74,7 +74,7 @@ final class JsonDataBack {
 
         @Override
         default void writeTo(@Nonnull OutputStream out) throws IORuntimeException {
-            writeTo(IOKit.newWriter(out));
+            writeTo(IOKit.wrapWriter(out));
         }
 
         @Override

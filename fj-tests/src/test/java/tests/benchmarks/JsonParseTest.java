@@ -37,7 +37,7 @@ public class JsonParseTest {
         JsonParseApi parseApi = JsonParseApi.createApi(parseType);
         Object stringParsed = parseApi.parse(dataJson, TestJsonData.class);
         assertEquals(data, stringParsed);
-        Object inputParsed = parseApi.parse(IOKit.newInputStream(dataJsonBytes), TestJsonData.class);
+        Object inputParsed = parseApi.parse(IOKit.wrapInputStream(dataJsonBytes), TestJsonData.class);
         assertEquals(data, inputParsed);
         Object readerParsed = parseApi.parse(new StringReader(dataJson), TestJsonData.class);
         assertEquals(data, readerParsed);

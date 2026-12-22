@@ -2,6 +2,7 @@ package space.sunqian.fj.io;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.fj.base.chars.CharsBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.math.MathKit;
 
@@ -71,7 +72,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public boolean equals(Object obj) {
+        public boolean equals(@Nullable Object obj) {
             if (this == obj) {
                 return true;
             }
@@ -424,7 +425,7 @@ final class CharReaderBack {
             }
             int pos = src.position();
             int limit = src.limit();
-            int newPos = Math.min(pos + len, limit);
+            int newPos = (int) Math.min((long) pos + len, limit);
             src.limit(newPos);
             CharBuffer data = src.slice();
             src.position(newPos);
@@ -452,7 +453,7 @@ final class CharReaderBack {
                 return 0;
             }
             int pos = src.position();
-            int newPos = (int) Math.min(pos + len, src.limit());
+            int newPos = (int) Math.min((long) pos + len, src.limit());
             src.position(newPos);
             return newPos - pos;
         }
@@ -514,8 +515,18 @@ final class CharReaderBack {
             if (pos >= limit) {
                 return null;
             }
-            int len = MathKit.safeInt(limit - pos);
-            CharBuffer data = read(len).data();
+            CharsBuilder builder = new CharsBuilder();
+            while (pos < limit) {
+                int len = MathKit.safeInt(Math.min(limit - pos, IOKit.bufferSize()));
+                CharChunk chunk = read(len);
+                if (chunk.data().hasRemaining()) {
+                    builder.append(chunk.data());
+                }
+                if (chunk.end()) {
+                    break;
+                }
+            }
+            CharBuffer data = builder.toCharBuffer();
             return data.hasRemaining() ? data : null;
         }
 
@@ -528,7 +539,7 @@ final class CharReaderBack {
             if (pos >= limit) {
                 return 0;
             }
-            int actualLen = (int) Math.min(len, limit - pos);
+            long actualLen = Math.min(len, limit - pos);
             long skipped = src.skip(actualLen);
             pos += skipped;
             return skipped;
@@ -541,7 +552,27 @@ final class CharReaderBack {
 
         @Override
         public @Nonnull CharChunk readAvailable() throws IORuntimeException {
-            return readAvailable(MathKit.safeInt(limit - pos));
+            if (pos >= limit) {
+                return CharChunk.empty(true);
+            }
+            CharsBuilder builder = new CharsBuilder();
+            boolean end = false;
+            while (pos < limit) {
+                int len = MathKit.safeInt(Math.min(limit - pos, IOKit.bufferSize()));
+                CharChunk chunk = readAvailable(len);
+                boolean hasData = chunk.data().hasRemaining();
+                if (hasData) {
+                    builder.append(chunk.data());
+                }
+                if (chunk.end()) {
+                    end = true;
+                    break;
+                }
+                if (!hasData) {
+                    break;
+                }
+            }
+            return newSeg(builder.toCharBuffer(), end);
         }
 
         private @Nonnull CharChunk read(
@@ -588,7 +619,7 @@ final class CharReaderBack {
         }
     }
 
-    static final class AsReader extends AbstractReader {
+    private static final class AsReader extends AbstractReader {
 
         private final @Nonnull CharReader in;
         private char @Nullable [] oneChar;

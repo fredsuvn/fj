@@ -62,7 +62,7 @@ final class CharProcessorBack implements CharProcessor {
     @Override
     public long processTo(char @Nonnull [] dst) throws IORuntimeException {
         try {
-            Writer out = IOKit.newWriter(dst);
+            Writer out = IOKit.wrapWriter(dst);
             if (transformers == null) {
                 CharReader reader = readLimit < 0 ? src : src.limited(readLimit);
                 return reader.readTo(out);
@@ -77,7 +77,7 @@ final class CharProcessorBack implements CharProcessor {
 
     @Override
     public long processTo(char @Nonnull [] dst, int off) throws IndexOutOfBoundsException, IORuntimeException {
-        Writer out = IOKit.newWriter(dst, off, dst.length - off);
+        Writer out = IOKit.wrapWriter(dst, off, dst.length - off);
         try {
             if (transformers == null) {
                 CharReader reader = readLimit < 0 ? src : src.limited(readLimit);
@@ -94,7 +94,7 @@ final class CharProcessorBack implements CharProcessor {
     @Override
     public long processTo(@Nonnull CharBuffer dst) throws IORuntimeException {
         try {
-            Writer out = IOKit.newWriter(dst);
+            Writer out = IOKit.wrapWriter(dst);
             if (transformers == null) {
                 CharReader reader = readLimit < 0 ? src : src.limited(readLimit);
                 return reader.readTo(out);

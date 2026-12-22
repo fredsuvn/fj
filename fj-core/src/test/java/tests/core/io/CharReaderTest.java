@@ -984,8 +984,8 @@ public class CharReaderTest {
         READER(false, true, false) {
             @Override
             CharReader create(char[] data, byte[] bytes) throws Exception {
-                return CharReader.from(IOKit.newReader(
-                    IOKit.newInputStream(new FakeFile(bytes), 0),
+                return CharReader.from(IOKit.wrapReader(
+                    IOKit.wrapInputStream(new FakeFile(bytes), 0),
                     CharsKit.defaultCharset()
                 ));
             }

@@ -20,6 +20,7 @@ import space.sunqian.fj.io.IORuntimeException;
 
 import java.io.ByteArrayOutputStream;
 import java.io.CharArrayWriter;
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.channels.Channels;
@@ -359,6 +360,33 @@ public class BufferTest {
         assertEquals(actualLen, src.position());
     }
 
+    @Test
+    public void testByteReadToChannelRestoresLimitOnError() {
+        ByteBuffer src = ByteBuffer.allocate(10);
+        src.position(2);
+        src.limit(8);
+        WritableByteChannel failing = new WritableByteChannel() {
+
+            @Override
+            public int write(ByteBuffer buffer) throws IOException {
+                buffer.get();
+                throw new IOException("test");
+            }
+
+            @Override
+            public boolean isOpen() {
+                return true;
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        assertThrows(IORuntimeException.class, () -> BufferKit.readTo(src, failing, 3));
+        assertEquals(8, src.limit());
+        assertEquals(3, src.position());
+    }
+
     @ParameterizedTest
     @MethodSource("totalAndFlagArgs")
     public void testByteReadToStreamAll(int totalSize, boolean direct) {
@@ -681,7 +709,17 @@ public class BufferTest {
     private static Stream<Executable> sliceInvalidLengthArgs() {
         return Stream.of(
             () -> BufferKit.slice(ByteBuffer.allocate(100), -1),
-            () -> BufferKit.slice(CharBuffer.allocate(100), -1)
+            () -> BufferKit.slice(CharBuffer.allocate(100), -1),
+            () -> {
+                ByteBuffer buffer = ByteBuffer.allocate(10);
+                buffer.limit(5);
+                BufferKit.slice(buffer, 6);
+            },
+            () -> {
+                CharBuffer buffer = CharBuffer.allocate(10);
+                buffer.limit(5);
+                BufferKit.slice(buffer, 6);
+            }
         );
     }
 

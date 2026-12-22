@@ -65,7 +65,7 @@ final class LazyLogBack {
         }
 
         @Override
-        public T origin() {
+        public @Nullable T origin() {
             return origin;
         }
 

@@ -33,7 +33,7 @@ final class RetBack {
         }
 
         @Override
-        public T get(@Nonnull Function<Throwable, ? extends T> handler) {
+        public T get(@Nonnull Function<@Nonnull Throwable, ? extends T> handler) {
             return value;
         }
 
@@ -76,7 +76,7 @@ final class RetBack {
         }
 
         @Override
-        public T get(@Nonnull Function<Throwable, ? extends T> handler) {
+        public T get(@Nonnull Function<@Nonnull Throwable, ? extends T> handler) {
             return handler.apply(error);
         }
 

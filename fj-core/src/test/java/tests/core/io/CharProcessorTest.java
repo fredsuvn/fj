@@ -529,7 +529,7 @@ public class CharProcessorTest {
 
     @Test
     public void testProcessToAppendableIoError() {
-        Writer errWriter = IOKit.newWriter(new ThrowingOutputStream());
+        Writer errWriter = IOKit.wrapWriter(new ThrowingOutputStream());
         assertThrows(IORuntimeException.class, () ->
             CharProcessor.from(new char[10]).processTo(errWriter));
     }

@@ -1,6 +1,7 @@
 package space.sunqian.fj.io;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.ThreadSafe;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -19,6 +20,7 @@ final class CharIOBack {
         return bufferSize == DefaultIO.DEFAULT_BUFFER_SIZE ? DefaultIO.DEFAULT : new SizedCharIO(bufferSize);
     }
 
+    @ThreadSafe
     private static final class SizedCharIO implements CharIO {
 
         private final int bufferSize;

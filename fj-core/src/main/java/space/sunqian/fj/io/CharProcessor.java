@@ -234,7 +234,7 @@ public interface CharProcessor {
      * @param dst the specified destination
      * @return the actual number of chars written, or {@code -1} if no data is read from the data source and no data is
      * written
-     * @throws IORuntimeException if an I/O error occurs
+     * @throws IORuntimeException if an I/O error occurs or the destination has insufficient remaining space
      */
     long processTo(char @Nonnull [] dst) throws IORuntimeException;
 
@@ -253,7 +253,7 @@ public interface CharProcessor {
      * @return the actual number of chars written, or {@code -1} if no data is read from the data source and no data is
      * written
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
-     * @throws IORuntimeException        if an I/O error occurs
+     * @throws IORuntimeException        if an I/O error occurs or the destination has insufficient remaining space
      */
     long processTo(char @Nonnull [] dst, int off) throws IndexOutOfBoundsException, IORuntimeException;
 
@@ -270,7 +270,7 @@ public interface CharProcessor {
      * @param dst the specified destination, must be writable
      * @return the actual number of chars written, or {@code -1} if no data is read from the data source and no data is
      * written
-     * @throws IORuntimeException if an I/O error occurs
+     * @throws IORuntimeException if an I/O error occurs or the destination has insufficient remaining space
      */
     long processTo(@Nonnull CharBuffer dst) throws IORuntimeException;
 
@@ -395,6 +395,6 @@ public interface CharProcessor {
      * @return a new {@link ByteProcessor} converted from this {@link CharProcessor} with the specified charset
      */
     default @Nonnull ByteProcessor toByteEncoder(@Nonnull Charset charset) {
-        return ByteProcessor.from(IOKit.newInputStream(asReader(), charset));
+        return ByteProcessor.from(IOKit.wrapInputStream(asReader(), charset));
     }
 }

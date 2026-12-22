@@ -11,8 +11,10 @@ import java.util.AbstractSet;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentSkipListSet;
@@ -158,7 +160,24 @@ public final class SetKit {
         if (rawClass == null) {
             return null;
         }
-        return Fj.as(CollectBack.setGenerator(rawClass));
+        return Fj.as(SET_GENERATORS.get(rawClass));
+    }
+
+    private static final @Nonnull Map<@Nonnull Type, @Nonnull SetGenerator<?>> SET_GENERATORS =
+        setGenerators();
+
+    private static @Nonnull Map<@Nonnull Type, @Nonnull SetGenerator<?>> setGenerators() {
+        Map<Type, SetGenerator<?>> map = new HashMap<>();
+        map.put(Iterable.class, HashSet::new);
+        map.put(Collection.class, HashSet::new);
+        map.put(Set.class, HashSet::new);
+        map.put(AbstractSet.class, HashSet::new);
+        map.put(HashSet.class, HashSet::new);
+        map.put(LinkedHashSet.class, LinkedHashSet::new);
+        map.put(TreeSet.class, size -> new TreeSet<>());
+        map.put(CopyOnWriteArraySet.class, size -> new CopyOnWriteArraySet<>());
+        map.put(ConcurrentSkipListSet.class, size -> new ConcurrentSkipListSet<>());
+        return map;
     }
 
     private SetKit() {

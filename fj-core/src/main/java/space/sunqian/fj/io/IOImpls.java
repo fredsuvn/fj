@@ -26,8 +26,8 @@ final class IOImpls {
 
     private static final @Nonnull String MARK_NOT_SET = "Mark has not been set.";
     private static final @Nonnull String STREAM_CLOSED = "Stream closed.";
-    private static final int CHARS_BUFFER_SIZE = 64;
-    private static final int BYTES_BUFFER_SIZE = 64;
+    private static final int CHARS_BUFFER_SIZE = 8192;
+    private static final int BYTES_BUFFER_SIZE = 8192;
 
     private static @Nonnull String insufficientRemainingSpace(int len, int remaining) {
         return "Insufficient remaining space: " + len + " to " + remaining + ".";
@@ -75,6 +75,13 @@ final class IOImpls {
         return new CharsInputStream(reader, charset);
     }
 
+    static @Nonnull InputStream inputStream(
+        @Nonnull Reader reader, @Nonnull Charset charset, int bufferSize
+    ) throws IllegalArgumentException {
+        IOChecker.checkBufSize(bufferSize);
+        return new CharsInputStream(reader, charset, bufferSize);
+    }
+
     static @Nonnull InputStream inputStream(@Nonnull InputStream in, long limit) throws IllegalArgumentException {
         IOChecker.checkLimit(limit);
         return new LimitedInputStream(in, limit);
@@ -108,6 +115,13 @@ final class IOImpls {
 
     static @Nonnull Reader reader(@Nonnull InputStream inputStream, @Nonnull Charset charset) {
         return new BytesReader(inputStream, charset);
+    }
+
+    static @Nonnull Reader reader(
+        @Nonnull InputStream inputStream, @Nonnull Charset charset, int bufferSize
+    ) throws IllegalArgumentException {
+        IOChecker.checkBufSize(bufferSize);
+        return new BytesReader(inputStream, charset, bufferSize);
     }
 
     static @Nonnull Reader reader(@Nonnull Reader in, long limit) throws IllegalArgumentException {
@@ -149,6 +163,13 @@ final class IOImpls {
         return new AppenderOutputStream(appender, charset);
     }
 
+    static @Nonnull OutputStream outputStream(
+        @Nonnull Appendable appender, @Nonnull Charset charset, int bufferSize
+    ) throws IllegalArgumentException {
+        IOChecker.checkBufSize(bufferSize);
+        return new AppenderOutputStream(appender, charset, bufferSize);
+    }
+
     static @Nonnull OutputStream outputStream(@Nonnull OutputStream in, long limit) throws IllegalArgumentException {
         IOChecker.checkLimit(limit);
         return new LimitedOutputStream(in, limit);
@@ -171,8 +192,15 @@ final class IOImpls {
         return new BufferWriter(buffer);
     }
 
-    static @Nonnull Writer writer(@Nonnull OutputStream outputStream, Charset charset) {
+    static @Nonnull Writer writer(@Nonnull OutputStream outputStream, @Nonnull Charset charset) {
         return new BytesWriter(outputStream, charset);
+    }
+
+    static @Nonnull Writer writer(
+        @Nonnull OutputStream outputStream, @Nonnull Charset charset, int bufferSize
+    ) throws IllegalArgumentException {
+        IOChecker.checkBufSize(bufferSize);
+        return new BytesWriter(outputStream, charset, bufferSize);
     }
 
     static @Nonnull Writer writer(@Nonnull Writer in, long limit) throws IllegalArgumentException {
@@ -430,6 +458,10 @@ final class IOImpls {
 
         private CharsInputStream(@Nonnull Reader reader, @Nonnull Charset charset) {
             this(reader, charset, CHARS_BUFFER_SIZE, BYTES_BUFFER_SIZE);
+        }
+
+        private CharsInputStream(@Nonnull Reader reader, @Nonnull Charset charset, int bufferSize) {
+            this(reader, charset, bufferSize, bufferSize);
         }
 
         @Override
@@ -869,6 +901,10 @@ final class IOImpls {
             this(inputStream, charset, BYTES_BUFFER_SIZE, CHARS_BUFFER_SIZE);
         }
 
+        private BytesReader(@Nonnull InputStream inputStream, @Nonnull Charset charset, int bufferSize) {
+            this(inputStream, charset, bufferSize, bufferSize);
+        }
+
         @Override
         public int read() throws IOException {
             int readNum = read(cbuf, 0, 1);
@@ -1246,6 +1282,10 @@ final class IOImpls {
             this(appender, charset, BYTES_BUFFER_SIZE, CHARS_BUFFER_SIZE);
         }
 
+        private AppenderOutputStream(@Nonnull Appendable appender, @Nonnull Charset charset, int bufferSize) {
+            this(appender, charset, bufferSize, bufferSize);
+        }
+
         @Override
         public void write(int b) throws IOException {
             if (writeOneBuf == null) {
@@ -1276,7 +1316,7 @@ final class IOImpls {
         public void flush() throws IOException {
             checkClosed();
             if (appender instanceof Flushable) {
-                IOKit.flush((Flushable) appender);
+                ((Flushable) appender).flush();
             }
         }
 
@@ -1286,12 +1326,33 @@ final class IOImpls {
                 return;
             }
             closed = true;
+            Throwable failure = null;
             try {
                 finishDecoding();
+            } catch (IOException | RuntimeException | Error e) {
+                failure = e;
             } finally {
                 if (appender instanceof AutoCloseable) {
-                    IOKit.close((AutoCloseable) appender);
+                    try {
+                        ((AutoCloseable) appender).close();
+                    } catch (Exception e) {
+                        IOException closeFailure = e instanceof IOException ? (IOException) e : new IOException(e);
+                        if (failure == null) {
+                            failure = closeFailure;
+                        } else {
+                            failure.addSuppressed(closeFailure);
+                        }
+                    }
                 }
+            }
+            if (failure instanceof IOException) {
+                throw (IOException) failure;
+            }
+            if (failure instanceof RuntimeException) {
+                throw (RuntimeException) failure;
+            }
+            if (failure instanceof Error) {
+                throw (Error) failure;
             }
         }
 
@@ -1518,7 +1579,11 @@ final class IOImpls {
         }
 
         private BytesWriter(@Nonnull OutputStream outputStream, @Nonnull Charset charset) {
-            this(outputStream, charset, 64, 64);
+            this(outputStream, charset, CHARS_BUFFER_SIZE, BYTES_BUFFER_SIZE);
+        }
+
+        private BytesWriter(@Nonnull OutputStream outputStream, @Nonnull Charset charset, int bufferSize) {
+            this(outputStream, charset, bufferSize, bufferSize);
         }
 
         @Override

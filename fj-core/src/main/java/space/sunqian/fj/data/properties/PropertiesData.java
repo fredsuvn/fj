@@ -324,7 +324,7 @@ public interface PropertiesData extends ByteData, CharData {
      */
     @Override
     default void writeTo(@Nonnull OutputStream out) throws IORuntimeException {
-        Writer writer = IOKit.newWriter(out, CharsKit.defaultCharset());
+        Writer writer = IOKit.wrapWriter(out, CharsKit.defaultCharset());
         writeTo(writer);
     }
 

@@ -2047,7 +2047,7 @@ public final class IOKit {
             int readSize;
             while (true) {
                 readSize = src.read(dst);
-                if (readChecker.readEnd(readSize)) {
+                if (readChecker.readEnd(readSize) || readSize == 0) {
                     break;
                 }
                 if (dst.remaining() == 0) {
@@ -2057,7 +2057,7 @@ public final class IOKit {
                         dst.position(lastIndex);
                         int r = src.read(dst);
                         dst.position(0);
-                        if (readChecker.readEnd(r)) {
+                        if (readChecker.readEnd(r) || r == 0) {
                             return dst;
                         }
                         builder = new BytesBuilder(dst.capacity() + 1);
@@ -2105,7 +2105,7 @@ public final class IOKit {
             ByteBuffer dst = ByteBuffer.allocate(len);
             while (dst.remaining() > 0) {
                 int readSize = src.read(dst);
-                if (readChecker.readEnd(readSize)) {
+                if (readChecker.readEnd(readSize) || readSize == 0) {
                     int actualCount = readChecker.actualCount(readSize, dst.position());
                     if (actualCount < 0) {
                         return null;
@@ -2304,6 +2304,9 @@ public final class IOKit {
                 if (readChecker.readEnd(readSize)) {
                     return readChecker.actualCount(readSize, count);
                 }
+                if (readSize == 0) {
+                    return readChecker.actualCount(0, count);
+                }
                 bufWrapper.flip();
                 BufferKit.readTo(bufWrapper, dst);
                 count += readSize;
@@ -2348,6 +2351,9 @@ public final class IOKit {
                 int readSize = src.read(bufWrapper);
                 if (readChecker.readEnd(readSize)) {
                     return readChecker.actualCount(readSize, count);
+                }
+                if (readSize == 0) {
+                    return readChecker.actualCount(0, count);
                 }
                 bufWrapper.flip();
                 BufferKit.readTo(bufWrapper, dst);
@@ -2384,6 +2390,9 @@ public final class IOKit {
                 if (readChecker.readEnd(readSize)) {
                     return readChecker.actualCount(readSize, count);
                 }
+                if (readSize == 0) {
+                    return readChecker.actualCount(0, count);
+                }
                 bufWrapper.flip();
                 BufferKit.readTo(bufWrapper, dst);
                 count += readSize;
@@ -2429,6 +2438,9 @@ public final class IOKit {
                 if (readChecker.readEnd(readSize)) {
                     return readChecker.actualCount(readSize, count);
                 }
+                if (readSize == 0) {
+                    return readChecker.actualCount(0, count);
+                }
                 bufWrapper.flip();
                 BufferKit.readTo(bufWrapper, dst);
                 count += readSize;
@@ -2453,6 +2465,9 @@ public final class IOKit {
                 if (readChecker.readEnd(readSize)) {
                     return readChecker.actualCount(readSize, count);
                 }
+                if (readSize == 0) {
+                    return count;
+                }
                 count += readSize;
             }
             return count;
@@ -2475,12 +2490,15 @@ public final class IOKit {
         int oldLimit = dst.limit();
         int actualLen = Math.min(remaining, len);
         dst.limit(pos + actualLen);
-        int ret = readTo0(src, dst, readChecker);
-        if (ret <= 0) {
-            return ret;
+        int ret;
+        try {
+            ret = readTo0(src, dst, readChecker);
+        } finally {
+            dst.limit(oldLimit);
         }
-        dst.position(pos + ret);
-        dst.limit(oldLimit);
+        if (ret > 0) {
+            dst.position(pos + ret);
+        }
         return ret;
     }
 
@@ -2896,7 +2914,7 @@ public final class IOKit {
      * @param array the given array
      * @return the given array as a new {@link InputStream}
      */
-    public static @Nonnull InputStream newInputStream(byte @Nonnull [] array) {
+    public static @Nonnull InputStream wrapInputStream(byte @Nonnull [] array) {
         return IOImpls.inputStream(array);
     }
 
@@ -2917,7 +2935,7 @@ public final class IOKit {
      * @return the given array as a new {@link InputStream}
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      */
-    public static @Nonnull InputStream newInputStream(
+    public static @Nonnull InputStream wrapInputStream(
         byte @Nonnull [] array, int off, int len
     ) throws IndexOutOfBoundsException {
         return IOImpls.inputStream(array, off, len);
@@ -2936,7 +2954,7 @@ public final class IOKit {
      * @param buffer the given buffer
      * @return the given buffer as a new {@link InputStream}
      */
-    public static @Nonnull InputStream newInputStream(@Nonnull ByteBuffer buffer) {
+    public static @Nonnull InputStream wrapInputStream(@Nonnull ByteBuffer buffer) {
         return IOImpls.inputStream(buffer);
     }
 
@@ -2956,7 +2974,7 @@ public final class IOKit {
      * @throws IllegalArgumentException if the offset is negative
      * @throws IORuntimeException       if an I/O error occurs
      */
-    public static @Nonnull InputStream newInputStream(
+    public static @Nonnull InputStream wrapInputStream(
         @Nonnull RandomAccessFile raf, long off
     ) throws IllegalArgumentException, IORuntimeException {
         return IOImpls.inputStream(raf, off);
@@ -2975,8 +2993,8 @@ public final class IOKit {
      * @param reader the given reader
      * @return the given reader as a new {@link InputStream}
      */
-    public static @Nonnull InputStream newInputStream(@Nonnull Reader reader) {
-        return newInputStream(reader, CharsKit.defaultCharset());
+    public static @Nonnull InputStream wrapInputStream(@Nonnull Reader reader) {
+        return wrapInputStream(reader, CharsKit.defaultCharset());
     }
 
     /**
@@ -2993,8 +3011,23 @@ public final class IOKit {
      * @param charset the specified charset
      * @return the given reader as a new {@link InputStream}
      */
-    public static @Nonnull InputStream newInputStream(@Nonnull Reader reader, @Nonnull Charset charset) {
+    public static @Nonnull InputStream wrapInputStream(@Nonnull Reader reader, @Nonnull Charset charset) {
         return IOImpls.inputStream(reader, charset);
+    }
+
+    /**
+     * Wraps the given reader as a new {@link InputStream} with the specified charset and conversion buffer size.
+     *
+     * @param reader     the given reader
+     * @param charset    the specified charset
+     * @param bufferSize the conversion buffer size, must {@code > 0}
+     * @return the given reader as a new {@link InputStream}
+     * @throws IllegalArgumentException if the buffer size is not positive
+     */
+    public static @Nonnull InputStream wrapInputStream(
+        @Nonnull Reader reader, @Nonnull Charset charset, int bufferSize
+    ) throws IllegalArgumentException {
+        return IOImpls.inputStream(reader, charset, bufferSize);
     }
 
     /**
@@ -3040,7 +3073,7 @@ public final class IOKit {
      * @param array the given array
      * @return the given array as a new {@link Reader}
      */
-    public static @Nonnull Reader newReader(char @Nonnull [] array) {
+    public static @Nonnull Reader wrapReader(char @Nonnull [] array) {
         return IOImpls.reader(array);
     }
 
@@ -3061,7 +3094,7 @@ public final class IOKit {
      * @return the given array as a new {@link Reader}
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      */
-    public static @Nonnull Reader newReader(
+    public static @Nonnull Reader wrapReader(
         char @Nonnull [] array, int off, int len
     ) throws IndexOutOfBoundsException {
         return IOImpls.reader(array, off, len);
@@ -3080,7 +3113,7 @@ public final class IOKit {
      * @param chars the given char sequence
      * @return the given char sequence as a new {@link Reader}
      */
-    public static @Nonnull Reader newReader(@Nonnull CharSequence chars) {
+    public static @Nonnull Reader wrapReader(@Nonnull CharSequence chars) {
         return IOImpls.reader(chars);
     }
 
@@ -3101,7 +3134,7 @@ public final class IOKit {
      * @return the given char sequence as a new {@link Reader}
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      */
-    public static @Nonnull Reader newReader(
+    public static @Nonnull Reader wrapReader(
         @Nonnull CharSequence chars, int start, int end
     ) throws IndexOutOfBoundsException {
         return IOImpls.reader(chars, start, end);
@@ -3120,7 +3153,7 @@ public final class IOKit {
      * @param buffer the given buffer
      * @return the given buffer as a new {@link Reader}
      */
-    public static @Nonnull Reader newReader(@Nonnull CharBuffer buffer) {
+    public static @Nonnull Reader wrapReader(@Nonnull CharBuffer buffer) {
         return IOImpls.reader(buffer);
     }
 
@@ -3137,8 +3170,8 @@ public final class IOKit {
      * @param stream the given stream
      * @return the given stream as a new {@link Reader}
      */
-    public static @Nonnull Reader newReader(@Nonnull InputStream stream) {
-        return newReader(stream, CharsKit.defaultCharset());
+    public static @Nonnull Reader wrapReader(@Nonnull InputStream stream) {
+        return wrapReader(stream, CharsKit.defaultCharset());
     }
 
     /**
@@ -3155,8 +3188,23 @@ public final class IOKit {
      * @param charset the specified charset
      * @return the given stream as a new {@link Reader}
      */
-    public static @Nonnull Reader newReader(@Nonnull InputStream stream, @Nonnull Charset charset) {
+    public static @Nonnull Reader wrapReader(@Nonnull InputStream stream, @Nonnull Charset charset) {
         return IOImpls.reader(stream, charset);
+    }
+
+    /**
+     * Wraps the given stream as a new {@link Reader} with the specified charset and conversion buffer size.
+     *
+     * @param stream     the given stream
+     * @param charset    the specified charset
+     * @param bufferSize the conversion buffer size, must {@code > 0}
+     * @return the given stream as a new {@link Reader}
+     * @throws IllegalArgumentException if the buffer size is not positive
+     */
+    public static @Nonnull Reader wrapReader(
+        @Nonnull InputStream stream, @Nonnull Charset charset, int bufferSize
+    ) throws IllegalArgumentException {
+        return IOImpls.reader(stream, charset, bufferSize);
     }
 
     /**
@@ -3201,7 +3249,7 @@ public final class IOKit {
      * @param array the given array
      * @return the given array as a new {@link OutputStream}
      */
-    public static @Nonnull OutputStream newOutputStream(byte @Nonnull [] array) {
+    public static @Nonnull OutputStream wrapOutputStream(byte @Nonnull [] array) {
         return IOImpls.outputStream(array);
     }
 
@@ -3223,7 +3271,7 @@ public final class IOKit {
      * @return the given array as a new {@link OutputStream}
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      */
-    public static @Nonnull OutputStream newOutputStream(
+    public static @Nonnull OutputStream wrapOutputStream(
         byte @Nonnull [] array, int off, int len
     ) throws IndexOutOfBoundsException {
         return IOImpls.outputStream(array, off, len);
@@ -3243,7 +3291,7 @@ public final class IOKit {
      * @param buffer the given buffer, must be writable
      * @return the given buffer as a new {@link OutputStream}
      */
-    public static @Nonnull OutputStream newOutputStream(@Nonnull ByteBuffer buffer) {
+    public static @Nonnull OutputStream wrapOutputStream(@Nonnull ByteBuffer buffer) {
         return IOImpls.outputStream(buffer);
     }
 
@@ -3265,7 +3313,7 @@ public final class IOKit {
      * @throws IllegalArgumentException if the offset is negative
      * @throws IORuntimeException       if an I/O error occurs
      */
-    public static @Nonnull OutputStream newOutputStream(
+    public static @Nonnull OutputStream wrapOutputStream(
         @Nonnull RandomAccessFile raf, long off
     ) throws IllegalArgumentException, IORuntimeException {
         return IOImpls.outputStream(raf, off);
@@ -3285,8 +3333,8 @@ public final class IOKit {
      * @param appender the given appender
      * @return the given appender as a new {@link OutputStream}
      */
-    public static @Nonnull OutputStream newOutputStream(@Nonnull Appendable appender) {
-        return newOutputStream(appender, CharsKit.defaultCharset());
+    public static @Nonnull OutputStream wrapOutputStream(@Nonnull Appendable appender) {
+        return wrapOutputStream(appender, CharsKit.defaultCharset());
     }
 
     /**
@@ -3304,8 +3352,23 @@ public final class IOKit {
      * @param charset  the specified charset
      * @return the given appender as a new {@link OutputStream}
      */
-    public static @Nonnull OutputStream newOutputStream(@Nonnull Appendable appender, @Nonnull Charset charset) {
+    public static @Nonnull OutputStream wrapOutputStream(@Nonnull Appendable appender, @Nonnull Charset charset) {
         return IOImpls.outputStream(appender, charset);
+    }
+
+    /**
+     * Wraps the given appender as a new {@link OutputStream} with the specified charset and conversion buffer size.
+     *
+     * @param appender   the given appender
+     * @param charset    the specified charset
+     * @param bufferSize the conversion buffer size, must {@code > 0}
+     * @return the given appender as a new {@link OutputStream}
+     * @throws IllegalArgumentException if the buffer size is not positive
+     */
+    public static @Nonnull OutputStream wrapOutputStream(
+        @Nonnull Appendable appender, @Nonnull Charset charset, int bufferSize
+    ) throws IllegalArgumentException {
+        return IOImpls.outputStream(appender, charset, bufferSize);
     }
 
     /**
@@ -3353,7 +3416,7 @@ public final class IOKit {
      * @param array the given array
      * @return the given array as a new {@link Writer}
      */
-    public static @Nonnull Writer newWriter(char @Nonnull [] array) {
+    public static @Nonnull Writer wrapWriter(char @Nonnull [] array) {
         return IOImpls.writer(array);
     }
 
@@ -3375,7 +3438,7 @@ public final class IOKit {
      * @return the given array as a new {@link Writer}
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      */
-    public static @Nonnull Writer newWriter(
+    public static @Nonnull Writer wrapWriter(
         char @Nonnull [] array, int off, int len
     ) throws IndexOutOfBoundsException {
         return IOImpls.writer(array, off, len);
@@ -3395,7 +3458,7 @@ public final class IOKit {
      * @param buffer the given buffer, must be writable
      * @return the given buffer as a new {@link Writer}
      */
-    public static @Nonnull Writer newWriter(@Nonnull CharBuffer buffer) {
+    public static @Nonnull Writer wrapWriter(@Nonnull CharBuffer buffer) {
         return IOImpls.writer(buffer);
     }
 
@@ -3413,8 +3476,8 @@ public final class IOKit {
      * @param stream the given stream
      * @return the given stream as a new {@link Writer}
      */
-    public static @Nonnull Writer newWriter(@Nonnull OutputStream stream) {
-        return newWriter(stream, CharsKit.defaultCharset());
+    public static @Nonnull Writer wrapWriter(@Nonnull OutputStream stream) {
+        return wrapWriter(stream, CharsKit.defaultCharset());
     }
 
     /**
@@ -3432,8 +3495,23 @@ public final class IOKit {
      * @param charset the specified charset
      * @return the given stream as a new {@link Writer}
      */
-    public static @Nonnull Writer newWriter(@Nonnull OutputStream stream, @Nonnull Charset charset) {
+    public static @Nonnull Writer wrapWriter(@Nonnull OutputStream stream, @Nonnull Charset charset) {
         return IOImpls.writer(stream, charset);
+    }
+
+    /**
+     * Wraps the given stream as a new {@link Writer} with the specified charset and conversion buffer size.
+     *
+     * @param stream     the given stream
+     * @param charset    the specified charset
+     * @param bufferSize the conversion buffer size, must {@code > 0}
+     * @return the given stream as a new {@link Writer}
+     * @throws IllegalArgumentException if the buffer size is not positive
+     */
+    public static @Nonnull Writer wrapWriter(
+        @Nonnull OutputStream stream, @Nonnull Charset charset, int bufferSize
+    ) throws IllegalArgumentException {
+        return IOImpls.writer(stream, charset, bufferSize);
     }
 
     /**

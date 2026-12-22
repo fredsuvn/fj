@@ -9,11 +9,14 @@ import space.sunqian.fj.reflect.TypeKit;
 
 import java.lang.reflect.Type;
 import java.util.AbstractList;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.RandomAccess;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -116,7 +119,7 @@ public final class ListKit {
      */
     @SafeVarargs
     public static <T> @Nonnull List<T> compositeView(@Nonnull List<T> @Nonnull @RetainedParam ... lists) {
-        return ListBack.compositeList(lists);
+        return compositeList(lists);
     }
 
     /**
@@ -133,7 +136,7 @@ public final class ListKit {
      * @return a composite view of multiple lists
      */
     public static <T> @Nonnull List<T> compositeView(@Nonnull @RetainedParam List<@Nonnull List<T>> lists) {
-        return ListBack.compositeList(lists);
+        return compositeList(lists);
     }
 
     /**
@@ -185,9 +188,129 @@ public final class ListKit {
         if (rawClass == null) {
             return null;
         }
-        return Fj.as(CollectBack.listGenerator(rawClass));
+        return Fj.as(LIST_GENERATORS.get(rawClass));
     }
 
+    private static final @Nonnull Map<@Nonnull Type, @Nonnull ListGenerator<?>> LIST_GENERATORS =
+        listGenerators();
+
+    private static @Nonnull Map<@Nonnull Type, @Nonnull ListGenerator<?>> listGenerators() {
+        Map<Type, ListGenerator<?>> map = new HashMap<>();
+        map.put(Iterable.class, ArrayList::new);
+        map.put(Collection.class, ArrayList::new);
+        map.put(List.class, ArrayList::new);
+        map.put(AbstractList.class, ArrayList::new);
+        map.put(ArrayList.class, ArrayList::new);
+        map.put(LinkedList.class, size -> new LinkedList<>());
+        map.put(CopyOnWriteArrayList.class, size -> new CopyOnWriteArrayList<>());
+        return map;
+    }
+
+    @SafeVarargs
+    private static <T> @Nonnull List<T> compositeList(@Nonnull List<T> @Nonnull @RetainedParam ... lists) {
+        return new CompositeListOfArray<>(lists);
+    }
+
+    private static <T> @Nonnull List<T> compositeList(@Nonnull @RetainedParam List<@Nonnull List<T>> lists) {
+        return new CompositeListOfList<>(lists);
+    }
+
+    private static final class CompositeListOfArray<T>
+        extends AbstractList<T> implements RandomAccess, Serializable {
+
+        private final @Nonnull List<T> @Nonnull [] lists;
+
+        private CompositeListOfArray(@Nonnull List<T> @Nonnull @RetainedParam [] lists) {
+            this.lists = lists;
+        }
+
+        @Override
+        public T get(int index) {
+            long pos = getElementPos(index);
+            int listIndex = (int) (pos >>> 32);
+            int elementIndex = (int) (pos & 0x00000000ffffffffL);
+            return lists[listIndex].get(elementIndex);
+        }
+
+        @Override
+        public T set(int index, T element) {
+            long pos = getElementPos(index);
+            int listIndex = (int) (pos >>> 32);
+            int elementIndex = (int) (pos & 0x00000000ffffffffL);
+            return lists[listIndex].set(elementIndex, element);
+        }
+
+        private long getElementPos(final int index) {
+            int x = index;
+            for (int i = 0; i < lists.length; i++) {
+                List<T> list = lists[i];
+                if (x < list.size()) {
+                    return ((long) i << 32) | (x & 0x00000000ffffffffL);
+                } else {
+                    x -= list.size();
+                }
+            }
+            throw new IndexOutOfBoundsException("Index: " + index + ".");
+        }
+
+        @Override
+        public int size() {
+            int size = 0;
+            for (List<T> list : lists) {
+                size += list.size();
+            }
+            return size;
+        }
+    }
+
+    private static final class CompositeListOfList<T>
+        extends AbstractList<T> implements RandomAccess, Serializable {
+
+        private final @Nonnull List<@Nonnull List<T>> lists;
+
+        private CompositeListOfList(@Nonnull @RetainedParam List<@Nonnull List<T>> lists) {
+            this.lists = lists;
+        }
+
+        @Override
+        public T get(int index) {
+            long pos = getElementPos(index);
+            int listIndex = (int) (pos >>> 32);
+            int elementIndex = (int) (pos & 0x00000000ffffffffL);
+            return lists.get(listIndex).get(elementIndex);
+        }
+
+        @Override
+        public T set(int index, T element) {
+            long pos = getElementPos(index);
+            int listIndex = (int) (pos >>> 32);
+            int elementIndex = (int) (pos & 0x00000000ffffffffL);
+            return lists.get(listIndex).set(elementIndex, element);
+        }
+
+        private long getElementPos(final int index) {
+            int x = index;
+            int i = 0;
+            for (List<T> list : lists) {
+                if (x < list.size()) {
+                    return ((long) i << 32) | (x & 0x00000000ffffffffL);
+                } else {
+                    x -= list.size();
+                }
+                i++;
+            }
+            throw new IndexOutOfBoundsException("Index: " + index + ".");
+        }
+
+        @Override
+        public int size() {
+            int size = 0;
+            for (List<T> list : lists) {
+                size += list.size();
+            }
+            return size;
+        }
+    }
     private ListKit() {
     }
 }

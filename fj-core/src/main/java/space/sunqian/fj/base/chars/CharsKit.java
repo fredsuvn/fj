@@ -247,6 +247,9 @@ public final class CharsKit {
             }
             return null;
         }
+
+        private Natives() {
+        }
     }
 
     private static final class CharToUnicode {
@@ -269,7 +272,9 @@ public final class CharsKit {
             return new String(result);
         }
 
-        private static void charToUnicode(char ch, boolean uppercase, @Nonnull Appendable appender) throws Exception {
+        private static void charToUnicode(
+            char ch, boolean uppercase, @Nonnull @OutParam Appendable appender
+        ) throws Exception {
             char c0 = '\\';
             char c1 = 'u';
             char[] dict = uppercase ? UPPERS : LOWERS;
@@ -279,6 +284,9 @@ public final class CharsKit {
             char c4 = dict[(code >>> 4) & 0x0F];
             char c5 = dict[code & 0x0F];
             appender.append(c0).append(c1).append(c2).append(c3).append(c4).append(c5);
+        }
+
+        private CharToUnicode() {
         }
     }
 

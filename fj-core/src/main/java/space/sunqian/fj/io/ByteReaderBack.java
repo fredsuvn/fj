@@ -2,6 +2,7 @@ package space.sunqian.fj.io;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.bytes.BytesKit;
 import space.sunqian.fj.base.math.MathKit;
 
@@ -73,7 +74,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public boolean equals(Object obj) {
+        public boolean equals(@Nullable Object obj) {
             if (this == obj) {
                 return true;
             }
@@ -453,7 +454,7 @@ final class ByteReaderBack {
             }
             int pos = src.position();
             int limit = src.limit();
-            int newPos = Math.min(pos + len, limit);
+            int newPos = (int) Math.min((long) pos + len, limit);
             src.limit(newPos);
             ByteBuffer data = src.slice();
             src.position(newPos);
@@ -485,7 +486,7 @@ final class ByteReaderBack {
                 return 0;
             }
             int pos = src.position();
-            int newPos = (int) Math.min(pos + len, src.limit());
+            int newPos = (int) Math.min((long) pos + len, src.limit());
             src.position(newPos);
             return newPos - pos;
         }
@@ -547,8 +548,18 @@ final class ByteReaderBack {
             if (pos >= limit) {
                 return null;
             }
-            int len = MathKit.safeInt(limit - pos);
-            ByteBuffer data = read(len).data();
+            BytesBuilder builder = new BytesBuilder();
+            while (pos < limit) {
+                int len = MathKit.safeInt(Math.min(limit - pos, IOKit.bufferSize()));
+                ByteChunk chunk = read(len);
+                if (chunk.data().hasRemaining()) {
+                    builder.append(chunk.data());
+                }
+                if (chunk.end()) {
+                    break;
+                }
+            }
+            ByteBuffer data = builder.toByteBuffer();
             return data.hasRemaining() ? data : null;
         }
 
@@ -561,7 +572,7 @@ final class ByteReaderBack {
             if (pos >= limit) {
                 return 0;
             }
-            int actualLen = (int) Math.min(len, limit - pos);
+            long actualLen = Math.min(len, limit - pos);
             long skipped = src.skip(actualLen);
             pos += skipped;
             return skipped;
@@ -574,7 +585,27 @@ final class ByteReaderBack {
 
         @Override
         public @Nonnull ByteChunk readAvailable() throws IORuntimeException {
-            return readAvailable(MathKit.safeInt(limit - pos));
+            if (pos >= limit) {
+                return ByteChunk.empty(true);
+            }
+            BytesBuilder builder = new BytesBuilder();
+            boolean end = false;
+            while (pos < limit) {
+                int len = MathKit.safeInt(Math.min(limit - pos, IOKit.bufferSize()));
+                ByteChunk chunk = readAvailable(len);
+                boolean hasData = chunk.data().hasRemaining();
+                if (hasData) {
+                    builder.append(chunk.data());
+                }
+                if (chunk.end()) {
+                    end = true;
+                    break;
+                }
+                if (!hasData) {
+                    break;
+                }
+            }
+            return newSeg(builder.toByteBuffer(), end);
         }
 
         private @Nonnull ByteChunk read(
