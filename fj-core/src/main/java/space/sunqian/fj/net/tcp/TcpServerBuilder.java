@@ -8,7 +8,7 @@ import space.sunqian.fj.base.exception.WrappedException;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.IOKit;
-import space.sunqian.fj.io.communicate.AbstractChannelContext;
+import space.sunqian.fj.net.AbstractSelectorChannelContext;
 import space.sunqian.fj.net.NetException;
 import space.sunqian.fj.net.NetSelector;
 import space.sunqian.fj.net.NetServer;
@@ -498,7 +498,8 @@ public class TcpServerBuilder {
                 }
             }
 
-            private final class ClientImpl extends AbstractChannelContext<SocketChannel> implements TcpContext {
+            private final class ClientImpl extends AbstractSelectorChannelContext<SocketChannel>
+                implements TcpContext {
 
                 // private final @Nonnull SocketChannel channel;
                 private final @Nonnull InetSocketAddress clientAddress;

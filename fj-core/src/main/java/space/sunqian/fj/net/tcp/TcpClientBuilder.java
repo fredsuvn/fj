@@ -6,7 +6,7 @@ import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.IOKit;
-import space.sunqian.fj.io.communicate.AbstractChannelContext;
+import space.sunqian.fj.net.AbstractSelectorChannelContext;
 import space.sunqian.fj.net.NetException;
 import space.sunqian.fj.net.NetSelector;
 
@@ -94,7 +94,8 @@ public class TcpClientBuilder {
         );
     }
 
-    private static final class TcpClientImpl extends AbstractChannelContext<SocketChannel> implements TcpClient {
+    private static final class TcpClientImpl extends AbstractSelectorChannelContext<SocketChannel>
+        implements TcpClient {
 
         // private final @Nonnull SocketChannel client;
         private final @Nonnull InetSocketAddress localAddress;

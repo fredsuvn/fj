@@ -12,6 +12,9 @@
  * <ul>
  *     <li>{@link AbstractChannelContext}</li>
  * </ul>
+ * <p>
+ * {@link AbstractChannelContext} writes directly to the underlying channel and does not use a selector. Selector-driven
+ * non-blocking implementations belong to the network layer.
  *
  * <h2>Handling channel events</h2>
  * <p>
