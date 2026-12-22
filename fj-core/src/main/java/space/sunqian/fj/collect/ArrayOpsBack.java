@@ -47,7 +47,9 @@ final class ArrayOpsBack {
         }
 
         @Override
-        public void set(@Nonnull @OutParam Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(
+            @Nonnull @OutParam Object array, int index, @Nonnull Object value
+        ) throws ArrayIndexOutOfBoundsException {
             ((boolean[]) array)[index] = (boolean) value;
         }
 
@@ -67,7 +69,9 @@ final class ArrayOpsBack {
         }
 
         @Override
-        public void set(@Nonnull @OutParam Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(
+            @Nonnull @OutParam Object array, int index, @Nonnull Object value
+        ) throws ArrayIndexOutOfBoundsException {
             ((byte[]) array)[index] = (byte) value;
         }
 
@@ -87,7 +91,9 @@ final class ArrayOpsBack {
         }
 
         @Override
-        public void set(@Nonnull @OutParam Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(
+            @Nonnull @OutParam Object array, int index, @Nonnull Object value
+        ) throws ArrayIndexOutOfBoundsException {
             ((short[]) array)[index] = (short) value;
         }
 
@@ -107,7 +113,9 @@ final class ArrayOpsBack {
         }
 
         @Override
-        public void set(@Nonnull @OutParam Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(
+            @Nonnull @OutParam Object array, int index, @Nonnull Object value
+        ) throws ArrayIndexOutOfBoundsException {
             ((char[]) array)[index] = (char) value;
         }
 
@@ -127,7 +135,9 @@ final class ArrayOpsBack {
         }
 
         @Override
-        public void set(@Nonnull @OutParam Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(
+            @Nonnull @OutParam Object array, int index, @Nonnull Object value
+        ) throws ArrayIndexOutOfBoundsException {
             ((int[]) array)[index] = (int) value;
         }
 
@@ -147,7 +157,9 @@ final class ArrayOpsBack {
         }
 
         @Override
-        public void set(@Nonnull @OutParam Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(
+            @Nonnull @OutParam Object array, int index, @Nonnull Object value
+        ) throws ArrayIndexOutOfBoundsException {
             ((long[]) array)[index] = (long) value;
         }
 
@@ -167,7 +179,9 @@ final class ArrayOpsBack {
         }
 
         @Override
-        public void set(@Nonnull @OutParam Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(
+            @Nonnull @OutParam Object array, int index, @Nonnull Object value
+        ) throws ArrayIndexOutOfBoundsException {
             ((float[]) array)[index] = (float) value;
         }
 
@@ -187,7 +201,9 @@ final class ArrayOpsBack {
         }
 
         @Override
-        public void set(@Nonnull @OutParam Object array, int index, @Nonnull Object value) throws ArrayIndexOutOfBoundsException {
+        public void set(
+            @Nonnull @OutParam Object array, int index, @Nonnull Object value
+        ) throws ArrayIndexOutOfBoundsException {
             ((double[]) array)[index] = (double) value;
         }
 

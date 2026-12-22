@@ -1374,39 +1374,57 @@ public final class ArrayKit {
         return new DoubleArrayList(array);
     }
 
-    private static <T> @Nonnull @Unmodifiable List<T> unmodifiableArrayList(T @Nonnull @RetainedParam [] array) {
+    private static <T> @Nonnull @Unmodifiable List<T> unmodifiableArrayList(
+        T @Nonnull @RetainedParam [] array
+    ) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new UnmodifiableList<>(array);
     }
 
-    private static @Nonnull @Unmodifiable List<@Nonnull Boolean> unmodifiableArrayList(boolean @Nonnull @RetainedParam [] array) {
+    private static @Nonnull @Unmodifiable List<@Nonnull Boolean> unmodifiableArrayList(
+        boolean @Nonnull @RetainedParam [] array
+    ) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new BooleanUnmodifiableList(array);
     }
 
-    private static @Nonnull @Unmodifiable List<@Nonnull Byte> unmodifiableArrayList(byte @Nonnull @RetainedParam [] array) {
+    private static @Nonnull @Unmodifiable List<@Nonnull Byte> unmodifiableArrayList(
+        byte @Nonnull @RetainedParam [] array
+    ) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new ByteUnmodifiableList(array);
     }
 
-    private static @Nonnull @Unmodifiable List<@Nonnull Short> unmodifiableArrayList(short @Nonnull @RetainedParam [] array) {
+    private static @Nonnull @Unmodifiable List<@Nonnull Short> unmodifiableArrayList(
+        short @Nonnull @RetainedParam [] array
+    ) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new ShortUnmodifiableList(array);
     }
 
-    private static @Nonnull @Unmodifiable List<@Nonnull Character> unmodifiableArrayList(char @Nonnull @RetainedParam [] array) {
+    private static @Nonnull @Unmodifiable List<@Nonnull Character> unmodifiableArrayList(
+        char @Nonnull @RetainedParam [] array
+    ) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new CharUnmodifiableList(array);
     }
 
-    private static @Nonnull @Unmodifiable List<@Nonnull Integer> unmodifiableArrayList(int @Nonnull @RetainedParam [] array) {
+    private static @Nonnull @Unmodifiable List<@Nonnull Integer> unmodifiableArrayList(
+        int @Nonnull @RetainedParam [] array
+    ) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new IntUnmodifiableList(array);
     }
 
-    private static @Nonnull @Unmodifiable List<@Nonnull Long> unmodifiableArrayList(long @Nonnull @RetainedParam [] array) {
+    private static @Nonnull @Unmodifiable List<@Nonnull Long> unmodifiableArrayList(
+        long @Nonnull @RetainedParam [] array
+    ) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new LongUnmodifiableList(array);
     }
 
-    private static @Nonnull @Unmodifiable List<@Nonnull Float> unmodifiableArrayList(float @Nonnull @RetainedParam [] array) {
+    private static @Nonnull @Unmodifiable List<@Nonnull Float> unmodifiableArrayList(
+        float @Nonnull @RetainedParam [] array
+    ) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new FloatUnmodifiableList(array);
     }
 
-    private static @Nonnull @Unmodifiable List<@Nonnull Double> unmodifiableArrayList(double @Nonnull @RetainedParam [] array) {
+    private static @Nonnull @Unmodifiable List<@Nonnull Double> unmodifiableArrayList(
+        double @Nonnull @RetainedParam [] array
+    ) {
         return ArrayKit.isEmpty(array) ? Collections.emptyList() : new DoubleUnmodifiableList(array);
     }
 
