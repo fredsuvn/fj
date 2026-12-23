@@ -139,17 +139,7 @@ final class TcpServerImpl implements TcpServer, Runnable {
             return;
         }
         closed = true;
-        Throwable failure = null;
-        try {
-            server.close();
-        } catch (Exception e) {
-            failure = appendFailure(failure, e);
-        }
-        try {
-            mainSelector.close();
-        } catch (Exception e) {
-            failure = appendFailure(failure, e);
-        }
+        Throwable failure = closeResources();
         mainSelector.wakeup();
         mainThread.interrupt();
         releaseWorkers();
@@ -161,6 +151,21 @@ final class TcpServerImpl implements TcpServer, Runnable {
             }
         }
         throwIfFailure(failure);
+    }
+
+    private @Nullable Throwable closeResources() {
+        Throwable failure = null;
+        try {
+            server.close();
+        } catch (Exception e) {
+            failure = appendFailure(failure, e);
+        }
+        try {
+            mainSelector.close();
+        } catch (Exception e) {
+            failure = appendFailure(failure, e);
+        }
+        return failure;
     }
 
     private static @Nullable Throwable appendFailure(@Nullable Throwable failure, @Nonnull Throwable cause) {
@@ -201,16 +206,16 @@ final class TcpServerImpl implements TcpServer, Runnable {
 
     @Override
     public void run() {
-        for (WorkerImpl worker : workers) {
-            worker.thread.start();
+        try {
+            for (WorkerImpl worker : workers) {
+                worker.thread.start();
+            }
+            while (!closed) {
+                doWork(() -> Fj.uncheck(this::doMainWork), closed);
+            }
+        } finally {
+            throwIfFailure(closeResources());
         }
-        while (!closed) {
-            doWork(() -> Fj.uncheck(this::doMainWork), closed);
-        }
-        Fj.uncheck(() -> {
-            server.close();
-            mainSelector.close();
-        }, NetException::new);
     }
 
     private void doMainWork() throws Exception {
