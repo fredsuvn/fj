@@ -10,8 +10,9 @@ Every reviewed file conforms to the standards of this project. A new standard jo
 it.
 
 ```text
-CODE_RULES   production code
-TEST_RULES   tests
+CODE_RULES       production code
+TEST_RULES       tests
+ACCEPTANCE_RULES acceptance workflow
 ```
 
 ## 2. Review content
