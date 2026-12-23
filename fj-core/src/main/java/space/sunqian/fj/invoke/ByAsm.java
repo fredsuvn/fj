@@ -8,7 +8,7 @@ import space.sunqian.fj.asm.Opcodes;
 import space.sunqian.fj.base.system.JvmKit;
 import space.sunqian.fj.dynamic.DynamicClassLoader;
 import space.sunqian.fj.reflect.ClassKit;
-import space.sunqian.fj.third.asm.AsmKit;
+import space.sunqian.fj.asm.AsmKit;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Executable;

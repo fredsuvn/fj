@@ -18,7 +18,7 @@ import space.sunqian.fj.dynamic.proxy.ProxyInvoker;
 import space.sunqian.fj.dynamic.proxy.ProxyKit;
 import space.sunqian.fj.dynamic.proxy.ProxyMaker;
 import space.sunqian.fj.dynamic.proxy.ProxySpec;
-import space.sunqian.fj.third.asm.AsmKit;
+import space.sunqian.fj.asm.AsmKit;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Executable;

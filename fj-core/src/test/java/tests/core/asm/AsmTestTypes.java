@@ -1,4 +1,4 @@
-package tests.core.third.asm;
+package tests.core.asm;
 
 final class AsmTestTypes {
 

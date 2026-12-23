@@ -1,4 +1,4 @@
-package tests.core.third.asm;
+package tests.core.asm;
 
 import space.sunqian.fj.asm.MethodVisitor;
 import space.sunqian.fj.asm.Opcodes;

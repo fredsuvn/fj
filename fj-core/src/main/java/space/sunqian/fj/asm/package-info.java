@@ -8,6 +8,6 @@
  * </ul>
  */
 @Internal
-package space.sunqian.fj.third.asm;
+package space.sunqian.fj.asm;
 
 import space.sunqian.annotation.Internal;

@@ -12,7 +12,7 @@ import space.sunqian.fj.base.system.JvmKit;
 import space.sunqian.fj.dynamic.DynamicClassLoader;
 import space.sunqian.fj.object.pool.SimplePool;
 import space.sunqian.fj.reflect.TypeRef;
-import space.sunqian.fj.third.asm.AsmKit;
+import space.sunqian.fj.asm.AsmKit;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;

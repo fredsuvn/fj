@@ -1,8 +1,8 @@
-package tests.core.third.asm;
+package tests.core.asm;
 
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.third.asm.AsmKit;
+import space.sunqian.fj.asm.AsmKit;
 
 import static internal.test.FjTester.printFor;
 import static org.junit.jupiter.api.Assertions.assertEquals;

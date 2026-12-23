@@ -1,9 +1,9 @@
-package tests.core.third.asm;
+package tests.core.asm;
 
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.asm.Opcodes;
 import space.sunqian.fj.base.system.JvmKit;
-import space.sunqian.fj.third.asm.AsmKit;
+import space.sunqian.fj.asm.AsmKit;
 
 import java.util.ArrayList;
 import java.util.Arrays;
