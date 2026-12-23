@@ -11,9 +11,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class AsmKitInvokeTest {
 
     @Test
-    public void testInvokeVirtual() {
+    public void testInvokeMethod() {
         RecordingMethodVisitor classVisitor = new RecordingMethodVisitor();
-        AsmKit.invokeVirtual(classVisitor, "foo/Bar", "m", "(I)V", false);
+        AsmKit.invokeMethod(classVisitor, "foo/Bar", "m", "(I)V", false);
         assertEquals(
             Collections.singletonList(
                 "METHOD " + Opcodes.INVOKEVIRTUAL + " foo/Bar.m(I)V false"
@@ -22,7 +22,7 @@ public class AsmKitInvokeTest {
         );
 
         RecordingMethodVisitor interfaceVisitor = new RecordingMethodVisitor();
-        AsmKit.invokeVirtual(interfaceVisitor, "foo/Bar", "m", "(I)V", true);
+        AsmKit.invokeMethod(interfaceVisitor, "foo/Bar", "m", "(I)V", true);
         assertEquals(
             Collections.singletonList(
                 "METHOD " + Opcodes.INVOKEINTERFACE + " foo/Bar.m(I)V true"

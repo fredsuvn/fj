@@ -1,10 +1,7 @@
 package space.sunqian.fj.asm;
 
-import space.sunqian.annotation.Internal;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.asm.MethodVisitor;
-import space.sunqian.fj.asm.Opcodes;
 import space.sunqian.fj.base.system.JvmKit;
 
 import java.lang.reflect.Method;
@@ -13,12 +10,10 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Utilities for <a href="https://asm.ow2.io/">ASM</a>. This class uses the built-in asm package:
- * {@code space.sunqian.fj.asm}.
+ * Utilities for <a href="https://asm.ow2.io/">ASM</a> in the built-in ASM package.
  *
  * @author sunqian
  */
-@Internal
 public final class AsmKit {
 
     /**
@@ -39,7 +34,7 @@ public final class AsmKit {
     /**
      * The suffix of generated class name.
      */
-    public static final String GEN_SUFFIX = "$GenBy$"
+    public static final @Nonnull String GEN_SUFFIX = "$GenBy$"
         +
         Fj.LIB_NAME
         +
@@ -73,13 +68,16 @@ public final class AsmKit {
     }
 
     /**
-     * Loads a constant by {@code MethodVisitor.visitInsn}.
+     * Emits the instruction loading the given int constant.
      *
      * @param visitor the {@link MethodVisitor} to be invoked
      * @param i       the constant
      */
     public static void visitConst(@Nonnull MethodVisitor visitor, int i) {
         switch (i) {
+            case -1:
+                visitor.visitInsn(Opcodes.ICONST_M1);
+                return;
             case 0:
                 visitor.visitInsn(Opcodes.ICONST_0);
                 return;
@@ -98,12 +96,18 @@ public final class AsmKit {
             case 5:
                 visitor.visitInsn(Opcodes.ICONST_5);
                 return;
+            default:
+                break;
         }
-        if (i <= Byte.MAX_VALUE) {
+        if (i >= Byte.MIN_VALUE && i <= Byte.MAX_VALUE) {
             visitor.visitIntInsn(Opcodes.BIPUSH, i);
             return;
         }
-        visitor.visitIntInsn(Opcodes.SIPUSH, i);
+        if (i >= Short.MIN_VALUE && i <= Short.MAX_VALUE) {
+            visitor.visitIntInsn(Opcodes.SIPUSH, i);
+            return;
+        }
+        visitor.visitLdcInsn(i);
     }
 
     /**
@@ -149,48 +153,36 @@ public final class AsmKit {
         visitor.visitVarInsn(Opcodes.ALOAD, i);
     }
 
-    // /**
-    //  * Stores a var by {@code MethodVisitor.visitVarInsn} with the specified type and slot index.
-    //  *
-    //  * @param visitor the {@link MethodVisitor} to be invoked
-    //  * @param type    the specified type
-    //  * @param i       the slot index
-    //  */
-    // public static void visitStore(@Nonnull MethodVisitor visitor, @Nonnull Class<?> type, int i) {
-    //     if (Objects.equals(type, boolean.class)) {
-    //         visitor.visitVarInsn(Opcodes.ISTORE, i);
-    //         return;
-    //     }
-    //     if (Objects.equals(type, byte.class)) {
-    //         visitor.visitVarInsn(Opcodes.ISTORE, i);
-    //         return;
-    //     }
-    //     if (Objects.equals(type, short.class)) {
-    //         visitor.visitVarInsn(Opcodes.ISTORE, i);
-    //         return;
-    //     }
-    //     if (Objects.equals(type, char.class)) {
-    //         visitor.visitVarInsn(Opcodes.ISTORE, i);
-    //         return;
-    //     }
-    //     if (Objects.equals(type, int.class)) {
-    //         visitor.visitVarInsn(Opcodes.ISTORE, i);
-    //         return;
-    //     }
-    //     if (Objects.equals(type, long.class)) {
-    //         visitor.visitVarInsn(Opcodes.LSTORE, i);
-    //         return;
-    //     }
-    //     if (Objects.equals(type, float.class)) {
-    //         visitor.visitVarInsn(Opcodes.FSTORE, i);
-    //         return;
-    //     }
-    //     if (Objects.equals(type, double.class)) {
-    //         visitor.visitVarInsn(Opcodes.DSTORE, i);
-    //         return;
-    //     }
-    //     visitor.visitVarInsn(Opcodes.ASTORE, i);
-    // }
+    /**
+     * Stores a var by {@code MethodVisitor.visitVarInsn} with the specified type and slot index.
+     *
+     * @param visitor the {@link MethodVisitor} to be invoked
+     * @param type    the specified type
+     * @param i       the slot index
+     */
+    public static void visitStore(@Nonnull MethodVisitor visitor, @Nonnull Class<?> type, int i) {
+        if (Objects.equals(type, boolean.class)
+            || Objects.equals(type, byte.class)
+            || Objects.equals(type, short.class)
+            || Objects.equals(type, char.class)
+            || Objects.equals(type, int.class)) {
+            visitor.visitVarInsn(Opcodes.ISTORE, i);
+            return;
+        }
+        if (Objects.equals(type, long.class)) {
+            visitor.visitVarInsn(Opcodes.LSTORE, i);
+            return;
+        }
+        if (Objects.equals(type, float.class)) {
+            visitor.visitVarInsn(Opcodes.FSTORE, i);
+            return;
+        }
+        if (Objects.equals(type, double.class)) {
+            visitor.visitVarInsn(Opcodes.DSTORE, i);
+            return;
+        }
+        visitor.visitVarInsn(Opcodes.ASTORE, i);
+    }
 
     /**
      * Returns var at the top of the stack. If the return type is {@code void}, that means no var at the stack.
@@ -241,10 +233,11 @@ public final class AsmKit {
         if (Objects.equals(type, void.class)) {
             if (returnNull) {
                 visitor.visitInsn(Opcodes.ACONST_NULL);
+                visitor.visitInsn(Opcodes.ARETURN);
             } else {
                 visitor.visitInsn(Opcodes.RETURN);
-                return;
             }
+            return;
         }
         if (requiresCast) {
             visitor.visitTypeInsn(Opcodes.CHECKCAST, JvmKit.toInternalName(type));
@@ -363,7 +356,7 @@ public final class AsmKit {
     }
 
     /**
-     * Invokes method by {@code INVOKEINTERFACE} or {@code INVOKEVIRTUAL}.
+     * Invokes a method by {@code INVOKEVIRTUAL} or {@code INVOKEINTERFACE}.
      *
      * @param visitor     the {@link MethodVisitor}
      * @param owner       the internal name of the method's owner class
@@ -371,7 +364,7 @@ public final class AsmKit {
      * @param descriptor  the method descriptor
      * @param isInterface whether the method's owner class is an interface.
      */
-    public static void invokeVirtual(
+    public static void invokeMethod(
         @Nonnull MethodVisitor visitor,
         @Nonnull String owner,
         @Nonnull String name,
@@ -398,48 +391,43 @@ public final class AsmKit {
     }
 
     /**
-     * Returns the slots count for the given method's parameters.
+     * Returns the slot count of the given type.
      *
-     * @param method the given method
-     * @return the slots count for the given method's parameters
+     * @param type the given type
+     * @return the slot count of the given type
      */
-    public static int countParamSlots(@Nonnull Method method) {
-        int count = 0;
-        for (Parameter parameter : method.getParameters()) {
-            Class<?> type = parameter.getType();
-            count += varSize(type);
+    public static int countSlots(@Nonnull Class<?> type) {
+        if (Objects.equals(type, void.class)) {
+            return 0;
         }
-        return count;
-    }
-
-    /**
-     * Returns the slot count of the specified type.
-     *
-     * @param type the specified type
-     * @return the slot count of the specified type
-     */
-    public static int varSize(@Nonnull Class<?> type) {
         if (Objects.equals(type, long.class) || Objects.equals(type, double.class)) {
             return 2;
         }
-        // if (Objects.equals(type, void.class)) {
-        //     return 0;
-        // }
         return 1;
     }
 
     /**
-     * Returns the all slot count of the specified parameters.
+     * Returns the slot count of the given method's parameters.
      *
-     * @param parameters the specified parameters
-     * @return the all slot count of the specified parameters
+     * @param method the given method
+     * @return the slot count of the given method's parameters
      */
-    public static int paramSize(@Nonnull Parameter @Nonnull [] parameters) {
-        int size = 0;
+    public static int countSlots(@Nonnull Method method) {
+        return countSlots(method.getParameters());
+    }
+
+    /**
+     * Returns the total slot count of the given parameters.
+     *
+     * @param parameters the given parameters
+     * @return the total slot count of the given parameters
+     */
+    public static int countSlots(@Nonnull Parameter @Nonnull [] parameters) {
+        int count = 0;
         for (Parameter parameter : parameters) {
-            size += varSize(parameter.getType());
+            count += countSlots(parameter.getType());
         }
-        return size;
+        return count;
     }
 
     /**

@@ -7,6 +7,7 @@
  * </ul>
  * Sub-packages for specific functions:
  * <ul>
+ *     <li>{@link space.sunqian.fj.asm}</li>
  *     <li>{@link space.sunqian.fj.base}</li>
  *     <li>{@link space.sunqian.fj.cache}</li>
  *     <li>{@link space.sunqian.fj.collect}</li>

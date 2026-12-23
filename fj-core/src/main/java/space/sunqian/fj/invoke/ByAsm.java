@@ -117,7 +117,7 @@ final class ByAsm {
                 method.getDeclaringClass().isInterface()
             );
         } else {
-            AsmKit.invokeVirtual(
+            AsmKit.invokeMethod(
                 visitor,
                 methodOwnerName,
                 method.getName(),

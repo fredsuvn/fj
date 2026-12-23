@@ -16,8 +16,9 @@ public class AsmKitValueTest {
 
     @Test
     public void testVisitConst() {
-        int[] constants = {0, 1, 2, 3, 4, 5};
+        int[] constants = {-1, 0, 1, 2, 3, 4, 5};
         int[] iconstOpcodes = {
+            Opcodes.ICONST_M1,
             Opcodes.ICONST_0,
             Opcodes.ICONST_1,
             Opcodes.ICONST_2,
@@ -33,7 +34,7 @@ public class AsmKitValueTest {
                 visitor.instructions()
             );
         }
-        int[] bipushValues = {-128, -1, 6, 127};
+        int[] bipushValues = {-128, 6, 127};
         for (int value : bipushValues) {
             RecordingMethodVisitor visitor = new RecordingMethodVisitor();
             AsmKit.visitConst(visitor, value);
@@ -42,12 +43,21 @@ public class AsmKitValueTest {
                 visitor.instructions()
             );
         }
-        int[] sipushValues = {128, 32767};
+        int[] sipushValues = {-32768, -129, 128, 32767};
         for (int value : sipushValues) {
             RecordingMethodVisitor visitor = new RecordingMethodVisitor();
             AsmKit.visitConst(visitor, value);
             assertEquals(
                 Collections.singletonList("INT " + Opcodes.SIPUSH + " " + value),
+                visitor.instructions()
+            );
+        }
+        int[] ldcValues = {32768, -32769, Integer.MIN_VALUE, Integer.MAX_VALUE};
+        for (int value : ldcValues) {
+            RecordingMethodVisitor visitor = new RecordingMethodVisitor();
+            AsmKit.visitConst(visitor, value);
+            assertEquals(
+                Collections.singletonList("LDC " + value),
                 visitor.instructions()
             );
         }
@@ -60,6 +70,19 @@ public class AsmKitValueTest {
             AsmKit.visitLoad(visitor, type, 3);
             assertEquals(
                 Collections.singletonList("VAR " + loadOpcode(type) + " 3"),
+                visitor.instructions(),
+                type.getName()
+            );
+        }
+    }
+
+    @Test
+    public void testVisitStore() {
+        for (Class<?> type : AsmTestTypes.ALL_TYPES) {
+            RecordingMethodVisitor visitor = new RecordingMethodVisitor();
+            AsmKit.visitStore(visitor, type, 3);
+            assertEquals(
+                Collections.singletonList("VAR " + storeOpcode(type) + " 3"),
                 visitor.instructions(),
                 type.getName()
             );
@@ -101,6 +124,13 @@ public class AsmKitValueTest {
             Arrays.asList("INSN " + Opcodes.ACONST_NULL, "INSN " + Opcodes.ARETURN),
             visitor.instructions()
         );
+
+        visitor = new RecordingMethodVisitor();
+        AsmKit.visitReturn(visitor, void.class, true, true);
+        assertEquals(
+            Arrays.asList("INSN " + Opcodes.ACONST_NULL, "INSN " + Opcodes.ARETURN),
+            visitor.instructions()
+        );
     }
 
     private static boolean isPrimitiveValue(Class<?> type) {
@@ -125,6 +155,26 @@ public class AsmKitValueTest {
             return Opcodes.ILOAD;
         }
         return Opcodes.ALOAD;
+    }
+
+    private static int storeOpcode(Class<?> type) {
+        if (type.equals(long.class)) {
+            return Opcodes.LSTORE;
+        }
+        if (type.equals(float.class)) {
+            return Opcodes.FSTORE;
+        }
+        if (type.equals(double.class)) {
+            return Opcodes.DSTORE;
+        }
+        if (type.equals(boolean.class)
+            || type.equals(byte.class)
+            || type.equals(char.class)
+            || type.equals(short.class)
+            || type.equals(int.class)) {
+            return Opcodes.ISTORE;
+        }
+        return Opcodes.ASTORE;
     }
 
     private static int returnOpcode(Class<?> type) {

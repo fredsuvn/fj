@@ -30,6 +30,11 @@ final class RecordingMethodVisitor extends MethodVisitor {
     }
 
     @Override
+    public void visitLdcInsn(Object value) {
+        instructions.add("LDC " + value);
+    }
+
+    @Override
     public void visitTypeInsn(int opcode, String type) {
         instructions.add("TYPE " + opcode + " " + type);
     }

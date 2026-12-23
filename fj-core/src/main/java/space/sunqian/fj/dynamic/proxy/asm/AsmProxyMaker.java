@@ -31,7 +31,7 @@ import java.util.Map;
 
 /**
  * The <a href="https://asm.ow2.io/">ASM</a> implementation for {@link ProxyMaker}. This implementation uses the
- * built-in asm package: {@code space.sunqian.fj.third.asm}.
+ * built-in asm package: {@code space.sunqian.fj.asm}.
  * <p>
  * This implementation generates a proxy class which extends the proxied class (or {@link Object} if the proxied class
  * is {@code null}) and implements the proxied interfaces, just like the keywords: {@code extends} and
@@ -316,7 +316,7 @@ public class AsmProxyMaker implements ProxyMaker {
         visitor.visitFieldInsn(Opcodes.GETFIELD, pcInfo.proxyName, "invokers", INVOKERS_DESCRIPTOR);
         AsmKit.visitConst(visitor, i);
         visitor.visitInsn(Opcodes.AALOAD);
-        int invokerPos = AsmKit.paramSize(pmInfo.method.getParameters()) + 1;
+        int invokerPos = AsmKit.countSlots(pmInfo.method.getParameters()) + 1;
         visitor.visitVarInsn(Opcodes.ASTORE, invokerPos);
         visitor.visitVarInsn(Opcodes.ALOAD, invokerPos);
         // if (invoker == null)
@@ -374,7 +374,7 @@ public class AsmProxyMaker implements ProxyMaker {
             AsmKit.visitLoad(visitor, parameter.getType(), pIndex);
             AsmKit.wrapToObject(visitor, parameter.getType());
             visitor.visitInsn(Opcodes.AASTORE);
-            pIndex += AsmKit.varSize(parameter.getType());
+            pIndex += AsmKit.countSlots(parameter.getType());
         }
         // return handler.invoke(this, methods[0], invoker, args);
         visitor.visitMethodInsn(
@@ -411,9 +411,9 @@ public class AsmProxyMaker implements ProxyMaker {
         int pIndex = 1;
         for (Parameter parameter : pmInfo.method.getParameters()) {
             AsmKit.visitLoad(visitor, parameter.getType(), pIndex);
-            pIndex += AsmKit.varSize(parameter.getType());
+            pIndex += AsmKit.countSlots(parameter.getType());
         }
-        AsmKit.invokeVirtual(
+        AsmKit.invokeMethod(
             visitor,
             pmInfo.ownerName,
             pmInfo.method.getName(),
@@ -548,7 +548,7 @@ public class AsmProxyMaker implements ProxyMaker {
             // loads args
             loadParameters(visitor, pmInfo.method);
             // return inst.invoke(args0, args1...);
-            AsmKit.invokeVirtual(
+            AsmKit.invokeMethod(
                 visitor,
                 pmInfo.ownerName,
                 pmInfo.method.getName(),

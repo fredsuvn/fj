@@ -509,7 +509,7 @@ final class AsmConnectionWrapperFactory {
                 int pIndex = 1;
                 for (Parameter parameter : parameters) {
                     AsmKit.visitLoad(methodVisitor, parameter.getType(), pIndex);
-                    pIndex += AsmKit.varSize(parameter.getType());
+                    pIndex += AsmKit.countSlots(parameter.getType());
                 }
                 methodVisitor.visitMethodInsn(
                     Opcodes.INVOKEINTERFACE,
