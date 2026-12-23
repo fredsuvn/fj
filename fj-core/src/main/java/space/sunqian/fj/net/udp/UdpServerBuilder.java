@@ -2,6 +2,7 @@ package space.sunqian.fj.net.udp;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.io.IOKit;
@@ -19,7 +20,7 @@ import java.util.concurrent.ThreadFactory;
 /**
  * Builder for building new instances of {@link UdpServer} by {@link DatagramChannel}.
  * <p>
- * The server built by this builder requires a main thread which is responsible for receiving datagram.
+ * The server built by this builder requires a main thread which is responsible for receiving datagrams.
  *
  * @author sunqian
  */
@@ -36,21 +37,21 @@ public class UdpServerBuilder {
      * @param handler the handler to handle server events
      * @return this builder
      */
-    public @Nonnull UdpServerBuilder handler(@Nonnull UdpServerHandler handler) {
+    public @Nonnull UdpServerBuilder handler(@Nonnull @RetainedParam UdpServerHandler handler) {
         this.handler = handler;
         return this;
     }
 
     /**
      * Sets the main thread factory to create the receive thread. The receive thread waits for datagrams and invokes
-     * {@link UdpServerHandler#channelRead(DatagramChannel, byte[], java.net.SocketAddress)} for each packet.
+     * {@link UdpServerHandler#channelRead(DatagramChannel, byte[], SocketAddress)} for each packet.
      * <p>
      * If the factory is not configured, the server will use {@link Thread#Thread(Runnable)}.
      *
      * @param mainThreadFactory the main thread factory
      * @return this builder
      */
-    public @Nonnull UdpServerBuilder mainThreadFactory(@Nonnull ThreadFactory mainThreadFactory) {
+    public @Nonnull UdpServerBuilder mainThreadFactory(@Nonnull @RetainedParam ThreadFactory mainThreadFactory) {
         this.mainThreadFactory = mainThreadFactory;
         return this;
     }
@@ -79,14 +80,16 @@ public class UdpServerBuilder {
      * @throws NetException If an error occurs
      * @see StandardSocketOptions
      */
-    public <T> @Nonnull UdpServerBuilder socketOption(@Nonnull SocketOption<T> name, T value) throws NetException {
+    public <T> @Nonnull UdpServerBuilder socketOption(
+        @Nonnull SocketOption<T> name, @Nullable @RetainedParam T value
+    ) throws NetException {
         socketOptions.put(name, value);
         return this;
     }
 
     /**
-     * Binds the server's socket to the automatically assigned address and configures the socket to listen for
-     * connections. And a new {@link UdpServer} instance is returned.
+     * Binds the server's socket to the automatically assigned address and starts receiving datagrams. A new
+     * {@link UdpServer} instance is returned.
      *
      * @return a new {@link UdpServer} instance
      * @throws NetException If an error occurs
@@ -96,8 +99,8 @@ public class UdpServerBuilder {
     }
 
     /**
-     * Binds the server's socket to the specified local address and configures the socket to listen for connections. And
-     * a new {@link UdpServer} instance is returned.
+     * Binds the server's socket to the specified local address and starts receiving datagrams. A new {@link UdpServer}
+     * instance is returned.
      *
      * @param localAddress the local address the server is bound to, may be {@code null} to bind to the automatically
      *                     assigned address

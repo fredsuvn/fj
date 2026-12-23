@@ -2,6 +2,8 @@ package space.sunqian.fj.net.http;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.RetainedParam;
+import space.sunqian.annotation.Unmodifiable;
 
 import java.io.InputStream;
 import java.util.List;
@@ -11,7 +13,7 @@ final class HttpRespImpl implements HttpResp {
 
     private final @Nonnull String protocolVersion;
     private final int statusCode;
-    private final @Nonnull String statusText;
+    private final @Nullable String statusText;
     private final @Nonnull Map<String, List<String>> headers;
     private final @Nonnull InputStream body;
     private final @Nullable String contentType;
@@ -19,9 +21,9 @@ final class HttpRespImpl implements HttpResp {
     HttpRespImpl(
         @Nonnull String protocolVersion,
         int statusCode,
-        @Nonnull String statusText,
-        @Nonnull Map<String, List<String>> headers,
-        @Nonnull InputStream body,
+        @Nullable String statusText,
+        @Nonnull @RetainedParam Map<String, List<String>> headers,
+        @Nonnull @RetainedParam InputStream body,
         @Nullable String contentType
     ) {
         this.protocolVersion = protocolVersion;
@@ -43,12 +45,12 @@ final class HttpRespImpl implements HttpResp {
     }
 
     @Override
-    public @Nonnull String statusText() {
+    public @Nullable String statusText() {
         return statusText;
     }
 
     @Override
-    public @Nonnull Map<String, List<String>> headers() {
+    public @Nonnull @Unmodifiable Map<String, List<String>> headers() {
         return headers;
     }
 

@@ -2,6 +2,8 @@ package space.sunqian.fj.net.udp;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.RetainedParam;
+import space.sunqian.annotation.Unmodifiable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.WrappedException;
 import space.sunqian.fj.io.BufferKit;
@@ -34,10 +36,10 @@ final class UdpServerImpl implements UdpServer, Runnable {
     @SuppressWarnings("resource")
     UdpServerImpl(
         @Nullable InetSocketAddress localAddress,
-        @Nonnull UdpServerHandler handler,
+        @Nonnull @RetainedParam UdpServerHandler handler,
         @Nullable ThreadFactory mainthreadFactory,
         int maxPacketSize,
-        Map<SocketOption<?>, Object> socketOptions
+        @Nonnull Map<SocketOption<?>, Object> socketOptions
     ) throws Exception {
         this.server = DatagramChannel.open();
         this.mainSelector = NetSelector.open();
@@ -69,6 +71,7 @@ final class UdpServerImpl implements UdpServer, Runnable {
         if (closed) {
             return;
         }
+        closed = true;
         Fj.uncheck(() -> {
                 server.close();
                 mainSelector.close();
@@ -77,16 +80,20 @@ final class UdpServerImpl implements UdpServer, Runnable {
             },
             NetException::new
         );
-        closed = true;
+        if (Thread.currentThread() != mainThread) {
+            Fj.uncheck(() -> {
+                mainThread.join();
+            }, NetException::new);
+        }
     }
 
     @Override
-    public @Nonnull InetSocketAddress localAddress() throws NetException {
+    public @Nonnull InetSocketAddress localAddress() {
         return localAddress;
     }
 
     @Override
-    public @Nonnull List<@Nonnull Worker> workers() {
+    public @Nonnull @Unmodifiable List<@Nonnull Worker> workers() {
         return Collections.emptyList();
     }
 
@@ -97,7 +104,7 @@ final class UdpServerImpl implements UdpServer, Runnable {
 
     @Override
     public void run() {
-        while (!mainThread.isInterrupted()) {
+        while (!mainThread.isInterrupted() && !closed) {
             doWork(() -> Fj.uncheck(this::doMainWork), closed);
         }
         Fj.uncheck(() -> {
@@ -114,6 +121,9 @@ final class UdpServerImpl implements UdpServer, Runnable {
         DatagramChannel channel = (DatagramChannel) key.channel();
         buffer.clear();
         SocketAddress address = channel.receive(buffer);
+        if (address == null) {
+            return;
+        }
         buffer.flip();
         byte[] data = new byte[buffer.remaining()];
         BufferKit.readTo(buffer, data);
@@ -127,9 +137,13 @@ final class UdpServerImpl implements UdpServer, Runnable {
         try {
             work.run();
         } catch (WrappedException e) {
-            handler.exceptionCaught(null, e.getCause());
+            if (!this.closed) {
+                handler.exceptionCaught(null, e.getCause());
+            }
         } catch (RuntimeException e) {
-            handler.exceptionCaught(null, e);
+            if (!this.closed) {
+                handler.exceptionCaught(null, e);
+            }
         }
     }
 }

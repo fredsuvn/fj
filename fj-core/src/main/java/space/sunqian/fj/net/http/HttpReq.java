@@ -84,6 +84,8 @@ public interface HttpReq {
 
     /**
      * Represents the body of the request.
+     *
+     * @author sunqian
      */
     interface Body {
 
@@ -97,7 +99,8 @@ public interface HttpReq {
 
         /**
          * Returns an {@link InputStream} to read the data of the body. If the data is originally of input stream type,
-         * return the data itself.
+         * return the data itself. For input stream and byte buffer bodies, converting consumes the underlying data from
+         * its current position.
          *
          * @return an {@link InputStream} to read the data of the body
          */
@@ -106,7 +109,7 @@ public interface HttpReq {
 
         /**
          * Returns a byte array represents the data of the body. If the data is originally of byte array type, return
-         * the data itself.
+         * the data itself; for byte buffer type, the buffer's position is advanced to its limit.
          *
          * @return a byte array represents the data of the body
          */
@@ -114,7 +117,7 @@ public interface HttpReq {
 
         /**
          * Returns a byte buffer represents the data of the body. If the data is originally of byte buffer type, return
-         * the data itself.
+         * the data itself without advancing its position.
          *
          * @return a byte buffer represents the data of the body
          */
@@ -123,7 +126,8 @@ public interface HttpReq {
 
         /**
          * Returns a string represents the data of the body using {@link CharsKit#defaultCharset()}. If the data is
-         * originally of string type, return the data itself.
+         * originally of string type, return the data itself. For input stream and byte buffer bodies, converting
+         * consumes the underlying data from its current position.
          *
          * @return a string represents the data of the body using {@link CharsKit#defaultCharset()}
          */
@@ -132,6 +136,8 @@ public interface HttpReq {
 
         /**
          * Type of request body.
+         *
+         * @author sunqian
          */
         enum Type {
             /**
@@ -155,12 +161,14 @@ public interface HttpReq {
 
     /**
      * Builder for {@link HttpReq}.
+     *
+     * @author sunqian
      */
     class Builder {
 
-        private URL url;
+        private @Nullable URL url;
         private String method = "GET";
-        private Map<String, List<String>> headers;
+        private @Nullable Map<String, List<String>> headers;
         private @Nullable Body body;
         private @Nonnull Duration timeout = DEFAULT_REQUEST_TIMEOUT;
 
@@ -198,7 +206,8 @@ public interface HttpReq {
         }
 
         /**
-         * Sets the headers of the request.
+         * Sets the headers of the request. The builder retains the given map instead of copying it, and later calls to
+         * {@link #header(String, String)} modify that map.
          *
          * @param headers the headers of the request
          * @return this builder
@@ -237,12 +246,14 @@ public interface HttpReq {
         }
 
         /**
-         * Sets the body of the request.
+         * Sets the body of the request. The builder retains the given stream without copying it; converting the body
+         * reads from the stream's current position, and executing the request does not close the stream. The caller
+         * remains responsible for closing it.
          *
          * @param body the body from the specified input stream
          * @return this builder
          */
-        public @Nonnull Builder body(@Nonnull InputStream body) {
+        public @Nonnull Builder body(@Nonnull @RetainedParam InputStream body) {
             this.body = new Body() {
 
                 @Override
@@ -311,12 +322,12 @@ public interface HttpReq {
         }
 
         /**
-         * Sets the body of the request.
+         * Sets the body of the request. The builder retains the given array without copying it.
          *
          * @param body the body from the specified byte array
          * @return this builder
          */
-        public @Nonnull Builder body(byte @Nonnull [] body) {
+        public @Nonnull Builder body(byte @Nonnull @RetainedParam [] body) {
             this.body = new Body() {
 
                 @Override
@@ -348,12 +359,13 @@ public interface HttpReq {
         }
 
         /**
-         * Sets the body of the request.
+         * Sets the body of the request. The builder retains the given buffer without copying it; converting the body
+         * to bytes, text or an input stream advances the buffer's position.
          *
          * @param body the body from the specified byte buffer
          * @return this builder
          */
-        public @Nonnull Builder body(@Nonnull ByteBuffer body) {
+        public @Nonnull Builder body(@Nonnull @RetainedParam ByteBuffer body) {
             this.body = new Body() {
 
                 @Override
@@ -387,10 +399,12 @@ public interface HttpReq {
         /**
          * Sets the timeout of the request.
          *
-         * @param timeout the timeout of the request
+         * @param timeout the timeout of the request, must be positive
          * @return this builder
+         * @throws IllegalArgumentException if the timeout is not positive
          */
-        public @Nonnull Builder timeout(@Nonnull Duration timeout) {
+        public @Nonnull Builder timeout(@Nonnull Duration timeout) throws IllegalArgumentException {
+            CheckKit.checkArgument(!timeout.isNegative() && !timeout.isZero(), "timeout must be positive");
             this.timeout = timeout;
             return this;
         }
@@ -403,7 +417,6 @@ public interface HttpReq {
          */
         public @Nonnull HttpReq build() throws IllegalArgumentException {
             CheckKit.checkArgument(url != null, "The url can not be null.");
-            // CheckKit.checkArgument(method != null, "The method can not be null.");
             return new HttpReqImpl(
                 url,
                 method,
@@ -424,8 +437,8 @@ public interface HttpReq {
             private HttpReqImpl(
                 @Nonnull URL url,
                 @Nonnull String method,
-                @Nonnull Map<String, List<String>> headers,
-                @Nullable Body body,
+                @Nonnull @RetainedParam Map<String, List<String>> headers,
+                @Nullable @RetainedParam Body body,
                 @Nonnull Duration timeout
             ) {
                 this.url = url;

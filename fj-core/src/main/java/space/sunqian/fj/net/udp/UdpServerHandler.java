@@ -14,9 +14,9 @@ import java.nio.channels.DatagramChannel;
 public interface UdpServerHandler {
 
     /**
-     * Returns an instance of {@link UdpServerHandler} that does nothing but discards received data.
+     * Returns an instance of {@link UdpServerHandler} that discards received data.
      *
-     * @return an instance of {@link UdpServerHandler} that does nothing but discards received data
+     * @return an instance of {@link UdpServerHandler} that discards received data
      */
     static @Nonnull UdpServerHandler nullHandler() {
         return NullServerHandler.INST;

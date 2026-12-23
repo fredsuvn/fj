@@ -1,6 +1,7 @@
 package space.sunqian.fj.net;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Unmodifiable;
 
 import java.util.List;
 
@@ -13,7 +14,8 @@ import java.util.List;
 public interface NetServer<A> {
 
     /**
-     * Blocks current thread until all threads of this server terminates, or interrupted via an
+     * Blocks the current thread until all threads of this server terminate. If the current thread is interrupted while
+     * waiting, the interruption is reported through a {@link NetException} whose cause is the
      * {@link InterruptedException}.
      *
      * @throws NetException if any error occurs
@@ -21,7 +23,8 @@ public interface NetServer<A> {
     void await() throws NetException;
 
     /**
-     * Closes this server. This method interrupts all thread of the server, and waits for all threads to terminate.
+     * Closes this server. This method interrupts all threads of the server and waits for them to terminate. If invoked
+     * from one of the server's own threads, it does not wait for the invoking thread itself.
      *
      * @throws NetException if any error occurs
      */
@@ -38,11 +41,13 @@ public interface NetServer<A> {
     A localAddress();
 
     /**
-     * Returns all current workers of this server. Protocols that do not use worker threads return an empty list.
+     * Returns all current workers of this server as an unmodifiable list. Protocols that do not use worker threads
+     * return an empty list.
      *
      * @return all current workers of this server
      */
     @Nonnull
+    @Unmodifiable
     List<@Nonnull Worker> workers();
 
     /**
@@ -53,7 +58,7 @@ public interface NetServer<A> {
     boolean isClosed();
 
     /**
-     * Represents the worker of the server. A worker is typically responsible for handling connections with a delicated
+     * Represents the worker of the server. A worker is typically responsible for handling connections with a dedicated
      * thread.
      *
      * @author sunqian

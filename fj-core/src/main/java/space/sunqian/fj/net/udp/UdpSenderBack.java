@@ -1,6 +1,7 @@
 package space.sunqian.fj.net.udp;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.OutParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.net.NetException;
 import space.sunqian.fj.net.NetKit;
@@ -27,7 +28,7 @@ final class UdpSenderBack {
         }
 
         @Override
-        public void sendData(@Nonnull ByteBuffer data, @Nonnull SocketAddress address) throws NetException {
+        public void sendData(@Nonnull @OutParam ByteBuffer data, @Nonnull SocketAddress address) throws NetException {
             Fj.uncheck(() -> {
                 channel.send(data, address);
             }, NetException::new);
@@ -35,12 +36,18 @@ final class UdpSenderBack {
 
         @Override
         public @Nonnull InetAddress broadcastAddress() throws NetException {
-            throw new NetException("This sender does not support broadcast.");
+            throw new NetException(
+                NetException.Reason.UNSUPPORTED_BROADCAST,
+                "This sender does not support broadcast."
+            );
         }
 
         @Override
         public @Nonnull InetAddress refreshBroadcastAddress() throws NetException {
-            throw new NetException("This sender does not support broadcast.");
+            throw new NetException(
+                NetException.Reason.UNSUPPORTED_BROADCAST,
+                "This sender does not support broadcast."
+            );
         }
 
         @Override
@@ -65,8 +72,21 @@ final class UdpSenderBack {
 
         private BroadcastUdpSender() throws Exception {
             super();
-            channel.setOption(StandardSocketOptions.SO_BROADCAST, true);
-            this.broadcastIp = NetKit.getBroadcastAddress();
+            this.broadcastIp = initializeBroadcast(channel);
+        }
+
+        private static @Nonnull InetAddress initializeBroadcast(@Nonnull DatagramChannel channel) throws Exception {
+            try {
+                channel.setOption(StandardSocketOptions.SO_BROADCAST, true);
+                return NetKit.getBroadcastAddress();
+            } catch (Exception | Error e) {
+                try {
+                    channel.close();
+                } catch (Exception closeError) {
+                    e.addSuppressed(closeError);
+                }
+                throw e;
+            }
         }
 
         @Override

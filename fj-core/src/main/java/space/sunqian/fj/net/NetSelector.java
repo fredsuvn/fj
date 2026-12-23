@@ -20,7 +20,6 @@ import java.util.Set;
  *   <li>Detection of empty poll cycles</li>
  *   <li>Automatic {@link Selector} rebuilding when thresholds are exceeded</li>
  *   <li>Migration of registered channels to the new {@link Selector}</li>
- *   <li>Thread-safe operations</li>
  * </ul>
  * <p>
  * Note this interface does not guarantee thread safety because the underlying {@link Selector} may be replaced
@@ -72,16 +71,16 @@ public interface NetSelector {
     Selector selector();
 
     /**
-     * Performs a selection operation that may block for up to the specified timeout. This method is equivalent to
-     * calling {@link Selector#select(long)} on the underlying {@link Selector}.
+     * Performs a selection operation that may block for up to the specified timeout using the underlying
+     * {@link Selector}, and rebuilds the selector when the configured threshold of empty selections is reached.
      *
      * @param timeout the timeout in milliseconds; if positive, block for up to timeout milliseconds, more or less,
      *                while waiting for a channel to become ready; if zero, block indefinitely; must not be negative
      * @return the number of keys, possibly zero, whose ready-operation sets were updated
-     * @throws IllegalArgumentException if the timeout is negative
-     * @throws NetException             if an I/O error occurs
+     * @throws NetException if the timeout is negative (with reason {@link NetException.Reason#INVALID_TIMEOUT}) or an
+     *                      I/O error occurs
      */
-    int select(long timeout) throws IllegalArgumentException, NetException;
+    int select(long timeout) throws NetException;
 
     /**
      * Returns this selector's selected-key set. This method is equivalent to calling {@link Selector#selectedKeys()} on
@@ -91,7 +90,7 @@ public interface NetSelector {
      * @throws NetException if an I/O error occurs
      */
     @Nonnull
-    Set<SelectionKey> selectedKeys() throws NetException;
+    Set<@Nonnull SelectionKey> selectedKeys() throws NetException;
 
     /**
      * Returns this selector's key set. This method is equivalent to calling {@link Selector#keys()} on the underlying
@@ -101,7 +100,7 @@ public interface NetSelector {
      * @throws NetException if an I/O error occurs
      */
     @Nonnull
-    Set<SelectionKey> keys() throws NetException;
+    Set<@Nonnull SelectionKey> keys() throws NetException;
 
     /**
      * Wakes up the selector if it is currently blocked in a selection operation. This method is equivalent to calling

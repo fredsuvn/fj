@@ -2,6 +2,8 @@ package space.sunqian.fj.net.tcp;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.RetainedParam;
+import space.sunqian.annotation.Unmodifiable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.WrappedException;
 import space.sunqian.fj.collect.ArrayKit;
@@ -41,11 +43,11 @@ final class TcpServerImpl implements TcpServer, Runnable {
     @SuppressWarnings("resource")
     TcpServerImpl(
         @Nullable InetSocketAddress localAddress,
-        @Nonnull TcpServerHandler handler,
+        @Nonnull @RetainedParam TcpServerHandler handler,
         @Nullable ThreadFactory mainthreadFactory,
         @Nullable ThreadFactory workerthreadFactory,
         int workThreadNum,
-        Map<SocketOption<?>, Object> socketOptions,
+        @Nonnull Map<SocketOption<?>, Object> socketOptions,
         // long selectTimeout,
         int backlog,
         int bufSize
@@ -92,6 +94,7 @@ final class TcpServerImpl implements TcpServer, Runnable {
         if (closed) {
             return;
         }
+        closed = true;
         Fj.uncheck(() -> {
                 server.close();
                 mainSelector.close();
@@ -101,16 +104,20 @@ final class TcpServerImpl implements TcpServer, Runnable {
             NetException::new
         );
         releaseWorkers();
-        closed = true;
+        if (Thread.currentThread() != mainThread) {
+            Fj.uncheck(() -> {
+                mainThread.join();
+            }, NetException::new);
+        }
     }
 
     @Override
-    public @Nonnull InetSocketAddress localAddress() throws NetException {
+    public @Nonnull InetSocketAddress localAddress() {
         return localAddress;
     }
 
     @Override
-    public @Nonnull List<NetServer.@Nonnull Worker> workers() {
+    public @Nonnull @Unmodifiable List<NetServer.@Nonnull Worker> workers() {
         return ArrayKit.list(workers);
     }
 
@@ -124,10 +131,9 @@ final class TcpServerImpl implements TcpServer, Runnable {
         for (WorkerImpl worker : workers) {
             worker.thread.start();
         }
-        while (!mainThread.isInterrupted()) {
+        while (!closed) {
             doWork(() -> Fj.uncheck(this::doMainWork), closed);
         }
-        releaseWorkers();
         Fj.uncheck(() -> {
             server.close();
             mainSelector.close();
@@ -142,6 +148,9 @@ final class TcpServerImpl implements TcpServer, Runnable {
     private void handleAccept(SelectionKey key, WorkerImpl[] workers) throws Exception {
         ServerSocketChannel server = (ServerSocketChannel) key.channel();
         SocketChannel client = server.accept();
+        if (client == null) {
+            return;
+        }
         int index = findWorker(workers);
         workers[index].registerClient(client);
         workers[index].selector.wakeup();
@@ -184,9 +193,13 @@ final class TcpServerImpl implements TcpServer, Runnable {
         try {
             work.run();
         } catch (WrappedException e) {
-            handler.exceptionCaught(null, e.getCause());
+            if (!this.closed) {
+                handler.exceptionCaught(null, e.getCause());
+            }
         } catch (RuntimeException e) {
-            handler.exceptionCaught(null, e);
+            if (!this.closed) {
+                handler.exceptionCaught(null, e);
+            }
         }
     }
 
@@ -197,7 +210,7 @@ final class TcpServerImpl implements TcpServer, Runnable {
         private volatile int connectionCount;
 
         // the thread this worker starts on
-        private Thread thread;
+        private @Nonnull Thread thread;
 
         private volatile @Nonnull AcceptedEvent acceptedEvent = new AcceptedEvent();
 
@@ -205,7 +218,7 @@ final class TcpServerImpl implements TcpServer, Runnable {
             this.selector = NetSelector.open();
         }
 
-        public void registerClient(SocketChannel client) {
+        public void registerClient(@Nonnull @RetainedParam SocketChannel client) {
             AcceptedEvent newAc = new AcceptedEvent(client);
             AcceptedEvent event = this.acceptedEvent;
             while (true) {
@@ -223,7 +236,7 @@ final class TcpServerImpl implements TcpServer, Runnable {
         @Override
         public void run() {
             Thread thread = Thread.currentThread();
-            while (!thread.isInterrupted()) {
+            while (!thread.isInterrupted() && !closed) {
                 doWork(() -> Fj.uncheck(this::doWorkerWork), closed);
             }
             releaseClients();

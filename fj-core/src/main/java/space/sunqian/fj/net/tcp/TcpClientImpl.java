@@ -36,17 +36,41 @@ final class TcpClientImpl extends AbstractSelectorChannelContext<SocketChannel>
     ) throws Exception {
         super(SocketChannel.open());
         SocketChannel client = channel();
-        this.remoteAddress = remoteAddress;
-        socketOptions.forEach((name, value) ->
-            Fj.uncheck(() -> client.setOption(Fj.as(name), value), NetException::new));
-        this.selector = NetSelector.open();
-        client.bind(localAddress);
-        this.localAddress = (InetSocketAddress) client.getLocalAddress();
-        client.configureBlocking(true);
-        client.connect(remoteAddress);
-        client.configureBlocking(false);
-        client.register(selector.selector(), SelectionKey.OP_READ);
-        this.byteIO = ByteIO.of(bufSize);
+        NetSelector openedSelector = null;
+        try {
+            this.remoteAddress = remoteAddress;
+            socketOptions.forEach((name, value) ->
+                Fj.uncheck(() -> client.setOption(Fj.as(name), value), NetException::new));
+            openedSelector = NetSelector.open();
+            this.selector = openedSelector;
+            client.bind(localAddress);
+            this.localAddress = (InetSocketAddress) client.getLocalAddress();
+            client.configureBlocking(true);
+            client.connect(remoteAddress);
+            client.configureBlocking(false);
+            client.register(openedSelector.selector(), SelectionKey.OP_READ);
+            this.byteIO = ByteIO.of(bufSize);
+        } catch (Exception | Error e) {
+            closeAfterFailure(openedSelector, client, e);
+            throw e;
+        }
+    }
+
+    private static void closeAfterFailure(
+        @Nullable NetSelector selector, @Nonnull SocketChannel channel, @Nonnull Throwable failure
+    ) {
+        if (selector != null) {
+            try {
+                selector.close();
+            } catch (Exception closeError) {
+                failure.addSuppressed(closeError);
+            }
+        }
+        try {
+            channel.close();
+        } catch (Exception closeError) {
+            failure.addSuppressed(closeError);
+        }
     }
 
     @Override
@@ -75,17 +99,11 @@ final class TcpClientImpl extends AbstractSelectorChannelContext<SocketChannel>
 
     @Override
     public void readWait() {
-        try {
-            SelectorLoop.dispatch(selector, key -> {
-                if (key.isWritable()) {
-                    flushWrites();
-                }
-            });
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new NetException(e);
-        }
+        Fj.uncheck(() -> SelectorLoop.dispatch(selector, key -> {
+            if (key.isWritable()) {
+                flushWrites();
+            }
+        }), NetException::new);
     }
 
     @Override

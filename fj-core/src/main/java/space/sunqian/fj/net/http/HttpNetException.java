@@ -10,6 +10,9 @@ import space.sunqian.fj.net.NetException;
  */
 public class HttpNetException extends NetException {
 
+    @SuppressWarnings("MissingSerialAnnotation")
+    private static final long serialVersionUID = 1L;
+
     /**
      * Empty constructor.
      */

@@ -1,6 +1,8 @@
 package space.sunqian.fj.net.http;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.RetainedParam;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.math.MathKit;
 import space.sunqian.fj.io.IOKit;
@@ -20,13 +22,14 @@ enum HttpServiceImpl implements HttpService {
         return new CallerImpl(bufSize, proxy);
     }
 
+    @ThreadSafe
     private static final class CallerImpl implements HttpCaller {
 
         // private final @Nonnull ByteIO byteIO;
         private final int bufSize;
         private final @Nonnull Proxy proxy;
 
-        CallerImpl(int bufSize, @Nonnull Proxy proxy) throws HttpNetException {
+        CallerImpl(int bufSize, @Nonnull @RetainedParam Proxy proxy) throws HttpNetException {
             this.bufSize = bufSize;
             this.proxy = proxy;
         }
@@ -53,9 +56,10 @@ enum HttpServiceImpl implements HttpService {
                 int firstByte = in.read();
                 if (firstByte != -1) {
                     connection.setDoOutput(true);
-                    OutputStream out = connection.getOutputStream();
-                    out.write(firstByte);
-                    IOKit.readTo(in, out, new byte[bufSize]);
+                    try (OutputStream out = connection.getOutputStream()) {
+                        out.write(firstByte);
+                        IOKit.readTo(in, out, new byte[bufSize]);
+                    }
                 }
             }
             int respCode = connection.getResponseCode();

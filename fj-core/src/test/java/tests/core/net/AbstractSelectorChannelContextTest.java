@@ -320,6 +320,230 @@ public class AbstractSelectorChannelContextTest {
             pair[1].close();
         }
     }
+    @Test
+    public void testFlushWritesFailure() {
+        ByteIO byteIO = ByteIO.defaultIO();
+        NetSelector selector = new TestNetSelector();
+        IOException failure = new IOException("write");
+        try {
+            AbstractSelectorChannelContext<ByteChannel> ctx =
+                new AbstractSelectorChannelContext<ByteChannel>(new ByteChannel() {
+
+                    @Override
+                    public int read(ByteBuffer dst) {
+                        return -1;
+                    }
+
+                    @Override
+                    public int write(ByteBuffer src) throws IOException {
+                        throw failure;
+                    }
+
+                    @Override
+                    public boolean isOpen() {
+                        return true;
+                    }
+
+                    @Override
+                    public void close() {
+                    }
+                }) {
+
+                    @Override
+                    protected @Nonnull ByteIO byteIO() {
+                        return byteIO;
+                    }
+
+                    @Override
+                    protected @Nonnull NetSelector selector() {
+                        return selector;
+                    }
+                };
+            IORuntimeException thrown = assertThrows(
+                IORuntimeException.class,
+                () -> ctx.writeBytes(new byte[]{1})
+            );
+            assertSame(failure, thrown.getCause());
+        } finally {
+            selector.close();
+        }
+    }
+
+    @Test
+    public void testUnregisterWriteWithCanceledKey() throws Exception {
+        ByteIO byteIO = ByteIO.defaultIO();
+        SocketChannel[] pair = openSocketPair();
+        SocketChannel sink = pair[0];
+        try {
+            sink.configureBlocking(false);
+            NetSelector selector = new TestNetSelector();
+            try {
+                SelectionKey key = sink.register(selector.selector(), SelectionKey.OP_READ, new Object());
+                key.cancel();
+                AbstractSelectorChannelContext<SocketChannel> ctx =
+                    new AbstractSelectorChannelContext<SocketChannel>(sink) {
+
+                        @Override
+                        protected @Nonnull ByteIO byteIO() {
+                            return byteIO;
+                        }
+
+                        @Override
+                        protected @Nonnull NetSelector selector() {
+                            return selector;
+                        }
+                    };
+                ctx.flushWrites();
+                assertFalse(key.isValid());
+            } finally {
+                selector.close();
+            }
+        } finally {
+            pair[0].close();
+            pair[1].close();
+        }
+    }
+
+    @Test
+    public void testUnregisterWriteWithNonValidKey() {
+        testUnregisterWriteWithKey(new NonValidKeyChannel());
+    }
+
+    @Test
+    public void testUnregisterWriteWithoutKey() {
+        testUnregisterWriteWithKey(new NonValidKeyChannel(false));
+    }
+
+    private static void testUnregisterWriteWithKey(SelectableChannel channel) {
+        ByteIO byteIO = ByteIO.defaultIO();
+        NetSelector selector = new TestNetSelector();
+        try {
+            AbstractSelectorChannelContext<ByteChannel> ctx =
+                new AbstractSelectorChannelContext<ByteChannel>((ByteChannel) channel) {
+
+                    @Override
+                    protected @Nonnull ByteIO byteIO() {
+                        return byteIO;
+                    }
+
+                    @Override
+                    protected @Nonnull NetSelector selector() {
+                        return selector;
+                    }
+                };
+            ctx.flushWrites();
+        } finally {
+            selector.close();
+        }
+    }
+
+    @Test
+    public void testWriteStringAndWriteBuffer() {
+        byte[] data = "hello".getBytes(CharsKit.defaultCharset());
+        BytesBuilder writer = new BytesBuilder();
+        ByteChannel channel = new ByteChannel() {
+
+            @Override
+            public int read(ByteBuffer dst) {
+                return -1;
+            }
+
+            @Override
+            public int write(ByteBuffer src) {
+                int len = src.remaining();
+                byte[] bytes = new byte[len];
+                src.get(bytes);
+                writer.append(bytes);
+                return len;
+            }
+
+            @Override
+            public boolean isOpen() {
+                return true;
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        ByteIO byteIO = ByteIO.defaultIO();
+        NetSelector selector = new TestNetSelector();
+        try {
+            AbstractSelectorChannelContext<ByteChannel> ctx =
+                new AbstractSelectorChannelContext<ByteChannel>(channel) {
+
+                    @Override
+                    protected @Nonnull ByteIO byteIO() {
+                        return byteIO;
+                    }
+
+                    @Override
+                    protected @Nonnull NetSelector selector() {
+                        return selector;
+                    }
+                };
+            ctx.writeString("abc");
+            ByteBuffer buffer = ByteBuffer.wrap(data, 1, 4);
+            ctx.writeBuffer(buffer);
+            assertArrayEquals("abcello".getBytes(CharsKit.defaultCharset()), writer.toByteArray());
+            assertEquals(buffer.limit(), buffer.position());
+            ctx.writeString("def", CharsKit.defaultCharset());
+            assertEquals("abcello" + "def", writer.toString());
+            ctx.close();
+        } finally {
+            selector.close();
+        }
+    }
+
+    @Test
+    public void testWriteAfterClose() {
+        ByteIO byteIO = ByteIO.defaultIO();
+        NetSelector selector = new TestNetSelector();
+        try {
+            AbstractSelectorChannelContext<ByteChannel> ctx =
+                new AbstractSelectorChannelContext<ByteChannel>(new ByteChannel() {
+
+                    @Override
+                    public int read(ByteBuffer dst) {
+                        return -1;
+                    }
+
+                    @Override
+                    public int write(ByteBuffer src) {
+                        return src.remaining();
+                    }
+
+                    @Override
+                    public boolean isOpen() {
+                        return true;
+                    }
+
+                    @Override
+                    public void close() {
+                    }
+                }) {
+
+                    @Override
+                    protected @Nonnull ByteIO byteIO() {
+                        return byteIO;
+                    }
+
+                    @Override
+                    protected @Nonnull NetSelector selector() {
+                        return selector;
+                    }
+                };
+            ctx.close();
+            IORuntimeException thrown = assertThrows(
+                IORuntimeException.class,
+                () -> ctx.writeBytes(new byte[]{1})
+            );
+            assertEquals("Context closed.", thrown.getMessage());
+        } finally {
+            selector.close();
+        }
+    }
+
     private static SocketChannel[] openSocketPair() throws IOException {
         ServerSocketChannel server = ServerSocketChannel.open();
         try {
@@ -394,6 +618,111 @@ public class AbstractSelectorChannelContextTest {
         @Override
         public int validOps() {
             return delegate.validOps();
+        }
+    }
+
+    private static final class NonValidKeyChannel extends SelectableChannel
+        implements ByteChannel {
+
+        private final boolean returnKey;
+
+        private NonValidKeyChannel() {
+            this(true);
+        }
+
+        private NonValidKeyChannel(boolean returnKey) {
+            this.returnKey = returnKey;
+        }
+
+        private static final SelectionKey KEY = new SelectionKey() {
+
+            @Override
+            public SelectableChannel channel() {
+                return null;
+            }
+
+            @Override
+            public Selector selector() {
+                return null;
+            }
+
+            @Override
+            public boolean isValid() {
+                return false;
+            }
+
+            @Override
+            public void cancel() {
+            }
+
+            @Override
+            public int interestOps() {
+                return 0;
+            }
+
+            @Override
+            public SelectionKey interestOps(int ops) {
+                return this;
+            }
+
+            @Override
+            public int readyOps() {
+                return 0;
+            }
+        };
+
+        @Override
+        protected void implCloseChannel() {
+        }
+
+        @Override
+        public int read(ByteBuffer dst) {
+            return -1;
+        }
+
+        @Override
+        public int write(ByteBuffer src) {
+            return src.remaining();
+        }
+
+        @Override
+        public Object blockingLock() {
+            return this;
+        }
+
+        @Override
+        public SelectableChannel configureBlocking(boolean block) {
+            return this;
+        }
+
+        @Override
+        public SelectionKey register(Selector sel, int ops, Object att) {
+            return KEY;
+        }
+
+        @Override
+        public SelectorProvider provider() {
+            return SelectorProvider.provider();
+        }
+
+        @Override
+        public boolean isRegistered() {
+            return true;
+        }
+
+        @Override
+        public SelectionKey keyFor(Selector sel) {
+            return returnKey ? KEY : null;
+        }
+
+        @Override
+        public boolean isBlocking() {
+            return false;
+        }
+
+        @Override
+        public int validOps() {
+            return 0;
         }
     }
 

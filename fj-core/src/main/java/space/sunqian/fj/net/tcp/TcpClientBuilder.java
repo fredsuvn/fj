@@ -2,6 +2,7 @@ package space.sunqian.fj.net.tcp;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.io.ByteIO;
@@ -51,7 +52,9 @@ public class TcpClientBuilder {
      * @throws NetException If an error occurs
      * @see StandardSocketOptions
      */
-    public <T> @Nonnull TcpClientBuilder socketOption(@Nonnull SocketOption<T> name, T value) throws NetException {
+    public <T> @Nonnull TcpClientBuilder socketOption(
+        @Nonnull SocketOption<T> name, @Nullable @RetainedParam T value
+    ) throws NetException {
         socketOptions.put(name, value);
         return this;
     }
@@ -62,7 +65,6 @@ public class TcpClientBuilder {
      * @param localAddress the local address the client is bound to, may be {@code null} to bind to the automatically
      *                     assigned address
      * @return this builder
-     * @throws NetException If an error occurs
      */
     public @Nonnull TcpClientBuilder bind(@Nullable InetSocketAddress localAddress) {
         this.localAddress = localAddress;
@@ -70,8 +72,7 @@ public class TcpClientBuilder {
     }
 
     /**
-     * Connects this client's socket to the specified remote address and configures the socket to listen for
-     * connections. And a new {@link TcpClient} instance is returned.
+     * Connects this client's socket to the specified remote address and returns a new {@link TcpClient} instance.
      *
      * @param remoteAddress the remote address the client connects to
      * @return a new {@link TcpClient} with the configurations

@@ -29,7 +29,8 @@ public interface TcpClient extends
     }
 
     /**
-     * Blocks current thread and waits for the client to be readable.
+     * Blocks the current thread and waits for the client to be readable. While waiting, queued writes are flushed when
+     * the underlying channel becomes writable.
      */
     void readWait();
 

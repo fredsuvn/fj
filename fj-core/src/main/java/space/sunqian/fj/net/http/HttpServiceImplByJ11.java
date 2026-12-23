@@ -1,6 +1,8 @@
 package space.sunqian.fj.net.http;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.RetainedParam;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.io.IOKit;
 
@@ -27,13 +29,14 @@ enum HttpServiceImplByJ11 implements HttpService {
         return new CallerImpl(bufSize, proxy);
     }
 
+    @ThreadSafe
     private static final class CallerImpl implements HttpCaller {
 
         private final int bufSize;
         private final @Nonnull ProxySelector proxySelector;
         private final @Nonnull HttpClient httpClient;
 
-        CallerImpl(int bufSize, @Nonnull Proxy proxy) throws HttpNetException {
+        CallerImpl(int bufSize, @Nonnull @RetainedParam Proxy proxy) throws HttpNetException {
             this.bufSize = bufSize;
             ProxySelector proxySelector = new FixedProxySelector(proxy);
             this.proxySelector = proxySelector;
@@ -73,7 +76,7 @@ enum HttpServiceImplByJ11 implements HttpService {
             return new HttpRespImpl(
                 VERSION_TEXTS.getOrDefault(response.version(), "Unknown"),
                 response.statusCode(),
-                STATUS_TEXTS.getOrDefault(response.statusCode(), "Unknown"),
+                STATUS_TEXTS.get(response.statusCode()),
                 response.headers().map(),
                 Fj.nonnull(response.body(), IOKit.emptyInputStream()),
                 response.headers().firstValue("Content-Type").orElse(null)
@@ -98,6 +101,11 @@ enum HttpServiceImplByJ11 implements HttpService {
                 @Override
                 public int read(byte @Nonnull [] b, int off, int len) throws IOException {
                     return super.read(b, off, Math.min(len, bufSize));
+                }
+
+                @Override
+                public void close() {
+                    // The request body stream is owned by the caller, so the HTTP client must not close it.
                 }
             };
         }

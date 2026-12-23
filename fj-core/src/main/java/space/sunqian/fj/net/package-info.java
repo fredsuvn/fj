@@ -9,6 +9,7 @@
  * <ul>
  *     <li>{@link NetClient}</li>
  *     <li>{@link NetServer}</li>
+ *     <li>{@link NetSelector}</li>
  * </ul>
  * Classes:
  * <ul>
@@ -20,6 +21,8 @@
  *     <li>{@link space.sunqian.fj.net.tcp}</li>
  *     <li>{@link space.sunqian.fj.net.udp}</li>
  * </ul>
+ *
+ * @author sunqian
  */
 package space.sunqian.fj.net;
 

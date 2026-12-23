@@ -13,15 +13,18 @@ import java.nio.channels.SocketChannel;
  * <p>
  * All callbacks triggered by events from the same underlying channel will use the same {@link TcpContext} instance,
  * ensuring consistent access to channel-specific state and attachments throughout the channel's lifecycle.
+ * <p>
+ * Callbacks for a client run on the worker thread assigned to that client. A blocking callback blocks the other
+ * clients assigned to the same worker thread.
  *
  * @author sunqian
  */
 public interface TcpServerHandler extends ChannelHandler<TcpContext, SocketChannel> {
 
     /**
-     * Returns an instance of {@link TcpServerHandler} that does nothing but discards received data.
+     * Returns an instance of {@link TcpServerHandler} that discards received data.
      *
-     * @return an instance of {@link TcpServerHandler} that does nothing but discards received data
+     * @return an instance of {@link TcpServerHandler} that discards received data
      */
     static @Nonnull TcpServerHandler nullHandler() {
         return NullServerHandler.INST;

@@ -5,15 +5,18 @@
  *     .handler(handler)
  *     .bind();
  * TcpClient client = TcpClient.newBuilder()
- *     .bind(address)
- *     .connect();
+ *     .connect(address);
  * }</pre>
  * <p>
  * Core interfaces:
  * <ul>
  *     <li>{@link TcpServer}</li>
  *     <li>{@link TcpClient}</li>
+ *     <li>{@link TcpContext}</li>
+ *     <li>{@link TcpServerHandler}</li>
  * </ul>
+ *
+ * @author sunqian
  */
 package space.sunqian.fj.net.tcp;
 

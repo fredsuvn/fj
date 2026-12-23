@@ -26,6 +26,12 @@ final class NetSelectorImpl implements NetSelector {
 
     @Override
     public int select(long timeout) throws NetException {
+        if (timeout < 0) {
+            throw new NetException(
+                NetException.Reason.INVALID_TIMEOUT,
+                "Timeout must not be negative: " + timeout
+            );
+        }
         return Fj.uncheck(() -> {
             int keysNum = selector.select(timeout);
             if (keysNum == 0) {
@@ -41,12 +47,12 @@ final class NetSelectorImpl implements NetSelector {
     }
 
     @Override
-    public @Nonnull Set<SelectionKey> selectedKeys() throws NetException {
+    public @Nonnull Set<@Nonnull SelectionKey> selectedKeys() throws NetException {
         return Fj.uncheck(selector::selectedKeys, NetException::new);
     }
 
     @Override
-    public @Nonnull Set<SelectionKey> keys() throws NetException {
+    public @Nonnull Set<@Nonnull SelectionKey> keys() throws NetException {
         return Fj.uncheck(selector::keys, NetException::new);
     }
 

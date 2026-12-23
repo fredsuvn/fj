@@ -2,6 +2,7 @@ package space.sunqian.fj.net.tcp;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.CheckKit;
 import space.sunqian.fj.io.ByteIO;
@@ -43,7 +44,7 @@ public class TcpServerBuilder {
      * @param handler the handler to handle server events
      * @return this builder
      */
-    public @Nonnull TcpServerBuilder handler(@Nonnull TcpServerHandler handler) {
+    public @Nonnull TcpServerBuilder handler(@Nonnull @RetainedParam TcpServerHandler handler) {
         this.handler = handler;
         return this;
     }
@@ -57,21 +58,21 @@ public class TcpServerBuilder {
      * @param mainThreadFactory the main thread factory
      * @return this builder
      */
-    public @Nonnull TcpServerBuilder mainThreadFactory(@Nonnull ThreadFactory mainThreadFactory) {
+    public @Nonnull TcpServerBuilder mainThreadFactory(@Nonnull @RetainedParam ThreadFactory mainThreadFactory) {
         this.mainThreadFactory = mainThreadFactory;
         return this;
     }
 
     /**
-     * Sets the worker thread factory to create worker thread. The main thread is responsible for accepting new client,
-     * and then the worker thread will take over the already connected clients.
+     * Sets the worker thread factory to create worker threads. The main thread is responsible for accepting new
+     * clients, and the worker threads handle the connected clients.
      * <p>
      * If the factory is not configured, the server will use {@link Thread#Thread(Runnable)}.
      *
      * @param workerThreadFactory the worker thread factory
      * @return this builder
      */
-    public @Nonnull TcpServerBuilder workerThreadFactory(@Nonnull ThreadFactory workerThreadFactory) {
+    public @Nonnull TcpServerBuilder workerThreadFactory(@Nonnull @RetainedParam ThreadFactory workerThreadFactory) {
         this.workerThreadFactory = workerThreadFactory;
         return this;
     }
@@ -115,7 +116,9 @@ public class TcpServerBuilder {
      * @throws NetException If an error occurs
      * @see StandardSocketOptions
      */
-    public <T> @Nonnull TcpServerBuilder socketOption(@Nonnull SocketOption<T> name, T value) throws NetException {
+    public <T> @Nonnull TcpServerBuilder socketOption(
+        @Nonnull SocketOption<T> name, @Nullable @RetainedParam T value
+    ) throws NetException {
         socketOptions.put(name, value);
         return this;
     }

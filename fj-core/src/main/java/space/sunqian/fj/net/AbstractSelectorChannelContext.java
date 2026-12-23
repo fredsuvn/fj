@@ -1,6 +1,7 @@
 package space.sunqian.fj.net;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.OutParam;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.io.IORuntimeException;
 import space.sunqian.fj.io.communicate.AbstractChannelContext;
@@ -67,7 +68,7 @@ public abstract class AbstractSelectorChannelContext<C extends ByteChannel> exte
      * @throws IORuntimeException if an error occurs
      */
     @Override
-    public void writeBuffer(@Nonnull ByteBuffer src) throws IORuntimeException {
+    public void writeBuffer(@Nonnull @OutParam ByteBuffer src) throws IORuntimeException {
         ByteBuffer copy = ByteBuffer.allocate(src.remaining());
         copy.put(src);
         copy.flip();

@@ -1,5 +1,6 @@
-package tests.core.net;
+package tests.core.net.http;
 
+import internal.annotation.RequireJdk;
 import org.junit.jupiter.api.Test;
 import space.sunqian.fj.net.http.HttpCaller;
 
@@ -11,9 +12,11 @@ import java.net.ProxySelector;
 import java.net.URI;
 import java.util.Collections;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+@RequireJdk(11)
 public class HttpTestJ11 {
 
     @Test
@@ -29,7 +32,9 @@ public class HttpTestJ11 {
     public void testProxySelectorConnectFailed() throws Exception {
         Proxy proxy = new Proxy(Proxy.Type.HTTP, new InetSocketAddress("127.0.0.1", 8080));
         ProxySelector selector = proxySelector(HttpCaller.newBuilder().proxy(proxy).build());
-        selector.connectFailed(URI.create("http://localhost/"), null, new IOException("test"));
+        assertDoesNotThrow(() ->
+            selector.connectFailed(URI.create("http://localhost/"), null, new IOException("test"))
+        );
     }
 
     private static ProxySelector proxySelector(HttpCaller caller) throws Exception {

@@ -2,6 +2,7 @@ package space.sunqian.fj.net.http;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.Unmodifiable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.io.IOKit;
@@ -35,19 +36,21 @@ public interface HttpResp {
 
     /**
      * Returns the status text of the response, such as {@code OK}, {@code Not Found}, {@code Internal Server Error},
-     * etc.
+     * etc., or {@code null} if no reason phrase is available. The reason phrase is optional in HTTP, and the underlying
+     * implementation may not expose it.
      *
-     * @return the status text of the response
+     * @return the status text of the response, or {@code null} if no reason phrase is available
      */
-    @Nonnull
+    @Nullable
     String statusText();
 
     /**
-     * Returns the headers of the response.
+     * Returns the headers of the response. The returned map and its value lists are unmodifiable.
      *
      * @return the headers of the response
      */
     @Nonnull
+    @Unmodifiable
     Map<String, List<String>> headers();
 
     /**
@@ -86,6 +89,9 @@ public interface HttpResp {
      * Returns the body of the response as a string. The charset of the string is determined by the content type, and if
      * the content type is not specified, {@link CharsKit#defaultCharset()} will be used. Using {@link #bodyCharset()}
      * can get the charset this method uses, if the returned charset is not {@code null}.
+     * <p>
+     * This method reads the stream returned by {@link #body()} to its end but does not close it; the caller remains
+     * responsible for closing the stream.
      *
      * @return the body of the response as a string, may be {@code null} if the response body is empty
      */

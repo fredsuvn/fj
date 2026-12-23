@@ -52,13 +52,19 @@ public final class HttpKit {
     public static @Nullable Charset contentCharset(@Nonnull String contentType) {
         String[] parts = contentType.split(";");
         for (String part : parts) {
-            String charsetToken = "charset=";
-            int charsetIndex = part.indexOf(charsetToken);
-            if (charsetIndex < 0) {
+            int equalsIndex = part.indexOf('=');
+            if (equalsIndex < 0) {
                 continue;
             }
-            String charsetName = part.substring(charsetIndex + charsetToken.length()).trim();
-            return Charset.forName(charsetName);
+            String name = part.substring(0, equalsIndex).trim();
+            if (!"charset".equalsIgnoreCase(name)) {
+                continue;
+            }
+            String value = part.substring(equalsIndex + 1).trim();
+            if (value.length() >= 2 && value.charAt(0) == '"' && value.charAt(value.length() - 1) == '"') {
+                value = value.substring(1, value.length() - 1);
+            }
+            return Charset.forName(value);
         }
         return null;
     }
@@ -93,11 +99,16 @@ public final class HttpKit {
         StringBuilder url = new StringBuilder(baseUrl);
         if (!queryString.isEmpty()) {
             url.append("?");
-            queryString.forEach((key, value) -> url.append(
-                encodeUrl(key, charset)
-            ).append("=").append(
-                encodeUrl(value, charset)
-            ).append("&"));
+            boolean first = true;
+            for (Map.Entry<String, String> entry : queryString.entrySet()) {
+                if (!first) {
+                    url.append("&");
+                }
+                first = false;
+                url.append(encodeUrl(entry.getKey(), charset))
+                    .append("=")
+                    .append(encodeUrl(entry.getValue(), charset));
+            }
         }
         return Fj.uncheck(() -> new URL(url.toString()), HttpNetException::new);
     }

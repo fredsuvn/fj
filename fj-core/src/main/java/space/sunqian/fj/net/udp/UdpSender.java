@@ -1,6 +1,7 @@
 package space.sunqian.fj.net.udp;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.OutParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.net.NetException;
@@ -49,7 +50,7 @@ public interface UdpSender {
      * @param address the specified address to send to
      * @throws NetException if an error occurs
      */
-    void sendData(@Nonnull ByteBuffer data, @Nonnull SocketAddress address) throws NetException;
+    void sendData(@Nonnull @OutParam ByteBuffer data, @Nonnull SocketAddress address) throws NetException;
 
     /**
      * Sends data to the specified address.
@@ -94,7 +95,10 @@ public interface UdpSender {
      * @throws NetException if an error occurs
      */
     default void sendPacket(@Nonnull DatagramPacket packet) throws NetException {
-        sendData(packet.getData(), packet.getSocketAddress());
+        sendData(
+            ByteBuffer.wrap(packet.getData(), packet.getOffset(), packet.getLength()),
+            packet.getSocketAddress()
+        );
     }
 
     /**
@@ -104,7 +108,7 @@ public interface UdpSender {
      * @param port the port of the broadcast
      * @throws NetException if the broadcast is disabled, or an error occurs
      */
-    default void sendBroadcast(@Nonnull ByteBuffer data, int port) throws NetException {
+    default void sendBroadcast(@Nonnull @OutParam ByteBuffer data, int port) throws NetException {
         sendData(data, new InetSocketAddress(broadcastAddress(), port));
     }
 
