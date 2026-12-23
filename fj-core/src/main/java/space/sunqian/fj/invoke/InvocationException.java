@@ -14,6 +14,9 @@ import java.lang.reflect.InvocationTargetException;
  */
 public class InvocationException extends FjRuntimeException {
 
+    @SuppressWarnings("MissingSerialAnnotation")
+    private static final long serialVersionUID = 1L;
+
     /**
      * Constructs with the message.
      *

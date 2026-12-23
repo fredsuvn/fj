@@ -5,6 +5,8 @@ import space.sunqian.fj.invoke.InvocationException;
 
 import java.lang.reflect.InvocationTargetException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -16,29 +18,17 @@ public class InvokeExceptionTest {
         Throwable cause = new RuntimeException(message);
         InvocationTargetException targetException = new InvocationTargetException(cause);
 
-        testEmptyMessageConstructor();
-        testCauseConstructor(cause);
-        testInvocationTargetExceptionConstructor(targetException, cause);
-    }
+        InvocationException messageException = new InvocationException(message);
+        assertEquals(message, messageException.getMessage());
+        assertNull(messageException.getCause());
 
-    private void testEmptyMessageConstructor() {
-        assertThrows(InvocationException.class, () -> {
-            throw new InvocationException("");
-        });
-    }
+        InvocationException causeException = new InvocationException(cause);
+        assertSame(cause, causeException.getCause());
 
-    private void testCauseConstructor(Throwable cause) {
-        assertThrows(InvocationException.class, () -> {
-            throw new InvocationException(cause);
-        });
-    }
-
-    private void testInvocationTargetExceptionConstructor(InvocationTargetException targetException, Throwable expectedCause) {
+        InvocationException targetExceptionInstance = new InvocationException(targetException);
+        assertSame(cause, targetExceptionInstance.getCause());
         assertThrows(InvocationException.class, () -> {
             throw new InvocationException(targetException);
         });
-
-        InvocationException exception = new InvocationException(targetException);
-        assertSame(exception.getCause(), expectedCause);
     }
 }

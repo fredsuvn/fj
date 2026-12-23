@@ -6,7 +6,7 @@ import space.sunqian.annotation.Nullable;
 import java.lang.invoke.MethodHandle;
 
 /**
- * Utilities for {@link Invocable}, {@link MethodHandle} and other invocation related.
+ * Utilities for {@link Invocable}, {@link MethodHandle} and other invocation-related operations.
  *
  * @author sunqian
  */
@@ -22,7 +22,7 @@ public final class InvokeKit {
      * @throws Throwable for anything thrown by the underlying method
      */
     public static @Nullable Object invokeInstance(
-        @Nonnull MethodHandle handle, Object inst, @Nullable Object... args
+        @Nonnull MethodHandle handle, @Nonnull Object inst, @Nullable Object @Nonnull ... args
     ) throws Throwable {
         return ByOthers.invokeInstance(handle, inst, args);
     }
@@ -36,7 +36,7 @@ public final class InvokeKit {
      * @throws Throwable for anything thrown by the underlying method
      */
     public static @Nullable Object invokeStatic(
-        @Nonnull MethodHandle handle, @Nullable Object... args
+        @Nonnull MethodHandle handle, @Nullable Object @Nonnull ... args
     ) throws Throwable {
         return ByOthers.invokeStatic(handle, args);
     }

@@ -32,7 +32,7 @@ public interface Invocable {
     }
 
     /**
-     * Returns an instance of {@link Invocable} represents the specified method, using recommended implementation in
+     * Returns an instance of {@link Invocable} that represents the specified method, using recommended implementation in
      * current environment.
      *
      * @param method the specified method
@@ -44,7 +44,7 @@ public interface Invocable {
     }
 
     /**
-     * Returns an instance of {@link Invocable} represents the specified method, using the specified implementation.
+     * Returns an instance of {@link Invocable} that represents the specified method, using the specified implementation.
      *
      * @param method the specified method
      * @param mode   the specified implementation
@@ -61,7 +61,7 @@ public interface Invocable {
     }
 
     /**
-     * Returns an instance of {@link Invocable} represents the specified constructor, using recommended implementation
+     * Returns an instance of {@link Invocable} that represents the specified constructor, using recommended implementation
      * in current environment.
      *
      * @param constructor the specified constructor
@@ -73,7 +73,7 @@ public interface Invocable {
     }
 
     /**
-     * Returns an instance of {@link Invocable} represents the specified constructor, using the specified
+     * Returns an instance of {@link Invocable} that represents the specified constructor, using the specified
      * implementation.
      *
      * @param constructor the specified constructor
@@ -91,7 +91,7 @@ public interface Invocable {
     }
 
     /**
-     * Returns an instance of {@link Invocable} represents the specified method handle.
+     * Returns an instance of {@link Invocable} that represents the specified method handle.
      *
      * @param handle   the specified method handle
      * @param isStatic to specify whether the method handle is for a static method/constructor
@@ -108,7 +108,7 @@ public interface Invocable {
     }
 
     /**
-     * Returns a new {@link Invocable} represents the specified method handle.
+     * Returns a new {@link Invocable} that represents the specified method handle.
      *
      * @param handle   the specified method handle
      * @param isStatic to specify whether the method handle is for a static method/constructor
@@ -119,7 +119,7 @@ public interface Invocable {
     }
 
     /**
-     * Returns a new {@link Invocable} represents the specified constructor, using the specified implementation.
+     * Returns a new {@link Invocable} that represents the specified constructor, using the specified implementation.
      *
      * @param constructor the specified constructor
      * @param mode        the specified implementation
@@ -138,7 +138,7 @@ public interface Invocable {
     }
 
     /**
-     * Returns a new {@link Invocable} represents the specified method, using the specified implementation.
+     * Returns a new {@link Invocable} that represents the specified method, using the specified implementation.
      *
      * @param method the specified method
      * @param mode   the specified implementation
@@ -166,7 +166,7 @@ public interface Invocable {
      * can be retrieved by {@link InvocationException#getCause()}. This method is equivalent to:
      * <pre>{@code
      * try {
-     *     return invokeChecked(inst, args);
+     *     return invokeDirectly(inst, args);
      * } catch (Throwable e) {
      *     throw new InvocationException(e);
      * }
@@ -178,7 +178,7 @@ public interface Invocable {
      * @throws InvocationException for any {@link Throwable}
      */
     default Object invoke(
-        @Nullable Object inst, Object @Nonnull ... args
+        @Nullable Object inst, @Nullable Object @Nonnull ... args
     ) throws InvocationException {
         try {
             return invokeDirectly(inst, args);
@@ -199,5 +199,5 @@ public interface Invocable {
      * @return the invocation result
      * @throws Throwable the exception directly thrown from the underlying invocation
      */
-    Object invokeDirectly(@Nullable Object inst, Object @Nonnull ... args) throws Throwable;
+    Object invokeDirectly(@Nullable Object inst, @Nullable Object @Nonnull ... args) throws Throwable;
 }

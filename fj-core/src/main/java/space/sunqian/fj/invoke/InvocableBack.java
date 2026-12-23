@@ -33,7 +33,7 @@ final class InvocableBack {
         INST;
 
         @Override
-        public Object invokeDirectly(@Nullable Object inst, Object @Nonnull ... args) {
+        public Object invokeDirectly(@Nullable Object inst, @Nullable Object @Nonnull ... args) {
             return null;
         }
     }
@@ -47,6 +47,7 @@ final class InvocableBack {
             Fj.registerGlobalCache(CACHE);
         }
 
+        @CachedResult
         private static @Nonnull Invocable get(
             @Nonnull Tuple2<Object, Object> key,
             @Nonnull Function<@Nonnull Tuple2<Object, Object>, @Nonnull Invocable> function

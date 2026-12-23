@@ -72,8 +72,8 @@ public class InvokeTest {
 
     private void testInstanceMethods(InvocationMode mode, A instance) throws Throwable {
         Method publicMethod = A.class.getMethod("instanceMethod", String.class);
-        assertEquals(Invocable.newInvocable(publicMethod, mode).invoke(instance, "aaa"), instance.instanceMethod("aaa"));
-        assertEquals(Invocable.newInvocable(publicMethod, mode).invokeDirectly(instance, "aaa"), instance.instanceMethod("aaa"));
+        assertEquals(instance.instanceMethod("aaa"), Invocable.newInvocable(publicMethod, mode).invoke(instance, "aaa"));
+        assertEquals(instance.instanceMethod("aaa"), Invocable.newInvocable(publicMethod, mode).invokeDirectly(instance, "aaa"));
         assertThrows(InvocationException.class, () -> Invocable.newInvocable(publicMethod, mode).invoke(null, "aaa"));
 
         Method privateMethod = A.class.getDeclaredMethod("instancePrivateMethod", String.class);
@@ -91,7 +91,7 @@ public class InvokeTest {
 
     private void testStaticMethods(InvocationMode mode) throws Throwable {
         Method publicStaticMethod = A.class.getMethod("staticMethod", String.class);
-        assertEquals(Invocable.newInvocable(publicStaticMethod, mode).invoke(null, "aaa"), A.staticMethod("aaa"));
+        assertEquals(A.staticMethod("aaa"), Invocable.newInvocable(publicStaticMethod, mode).invoke(null, "aaa"));
 
         Method privateStaticMethod = A.class.getDeclaredMethod("staticPrivateMethod", String.class);
         assertThrows(InvocationException.class, () -> Invocable.newInvocable(privateStaticMethod, mode).invoke(null, "aaa"));
@@ -120,8 +120,8 @@ public class InvokeTest {
 
         MethodHandle exactHandle = MethodHandles.lookup().unreflect(A.class.getMethod("instanceMethod", String.class));
         assertEquals(
-            Invocable.of(exactHandle, false).invoke(instance, "aaa"),
-            (String) exactHandle.invokeExact(new A(), "aaa")
+            (String) exactHandle.invokeExact(new A(), "aaa"),
+            Invocable.of(exactHandle, false).invoke(instance, "aaa")
         );
     }
 
@@ -158,29 +158,29 @@ public class InvokeTest {
         // Test with METHOD_HANDLE mode
         Invocable methodHandleInvocable = Invocable.newInvocable(method, InvocationMode.METHOD_HANDLE);
         assertEquals(
-            methodHandleInvocable.invoke(instance, args),
-            method.invoke(instance, args)
+            method.invoke(instance, args),
+            methodHandleInvocable.invoke(instance, args)
         );
 
         // Test with InvokeKit
         MethodHandle handle = MethodHandles.lookup().unreflect(method);
         if (instance == null) {
             assertEquals(
-                InvokeKit.invokeStatic(handle, args),
-                method.invoke(null, args)
+                method.invoke(null, args),
+                InvokeKit.invokeStatic(handle, args)
             );
         } else {
             assertEquals(
-                InvokeKit.invokeInstance(handle, instance, args),
-                method.invoke(instance, args)
+                method.invoke(instance, args),
+                InvokeKit.invokeInstance(handle, instance, args)
             );
         }
 
         // Test with recommended mode
         Invocable recommendedInvocable = Invocable.of(method);
         assertEquals(
-            recommendedInvocable.invoke(instance, args),
-            method.invoke(instance, args)
+            method.invoke(instance, args),
+            recommendedInvocable.invoke(instance, args)
         );
     }
 
@@ -231,8 +231,8 @@ public class InvokeTest {
         Invocable invocable = Invocable.newInvocable(b2Method, InvocationMode.ASM);
         Object[] args = buildArgsForAsm();
 
-        assertEquals(invocable.invoke(childInstance, args), childInstance.b2(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"));
-        assertNotEquals(invocable.invoke(defaultInstance, args), childInstance.b2(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"));
+        assertEquals(childInstance.b2(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"), invocable.invoke(childInstance, args));
+        assertNotEquals(childInstance.b2(true, (byte) 1, (short) 2, '3', 4, 5L, 6.0f, 7.0, "8"), invocable.invoke(defaultInstance, args));
     }
 
     private void testAsmWithBigParameterCount() throws Exception {
@@ -245,8 +245,8 @@ public class InvokeTest {
         Object[] args = LotsOfMethods.buildArgsForLotsOfMethods(instanceMethod129);
 
         assertEquals(
-            invocable.invoke(instance, args),
-            instanceMethod129.invoke(instance, args)
+            instanceMethod129.invoke(instance, args),
+            invocable.invoke(instance, args)
         );
     }
 
@@ -255,8 +255,8 @@ public class InvokeTest {
         Object[] args = method.getParameterCount() > 0 ? buildArgsForAsm() : new Object[0];
 
         assertEquals(
-            invocable.invoke(instance, args),
-            method.invoke(instance, args)
+            method.invoke(instance, args),
+            invocable.invoke(instance, args)
         );
     }
 

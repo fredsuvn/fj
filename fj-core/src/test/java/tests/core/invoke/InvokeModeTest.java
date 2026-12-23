@@ -5,6 +5,7 @@ import space.sunqian.fj.invoke.InvocationMode;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -19,20 +20,21 @@ public class InvokeModeTest {
     private void testRecommendedForConstructors() throws Exception {
         Constructor<?>[] constructors = TestClass.class.getDeclaredConstructors();
         for (Constructor<?> constructor : constructors) {
-            InvocationMode expectedMode = constructor.getParameterCount() == 0
+            InvocationMode expectedMode = constructor.getParameterCount() <= 16
                 ? InvocationMode.METHOD_HANDLE
                 : InvocationMode.REFLECTION;
-            assertEquals(InvocationMode.recommended(constructor), expectedMode);
+            assertEquals(expectedMode, InvocationMode.recommended(constructor));
         }
     }
 
     private void testRecommendedForMethods() throws Exception {
         Method[] methods = TestClass.class.getDeclaredMethods();
         for (Method method : methods) {
-            InvocationMode expectedMode = method.getParameterCount() == 0
+            int max = Modifier.isStatic(method.getModifiers()) ? 16 : 15;
+            InvocationMode expectedMode = method.getParameterCount() <= max
                 ? InvocationMode.METHOD_HANDLE
                 : InvocationMode.REFLECTION;
-            assertEquals(InvocationMode.recommended(method), expectedMode);
+            assertEquals(expectedMode, InvocationMode.recommended(method));
         }
     }
 
@@ -53,6 +55,42 @@ public class InvokeModeTest {
         public void methodWithParameters(
             int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9,
             int a10, int a11, int a12, int a13, int a14, int a15, int a16, int a17, int a18, int a19
+        ) {
+        }
+
+        public TestClass(
+            int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
+            int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15
+        ) {
+        }
+
+        public TestClass(
+            int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
+            int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16
+        ) {
+        }
+
+        public void methodWith15Parameters(
+            int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
+            int a8, int a9, int a10, int a11, int a12, int a13, int a14
+        ) {
+        }
+
+        public void methodWith16Parameters(
+            int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
+            int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15
+        ) {
+        }
+
+        public static void staticMethodWith16Parameters(
+            int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
+            int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15
+        ) {
+        }
+
+        public static void staticMethodWith17Parameters(
+            int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
+            int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16
         ) {
         }
     }

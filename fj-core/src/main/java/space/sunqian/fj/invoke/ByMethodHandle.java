@@ -25,12 +25,6 @@ final class ByMethodHandle {
         try {
             return MethodHandles.lookup()
                 .unreflect(method)
-                // .findVirtual(
-                //     method.getDeclaringClass(),
-                //     method.getName(),
-                //     MethodType.methodType(method.getReturnType(), method.getParameterTypes())
-                // )
-                //.asType(buildMethodType(method))
                 ;
         } catch (Exception e) {
             throw new InvocationException(e);
@@ -46,11 +40,6 @@ final class ByMethodHandle {
         try {
             return MethodHandles.lookup()
                 .unreflectConstructor(constructor)
-                // .findConstructor(
-                //     constructor.getDeclaringClass(),
-                //     MethodType.methodType(void.class, constructor.getParameterTypes())
-                // );
-                //.asType(buildMethodType(constructor))
                 ;
         } catch (Exception e) {
             throw new InvocationException(e);
@@ -103,15 +92,6 @@ final class ByMethodHandle {
         return isStatic ? new StaticInvoker(methodHandle) : new InstanceInvoker(methodHandle);
     }
 
-    // public static void main(String[] args) {
-    //     StringBuilder sb = new StringBuilder();
-    //     for (int i = 1; i < 17; i++) {
-    //         sb.append("case ").append(i).append(": ").append("return isStatic ? new StaticInvoker");
-    //         sb.append(i).append("(handle) : new InstanceInvoker").append(i - 1).append("(handle);");
-    //         sb.append(System.lineSeparator());
-    //     }
-    //     System.out.println(sb);
-    // }
 
     private static final class StaticInvoker implements Invocable {
 
@@ -570,47 +550,6 @@ final class ByMethodHandle {
         }
     }
 
-    // public static void main(String[] args) {
-    //     StringBuilder sb = new StringBuilder();
-    //     appendImpl(sb, 17, true);
-    //     appendImpl(sb, 16, false);
-    //     System.out.println(sb);
-    // }
-    //
-    // private static void appendImpl(StringBuilder sb, int count, boolean isStatic) {
-    //     String className = (isStatic ? "Static" : "Instance") + "Invoker";
-    //     for (int i = 0; i < count; i++) {
-    //         sb.append("private static final class ").append(className).append(i).append(" implements Invocable {");
-    //         sb.append(System.lineSeparator());
-    //         sb.append("private final @Nonnull MethodHandle methodHandle;");
-    //         sb.append(System.lineSeparator());
-    //         sb.append("private ").append(className).append(i).append("(@Nonnull MethodHandle methodHandle) {this.methodHandle = methodHandle;}");
-    //         sb.append(System.lineSeparator());
-    //         sb.append("@Override public @Nullable Object invokeChecked(@Nullable Object inst, @Nullable Object @Nonnull ... args) throws Throwable {");
-    //         sb.append(System.lineSeparator());
-    //         appendCall(sb, i, isStatic);
-    //         sb.append(System.lineSeparator()).append("}");
-    //         sb.append(System.lineSeparator()).append("}");
-    //     }
-    //     sb.append(System.lineSeparator());
-    // }
-    //
-    // private static void appendCall(StringBuilder sb, int i, boolean isStatic) {
-    //     sb.append("return methodHandle.invoke(");
-    //     boolean isFirst = true;
-    //     if (!isStatic) {
-    //         sb.append("inst");
-    //         isFirst = false;
-    //     }
-    //     for (int j = 0; j < i; j++) {
-    //         if (!isFirst) {
-    //             sb.append(",");
-    //         }
-    //         sb.append("args[").append(j).append("]");
-    //         isFirst = false;
-    //     }
-    //     sb.append(");");
-    // }
 
     private ByMethodHandle() {
     }
