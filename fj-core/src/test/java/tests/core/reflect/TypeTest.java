@@ -250,7 +250,10 @@ public class TypeTest {
             Collections.singletonList(Y.class.getTypeParameters()[0])
         );
         // exception:
-        assertThrows(ReflectionException.class, () -> TypeKit.resolveActualTypeArguments(TypeKit.otherType(), Object.class));
+        assertThrows(
+            ReflectionException.class,
+            () -> TypeKit.resolveActualTypeArguments(TypeFixtures.otherType(), Object.class)
+        );
         assertThrows(ReflectionException.class, () -> TypeKit.resolveActualTypeArguments(X[].class, Map.class));
         assertThrows(ReflectionException.class, () -> TypeKit.resolveActualTypeArguments(X.class, Map[].class));
         assertThrows(
@@ -471,7 +474,7 @@ public class TypeTest {
         assertEquals(l2.hashCode(), list2.hashCode());
         Type list3 = ((ParameterizedType) (X.class.getDeclaredField("list3").getGenericType()))
             .getActualTypeArguments()[0];
-        Type l3 = TypeKit.wildcardChar();
+        Type l3 = TypeKit.anyWildcard();
         assertEquals(l3, list3);
         assertEquals(l3.toString(), list3.toString());
         assertEquals(l3.hashCode(), list3.hashCode());
@@ -506,16 +509,6 @@ public class TypeTest {
         assertFalse(genericArray.equals(null));
         assertFalse(genericArray.equals(String.class));
         assertNotEquals(TypeKit.arrayType(String.class), TypeKit.arrayType(Integer.class));
-    }
-
-    @Test
-    public void testOther() throws Exception {
-        Type other1 = TypeKit.otherType();
-        Type other2 = TypeKit.otherType();
-        assertEquals(other1, other1);
-        assertNotEquals(other1, other2);
-        assertEquals(other1.toString(), other2.toString());
-        assertEquals(other1.hashCode(), other2.hashCode());
     }
 
     public interface MappingInterA1<A11, A12> {

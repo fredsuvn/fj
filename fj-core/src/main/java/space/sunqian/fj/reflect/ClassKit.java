@@ -2,7 +2,6 @@ package space.sunqian.fj.reflect;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.UnknownPrimitiveTypeException;
 import space.sunqian.fj.base.system.JvmKit;
@@ -104,7 +103,7 @@ public final class ClassKit {
     public static @Nullable Method getMethod(
         @Nonnull Class<?> cls,
         @Nonnull String name,
-        @Nonnull Class<?> @Nonnull @RetainedParam [] parameterTypes
+        @Nonnull Class<?> @Nonnull [] parameterTypes
     ) {
         return getMethod(cls, name, parameterTypes, true);
     }
@@ -123,7 +122,7 @@ public final class ClassKit {
     public static @Nullable Method getMethod(
         @Nonnull Class<?> cls,
         @Nonnull String name,
-        @Nonnull Class<?> @Nonnull @RetainedParam [] parameterTypes,
+        @Nonnull Class<?> @Nonnull [] parameterTypes,
         boolean searchDeclared
     ) {
         try {
@@ -156,7 +155,7 @@ public final class ClassKit {
     public static @Nullable Method searchMethod(
         @Nonnull Class<?> cls,
         @Nonnull String name,
-        @Nonnull Class<?> @Nonnull @RetainedParam [] parameterTypes
+        @Nonnull Class<?> @Nonnull [] parameterTypes
     ) {
         Method method = getMethod(cls, name, parameterTypes);
         if (method != null) {
@@ -222,7 +221,7 @@ public final class ClassKit {
      */
     public static @Nullable Constructor<?> getConstructor(
         @Nonnull Class<?> cls,
-        @Nonnull Class<?> @Nonnull @RetainedParam [] parameterTypes
+        @Nonnull Class<?> @Nonnull [] parameterTypes
     ) {
         return getConstructor(cls, parameterTypes, true);
     }
@@ -239,7 +238,7 @@ public final class ClassKit {
      */
     public static @Nullable Constructor<?> getConstructor(
         @Nonnull Class<?> cls,
-        @Nonnull Class<?> @Nonnull @RetainedParam [] parameterTypes,
+        @Nonnull Class<?> @Nonnull [] parameterTypes,
         boolean searchDeclared
     ) {
         try {
@@ -490,10 +489,10 @@ public final class ClassKit {
     }
 
     /**
-     * Returns whether the given member is package-private (no modifies).
+     * Returns whether the given member is package-private (no modifiers).
      *
      * @param member the given member
-     * @return whether the given member is package-private (no modifies)
+     * @return whether the given member is package-private (no modifiers)
      */
     public static boolean isPackagePrivate(@Nonnull Member member) {
         int mod = member.getModifiers();
@@ -541,10 +540,10 @@ public final class ClassKit {
     }
 
     /**
-     * Returns whether the given class is package-private (no modifies).
+     * Returns whether the given class is package-private (no modifiers).
      *
      * @param cls the given class
-     * @return whether the given class is package-private (no modifies)
+     * @return whether the given class is package-private (no modifiers)
      */
     public static boolean isPackagePrivate(@Nonnull Class<?> cls) {
         int mod = cls.getModifiers();
@@ -552,27 +551,27 @@ public final class ClassKit {
     }
 
     /**
-     * Returns whether the given member can be overridden (its owner class is no final, and itself is no final, no
-     * static and no private).
+     * Returns whether the given method can be overridden (its owner class is not final, and the method is not final,
+     * static or private).
      *
-     * @param member the given member
-     * @return whether the given member can be overridden (its owner class is no final, and itself is no final, no
-     * static and no private)
+     * @param method the given method
+     * @return whether the given method can be overridden (its owner class is not final, and the method is not final,
+     * static or private)
      */
-    public static boolean isOverridable(@Nonnull Member member) {
-        int modifiers = member.getModifiers();
+    public static boolean isOverridable(@Nonnull Method method) {
+        int modifiers = method.getModifiers();
         if (!isOverridable(modifiers)) {
             return false;
         }
-        Class<?> declaringClass = member.getDeclaringClass();
+        Class<?> declaringClass = method.getDeclaringClass();
         return !Modifier.isFinal(declaringClass.getModifiers());
     }
 
     /**
-     * Returns whether the given class can be overridden (no final, no static and no private).
+     * Returns whether the given class can be overridden (not final, static or private).
      *
      * @param cls the given class
-     * @return whether the given class can be overridden (no final, no static and no private)
+     * @return whether the given class can be overridden (not final, static or private)
      */
     public static boolean isOverridable(@Nonnull Class<?> cls) {
         int modifiers = cls.getModifiers();

@@ -7,6 +7,25 @@ import java.lang.reflect.Type;
 
 public final class TypeFixtures {
 
+    public static Type otherType() {
+        return new Type() {
+            @Override
+            public String getTypeName() {
+                return getClass().getName();
+            }
+
+            @Override
+            public int hashCode() {
+                return toString().hashCode();
+            }
+
+            @Override
+            public String toString() {
+                return getTypeName();
+            }
+        };
+    }
+
     public static ParameterizedType errorParameterizedType() {
         return new ParameterizedType() {
             @Override

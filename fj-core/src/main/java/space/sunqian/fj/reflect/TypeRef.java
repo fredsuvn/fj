@@ -52,7 +52,8 @@ public abstract class TypeRef<T> {
     }
 
     /**
-     * Returns the actual runtime type to be obtained as {@link ParameterizedType}.
+     * Returns the actual runtime type to be obtained as {@link ParameterizedType}. The actual runtime type must be a
+     * {@link ParameterizedType}.
      *
      * @return the actual runtime type to be obtained as {@link ParameterizedType}
      */

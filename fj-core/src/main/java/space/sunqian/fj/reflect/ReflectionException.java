@@ -11,6 +11,9 @@ import space.sunqian.fj.base.exception.FjRuntimeException;
  */
 public class ReflectionException extends FjRuntimeException {
 
+    @SuppressWarnings("MissingSerialAnnotation")
+    private static final long serialVersionUID = 1L;
+
     /**
      * Empty constructor.
      */

@@ -5,7 +5,6 @@ import space.sunqian.annotation.Nullable;
 
 import java.lang.reflect.Type;
 
-@SuppressWarnings("unused")
 enum ArrayServiceImplByJ12 implements ArrayService {
     INST;
 

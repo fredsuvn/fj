@@ -17,6 +17,7 @@ import static internal.test.FjTester.invokeThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ClassTest {
@@ -162,12 +163,14 @@ public class ClassTest {
     public void testClassExists() {
         assertTrue(ClassKit.classExists(String.class.getName()));
         assertFalse(ClassKit.classExists("123"));
+        assertSame(String.class, ClassKit.classForName(String.class.getName()));
+        assertSame(String.class, ClassKit.classForName(String.class.getName(), ClassTest.class.getClassLoader()));
         assertNull(ClassKit.classForName("123"));
-        assertNull(ClassKit.classForName("123", Thread.currentThread().getContextClassLoader()));
+        assertNull(ClassKit.classForName("123", ClassTest.class.getClassLoader()));
     }
 
     @Test
-    public void testModifies() throws Exception {
+    public void testModifiers() throws Exception {
         {
             // m1
             assertTrue(ClassKit.isStatic(Mod1.class.getMethod("m1")));

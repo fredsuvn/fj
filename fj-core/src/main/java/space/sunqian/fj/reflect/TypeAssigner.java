@@ -10,7 +10,7 @@ import java.lang.reflect.WildcardType;
 import java.util.List;
 import java.util.Objects;
 
-final class AssignBack {
+final class TypeAssigner {
 
     public static boolean isAssignable(@Nonnull Type assigned, @Nonnull Type assignee, boolean rawCompatible) {
         if (assigned instanceof Class<?>) {
@@ -48,30 +48,18 @@ final class AssignBack {
             if (assignee instanceof TypeVariable<?>) {
                 return isAssignable(assigned, (TypeVariable<?>) assignee, rawCompatible);
             }
-            // if (assignee instanceof GenericArrayType) {
-            //     return false;
-            // }
         } else if (assigned instanceof WildcardType) {
             return isAssignable((WildcardType) assigned, assignee, rawCompatible);
         } else if (assigned instanceof TypeVariable<?>) {
             if (Objects.equals(assigned, assignee)) {
                 return true;
             }
-            // if (assignee instanceof Class<?>) {
-            //     return isAssignable((TypeVariable<?>) assigned, (Class<?>) assignee);
-            // }
-            // if (assignee instanceof ParameterizedType) {
-            //     return isAssignable((TypeVariable<?>) assigned, (ParameterizedType) assignee);
-            // }
             if (assignee instanceof WildcardType) {
                 return isAssignable(assigned, (WildcardType) assignee, rawCompatible);
             }
             if (assignee instanceof TypeVariable<?>) {
                 return isAssignable(assigned, (TypeVariable<?>) assignee, rawCompatible);
             }
-            // if (assignee instanceof GenericArrayType) {
-            //     return isAssignable((TypeVariable<?>) assigned, (GenericArrayType) assignee);
-            // }
         } else if (assigned instanceof GenericArrayType) {
             if (Objects.equals(assigned, assignee)) {
                 return true;
@@ -239,6 +227,6 @@ final class AssignBack {
         return isAssignable(assignedComponent, assigneeComponent, rawCompatible);
     }
 
-    private AssignBack() {
+    private TypeAssigner() {
     }
 }

@@ -8,7 +8,6 @@ import space.sunqian.annotation.OutParam;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.lang.Tuple2;
-import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.MapKit;
 
@@ -17,7 +16,6 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
 import java.lang.reflect.WildcardType;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -175,9 +173,6 @@ public final class TypeKit {
 
     private static @Nonnull String getLastNameAfterDot(@Nonnull String typeName) {
         int index = typeName.lastIndexOf('.');
-        // if (index == -1) {
-        //     return typeName;
-        // }
         return typeName.substring(index + 1);
     }
 
@@ -365,7 +360,7 @@ public final class TypeKit {
      * @return whether a type can be assigned by another type
      */
     public static boolean isAssignable(@Nonnull Type assigned, @Nonnull Type assignee, boolean rawCompatible) {
-        return AssignBack.isAssignable(assigned, assignee, rawCompatible);
+        return TypeAssigner.isAssignable(assigned, assignee, rawCompatible);
     }
 
     /**
@@ -419,7 +414,6 @@ public final class TypeKit {
         if (!baseType.isAssignableFrom(cls)) {
             return null;
         }
-        // Resolves:
         TypeVariable<?>[] typeParameters = baseType.getTypeParameters();
         if (ArrayKit.isEmpty(typeParameters)) {
             return Collections.emptyList();
@@ -538,10 +532,8 @@ public final class TypeKit {
         }
         for (Type anInterface : interfaces) {
             mapTypeVariables(anInterface, mapping);
-            // never null
             Class<?> rawClass = TypeKit.getRawClass(anInterface);
             if (rawClass == null) {
-                // unreachable
                 continue;
             }
             mapTypeVariables(rawClass.getGenericInterfaces(), mapping);
@@ -557,10 +549,8 @@ public final class TypeKit {
         }
         ParameterizedType parameterizedType = (ParameterizedType) type;
         Type[] typeArguments = parameterizedType.getActualTypeArguments();
-        // never null
         Class<?> rawClass = TypeKit.getRawClass(parameterizedType);
         if (rawClass == null) {
-            // unreachable
             return;
         }
         TypeVariable<?>[] typeParameters = rawClass.getTypeParameters();
@@ -749,7 +739,7 @@ public final class TypeKit {
     public static @Nonnull ParameterizedType parameterizedType(
         @Nonnull Class<?> rawType,
         @Nonnull Type @Nonnull @RetainedParam [] actualTypeArguments,
-        @Nullable Type ownerType
+        @Nullable @RetainedParam Type ownerType
     ) {
         return new ParameterizedTypeImpl(rawType, actualTypeArguments, ownerType);
     }
@@ -760,26 +750,26 @@ public final class TypeKit {
      * @param upperBound the upper bound
      * @return a new {@link WildcardType} with the specified upper bound ({@code ? extends})
      */
-    public static @Nonnull WildcardType upperWildcard(@Nonnull Type upperBound) {
+    public static @Nonnull WildcardType upperWildcard(@Nonnull @RetainedParam Type upperBound) {
         return new WildcardTypeImpl(Fj.array(upperBound), WildcardTypeImpl.EMPTY_BOUNDS);
     }
 
     /**
      * Returns a new {@link WildcardType} with the specified lower bound ({@code ? super}).
      *
-     * @param lowerBounds the lower bound
+     * @param lowerBound the lower bound
      * @return a new {@link WildcardType} with the specified lower bound ({@code ? super})
      */
-    public static @Nonnull WildcardType lowerWildcard(@Nonnull Type lowerBounds) {
-        return new WildcardTypeImpl(WildcardTypeImpl.OBJECT_BOUND, Fj.array(lowerBounds));
+    public static @Nonnull WildcardType lowerWildcard(@Nonnull @RetainedParam Type lowerBound) {
+        return new WildcardTypeImpl(WildcardTypeImpl.OBJECT_BOUND, Fj.array(lowerBound));
     }
 
     /**
-     * Returns a singleton {@link WildcardType} represents {@code ?}.
+     * Returns a singleton {@link WildcardType} that represents {@code ?}.
      *
-     * @return a singleton {@link WildcardType} represents {@code ?}
+     * @return a singleton {@link WildcardType} that represents {@code ?}
      */
-    public static @Nonnull WildcardType wildcardChar() {
+    public static @Nonnull WildcardType anyWildcard() {
         return WildcardTypeImpl.QUESTION_MARK;
     }
 
@@ -803,285 +793,8 @@ public final class TypeKit {
      * @param componentType the component type
      * @return a new {@link GenericArrayType} with the specified component type
      */
-    public static @Nonnull GenericArrayType arrayType(@Nonnull Type componentType) {
+    public static @Nonnull GenericArrayType arrayType(@Nonnull @RetainedParam Type componentType) {
         return new GenericArrayTypeImpl(componentType);
-    }
-
-    /**
-     * Returns a new instance of {@link Type}. Note the type of the instance is <b>NOT</b> the {@link Class},
-     * {@link ParameterizedType}, {@link WildcardType}, {@link TypeVariable} or {@link GenericArrayType}.
-     *
-     * @return a new instance of {@link Type}
-     */
-    public static @Nonnull Type otherType() {
-        return new OtherType();
-    }
-
-    private static final class ParameterizedTypeImpl implements ParameterizedType {
-
-        private final @Nonnull Class<?> rawType;
-        private final @Nonnull Type @Nonnull [] actualTypeArguments;
-        private final @Nullable Type ownerType;
-
-        private ParameterizedTypeImpl(
-            @Nonnull Class<?> rawType,
-            @Nonnull Type @Nonnull @RetainedParam [] actualTypeArguments,
-            @Nullable Type ownerType
-        ) {
-            this.rawType = rawType;
-            this.actualTypeArguments = actualTypeArguments;
-            this.ownerType = ownerType != null ? ownerType : rawType.getDeclaringClass();
-        }
-
-        @Override
-        public @Nonnull Type @Nonnull [] getActualTypeArguments() {
-            return actualTypeArguments.clone();
-        }
-
-        @Override
-        public @Nonnull Type getRawType() {
-            return rawType;
-        }
-
-        @Override
-        public @Nullable Type getOwnerType() {
-            return ownerType;
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) {
-                return true;
-            }
-            if (o == null) {
-                return false;
-            }
-            if (o instanceof ParameterizedTypeImpl) {
-                @SuppressWarnings("PatternVariableCanBeUsed")
-                ParameterizedTypeImpl that = (ParameterizedTypeImpl) o;
-                return Objects.equals(ownerType, that.ownerType) &&
-                    Objects.equals(rawType, that.rawType) &&
-                    Arrays.equals(actualTypeArguments, that.actualTypeArguments);
-            }
-            if (o instanceof ParameterizedType) {
-                @SuppressWarnings("PatternVariableCanBeUsed")
-                ParameterizedType that = (ParameterizedType) o;
-                return Objects.equals(ownerType, that.getOwnerType()) &&
-                    Objects.equals(rawType, that.getRawType()) &&
-                    Arrays.equals(actualTypeArguments, that.getActualTypeArguments());
-            }
-            return false;
-        }
-
-        @Override
-        public int hashCode() {
-            return Arrays.hashCode(actualTypeArguments) ^
-                Objects.hashCode(ownerType) ^
-                Objects.hashCode(rawType);
-        }
-
-        @Override
-        public String toString() {
-            StringBuilder sb = new StringBuilder();
-            if (ownerType != null) {
-                // test.A<T>
-                sb.append(ownerType.getTypeName());
-                // test.A<T>$
-                sb.append("$");
-                // test.A<T>$B
-                sb.append(rawType.getSimpleName());
-            } else {
-                // test.B
-                sb.append(rawType.getTypeName());
-            }
-            // <...>
-            sb.append("<");
-            sb.append(Fj.stream(actualTypeArguments)
-                .map(Type::getTypeName)
-                .collect(Collectors.joining(", ")));
-            sb.append(">");
-            return sb.toString();
-        }
-    }
-
-    private static class WildcardTypeImpl implements WildcardType {
-
-        private static final @Nonnull Type @Nonnull [] EMPTY_BOUNDS = {};
-        private static final @Nonnull Type @Nonnull [] OBJECT_BOUND = {Object.class};
-        private static final WildcardType QUESTION_MARK = new WildcardTypeImpl(
-            Fj.array(Object.class), EMPTY_BOUNDS
-        );
-
-        private final @Nonnull Type @Nonnull [] upperBounds;
-        private final @Nonnull Type @Nonnull [] lowerBounds;
-
-        private WildcardTypeImpl(
-            @Nonnull Type @Nonnull @RetainedParam [] upperBounds,
-            @Nonnull Type @Nonnull @RetainedParam [] lowerBounds
-        ) {
-            this.upperBounds = upperBounds;
-            this.lowerBounds = lowerBounds;
-        }
-
-        @Override
-        public @Nonnull Type @Nonnull [] getUpperBounds() {
-            return upperBounds.clone();
-        }
-
-        @Override
-        public @Nonnull Type @Nonnull [] getLowerBounds() {
-            return lowerBounds.length == 0 ? lowerBounds : lowerBounds.clone();
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) {
-                return true;
-            }
-            if (o == null) {
-                return false;
-            }
-            if (o instanceof WildcardTypeImpl) {
-                @SuppressWarnings("PatternVariableCanBeUsed")
-                WildcardTypeImpl that = (WildcardTypeImpl) o;
-                return Arrays.equals(lowerBounds, that.lowerBounds) &&
-                    Arrays.equals(upperBounds, that.upperBounds);
-            }
-            if (o instanceof WildcardType) {
-                @SuppressWarnings("PatternVariableCanBeUsed")
-                WildcardType that = (WildcardType) o;
-                return Arrays.equals(lowerBounds, that.getLowerBounds()) &&
-                    Arrays.equals(upperBounds, that.getUpperBounds());
-            }
-            return false;
-        }
-
-        @Override
-        public int hashCode() {
-            return Arrays.hashCode(lowerBounds) ^ Arrays.hashCode(upperBounds);
-        }
-
-        @Override
-        public String toString() {
-            if (lowerBounds.length > 0) {
-                // ? super
-                return "? super " + lowerBounds[0].getTypeName();
-            }
-            if (upperBounds.length > 0) {
-                if (Objects.equals(upperBounds[0], Object.class)) {
-                    return "?";
-                }
-                // ? extends
-                return "? extends " + upperBounds[0].getTypeName();
-            }
-            // unknown
-            return "??";
-        }
-    }
-
-    private static final class GenericArrayTypeImpl implements GenericArrayType {
-
-        private final @Nonnull Type componentType;
-
-        private GenericArrayTypeImpl(@Nonnull Type componentType) {
-            this.componentType = componentType;
-        }
-
-        @Override
-        public @Nonnull Type getGenericComponentType() {
-            return componentType;
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) {
-                return true;
-            }
-            if (o == null) {
-                return false;
-            }
-            if (o instanceof GenericArrayType) {
-                @SuppressWarnings("PatternVariableCanBeUsed")
-                GenericArrayType other = (GenericArrayType) o;
-                return Objects.equals(componentType, other.getGenericComponentType());
-            }
-            return false;
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hashCode(componentType);
-        }
-
-        @Override
-        public String toString() {
-            return componentType.getTypeName() + "[]";
-        }
-    }
-
-    private static final class OtherType implements Type {
-
-        @Override
-        public @Nonnull String getTypeName() {
-            return getClass().getName();
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            return super.equals(o);
-        }
-
-        @Override
-        public int hashCode() {
-            return toString().hashCode();
-        }
-
-        @Override
-        public String toString() {
-            return getTypeName();
-        }
-    }
-
-    private static final class ActualTypeArgumentsCache {
-
-        private static final @Nonnull SimpleCache<
-            @Nonnull Tuple2<Type, Class<?>>,
-            @Nullable @Immutable List<@Nonnull Type>
-            > CACHE = SimpleCache.ofSoft();
-
-        static {
-            Fj.registerGlobalCache(CACHE);
-        }
-
-        private static @Nullable @Immutable List<@Nonnull Type> get(
-            @Nonnull Tuple2<Type, Class<?>> key,
-            @Nonnull Function<@Nonnull Tuple2<Type, Class<?>>, @Nullable @Immutable List<@Nonnull Type>> function
-        ) {
-            return CACHE.get(key, function);
-        }
-
-        private ActualTypeArgumentsCache() {
-        }
-    }
-
-    private static final class TypeParametersMappingCache {
-
-        private static final @Nonnull
-        SimpleCache<@Nonnull Type, @Nonnull Map<@Nonnull TypeVariable<?>, @Nonnull Type>> CACHE = SimpleCache.ofSoft();
-
-        static {
-            Fj.registerGlobalCache(CACHE);
-        }
-
-        private static @Nonnull @Immutable Map<@Nonnull TypeVariable<?>, @Nonnull Type> get(
-            @Nonnull Type type,
-            @Nonnull Function<@Nonnull Type, @Nonnull @Immutable Map<@Nonnull TypeVariable<?>, @Nonnull Type>> function
-        ) {
-            return CACHE.get(type, function);
-        }
-
-        private TypeParametersMappingCache() {
-        }
     }
 
     private TypeKit() {
