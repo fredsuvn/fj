@@ -7,6 +7,7 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.thread.ThreadGate;
+import space.sunqian.fj.io.IORuntimeException;
 import space.sunqian.fj.net.NetException;
 import space.sunqian.fj.net.NetSelector;
 import space.sunqian.fj.net.NetServer;
@@ -17,6 +18,9 @@ import space.sunqian.fj.net.tcp.TcpServerHandler;
 
 import java.io.IOException;
 import java.lang.reflect.Array;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
@@ -38,6 +42,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -746,6 +751,301 @@ public class TcpTest {
         assertTrue(secondFailure.getSuppressed()[0] instanceof IOException);
     }
 
+    @Test
+    public void testTcpServerConstructorFailureCleansUp() {
+        assertThrows(NetException.class, () ->
+            TcpServer.newBuilder()
+                .socketOption(StandardSocketOptions.IP_MULTICAST_IF, null)
+                .bind()
+        );
+        assertThrows(NetException.class, () ->
+            TcpServer.newBuilder()
+                .workerThreadFactory(r -> {
+                    throw new IllegalStateException("worker");
+                })
+                .bind()
+        );
+    }
+
+    @Test
+    public void testTcpServerCleanupAfterFailureHelper() throws Exception {
+        Class<?> implClass = Class.forName("space.sunqian.fj.net.tcp.TcpServerImpl");
+        Method cleanup = implClass.getDeclaredMethod(
+            "cleanupAfterFailure",
+            ServerSocketChannel.class,
+            NetSelector.class,
+            NetSelector[].class,
+            int.class,
+            Throwable.class
+        );
+        cleanup.setAccessible(true);
+
+        Throwable noResourceFailure = new RuntimeException("none");
+        assertDoesNotThrow(() -> cleanup.invoke(null, null, null, new NetSelector[0], 0, noResourceFailure));
+        assertEquals(0, noResourceFailure.getSuppressed().length);
+
+        IOException serverFailure = new IOException("server");
+        Throwable failure = new RuntimeException("failure");
+        NetSelector[] workerSelectors = {new FailingNetSelector(), new FailingNetSelector()};
+        cleanup.invoke(
+            null,
+            new NullAcceptServerChannel(null, serverFailure),
+            new FailingNetSelector(),
+            workerSelectors,
+            2,
+            failure
+        );
+        assertEquals(4, failure.getSuppressed().length);
+        assertTrue(failure.getSuppressed()[0] instanceof IllegalStateException);
+        assertTrue(failure.getSuppressed()[1] instanceof IllegalStateException);
+        assertTrue(failure.getSuppressed()[2] instanceof IllegalStateException);
+        assertSame(serverFailure, failure.getSuppressed()[3]);
+    }
+
+    @Test
+    public void testTcpServerFailureHelpers() throws Exception {
+        Class<?> implClass = Class.forName("space.sunqian.fj.net.tcp.TcpServerImpl");
+        Method appendFailure = implClass.getDeclaredMethod("appendFailure", Throwable.class, Throwable.class);
+        appendFailure.setAccessible(true);
+        RuntimeException first = new RuntimeException("first");
+        RuntimeException second = new RuntimeException("second");
+        assertSame(first, appendFailure.invoke(null, (Object) null, first));
+        assertSame(first, appendFailure.invoke(null, first, second));
+        assertEquals(1, first.getSuppressed().length);
+        assertSame(second, first.getSuppressed()[0]);
+
+        Method throwIfFailure = implClass.getDeclaredMethod("throwIfFailure", Throwable.class);
+        throwIfFailure.setAccessible(true);
+        assertDoesNotThrow(() -> throwIfFailure.invoke(null, (Object) null));
+        InvocationTargetException runtime = assertThrows(
+            InvocationTargetException.class,
+            () -> throwIfFailure.invoke(null, first)
+        );
+        assertSame(first, runtime.getCause());
+        AssertionError error = new AssertionError("error");
+        InvocationTargetException errorThrown = assertThrows(
+            InvocationTargetException.class,
+            () -> throwIfFailure.invoke(null, error)
+        );
+        assertSame(error, errorThrown.getCause());
+        IOException io = new IOException("io");
+        InvocationTargetException ioThrown = assertThrows(
+            InvocationTargetException.class,
+            () -> throwIfFailure.invoke(null, io)
+        );
+        assertTrue(ioThrown.getCause() instanceof NetException);
+        assertSame(io, ioThrown.getCause().getCause());
+    }
+
+    @Test
+    public void testTcpServerCloseFailureCleanup() throws Exception {
+        TcpServer server = TcpServer.newBuilder()
+            .mainThreadFactory(r -> new Thread(() -> {
+            }))
+            .bind();
+        closeWorkerSelectors(server);
+        ((NetSelector) getField(server, "mainSelector")).close();
+        ((ServerSocketChannel) getField(server, "server")).close();
+        setField(server, "workers", Array.newInstance(getWorker(server, 0).getClass(), 0));
+        IOException serverFailure = new IOException("server");
+        setField(server, "server", new NullAcceptServerChannel(null, serverFailure));
+        setField(server, "mainSelector", new FailingNetSelector());
+
+        NetException exception = assertThrows(NetException.class, server::close);
+        assertSame(serverFailure, exception.getCause());
+        assertEquals(1, exception.getCause().getSuppressed().length);
+        assertTrue(exception.getCause().getSuppressed()[0] instanceof IllegalStateException);
+    }
+
+    @Test
+    public void testTcpServerCloseJoinInterrupted() throws Exception {
+        TcpServer server = TcpServer.newBuilder()
+            .mainThreadFactory(r -> new Thread(() -> {
+            }))
+            .bind();
+        AtomicBoolean running = new AtomicBoolean(true);
+        Thread stubborn = new Thread(() -> {
+            while (running.get()) {
+                Thread.yield();
+            }
+        });
+        stubborn.start();
+        try {
+            closeWorkerSelectors(server);
+            setField(server, "workers", Array.newInstance(getWorker(server, 0).getClass(), 0));
+            setField(server, "mainThread", stubborn);
+            Thread.currentThread().interrupt();
+            NetException exception = assertThrows(NetException.class, server::close);
+            assertTrue(exception.hasReason(NetException.Reason.INTERRUPTED));
+        } finally {
+            Thread.interrupted();
+            running.set(false);
+            stubborn.join(TimeUnit.SECONDS.toMillis(TIMEOUT_SECONDS));
+            assertFalse(stubborn.isAlive());
+        }
+    }
+
+    @Test
+    public void testTcpServerHandleAcceptFailureCleansUp() throws Exception {
+        TcpServer server = TcpServer.newBuilder().bind();
+        try {
+            Class<?> implClass = Class.forName("space.sunqian.fj.net.tcp.TcpServerImpl");
+            Class<?> workerClass = Class.forName("space.sunqian.fj.net.tcp.TcpServerImpl$WorkerImpl");
+            Object workers = Array.newInstance(workerClass, 0);
+            Method handleAccept = implClass.getDeclaredMethod(
+                "handleAccept",
+                SelectionKey.class,
+                workers.getClass()
+            );
+            handleAccept.setAccessible(true);
+            for (boolean failClose : new boolean[]{false, true}) {
+                FailingSocketChannel channel = new FailingSocketChannel(failClose, false, false);
+                SelectionKey key = new NullAcceptKey(new NullAcceptServerChannel(channel));
+                InvocationTargetException thrown = assertThrows(
+                    InvocationTargetException.class,
+                    () -> handleAccept.invoke(server, key, workers)
+                );
+                assertTrue(thrown.getCause() instanceof ArrayIndexOutOfBoundsException);
+                assertTrue(channel.closed());
+                assertEquals(failClose ? 1 : 0, thrown.getCause().getSuppressed().length);
+                if (failClose) {
+                    assertTrue(thrown.getCause().getSuppressed()[0] instanceof IOException);
+                }
+            }
+        } finally {
+            server.close();
+        }
+    }
+
+    @Test
+    public void testTcpServerHandleOpenFailureCleansUp() throws Exception {
+        for (boolean failClose : new boolean[]{false, true}) {
+            FailingSocketChannel channel = new FailingSocketChannel(failClose, true, false);
+            InvocationTargetException thrown = invokeWorkerHandleOpen(channel);
+            assertTrue(thrown.getCause() instanceof NetException);
+            assertTrue(channel.closed());
+            assertEquals(failClose ? 1 : 0, thrown.getCause().getSuppressed().length);
+            if (failClose) {
+                assertTrue(thrown.getCause().getSuppressed()[0] instanceof IOException);
+            }
+        }
+        FailingSocketChannel registerFail = new FailingSocketChannel(false, false, true);
+        InvocationTargetException thrown = invokeWorkerHandleOpen(registerFail);
+        assertTrue(thrown.getCause() instanceof IOException);
+        assertTrue(registerFail.closed());
+        assertEquals(0, thrown.getCause().getSuppressed().length);
+    }
+
+    @Test
+    public void testTcpServerReleaseClientsFailureCleansUp() throws Exception {
+        TcpServer server = TcpServer.newBuilder()
+            .mainThreadFactory(r -> new Thread(() -> {
+            }))
+            .bind();
+        try {
+            Object worker = getWorker(server, 0);
+            Class<?> workerClass = worker.getClass();
+            ((NetSelector) getField(worker, "selector")).close();
+            setField(worker, "selector", new FailingNetSelector());
+            Class<?> clientClass = Class.forName(
+                "space.sunqian.fj.net.tcp.TcpServerImpl$WorkerImpl$ClientImpl"
+            );
+            Constructor<?> constructor = clientClass.getDeclaredConstructor(
+                workerClass,
+                SocketChannel.class,
+                int.class
+            );
+            constructor.setAccessible(true);
+            FailingSocketChannel firstChannel = new FailingSocketChannel(true, false, false);
+            FailingSocketChannel secondChannel = new FailingSocketChannel(true, false, false);
+            Object firstClient = constructor.newInstance(worker, firstChannel, 1024);
+            Object secondClient = constructor.newInstance(worker, secondChannel, 1024);
+            @SuppressWarnings("unchecked")
+            List<Object> clients = (List<Object>) getField(worker, "clients");
+            clients.add(firstClient);
+            clients.add(secondClient);
+            Field connectionCount = workerClass.getDeclaredField("connectionCount");
+            connectionCount.setAccessible(true);
+            connectionCount.setInt(worker, 2);
+            setField(server, "closed", true);
+
+            IORuntimeException thrown = assertThrows(
+                IORuntimeException.class,
+                () -> ((Runnable) worker).run()
+            );
+            assertTrue(firstChannel.closed());
+            assertTrue(secondChannel.closed());
+            assertTrue(clients.isEmpty());
+            assertEquals(0, connectionCount.getInt(worker));
+            assertEquals(2, thrown.getSuppressed().length);
+            assertTrue(thrown.getSuppressed()[0] instanceof IORuntimeException);
+            assertTrue(thrown.getSuppressed()[1] instanceof IllegalStateException);
+            setField(server, "closed", false);
+        } finally {
+            server.close();
+        }
+    }
+
+    private static InvocationTargetException invokeWorkerHandleOpen(SocketChannel channel) throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        TcpServer server = TcpServer.newBuilder()
+            .workerThreadFactory(r -> new Thread(() -> {
+                started.countDown();
+                try {
+                    release.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                r.run();
+            }))
+            .bind();
+        try {
+            assertTrue(started.await(TIMEOUT_SECONDS, TimeUnit.SECONDS));
+            Object worker = getWorker(server, 0);
+            Method registerClient = worker.getClass().getDeclaredMethod(
+                "registerClient",
+                SocketChannel.class
+            );
+            registerClient.setAccessible(true);
+            registerClient.invoke(worker, channel);
+            Method handleOpen = worker.getClass().getDeclaredMethod("handleOpen");
+            handleOpen.setAccessible(true);
+            return assertThrows(InvocationTargetException.class, () -> handleOpen.invoke(worker));
+        } finally {
+            release.countDown();
+            server.close();
+        }
+    }
+
+    private static Object getWorker(TcpServer server, int index) throws Exception {
+        Field workers = server.getClass().getDeclaredField("workers");
+        workers.setAccessible(true);
+        return Array.get(workers.get(server), index);
+    }
+
+    private static void closeWorkerSelectors(TcpServer server) throws Exception {
+        Field workersField = server.getClass().getDeclaredField("workers");
+        workersField.setAccessible(true);
+        Object workers = workersField.get(server);
+        for (int i = 0; i < Array.getLength(workers); i++) {
+            Object worker = Array.get(workers, i);
+            ((NetSelector) getField(worker, "selector")).close();
+        }
+    }
+
+    private static Object getField(Object target, String name) throws Exception {
+        Field field = target.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(target);
+    }
+
+    private static void setField(Object target, String name, Object value) throws Exception {
+        Field field = target.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(target, value);
+    }
+
     private ThreadFactory createMainThreadFactory(AtomicInteger closeCount, CountDownLatch closeLatch) {
         return r -> new Thread(() -> {
             r.run();
@@ -920,9 +1220,19 @@ public class TcpTest {
 
     private static final class NullAcceptKey extends SelectionKey {
 
+        private final ServerSocketChannel channel;
+
+        private NullAcceptKey() {
+            this(new NullAcceptServerChannel());
+        }
+
+        private NullAcceptKey(ServerSocketChannel channel) {
+            this.channel = channel;
+        }
+
         @Override
         public SelectableChannel channel() {
-            return new NullAcceptServerChannel();
+            return channel;
         }
 
         @Override
@@ -957,8 +1267,21 @@ public class TcpTest {
 
     private static final class NullAcceptServerChannel extends ServerSocketChannel {
 
+        private final @Nullable SocketChannel accepted;
+        private final @Nullable IOException closeFailure;
+
         private NullAcceptServerChannel() {
+            this(null, null);
+        }
+
+        private NullAcceptServerChannel(@Nullable SocketChannel accepted) {
+            this(accepted, null);
+        }
+
+        private NullAcceptServerChannel(@Nullable SocketChannel accepted, @Nullable IOException closeFailure) {
             super(SelectorProvider.provider());
+            this.accepted = accepted;
+            this.closeFailure = closeFailure;
         }
 
         @Override
@@ -993,11 +1316,14 @@ public class TcpTest {
 
         @Override
         public SocketChannel accept() {
-            return null;
+            return accepted;
         }
 
         @Override
-        protected void implCloseSelectableChannel() {
+        protected void implCloseSelectableChannel() throws IOException {
+            if (closeFailure != null) {
+                throw closeFailure;
+            }
         }
 
         @Override
@@ -1047,17 +1373,39 @@ public class TcpTest {
 
     private static final class FailingSocketChannel extends SocketChannel {
 
+        private final boolean failClose;
+        private final boolean failAddress;
+        private final boolean failConfigure;
+        private boolean closed;
+
         private FailingSocketChannel() {
+            this(true, false, false);
+        }
+
+        private FailingSocketChannel(boolean failClose, boolean failAddress, boolean failConfigure) {
             super(SelectorProvider.provider());
+            this.failClose = failClose;
+            this.failAddress = failAddress;
+            this.failConfigure = failConfigure;
+        }
+
+        private boolean closed() {
+            return closed;
         }
 
         @Override
         protected void implCloseSelectableChannel() throws IOException {
-            throw new IOException("close");
+            closed = true;
+            if (failClose) {
+                throw new IOException("close");
+            }
         }
 
         @Override
-        protected void implConfigureBlocking(boolean block) {
+        protected void implConfigureBlocking(boolean block) throws IOException {
+            if (failConfigure) {
+                throw new IOException("configure");
+            }
         }
 
         @Override
@@ -1121,13 +1469,19 @@ public class TcpTest {
         }
 
         @Override
-        public SocketAddress getRemoteAddress() {
-            return null;
+        public SocketAddress getRemoteAddress() throws IOException {
+            if (failAddress) {
+                throw new IOException("remote");
+            }
+            return new InetSocketAddress("127.0.0.1", 12345);
         }
 
         @Override
-        public SocketAddress getLocalAddress() {
-            return null;
+        public SocketAddress getLocalAddress() throws IOException {
+            if (failAddress) {
+                throw new IOException("local");
+            }
+            return new InetSocketAddress("127.0.0.1", 54321);
         }
 
         @Override

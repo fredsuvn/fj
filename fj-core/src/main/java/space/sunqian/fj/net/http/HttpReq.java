@@ -207,7 +207,7 @@ public interface HttpReq {
 
         /**
          * Sets the headers of the request. The builder retains the given map instead of copying it, and later calls to
-         * {@link #header(String, String)} modify that map.
+         * {@link #header(String, String)} modify that map; the map must be mutable if {@code header} is used.
          *
          * @param headers the headers of the request
          * @return this builder

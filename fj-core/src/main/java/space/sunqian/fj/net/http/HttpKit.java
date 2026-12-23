@@ -44,7 +44,9 @@ public final class HttpKit {
     }
 
     /**
-     * Parses the charset from the given http content type, may be {@code null} if the charset is not specified.
+     * Parses the charset from the given http content type, may be {@code null} if the charset is not specified. The
+     * charset name must be valid; an invalid charset name causes the exception thrown by
+     * {@link Charset#forName(String)} to propagate.
      *
      * @param contentType the given http content type
      * @return the charset parsed from the given http content type, may be {@code null} if the charset is not specified

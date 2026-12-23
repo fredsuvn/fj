@@ -23,8 +23,26 @@ final class UdpSenderBack {
         protected final @Nonnull DatagramChannel channel;
 
         private AbstractUdpSender() throws Exception {
-            this.channel = DatagramChannel.open();
-            channel.configureBlocking(true);
+            this.channel = openChannel();
+        }
+
+        private static @Nonnull DatagramChannel openChannel() throws Exception {
+            DatagramChannel channel = DatagramChannel.open();
+            configureBlocking(channel);
+            return channel;
+        }
+
+        private static void configureBlocking(@Nonnull DatagramChannel channel) throws Exception {
+            try {
+                channel.configureBlocking(true);
+            } catch (Exception | Error e) {
+                try {
+                    channel.close();
+                } catch (Exception closeError) {
+                    e.addSuppressed(closeError);
+                }
+                throw e;
+            }
         }
 
         @Override

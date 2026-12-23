@@ -10,13 +10,13 @@ import java.util.Set;
 
 final class NetSelectorImpl implements NetSelector {
 
-    private final int EMPTY_SELECT_THRESHOLD;
+    private final int emptySelectThreshold;
     private volatile @Nonnull Selector selector;
     private int emptySelectCount = 0;
 
     NetSelectorImpl(int emptySelectThreshold) throws NetException {
         this.selector = Fj.uncheck(Selector::open, NetException::new);
-        this.EMPTY_SELECT_THRESHOLD = emptySelectThreshold;
+        this.emptySelectThreshold = emptySelectThreshold;
     }
 
     @Override
@@ -36,7 +36,7 @@ final class NetSelectorImpl implements NetSelector {
             int keysNum = selector.select(timeout);
             if (keysNum == 0) {
                 emptySelectCount++;
-                if (emptySelectCount >= EMPTY_SELECT_THRESHOLD) {
+                if (emptySelectCount >= emptySelectThreshold) {
                     rebuildSelector();
                 }
             } else {
@@ -78,18 +78,33 @@ final class NetSelectorImpl implements NetSelector {
 
     @Override
     public void rebuildSelector() throws NetException {
-        Fj.uncheck(() -> {
-            Selector newSelector = Selector.open();
-            for (SelectionKey key : selector.keys()) {
+        Selector oldSelector = selector;
+        Selector newSelector = Fj.uncheck(Selector::open, NetException::new);
+        try {
+            for (SelectionKey key : oldSelector.keys()) {
                 if (key.isValid()) {
                     @SuppressWarnings("resource")
                     SelectableChannel channel = key.channel();
                     channel.register(newSelector, key.interestOps(), key.attachment());
                 }
             }
-            selector.close();
+            oldSelector.close();
             selector = newSelector;
-        }, NetException::new);
-        emptySelectCount = 0;
+            emptySelectCount = 0;
+        } catch (Exception e) {
+            closeSelectorQuietly(newSelector, e);
+            throw new NetException(e);
+        } catch (Error e) {
+            closeSelectorQuietly(newSelector, e);
+            throw e;
+        }
+    }
+
+    private static void closeSelectorQuietly(@Nonnull Selector selector, @Nonnull Throwable failure) {
+        try {
+            selector.close();
+        } catch (Exception e) {
+            failure.addSuppressed(e);
+        }
     }
 }

@@ -25,7 +25,6 @@ enum HttpServiceImpl implements HttpService {
     @ThreadSafe
     private static final class CallerImpl implements HttpCaller {
 
-        // private final @Nonnull ByteIO byteIO;
         private final int bufSize;
         private final @Nonnull Proxy proxy;
 
@@ -41,38 +40,42 @@ enum HttpServiceImpl implements HttpService {
 
         private @Nonnull HttpResp request0(@Nonnull HttpReq req) throws Exception {
             HttpURLConnection connection = (HttpURLConnection) req.url().openConnection(proxy);
-            connection.setConnectTimeout(MathKit.safeInt(req.timeout().toMillis()));
-            connection.setReadTimeout(MathKit.safeInt(req.timeout().toMillis()));
-            req.headers().forEach((k, list) -> {
-                for (String s : list) {
-                    connection.addRequestProperty(k, s);
-                }
-            });
-            // connection.setDoInput(true);
-            connection.setRequestMethod(req.method());
-            HttpReq.Body body = req.body();
-            if (body != null) {
-                InputStream in = body.toInputStream();
-                int firstByte = in.read();
-                if (firstByte != -1) {
-                    connection.setDoOutput(true);
-                    try (OutputStream out = connection.getOutputStream()) {
-                        out.write(firstByte);
-                        IOKit.readTo(in, out, new byte[bufSize]);
+            try {
+                connection.setConnectTimeout(MathKit.safeInt(req.timeout().toMillis()));
+                connection.setReadTimeout(MathKit.safeInt(req.timeout().toMillis()));
+                req.headers().forEach((k, list) -> {
+                    for (String s : list) {
+                        connection.addRequestProperty(k, s);
+                    }
+                });
+                connection.setRequestMethod(req.method());
+                HttpReq.Body body = req.body();
+                if (body != null) {
+                    InputStream in = body.toInputStream();
+                    int firstByte = in.read();
+                    if (firstByte != -1) {
+                        connection.setDoOutput(true);
+                        try (OutputStream out = connection.getOutputStream()) {
+                            out.write(firstByte);
+                            IOKit.readTo(in, out, new byte[bufSize]);
+                        }
                     }
                 }
+                int respCode = connection.getResponseCode();
+                String respMsg = connection.getResponseMessage();
+                String firstLine = Fj.nonnull(connection.getHeaderField(null), "");
+                String protocol = firstLine.substring(0, Math.max(firstLine.indexOf(' '), 0));
+                Map<String, List<String>> respHeaders = connection.getHeaderFields();
+                String respContentType = connection.getContentType();
+                InputStream errBody = connection.getErrorStream();
+                InputStream respBody = errBody != null ? errBody : connection.getInputStream();
+                return new HttpRespImpl(
+                    protocol, respCode, respMsg, respHeaders, respBody, respContentType
+                );
+            } catch (Exception | Error e) {
+                connection.disconnect();
+                throw e;
             }
-            int respCode = connection.getResponseCode();
-            String respMsg = connection.getResponseMessage();
-            String firstLine = Fj.nonnull(connection.getHeaderField(null), "");
-            String protocol = firstLine.substring(0, Math.max(firstLine.indexOf(' '), 0));
-            Map<String, List<String>> respHeaders = connection.getHeaderFields();
-            String respContentType = connection.getContentType();
-            InputStream errBody = connection.getErrorStream();
-            InputStream respBody = errBody != null ? errBody : connection.getInputStream();
-            return new HttpRespImpl(
-                protocol, respCode, respMsg, respHeaders, respBody, respContentType
-            );
         }
     }
 }

@@ -50,7 +50,6 @@ enum HttpServiceImplByJ11 implements HttpService {
             return Fj.uncheck(() -> request0(req), HttpNetException::new);
         }
 
-        //@SuppressWarnings("resource")
         private @Nonnull HttpResp request0(@Nonnull HttpReq req) throws Exception {
             String[] headers = req.headers().entrySet().stream().flatMap(entry -> {
                     List<String> values = entry.getValue();

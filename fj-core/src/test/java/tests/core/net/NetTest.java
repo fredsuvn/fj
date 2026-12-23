@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import space.sunqian.fj.net.NetException;
 import space.sunqian.fj.net.NetKit;
 import space.sunqian.fj.net.NetSelector;
@@ -12,6 +13,8 @@ import space.sunqian.fj.net.SelectorLoop;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.ByteBuffer;
@@ -19,7 +22,10 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
+import java.nio.channels.spi.SelectorProvider;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -80,6 +86,60 @@ public class NetTest {
         NetException withReasonAndMessage = new NetException(NetException.Reason.INVALID_TIMEOUT, "timeout");
         assertEquals("timeout", withReasonAndMessage.getMessage());
         assertEquals(NetException.Reason.INVALID_TIMEOUT, withReasonAndMessage.reason());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    public void testNetSelectorOpenRejectsNonPositiveThreshold(int threshold) {
+        NetException exception = assertThrows(NetException.class, () -> NetSelector.open(threshold));
+        assertTrue(exception.hasReason(NetException.Reason.INVALID_ARGUMENT));
+    }
+
+    @Test
+    public void testNetSelectorRebuildFailurePreservesOldSelector() throws Exception {
+        NetSelector selector = NetSelector.open(512);
+        Field field = selector.getClass().getDeclaredField("selector");
+        field.setAccessible(true);
+        Selector original = (Selector) field.get(selector);
+        original.close();
+        IOException failure = new IOException("old");
+        FakeSelector fake = new FakeSelector(failure);
+        field.set(selector, fake);
+
+        NetException thrown = assertThrows(NetException.class, selector::rebuildSelector);
+        assertSame(failure, thrown.getCause());
+        assertSame(fake, selector.selector());
+    }
+
+    @Test
+    public void testNetSelectorRebuildErrorPreservesOldSelector() throws Exception {
+        NetSelector selector = NetSelector.open(512);
+        Field field = selector.getClass().getDeclaredField("selector");
+        field.setAccessible(true);
+        Selector original = (Selector) field.get(selector);
+        original.close();
+        AssertionError error = new AssertionError("old");
+        FakeSelector fake = new FakeSelector(error);
+        field.set(selector, fake);
+
+        AssertionError thrown = assertThrows(AssertionError.class, selector::rebuildSelector);
+        assertSame(error, thrown);
+        assertSame(fake, selector.selector());
+    }
+
+    @Test
+    public void testNetSelectorCloseAfterFailureSuppressesCloseError() throws Exception {
+        Method method = Class.forName("space.sunqian.fj.net.NetSelectorImpl").getDeclaredMethod(
+            "closeSelectorQuietly",
+            Selector.class,
+            Throwable.class
+        );
+        method.setAccessible(true);
+        IOException closeFailure = new IOException("close");
+        IOException mainFailure = new IOException("main");
+        method.invoke(null, new FakeSelector(closeFailure), mainFailure);
+        assertEquals(1, mainFailure.getSuppressed().length);
+        assertSame(closeFailure, mainFailure.getSuppressed()[0]);
     }
 
     @Test
@@ -209,9 +269,9 @@ public class NetTest {
         NetSelector selector = NetSelector.open();
         ExecutorService executor = Executors.newSingleThreadExecutor();
         try {
-            Future<Integer> future = executor.submit(() -> selector.select(5000));
+            Future<Integer> future = executor.submit(() -> selector.select(30_000));
             selector.wakeup();
-            assertEquals(0, future.get(5, TimeUnit.SECONDS));
+            assertEquals(0, future.get(2, TimeUnit.SECONDS));
         } finally {
             executor.shutdownNow();
             selector.close();
@@ -265,6 +325,68 @@ public class NetTest {
             Arguments.of(new RuntimeException(), NetException.Reason.OTHER),
             Arguments.of(null, NetException.Reason.OTHER)
         );
+    }
+
+    private static final class FakeSelector extends Selector {
+
+        private final Throwable closeFailure;
+
+        private FakeSelector(Throwable closeFailure) {
+            this.closeFailure = closeFailure;
+        }
+
+        @Override
+        public boolean isOpen() {
+            return true;
+        }
+
+        @Override
+        public SelectorProvider provider() {
+            return SelectorProvider.provider();
+        }
+
+        @Override
+        public Set<SelectionKey> keys() {
+            return Collections.emptySet();
+        }
+
+        @Override
+        public Set<SelectionKey> selectedKeys() {
+            return Collections.emptySet();
+        }
+
+        @Override
+        public int selectNow() {
+            return 0;
+        }
+
+        @Override
+        public int select(long timeout) {
+            return 0;
+        }
+
+        @Override
+        public int select() {
+            return 0;
+        }
+
+        @Override
+        public Selector wakeup() {
+            return this;
+        }
+
+        @Override
+        public void close() throws IOException {
+            if (closeFailure instanceof IOException) {
+                throw (IOException) closeFailure;
+            }
+            if (closeFailure instanceof RuntimeException) {
+                throw (RuntimeException) closeFailure;
+            }
+            if (closeFailure instanceof Error) {
+                throw (Error) closeFailure;
+            }
+        }
     }
 
     private static SocketChannel[] openSocketPair() throws IOException {

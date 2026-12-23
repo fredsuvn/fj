@@ -89,7 +89,7 @@ public interface UdpSender {
     }
 
     /**
-     * Sends the given datagram packet.
+     * Sends the given datagram packet. The packet must have a destination address.
      *
      * @param packet the given datagram packet
      * @throws NetException if an error occurs

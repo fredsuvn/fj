@@ -41,18 +41,50 @@ final class UdpServerImpl implements UdpServer, Runnable {
         int maxPacketSize,
         @Nonnull Map<SocketOption<?>, Object> socketOptions
     ) throws Exception {
-        this.server = DatagramChannel.open();
-        this.mainSelector = NetSelector.open();
         this.handler = handler;
-        this.mainThread = newThread(mainthreadFactory, this);
-        socketOptions.forEach((name, value) ->
-            Fj.uncheck(() -> server.setOption(Fj.as(name), value), NetException::new));
-        server.configureBlocking(false);
-        server.register(mainSelector.selector(), SelectionKey.OP_READ);
-        this.buffer = ByteBuffer.allocate(maxPacketSize);
-        server.bind(localAddress);
-        this.localAddress = (InetSocketAddress) server.getLocalAddress();
-        mainThread.start();
+        DatagramChannel server = null;
+        NetSelector mainSelector = null;
+        try {
+            final DatagramChannel openedServer = DatagramChannel.open();
+            server = openedServer;
+            mainSelector = NetSelector.open();
+            Thread mainThread = newThread(mainthreadFactory, this);
+            socketOptions.forEach((name, value) ->
+                Fj.uncheck(() -> openedServer.setOption(Fj.as(name), value), NetException::new));
+            openedServer.configureBlocking(false);
+            openedServer.register(mainSelector.selector(), SelectionKey.OP_READ);
+            ByteBuffer buffer = ByteBuffer.allocate(maxPacketSize);
+            openedServer.bind(localAddress);
+            InetSocketAddress boundAddress = (InetSocketAddress) openedServer.getLocalAddress();
+            this.server = openedServer;
+            this.mainSelector = mainSelector;
+            this.mainThread = mainThread;
+            this.buffer = buffer;
+            this.localAddress = boundAddress;
+            mainThread.start();
+        } catch (Exception | Error e) {
+            cleanupAfterFailure(server, mainSelector, e);
+            throw e;
+        }
+    }
+
+    private static void cleanupAfterFailure(
+        @Nullable DatagramChannel server, @Nullable NetSelector mainSelector, Throwable failure
+    ) {
+        if (mainSelector != null) {
+            try {
+                mainSelector.close();
+            } catch (Exception e) {
+                failure.addSuppressed(e);
+            }
+        }
+        if (server != null) {
+            try {
+                server.close();
+            } catch (Exception e) {
+                failure.addSuppressed(e);
+            }
+        }
     }
 
     private @Nonnull Thread newThread(@Nullable ThreadFactory factory, @Nonnull Runnable runnable) {
@@ -72,19 +104,53 @@ final class UdpServerImpl implements UdpServer, Runnable {
             return;
         }
         closed = true;
-        Fj.uncheck(() -> {
-                server.close();
-                mainSelector.close();
-                mainSelector.wakeup();
-                mainThread.interrupt();
-            },
-            NetException::new
-        );
+        Throwable failure = closeResources();
+        mainSelector.wakeup();
+        mainThread.interrupt();
         if (Thread.currentThread() != mainThread) {
-            Fj.uncheck(() -> {
+            try {
                 mainThread.join();
-            }, NetException::new);
+            } catch (InterruptedException e) {
+                failure = appendFailure(failure, e);
+            }
         }
+        throwIfFailure(failure);
+    }
+
+    private @Nullable Throwable closeResources() {
+        Throwable failure = null;
+        try {
+            server.close();
+        } catch (Exception e) {
+            failure = appendFailure(failure, e);
+        }
+        try {
+            mainSelector.close();
+        } catch (Exception e) {
+            failure = appendFailure(failure, e);
+        }
+        return failure;
+    }
+
+    private static @Nullable Throwable appendFailure(@Nullable Throwable failure, @Nonnull Throwable cause) {
+        if (failure == null) {
+            return cause;
+        }
+        failure.addSuppressed(cause);
+        return failure;
+    }
+
+    private static void throwIfFailure(@Nullable Throwable failure) {
+        if (failure == null) {
+            return;
+        }
+        if (failure instanceof RuntimeException) {
+            throw (RuntimeException) failure;
+        }
+        if (failure instanceof Error) {
+            throw (Error) failure;
+        }
+        throw new NetException(failure);
     }
 
     @Override
@@ -104,13 +170,13 @@ final class UdpServerImpl implements UdpServer, Runnable {
 
     @Override
     public void run() {
-        while (!mainThread.isInterrupted() && !closed) {
-            doWork(() -> Fj.uncheck(this::doMainWork), closed);
+        try {
+            while (!mainThread.isInterrupted() && !closed) {
+                doWork(() -> Fj.uncheck(this::doMainWork), closed);
+            }
+        } finally {
+            throwIfFailure(closeResources());
         }
-        Fj.uncheck(() -> {
-            server.close();
-            mainSelector.close();
-        }, NetException::new);
     }
 
     private void doMainWork() throws Exception {

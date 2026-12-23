@@ -81,7 +81,6 @@ public final class NetKit {
             .flatMap(networkInterface -> networkInterface.getInterfaceAddresses().stream())
             .map(InterfaceAddress::getBroadcast)
             .filter(Objects::nonNull)
-            //.filter(ip -> !ip.equals(INET_ADDR_0_0_0_0))
             .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 

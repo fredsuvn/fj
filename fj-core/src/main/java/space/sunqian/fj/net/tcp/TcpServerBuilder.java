@@ -35,7 +35,6 @@ public class TcpServerBuilder {
     private @Nullable ThreadFactory mainThreadFactory;
     private @Nullable ThreadFactory workerThreadFactory;
     private final @Nonnull Map<SocketOption<?>, Object> socketOptions = new LinkedHashMap<>();
-    // private long selectTimeout = 0;
     private int bufSize = IOKit.bufferSize();
 
     /**
@@ -123,22 +122,6 @@ public class TcpServerBuilder {
         return this;
     }
 
-    // /**
-    //  * Sets the timeout for underlying {@link NetSelector#select(long)}, in milliseconds. This timeout must
-    //  * {@code >= 0}, and will affect the triggering interval of {@link TcpServerHandler#channelLoop(TcpContext)}. If
-    //  * it is {@code 0}, there may be a large interval or even never triggering.
-    //  *
-    //  * @param selectTimeout the timeout for underlying {@link NetSelector#select(long)}, in milliseconds, must
-    //  *                      {@code >= 0}
-    //  * @return this builder
-    //  * @throws IllegalArgumentException if the timeout is negative
-    //  */
-    // public @Nonnull TcpServerBuilder selectTimeout(long selectTimeout) throws IllegalArgumentException {
-    //     CheckKit.checkArgument(selectTimeout >= 0, "selectTimeout must >= 0");
-    //     this.selectTimeout = selectTimeout;
-    //     return this;
-    // }
-
     /**
      * Binds the server's socket to the automatically assigned address and configures the socket to listen for
      * connections. And a new {@link TcpServer} instance is returned.
@@ -184,7 +167,6 @@ public class TcpServerBuilder {
                 workerThreadFactory,
                 workerThreadNum,
                 socketOptions,
-                // selectTimeout,
                 backlog,
                 bufSize
             ),

@@ -19,13 +19,11 @@ import java.util.Map;
 final class TcpClientImpl extends AbstractSelectorChannelContext<SocketChannel>
     implements TcpClient {
 
-    // private final @Nonnull SocketChannel client;
     private final @Nonnull InetSocketAddress localAddress;
     private final @Nonnull InetSocketAddress remoteAddress;
     private final @Nonnull NetSelector selector;
     private final @Nonnull ByteIO byteIO;
 
-    // private volatile boolean closed = false;
 
     @SuppressWarnings("resource")
     TcpClientImpl(

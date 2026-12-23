@@ -8,11 +8,13 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.net.NetException;
+import space.sunqian.fj.net.NetSelector;
 import space.sunqian.fj.net.udp.UdpSender;
 import space.sunqian.fj.net.udp.UdpServer;
 import space.sunqian.fj.net.udp.UdpServerHandler;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.DatagramPacket;
@@ -26,6 +28,7 @@ import java.net.StandardSocketOptions;
 import java.nio.ByteBuffer;
 import java.nio.channels.DatagramChannel;
 import java.nio.channels.MembershipKey;
+import java.nio.channels.SelectableChannel;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.channels.spi.SelectorProvider;
@@ -37,6 +40,7 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -98,6 +102,7 @@ public class UdpTest {
             sender.sendPacket(new DatagramPacket(packetData, 2, 6, target));
 
             assertTrue(readLatch.await(TIMEOUT_SECONDS, TimeUnit.SECONDS));
+            assertEquals(5, received.size());
             assertEquals(
                 new HashSet<>(Arrays.asList("hello", "charset", "bytes", "buffer", "packet")),
                 new HashSet<>(received)
@@ -378,6 +383,162 @@ public class UdpTest {
         assertEquals(0, second.getCause().getSuppressed().length);
     }
 
+    @Test
+    public void testUdpServerConstructorFailureCleansUp() {
+        assertThrows(NetException.class, () ->
+            UdpServer.newBuilder()
+                .socketOption(StandardSocketOptions.IP_MULTICAST_IF, null)
+                .bind()
+        );
+    }
+
+    @Test
+    public void testUdpServerCleanupAfterFailureHelper() throws Exception {
+        Class<?> implClass = Class.forName("space.sunqian.fj.net.udp.UdpServerImpl");
+        Method cleanup = implClass.getDeclaredMethod(
+            "cleanupAfterFailure",
+            DatagramChannel.class,
+            NetSelector.class,
+            Throwable.class
+        );
+        cleanup.setAccessible(true);
+        Throwable noResourceFailure = new RuntimeException("none");
+        assertDoesNotThrow(() -> cleanup.invoke(null, null, null, noResourceFailure));
+        assertEquals(0, noResourceFailure.getSuppressed().length);
+
+        IOException serverFailure = new IOException("server");
+        Throwable failure = new RuntimeException("failure");
+        cleanup.invoke(
+            null,
+            new NullReceiveChannel(null, serverFailure),
+            new FailingNetSelector(),
+            failure
+        );
+        assertEquals(2, failure.getSuppressed().length);
+        assertTrue(failure.getSuppressed()[0] instanceof IllegalStateException);
+        assertSame(serverFailure, failure.getSuppressed()[1]);
+    }
+
+    @Test
+    public void testUdpServerFailureHelpers() throws Exception {
+        Class<?> implClass = Class.forName("space.sunqian.fj.net.udp.UdpServerImpl");
+        Method appendFailure = implClass.getDeclaredMethod("appendFailure", Throwable.class, Throwable.class);
+        appendFailure.setAccessible(true);
+        RuntimeException first = new RuntimeException("first");
+        RuntimeException second = new RuntimeException("second");
+        assertSame(first, appendFailure.invoke(null, (Object) null, first));
+        assertSame(first, appendFailure.invoke(null, first, second));
+        assertEquals(1, first.getSuppressed().length);
+        assertSame(second, first.getSuppressed()[0]);
+
+        Method throwIfFailure = implClass.getDeclaredMethod("throwIfFailure", Throwable.class);
+        throwIfFailure.setAccessible(true);
+        assertDoesNotThrow(() -> throwIfFailure.invoke(null, (Object) null));
+        InvocationTargetException runtime = assertThrows(
+            InvocationTargetException.class,
+            () -> throwIfFailure.invoke(null, first)
+        );
+        assertSame(first, runtime.getCause());
+        AssertionError error = new AssertionError("error");
+        InvocationTargetException errorThrown = assertThrows(
+            InvocationTargetException.class,
+            () -> throwIfFailure.invoke(null, error)
+        );
+        assertSame(error, errorThrown.getCause());
+        IOException io = new IOException("io");
+        InvocationTargetException ioThrown = assertThrows(
+            InvocationTargetException.class,
+            () -> throwIfFailure.invoke(null, io)
+        );
+        assertTrue(ioThrown.getCause() instanceof NetException);
+        assertSame(io, ioThrown.getCause().getCause());
+    }
+
+    @Test
+    public void testUdpServerCloseFailureCleanup() throws Exception {
+        UdpServer server = UdpServer.newBuilder()
+            .mainThreadFactory(r -> new Thread(() -> {
+            }))
+            .bind();
+        ((DatagramChannel) getField(server, "server")).close();
+        ((NetSelector) getField(server, "mainSelector")).close();
+        IOException serverFailure = new IOException("server");
+        setField(server, "server", new NullReceiveChannel(null, serverFailure));
+        setField(server, "mainSelector", new FailingNetSelector());
+
+        NetException exception = assertThrows(NetException.class, server::close);
+        assertSame(serverFailure, exception.getCause());
+        assertEquals(1, exception.getCause().getSuppressed().length);
+        assertTrue(exception.getCause().getSuppressed()[0] instanceof IllegalStateException);
+    }
+
+    @Test
+    public void testUdpServerCloseJoinInterrupted() throws Exception {
+        UdpServer server = UdpServer.newBuilder()
+            .mainThreadFactory(r -> new Thread(() -> {
+            }))
+            .bind();
+        AtomicBoolean running = new AtomicBoolean(true);
+        Thread stubborn = new Thread(() -> {
+            while (running.get()) {
+                Thread.yield();
+            }
+        });
+        stubborn.start();
+        try {
+            setField(server, "mainThread", stubborn);
+            Thread.currentThread().interrupt();
+            NetException exception = assertThrows(NetException.class, server::close);
+            assertTrue(exception.hasReason(NetException.Reason.INTERRUPTED));
+        } finally {
+            Thread.interrupted();
+            running.set(false);
+            stubborn.join(TimeUnit.SECONDS.toMillis(TIMEOUT_SECONDS));
+            assertFalse(stubborn.isAlive());
+        }
+    }
+
+    @Test
+    public void testUdpSenderConfigureBlockingFailure() throws Exception {
+        Class<?> senderClass = Class.forName("space.sunqian.fj.net.udp.UdpSenderBack$AbstractUdpSender");
+        Method configureBlocking = senderClass.getDeclaredMethod("configureBlocking", DatagramChannel.class);
+        configureBlocking.setAccessible(true);
+
+        IOException blockingFailure = new IOException("blocking");
+        IOException closeFailure = new IOException("close");
+        NullReceiveChannel failingClose = new NullReceiveChannel(null, closeFailure, blockingFailure);
+        failingClose.configureBlocking(false);
+        InvocationTargetException first = assertThrows(
+            InvocationTargetException.class,
+            () -> configureBlocking.invoke(null, failingClose)
+        );
+        assertSame(blockingFailure, first.getCause());
+        assertEquals(1, first.getCause().getSuppressed().length);
+        assertSame(closeFailure, first.getCause().getSuppressed()[0]);
+
+        IOException onlyBlockingFailure = new IOException("blocking");
+        NullReceiveChannel closeSucceeding = new NullReceiveChannel(null, null, onlyBlockingFailure);
+        closeSucceeding.configureBlocking(false);
+        InvocationTargetException second = assertThrows(
+            InvocationTargetException.class,
+            () -> configureBlocking.invoke(null, closeSucceeding)
+        );
+        assertSame(onlyBlockingFailure, second.getCause());
+        assertEquals(0, second.getCause().getSuppressed().length);
+    }
+
+    private static Object getField(Object target, String name) throws Exception {
+        Field field = target.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(target);
+    }
+
+    private static void setField(Object target, String name, Object value) throws Exception {
+        Field field = target.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(target, value);
+    }
+
     private void testNonBroadcastSenderExceptions(int port) {
         UdpSender sender = UdpSender.newSender();
         try {
@@ -401,6 +562,46 @@ public class UdpTest {
 
         @SuppressWarnings("MissingSerialAnnotation")
         private static final long serialVersionUID = 1L;
+    }
+
+    private static final class FailingNetSelector implements NetSelector {
+
+        @Override
+        public @Nonnull Selector selector() {
+            throw new IllegalStateException("selector");
+        }
+
+        @Override
+        public int select(long timeout) {
+            return 0;
+        }
+
+        @Override
+        public @Nonnull Set<@Nonnull SelectionKey> selectedKeys() {
+            return Collections.emptySet();
+        }
+
+        @Override
+        public @Nonnull Set<@Nonnull SelectionKey> keys() {
+            return Collections.emptySet();
+        }
+
+        @Override
+        public void wakeup() {
+        }
+
+        @Override
+        public void close() {
+            throw new IllegalStateException("close");
+        }
+
+        @Override
+        public void cancel(@Nonnull SelectableChannel channel) {
+        }
+
+        @Override
+        public void rebuildSelector() {
+        }
     }
 
     private static final class ChannelSelectionKey extends SelectionKey {
@@ -450,15 +651,23 @@ public class UdpTest {
 
         private final IOException optionFailure;
         private final IOException closeFailure;
+        private final IOException blockingFailure;
 
         private NullReceiveChannel() {
             this(null, null);
         }
 
         private NullReceiveChannel(IOException optionFailure, IOException closeFailure) {
+            this(optionFailure, closeFailure, null);
+        }
+
+        private NullReceiveChannel(
+            IOException optionFailure, IOException closeFailure, IOException blockingFailure
+        ) {
             super(SelectorProvider.provider());
             this.optionFailure = optionFailure;
             this.closeFailure = closeFailure;
+            this.blockingFailure = blockingFailure;
         }
 
         @Override
@@ -469,7 +678,10 @@ public class UdpTest {
         }
 
         @Override
-        protected void implConfigureBlocking(boolean block) {
+        protected void implConfigureBlocking(boolean block) throws IOException {
+            if (block && blockingFailure != null) {
+                throw blockingFailure;
+            }
         }
 
         @Override

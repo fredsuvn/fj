@@ -31,7 +31,6 @@ final class TcpServerImpl implements TcpServer, Runnable {
 
     private final @Nonnull ServerSocketChannel server;
     private final @Nonnull NetSelector mainSelector;
-    // private final long selectTimeout;
     private final @Nonnull Thread mainThread;
     private final @Nonnull WorkerImpl @Nonnull [] workers;
     private final @Nonnull TcpServerHandler handler;
@@ -48,29 +47,74 @@ final class TcpServerImpl implements TcpServer, Runnable {
         @Nullable ThreadFactory workerthreadFactory,
         int workThreadNum,
         @Nonnull Map<SocketOption<?>, Object> socketOptions,
-        // long selectTimeout,
         int backlog,
         int bufSize
     ) throws Exception {
-        this.server = ServerSocketChannel.open();
-        this.mainSelector = NetSelector.open();
         this.handler = handler;
-        this.mainThread = newThread(mainthreadFactory, this);
-        this.workers = new WorkerImpl[workThreadNum];
-        // this.selectTimeout = selectTimeout;
         this.bufSize = bufSize;
-        server.configureBlocking(false);
-        socketOptions.forEach((name, value) ->
-            Fj.uncheck(() -> server.setOption(Fj.as(name), value), NetException::new));
-        server.register(mainSelector.selector(), SelectionKey.OP_ACCEPT);
-        for (int i = 0; i < workThreadNum; i++) {
-            WorkerImpl worker = new WorkerImpl();
-            workers[i] = worker;
-            worker.thread = newThread(workerthreadFactory, worker);
+        ServerSocketChannel server = null;
+        NetSelector mainSelector = null;
+        NetSelector[] workerSelectors = new NetSelector[workThreadNum];
+        WorkerImpl[] workers = new WorkerImpl[workThreadNum];
+        int workerCount = 0;
+        try {
+            final ServerSocketChannel openedServer = ServerSocketChannel.open();
+            server = openedServer;
+            mainSelector = NetSelector.open();
+            Thread mainThread = newThread(mainthreadFactory, this);
+            openedServer.configureBlocking(false);
+            socketOptions.forEach((name, value) ->
+                Fj.uncheck(() -> openedServer.setOption(Fj.as(name), value), NetException::new));
+            openedServer.register(mainSelector.selector(), SelectionKey.OP_ACCEPT);
+            for (int i = 0; i < workThreadNum; i++) {
+                WorkerImpl worker = new WorkerImpl();
+                workers[i] = worker;
+                workerSelectors[workerCount] = worker.selector;
+                workerCount++;
+                worker.thread = newThread(workerthreadFactory, worker);
+            }
+            openedServer.bind(localAddress, backlog);
+            InetSocketAddress boundAddress = (InetSocketAddress) openedServer.getLocalAddress();
+            this.server = openedServer;
+            this.mainSelector = mainSelector;
+            this.mainThread = mainThread;
+            this.workers = workers;
+            this.localAddress = boundAddress;
+            mainThread.start();
+        } catch (Exception | Error e) {
+            cleanupAfterFailure(server, mainSelector, workerSelectors, workerCount, e);
+            throw e;
         }
-        server.bind(localAddress, backlog);
-        this.localAddress = (InetSocketAddress) server.getLocalAddress();
-        mainThread.start();
+    }
+
+    private static void cleanupAfterFailure(
+        @Nullable ServerSocketChannel server,
+        @Nullable NetSelector mainSelector,
+        NetSelector[] workerSelectors,
+        int workerCount,
+        Throwable failure
+    ) {
+        for (int i = 0; i < workerCount; i++) {
+            try {
+                workerSelectors[i].close();
+            } catch (Exception e) {
+                failure.addSuppressed(e);
+            }
+        }
+        if (mainSelector != null) {
+            try {
+                mainSelector.close();
+            } catch (Exception e) {
+                failure.addSuppressed(e);
+            }
+        }
+        if (server != null) {
+            try {
+                server.close();
+            } catch (Exception e) {
+                failure.addSuppressed(e);
+            }
+        }
     }
 
     private @Nonnull Thread newThread(@Nullable ThreadFactory factory, @Nonnull Runnable runnable) {
@@ -95,20 +139,49 @@ final class TcpServerImpl implements TcpServer, Runnable {
             return;
         }
         closed = true;
-        Fj.uncheck(() -> {
-                server.close();
-                mainSelector.close();
-                mainSelector.wakeup();
-                mainThread.interrupt();
-            },
-            NetException::new
-        );
+        Throwable failure = null;
+        try {
+            server.close();
+        } catch (Exception e) {
+            failure = appendFailure(failure, e);
+        }
+        try {
+            mainSelector.close();
+        } catch (Exception e) {
+            failure = appendFailure(failure, e);
+        }
+        mainSelector.wakeup();
+        mainThread.interrupt();
         releaseWorkers();
         if (Thread.currentThread() != mainThread) {
-            Fj.uncheck(() -> {
+            try {
                 mainThread.join();
-            }, NetException::new);
+            } catch (InterruptedException e) {
+                failure = appendFailure(failure, e);
+            }
         }
+        throwIfFailure(failure);
+    }
+
+    private static @Nullable Throwable appendFailure(@Nullable Throwable failure, @Nonnull Throwable cause) {
+        if (failure == null) {
+            return cause;
+        }
+        failure.addSuppressed(cause);
+        return failure;
+    }
+
+    private static void throwIfFailure(@Nullable Throwable failure) {
+        if (failure == null) {
+            return;
+        }
+        if (failure instanceof RuntimeException) {
+            throw (RuntimeException) failure;
+        }
+        if (failure instanceof Error) {
+            throw (Error) failure;
+        }
+        throw new NetException(failure);
     }
 
     @Override
@@ -151,9 +224,18 @@ final class TcpServerImpl implements TcpServer, Runnable {
         if (client == null) {
             return;
         }
-        int index = findWorker(workers);
-        workers[index].registerClient(client);
-        workers[index].selector.wakeup();
+        try {
+            int index = findWorker(workers);
+            workers[index].registerClient(client);
+            workers[index].selector.wakeup();
+        } catch (Exception | Error e) {
+            try {
+                client.close();
+            } catch (Exception closeError) {
+                e.addSuppressed(closeError);
+            }
+            throw e;
+        }
     }
 
     private int findWorker(WorkerImpl[] workers) {
@@ -232,15 +314,24 @@ final class TcpServerImpl implements TcpServer, Runnable {
             }
         }
 
-        //@SuppressWarnings({"InfiniteLoopStatement"})
         @Override
         public void run() {
             Thread thread = Thread.currentThread();
             while (!thread.isInterrupted() && !closed) {
                 doWork(() -> Fj.uncheck(this::doWorkerWork), closed);
             }
-            releaseClients();
-            Fj.uncheck(selector::close, NetException::new);
+            Throwable failure = null;
+            try {
+                releaseClients();
+            } catch (Exception | Error e) {
+                failure = appendFailure(failure, e);
+            }
+            try {
+                selector.close();
+            } catch (Exception | Error e) {
+                failure = appendFailure(failure, e);
+            }
+            throwIfFailure(failure);
         }
 
         private void doWorkerWork() throws Exception {
@@ -259,12 +350,21 @@ final class TcpServerImpl implements TcpServer, Runnable {
             while (true) {
                 SocketChannel channel = event.channel;
                 if (channel != null) {
-                    ClientImpl client = new ClientImpl(channel, bufSize);
-                    clients.add(client);
-                    connectionCount = clients.size();
-                    registerRead(client);
                     event.channel = null;
-                    TcpKit.channelOpen(handler, client);
+                    try {
+                        ClientImpl client = new ClientImpl(channel, bufSize);
+                        registerRead(client);
+                        clients.add(client);
+                        connectionCount = clients.size();
+                        TcpKit.channelOpen(handler, client);
+                    } catch (Exception | Error e) {
+                        try {
+                            channel.close();
+                        } catch (Exception closeError) {
+                            e.addSuppressed(closeError);
+                        }
+                        throw e;
+                    }
                 }
                 AcceptedEvent next = event.next;
                 if (next == null) {
@@ -305,7 +405,6 @@ final class TcpServerImpl implements TcpServer, Runnable {
             Iterator<ClientImpl> iterator = clients.iterator();
             while (iterator.hasNext()) {
                 ClientImpl client = iterator.next();
-                //@SuppressWarnings("resource")
                 ByteChannel channel = client.channel();
                 if (!channel.isOpen()) {
                     client.close();
@@ -326,17 +425,22 @@ final class TcpServerImpl implements TcpServer, Runnable {
         }
 
         private void releaseClients() {
+            Throwable failure = null;
             for (ClientImpl client : clients) {
-                client.close();
+                try {
+                    client.close();
+                } catch (Exception | Error e) {
+                    failure = appendFailure(failure, e);
+                }
             }
             clients.clear();
             connectionCount = 0;
+            throwIfFailure(failure);
         }
 
         private final class ClientImpl extends AbstractSelectorChannelContext<SocketChannel>
             implements TcpContext {
 
-            // private final @Nonnull SocketChannel channel;
             private final @Nonnull InetSocketAddress clientAddress;
             private final @Nonnull InetSocketAddress serverAddress;
             private final @Nonnull ByteIO byteIO;

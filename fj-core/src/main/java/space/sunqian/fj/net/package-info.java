@@ -15,6 +15,10 @@
  * <ul>
  *     <li>{@link AbstractSelectorChannelContext}</li>
  * </ul>
+ * Runtime support:
+ * <ul>
+ *     <li>{@link NetException}: the runtime exception for network failures.</li>
+ * </ul>
  * Subpackages for http, tcp and udp:
  * <ul>
  *     <li>{@link space.sunqian.fj.net.http}</li>

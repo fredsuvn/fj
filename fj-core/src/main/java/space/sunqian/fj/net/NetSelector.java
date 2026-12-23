@@ -48,11 +48,17 @@ public interface NetSelector {
     /**
      * Opens and returns a new {@link NetSelector} instance with the specified empty select threshold.
      *
-     * @param emptySelectThreshold the empty select threshold to use
+     * @param emptySelectThreshold the empty select threshold to use, must be positive
      * @return a new {@link NetSelector} instance with the specified empty select threshold
-     * @throws NetException if an I/O error occurs
+     * @throws NetException if the threshold is not positive or an I/O error occurs
      */
     static @Nonnull NetSelector open(int emptySelectThreshold) throws NetException {
+        if (emptySelectThreshold <= 0) {
+            throw new NetException(
+                NetException.Reason.INVALID_ARGUMENT,
+                "Empty select threshold must be positive: " + emptySelectThreshold
+            );
+        }
         return new NetSelectorImpl(emptySelectThreshold);
     }
 
