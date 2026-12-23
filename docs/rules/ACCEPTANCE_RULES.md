@@ -25,6 +25,11 @@ especially:
 Trivial comment or annotation issues may be fixed directly. Any other issue requires a user decision before changing,
 especially any change to logic.
 
+### 1.3 Repeat each step after changes
+
+Whenever a step produces any change, execute that step again. Repeat until there is nothing left to change in that
+step.
+
 ## 2. Compliance
 
 Every step follows the project rules, including `CODE_RULES`, `TEST_RULES`, `REVIEW_RULES`, and

@@ -6,7 +6,8 @@
  * The package contains:
  * <ul>
  *     <li>references: {@link Val} and {@link Var};</li>
- *     <li>tuples: {@link Tuple2} to {@link Tuple5}, {@link TupleN} and their mutable versions;</li>
+ *     <li>tuples: {@link Tuple2}, {@link Tuple3}, {@link Tuple4}, {@link Tuple5}, {@link TupleN} and their mutable
+ *         versions {@link MTuple2}, {@link MTuple3}, {@link MTuple4}, {@link MTuple5} and {@link MTupleN};</li>
  *     <li>ranges and slices: {@link Range}, {@link LRange}, {@link Slice} and {@link LSlice};</li>
  *     <li>options: {@link Option} and {@link OptionKit};</li>
  *     <li>call results and utilities: {@link Ret}, {@link EnumKit} and {@link CodingKit}.</li>

@@ -35,6 +35,10 @@
  *     <li>{@link HttpReq}</li>
  *     <li>{@link HttpResp}</li>
  * </ul>
+ * Runtime support:
+ * <ul>
+ *     <li>{@link HttpNetException}: the runtime exception for HTTP failures.</li>
+ * </ul>
  *
  * @author sunqian
  */
