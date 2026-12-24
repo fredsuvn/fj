@@ -129,7 +129,7 @@ public class NetTest {
 
     @Test
     public void testNetSelectorCloseAfterFailureSuppressesCloseError() throws Exception {
-        Method method = Class.forName("space.sunqian.fj.net.NetSelectorImpl").getDeclaredMethod(
+        Method method = Class.forName("space.sunqian.fj.net.NetSelectorBack$NetSelectorImpl").getDeclaredMethod(
             "closeSelectorQuietly",
             Selector.class,
             Throwable.class

@@ -42,7 +42,7 @@ public interface NetSelector {
      * @throws NetException if an I/O error occurs
      */
     static @Nonnull NetSelector open() throws NetException {
-        return open(DEFAULT_EMPTY_SELECT_THRESHOLD);
+        return NetSelectorBack.open();
     }
 
     /**
@@ -53,13 +53,7 @@ public interface NetSelector {
      * @throws NetException if the threshold is not positive or an I/O error occurs
      */
     static @Nonnull NetSelector open(int emptySelectThreshold) throws NetException {
-        if (emptySelectThreshold <= 0) {
-            throw new NetException(
-                NetException.Reason.INVALID_ARGUMENT,
-                "Empty select threshold must be positive: " + emptySelectThreshold
-            );
-        }
-        return new NetSelectorImpl(emptySelectThreshold);
+        return NetSelectorBack.open(emptySelectThreshold);
     }
 
     /**
