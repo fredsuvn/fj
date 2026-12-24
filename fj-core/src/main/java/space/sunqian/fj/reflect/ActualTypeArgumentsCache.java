@@ -15,7 +15,7 @@ import java.util.function.Function;
 final class ActualTypeArgumentsCache {
 
     private static final @Nonnull SimpleCache<
-        @Nonnull Tuple2<Type, Class<?>>,
+        @Nonnull Tuple2<@Nonnull Type, @Nonnull Class<?>>,
         @Nullable @Immutable List<@Nonnull Type>
         > CACHE = SimpleCache.ofSoft();
 
@@ -25,8 +25,11 @@ final class ActualTypeArgumentsCache {
 
     @CachedResult
     static @Nullable @Immutable List<@Nonnull Type> get(
-        @Nonnull Tuple2<Type, Class<?>> key,
-        @Nonnull Function<@Nonnull Tuple2<Type, Class<?>>, @Nullable @Immutable List<@Nonnull Type>> function
+        @Nonnull Tuple2<@Nonnull Type, @Nonnull Class<?>> key,
+        @Nonnull Function<
+            @Nonnull Tuple2<@Nonnull Type, @Nonnull Class<?>>,
+            @Nullable @Immutable List<@Nonnull Type>
+            > function
     ) {
         return CACHE.get(key, function);
     }

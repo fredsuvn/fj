@@ -46,7 +46,7 @@ final class TcpServerImpl implements TcpServer, Runnable {
         @Nullable ThreadFactory mainthreadFactory,
         @Nullable ThreadFactory workerthreadFactory,
         int workThreadNum,
-        @Nonnull Map<SocketOption<?>, Object> socketOptions,
+        @Nonnull Map<@Nonnull SocketOption<?>, @Nullable Object> socketOptions,
         int backlog,
         int bufSize
     ) throws Exception {
@@ -90,9 +90,9 @@ final class TcpServerImpl implements TcpServer, Runnable {
     private static void cleanupAfterFailure(
         @Nullable ServerSocketChannel server,
         @Nullable NetSelector mainSelector,
-        NetSelector[] workerSelectors,
+        NetSelector @Nonnull [] workerSelectors,
         int workerCount,
-        Throwable failure
+        @Nonnull Throwable failure
     ) {
         for (int i = 0; i < workerCount; i++) {
             try {
@@ -141,14 +141,19 @@ final class TcpServerImpl implements TcpServer, Runnable {
         closed = true;
         Throwable failure = closeResources();
         mainSelector.wakeup();
-        mainThread.interrupt();
-        releaseWorkers();
+        if (Thread.currentThread() != mainThread) {
+            mainThread.interrupt();
+        }
+        failure = releaseWorkers(failure);
         if (Thread.currentThread() != mainThread) {
             try {
                 mainThread.join();
             } catch (InterruptedException e) {
                 failure = appendFailure(failure, e);
             }
+        }
+        if (Thread.interrupted()) {
+            failure = appendFailure(failure, new InterruptedException());
         }
         throwIfFailure(failure);
     }
@@ -206,6 +211,7 @@ final class TcpServerImpl implements TcpServer, Runnable {
 
     @Override
     public void run() {
+        Throwable failure = null;
         try {
             for (WorkerImpl worker : workers) {
                 worker.thread.start();
@@ -213,9 +219,26 @@ final class TcpServerImpl implements TcpServer, Runnable {
             while (!closed) {
                 doWork(() -> Fj.uncheck(this::doMainWork), closed);
             }
+        } catch (RuntimeException | Error e) {
+            failure = e;
+            closed = true;
+            Throwable cleanupFailure = null;
+            try {
+                cleanupFailure = closeResources();
+            } catch (RuntimeException | Error closeError) {
+                cleanupFailure = closeError;
+            }
+            mainSelector.wakeup();
+            cleanupFailure = releaseWorkers(cleanupFailure);
+            if (cleanupFailure != null) {
+                failure.addSuppressed(cleanupFailure);
+            }
         } finally {
-            throwIfFailure(closeResources());
+            if (failure == null) {
+                throwIfFailure(closeResources());
+            }
         }
+        throwIfFailure(failure);
     }
 
     private void doMainWork() throws Exception {
@@ -223,7 +246,9 @@ final class TcpServerImpl implements TcpServer, Runnable {
     }
 
     @SuppressWarnings("resource")
-    private void handleAccept(SelectionKey key, WorkerImpl[] workers) throws Exception {
+    private void handleAccept(
+        @Nonnull SelectionKey key, @Nonnull WorkerImpl @Nonnull [] workers
+    ) throws Exception {
         ServerSocketChannel server = (ServerSocketChannel) key.channel();
         SocketChannel client = server.accept();
         if (client == null) {
@@ -243,7 +268,7 @@ final class TcpServerImpl implements TcpServer, Runnable {
         }
     }
 
-    private int findWorker(WorkerImpl[] workers) {
+    private int findWorker(@Nonnull WorkerImpl @Nonnull [] workers) {
         int index = 0;
         int minClientCount = Integer.MAX_VALUE;
         for (int i = 0; i < workers.length; i++) {
@@ -256,24 +281,32 @@ final class TcpServerImpl implements TcpServer, Runnable {
         return index;
     }
 
-    private void releaseWorkers() {
+    private @Nullable Throwable releaseWorkers(@Nullable Throwable failure) {
         Thread current = Thread.currentThread();
         for (WorkerImpl worker : workers) {
-            worker.thread.interrupt();
+            if (worker.thread != current) {
+                worker.thread.interrupt();
+            }
             worker.selector.wakeup();
         }
         for (WorkerImpl worker : workers) {
             if (worker.thread == current) {
                 continue;
             }
-            try {
-                worker.thread.join();
-            } catch (InterruptedException ignored) {
+            boolean joined = false;
+            while (!joined) {
+                try {
+                    worker.thread.join();
+                    joined = true;
+                } catch (InterruptedException e) {
+                    failure = appendFailure(failure, e);
+                }
             }
         }
+        return failure;
     }
 
-    private void doWork(Runnable work, boolean closed) {
+    private void doWork(@Nonnull Runnable work, boolean closed) {
         if (closed) {
             return;
         }
@@ -321,20 +354,31 @@ final class TcpServerImpl implements TcpServer, Runnable {
 
         @Override
         public void run() {
-            Thread thread = Thread.currentThread();
-            while (!thread.isInterrupted() && !closed) {
-                doWork(() -> Fj.uncheck(this::doWorkerWork), closed);
-            }
             Throwable failure = null;
             try {
-                releaseClients();
-            } catch (Exception | Error e) {
-                failure = appendFailure(failure, e);
-            }
-            try {
-                selector.close();
-            } catch (Exception | Error e) {
-                failure = appendFailure(failure, e);
+                Thread thread = Thread.currentThread();
+                while (!thread.isInterrupted() && !closed) {
+                    doWork(() -> Fj.uncheck(this::doWorkerWork), closed);
+                }
+            } catch (RuntimeException | Error e) {
+                failure = e;
+            } finally {
+                Throwable cleanupFailure = null;
+                try {
+                    releaseClients();
+                } catch (RuntimeException | Error e) {
+                    cleanupFailure = appendFailure(cleanupFailure, e);
+                }
+                try {
+                    selector.close();
+                } catch (RuntimeException | Error e) {
+                    cleanupFailure = appendFailure(cleanupFailure, e);
+                }
+                if (failure == null) {
+                    throwIfFailure(cleanupFailure);
+                } else if (cleanupFailure != null) {
+                    failure.addSuppressed(cleanupFailure);
+                }
             }
             throwIfFailure(failure);
         }
@@ -381,7 +425,7 @@ final class TcpServerImpl implements TcpServer, Runnable {
             }
         }
 
-        private void registerRead(ClientImpl client) throws Exception {
+        private void registerRead(@Nonnull ClientImpl client) throws Exception {
             @SuppressWarnings("resource")
             SocketChannel channel = client.channel();
             channel.configureBlocking(false);

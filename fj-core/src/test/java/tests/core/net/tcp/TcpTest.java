@@ -701,7 +701,26 @@ public class TcpTest {
         try {
             assertTrue(workerStarted.await(TIMEOUT_SECONDS, TimeUnit.SECONDS));
             Thread.currentThread().interrupt();
+            NetException exception = assertThrows(NetException.class, server::close);
+            assertTrue(exception.hasReason(NetException.Reason.INTERRUPTED));
+            assertTrue(server.isClosed());
+        } finally {
+            Thread.interrupted();
             server.close();
+        }
+    }
+
+    @Test
+    public void testTcpServerCloseInterruptedWhenThreadsEnded() throws Exception {
+        TcpServer server = TcpServer.newBuilder()
+            .mainThreadFactory(r -> new Thread(() -> {
+            }))
+            .bind();
+        try {
+            server.await();
+            Thread.currentThread().interrupt();
+            NetException exception = assertThrows(NetException.class, server::close);
+            assertTrue(exception.hasReason(NetException.Reason.INTERRUPTED));
             assertTrue(server.isClosed());
         } finally {
             Thread.interrupted();
@@ -934,6 +953,62 @@ public class TcpTest {
         assertTrue(thrown.getCause() instanceof IOException);
         assertTrue(registerFail.closed());
         assertEquals(0, thrown.getCause().getSuppressed().length);
+    }
+
+    @Test
+    public void testTcpServerWorkerErrorCleansUp() throws Exception {
+        TcpServer server = TcpServer.newBuilder()
+            .mainThreadFactory(r -> new Thread(() -> {
+            }))
+            .bind();
+        try {
+            Object worker = getWorker(server, 0);
+            Class<?> workerClass = worker.getClass();
+            Field selectorField = workerClass.getDeclaredField("selector");
+            selectorField.setAccessible(true);
+            ((NetSelector) selectorField.get(worker)).close();
+            for (boolean closeFails : new boolean[]{false, true}) {
+                AssertionError selectError = new AssertionError("select");
+                AssertionError closeError = closeFails ? new AssertionError("close") : null;
+                ErrorNetSelector selector = new ErrorNetSelector(selectError, closeError);
+                selectorField.set(worker, selector);
+                AssertionError thrown = assertThrows(AssertionError.class, () -> ((Runnable) worker).run());
+                assertSame(selectError, thrown);
+                assertEquals(closeFails ? 1 : 0, thrown.getSuppressed().length);
+                if (closeFails) {
+                    assertSame(closeError, thrown.getSuppressed()[0]);
+                }
+            }
+        } finally {
+            server.close();
+        }
+    }
+
+    @Test
+    public void testTcpServerRunErrorCleansUp() throws Exception {
+        for (boolean closeFails : new boolean[]{false, true}) {
+            TcpServer server = TcpServer.newBuilder()
+                .mainThreadFactory(r -> new Thread(() -> {
+                }))
+                .bind();
+            try {
+                Field selectorField = server.getClass().getDeclaredField("mainSelector");
+                selectorField.setAccessible(true);
+                ((NetSelector) selectorField.get(server)).close();
+                AssertionError selectError = new AssertionError("select");
+                AssertionError closeError = closeFails ? new AssertionError("close") : null;
+                selectorField.set(server, new ErrorNetSelector(selectError, closeError));
+                AssertionError thrown = assertThrows(AssertionError.class, ((Runnable) server)::run);
+                assertSame(selectError, thrown);
+                assertEquals(closeFails ? 1 : 0, thrown.getSuppressed().length);
+                assertTrue(server.isClosed());
+                if (closeFails) {
+                    assertSame(closeError, thrown.getSuppressed()[0]);
+                }
+            } finally {
+                server.close();
+            }
+        }
     }
 
     @Test
@@ -1328,6 +1403,58 @@ public class TcpTest {
 
         @Override
         protected void implConfigureBlocking(boolean block) {
+        }
+    }
+
+    private static final class ErrorNetSelector implements NetSelector {
+
+        private final @Nonnull AssertionError selectFailure;
+        private final @Nullable AssertionError closeFailure;
+
+        private ErrorNetSelector(
+            @Nonnull AssertionError selectFailure, @Nullable AssertionError closeFailure
+        ) {
+            this.selectFailure = selectFailure;
+            this.closeFailure = closeFailure;
+        }
+
+        @Override
+        public @Nonnull Selector selector() {
+            throw new IllegalStateException("selector");
+        }
+
+        @Override
+        public int select(long timeout) {
+            throw selectFailure;
+        }
+
+        @Override
+        public @Nonnull Set<@Nonnull SelectionKey> selectedKeys() {
+            return Collections.emptySet();
+        }
+
+        @Override
+        public @Nonnull Set<@Nonnull SelectionKey> keys() {
+            return Collections.emptySet();
+        }
+
+        @Override
+        public void wakeup() {
+        }
+
+        @Override
+        public void close() {
+            if (closeFailure != null) {
+                throw closeFailure;
+            }
+        }
+
+        @Override
+        public void cancel(@Nonnull SelectableChannel channel) {
+        }
+
+        @Override
+        public void rebuildSelector() {
         }
     }
 

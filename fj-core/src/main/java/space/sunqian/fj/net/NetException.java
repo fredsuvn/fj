@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.io.InterruptedIOException;
 
 /**
- * Exception for network.
+ * Exception for network operations.
  * <p>
  * The {@link #reason()} classifies the failure; it is derived from the direct cause when no reason is given
  * explicitly.

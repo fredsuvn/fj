@@ -5,12 +5,13 @@ import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.communicate.ChannelReader;
 import space.sunqian.fj.io.communicate.ChannelWriter;
 import space.sunqian.fj.net.NetClient;
+import space.sunqian.fj.net.NetException;
 
 import java.net.InetSocketAddress;
 import java.nio.channels.SocketChannel;
 
 /**
- * Represents a TCP client based on an underlying {@link SocketChannel}, can be built with {@link #newBuilder()}.
+ * Represents a TCP client based on an underlying {@link SocketChannel}, built with {@link #newBuilder()}.
  *
  * @author sunqian
  * @implNote The default I/O methods of this interface use {@link IOKit} to read and write data from the underlying
@@ -31,8 +32,10 @@ public interface TcpClient extends
     /**
      * Blocks the current thread and waits for the client to be readable. While waiting, queued writes are flushed when
      * the underlying channel becomes writable.
+     *
+     * @throws NetException if an error occurs
      */
-    void readWait();
+    void readWait() throws NetException;
 
     /**
      * Wakes up the thread blocked in {@link #readWait()}.

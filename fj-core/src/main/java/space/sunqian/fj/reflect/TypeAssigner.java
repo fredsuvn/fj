@@ -122,7 +122,7 @@ final class TypeAssigner {
         return isAssignable(assigned, assigneeParam, rawCompatible);
     }
 
-    private static boolean isAllTypeVariables(List<Type> types) {
+    private static boolean isAllTypeVariables(@Nonnull List<@Nonnull Type> types) {
         for (Type type : types) {
             if (!(type instanceof TypeVariable<?>)) {
                 return false;

@@ -11,7 +11,7 @@ import java.net.InetSocketAddress;
 import java.nio.channels.SocketChannel;
 
 /**
- * Represents context of a tcp channel for TCP network, based on {@link SocketChannel}.
+ * Represents the context of a TCP channel based on {@link SocketChannel}.
  * <p>
  * TcpContext is typically used in callbacks of {@link TcpServerHandler}. All callbacks triggered by events from the
  * same underlying channel will use the same {@link TcpContext} instance, ensuring consistent access to channel-specific
@@ -48,5 +48,6 @@ public interface TcpContext extends ChannelContext<SocketChannel> {
      *
      * @throws NetException if any error occurs
      */
+    @Override
     void close() throws NetException;
 }

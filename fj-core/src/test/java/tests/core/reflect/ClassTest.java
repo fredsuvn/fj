@@ -37,22 +37,22 @@ public class ClassTest {
         Field i3 = Inter3.class.getDeclaredField("i3");
 
         // Test getField method
-        assertEquals(ClassKit.getField(Cls3.class, "c3"), c3);
-        assertEquals(ClassKit.getField(Cls3.class, "pc3"), pc3);
+        assertEquals(c3, ClassKit.getField(Cls3.class, "c3"));
+        assertEquals(pc3, ClassKit.getField(Cls3.class, "pc3"));
         assertNull(ClassKit.getField(Cls3.class, "pc3", false));
         assertNull(ClassKit.getField(Cls3.class, "x"));
 
         // Test searchField method
-        assertEquals(ClassKit.searchField(Cls3.class, "c1"), c1);
-        assertEquals(ClassKit.searchField(Cls3.class, "c2"), c2);
-        assertEquals(ClassKit.searchField(Cls3.class, "c3"), c3);
-        assertEquals(ClassKit.searchField(Cls3.class, "pc1"), pc1);
-        assertEquals(ClassKit.searchField(Cls3.class, "pc2"), pc2);
-        assertEquals(ClassKit.searchField(Cls3.class, "pc3"), pc3);
-        assertEquals(ClassKit.searchField(Cls3.class, "i0"), i0);
-        assertEquals(ClassKit.searchField(Cls3.class, "i1"), i1);
-        assertEquals(ClassKit.searchField(Cls3.class, "i2"), i2);
-        assertEquals(ClassKit.searchField(Cls3.class, "i3"), i3);
+        assertEquals(c1, ClassKit.searchField(Cls3.class, "c1"));
+        assertEquals(c2, ClassKit.searchField(Cls3.class, "c2"));
+        assertEquals(c3, ClassKit.searchField(Cls3.class, "c3"));
+        assertEquals(pc1, ClassKit.searchField(Cls3.class, "pc1"));
+        assertEquals(pc2, ClassKit.searchField(Cls3.class, "pc2"));
+        assertEquals(pc3, ClassKit.searchField(Cls3.class, "pc3"));
+        assertEquals(i0, ClassKit.searchField(Cls3.class, "i0"));
+        assertEquals(i1, ClassKit.searchField(Cls3.class, "i1"));
+        assertEquals(i2, ClassKit.searchField(Cls3.class, "i2"));
+        assertEquals(i3, ClassKit.searchField(Cls3.class, "i3"));
         assertNull(ClassKit.searchField(Cls3.class, "x"));
 
         // methods:
@@ -69,22 +69,22 @@ public class ClassTest {
         Class<?>[] params = {};
 
         // Test getMethod method
-        assertEquals(ClassKit.getMethod(Cls3.class, "cm3", params), cm3);
-        assertEquals(ClassKit.getMethod(Cls3.class, "pcm3", params), pcm3);
+        assertEquals(cm3, ClassKit.getMethod(Cls3.class, "cm3", params));
+        assertEquals(pcm3, ClassKit.getMethod(Cls3.class, "pcm3", params));
         assertNull(ClassKit.getMethod(Cls3.class, "pcm3", params, false));
         assertNull(ClassKit.getMethod(Cls3.class, "x", params));
 
         // Test searchMethod method
-        assertEquals(ClassKit.searchMethod(Cls3.class, "cm1", params), cm1);
-        assertEquals(ClassKit.searchMethod(Cls3.class, "cm2", params), cm2);
-        assertEquals(ClassKit.searchMethod(Cls3.class, "cm3", params), cm3);
-        assertEquals(ClassKit.searchMethod(Cls3.class, "pcm1", params), pcm1);
-        assertEquals(ClassKit.searchMethod(Cls3.class, "pcm2", params), pcm2);
-        assertEquals(ClassKit.searchMethod(Cls3.class, "pcm3", params), pcm3);
-        assertEquals(ClassKit.searchMethod(Cls3.class, "im0", params), im0);
-        assertEquals(ClassKit.searchMethod(Cls3.class, "im1", params), im1);
-        assertEquals(ClassKit.searchMethod(Cls3.class, "im2", params), im2);
-        assertEquals(ClassKit.searchMethod(Cls3.class, "im3", params), im3);
+        assertEquals(cm1, ClassKit.searchMethod(Cls3.class, "cm1", params));
+        assertEquals(cm2, ClassKit.searchMethod(Cls3.class, "cm2", params));
+        assertEquals(cm3, ClassKit.searchMethod(Cls3.class, "cm3", params));
+        assertEquals(pcm1, ClassKit.searchMethod(Cls3.class, "pcm1", params));
+        assertEquals(pcm2, ClassKit.searchMethod(Cls3.class, "pcm2", params));
+        assertEquals(pcm3, ClassKit.searchMethod(Cls3.class, "pcm3", params));
+        assertEquals(im0, ClassKit.searchMethod(Cls3.class, "im0", params));
+        assertEquals(im1, ClassKit.searchMethod(Cls3.class, "im1", params));
+        assertEquals(im2, ClassKit.searchMethod(Cls3.class, "im2", params));
+        assertEquals(im3, ClassKit.searchMethod(Cls3.class, "im3", params));
         assertNull(ClassKit.searchMethod(Cls3.class, "x", params));
 
         // constructors:
@@ -92,8 +92,8 @@ public class ClassTest {
         Constructor<?> pcl3 = Cls3.class.getDeclaredConstructor(int.class);
 
         // Test getConstructor method
-        assertEquals(ClassKit.getConstructor(Cls3.class, params), cl3);
-        assertEquals(ClassKit.getConstructor(Cls3.class, Fj.array(int.class)), pcl3);
+        assertEquals(cl3, ClassKit.getConstructor(Cls3.class, params));
+        assertEquals(pcl3, ClassKit.getConstructor(Cls3.class, Fj.array(int.class)));
         assertNull(ClassKit.getConstructor(Cls3.class, Fj.array(int.class), false));
         assertNull(ClassKit.getConstructor(Cls3.class, Fj.array(long.class)));
     }

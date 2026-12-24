@@ -9,8 +9,8 @@ import space.sunqian.fj.io.IOKit;
 import java.net.Proxy;
 
 /**
- * {@code HttpCaller} is a very simple HTTP client interface. It can set some default settings for HTTP requests, such
- * as proxy. Implementations are thread-safe.
+ * A simple HTTP client interface that sets default settings for HTTP requests, such as the proxy. Implementations are
+ * thread-safe.
  *
  * @author sunqian
  */
@@ -87,7 +87,7 @@ public interface HttpCaller {
          * @throws HttpNetException if an error occurs
          */
         public @Nonnull HttpCaller build() throws HttpNetException {
-            return HttpService.INST.newCaller(bufSize, proxy);
+            return HttpProvider.INST.newCaller(bufSize, proxy);
         }
     }
 }

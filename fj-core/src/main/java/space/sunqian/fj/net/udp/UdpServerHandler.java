@@ -7,7 +7,7 @@ import java.net.SocketAddress;
 import java.nio.channels.DatagramChannel;
 
 /**
- * Handler for handling udp server events for UDP network server, based on {@link DatagramChannel}.
+ * Handler for UDP server events based on {@link DatagramChannel}.
  *
  * @author sunqian
  */

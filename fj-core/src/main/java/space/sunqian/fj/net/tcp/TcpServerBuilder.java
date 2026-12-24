@@ -34,7 +34,7 @@ public class TcpServerBuilder {
     private int workerThreadNum = 1;
     private @Nullable ThreadFactory mainThreadFactory;
     private @Nullable ThreadFactory workerThreadFactory;
-    private final @Nonnull Map<SocketOption<?>, Object> socketOptions = new LinkedHashMap<>();
+    private final @Nonnull Map<@Nonnull SocketOption<?>, @Nullable Object> socketOptions = new LinkedHashMap<>();
     private int bufSize = IOKit.bufferSize();
 
     /**
@@ -79,14 +79,14 @@ public class TcpServerBuilder {
     /**
      * Sets the number of worker thread. The default is {@code 1}.
      *
-     * @param workThreadNum the number of worker thread, must {@code >= 1}
+     * @param workerThreadNum the number of worker threads, must {@code >= 1}
      * @return this builder
      * @throws IllegalArgumentException if the number is negative or {@code 0}
      * @see #workerThreadFactory(ThreadFactory)
      */
-    public @Nonnull TcpServerBuilder workerThreadNum(int workThreadNum) throws IllegalArgumentException {
-        CheckKit.checkArgument(workThreadNum >= 1, "workThreadNum must >= 1");
-        this.workerThreadNum = workThreadNum;
+    public @Nonnull TcpServerBuilder workerThreadNum(int workerThreadNum) throws IllegalArgumentException {
+        CheckKit.checkArgument(workerThreadNum >= 1, "workerThreadNum must >= 1");
+        this.workerThreadNum = workerThreadNum;
         return this;
     }
 

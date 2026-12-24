@@ -1,6 +1,7 @@
 package space.sunqian.fj.reflect;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 
 import java.lang.reflect.GenericArrayType;
@@ -21,7 +22,7 @@ final class GenericArrayTypeImpl implements GenericArrayType {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (this == o) {
             return true;
         }

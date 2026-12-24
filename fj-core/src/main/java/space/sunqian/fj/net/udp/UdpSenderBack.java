@@ -18,7 +18,7 @@ final class UdpSenderBack {
         return broadcast ? new BroadcastUdpSender() : new CommonUdpSender();
     }
 
-    private static class AbstractUdpSender implements UdpSender {
+    private static abstract class AbstractUdpSender implements UdpSender {
 
         protected final @Nonnull DatagramChannel channel;
 

@@ -5,6 +5,7 @@ import space.sunqian.annotation.OutParam;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.io.IORuntimeException;
 import space.sunqian.fj.io.communicate.AbstractChannelContext;
+import space.sunqian.fj.io.communicate.ChannelContext;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -17,7 +18,7 @@ import java.util.Arrays;
 import java.util.Queue;
 
 /**
- * Selector-driven skeletal implementation of {@code ChannelContext} for non-blocking channels. Its read methods are
+ * Selector-driven skeletal implementation of {@link ChannelContext} for non-blocking channels. Its read methods are
  * inherited from {@link AbstractChannelContext}.
  * <p>
  * Write operations are copied and queued, then flushed to the underlying channel. If the channel cannot accept all
@@ -107,6 +108,28 @@ public abstract class AbstractSelectorChannelContext<C extends ByteChannel> exte
      */
     public void flushWrites() throws IORuntimeException {
         locked(this::flushWrites0);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Any failure is reported as a {@link NetException}.
+     */
+    @Override
+    public void close() throws NetException {
+        try {
+            super.close();
+        } catch (NetException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            if (e instanceof IORuntimeException) {
+                Throwable cause = e.getCause();
+                if (cause != null) {
+                    throw new NetException(cause);
+                }
+            }
+            throw new NetException(e);
+        }
     }
 
     private void flushWrites0() throws IORuntimeException {

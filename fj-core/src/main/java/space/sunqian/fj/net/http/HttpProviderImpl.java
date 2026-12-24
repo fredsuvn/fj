@@ -14,11 +14,13 @@ import java.net.Proxy;
 import java.util.List;
 import java.util.Map;
 
-enum HttpServiceImpl implements HttpService {
+enum HttpProviderImpl implements HttpProvider {
     INST;
 
     @Override
-    public @Nonnull HttpCaller newCaller(int bufSize, @Nonnull Proxy proxy) throws HttpNetException {
+    public @Nonnull HttpCaller newCaller(
+        int bufSize, @Nonnull @RetainedParam Proxy proxy
+    ) throws HttpNetException {
         return new CallerImpl(bufSize, proxy);
     }
 

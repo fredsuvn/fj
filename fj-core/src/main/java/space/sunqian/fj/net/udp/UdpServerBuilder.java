@@ -29,7 +29,7 @@ public class UdpServerBuilder {
     private @Nonnull UdpServerHandler handler = UdpServerHandler.nullHandler();
     private @Nullable ThreadFactory mainThreadFactory;
     private int maxPacketSize = IOKit.bufferSize();
-    private final @Nonnull Map<SocketOption<?>, Object> socketOptions = new LinkedHashMap<>();
+    private final @Nonnull Map<@Nonnull SocketOption<?>, @Nullable Object> socketOptions = new LinkedHashMap<>();
 
     /**
      * Sets the handler to handle server events. The default handler is {@link UdpServerHandler#nullHandler()}.

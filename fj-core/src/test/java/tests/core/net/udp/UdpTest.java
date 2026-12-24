@@ -329,6 +329,24 @@ public class UdpTest {
     }
 
     @Test
+    public void testUdpServerCloseInterruptedWhenThreadEnded() throws Exception {
+        UdpServer server = UdpServer.newBuilder()
+            .mainThreadFactory(r -> new Thread(() -> {
+            }))
+            .bind();
+        try {
+            server.await();
+            Thread.currentThread().interrupt();
+            NetException exception = assertThrows(NetException.class, server::close);
+            assertTrue(exception.hasReason(NetException.Reason.INTERRUPTED));
+            assertTrue(server.isClosed());
+        } finally {
+            Thread.interrupted();
+            server.close();
+        }
+    }
+
+    @Test
     public void testUdpServerHandleReadWithoutPacket() throws Exception {
         AtomicInteger reads = new AtomicInteger();
         UdpServer server = UdpServer.newBuilder()
@@ -455,6 +473,33 @@ public class UdpTest {
     }
 
     @Test
+    public void testUdpServerRunErrorCleansUp() throws Exception {
+        for (boolean closeFails : new boolean[]{false, true}) {
+            UdpServer server = UdpServer.newBuilder()
+                .mainThreadFactory(r -> new Thread(() -> {
+                }))
+                .bind();
+            try {
+                Field selectorField = server.getClass().getDeclaredField("mainSelector");
+                selectorField.setAccessible(true);
+                ((NetSelector) selectorField.get(server)).close();
+                AssertionError selectError = new AssertionError("select");
+                AssertionError closeError = closeFails ? new AssertionError("close") : null;
+                selectorField.set(server, new ErrorNetSelector(selectError, closeError));
+                AssertionError thrown = assertThrows(AssertionError.class, ((Runnable) server)::run);
+                assertSame(selectError, thrown);
+                assertEquals(closeFails ? 1 : 0, thrown.getSuppressed().length);
+                assertTrue(server.isClosed());
+                if (closeFails) {
+                    assertSame(closeError, thrown.getSuppressed()[0]);
+                }
+            } finally {
+                server.close();
+            }
+        }
+    }
+
+    @Test
     public void testUdpServerCloseFailureCleanup() throws Exception {
         UdpServer server = UdpServer.newBuilder()
             .mainThreadFactory(r -> new Thread(() -> {
@@ -562,6 +607,58 @@ public class UdpTest {
 
         @SuppressWarnings("MissingSerialAnnotation")
         private static final long serialVersionUID = 1L;
+    }
+
+    private static final class ErrorNetSelector implements NetSelector {
+
+        private final @Nonnull AssertionError selectFailure;
+        private final @Nullable AssertionError closeFailure;
+
+        private ErrorNetSelector(
+            @Nonnull AssertionError selectFailure, @Nullable AssertionError closeFailure
+        ) {
+            this.selectFailure = selectFailure;
+            this.closeFailure = closeFailure;
+        }
+
+        @Override
+        public @Nonnull Selector selector() {
+            throw new IllegalStateException("selector");
+        }
+
+        @Override
+        public int select(long timeout) {
+            throw selectFailure;
+        }
+
+        @Override
+        public @Nonnull Set<@Nonnull SelectionKey> selectedKeys() {
+            return Collections.emptySet();
+        }
+
+        @Override
+        public @Nonnull Set<@Nonnull SelectionKey> keys() {
+            return Collections.emptySet();
+        }
+
+        @Override
+        public void wakeup() {
+        }
+
+        @Override
+        public void close() {
+            if (closeFailure != null) {
+                throw closeFailure;
+            }
+        }
+
+        @Override
+        public void cancel(@Nonnull SelectableChannel channel) {
+        }
+
+        @Override
+        public void rebuildSelector() {
+        }
     }
 
     private static final class FailingNetSelector implements NetSelector {

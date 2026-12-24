@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Http request info, can be built by {@link #newBuilder()}.
+ * HTTP request information, built with {@link #newBuilder()}.
  *
  * @author sunqian
  */
@@ -108,28 +108,28 @@ public interface HttpReq {
         InputStream toInputStream();
 
         /**
-         * Returns a byte array represents the data of the body. If the data is originally of byte array type, return
+         * Returns a byte array representing the data of the body. If the data is originally of byte array type, return
          * the data itself; for byte buffer type, the buffer's position is advanced to its limit.
          *
-         * @return a byte array represents the data of the body
+         * @return a byte array representing the data of the body
          */
         byte @Nonnull [] toByteArray();
 
         /**
-         * Returns a byte buffer represents the data of the body. If the data is originally of byte buffer type, return
-         * the data itself without advancing its position.
+         * Returns a byte buffer representing the data of the body. If the data is originally of byte buffer type,
+         * return the data itself without advancing its position.
          *
-         * @return a byte buffer represents the data of the body
+         * @return a byte buffer representing the data of the body
          */
         @Nonnull
         ByteBuffer toByteBuffer();
 
         /**
-         * Returns a string represents the data of the body using {@link CharsKit#defaultCharset()}. If the data is
+         * Returns a string representing the data of the body using {@link CharsKit#defaultCharset()}. If the data is
          * originally of string type, return the data itself. For input stream and byte buffer bodies, converting
          * consumes the underlying data from its current position.
          *
-         * @return a string represents the data of the body using {@link CharsKit#defaultCharset()}
+         * @return a string representing the data of the body using {@link CharsKit#defaultCharset()}
          */
         @Nonnull
         String toText();
@@ -167,8 +167,8 @@ public interface HttpReq {
     class Builder {
 
         private @Nullable URL url;
-        private String method = "GET";
-        private @Nullable Map<String, List<String>> headers;
+        private @Nonnull String method = "GET";
+        private @Nullable Map<@Nonnull String, @Nonnull List<@Nonnull String>> headers;
         private @Nullable Body body;
         private @Nonnull Duration timeout = DEFAULT_REQUEST_TIMEOUT;
 
@@ -227,7 +227,7 @@ public interface HttpReq {
          * @return this builder
          */
         public @Nonnull Builder header(@Nonnull String key, @Nonnull String value) {
-            Map<String, List<String>> headers = this.headers;
+            Map<@Nonnull String, @Nonnull List<@Nonnull String>> headers = this.headers;
             if (headers == null) {
                 headers = new LinkedHashMap<>();
                 this.headers = headers;
@@ -268,7 +268,7 @@ public interface HttpReq {
 
                 @Override
                 public byte @Nonnull [] toByteArray() {
-                    return Fj.asNonnull(IOKit.read(body));
+                    return Fj.nonnull(IOKit.read(body), new byte[0]);
                 }
 
                 @Override
@@ -278,7 +278,7 @@ public interface HttpReq {
 
                 @Override
                 public @Nonnull String toText() {
-                    return Fj.asNonnull(IOKit.string(body));
+                    return Fj.nonnull(IOKit.string(body), "");
                 }
             };
             return this;
@@ -380,7 +380,7 @@ public interface HttpReq {
 
                 @Override
                 public byte @Nonnull [] toByteArray() {
-                    return Fj.asNonnull(BufferKit.read(body));
+                    return Fj.nonnull(BufferKit.read(body), new byte[0]);
                 }
 
                 @Override
@@ -430,14 +430,14 @@ public interface HttpReq {
 
             private final @Nonnull URL url;
             private final @Nonnull String method;
-            private final @Nonnull Map<String, List<String>> headers;
+            private final @Nonnull Map<@Nonnull String, @Nonnull List<@Nonnull String>> headers;
             private final @Nullable Body body;
             private final @Nonnull Duration timeout;
 
             private HttpReqImpl(
                 @Nonnull URL url,
                 @Nonnull String method,
-                @Nonnull @RetainedParam Map<String, List<String>> headers,
+                @Nonnull @RetainedParam Map<@Nonnull String, @Nonnull List<@Nonnull String>> headers,
                 @Nullable @RetainedParam Body body,
                 @Nonnull Duration timeout
             ) {
@@ -460,7 +460,7 @@ public interface HttpReq {
             }
 
             @Override
-            public @Nonnull Map<String, List<String>> headers() {
+            public @Nonnull Map<@Nonnull String, @Nonnull List<@Nonnull String>> headers() {
                 return headers;
             }
 

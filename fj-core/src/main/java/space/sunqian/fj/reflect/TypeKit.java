@@ -405,7 +405,7 @@ public final class TypeKit {
             if (componentType == null) {
                 return null;
             }
-            return resolveActualTypeArguments(componentType, baseType.getComponentType());
+            return getActualTypeArguments(componentType, baseType.getComponentType());
         }
         @Nullable Class<?> cls = TypeKit.toRuntimeClass(type);
         if (cls == null) {

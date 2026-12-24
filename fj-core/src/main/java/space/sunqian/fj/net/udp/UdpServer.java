@@ -6,7 +6,7 @@ import space.sunqian.fj.net.NetServer;
 import java.net.InetSocketAddress;
 
 /**
- * Represents a UDP server, can be built with {@link #newBuilder()}.
+ * Represents a UDP server, built with {@link #newBuilder()}.
  *
  * @author sunqian
  */

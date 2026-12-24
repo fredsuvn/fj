@@ -15,7 +15,7 @@ import java.nio.channels.DatagramChannel;
 import java.nio.charset.Charset;
 
 /**
- * This interface is used to send UDP data.
+ * Sends UDP data.
  *
  * @author sunqian
  */

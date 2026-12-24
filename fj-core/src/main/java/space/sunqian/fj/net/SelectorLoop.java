@@ -9,6 +9,8 @@ import java.util.Set;
 
 /**
  * Internal helper for dispatching selected keys from a {@link NetSelector}.
+ *
+ * @author sunqian
  */
 @Internal
 public final class SelectorLoop {
@@ -33,6 +35,8 @@ public final class SelectorLoop {
 
     /**
      * Handles one selected key.
+     *
+     * @author sunqian
      */
     @FunctionalInterface
     public interface KeyHandler {

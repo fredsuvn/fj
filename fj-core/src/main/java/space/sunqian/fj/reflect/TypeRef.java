@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * This abstract class is used for obtaining runtime {@link Type} instance. The usage as following:
+ * This abstract class is used for obtaining runtime {@link Type} instances. Usage:
  * <pre>{@code
  * // To obtain a class type: String.class
  * Type classType = new TypeRef<String>(){}.type();

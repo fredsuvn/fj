@@ -1,6 +1,7 @@
 package space.sunqian.fj.reflect;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 
@@ -39,7 +40,7 @@ final class WildcardTypeImpl implements WildcardType {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (this == o) {
             return true;
         }

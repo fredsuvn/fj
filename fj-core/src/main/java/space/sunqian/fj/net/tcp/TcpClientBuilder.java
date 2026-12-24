@@ -25,7 +25,7 @@ public class TcpClientBuilder {
 
     private @Nullable InetSocketAddress localAddress;
     private int bufSize = IOKit.bufferSize();
-    private final @Nonnull Map<SocketOption<?>, Object> socketOptions = new LinkedHashMap<>();
+    private final @Nonnull Map<@Nonnull SocketOption<?>, @Nullable Object> socketOptions = new LinkedHashMap<>();
 
     /**
      * Sets the I/O buffer size for advanced IO operations, typically used for read/write operations on {@link ByteIO}.

@@ -1,18 +1,19 @@
 package space.sunqian.fj.net.http;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.base.FjLoader;
 
 import java.net.Proxy;
 
-interface HttpService {
+interface HttpProvider {
 
     @Nonnull
-    HttpService INST = FjLoader.loadImpl(HttpService.class, 11);
+    HttpProvider INST = FjLoader.loadImpl(HttpProvider.class, 11);
 
     @Nonnull
     HttpCaller newCaller(
         int bufSize,
-        @Nonnull Proxy proxy
+        @Nonnull @RetainedParam Proxy proxy
     ) throws HttpNetException;
 }

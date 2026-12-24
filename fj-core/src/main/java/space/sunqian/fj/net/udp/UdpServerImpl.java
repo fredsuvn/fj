@@ -39,7 +39,7 @@ final class UdpServerImpl implements UdpServer, Runnable {
         @Nonnull @RetainedParam UdpServerHandler handler,
         @Nullable ThreadFactory mainthreadFactory,
         int maxPacketSize,
-        @Nonnull Map<SocketOption<?>, Object> socketOptions
+        @Nonnull Map<@Nonnull SocketOption<?>, @Nullable Object> socketOptions
     ) throws Exception {
         this.handler = handler;
         DatagramChannel server = null;
@@ -69,7 +69,7 @@ final class UdpServerImpl implements UdpServer, Runnable {
     }
 
     private static void cleanupAfterFailure(
-        @Nullable DatagramChannel server, @Nullable NetSelector mainSelector, Throwable failure
+        @Nullable DatagramChannel server, @Nullable NetSelector mainSelector, @Nonnull Throwable failure
     ) {
         if (mainSelector != null) {
             try {
@@ -106,13 +106,16 @@ final class UdpServerImpl implements UdpServer, Runnable {
         closed = true;
         Throwable failure = closeResources();
         mainSelector.wakeup();
-        mainThread.interrupt();
         if (Thread.currentThread() != mainThread) {
+            mainThread.interrupt();
             try {
                 mainThread.join();
             } catch (InterruptedException e) {
                 failure = appendFailure(failure, e);
             }
+        }
+        if (Thread.interrupted()) {
+            failure = appendFailure(failure, new InterruptedException());
         }
         throwIfFailure(failure);
     }
@@ -170,20 +173,35 @@ final class UdpServerImpl implements UdpServer, Runnable {
 
     @Override
     public void run() {
+        Throwable failure = null;
         try {
             while (!mainThread.isInterrupted() && !closed) {
                 doWork(() -> Fj.uncheck(this::doMainWork), closed);
             }
+        } catch (RuntimeException | Error e) {
+            failure = e;
         } finally {
-            throwIfFailure(closeResources());
+            closed = true;
+            Throwable cleanupFailure = null;
+            try {
+                cleanupFailure = closeResources();
+            } catch (RuntimeException | Error closeError) {
+                cleanupFailure = closeError;
+            }
+            if (failure == null) {
+                throwIfFailure(cleanupFailure);
+            } else if (cleanupFailure != null) {
+                failure.addSuppressed(cleanupFailure);
+            }
         }
+        throwIfFailure(failure);
     }
 
     private void doMainWork() throws Exception {
         SelectorLoop.dispatch(mainSelector, this::handleRead);
     }
 
-    private void handleRead(SelectionKey key) throws Exception {
+    private void handleRead(@Nonnull SelectionKey key) throws Exception {
         DatagramChannel channel = (DatagramChannel) key.channel();
         buffer.clear();
         SocketAddress address = channel.receive(buffer);
@@ -196,7 +214,7 @@ final class UdpServerImpl implements UdpServer, Runnable {
         UdpKit.channelRead(handler, channel, data, address);
     }
 
-    private void doWork(Runnable work, boolean closed) {
+    private void doWork(@Nonnull Runnable work, boolean closed) {
         if (closed) {
             return;
         }

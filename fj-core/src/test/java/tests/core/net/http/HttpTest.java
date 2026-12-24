@@ -470,6 +470,41 @@ public class HttpTest {
     }
 
     @Test
+    public void testEmptyStreamAndBufferBody() throws Exception {
+        {
+            // empty input stream
+            HttpReq req = createDefaultRequest()
+                .method("POST")
+                .body(new ByteArrayInputStream(new byte[0]))
+                .build();
+            HttpReq.Body body = req.body();
+            assertNotNull(body);
+            assertArrayEquals(new byte[0], body.toByteArray());
+            assertEquals(ByteBuffer.allocate(0), body.toByteBuffer());
+            assertEquals("", body.toText());
+            HttpResp resp = HttpKit.request(req);
+            assertSuccessfulResponse(resp, "hello, world2!");
+            assertNull(requestBody.get());
+        }
+        {
+            // empty byte buffer
+            ByteBuffer buffer = ByteBuffer.allocate(0);
+            HttpReq req = createDefaultRequest()
+                .method("POST")
+                .body(buffer)
+                .build();
+            HttpReq.Body body = req.body();
+            assertNotNull(body);
+            assertSame(buffer, body.toByteBuffer());
+            assertArrayEquals(new byte[0], body.toByteArray());
+            assertEquals("", body.toText());
+            HttpResp resp = HttpKit.request(req);
+            assertSuccessfulResponse(resp, "hello, world2!");
+            assertNull(requestBody.get());
+        }
+    }
+
+    @Test
     public void testHttpNetException() {
         assertThrows(HttpNetException.class, () -> {
             throw new HttpNetException();

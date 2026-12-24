@@ -328,7 +328,7 @@ public final class ClassKit {
      * @return the array class whose component type is the specified type, may be {@code null} if fails
      */
     public static @Nullable Class<?> arrayClass(@Nonnull Type componentType) {
-        return ArrayService.INST.arrayClass(componentType);
+        return ReflectProvider.INST.arrayClass(componentType);
     }
 
     /**
@@ -364,7 +364,7 @@ public final class ClassKit {
         return wrapperPrimitive(cls);
     }
 
-    private static Class<?> wrapperPrimitive(Class<?> cls) {
+    private static Class<?> wrapperPrimitive(@Nonnull Class<?> cls) {
         if (Objects.equals(cls, boolean.class)) {
             return Boolean.class;
         }

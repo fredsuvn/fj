@@ -29,7 +29,7 @@ final class TcpClientImpl extends AbstractSelectorChannelContext<SocketChannel>
     TcpClientImpl(
         @Nullable InetSocketAddress localAddress,
         @Nonnull InetSocketAddress remoteAddress,
-        @Nonnull Map<SocketOption<?>, Object> socketOptions,
+        @Nonnull Map<@Nonnull SocketOption<?>, @Nullable Object> socketOptions,
         int bufSize
     ) throws Exception {
         super(SocketChannel.open());
@@ -96,7 +96,7 @@ final class TcpClientImpl extends AbstractSelectorChannelContext<SocketChannel>
     }
 
     @Override
-    public void readWait() {
+    public void readWait() throws NetException {
         Fj.uncheck(() -> SelectorLoop.dispatch(selector, key -> {
             if (key.isWritable()) {
                 flushWrites();

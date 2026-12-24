@@ -8,8 +8,7 @@ import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
 
 /**
- * Handler for handling tcp server events for TCP network server, based on {@link ServerSocketChannel} and
- * {@link SocketChannel}.
+ * Handler for TCP server events based on {@link ServerSocketChannel} and {@link SocketChannel}.
  * <p>
  * All callbacks triggered by events from the same underlying channel will use the same {@link TcpContext} instance,
  * ensuring consistent access to channel-specific state and attachments throughout the channel's lifecycle.

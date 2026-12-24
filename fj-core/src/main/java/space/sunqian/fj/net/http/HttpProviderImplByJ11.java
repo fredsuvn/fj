@@ -1,6 +1,7 @@
 package space.sunqian.fj.net.http;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
@@ -21,11 +22,13 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-enum HttpServiceImplByJ11 implements HttpService {
+enum HttpProviderImplByJ11 implements HttpProvider {
     INST;
 
     @Override
-    public @Nonnull HttpCaller newCaller(int bufSize, @Nonnull Proxy proxy) throws HttpNetException {
+    public @Nonnull HttpCaller newCaller(
+        int bufSize, @Nonnull @RetainedParam Proxy proxy
+    ) throws HttpNetException {
         return new CallerImpl(bufSize, proxy);
     }
 
@@ -33,13 +36,11 @@ enum HttpServiceImplByJ11 implements HttpService {
     private static final class CallerImpl implements HttpCaller {
 
         private final int bufSize;
-        private final @Nonnull ProxySelector proxySelector;
         private final @Nonnull HttpClient httpClient;
 
         CallerImpl(int bufSize, @Nonnull @RetainedParam Proxy proxy) throws HttpNetException {
             this.bufSize = bufSize;
             ProxySelector proxySelector = new FixedProxySelector(proxy);
-            this.proxySelector = proxySelector;
             this.httpClient = Fj.uncheck(() ->
                     HttpClient.newBuilder().proxy(proxySelector).build(),
                 HttpNetException::new);
@@ -114,17 +115,19 @@ enum HttpServiceImplByJ11 implements HttpService {
 
         private final @Nonnull Proxy proxy;
 
-        private FixedProxySelector(@Nonnull Proxy proxy) {
+        private FixedProxySelector(@Nonnull @RetainedParam Proxy proxy) {
             this.proxy = proxy;
         }
 
         @Override
-        public @Nonnull List<Proxy> select(@Nonnull URI uri) {
+        public @Nonnull List<@Nonnull Proxy> select(@Nonnull URI uri) {
             return Collections.singletonList(proxy);
         }
 
         @Override
-        public void connectFailed(URI uri, SocketAddress sa, IOException ioe) {
+        public void connectFailed(
+            @Nonnull URI uri, @Nullable SocketAddress sa, @Nonnull IOException ioe
+        ) {
         }
     }
 

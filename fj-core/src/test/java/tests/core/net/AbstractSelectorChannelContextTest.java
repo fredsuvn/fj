@@ -9,6 +9,7 @@ import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.IORuntimeException;
 import space.sunqian.fj.net.AbstractSelectorChannelContext;
+import space.sunqian.fj.net.NetException;
 import space.sunqian.fj.net.NetSelector;
 
 import java.io.IOException;
@@ -115,7 +116,7 @@ public class AbstractSelectorChannelContextTest {
                         return selector;
                     }
                 };
-            IORuntimeException thrown = assertThrows(IORuntimeException.class, ctx::close);
+            NetException thrown = assertThrows(NetException.class, ctx::close);
             assertTrue(thrown.getCause().getSuppressed()[0] instanceof IllegalStateException);
         } finally {
             selector.close();
@@ -140,8 +141,87 @@ public class AbstractSelectorChannelContextTest {
                     return selector;
                 }
             };
-            assertThrows(RuntimeException.class, ctx::close);
+            NetException thrown = assertThrows(NetException.class, ctx::close);
+            assertTrue(thrown.getCause() instanceof IllegalStateException);
             assertFalse(channel.isOpen());
+        } finally {
+            selector.close();
+        }
+    }
+
+    @Test
+    public void testAbstractChannelCloseRethrowsNetException() throws Exception {
+        NetException failure = new NetException(NetException.Reason.IO, "cancel");
+        ByteIO byteIO = ByteIO.defaultIO();
+        SocketChannel channel = SocketChannel.open();
+        NetSelector selector = new FailingCancelSelector(failure);
+        try {
+            AbstractSelectorChannelContext<ByteChannel> ctx =
+                new AbstractSelectorChannelContext<ByteChannel>(channel) {
+
+                    @Override
+                    protected @Nonnull ByteIO byteIO() {
+                        return byteIO;
+                    }
+
+                    @Override
+                    protected @Nonnull NetSelector selector() {
+                        return selector;
+                    }
+                };
+            NetException thrown = assertThrows(NetException.class, ctx::close);
+            assertSame(failure, thrown);
+            assertFalse(channel.isOpen());
+        } finally {
+            selector.close();
+        }
+    }
+
+    @Test
+    public void testAbstractChannelCloseWrapsIoRuntimeExceptionWithoutCause() {
+        ByteIO byteIO = ByteIO.defaultIO();
+        NetSelector selector = new TestNetSelector();
+        try {
+            AbstractSelectorChannelContext<ByteChannel> ctx =
+                new AbstractSelectorChannelContext<ByteChannel>(new ByteChannel() {
+
+                    @Override
+                    public int read(ByteBuffer dst) {
+                        return -1;
+                    }
+
+                    @Override
+                    public int write(ByteBuffer src) {
+                        return src.remaining();
+                    }
+
+                    @Override
+                    public boolean isOpen() {
+                        return true;
+                    }
+
+                    @Override
+                    public void close() {
+                    }
+                }) {
+
+                    @Override
+                    protected @Nonnull ByteIO byteIO() {
+                        return byteIO;
+                    }
+
+                    @Override
+                    protected @Nonnull NetSelector selector() {
+                        return selector;
+                    }
+
+                    @Override
+                    protected void onClose() {
+                        throw new IORuntimeException("close");
+                    }
+                };
+            NetException thrown = assertThrows(NetException.class, ctx::close);
+            assertTrue(thrown.getCause() instanceof IORuntimeException);
         } finally {
             selector.close();
         }
@@ -850,9 +930,19 @@ public class AbstractSelectorChannelContextTest {
 
     private static final class FailingCancelSelector extends TestNetSelector {
 
+        private final @Nonnull RuntimeException failure;
+
+        private FailingCancelSelector() {
+            this(new IllegalStateException("cancel"));
+        }
+
+        private FailingCancelSelector(@Nonnull RuntimeException failure) {
+            this.failure = failure;
+        }
+
         @Override
         public void cancel(@Nonnull SelectableChannel channel) {
-            throw new IllegalStateException("cancel");
+            throw failure;
         }
     }
 

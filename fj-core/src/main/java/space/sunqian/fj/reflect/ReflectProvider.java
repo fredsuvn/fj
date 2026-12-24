@@ -6,10 +6,10 @@ import space.sunqian.fj.base.FjLoader;
 
 import java.lang.reflect.Type;
 
-interface ArrayService {
+interface ReflectProvider {
 
     @Nonnull
-    ArrayService INST = FjLoader.loadImpl(ArrayService.class, 12);
+    ReflectProvider INST = FjLoader.loadImpl(ReflectProvider.class, 12);
 
     @Nullable
     Class<?> arrayClass(@Nonnull Type componentType);

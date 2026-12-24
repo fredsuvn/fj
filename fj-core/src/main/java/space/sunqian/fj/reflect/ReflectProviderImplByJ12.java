@@ -5,7 +5,7 @@ import space.sunqian.annotation.Nullable;
 
 import java.lang.reflect.Type;
 
-enum ArrayServiceImpl implements ArrayService {
+enum ReflectProviderImplByJ12 implements ReflectProvider {
     INST;
 
     @Override
@@ -14,10 +14,10 @@ enum ArrayServiceImpl implements ArrayService {
         if (componentClass == null) {
             return null;
         }
-        String name = ClassKit.arrayClassName(componentClass);
-        if (name == null) {
+        try {
+            return componentClass.arrayType();
+        } catch (Exception e) {
             return null;
         }
-        return ClassKit.classForName(name, componentClass.getClassLoader());
     }
 }

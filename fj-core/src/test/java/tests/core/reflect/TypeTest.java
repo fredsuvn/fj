@@ -232,23 +232,30 @@ public class TypeTest {
         abstract class X<T> extends AbstractMap<String, Integer> {
         }
         assertEquals(
-            TypeKit.resolveActualTypeArguments(X.class, Map.class),
-            Arrays.asList(String.class, Integer.class)
+            Arrays.asList(String.class, Integer.class),
+            TypeKit.resolveActualTypeArguments(X.class, Map.class)
         );
         assertEquals(
-            TypeKit.resolveActualTypeArguments(X[].class, Map[].class),
-            Arrays.asList(String.class, Integer.class)
+            Arrays.asList(String.class, Integer.class),
+            TypeKit.resolveActualTypeArguments(X[].class, Map[].class)
         );
         assertEquals(
-            TypeKit.resolveActualTypeArguments(X[].class, Object.class),
-            Collections.emptyList()
+            Collections.emptyList(),
+            TypeKit.resolveActualTypeArguments(X[].class, Object.class)
         );
         abstract class Y<T> extends X<T> {
         }
         assertEquals(
-            TypeKit.resolveActualTypeArguments(Y.class, X.class),
-            Collections.singletonList(Y.class.getTypeParameters()[0])
+            Collections.singletonList(Y.class.getTypeParameters()[0]),
+            TypeKit.resolveActualTypeArguments(Y.class, X.class)
         );
+        assertNull(TypeKit.getActualTypeArguments(String[].class, Integer[].class));
+        assertNull(TypeKit.getActualTypeArguments(String[].class, Map[].class));
+        assertEquals(
+            Arrays.asList(String.class, Integer.class),
+            TypeKit.getActualTypeArguments(X[].class, Map[].class)
+        );
+        assertNull(TypeKit.getActualTypeArguments(TypeFixtures.otherType(), Object.class));
         // exception:
         assertThrows(
             ReflectionException.class,

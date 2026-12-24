@@ -12,7 +12,7 @@ import java.nio.charset.Charset;
 import java.util.Map;
 
 /**
- * Http utilities. The part of the HTTP request is based on {@link HttpCaller}.
+ * HTTP utilities. Requests are sent through {@link HttpCaller}.
  *
  * @author sunqian
  */
@@ -75,13 +75,13 @@ public final class HttpKit {
      * Builds and returns a url with the query string. The query string is encoded using
      * {@link CharsKit#defaultCharset()}.
      *
-     * @param baseUrl     the base url
-     * @param queryString the map represents the query string
-     * @return a url with the query string
+     * @param baseUrl     the base URL
+     * @param queryString the map representing the query string
+     * @return a URL with the query string
      * @throws HttpNetException if an error occurs
      */
     public static @Nonnull URL buildUrl(
-        @Nonnull String baseUrl, @Nonnull Map<String, String> queryString
+        @Nonnull String baseUrl, @Nonnull Map<@Nonnull String, @Nonnull String> queryString
     ) throws HttpNetException {
         return buildUrl(baseUrl, queryString, CharsKit.defaultCharset());
     }
@@ -89,14 +89,16 @@ public final class HttpKit {
     /**
      * Builds and returns a url with the query string. The query string is encoded using the specified charset.
      *
-     * @param baseUrl     the base url
-     * @param queryString the map represents the query string
+     * @param baseUrl     the base URL
+     * @param queryString the map representing the query string
      * @param charset     the specified charset for encoding the query string
-     * @return a url with the query string
+     * @return a URL with the query string
      * @throws HttpNetException if an error occurs
      */
     public static @Nonnull URL buildUrl(
-        @Nonnull String baseUrl, @Nonnull Map<String, String> queryString, @Nonnull Charset charset
+        @Nonnull String baseUrl,
+        @Nonnull Map<@Nonnull String, @Nonnull String> queryString,
+        @Nonnull Charset charset
     ) throws HttpNetException {
         StringBuilder url = new StringBuilder(baseUrl);
         if (!queryString.isEmpty()) {
@@ -119,8 +121,8 @@ public final class HttpKit {
      * Translates a string into {@code application/x-www-form-urlencoded} format using
      * {@link CharsKit#defaultCharset()}.
      *
-     * @param str the {@code String} to be translated
-     * @return the translated {@code String}
+     * @param str the string to be translated
+     * @return the translated string
      * @throws HttpNetException if an error occurs
      */
     public static @Nonnull String encodeUrl(@Nonnull String str) throws HttpNetException {
@@ -128,13 +130,14 @@ public final class HttpKit {
     }
 
     /**
-     * Translates a string into {@code application/x-www-form-urlencoded} format using the specific charset.
+     * Translates a string into {@code application/x-www-form-urlencoded} format using the specified charset.
      *
-     * @param str     the {@code String} to be translated
+     * @param str     the string to be translated
      * @param charset the specified charset
-     * @return the translated {@code String}
+     * @return the translated string
      * @throws HttpNetException if an error occurs
      */
+    // URLEncoder.encode(String, Charset) requires JDK 10; the name overload is used for Java 8 compatibility.
     @SuppressWarnings("CharsetObjectCanBeUsed")
     public static @Nonnull String encodeUrl(@Nonnull String str, @Nonnull Charset charset) throws HttpNetException {
         try {

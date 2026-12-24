@@ -4,7 +4,7 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.net.NetException;
 
 /**
- * Exception for http network.
+ * Exception for HTTP network operations.
  *
  * @author sunqian
  */

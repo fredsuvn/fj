@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Http response info.
+ * HTTP response information.
  *
  * @author sunqian
  */
