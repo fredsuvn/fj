@@ -1,46 +1,22 @@
 /**
- * Provides http utilities and interfaces to request http server with minimal effort, using codes similar to the
- * following:
- * <pre>{@code
- * HttpResp resp = HttpKit.request(
- *     HttpReq.newBuilder()
- *         .url("http://localhost:" + httpServer.localAddress().getPort())
- *         .method("GET")
- *         .header(key, value)
- *         .header(key, value)
- *         .build()
- *     )
- * );
- * }</pre>
- * or
- * <pre>{@code
- * HttpResp resp = HttpCaller.newHttpCaller().request(
- *     HttpReq.newBuilder()
- *         .url("http://localhost:" + httpServer.localAddress().getPort())
- *         .method("GET")
- *         .header(key, value)
- *         .header(key, value)
- *         .build()
- *     )
- * );
- * }</pre>
+ * Provides HTTP client utilities and interfaces.
  * <p>
- * Utilities:
- * <ul>
- *     <li>{@link HttpKit}</li>
- * </ul>
- * Core interfaces:
- * <ul>
- *     <li>{@link HttpCaller}</li>
- *     <li>{@link HttpReq}</li>
- *     <li>{@link HttpResp}</li>
- * </ul>
- * Runtime support:
- * <ul>
- *     <li>{@link HttpNetException}: the runtime exception for HTTP failures.</li>
- * </ul>
+ * {@link HttpCaller} sends requests and returns responses. A request is built as an {@link HttpReq} with its URL,
+ * method, headers, body and timeout, and a response is exposed as an {@link HttpResp} with its status, headers and
+ * body. {@link HttpKit} provides convenience request methods and URL helpers, and {@link HttpNetException} reports
+ * HTTP failures.
+ *
+ * <h2>Sending a request</h2>
+ * <pre>{@code
+ * HttpResp response = HttpKit.request(
+ *     HttpReq.newBuilder()
+ *         .url("https://example.com/")
+ *         .method("GET")
+ *         .build()
+ * );
+ * }</pre>
+ * {@link HttpCaller#newBuilder()} creates a caller with a custom proxy or buffer size.
  *
  * @author sunqian
  */
 package space.sunqian.fj.net.http;
-

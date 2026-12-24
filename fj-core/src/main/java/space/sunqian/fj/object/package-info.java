@@ -1,19 +1,15 @@
 /**
- * Provides object utilities and the object processing subpackages.
+ * Provides object utilities and subpackages for metadata, creation, conversion, copying and pooling.
  * <p>
- * The package contains:
+ * {@link ObjectKit} provides equality, hashing, identity hash and property access helpers, and
+ * {@link ObjectException} is the base runtime exception of the following subpackages:
  * <ul>
- *     <li>object utilities: {@link ObjectKit};</li>
- *     <li>object exception base: {@link ObjectException}.</li>
- * </ul>
- * The subpackages provide:
- * <ul>
- *     <li>{@link space.sunqian.fj.object.annotation}: annotation groups and annotation details used by object
+ *     <li>{@link space.sunqian.fj.object.annotation}: annotation groups and typed annotation details used by
  *     conversion and copying;</li>
- *     <li>{@link space.sunqian.fj.object.bean}: meta information for JavaBeans and maps;</li>
- *     <li>{@link space.sunqian.fj.object.builder}: object creation and building operators;</li>
- *     <li>{@link space.sunqian.fj.object.convert}: object conversion and property copying;</li>
- *     <li>{@link space.sunqian.fj.object.pool}: simple object pools.</li>
+ *     <li>{@link space.sunqian.fj.object.bean}: introspection of JavaBeans and maps into property metadata;</li>
+ *     <li>{@link space.sunqian.fj.object.builder}: creation of a builder and building of a target object;</li>
+ *     <li>{@link space.sunqian.fj.object.convert}: conversion of object types and copying of properties;</li>
+ *     <li>{@link space.sunqian.fj.object.pool}: a simple object pool with active and idle states.</li>
  * </ul>
  *
  * @author sunqian

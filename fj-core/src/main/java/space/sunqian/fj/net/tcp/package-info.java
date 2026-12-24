@@ -1,31 +1,22 @@
 /**
- * Provides builders to rapidly build TCP server and client with minimal effort, using codes similar to the following:
+ * Provides TCP server and client builders and their runtime interfaces.
+ * <p>
+ * {@link TcpServerBuilder} binds a {@link TcpServer} that accepts connections and dispatches events to a
+ * {@link TcpServerHandler} with a per-channel {@link TcpContext}. {@link TcpClientBuilder} connects a
+ * {@link TcpClient} to a remote address. {@link TcpKit} contains the package-internal helpers that guard handler
+ * callbacks and route exceptions to {@link TcpServerHandler#exceptionCaught(TcpContext, Throwable)}.
+ *
+ * <h2>Starting a server and connecting a client</h2>
  * <pre>{@code
  * TcpServer server = TcpServer.newBuilder()
- *     .handler(handler)
+ *     .handler(TcpServerHandler.nullHandler())
  *     .bind();
  * TcpClient client = TcpClient.newBuilder()
- *     .connect(address);
+ *     .connect(server.localAddress());
  * }</pre>
- * <p>
- * Builders:
- * <ul>
- *     <li>{@link TcpServerBuilder}</li>
- *     <li>{@link TcpClientBuilder}</li>
- * </ul>
- * Core interfaces:
- * <ul>
- *     <li>{@link TcpServer}</li>
- *     <li>{@link TcpClient}</li>
- *     <li>{@link TcpContext}</li>
- *     <li>{@link TcpServerHandler}</li>
- * </ul>
- * Utilities:
- * <ul>
- *     <li>{@link TcpKit}</li>
- * </ul>
+ * A real server supplies its own {@link TcpServerHandler} to process {@code channelOpen}, {@code channelRead},
+ * {@code channelClose} and {@code channelLoop} events.
  *
  * @author sunqian
  */
 package space.sunqian.fj.net.tcp;
-

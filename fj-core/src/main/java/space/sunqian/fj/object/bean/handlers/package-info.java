@@ -1,12 +1,9 @@
 /**
  * Provides handler implementations for {@link BeanIntrospector}.
  * <p>
- * The package contains:
- * <ul>
- *     <li>skeletal implementation: {@link AbstractBeanHandler};</li>
- *     <li>JavaBeans handler: {@link CommonBeanHandler};</li>
- *     <li>record handler: {@link RecordMetaHandler}.</li>
- * </ul>
+ * {@link AbstractBeanHandler} is the skeleton that discovers accessible methods and collects type annotations.
+ * {@link CommonBeanHandler} resolves JavaBeans style {@code getXxx}, {@code isXxx} and {@code setXxx} accessors.
+ * {@link RecordMetaHandler} exposes record components as read-only properties; it is loaded on JDK 16 and later.
  *
  * @author sunqian
  */

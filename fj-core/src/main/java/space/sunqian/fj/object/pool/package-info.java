@@ -1,25 +1,19 @@
 /**
- * Provides simple object pools.
+ * Provides a simple object pool that manages active and idle objects.
  * <p>
- * {@link SimplePool} manages active and idle objects created by a supplier, validates objects before they are reused
- * and destroys them when they are discarded or the pool is closed. Instances are created with
- * {@link SimplePool#newBuilder()}, and failures are reported as {@link ObjectPoolException}.
- * <p>
- * The package contains:
- * <ul>
- *     <li>pool interface and builder: {@link SimplePool};</li>
- *     <li>runtime support: {@link ObjectPoolException}.</li>
- * </ul>
+ * {@link SimplePool} is built with {@link SimplePool#newBuilder()}. A supplier creates objects, a validator decides
+ * whether an idle object can be reused, and a destroyer releases objects that are discarded or owned when the pool is
+ * closed. Failures are reported as {@link ObjectPoolException}.
  *
  * <h2>Creating a pool</h2>
  * <pre>{@code
- * SimplePool<X> pool = SimplePool.newBuilder()
+ * SimplePool<StringBuilder> pool = SimplePool.newBuilder()
  *     .coreSize(2)
  *     .maxSize(5)
  *     .idleTimeout(Duration.ofSeconds(60))
- *     .supplier(() -> new X())
- *     .validator(x -> x.isValid())
- *     .destroyer(x -> x.close())
+ *     .supplier(StringBuilder::new)
+ *     .validator(builder -> builder.capacity() > 0)
+ *     .destroyer(builder -> builder.setLength(0))
  *     .build();
  * }</pre>
  *

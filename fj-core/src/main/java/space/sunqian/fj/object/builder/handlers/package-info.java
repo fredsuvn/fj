@@ -1,10 +1,8 @@
 /**
  * Provides handler implementations for {@link BuilderManager}.
  * <p>
- * The package contains:
- * <ul>
- *     <li>common handler: {@link CommonBuilderHandler}.</li>
- * </ul>
+ * {@link CommonBuilderHandler} creates an operator for any type with a public no-arg constructor; the created
+ * instance is both the builder and the built target.
  *
  * @author sunqian
  */

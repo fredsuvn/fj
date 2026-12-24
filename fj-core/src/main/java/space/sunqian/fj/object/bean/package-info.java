@@ -1,29 +1,15 @@
 /**
- * Provides definitions and utilities for data object meta information.
+ * Provides meta information for JavaBeans and maps.
  * <p>
- * {@link BeanType} describes non-map objects and {@link MapType} describes maps. Both expose {@link PropertyTypeBase}
- * entries for their properties, and {@link BeanIntrospector} defines how a type is introspected into a
- * {@link BeanType}.
+ * {@link BeanIntrospector} introspects a {@link Type} into a {@link BeanType}, whose readable and writable properties
+ * are described by {@link PropertyType} and {@link PropertyTypeBase}. {@link MapType} describes the key and value
+ * types of a map. {@link BeanKit} implements equality, hashing and string formatting for these metadata types, and
+ * {@link BeanException} reports introspection failures.
  * <p>
- * The package contains:
- * <ul>
- *     <li>meta information: {@link BeanType}, {@link PropertyType}, {@link PropertyTypeBase} and {@link MapType};</li>
- *     <li>introspection: {@link BeanIntrospector};</li>
- *     <li>utilities: {@link BeanKit};</li>
- *     <li>runtime support: {@link BeanException}.</li>
- * </ul>
- * Handler implementations are defined in the handlers subpackage.
- *
- * <h2>Introspecting beans and maps</h2>
- * <pre>{@code
- * // Introspect a non-map object:
- * BeanType beanType = BeanType.of(Person.class);
- * PropertyType property = beanType.getProperty("name");
- * // Introspect a map:
- * MapType mapType = MapType.of(Map.class);
- * Type keyType = mapType.keyType();
- * }</pre>
+ * Handler implementations are in the handlers subpackage.
  *
  * @author sunqian
  */
 package space.sunqian.fj.object.bean;
+
+import java.lang.reflect.Type;

@@ -2,28 +2,17 @@
  * Provides object conversion and property copying.
  * <p>
  * {@link ObjectConverter} converts an object from one type to another using a chain of
- * {@link ObjectConverter.Handler} instances. {@link ObjectCopier} copies matching properties between beans and maps
- * using a chain of {@link ObjectCopier.Handler} instances. {@link ConvertOption} defines the options shared by
- * conversion and copying, and {@link ConvertKit} provides utility methods for them.
+ * {@link ObjectConverter.Handler}s. {@link ObjectCopier} copies matching properties between beans and maps using a
+ * chain of {@link ObjectCopier.Handler}s. Both accept options defined by {@link ConvertOption}; {@link ConvertKit}
+ * provides small helpers for conversion options and annotation details.
  * <p>
- * The package contains:
- * <ul>
- *     <li>conversion: {@link ObjectConverter};</li>
- *     <li>copying: {@link ObjectCopier};</li>
- *     <li>options and utilities: {@link ConvertOption} and {@link ConvertKit};</li>
- *     <li>runtime support: {@link ObjectConvertException}, {@link UnsupportedObjectConvertException} and
- *     {@link ObjectCopyException}.</li>
- * </ul>
- * Handler implementations are defined in the handlers subpackage, including
+ * Failures are reported as {@link ObjectConvertException}, {@link UnsupportedObjectConvertException} or
+ * {@link ObjectCopyException}. Handler implementations are in the handlers subpackage:
  * {@link AssignableConvertHandler}, {@link CommonConvertHandler} and {@link CommonCopierHandler}.
  *
- * <h2>Converting and copying objects</h2>
+ * <h2>Converting an object</h2>
  * <pre>{@code
- * ObjectConverter converter = ObjectConverter.defaultConverter();
- * TargetType target = converter.convert(source, TargetType.class);
- *
- * ObjectCopier copier = ObjectCopier.defaultCopier();
- * copier.copyProperties(source, srcType, target, dstType);
+ * String text = ObjectConverter.defaultConverter().convert(123, String.class);
  * }</pre>
  *
  * @author sunqian

@@ -1,25 +1,18 @@
 /**
  * Provides object creation and building abstractions.
  * <p>
- * {@link BuilderManager} manages a list of {@link BuilderManager.Handler} instances and returns a
- * {@link BuilderOperator} for a target type. A {@link BuilderOperator} creates a builder and builds the final target
- * object from it. {@link BuilderOperator#of(Type)} uses {@link BuilderManager#defaultManager()}.
+ * {@link BuilderManager} selects a {@link BuilderOperator} from its handlers, and {@link BuilderOperator} creates a
+ * builder and builds the final target object from it. {@link BuilderOperator#of(Type)} uses the default manager, and
+ * {@link ObjectBuilderException} reports creation and building failures.
  * <p>
- * The package contains:
- * <ul>
- *     <li>building abstraction: {@link BuilderOperator};</li>
- *     <li>manager abstraction: {@link BuilderManager};</li>
- *     <li>runtime support: {@link ObjectBuilderException}.</li>
- * </ul>
- * Handler implementations are defined in the handlers subpackage, including the default
- * {@link CommonBuilderHandler}.
+ * The default handler is {@link CommonBuilderHandler}; other handler implementations are in the handlers subpackage.
  *
- * <h2>Creating and building objects</h2>
+ * <h2>Creating and building an object</h2>
  * <pre>{@code
- * BuilderOperator operator = BuilderOperator.of(Foo.class);
- * Object builder = operator.createBuilder();
- * // configure the builder with setters or builder methods
- * Foo target = (Foo) operator.buildTarget(builder);
+ * BuilderOperator operator = BuilderOperator.of(StringBuilder.class);
+ * StringBuilder builder = (StringBuilder) operator.createBuilder();
+ * builder.append("value");
+ * StringBuilder target = (StringBuilder) operator.buildTarget(builder);
  * }</pre>
  *
  * @author sunqian
