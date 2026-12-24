@@ -1,5 +1,6 @@
 package space.sunqian.fj.object.annotation;
 
+import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.base.number.NumberFormatter;
@@ -13,6 +14,7 @@ import java.util.Locale;
  *
  * @author sunqian
  */
+@Immutable
 public final class NumberPatternDetail implements AnnotationDetail<NumberPattern> {
 
     private final @Nonnull NumberPattern pattern;

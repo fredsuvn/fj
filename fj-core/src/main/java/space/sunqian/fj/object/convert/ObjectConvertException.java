@@ -13,6 +13,8 @@ import java.lang.reflect.Type;
  */
 public class ObjectConvertException extends ObjectException {
 
+    private static final long serialVersionUID = 1L;
+
     private static String toMessage(@Nonnull Type sourceType, @Nonnull Type targetType) {
         return "Conversion failed: " + sourceType.getTypeName() + " to " + targetType.getTypeName() + ".";
     }

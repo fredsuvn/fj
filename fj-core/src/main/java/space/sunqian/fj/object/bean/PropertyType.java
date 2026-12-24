@@ -83,54 +83,6 @@ public interface PropertyType extends PropertyTypeBase {
     @Immutable
     AnnotationGroup annotations();
 
-    // /**
-    //  * Finds and returns the annotation of the specified type on getter method, setter method or backing field of
-    //  * this property, the searching order is that order. If the annotation is not found, {@code null} will be
-    //  * returned.
-    //  *
-    //  * @param annotationType the specified annotation type
-    //  * @return the annotation of the specified type on this property, or {@code null} if not found
-    //  */
-    // <T extends Annotation> @Nullable T getAnnotation(@Nonnull Class<T> annotationType);
-    //{
-    // Method getterMethod = getterMethod();
-    // if (getterMethod != null) {
-    //     T annotation = getterMethod.getAnnotation(annotationType);
-    //     if (annotation != null) {
-    //         return annotation;
-    //     }
-    // }
-    // Method setterMethod = setterMethod();
-    // if (setterMethod != null) {
-    //     T annotation = setterMethod.getAnnotation(annotationType);
-    //     if (annotation != null) {
-    //         return annotation;
-    //     }
-    // }
-    // Field field = field();
-    // if (field != null) {
-    //     return field.getAnnotation(annotationType);
-    // }
-
-    // for (Annotation annotation : getterAnnotations()) {
-    //     if (Objects.equals(annotation.annotationType(), annotationType)) {
-    //         return Fs.as(annotation);
-    //     }
-    // }
-    // for (Annotation annotation : setterAnnotations()) {
-    //     if (Objects.equals(annotation.annotationType(), annotationType)) {
-    //         return Fs.as(annotation);
-    //     }
-    // }
-    // for (Annotation annotation : fieldAnnotations()) {
-    //     if (Objects.equals(annotation.annotationType(), annotationType)) {
-    //         return Fs.as(annotation);
-    //     }
-    // }
-    //
-    // return null;
-    // }
-
     /**
      * Returns the property value of the specified instance.
      *

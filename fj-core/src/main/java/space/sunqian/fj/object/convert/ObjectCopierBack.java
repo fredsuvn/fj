@@ -1,8 +1,10 @@
 package space.sunqian.fj.object.convert;
 
+import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.base.lang.OptionKit;
@@ -20,9 +22,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
+@ThreadSafe
+final class ObjectCopierBack implements ObjectCopier, ObjectCopier.Handler {
 
-    static final @Nonnull ObjectCopier DEFAULT = new ObjectCopierImpl(
+    static final @Nonnull ObjectCopier DEFAULT = new ObjectCopierBack(
         ArrayKit.list(CommonCopierHandler.getInstance()),
         Collections.emptyList()
     );
@@ -31,7 +34,7 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
     private final @Nonnull List<@Nonnull Option<?, ?>> defaultOptions;
     private final @Nonnull Option<?, ?> @Nonnull [] defaultOptionsArray;
 
-    ObjectCopierImpl(
+    ObjectCopierBack(
         @Nonnull @RetainedParam List<@Nonnull Handler> handlers,
         @Nonnull @RetainedParam List<@Nonnull Option<?, ?>> defaultOptions
     ) {
@@ -110,24 +113,17 @@ final class ObjectCopierImpl implements ObjectCopier, ObjectCopier.Handler {
             if (ConvertOption.isStrictSourceTypeMode(options)) {
                 throw e;
             }
-            /*
-            this never happen:
-              Type objType = object.getClass();
-              if (Objects.equals(objType, type)) {
-                  throw e;
-              }
-             */
             return MapType.of(object.getClass());
         }
     }
 
     @Override
-    public @Nonnull List<@Nonnull Handler> handlers() {
+    public @Nonnull @Immutable List<@Nonnull Handler> handlers() {
         return handlers;
     }
 
     @Override
-    public @Nonnull List<@Nonnull Option<?, ?>> defaultOptions() {
+    public @Nonnull @Immutable List<@Nonnull Option<?, ?>> defaultOptions() {
         return defaultOptions;
     }
 

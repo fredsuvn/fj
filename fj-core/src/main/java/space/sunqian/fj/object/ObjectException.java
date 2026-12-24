@@ -10,6 +10,8 @@ import space.sunqian.fj.base.exception.FjRuntimeException;
  */
 public class ObjectException extends FjRuntimeException {
 
+    private static final long serialVersionUID = 1L;
+
     /**
      * Empty constructor.
      */

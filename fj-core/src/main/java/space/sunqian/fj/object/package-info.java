@@ -1,16 +1,21 @@
 /**
- * This package provides basic object related supports:
+ * Provides object utilities and the object processing subpackages.
+ * <p>
+ * The package contains:
  * <ul>
- *     <li>{@link ObjectKit}: The utilities for objects;</li>
- *     <li>{@link ObjectException}: Base exception for object related errors;</li>
+ *     <li>object utilities: {@link ObjectKit};</li>
+ *     <li>object exception base: {@link ObjectException}.</li>
  * </ul>
- * And its subpackages provide specific object related supports:
+ * The subpackages provide:
  * <ul>
- *     <li>{@link space.sunqian.fj.object.annotation}: Provides annotations for object related operations;</li>
- *     <li>{@link space.sunqian.fj.object.bean}: Provides meta info for data objects;</li>
- *     <li>{@link space.sunqian.fj.object.builder}: Defines steps for creating and building objects;</li>
- *     <li>{@link space.sunqian.fj.object.convert}: Converts and copies objects and properties;</li>
- *     <li>{@link space.sunqian.fj.object.pool}: Provides pool interfaces for objects;</li>
+ *     <li>{@link space.sunqian.fj.object.annotation}: annotation groups and annotation details used by object
+ *     conversion and copying;</li>
+ *     <li>{@link space.sunqian.fj.object.bean}: meta information for JavaBeans and maps;</li>
+ *     <li>{@link space.sunqian.fj.object.builder}: object creation and building operators;</li>
+ *     <li>{@link space.sunqian.fj.object.convert}: object conversion and property copying;</li>
+ *     <li>{@link space.sunqian.fj.object.pool}: simple object pools.</li>
  * </ul>
+ *
+ * @author sunqian
  */
 package space.sunqian.fj.object;

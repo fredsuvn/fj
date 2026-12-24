@@ -3,6 +3,7 @@ package space.sunqian.fj.object.builder;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.cache.CacheFunction;
@@ -39,6 +40,7 @@ final class BuilderBack {
         return null;
     }
 
+    @ThreadSafe
     private static final class BuilderManagerImpl implements BuilderManager, BuilderManager.Handler {
 
         private static final @Nonnull SimpleCache<@Nonnull Type, @Nullable BuilderOperator> DEFAULT_CACHE =

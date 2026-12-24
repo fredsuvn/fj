@@ -16,6 +16,8 @@ import java.util.List;
  * This interface represents the manager of {@link BuilderOperator}.
  * <p>
  * The default {@link BuilderManager} is {@link BuilderManager#defaultManager()}.
+ * <p>
+ * The handlers and cache function supplied to a manager must be safe for concurrent use.
  *
  * @author sunqian
  */

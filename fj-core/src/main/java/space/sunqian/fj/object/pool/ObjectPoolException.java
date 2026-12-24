@@ -10,6 +10,8 @@ import space.sunqian.fj.object.ObjectException;
  */
 public class ObjectPoolException extends ObjectException {
 
+    private static final long serialVersionUID = 1L;
+
     /**
      * Empty constructor.
      */

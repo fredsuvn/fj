@@ -47,26 +47,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class CopierTest {
 
     @Test
-    public void testCopyProperties() {
-        testCopyProperties(ObjectCopier.defaultCopier());
-        testEmptyHandler();
-        testIncludeClass();
-        testDefaultMethod();
-    }
-
-    @Test
-    public void testAsHandler() {
-        testContinueHandler();
-        testEmpty();
-    }
-
-    @Test
-    public void testPropertyNameMapper() {
-        testNameMapperMapTo();
-        testNameMapperObjectTo();
-    }
-
-    @Test
     public void testDefaultOptions() {
         ObjectCopier copier = ObjectCopier.defaultCopier();
         ObjectCopier copierOps = copier.withDefaultOptions(ConvertOption.ignoreNull(true));
@@ -151,23 +131,8 @@ public class CopierTest {
         assertThrows(ObjectCopyException.class, () -> {throw new ObjectCopyException(new RuntimeException());});
     }
 
-    private void testCopyProperties(ObjectCopier objectCopier) {
-        Type typeA = new TypeRef<Map<String, String>>() {}.type();
-        Type typeB = new TypeRef<Map<String, Integer>>() {}.type();
-
-        ObjectCopier.Handler noCopyHandler = createNoCopyHandler();
-        ObjectCopier.Handler keyPlusHandler = createKeyPlusHandler();
-        ObjectCopier.Handler valueChangeHandler = createValueChangeHandler();
-        ObjectCopier.Handler errorHandler = createErrorHandler();
-
-        testMapToMap(objectCopier, typeA, typeB, noCopyHandler, keyPlusHandler, valueChangeHandler, errorHandler);
-        testMapToObject(objectCopier, typeA, noCopyHandler, keyPlusHandler, valueChangeHandler, errorHandler);
-        testObjectToMap(objectCopier, typeA, typeB, noCopyHandler, keyPlusHandler, valueChangeHandler, errorHandler);
-        testObjectToObject(objectCopier, noCopyHandler, keyPlusHandler, valueChangeHandler, errorHandler);
-        testToRawMap(objectCopier);
-    }
-
-    private void testEmptyHandler() {
+    @Test
+    public void testEmptyHandler() {
         ObjectCopier copier = ObjectCopier.newCopier();
         Map<String, String> mapA = MapKit.toMap("first", "1", "second", "2", "third", "3");
         ClsA clsA = new ClsA("1", "2", "3");
@@ -184,7 +149,8 @@ public class CopierTest {
         assertEquals(new ClsA(), cls);
     }
 
-    private void testIncludeClass() {
+    @Test
+    public void testIncludeClass() {
         ObjectCopier copier = ObjectCopier.defaultCopier();
         ClsA clsA = new ClsA("1", "2", "3");
         Map<String, String> map = new HashMap<>();
@@ -198,7 +164,8 @@ public class CopierTest {
         assertEquals(new ClsB(1, 2, 3), clsB);
     }
 
-    private void testDefaultMethod() {
+    @Test
+    public void testDefaultMethod() {
         ClsA a = new ClsA("1", "2", "3");
         ClsB b1 = new ClsB();
         ObjectCopier.defaultCopier().copyProperties(a, b1);
@@ -209,14 +176,38 @@ public class CopierTest {
         assertEquals(new ClsB(1, 2, 3), b2);
     }
 
-    private void testContinueHandler() {
+    @Test
+    public void testContinueHandler() {
         ObjectCopier.Handler continueHandler = createContinueHandler();
         ObjectCopier copier = ObjectCopier.defaultCopier().withFirstHandler(continueHandler);
-        testCopyProperties(copier);
-        testCopyProperties(ObjectCopier.newCopier(copier.asHandler()));
+        verifyContinueHandler(copier);
+        verifyContinueHandler(ObjectCopier.newCopier(copier.asHandler()));
     }
 
-    private void testEmpty() {
+    private void verifyContinueHandler(ObjectCopier objectCopier) {
+        Type typeA = new TypeRef<Map<String, String>>() {}.type();
+        Type typeB = new TypeRef<Map<String, Integer>>() {}.type();
+        Map<String, String> mapA = MapKit.toMap("first", "1", "second", "2", "third", "3");
+        Map<String, Integer> mapB = new HashMap<>();
+        objectCopier.copyProperties(mapA, typeA, mapB, typeB);
+        assertEquals(MapKit.toMap("first", 1, "second", 2, "third", 3), mapB);
+
+        ClsB clsB = new ClsB();
+        objectCopier.copyProperties(mapA, typeA, clsB, ClsB.class);
+        assertEquals(new ClsB(1, 2, 3), clsB);
+
+        ClsA clsA = new ClsA("1", "2", "3");
+        Map<String, Integer> mapC = new HashMap<>();
+        objectCopier.copyProperties(clsA, ClsA.class, mapC, typeB);
+        assertEquals(MapKit.toMap("first", 1, "second", 2, "third", 3), mapC);
+
+        ClsB clsB2 = new ClsB();
+        objectCopier.copyProperties(clsA, ClsA.class, clsB2, ClsB.class);
+        assertEquals(new ClsB(1, 2, 3), clsB2);
+    }
+
+    @Test
+    public void testEmpty() {
         ObjectCopier copier = ObjectCopier.newCopier();
         ObjectCopier copier2 = ObjectCopier.newCopier(copier.asHandler());
         Map<String, Integer> srcMap = MapKit.toMap("first", 1, "second", 2, "third", 3);
@@ -241,7 +232,8 @@ public class CopierTest {
         assertNull(dstCls.getThird());
     }
 
-    private void testNameMapperMapTo() {
+    @Test
+    public void testNameMapperMapTo() {
         Map<String, String> map1 = MapKit.toMap("1", "1", "2", "2");
         Map<String, String> map2 = new HashMap<>();
         ObjectCopier.defaultCopier().copyProperties(map1, map2, ConvertOption.nameMapper(name -> name + "1"));
@@ -263,7 +255,8 @@ public class CopierTest {
         assertEquals(new ClsA3(), cls8);
     }
 
-    private void testNameMapperObjectTo() {
+    @Test
+    public void testNameMapperObjectTo() {
         ClsA cls1 = new ClsA("1", "2", "3");
         Map<String, String> map2 = new HashMap<>();
         ObjectCopier.defaultCopier().copyProperties(cls1, map2, ConvertOption.nameMapper(name -> name + "1"));
@@ -274,9 +267,13 @@ public class CopierTest {
         assertEquals(new ClsA3("1", "2", "3"), cls3);
     }
 
-    private void testMapToMap(ObjectCopier objectCopier, Type typeA, Type typeB,
-                              ObjectCopier.Handler noCopyHandler, ObjectCopier.Handler keyPlusHandler,
-                              ObjectCopier.Handler valueChangeHandler, ObjectCopier.Handler errorHandler) {
+    @Test
+    public void testMapToMap() {
+        ObjectCopier objectCopier = ObjectCopier.defaultCopier();
+        Type typeA = new TypeRef<Map<String, String>>() {}.type();
+        Type typeB = new TypeRef<Map<String, Integer>>() {}.type();
+        ObjectCopier.Handler noCopyHandler = createNoCopyHandler();
+        ObjectCopier.Handler keyPlusHandler = createKeyPlusHandler();
         Map<String, String> mapA = MapKit.toMap("first", "1", "second", "2", "third", "3");
         Map<String, Integer> mapB = new HashMap<>();
         objectCopier.copyProperties(mapA, typeA, mapB, typeB);
@@ -289,11 +286,13 @@ public class CopierTest {
         objectCopier.withFirstHandler(keyPlusHandler).copyProperties(mapA, typeA, mapA2, typeA);
         assertEquals(MapKit.toMap("first2", "1", "second2", "2", "third2", "3"), mapA2);
 
-        testMapToMapIgnore(objectCopier, typeA, valueChangeHandler);
-        testMapToMapErrors(objectCopier, typeA, errorHandler);
     }
 
-    private void testMapToMapIgnore(ObjectCopier objectCopier, Type typeA, ObjectCopier.Handler valueChangeHandler) {
+    @Test
+    public void testMapToMapIgnore() {
+        ObjectCopier objectCopier = ObjectCopier.defaultCopier();
+        Type typeA = new TypeRef<Map<String, String>>() {}.type();
+        ObjectCopier.Handler valueChangeHandler = createValueChangeHandler();
         Map<String, String> nullFrom = MapKit.toMap("first", "1", "second", null, "third", "3");
         Map<String, String> nullTo = new HashMap<>();
 
@@ -305,11 +304,17 @@ public class CopierTest {
         assertEquals(MapKit.toMap("second", null, "third", "3"), nullTo);
 
         nullTo.clear();
-        objectCopier.withFirstHandler(valueChangeHandler).copyProperties(nullFrom, typeA, nullTo, typeA, ConvertOption.ignoreNull(true));
+        objectCopier.withFirstHandler(valueChangeHandler).copyProperties(
+            nullFrom, typeA, nullTo, typeA, ConvertOption.ignoreNull(true)
+        );
         assertEquals(MapKit.toMap("first", "1", "second", "2", "third", "1"), nullTo);
     }
 
-    private void testMapToMapErrors(ObjectCopier objectCopier, Type typeA, ObjectCopier.Handler errorHandler) {
+    @Test
+    public void testMapToMapErrors() {
+        ObjectCopier objectCopier = ObjectCopier.defaultCopier();
+        Type typeA = new TypeRef<Map<String, String>>() {}.type();
+        ObjectCopier.Handler errorHandler = createErrorHandler();
         Map<String, String> mapA2 = new HashMap<>();
         ObjectConvertException oce1 = assertThrows(ObjectConvertException.class, () ->
             objectCopier.copyProperties(new ThrowingMap<>(), typeA, mapA2, typeA));
@@ -321,17 +326,24 @@ public class CopierTest {
         assertTrue(oce2.getCause() instanceof UnreachableCodeException);
     }
 
-    private void testMapToObject(ObjectCopier objectCopier, Type typeA,
-                                 ObjectCopier.Handler noCopyHandler, ObjectCopier.Handler keyPlusHandler,
-                                 ObjectCopier.Handler valueChangeHandler, ObjectCopier.Handler errorHandler) {
+    @Test
+    public void testMapToObject() {
+        ObjectCopier objectCopier = ObjectCopier.defaultCopier();
+        Type typeA = new TypeRef<Map<String, String>>() {}.type();
+        ObjectCopier.Handler noCopyHandler = createNoCopyHandler();
+        ObjectCopier.Handler keyPlusHandler = createKeyPlusHandler();
         Map<String, String> mapA = MapKit.toMap("first", "1", "second", "2", "third", "3");
         ClsB clsB = new ClsB();
-        objectCopier.copyProperties(mapA, typeA, clsB, ClsB.class, ConvertOption.beanIntrospector(BeanIntrospector.defaultIntrospector()));
+        objectCopier.copyProperties(
+            mapA, typeA, clsB, ClsB.class,
+            ConvertOption.beanIntrospector(BeanIntrospector.defaultIntrospector())
+        );
         assertEquals(new ClsB(1, 2, 3), clsB);
 
         ClsA2 clsA2 = new ClsA2();
         objectCopier.withFirstHandler(noCopyHandler).copyProperties(mapA, typeA, clsA2, ClsA2.class);
-        assertTrue(clsA2.getFirst2() == null && clsA2.getSecond2() == null);
+        assertNull(clsA2.getFirst2());
+        assertNull(clsA2.getSecond2());
 
         objectCopier.withFirstHandler(keyPlusHandler).copyProperties(mapA, typeA, clsA2, ClsA2.class);
         assertEquals(new ClsA2("1", null), clsA2);
@@ -340,11 +352,13 @@ public class CopierTest {
         objectCopier.copyProperties(mapA, typeA, clsA12, ClsA1.class);
         assertEquals(new ClsA1("1", null), clsA12);
 
-        testMapToObjectIgnore(objectCopier, typeA, valueChangeHandler);
-        testMapToObjectErrors(objectCopier, typeA, errorHandler, clsA2);
     }
 
-    private void testMapToObjectIgnore(ObjectCopier objectCopier, Type typeA, ObjectCopier.Handler valueChangeHandler) {
+    @Test
+    public void testMapToObjectIgnore() {
+        ObjectCopier objectCopier = ObjectCopier.defaultCopier();
+        Type typeA = new TypeRef<Map<String, String>>() {}.type();
+        ObjectCopier.Handler valueChangeHandler = createValueChangeHandler();
         Map<String, String> nullFrom = MapKit.toMap("first", "1", "second", null, "third", "3");
         ClsA nullTo = new ClsA();
 
@@ -356,23 +370,36 @@ public class CopierTest {
         assertEquals(new ClsA(null, null, "3"), nullTo);
 
         nullTo.clear();
-        objectCopier.withFirstHandler(valueChangeHandler).copyProperties(nullFrom, typeA, nullTo, ClsA.class, ConvertOption.ignoreNull(true));
+        objectCopier.withFirstHandler(valueChangeHandler).copyProperties(
+            nullFrom, typeA, nullTo, ClsA.class, ConvertOption.ignoreNull(true)
+        );
         assertEquals(new ClsA("1", "2", "1"), nullTo);
     }
 
-    private void testMapToObjectErrors(ObjectCopier objectCopier, Type typeA, ObjectCopier.Handler errorHandler, ClsA2 clsA2) {
+    @Test
+    public void testMapToObjectErrors() {
+        ObjectCopier objectCopier = ObjectCopier.defaultCopier();
+        Type typeA = new TypeRef<Map<String, String>>() {}.type();
+        ObjectCopier.Handler errorHandler = createErrorHandler();
+        ClsA2 clsA2 = new ClsA2();
         ObjectConvertException oce1 = assertThrows(ObjectConvertException.class, () ->
             objectCopier.copyProperties(new ThrowingMap<>(), typeA, clsA2, ClsA2.class));
         assertTrue(oce1.getCause() instanceof UnsupportedOperationException);
 
         ObjectConvertException oce2 = assertThrows(ObjectConvertException.class, () ->
-            objectCopier.withFirstHandler(errorHandler).copyProperties(MapKit.toMap("first", "1"), typeA, clsA2, ClsA2.class));
+            objectCopier.withFirstHandler(errorHandler).copyProperties(
+                MapKit.toMap("first", "1"), typeA, clsA2, ClsA2.class
+            ));
         assertTrue(oce2.getCause() instanceof UnreachableCodeException);
     }
 
-    private void testObjectToMap(ObjectCopier objectCopier, Type typeA, Type typeB,
-                                 ObjectCopier.Handler noCopyHandler, ObjectCopier.Handler keyPlusHandler,
-                                 ObjectCopier.Handler valueChangeHandler, ObjectCopier.Handler errorHandler) {
+    @Test
+    public void testObjectToMap() {
+        ObjectCopier objectCopier = ObjectCopier.defaultCopier();
+        Type typeA = new TypeRef<Map<String, String>>() {}.type();
+        Type typeB = new TypeRef<Map<String, Integer>>() {}.type();
+        ObjectCopier.Handler noCopyHandler = createNoCopyHandler();
+        ObjectCopier.Handler keyPlusHandler = createKeyPlusHandler();
         ClsA clsA = new ClsA("1", "2", "3");
         Map<String, Integer> mapB = new HashMap<>();
         objectCopier.copyProperties(clsA, ClsA.class, mapB, typeB);
@@ -385,11 +412,13 @@ public class CopierTest {
         objectCopier.withFirstHandler(keyPlusHandler).copyProperties(clsA, ClsA.class, mapA2, typeA);
         assertEquals(MapKit.toMap("first2", "1", "second2", "2", "third2", "3"), mapA2);
 
-        testObjectToMapIgnore(objectCopier, typeA, valueChangeHandler);
-        testObjectToMapErrors(objectCopier, typeA, errorHandler, mapA2);
     }
 
-    private void testObjectToMapIgnore(ObjectCopier objectCopier, Type typeA, ObjectCopier.Handler valueChangeHandler) {
+    @Test
+    public void testObjectToMapIgnore() {
+        ObjectCopier objectCopier = ObjectCopier.defaultCopier();
+        Type typeA = new TypeRef<Map<String, String>>() {}.type();
+        ObjectCopier.Handler valueChangeHandler = createValueChangeHandler();
         ClsA nullFrom = new ClsA("1", null, "3");
         Map<String, String> nullTo = new HashMap<>();
 
@@ -401,23 +430,34 @@ public class CopierTest {
         assertEquals(MapKit.toMap("second", null, "third", "3"), nullTo);
 
         nullTo.clear();
-        objectCopier.withFirstHandler(valueChangeHandler).copyProperties(nullFrom, ClsA.class, nullTo, typeA, ConvertOption.ignoreNull(true));
+        objectCopier.withFirstHandler(valueChangeHandler).copyProperties(
+            nullFrom, ClsA.class, nullTo, typeA, ConvertOption.ignoreNull(true)
+        );
         assertEquals(MapKit.toMap("first", "1", "second", "2", "third", "1"), nullTo);
     }
 
-    private void testObjectToMapErrors(ObjectCopier objectCopier, Type typeA, ObjectCopier.Handler errorHandler, Map<String, String> mapA2) {
+    @Test
+    public void testObjectToMapErrors() {
+        ObjectCopier objectCopier = ObjectCopier.defaultCopier();
+        Type typeA = new TypeRef<Map<String, String>>() {}.type();
+        ObjectCopier.Handler errorHandler = createErrorHandler();
+        Map<String, String> mapA2 = new HashMap<>();
         ObjectConvertException oce1 = assertThrows(ObjectConvertException.class, () ->
             objectCopier.copyProperties(new ClsA("1", "2", "3"), ClsA.class, new ThrowingMap<>(), typeA));
         assertTrue(oce1.getCause() instanceof UnsupportedOperationException);
 
         ObjectConvertException oce2 = assertThrows(ObjectConvertException.class, () ->
-            objectCopier.withFirstHandler(errorHandler).copyProperties(new ClsA("1", "2", "3"), ClsA.class, mapA2, typeA));
+            objectCopier.withFirstHandler(errorHandler).copyProperties(
+                new ClsA("1", "2", "3"), ClsA.class, mapA2, typeA
+            ));
         assertTrue(oce2.getCause() instanceof UnreachableCodeException);
     }
 
-    private void testObjectToObject(ObjectCopier objectCopier,
-                                    ObjectCopier.Handler noCopyHandler, ObjectCopier.Handler keyPlusHandler,
-                                    ObjectCopier.Handler valueChangeHandler, ObjectCopier.Handler errorHandler) {
+    @Test
+    public void testObjectToObject() {
+        ObjectCopier objectCopier = ObjectCopier.defaultCopier();
+        ObjectCopier.Handler noCopyHandler = createNoCopyHandler();
+        ObjectCopier.Handler keyPlusHandler = createKeyPlusHandler();
         ClsA clsA = new ClsA("1", "2", "3");
         ClsB clsB = new ClsB();
         objectCopier.copyProperties(clsA, ClsA.class, clsB, ClsB.class);
@@ -425,7 +465,8 @@ public class CopierTest {
 
         ClsA2 clsA2 = new ClsA2();
         objectCopier.withFirstHandler(noCopyHandler).copyProperties(clsA, ClsA.class, clsA2, ClsA2.class);
-        assertTrue(clsA2.getFirst2() == null && clsA2.getSecond2() == null);
+        assertNull(clsA2.getFirst2());
+        assertNull(clsA2.getSecond2());
 
         objectCopier.withFirstHandler(keyPlusHandler).copyProperties(clsA, ClsA.class, clsA2, ClsA2.class);
         assertEquals(new ClsA2("1", null), clsA2);
@@ -434,11 +475,12 @@ public class CopierTest {
         objectCopier.copyProperties(clsA, ClsA.class, clsA12, ClsA1.class);
         assertEquals(new ClsA1("1", null), clsA12);
 
-        testObjectToObjectIgnore(objectCopier, valueChangeHandler);
-        testObjectToObjectErrors(objectCopier, errorHandler, clsA2);
     }
 
-    private void testObjectToObjectIgnore(ObjectCopier objectCopier, ObjectCopier.Handler valueChangeHandler) {
+    @Test
+    public void testObjectToObjectIgnore() {
+        ObjectCopier objectCopier = ObjectCopier.defaultCopier();
+        ObjectCopier.Handler valueChangeHandler = createValueChangeHandler();
         ClsA nullFrom = new ClsA("1", null, "3");
         ClsA nullTo = new ClsA();
 
@@ -450,17 +492,27 @@ public class CopierTest {
         assertEquals(new ClsA(null, null, "3"), nullTo);
 
         nullTo.clear();
-        objectCopier.withFirstHandler(valueChangeHandler).copyProperties(nullFrom, ClsA.class, nullTo, ClsA.class, ConvertOption.ignoreNull(true));
+        objectCopier.withFirstHandler(valueChangeHandler).copyProperties(
+            nullFrom, ClsA.class, nullTo, ClsA.class, ConvertOption.ignoreNull(true)
+        );
         assertEquals(new ClsA("1", "2", "1"), nullTo);
     }
 
-    private void testObjectToObjectErrors(ObjectCopier objectCopier, ObjectCopier.Handler errorHandler, ClsA2 clsA2) {
+    @Test
+    public void testObjectToObjectErrors() {
+        ObjectCopier objectCopier = ObjectCopier.defaultCopier();
+        ObjectCopier.Handler errorHandler = createErrorHandler();
+        ClsA2 clsA2 = new ClsA2();
         ObjectConvertException oce2 = assertThrows(ObjectConvertException.class, () ->
-            objectCopier.withFirstHandler(errorHandler).copyProperties(new ClsA("1", "2", "3"), ClsA.class, clsA2, ClsA2.class));
+            objectCopier.withFirstHandler(errorHandler).copyProperties(
+                new ClsA("1", "2", "3"), ClsA.class, clsA2, ClsA2.class
+            ));
         assertTrue(oce2.getCause() instanceof UnreachableCodeException);
     }
 
-    private void testToRawMap(ObjectCopier objectCopier) {
+    @Test
+    public void testToRawMap() {
+        ObjectCopier objectCopier = ObjectCopier.defaultCopier();
         ClsB clsB = new ClsB(1, 2, 3);
         Map map = new HashMap();
         objectCopier.copyProperties(clsB, map);
@@ -470,22 +522,58 @@ public class CopierTest {
     private ObjectCopier.Handler createNoCopyHandler() {
         return new ObjectCopier.Handler() {
             @Override
-            public boolean copyProperty(@Nonnull Object srcKey, Object srcValue, @Nonnull Map<Object, Object> src, @Nonnull MapType srcMeta, @Nonnull Map<Object, Object> dst, @Nonnull MapType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull Object srcKey,
+                Object srcValue,
+                @Nonnull Map<Object, Object> src,
+                @Nonnull MapType srcMeta,
+                @Nonnull Map<Object, Object> dst,
+                @Nonnull MapType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 return false;
             }
 
             @Override
-            public boolean copyProperty(@Nonnull Object srcKey, Object srcValue, @Nonnull Map<Object, Object> src, @Nonnull MapType srcMeta, @Nonnull Object dst, @Nonnull BeanType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull Object srcKey,
+                Object srcValue,
+                @Nonnull Map<Object, Object> src,
+                @Nonnull MapType srcMeta,
+                @Nonnull Object dst,
+                @Nonnull BeanType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 return false;
             }
 
             @Override
-            public boolean copyProperty(@Nonnull String srcPropertyName, @Nonnull PropertyType srcProperty, @Nonnull Object src, @Nonnull BeanType srcMeta, @Nonnull Map<Object, Object> dst, @Nonnull MapType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull String srcPropertyName,
+                @Nonnull PropertyType srcProperty,
+                @Nonnull Object src,
+                @Nonnull BeanType srcMeta,
+                @Nonnull Map<Object, Object> dst,
+                @Nonnull MapType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 return false;
             }
 
             @Override
-            public boolean copyProperty(@Nonnull String srcPropertyName, @Nonnull PropertyType srcProperty, @Nonnull Object src, @Nonnull BeanType srcMeta, @Nonnull Object dst, @Nonnull BeanType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull String srcPropertyName,
+                @Nonnull PropertyType srcProperty,
+                @Nonnull Object src,
+                @Nonnull BeanType srcMeta,
+                @Nonnull Object dst,
+                @Nonnull BeanType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 return false;
             }
         };
@@ -494,29 +582,69 @@ public class CopierTest {
     private ObjectCopier.Handler createKeyPlusHandler() {
         class Key2Handler extends CommonCopierHandler {
             @Override
-            public boolean copyProperty(@Nonnull Object srcKey, Object srcValue, @Nonnull Map<Object, Object> src, @Nonnull MapType srcMeta, @Nonnull Map<Object, Object> dst, @Nonnull MapType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull Object srcKey,
+                Object srcValue,
+                @Nonnull Map<Object, Object> src,
+                @Nonnull MapType srcMeta,
+                @Nonnull Map<Object, Object> dst,
+                @Nonnull MapType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 return super.copyProperty((srcKey + "2"), srcValue, src, srcMeta, dst, dstMeta, converter, options);
             }
 
             @Override
-            public boolean copyProperty(@Nonnull Object srcKey, Object srcValue, @Nonnull Map<Object, Object> src, @Nonnull MapType srcMeta, @Nonnull Object dst, @Nonnull BeanType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull Object srcKey,
+                Object srcValue,
+                @Nonnull Map<Object, Object> src,
+                @Nonnull MapType srcMeta,
+                @Nonnull Object dst,
+                @Nonnull BeanType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 return super.copyProperty((srcKey + "2"), srcValue, src, srcMeta, dst, dstMeta, converter, options);
             }
 
             @Override
-            public boolean copyProperty(@Nonnull String srcPropertyName, @Nonnull PropertyType srcProperty, @Nonnull Object src, @Nonnull BeanType srcMeta, @Nonnull Map<Object, Object> dst, @Nonnull MapType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull String srcPropertyName,
+                @Nonnull PropertyType srcProperty,
+                @Nonnull Object src,
+                @Nonnull BeanType srcMeta,
+                @Nonnull Map<Object, Object> dst,
+                @Nonnull MapType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 if ("class".equals(srcPropertyName) || !srcProperty.isReadable()) {
                     return false;
                 }
-                return super.copyProperty(srcPropertyName + "2", srcProperty, src, srcMeta, dst, dstMeta, converter, options);
+                return super.copyProperty(
+                    srcPropertyName + "2", srcProperty, src, srcMeta, dst, dstMeta, converter, options
+                );
             }
 
             @Override
-            public boolean copyProperty(@Nonnull String srcPropertyName, @Nonnull PropertyType srcProperty, @Nonnull Object src, @Nonnull BeanType srcMeta, @Nonnull Object dst, @Nonnull BeanType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull String srcPropertyName,
+                @Nonnull PropertyType srcProperty,
+                @Nonnull Object src,
+                @Nonnull BeanType srcMeta,
+                @Nonnull Object dst,
+                @Nonnull BeanType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 if ("class".equals(srcPropertyName) || !srcProperty.isReadable()) {
                     return false;
                 }
-                return super.copyProperty(srcPropertyName + "2", srcProperty, src, srcMeta, dst, dstMeta, converter, options);
+                return super.copyProperty(
+                    srcPropertyName + "2", srcProperty, src, srcMeta, dst, dstMeta, converter, options
+                );
             }
         }
         return new Key2Handler();
@@ -525,19 +653,46 @@ public class CopierTest {
     private ObjectCopier.Handler createValueChangeHandler() {
         class Value2Handler extends CommonCopierHandler {
             @Override
-            public boolean copyProperty(@Nonnull Object srcKey, Object srcValue, @Nonnull Map<Object, Object> src, @Nonnull MapType srcMeta, @Nonnull Map<Object, Object> dst, @Nonnull MapType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull Object srcKey,
+                Object srcValue,
+                @Nonnull Map<Object, Object> src,
+                @Nonnull MapType srcMeta,
+                @Nonnull Map<Object, Object> dst,
+                @Nonnull MapType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 Object value = "second".equals(srcKey) ? "2" : "1";
                 return super.copyProperty(srcKey, value, src, srcMeta, dst, dstMeta, converter, options);
             }
 
             @Override
-            public boolean copyProperty(@Nonnull Object srcKey, Object srcValue, @Nonnull Map<Object, Object> src, @Nonnull MapType srcMeta, @Nonnull Object dst, @Nonnull BeanType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull Object srcKey,
+                Object srcValue,
+                @Nonnull Map<Object, Object> src,
+                @Nonnull MapType srcMeta,
+                @Nonnull Object dst,
+                @Nonnull BeanType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 Object value = "second".equals(srcKey) ? "2" : "1";
                 return super.copyProperty(srcKey, value, src, srcMeta, dst, dstMeta, converter, options);
             }
 
             @Override
-            public boolean copyProperty(@Nonnull String srcPropertyName, @Nonnull PropertyType srcProperty, @Nonnull Object src, @Nonnull BeanType srcMeta, @Nonnull Map<Object, Object> dst, @Nonnull MapType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull String srcPropertyName,
+                @Nonnull PropertyType srcProperty,
+                @Nonnull Object src,
+                @Nonnull BeanType srcMeta,
+                @Nonnull Map<Object, Object> dst,
+                @Nonnull MapType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 if ("class".equals(srcPropertyName) || !srcProperty.isReadable()) {
                     return false;
                 }
@@ -547,7 +702,16 @@ public class CopierTest {
             }
 
             @Override
-            public boolean copyProperty(@Nonnull String srcPropertyName, @Nonnull PropertyType srcProperty, @Nonnull Object src, @Nonnull BeanType srcMeta, @Nonnull Object dst, @Nonnull BeanType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull String srcPropertyName,
+                @Nonnull PropertyType srcProperty,
+                @Nonnull Object src,
+                @Nonnull BeanType srcMeta,
+                @Nonnull Object dst,
+                @Nonnull BeanType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 if ("class".equals(srcPropertyName) || !srcProperty.isReadable()) {
                     return false;
                 }
@@ -562,22 +726,58 @@ public class CopierTest {
     private ObjectCopier.Handler createErrorHandler() {
         return new ObjectCopier.Handler() {
             @Override
-            public boolean copyProperty(@Nonnull Object srcKey, Object srcValue, @Nonnull Map<Object, Object> src, @Nonnull MapType srcMeta, @Nonnull Map<Object, Object> dst, @Nonnull MapType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull Object srcKey,
+                Object srcValue,
+                @Nonnull Map<Object, Object> src,
+                @Nonnull MapType srcMeta,
+                @Nonnull Map<Object, Object> dst,
+                @Nonnull MapType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 throw new UnreachableCodeException();
             }
 
             @Override
-            public boolean copyProperty(@Nonnull Object srcKey, Object srcValue, @Nonnull Map<Object, Object> src, @Nonnull MapType srcMeta, @Nonnull Object dst, @Nonnull BeanType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull Object srcKey,
+                Object srcValue,
+                @Nonnull Map<Object, Object> src,
+                @Nonnull MapType srcMeta,
+                @Nonnull Object dst,
+                @Nonnull BeanType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 throw new UnreachableCodeException();
             }
 
             @Override
-            public boolean copyProperty(@Nonnull String srcPropertyName, @Nonnull PropertyType srcProperty, @Nonnull Object src, @Nonnull BeanType srcMeta, @Nonnull Map<Object, Object> dst, @Nonnull MapType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull String srcPropertyName,
+                @Nonnull PropertyType srcProperty,
+                @Nonnull Object src,
+                @Nonnull BeanType srcMeta,
+                @Nonnull Map<Object, Object> dst,
+                @Nonnull MapType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 throw new UnreachableCodeException();
             }
 
             @Override
-            public boolean copyProperty(@Nonnull String srcPropertyName, @Nonnull PropertyType srcProperty, @Nonnull Object src, @Nonnull BeanType srcMeta, @Nonnull Object dst, @Nonnull BeanType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull String srcPropertyName,
+                @Nonnull PropertyType srcProperty,
+                @Nonnull Object src,
+                @Nonnull BeanType srcMeta,
+                @Nonnull Object dst,
+                @Nonnull BeanType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 throw new UnreachableCodeException();
             }
         };
@@ -586,22 +786,58 @@ public class CopierTest {
     private ObjectCopier.Handler createContinueHandler() {
         return new ObjectCopier.Handler() {
             @Override
-            public boolean copyProperty(@Nonnull Object srcKey, Object srcValue, @Nonnull Map<Object, Object> src, @Nonnull MapType srcMeta, @Nonnull Map<Object, Object> dst, @Nonnull MapType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull Object srcKey,
+                Object srcValue,
+                @Nonnull Map<Object, Object> src,
+                @Nonnull MapType srcMeta,
+                @Nonnull Map<Object, Object> dst,
+                @Nonnull MapType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 return true;
             }
 
             @Override
-            public boolean copyProperty(@Nonnull Object srcKey, Object srcValue, @Nonnull Map<Object, Object> src, @Nonnull MapType srcMeta, @Nonnull Object dst, @Nonnull BeanType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull Object srcKey,
+                Object srcValue,
+                @Nonnull Map<Object, Object> src,
+                @Nonnull MapType srcMeta,
+                @Nonnull Object dst,
+                @Nonnull BeanType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 return true;
             }
 
             @Override
-            public boolean copyProperty(@Nonnull String srcPropertyName, @Nonnull PropertyType srcProperty, @Nonnull Object src, @Nonnull BeanType srcMeta, @Nonnull Map<Object, Object> dst, @Nonnull MapType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull String srcPropertyName,
+                @Nonnull PropertyType srcProperty,
+                @Nonnull Object src,
+                @Nonnull BeanType srcMeta,
+                @Nonnull Map<Object, Object> dst,
+                @Nonnull MapType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 return true;
             }
 
             @Override
-            public boolean copyProperty(@Nonnull String srcPropertyName, @Nonnull PropertyType srcProperty, @Nonnull Object src, @Nonnull BeanType srcMeta, @Nonnull Object dst, @Nonnull BeanType dstMeta, @Nonnull ObjectConverter converter, @Nonnull Option<?, ?> @Nonnull ... options) throws Exception {
+            public boolean copyProperty(
+                @Nonnull String srcPropertyName,
+                @Nonnull PropertyType srcProperty,
+                @Nonnull Object src,
+                @Nonnull BeanType srcMeta,
+                @Nonnull Object dst,
+                @Nonnull BeanType dstMeta,
+                @Nonnull ObjectConverter converter,
+                @Nonnull Option<?, ?> @Nonnull ... options
+            ) throws Exception {
                 return true;
             }
         };

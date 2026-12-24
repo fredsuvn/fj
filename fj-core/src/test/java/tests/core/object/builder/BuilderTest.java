@@ -10,7 +10,6 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.ArrayKit;
-import space.sunqian.fj.object.ObjectException;
 import space.sunqian.fj.object.builder.BuilderManager;
 import space.sunqian.fj.object.builder.BuilderOperator;
 import space.sunqian.fj.object.builder.ObjectBuilderException;
@@ -29,13 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class BuilderTest {
 
     @Test
-    public void testOperator() throws Exception {
-        testDefaultManager();
-        testNewManagerWithException();
-        testNewManager();
-    }
-
-    @Test
     public void testException() {
         assertThrows(ObjectBuilderException.class, () -> {throw new ObjectBuilderException();});
         assertThrows(ObjectBuilderException.class, () -> {throw new ObjectBuilderException("");});
@@ -45,7 +37,8 @@ public class BuilderTest {
         assertThrows(ObjectBuilderException.class, () -> {throw new ObjectBuilderException(new RuntimeException());});
     }
 
-    private void testDefaultManager() throws Exception {
+    @Test
+    public void testDefaultManager() throws Exception {
         // Test singleton
         assertSame(BuilderManager.defaultManager(), BuilderManager.defaultManager());
         assertNotEquals(
@@ -57,7 +50,8 @@ public class BuilderTest {
         testBuilderFunctionality(builder);
     }
 
-    private void testNewManagerWithException() {
+    @Test
+    public void testNewManagerWithException() {
         // Test new manager with exception-throwing handler
         BuilderManager.Handler exceptionHandler = new BuilderManager.Handler() {
             @Override
@@ -65,14 +59,15 @@ public class BuilderTest {
                 throw new Exception();
             }
         };
-        assertThrows(ObjectException.class, () -> {
+        assertThrows(ObjectBuilderException.class, () -> {
             BuilderManager
                 .newManager(ArrayKit.list(exceptionHandler), SimpleCache.ofSoft())
                 .getOperator(Info.class);
         });
     }
 
-    private void testNewManager() throws Exception {
+    @Test
+    public void testNewManager() throws Exception {
         // Test new manager with null handler
         BuilderManager.Handler nullHandler = new BuilderManager.Handler() {
             @Override
@@ -133,7 +128,7 @@ public class BuilderTest {
         // Test error creation
         BuilderOperator errBuilder = manager.getOperator(Err.class);
         assertNotNull(errBuilder);
-        assertThrows(ObjectException.class, errBuilder::createBuilder);
+        assertThrows(ObjectBuilderException.class, errBuilder::createBuilder);
     }
 
     private void testBuilderFunctionality(BuilderOperator builder) throws Exception {

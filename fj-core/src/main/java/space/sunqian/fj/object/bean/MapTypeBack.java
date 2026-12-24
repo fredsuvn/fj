@@ -1,5 +1,6 @@
 package space.sunqian.fj.object.bean;
 
+import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -24,6 +25,7 @@ final class MapTypeBack {
         Fj.registerGlobalCache(CACHE);
     }
 
+    @CachedResult
     static @Nonnull MapType of(@Nonnull Type type) throws BeanException {
         return CACHE.get(type, MapTypeBack::create);
     }
@@ -37,6 +39,7 @@ final class MapTypeBack {
         }
     }
 
+    @Immutable
     private static final class MapTypeImpl implements MapType {
 
         private final @Nonnull Type genericType;
@@ -91,6 +94,7 @@ final class MapTypeBack {
         }
     }
 
+    @Immutable
     private static final class MapPropertyType implements PropertyTypeBase {
 
         private final @Nonnull String name;

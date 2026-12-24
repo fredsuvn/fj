@@ -1,21 +1,27 @@
 /**
- * This package provides annotations and their enhanced classes for object related operations, such as conversion and
- * copying.
+ * Provides annotation groups and annotation details for object related operations, such as conversion and copying.
  * <p>
- * The annotation in this package:
+ * The package contains:
  * <ul>
- *     <li>{@link DetailType}</li>
+ *     <li>annotation customization: {@link DetailType};</li>
+ *     <li>annotation grouping: {@link AnnotationGroup};</li>
+ *     <li>annotation details: {@link AnnotationDetail}, {@link DatePatternDetail}, {@link NumberPatternDetail} and
+ *     {@link SimpleAnnotationDetail}.</li>
  * </ul>
  * The shared pattern annotations are {@link DatePattern} in the date package and {@link NumberPattern} in the number
  * package.
- * The enhanced classes in this package:
- * <ul>
- *     <li>{@link AnnotationGroup}</li>
- *     <li>{@link AnnotationDetail}</li>
- *     <li>{@link DatePatternDetail}</li>
- *     <li>{@link NumberPatternDetail}</li>
- *     <li>{@link SimpleAnnotationDetail}</li>
- * </ul>
+ *
+ * <h2>Annotation groups and details</h2>
+ * <p>
+ * {@link AnnotationGroup} collects the annotations on an {@link java.lang.reflect.AnnotatedElement} or combines
+ * several groups, while each annotation is wrapped by an {@link AnnotationDetail} that exposes its parsed values:
+ * <pre>{@code
+ * AnnotationGroup group = AnnotationGroup.from(field);
+ * DatePatternDetail detail = group.detail(DatePatternDetail.class);
+ * DateFormatter formatter = detail.formatter();
+ * }</pre>
+ *
+ * @author sunqian
  */
 package space.sunqian.fj.object.annotation;
 

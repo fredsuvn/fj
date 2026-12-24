@@ -157,41 +157,43 @@ public class ObjectTest {
     }
 
     private void testUnknownArrayType() throws Exception {
-        Method equalsArray = ObjectKit.class.getDeclaredMethod("equalsArray", Object.class, Object.class, boolean.class);
+        Method equalsArray = ObjectKit.class.getDeclaredMethod(
+            "equalsArray", Object.class, Object.class, boolean.class
+        );
         invokeThrows(UnknownArrayTypeException.class, equalsArray, null, "str", "str", true);
     }
 
     private void testBasicHashCode() {
         String str = "str";
-        assertEquals(ObjectKit.hashCode(str), Objects.hashCode(str));
-        assertEquals(ObjectKit.id(str), System.identityHashCode(str));
+        assertEquals(Objects.hashCode(str), ObjectKit.hashCode(str));
+        assertEquals(System.identityHashCode(str), ObjectKit.id(str));
     }
 
     private void testArrayHashCode() {
         Object[] strs = {"str1", "str2"};
-        assertEquals(ObjectKit.hashAll(strs), Arrays.hashCode(strs));
+        assertEquals(Arrays.hashCode(strs), ObjectKit.hashAll(strs));
 
         Object[][] strss = {{"str1", "str2"}, {"str3", "str4"}};
-        assertEquals(ObjectKit.hashCode(strss), Arrays.deepHashCode(strss));
+        assertEquals(Arrays.deepHashCode(strss), ObjectKit.hashCode(strss));
 
         Object[][] strss2 = {{"str1", "str2"}, {"str3", "str4"}};
-        assertEquals(ObjectKit.hashWith(strss2, true, false), Arrays.hashCode(strss2));
-        assertEquals(ObjectKit.hashWith(strss2, false, false), Objects.hashCode(strss2));
+        assertEquals(Arrays.hashCode(strss2), ObjectKit.hashWith(strss2, true, false));
+        assertEquals(Objects.hashCode(strss2), ObjectKit.hashWith(strss2, false, false));
 
         // Test primitive arrays
-        assertEquals(ObjectKit.hashCode(new boolean[]{true, false}), Arrays.hashCode(new boolean[]{true, false}));
-        assertEquals(ObjectKit.hashCode(new byte[]{6, 66}), Arrays.hashCode(new byte[]{6, 66}));
-        assertEquals(ObjectKit.hashCode(new short[]{6, 66}), Arrays.hashCode(new short[]{6, 66}));
-        assertEquals(ObjectKit.hashCode(new char[]{6, 66}), Arrays.hashCode(new char[]{6, 66}));
-        assertEquals(ObjectKit.hashCode(new int[]{6, 66}), Arrays.hashCode(new int[]{6, 66}));
-        assertEquals(ObjectKit.hashCode(new long[]{6, 66}), Arrays.hashCode(new long[]{6, 66}));
-        assertEquals(ObjectKit.hashCode(new float[]{6, 66}), Arrays.hashCode(new float[]{6, 66}));
-        assertEquals(ObjectKit.hashCode(new double[]{6, 66}), Arrays.hashCode(new double[]{6, 66}));
+        assertEquals(Arrays.hashCode(new boolean[]{true, false}), ObjectKit.hashCode(new boolean[]{true, false}));
+        assertEquals(Arrays.hashCode(new byte[]{6, 66}), ObjectKit.hashCode(new byte[]{6, 66}));
+        assertEquals(Arrays.hashCode(new short[]{6, 66}), ObjectKit.hashCode(new short[]{6, 66}));
+        assertEquals(Arrays.hashCode(new char[]{6, 66}), ObjectKit.hashCode(new char[]{6, 66}));
+        assertEquals(Arrays.hashCode(new int[]{6, 66}), ObjectKit.hashCode(new int[]{6, 66}));
+        assertEquals(Arrays.hashCode(new long[]{6, 66}), ObjectKit.hashCode(new long[]{6, 66}));
+        assertEquals(Arrays.hashCode(new float[]{6, 66}), ObjectKit.hashCode(new float[]{6, 66}));
+        assertEquals(Arrays.hashCode(new double[]{6, 66}), ObjectKit.hashCode(new double[]{6, 66}));
     }
 
     private void testNullHashCode() {
-        assertEquals(ObjectKit.hashCode(null), Objects.hashCode(null));
-        assertEquals(ObjectKit.hashWith(null, false, false), Objects.hashCode(null));
+        assertEquals(Objects.hashCode(null), ObjectKit.hashCode(null));
+        assertEquals(Objects.hashCode(null), ObjectKit.hashWith(null, false, false));
     }
 
     private void testUnknownArrayHash() throws Exception {

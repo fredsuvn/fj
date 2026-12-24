@@ -1,8 +1,10 @@
 package space.sunqian.fj.object.convert;
 
+import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.base.lang.Option;
@@ -15,9 +17,10 @@ import java.lang.reflect.Type;
 import java.util.Collections;
 import java.util.List;
 
-final class ObjectConverterImpl implements ObjectConverter, ObjectConverter.Handler {
+@ThreadSafe
+final class ObjectConverterBack implements ObjectConverter, ObjectConverter.Handler {
 
-    static final @Nonnull ObjectConverterImpl DEFAULT = new ObjectConverterImpl(FjLoader.loadInstances(
+    static final @Nonnull ObjectConverterBack DEFAULT = new ObjectConverterBack(FjLoader.loadInstances(
         FjLoader.tryLoadClass(
             ThirdKit.thirdClassName("protobuf", "ProtobufConvertHandler"),
             "com.google.protobuf.Message"
@@ -30,7 +33,7 @@ final class ObjectConverterImpl implements ObjectConverter, ObjectConverter.Hand
     private final @Nonnull List<@Nonnull Option<?, ?>> defaultOptions;
     private final @Nonnull Option<?, ?> @Nonnull [] defaultOptionsArray;
 
-    ObjectConverterImpl(
+    ObjectConverterBack(
         @Nonnull @RetainedParam List<ObjectConverter.@Nonnull Handler> handlers,
         @Nonnull @RetainedParam List<@Nonnull Option<?, ?>> defaultOptions
     ) {
@@ -40,7 +43,7 @@ final class ObjectConverterImpl implements ObjectConverter, ObjectConverter.Hand
     }
 
     @Override
-    public Object convert(
+    public @Nullable Object convert(
         @Nullable Object src,
         @Nonnull Type srcType,
         @Nonnull Type targetType,
@@ -66,12 +69,12 @@ final class ObjectConverterImpl implements ObjectConverter, ObjectConverter.Hand
     }
 
     @Override
-    public @Nonnull List<@Nonnull Handler> handlers() {
+    public @Nonnull @Immutable List<@Nonnull Handler> handlers() {
         return handlers;
     }
 
     @Override
-    public @Nonnull List<@Nonnull Option<?, ?>> defaultOptions() {
+    public @Nonnull @Immutable List<@Nonnull Option<?, ?>> defaultOptions() {
         return defaultOptions;
     }
 
@@ -81,7 +84,7 @@ final class ObjectConverterImpl implements ObjectConverter, ObjectConverter.Hand
     }
 
     @Override
-    public Object convert(
+    public @Nullable Object convert(
         @Nullable Object src,
         @Nonnull Type srcType,
         @Nonnull Type targetType,

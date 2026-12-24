@@ -15,6 +15,8 @@ import java.util.Arrays;
  */
 public class UnsupportedObjectConvertException extends ObjectConvertException {
 
+    private static final long serialVersionUID = 1L;
+
     private static @Nonnull String toMessage(
         @Nullable Object src,
         @Nonnull Type srcType,

@@ -1,6 +1,5 @@
 package tests.core.object.annotation;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -93,7 +92,10 @@ public class AnnotationTest {
         assertEquals(4, details.size());
         assertNotNull(details.stream().filter(a -> a instanceof NumberPatternDetail).findFirst().orElse(null));
         assertNotNull(details.stream().filter(a -> a instanceof DatePatternDetail).findFirst().orElse(null));
-        assertEquals(2, details.stream().filter(a -> a instanceof SimpleAnnotationDetail<?>).collect(Collectors.toList()).size());
+        assertEquals(
+            2,
+            details.stream().filter(a -> a instanceof SimpleAnnotationDetail<?>).collect(Collectors.toList()).size()
+        );
         NumberPatternDetail numberPattern = annotationGroup.detail(NumberPatternDetail.class);
         assertSame(annotationGroup.annotation(NumberPattern.class), numberPattern.annotation());
         assertEquals("11.1122", numberPattern.formatter().format(11.11223344).toString());
@@ -176,11 +178,12 @@ public class AnnotationTest {
         assertSame(ndb, multiSet.detailFor(NumberPattern.class));
         assertNull(multiSet.annotation(Nullable.class));
         assertNull(multiSet.detailFor(Nullable.class));
+        Nullable nullable = X.class.getDeclaredField("a").getAnnotation(Nullable.class);
         class D implements AnnotationDetail<Nullable> {
 
             @Override
-            public @NonNull Nullable annotation() {
-                return null;
+            public @Nonnull Nullable annotation() {
+                return nullable;
             }
         }
         assertNull(multiSet.detail(D.class));

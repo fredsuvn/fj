@@ -39,7 +39,7 @@ public interface PropertyTypeBase {
     /**
      * Returns the raw type of this property. The default implementation is:
      * <pre>{@code
-     * return Kit.nonnull(TypeKit.getRawClass(genericType()), Object.class);
+     * return Fj.nonnull(TypeKit.getRawClass(genericType()), Object.class);
      * }</pre>
      *
      * @return the raw type of this property

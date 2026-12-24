@@ -1,5 +1,6 @@
 package space.sunqian.fj.object.annotation;
 
+import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.date.DateFormatter;
 import space.sunqian.fj.base.date.DatePattern;
@@ -14,6 +15,7 @@ import java.util.Locale;
  *
  * @author sunqian
  */
+@Immutable
 public final class DatePatternDetail implements AnnotationDetail<DatePattern> {
 
     private final @Nonnull DatePattern pattern;

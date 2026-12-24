@@ -1,6 +1,7 @@
 package space.sunqian.fj.object.annotation;
 
 import space.sunqian.annotation.CachedResult;
+import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
@@ -28,7 +29,9 @@ final class AnnotationBack {
         return new AnnotationGroupImpl(annotatedElement);
     }
 
-    static @Nonnull AnnotationGroup combine(@Nonnull List<@Nonnull AnnotationGroup> annotationGroups) {
+    static @Nonnull AnnotationGroup combine(
+        @Nonnull @RetainedParam List<@Nonnull AnnotationGroup> annotationGroups
+    ) {
         return new CombinedAnnotationGroup(annotationGroups);
     }
 
@@ -36,6 +39,7 @@ final class AnnotationBack {
         return EmptyGroup.INST;
     }
 
+    @Immutable
     private static final class AnnotationGroupImpl implements AnnotationGroup {
 
         private final @Nonnull Annotation @Nonnull [] annotations;
@@ -84,7 +88,7 @@ final class AnnotationBack {
         }
 
         @Override
-        public <T extends Annotation, D extends AnnotationDetail<T>> D detailFor(
+        public <T extends Annotation, D extends AnnotationDetail<T>> @Nullable D detailFor(
             @Nonnull Class<T> annotationClass
         ) {
             for (int i = 0; i < annotations.length; i++) {
@@ -101,6 +105,7 @@ final class AnnotationBack {
         }
     }
 
+    @Immutable
     private static final class CombinedAnnotationGroup implements AnnotationGroup {
 
         private final @Nonnull List<@Nonnull AnnotationGroup> annotationGroups;
@@ -116,7 +121,7 @@ final class AnnotationBack {
                 annotationList.addAll(annotationGroup.annotations());
             }
             annotationList.trimToSize();
-            return annotationList;
+            return Collections.unmodifiableList(annotationList);
         }
 
         @Override
@@ -137,7 +142,7 @@ final class AnnotationBack {
                 annotationDetailList.addAll(annotationGroup.details());
             }
             annotationDetailList.trimToSize();
-            return annotationDetailList;
+            return Collections.unmodifiableList(annotationDetailList);
         }
 
         @Override
@@ -170,6 +175,7 @@ final class AnnotationBack {
         }
     }
 
+    @Immutable
     private enum EmptyGroup implements AnnotationGroup {
         INST;
 
@@ -217,6 +223,7 @@ final class AnnotationBack {
             Fj.registerGlobalCache(CACHE);
         }
 
+        @CachedResult
         private static @Nonnull AnnotationGroup get(
             @Nonnull AnnotatedElement annotatedElement,
             @Nonnull Function<@Nonnull AnnotatedElement, @Nonnull AnnotationGroup> function

@@ -46,10 +46,10 @@ public interface SimplePool<T> extends Supplier<T> {
      * Gets an object from the pool, or {@code null} if no object is available.
      * <p>
      * If any exception occurs during this operation, {@link #close()} will be invoked to close this pool and destroy
-     * all unreleased objects.
+     * all unreleased objects. If the pool is already closed, an {@link ObjectPoolException} is thrown.
      *
      * @return the object from the pool, or {@code null} if no object is available
-     * @throws ObjectPoolException if failed to get object
+     * @throws ObjectPoolException if the pool is closed or failed to get an object
      */
     @Nullable
     @Override
@@ -61,23 +61,24 @@ public interface SimplePool<T> extends Supplier<T> {
      * {@code false}.
      * <p>
      * If any exception occurs during the release process, {@link #close()} will be invoked to close this pool and
-     * destroy all unreleased objects.
+     * destroy all unreleased objects. If the pool is already closed, an {@link ObjectPoolException} is thrown.
      *
      * @param obj the given active object to release
      * @return {@code true} if the object is released successfully, {@code false} otherwise
-     * @throws ObjectPoolException if failed to release object
+     * @throws ObjectPoolException if the pool is closed or failed to release an object
      */
     boolean release(@Nonnull T obj) throws ObjectPoolException;
 
     /**
-     * Cleans the pool, removing idle objects that idle timeout or invalidated. If the current pool has a specified core
-     * size and the idle objects count is over or less than the core size, removing idle objects or adding new prepared
-     * objects up to the core size. The active objects will not be cleaned.
+     * Cleans the pool, removing invalid or timed-out idle objects. When the total number of objects (idle and active)
+     * exceeds the core size, idle objects that have reached the idle timeout are removed. When the total number of
+     * objects is less than the core size, new idle objects are created up to the core size. The active objects are not
+     * removed or cleaned.
      * <p>
      * If any exception occurs during the clean process, {@link #close()} will be invoked to close this pool and destroy
-     * all unreleased objects.
+     * all unreleased objects. If the pool is already closed, an {@link ObjectPoolException} is thrown.
      *
-     * @throws ObjectPoolException if any exception occurs during the clean process
+     * @throws ObjectPoolException if the pool is closed or any exception occurs during the clean process
      */
     void clean() throws ObjectPoolException;
 
@@ -114,10 +115,10 @@ public interface SimplePool<T> extends Supplier<T> {
     int idleSize();
 
     /**
-     * Returns the number of active objects in the pool. If the pool is closed, this method will return the number of
-     * unreleased active objects.
+     * Returns the number of active objects in the pool. If the pool is closed, all objects have been destroyed and
+     * this method returns {@code 0}.
      *
-     * @return the number of active objects in the pool
+     * @return the number of active objects in the pool, or {@code 0} if the pool is closed
      */
     int activeSize();
 
@@ -125,6 +126,7 @@ public interface SimplePool<T> extends Supplier<T> {
      * Builder class for {@link SimplePool}.
      *
      * @param <T> the type of objects in the pool
+     * @author sunqian
      */
     class Builder<T> {
 
@@ -178,18 +180,22 @@ public interface SimplePool<T> extends Supplier<T> {
          *
          * @param coreSize the core size of the pool
          * @return this builder
-         * @throws IllegalArgumentException if coreSize is less than or equal to 0
+         * @throws IllegalArgumentException if coreSize is less than or equal to 0, or if maxSize has been set and
+         *                                  coreSize is greater than maxSize
          */
         public @Nonnull Builder<T> coreSize(int coreSize) throws IllegalArgumentException {
             if (coreSize <= 0) {
                 throw new IllegalArgumentException("coreSize must be greater than 0.");
+            }
+            if (maxSize >= 0 && coreSize > maxSize) {
+                throw new IllegalArgumentException("coreSize must be less than or equal to maxSize.");
             }
             this.coreSize = coreSize;
             return this;
         }
 
         /**
-         * Sets the max size of the pool.
+         * Sets the max size of the pool. If maxSize is not set, the max size equals the core size.
          *
          * @param maxSize the max size of the pool
          * @return this builder
@@ -219,14 +225,14 @@ public interface SimplePool<T> extends Supplier<T> {
         }
 
         /**
-         * Sets the idle timeout in milliseconds of the pool.
+         * Sets the idle timeout of the pool.
          *
-         * @param idleTimeout the idle timeout in milliseconds of the pool
+         * @param idleTimeout the idle timeout of the pool
          * @return this builder
          * @throws IllegalArgumentException if idleTimeout is less than or equal to 0
          */
         public @Nonnull Builder<T> idleTimeout(@Nonnull Duration idleTimeout) throws IllegalArgumentException {
-            if (idleTimeout.isNegative()) {
+            if (idleTimeout.isZero() || idleTimeout.isNegative()) {
                 throw new IllegalArgumentException("idleTimeout must be greater than 0.");
             }
             this.idleTimeoutMillis = idleTimeout.toMillis();
@@ -245,8 +251,8 @@ public interface SimplePool<T> extends Supplier<T> {
             if (supplier == null) {
                 throw new IllegalArgumentException("Supplier must be set.");
             }
-            return Fj.as(new SimplePoolImpl<>(
-                coreSize, Math.max(coreSize, maxSize), idleTimeoutMillis, supplier, validator, destroyer
+            return Fj.as(new SimplePoolBack<>(
+                coreSize, maxSize < 0 ? coreSize : maxSize, idleTimeoutMillis, supplier, validator, destroyer
             ));
         }
     }

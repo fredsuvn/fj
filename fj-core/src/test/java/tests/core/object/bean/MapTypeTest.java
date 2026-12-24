@@ -34,8 +34,8 @@ public class MapTypeTest {
         verifyMapTypeBasic(meta, HelloMap.class, String.class, Long.class);
         printFor("MapType toString", meta);
         assertEquals(
-            meta.toString(),
-            meta.genericType().getTypeName()
+            meta.genericType().getTypeName(),
+            meta.toString()
         );
         assertThrows(BeanException.class, () -> MapType.of(String.class));
     }
@@ -50,7 +50,7 @@ public class MapTypeTest {
         MapType m3 = MapType.of(new TypeRef<Map<String, Integer>>() {}.type());
         assertNotEquals(m1, m3);
         assertNotEquals(m3, m1);
-        assertEquals(m1.hashCode(), m1.genericType().hashCode());
+        assertEquals(m1.genericType().hashCode(), m1.hashCode());
     }
 
     @Test
@@ -152,7 +152,7 @@ public class MapTypeTest {
     public static class HelloMap extends AbstractMap<String, Long> {
         @Override
         public Set<Entry<String, Long>> entrySet() {
-            return null;
+            return Collections.emptySet();
         }
     }
 }

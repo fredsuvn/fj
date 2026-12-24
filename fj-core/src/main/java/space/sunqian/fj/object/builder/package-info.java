@@ -1,27 +1,31 @@
 /**
- * Provides builder related operations: definitions and utilities for creating and building objects. For example, to
- * create and build objects in steps:
- * <pre>{@code
- * // Create object without builder and configured by setter methods:
- * BuilderOperator operator = BuilderOperator.of(type);
- * Object object = operator.createBuilder();
- * foo.setBar("bar");
- * Object target = operator.buildTarget(object);
- *
- * // Create object with builder:
- * BuilderOperator operator = BuilderManager.newManager(handlers, cacheFunction).getOperator(type);
- * FooBuilder fooBuilder = (FooBuilder) operator.createBuilder();
- * fooBuilder.setBar("bar");
- * Bar bar = (Bar) operator.buildTarget(fooBuilder);
- * }</pre>
- * Types:
+ * Provides object creation and building abstractions.
+ * <p>
+ * {@link BuilderManager} manages a list of {@link BuilderManager.Handler} instances and returns a
+ * {@link BuilderOperator} for a target type. A {@link BuilderOperator} creates a builder and builds the final target
+ * object from it. {@link BuilderOperator#of(Type)} uses {@link BuilderManager#defaultManager()}.
+ * <p>
+ * The package contains:
  * <ul>
- *     <li>{@link BuilderOperator}</li>
- *     <li>{@link BuilderManager}</li>
- *     <li>{@link ObjectBuilderException}</li>
+ *     <li>building abstraction: {@link BuilderOperator};</li>
+ *     <li>manager abstraction: {@link BuilderManager};</li>
+ *     <li>runtime support: {@link ObjectBuilderException}.</li>
  * </ul>
- * The default handler is {@link CommonBuilderHandler}.
+ * Handler implementations are defined in the handlers subpackage, including the default
+ * {@link CommonBuilderHandler}.
+ *
+ * <h2>Creating and building objects</h2>
+ * <pre>{@code
+ * BuilderOperator operator = BuilderOperator.of(Foo.class);
+ * Object builder = operator.createBuilder();
+ * // configure the builder with setters or builder methods
+ * Foo target = (Foo) operator.buildTarget(builder);
+ * }</pre>
+ *
+ * @author sunqian
  */
 package space.sunqian.fj.object.builder;
 
 import space.sunqian.fj.object.builder.handlers.CommonBuilderHandler;
+
+import java.lang.reflect.Type;

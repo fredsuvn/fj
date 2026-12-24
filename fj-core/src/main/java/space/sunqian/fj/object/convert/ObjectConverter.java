@@ -50,6 +50,8 @@ import java.util.List;
  * <p>
  * The thread safety of the methods in this interface is determined by its dependent option objects, such as
  * {@link BuilderManager}, {@link ObjectCopier}, and other objects. By default, they are all thread-safe.
+ * <p>
+ * The handlers and default options supplied to a converter must be safe for concurrent use.
  *
  * @author sunqian
  * @implNote The default implementations of {@link ObjectConverter} support annotations defined in
@@ -70,7 +72,7 @@ public interface ObjectConverter {
      * @see CommonConvertHandler
      */
     static @Nonnull ObjectConverter defaultConverter() {
-        return ObjectConverterImpl.DEFAULT;
+        return ObjectConverterBack.DEFAULT;
     }
 
     /**
@@ -104,7 +106,7 @@ public interface ObjectConverter {
         @Nonnull @RetainedParam List<@Nonnull Handler> handlers,
         @Nonnull @RetainedParam List<@Nonnull Option<?, ?>> defaultOptions
     ) {
-        return new ObjectConverterImpl(handlers, defaultOptions);
+        return new ObjectConverterBack(handlers, defaultOptions);
     }
 
     /**
@@ -122,7 +124,7 @@ public interface ObjectConverter {
      * @throws UnsupportedObjectConvertException if the conversion to the target type is unsupported
      * @throws ObjectConvertException            if the conversion failed
      */
-    default <T> T convert(
+    default <T> @Nullable T convert(
         @Nullable Object src,
         @Nonnull Class<? extends T> targetType,
         @Nonnull Option<?, ?> @Nonnull ... options
@@ -147,7 +149,7 @@ public interface ObjectConverter {
      *                                           unsupported
      * @throws ObjectConvertException            if the conversion failed
      */
-    default <T> T convert(
+    default <T> @Nullable T convert(
         @Nullable Object src,
         @Nonnull Type srcType,
         @Nonnull Class<? extends T> targetType,
@@ -171,7 +173,7 @@ public interface ObjectConverter {
      * @throws UnsupportedObjectConvertException if the conversion to the target type is unsupported
      * @throws ObjectConvertException            if the conversion failed
      */
-    default <T> T convert(
+    default <T> @Nullable T convert(
         @Nullable Object src,
         @Nonnull TypeRef<? extends T> targetType,
         @Nonnull Option<?, ?> @Nonnull ... options
@@ -196,7 +198,7 @@ public interface ObjectConverter {
      *                                           unsupported
      * @throws ObjectConvertException            if the conversion failed
      */
-    default <T> T convert(
+    default <T> @Nullable T convert(
         @Nullable Object src,
         @Nonnull Type srcType,
         @Nonnull TypeRef<? extends T> targetType,
@@ -219,7 +221,7 @@ public interface ObjectConverter {
      * @throws UnsupportedObjectConvertException if the conversion to the target type is unsupported
      * @throws ObjectConvertException            if the conversion failed
      */
-    default Object convert(
+    default @Nullable Object convert(
         @Nullable Object src,
         @Nonnull Type targetType,
         @Nonnull Option<?, ?> @Nonnull ... options
@@ -243,7 +245,7 @@ public interface ObjectConverter {
      *                                           unsupported
      * @throws ObjectConvertException            if the conversion failed
      */
-    Object convert(
+    @Nullable Object convert(
         @Nullable Object src,
         @Nonnull Type srcType,
         @Nonnull Type targetType,
@@ -323,7 +325,7 @@ public interface ObjectConverter {
          * {@link Status#HANDLER_BREAK} if conversion failed
          * @throws Exception any exception can be thrown here
          */
-        Object convert(
+        @Nullable Object convert(
             @Nullable Object src,
             @Nonnull Type srcType,
             @Nonnull Type targetType,

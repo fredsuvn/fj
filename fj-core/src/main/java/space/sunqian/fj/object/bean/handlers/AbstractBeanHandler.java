@@ -1,7 +1,9 @@
 package space.sunqian.fj.object.bean.handlers;
 
+import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.invoke.Invocable;
@@ -30,6 +32,7 @@ import java.util.Map;
  *
  * @author sunqian
  */
+@ThreadSafe
 public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
 
     private static @Nonnull Type findActualType(
@@ -104,9 +107,9 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
                     Fj.asNonnull(setterMethod).getGenericParameterTypes()[0], typeParameterMapping);
             }
             /*
-            The property's type is the return type of getter or the parameter type of setter.
-            If the getter's return type and the setter's parameter type are not equal, the getter's return type is used,
-            and the setter method will no longer be considered as the setter for this property.
+            The property's type is the return type of the getter, or the parameter type of the setter when the property
+            has no getter. If the getter and setter types are not equal, the getter's return type is used as the
+            property type, while the setter still writes the property.
              */
             Field field = findField(propertyName, rawType);
             context.propertyBaseMap().put(propertyName, new PropertyTypeBase(
@@ -146,8 +149,9 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
      * Introspects and returns the annotations on the type declaration of the object to be introspected, or empty set if
      * the type has no annotation.
      * <p>
-     * By default, this method iterates over all interfaces and super types of the given raw type, and returns a
-     * {@link AnnotationGroup} contains all the annotations found on those types.
+     * By default, this method collects the annotations of the given raw type first, then recursively collects the
+     * annotations of its interfaces in declaration order, and finally recursively collects the annotations of its
+     * superclass, and returns an {@link AnnotationGroup} containing all the annotations found on those types.
      *
      * @param rawType the raw type of the object to be introspected
      * @param context the context for introspection
@@ -208,6 +212,7 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
         boolean isGetter();
     }
 
+    @Immutable
     private static final class PropertyTypeBase implements space.sunqian.fj.object.bean.PropertyTypeBase {
 
         private final @Nonnull String name;

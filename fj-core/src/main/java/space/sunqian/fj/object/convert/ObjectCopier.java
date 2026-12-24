@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * This interface is used to copy properties from one object to another. The properties can come from a {@link Map} or a
- * non-map object that can be introspected to {@link MapType} and {@link BeanType}.
+ * non-map object that can be introspected to {@link BeanType} or {@link MapType}.
  * <p>
  * A {@link ObjectCopier} contains a list of {@link Handler}s to sequentially attempt copy. The copy logic iterates over
  * each handler in the {@link #handlers()} and, based on its return value, decides whether to complete the copy.
@@ -31,6 +31,8 @@ import java.util.Map;
  * {@link #copyProperties(Object, Type, Object, Type, ObjectConverter, Option...)}) will be merged with the default
  * options when the method is called, and any parameter option with the same key as a default option will override it.
  * The supported built-in options are defined in {@link ConvertOption}.
+ * <p>
+ * The handlers and default options supplied to a copier must be safe for concurrent use.
  *
  * @author sunqian
  * @implNote The default implementations of {@link ObjectCopier} support adding annotations defined in
@@ -45,7 +47,7 @@ import java.util.Map;
 public interface ObjectCopier {
 
     /**
-     * Returns the default {@link ObjectCopier}. Here are handlers in the default converter:
+     * Returns the default {@link ObjectCopier}. Here are handlers in the default copier:
      * <ul>
      *     <li>{@link CommonCopierHandler#getInstance()};</li>
      * </ul>
@@ -54,7 +56,7 @@ public interface ObjectCopier {
      * @see CommonCopierHandler
      */
     static @Nonnull ObjectCopier defaultCopier() {
-        return ObjectCopierImpl.DEFAULT;
+        return ObjectCopierBack.DEFAULT;
     }
 
     /**
@@ -94,7 +96,7 @@ public interface ObjectCopier {
         @Nonnull @RetainedParam List<@Nonnull Handler> handlers,
         @Nonnull @RetainedParam List<@Nonnull Option<?, ?>> defaultOptions
     ) {
-        return new ObjectCopierImpl(handlers, defaultOptions);
+        return new ObjectCopierBack(handlers, defaultOptions);
     }
 
     /**
@@ -218,7 +220,7 @@ public interface ObjectCopier {
      * Returns a new {@link ObjectCopier} of which first handler is the given handler and the next handler is this
      * {@link ObjectCopier} as a {@link Handler}. This method is equivalent:
      * <pre>{@code
-     * newConverter(firstHandler, this.asHandler())
+     * newCopier(firstHandler, this.asHandler())
      * }</pre>
      *
      * @param firstHandler the first handler
@@ -264,7 +266,8 @@ public interface ObjectCopier {
      *         from source object property to destination map entry;
      *     </li>
      *     <li>
-     *         {@link #copyProperty(String, PropertyType, Object, BeanType, Map, MapType, ObjectConverter, Option[])}:
+     *         {@link #copyProperty(String, PropertyType, Object, BeanType, Object, BeanType,
+     *         ObjectConverter, Option[])}:
      *         from source object property to destination object property;
      *     </li>
      * </ul>
@@ -287,6 +290,7 @@ public interface ObjectCopier {
          *
          * @param srcKey    the key of the entry to be copied
          * @param srcValue  the value of the entry to be copied
+         * @param src       the source map
          * @param srcMeta   the meta info of the source map
          * @param dst       the destination map
          * @param dstMeta   the meta info of the destination map
@@ -313,6 +317,7 @@ public interface ObjectCopier {
          *
          * @param srcKey    the key of the entry to be copied
          * @param srcValue  the value of the entry to be copied
+         * @param src       the source map
          * @param srcMeta   the meta info of the source map
          * @param dst       the destination object
          * @param dstMeta   the meta info of the destination object

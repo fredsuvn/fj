@@ -2,6 +2,7 @@ package space.sunqian.fj.object.bean.handlers;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.BeanType;
@@ -23,6 +24,7 @@ import java.util.Objects;
  *
  * @author sunqian
  */
+@ThreadSafe
 public class CommonBeanHandler extends AbstractBeanHandler {
 
     private static final @Nonnull CommonBeanHandler INST = new CommonBeanHandler();
@@ -34,7 +36,6 @@ public class CommonBeanHandler extends AbstractBeanHandler {
         return INST;
     }
 
-    @SuppressWarnings("EnhancedSwitchMigration")
     @Override
     protected @Nullable AccessorInfo introspectAccessor(
         @Nonnull Method method,
@@ -42,9 +43,9 @@ public class CommonBeanHandler extends AbstractBeanHandler {
     ) {
         int parameterCount = method.getParameterCount();
         switch (parameterCount) {
-            case 0:// maybe getter
+            case 0: // maybe getter
                 return tryGetter(method);
-            case 1:// maybe setter
+            case 1: // maybe setter
                 return trySetter(method);
         }
         return null;

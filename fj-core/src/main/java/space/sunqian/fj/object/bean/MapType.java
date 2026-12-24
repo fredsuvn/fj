@@ -1,5 +1,6 @@
 package space.sunqian.fj.object.bean;
 
+import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -30,6 +31,7 @@ public interface MapType {
      * @return the {@link MapType} for the given type
      * @throws BeanException if the given type is not a {@link Map} type
      */
+    @CachedResult
     static @Nonnull MapType of(@Nonnull Type type) throws BeanException {
         return MapTypeBack.of(type);
     }

@@ -1,7 +1,9 @@
 package space.sunqian.fj.object.bean.handlers;
 
+import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.PropertyTypeBase;
@@ -20,6 +22,7 @@ import java.lang.reflect.Type;
  *
  * @author sunqian
  */
+@ThreadSafe
 public class RecordMetaHandler implements BeanIntrospector.Handler {
 
     private static final @Nonnull RecordMetaHandler INST = new RecordMetaHandler();
@@ -58,6 +61,7 @@ public class RecordMetaHandler implements BeanIntrospector.Handler {
         return false;
     }
 
+    @Immutable
     private static final class RecordMetaBase implements PropertyTypeBase {
 
         private final @Nonnull String name;

@@ -4,6 +4,7 @@ import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.collect.ArrayKit;
 
@@ -54,8 +55,9 @@ public interface AnnotationGroup {
      * @param annotationGroups the given {@link AnnotationGroup} list
      * @return the combined {@link AnnotationGroup} from the given {@link AnnotationGroup} list
      */
-    @SuppressWarnings("EnhancedSwitchMigration")
-    static @Nonnull AnnotationGroup combine(@Nonnull List<@Nonnull AnnotationGroup> annotationGroups) {
+    static @Nonnull AnnotationGroup combine(
+        @Nonnull @RetainedParam List<@Nonnull AnnotationGroup> annotationGroups
+    ) {
         switch (annotationGroups.size()) {
             case 0:
                 return empty();
@@ -84,7 +86,7 @@ public interface AnnotationGroup {
      * @param annotationGroups the given {@link AnnotationGroup} array
      * @return the combined {@link AnnotationGroup} from the given {@link AnnotationGroup} array
      */
-    static @Nonnull AnnotationGroup combine(@Nonnull AnnotationGroup @Nonnull ... annotationGroups) {
+    static @Nonnull AnnotationGroup combine(@Nonnull @RetainedParam AnnotationGroup @Nonnull ... annotationGroups) {
         return combine(ArrayKit.list(annotationGroups));
     }
 

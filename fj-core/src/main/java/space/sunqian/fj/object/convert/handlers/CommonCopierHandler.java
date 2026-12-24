@@ -2,12 +2,12 @@ package space.sunqian.fj.object.convert.handlers;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.Fj;
-import space.sunqian.fj.base.lang.Option;
-import space.sunqian.fj.object.annotation.AnnotationGroup;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.base.date.DatePattern;
-import space.sunqian.fj.object.annotation.DatePatternDetail;
+import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.base.number.NumberPattern;
+import space.sunqian.fj.object.annotation.AnnotationGroup;
+import space.sunqian.fj.object.annotation.DatePatternDetail;
 import space.sunqian.fj.object.annotation.NumberPatternDetail;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.MapType;
@@ -22,8 +22,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * The common implementation of {@link ObjectCopier.Handler}, also be the default last handler of
- * {@link ObjectCopier#defaultCopier()}. Using {@link #getInstance()} can get a same one instance of this handler.
+ * The common implementation of {@link ObjectCopier.Handler}, and also the default last handler of
+ * {@link ObjectCopier#defaultCopier()}. Using {@link #getInstance()} returns the same instance of this handler.
  * <p>
  * This handler is the default implementations of {@link ObjectCopier.Handler}, which directly copies properties from
  * the source object to the target object, following the rules of the specified options defined in
@@ -32,12 +32,13 @@ import java.util.Objects;
  *
  * @author sunqian
  */
+@ThreadSafe
 public class CommonCopierHandler implements ObjectCopier.Handler {
 
     private static final @Nonnull CommonCopierHandler INST = new CommonCopierHandler();
 
     /**
-     * Returns a same one instance of this handler.
+     * Returns the same instance of this handler.
      */
     public static @Nonnull CommonCopierHandler getInstance() {
         return INST;
@@ -61,7 +62,7 @@ public class CommonCopierHandler implements ObjectCopier.Handler {
             return false;
         }
         if (srcKey instanceof String) {
-            srcKey = Fj.as(ConvertOption.getNameMapper(options).map((String) srcKey));
+            srcKey = ConvertOption.getNameMapper(options).map((String) srcKey);
         }
         Type srcKeyType = srcMeta.keyType();
         Type dstKeyType = dstMeta.keyType();
@@ -92,7 +93,6 @@ public class CommonCopierHandler implements ObjectCopier.Handler {
             srcKey = ConvertOption.getNameMapper(options).map((String) srcKey);
         }
         Type srcKeyType = srcMeta.keyType();
-        // Type dstKeyType = String.class;
         String dstPropertyName = (String) ensureKey(srcKey, srcKeyType, String.class, converter, options);
         PropertyType dstProperty = dstMeta.getProperty(dstPropertyName);
         if (dstProperty == null || !dstProperty.isWritable()) {
@@ -102,7 +102,9 @@ public class CommonCopierHandler implements ObjectCopier.Handler {
         DatePatternDetail datePattern = dstAnnotations.detailFor(DatePattern.class);
         NumberPatternDetail numberPattern = dstAnnotations.detailFor(NumberPattern.class);
         Option<?, ?>[] actualOps = ConvertKit.mergeOptions(options, datePattern, numberPattern);
-        Object dstPropertyValue = converter.convert(srcValue, srcMeta.valueType(), dstProperty.genericType(), actualOps);
+        Object dstPropertyValue = converter.convert(
+            srcValue, srcMeta.valueType(), dstProperty.genericType(), actualOps
+        );
         dstProperty.setValue(dst, dstPropertyValue);
         return false;
     }
@@ -132,14 +134,15 @@ public class CommonCopierHandler implements ObjectCopier.Handler {
         if (srcPropertyValue == null && ConvertOption.isIgnoreNull(options)) {
             return false;
         }
-        // Type srcKeyType = String.class;
         Type dstKeyType = dstMeta.keyType();
         Object dstKey = ensureKey(actualSrcPropertyName, String.class, dstKeyType, converter, options);
         AnnotationGroup srcAnnotations = srcProperty.annotations();
         DatePatternDetail datePattern = srcAnnotations.detailFor(DatePattern.class);
         NumberPatternDetail numberPattern = srcAnnotations.detailFor(NumberPattern.class);
         Option<?, ?>[] actualOps = ConvertKit.mergeOptions(options, datePattern, numberPattern);
-        Object dstValue = converter.convert(srcPropertyValue, srcProperty.genericType(), dstMeta.valueType(), actualOps);
+        Object dstValue = converter.convert(
+            srcPropertyValue, srcProperty.genericType(), dstMeta.valueType(), actualOps
+        );
         dst.put(dstKey, dstValue);
         return false;
     }
@@ -171,7 +174,6 @@ public class CommonCopierHandler implements ObjectCopier.Handler {
         }
         @SuppressWarnings("UnnecessaryLocalVariable")
         String dstPropertyName = actualSrcPropertyName;
-        // Fs.as(converter.convert(actualSrcPropertyName, String.class, String.class, options));
         PropertyType dstProperty = dstMeta.getProperty(dstPropertyName);
         if (dstProperty == null || !dstProperty.isWritable()) {
             return false;
@@ -192,8 +194,8 @@ public class CommonCopierHandler implements ObjectCopier.Handler {
 
     private @Nonnull Object ensureKey(
         @Nonnull Object srcKey,
-        Type srcKeyType,
-        Type dstKeyType,
+        @Nonnull Type srcKeyType,
+        @Nonnull Type dstKeyType,
         @Nonnull ObjectConverter converter,
         @Nonnull Option<?, ?> @Nonnull ... options) {
         return Objects.equals(srcKeyType, dstKeyType) ?

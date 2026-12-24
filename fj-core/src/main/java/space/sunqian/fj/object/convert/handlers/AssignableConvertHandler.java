@@ -2,6 +2,7 @@ package space.sunqian.fj.object.convert.handlers;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConverter;
@@ -53,19 +54,20 @@ import java.util.Objects;
  *
  * @author sunqian
  */
+@ThreadSafe
 public class AssignableConvertHandler implements ObjectConverter.Handler {
 
     private static final @Nonnull AssignableConvertHandler INST = new AssignableConvertHandler();
 
     /**
-     * Returns a same one instance of this handler.
+     * Returns the same instance of this handler.
      */
     public static @Nonnull AssignableConvertHandler getInstance() {
         return INST;
     }
 
     @Override
-    public Object convert(
+    public @Nullable Object convert(
         @Nullable Object src,
         @Nonnull Type srcType,
         @Nonnull Type targetType,

@@ -21,23 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class PoolTest {
 
     @Test
-    public void testSimplePool() throws Exception {
-        testNormalCase();
-        testInitFailed();
-        testInitFailedAndDiscardFailed();
-        testDestroyFailed();
-        testValidatorFalse();
-        testReleaseValidatorFalse();
-        testReleaseError();
-        testCleanNormal();
-        testCleanValidatorFalse();
-        testCleanNoTimeout();
-        testCleanError();
-        testIllegalArguments();
-        testClose();
-    }
-
-    @Test
     public void testException() {
         assertThrows(ObjectPoolException.class, () -> {throw new ObjectPoolException();});
         assertThrows(ObjectPoolException.class, () -> {throw new ObjectPoolException("");});
@@ -45,7 +28,8 @@ public class PoolTest {
         assertThrows(ObjectPoolException.class, () -> {throw new ObjectPoolException(new RuntimeException());});
     }
 
-    private void testNormalCase() throws Exception {
+    @Test
+    public void testNormalCase() throws Exception {
         class X {}
 
         Var<Integer> counter = Var.of(0);
@@ -118,7 +102,8 @@ public class PoolTest {
         assertEquals(SetKit.toSet(xs), SetKit.toSet(unreleased.keySet()));
     }
 
-    private void testInitFailed() {
+    @Test
+    public void testInitFailed() {
         class X {}
 
         Var<Integer> counter = Var.of(0);
@@ -145,7 +130,8 @@ public class PoolTest {
         assertNull(xs[4]);
     }
 
-    private void testInitFailedAndDiscardFailed() {
+    @Test
+    public void testInitFailedAndDiscardFailed() {
         class X {}
 
         Var<Integer> counter = Var.of(0);
@@ -172,7 +158,8 @@ public class PoolTest {
         assertNull(xs[4]);
     }
 
-    private void testDestroyFailed() {
+    @Test
+    public void testDestroyFailed() {
         class X {}
 
         Var<Integer> counter = Var.of(0);
@@ -196,7 +183,8 @@ public class PoolTest {
         assertTrue(pool.close().isEmpty());
     }
 
-    private void testValidatorFalse() {
+    @Test
+    public void testValidatorFalse() {
         class X {}
 
         Var<Integer> counter = Var.of(0);
@@ -227,7 +215,8 @@ public class PoolTest {
         assertTrue(pool.isClosed());
     }
 
-    private void testReleaseValidatorFalse() {
+    @Test
+    public void testReleaseValidatorFalse() {
         class X {}
 
         Var<Integer> counter = Var.of(0);
@@ -248,7 +237,8 @@ public class PoolTest {
         assertEquals(4, pool.size());
     }
 
-    private void testReleaseError() {
+    @Test
+    public void testReleaseError() {
         class X {}
 
         Var<Integer> counter = Var.of(0);
@@ -275,7 +265,8 @@ public class PoolTest {
         assertTrue(pool.close().isEmpty());
     }
 
-    private void testCleanNormal() throws Exception {
+    @Test
+    public void testCleanNormal() throws Exception {
         class X {}
 
         X[] xs = new X[5];
@@ -324,7 +315,8 @@ public class PoolTest {
         assertFalse(pool.isClosed());
     }
 
-    private void testCleanValidatorFalse() {
+    @Test
+    public void testCleanValidatorFalse() {
         class X {}
 
         Var<Integer> counter = Var.of(0);
@@ -351,7 +343,8 @@ public class PoolTest {
         assertEquals(10, counter.get());
     }
 
-    private void testCleanNoTimeout() {
+    @Test
+    public void testCleanNoTimeout() {
         class X {}
 
         Var<Integer> counter = Var.of(0);
@@ -388,7 +381,8 @@ public class PoolTest {
         assertEquals(5, counter.get());
     }
 
-    private void testCleanError() {
+    @Test
+    public void testCleanError() {
         class X {}
 
         Var<Integer> counter = Var.of(0);
@@ -423,15 +417,102 @@ public class PoolTest {
         assertTrue(pool.close().isEmpty());
     }
 
-    private void testIllegalArguments() {
+    @Test
+    public void testIllegalArguments() {
         assertThrows(IllegalArgumentException.class, () -> SimplePool.newBuilder().coreSize(-1));
         assertThrows(IllegalArgumentException.class, () -> SimplePool.newBuilder().coreSize(10).maxSize(5));
+        assertThrows(IllegalArgumentException.class, () -> SimplePool.newBuilder().maxSize(5).coreSize(10));
         assertThrows(IllegalArgumentException.class, () -> SimplePool.newBuilder().idleTimeout(-1));
         assertThrows(IllegalArgumentException.class, () -> SimplePool.newBuilder().idleTimeout(Duration.ofHours(-1)));
+        assertThrows(IllegalArgumentException.class, () -> SimplePool.newBuilder().idleTimeout(Duration.ZERO));
         assertThrows(IllegalArgumentException.class, () -> SimplePool.newBuilder().build());
     }
 
-    private void testClose() {
+    @Test
+    public void testMaxSizeBeforeCoreSize() {
+        class X {}
+
+        SimplePool<X> pool = SimplePool.newBuilder()
+            .maxSize(5)
+            .coreSize(3)
+            .supplier(() -> new X())
+            .build();
+
+        assertFalse(pool.isClosed());
+        assertEquals(3, pool.size());
+    }
+
+    @Test
+    public void testGetInvalidDestroyFailed() {
+        class X {}
+
+        Var<Integer> destroyCount = Var.of(0);
+        SimplePool<X> pool = SimplePool.newBuilder()
+            .coreSize(1)
+            .supplier(() -> new X())
+            .validator(x -> false)
+            .destroyer(x -> {
+                incrementAndGet(destroyCount);
+                throw new XException();
+            })
+            .build();
+
+        assertThrows(ObjectPoolException.class, pool::get);
+        assertEquals(1, destroyCount.get());
+        assertTrue(pool.isClosed());
+    }
+
+    @Test
+    public void testCleanInvalidDestroyFailed() {
+        class X {}
+
+        Var<Integer> destroyCount = Var.of(0);
+        SimplePool<X> pool = SimplePool.newBuilder()
+            .coreSize(1)
+            .supplier(() -> new X())
+            .validator(x -> false)
+            .destroyer(x -> {
+                incrementAndGet(destroyCount);
+                throw new XException();
+            })
+            .build();
+
+        assertThrows(ObjectPoolException.class, pool::clean);
+        assertEquals(1, destroyCount.get());
+        assertTrue(pool.isClosed());
+    }
+
+    @Test
+    public void testCleanTimeoutDestroyFailed() throws Exception {
+        class X {}
+
+        Var<Integer> destroyCount = Var.of(0);
+        SimplePool<X> pool = SimplePool.newBuilder()
+            .coreSize(1)
+            .maxSize(2)
+            .idleTimeout(1)
+            .supplier(() -> new X())
+            .destroyer(x -> {
+                incrementAndGet(destroyCount);
+                throw new XException();
+            })
+            .build();
+
+        X first = pool.get();
+        X second = pool.get();
+        assertNotNull(first);
+        assertNotNull(second);
+        assertTrue(pool.release(first));
+        assertTrue(pool.release(second));
+        Thread.sleep(10L);
+
+        assertThrows(ObjectPoolException.class, pool::clean);
+        assertEquals(2, destroyCount.get());
+        assertTrue(pool.isClosed());
+    }
+
+    @Test
+    public void testClose() {
         class X {}
         {
             SimplePool<X> pool = SimplePool.newBuilder()

@@ -9,6 +9,8 @@ import space.sunqian.annotation.Nullable;
  */
 public class ObjectCopyException extends ObjectConvertException {
 
+    private static final long serialVersionUID = 1L;
+
     /**
      * Empty constructor.
      */

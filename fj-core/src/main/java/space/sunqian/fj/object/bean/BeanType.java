@@ -1,5 +1,6 @@
 package space.sunqian.fj.object.bean;
 
+import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -8,6 +9,7 @@ import space.sunqian.fj.object.annotation.AnnotationGroup;
 import space.sunqian.fj.reflect.TypeKit;
 
 import java.beans.BeanInfo;
+import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.Map;
 
@@ -32,20 +34,21 @@ public interface BeanType {
      * Introspects the given type and returns the {@link BeanType} using
      * {@link BeanIntrospector#defaultIntrospector()}.
      * <p>
-     * Note this method never caches the introspected results.
+     * Because the default introspector caches its results, this method may return a previously cached instance.
      *
      * @param type the given type
      * @return the {@link BeanType} introspected from the given type using
      * {@link BeanIntrospector#defaultIntrospector()}
      * @throws BeanException if any problem occurs
      */
+    @CachedResult
     static @Nonnull BeanType of(@Nonnull Type type) throws BeanException {
         return BeanIntrospector.defaultIntrospector().introspect(type);
     }
 
     /**
      * Returns the type of the object described by this {@link BeanType}, typically an instance of {@link Class} or
-     * {@link java.lang.reflect.ParameterizedType}.
+     * {@link ParameterizedType}.
      *
      * @return the type of the object described by this {@link BeanType}
      */
@@ -88,7 +91,7 @@ public interface BeanType {
      * @return the specified property meta info with the specified name in this {@link BeanType}, or {@code null} if not
      * found
      */
-    default @Nullable PropertyType getProperty(String name) {
+    default @Nullable PropertyType getProperty(@Nonnull String name) {
         return properties().get(name);
     }
 
@@ -137,11 +140,11 @@ public interface BeanType {
     /**
      * Returns a string representation of this {@link BeanType}. The string is generated like following codes:
      * <pre>{@code
-     * return genericType().getTypeName() + "[" +
+     * return genericType().getTypeName() + "{" +
      *     properties().values().stream()
-     *         .map(DataProperty::toString)
+     *         .map(PropertyType::toString)
      *         .collect(Collectors.joining(", "))
-     *     + "]";
+     *     + "}";
      * }</pre>
      *
      * @return a string representation of this {@link BeanType}

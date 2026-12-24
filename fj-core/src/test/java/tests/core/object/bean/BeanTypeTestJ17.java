@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -15,6 +14,7 @@ import space.sunqian.fj.object.bean.BeanException;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.MapType;
 import space.sunqian.fj.object.bean.PropertyType;
+import space.sunqian.fj.object.bean.handlers.RecordMetaHandler;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Method;
@@ -25,50 +25,56 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @RequireJdk(17)
 public class BeanTypeTestJ17 {
 
-    private InfoRecord<Integer> infoRecord;
-    private BeanType recordMeta;
+    private static final InfoRecord<Integer> INFO_RECORD =
+        new InfoRecord<>("hello", 18, List.of("friend1", "friend2"), 6);
+    private static final BeanType RECORD_META = BeanType.of(new TypeRef<InfoRecord<Integer>>() {}.type());
 
-    @BeforeEach
-    public void setUp() throws Exception {
-        infoRecord = new InfoRecord<>("hello", 18, List.of("friend1", "friend2"), 6);
-        recordMeta = BeanType.of(new TypeRef<InfoRecord<Integer>>() {}.type());
+    @Test
+    public void testRecordMetaHandlerInstance() {
+        RecordMetaHandler handler = RecordMetaHandler.getInstance();
+        assertSame(handler, RecordMetaHandler.getInstance());
     }
 
     @Test
     public void testRecordMetaBasicProperties() {
-        assertTrue(recordMeta instanceof BeanType);
-        assertFalse(recordMeta instanceof MapType);
-        assertEquals(4, recordMeta.properties().size());
+        assertFalse(RECORD_META instanceof MapType);
+        assertEquals(4, RECORD_META.properties().size());
     }
 
     @Test
     public void testRecordMetaPropertyName() throws Exception {
-        PropertyType recordName = recordMeta.properties().get("name");
-        verifyRecordProperty(recordName, "name", String.class, "hello", InfoRecord.class.getMethod("name"));
+        PropertyType recordName = RECORD_META.properties().get("name");
+        verifyRecordProperty(
+            recordName, "name", String.class, "hello", InfoRecord.class.getMethod("name")
+        );
     }
 
     @Test
     public void testRecordMetaPropertyAge() throws Exception {
-        PropertyType recordAge = recordMeta.properties().get("age");
+        PropertyType recordAge = RECORD_META.properties().get("age");
         verifyRecordProperty(recordAge, "age", int.class, 18, InfoRecord.class.getMethod("age"));
     }
 
     @Test
     public void testRecordMetaPropertyFriends() throws Exception {
-        PropertyType recordFriends = recordMeta.properties().get("friends");
+        PropertyType recordFriends = RECORD_META.properties().get("friends");
         List<String> expectedFriends = List.of("friend1", "friend2");
-        verifyRecordProperty(recordFriends, "friends", new TypeRef<List<String>>() {}.type(), expectedFriends, InfoRecord.class.getMethod("friends"));
+        verifyRecordProperty(
+            recordFriends, "friends", new TypeRef<List<String>>() {}.type(), expectedFriends,
+            InfoRecord.class.getMethod("friends")
+        );
     }
 
     @Test
     public void testRecordMetaPropertyT() throws Exception {
-        PropertyType recordT = recordMeta.properties().get("t");
+        PropertyType recordT = RECORD_META.properties().get("t");
         verifyRecordProperty(recordT, "t", InfoRecord.class.getTypeParameters()[0], 6, InfoRecord.class.getMethod("t"));
     }
 
@@ -76,7 +82,7 @@ public class BeanTypeTestJ17 {
     public void testRecordMetaCopyProperties() {
         InfoObject<Long> infoObject = new InfoObject<>();
         Fj.copyProperties(
-            infoRecord,
+            INFO_RECORD,
             new TypeRef<InfoRecord<Integer>>() {}.type(),
             infoObject,
             new TypeRef<InfoObject<Long>>() {}.type()
@@ -147,13 +153,15 @@ public class BeanTypeTestJ17 {
         assertEquals(Collections.emptyList(), prop4.setterAnnotations().annotations());
     }
 
-    private void verifyRecordProperty(PropertyType property, String expectedName, Object expectedType, Object expectedValue, Method expectedGetter) throws Exception {
+    private void verifyRecordProperty(
+        PropertyType property, String expectedName, Object expectedType, Object expectedValue, Method expectedGetter
+    ) throws Exception {
         assertEquals(expectedName, property.name());
         assertEquals(expectedType, property.genericType());
         assertTrue(property.isReadable());
         assertFalse(property.isWritable());
         assertEquals(expectedGetter, property.getterMethod());
-        assertEquals(expectedValue, property.getter().invoke(infoRecord));
+        assertEquals(expectedValue, property.getter().invoke(INFO_RECORD));
         assertNull(property.field());
         assertNull(property.setter());
         assertNull(property.setterMethod());

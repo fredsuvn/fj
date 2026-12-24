@@ -1,6 +1,7 @@
 package space.sunqian.fj.object.convert;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.date.DateFormatter;
@@ -145,11 +146,12 @@ public enum ConvertOption {
     }
 
     /**
-     * Sets option to enable new instance mode. In new instance mode, the conversion will always create a new instance
-     * of the target type even if the target type is assignable from the source type.
+     * Sets option to enable strict target type mode. In strict type mode, the conversion will strictly convert the
+     * source object to the target type, especially for target wildcard type and type variables.
      * <p>
-     * By default, this option is disabled. In this case, the conversion could return the source object if the target
-     * type is assignable from the source type.
+     * By default, this option is disabled. In this case, the target type for wildcard and type variables will be
+     * treated as their bounds type. For example, the target type of {@code ? extends String} will be treated as
+     * {@code String}.
      *
      * @param strictTargetType whether to enable strict target type mode
      * @return an option to specify to enable/disable strict target type mode
@@ -308,7 +310,7 @@ public enum ConvertOption {
     }
 
     /**
-     * Returns the {@link NameMapper}specified by the options. The related option {@link #nameMapper(NameMapper)}.
+     * Returns the {@link NameMapper} specified by the options. The related option {@link #nameMapper(NameMapper)}.
      *
      * @param options the options to check
      * @return the {@link NameMapper} specified by the options, or {@link NameMapper#keep()} if not specified
@@ -327,7 +329,7 @@ public enum ConvertOption {
      * @return an option to ignore copy properties with the specified property names (or key for map)
      */
     public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull Object @Nonnull []> ignoreProperties(
-        @Nonnull Object @Nonnull ... ignoredProperties
+        @Nonnull @RetainedParam Object @Nonnull ... ignoredProperties
     ) {
         return Option.of(IGNORE_PROPERTIES, ignoredProperties);
     }
@@ -514,7 +516,7 @@ public enum ConvertOption {
     /**
      * Returns an option to specify the {@link NumberFormatter} if needed.
      * <p>
-     * By default, no {@link NumberFormatter} is used.
+     * By default, {@link NumberFormatter#common()} is used.
      *
      * @param numberFormatter the {@link NumberFormatter} to be specified
      * @return an option to specify the {@link NumberFormatter} if needed
@@ -533,7 +535,7 @@ public enum ConvertOption {
      * @return the specified {@link NumberFormatter} from the given options, or {@link NumberFormatter#common()} if the
      * given options does not contain a {@link ConvertOption#NUMBER_FORMATTER}
      */
-    public static @Nonnull NumberFormatter getNumFormatter(@Nonnull Option<?, ?> @Nonnull [] options) {
+    public static @Nonnull NumberFormatter getNumberFormatter(@Nonnull Option<?, ?> @Nonnull [] options) {
         return Fj.nonnull(
             OptionKit.findValue(ConvertOption.NUMBER_FORMATTER, options),
             NumberFormatter.common()

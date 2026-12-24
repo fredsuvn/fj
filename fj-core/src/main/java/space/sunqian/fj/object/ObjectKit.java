@@ -222,7 +222,7 @@ public final class ObjectKit {
      * This method supports nested property access using dot notation (e.g., "parent.child.property"). If any part of
      * the property path is not found or is {@code null}, this method returns {@code null}.
      * <p>
-     * Note this method use {@link BeanIntrospector#defaultIntrospector()} to introspect object meta info, it is
+     * Note this method uses {@link BeanIntrospector#defaultIntrospector()} to introspect object meta info, it is
      * equivalent to:
      * <pre>{@code
      * ObjectKit.getPropertyValue(object, propertyName, BeanIntrospector.defaultIntrospector());

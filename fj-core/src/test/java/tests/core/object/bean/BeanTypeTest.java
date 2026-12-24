@@ -1,10 +1,12 @@
 package tests.core.object.bean;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.junit.jupiter.api.BeforeEach;
+import org.opentest4j.AssertionFailedError;
 import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
@@ -50,78 +52,82 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class BeanTypeTest {
 
+    private static final BeanType TEST_BEAN_TYPE;
+    private static final Field STR_FIELD;
+    private static final Field I_FIELD;
+    private static final Field STR_ARRAY_FIELD;
+    private static final Field T_FIELD;
+    private static final Field B_FIELD;
+    private static final Field BB_FIELD;
+    private static final Field BB_CAPITAL_FIELD;
+    private static final Method STR_GETTER;
+    private static final Method STR_SETTER;
+    private static final Method I_GETTER;
+    private static final Method STR_ARRAY_SETTER;
+    private static final Method T_GETTER;
+    private static final Method T_SETTER;
+    private static final Method U_GETTER;
+    private static final Method U_SETTER;
+    private static final Method CLASS_GETTER;
+    private static final Method B_GETTER;
+    private static final Method BB_GETTER;
+    private static final Method BB_CAPITAL_GETTER;
+
+    static {
+        try {
+            Type type = new TypeRef<TestData<CharSequence, String>>() {}.type();
+            TEST_BEAN_TYPE = BeanType.of(type);
+            STR_FIELD = TestData.class.getDeclaredField("str");
+            I_FIELD = TestData.class.getDeclaredField("i");
+            STR_ARRAY_FIELD = TestData.class.getDeclaredField("strArray");
+            T_FIELD = TestData.class.getDeclaredField("t");
+            B_FIELD = TestData.class.getDeclaredField("b");
+            BB_FIELD = TestData.class.getDeclaredField("bb");
+            BB_CAPITAL_FIELD = TestData.class.getDeclaredField("BB");
+            STR_GETTER = TestData.class.getDeclaredMethod("getStr");
+            STR_SETTER = TestData.class.getDeclaredMethod("setStr", String.class);
+            I_GETTER = TestData.class.getDeclaredMethod("getI");
+            STR_ARRAY_SETTER = TestData.class.getDeclaredMethod("setStrArray", String[].class);
+            T_GETTER = TestData.class.getDeclaredMethod("getT");
+            T_SETTER = TestData.class.getDeclaredMethod("setT", Object.class);
+            U_GETTER = TestData.class.getDeclaredMethod("getUU");
+            U_SETTER = TestData.class.getDeclaredMethod("setUU", Object.class);
+            CLASS_GETTER = TestData.class.getMethod("getClass");
+            B_GETTER = TestData.class.getDeclaredMethod("isB");
+            BB_GETTER = TestData.class.getDeclaredMethod("isBb");
+            BB_CAPITAL_GETTER = TestData.class.getDeclaredMethod("isBB");
+        } catch (Exception e) {
+            throw new AssertionFailedError(e.getMessage(), e);
+        }
+    }
+
     private TestData<CharSequence, String> testDataInstance;
-    private BeanType testBeanType;
-    private Field strField;
-    private Field iField;
-    private Field strArrayField;
-    private Field tField;
-    private Field bField;
-    private Field bbField;
-    private Field BBField;
-    private Method strGetter;
-    private Method strSetter;
-    private Method iGetter;
-    private Method strArraySetter;
-    private Method tGetter;
-    private Method tSetter;
-    private Method uGetter;
-    private Method uSetter;
-    private Method classGetter;
-    private Method bGetter;
-    private Method bbGetter;
-    private Method BBGetter;
 
     @BeforeEach
-    public void setUp() throws Exception {
-        Type type = new TypeRef<TestData<CharSequence, String>>() {}.type();
-        testBeanType = BeanType.of(type);
+    public void setUp() {
         testDataInstance = new TestData<>();
-
-        strField = TestData.class.getDeclaredField("str");
-        iField = TestData.class.getDeclaredField("i");
-        strArrayField = TestData.class.getDeclaredField("strArray");
-        tField = TestData.class.getDeclaredField("t");
-        bField = TestData.class.getDeclaredField("b");
-        bbField = TestData.class.getDeclaredField("bb");
-        BBField = TestData.class.getDeclaredField("BB");
-
-        strGetter = TestData.class.getDeclaredMethod("getStr");
-        strSetter = TestData.class.getDeclaredMethod("setStr", String.class);
-        iGetter = TestData.class.getDeclaredMethod("getI");
-        strArraySetter = TestData.class.getDeclaredMethod("setStrArray", String[].class);
-        tGetter = TestData.class.getDeclaredMethod("getT");
-        tSetter = TestData.class.getDeclaredMethod("setT", Object.class);
-        uGetter = TestData.class.getDeclaredMethod("getUU");
-        uSetter = TestData.class.getDeclaredMethod("setUU", Object.class);
-        classGetter = TestData.class.getMethod("getClass");
-        bGetter = TestData.class.getDeclaredMethod("isB");
-        bbGetter = TestData.class.getDeclaredMethod("isBb");
-        BBGetter = TestData.class.getDeclaredMethod("isBB");
-
-        assertSame(AnnotationGroup.empty(), testBeanType.annotations());
     }
 
     @Test
     public void testBeanTypeBasicProperties() throws Exception {
-        assertSame(testBeanType.introspector(), BeanIntrospector.defaultIntrospector());
-        assertEquals(testBeanType.genericType(), new TypeRef<TestData<CharSequence, String>>() {}.type());
-        assertEquals(TestData.class, testBeanType.rawType());
-        assertTrue(testBeanType instanceof BeanType);
-        assertFalse(testBeanType instanceof MapType);
-        assertThrows(ClassCastException.class, () -> testBeanType.asMapType());
+        assertSame(BeanIntrospector.defaultIntrospector(), TEST_BEAN_TYPE.introspector());
+        assertEquals(new TypeRef<TestData<CharSequence, String>>() {}.type(), TEST_BEAN_TYPE.genericType());
+        assertEquals(TestData.class, TEST_BEAN_TYPE.rawType());
+        assertFalse(TEST_BEAN_TYPE instanceof MapType);
+        assertSame(AnnotationGroup.empty(), TEST_BEAN_TYPE.annotations());
+        assertThrows(ClassCastException.class, () -> TEST_BEAN_TYPE.asMapType());
         assertEquals(
-            testBeanType.properties().keySet(),
-            SetKit.toSet("str", "i", "strArray", "t", "UU", "class", "b", "bb", "BB")
+            SetKit.toSet("str", "i", "strArray", "t", "UU", "class", "b", "bb", "BB"),
+            TEST_BEAN_TYPE.properties().keySet()
         );
-        printFor("BeanType toString", testBeanType);
+        printFor("BeanType toString", TEST_BEAN_TYPE);
         assertEquals(
-            testBeanType.toString(),
-            testBeanType.genericType().getTypeName() + "{" +
-                testBeanType.properties().values().stream()
+            TEST_BEAN_TYPE.genericType().getTypeName() + "{" +
+                TEST_BEAN_TYPE.properties().values().stream()
                     .map(PropertyType::toString)
                     .collect(Collectors.joining(", "))
-                + "}"
+                + "}",
+            TEST_BEAN_TYPE.toString()
         );
     }
 
@@ -136,11 +142,11 @@ public class BeanTypeTest {
 
     @Test
     public void testBeanTypePropertyStr() throws Exception {
-        PropertyType str = testBeanType.getProperty("str");
-        verifyPropertyBasic(str, testBeanType, "str", String.class, String.class);
-        assertEquals(str.field(), strField);
-        assertEquals(str.getterMethod(), strGetter);
-        assertEquals(str.setterMethod(), strSetter);
+        PropertyType str = TEST_BEAN_TYPE.getProperty("str");
+        verifyPropertyBasic(str, TEST_BEAN_TYPE, "str", String.class, String.class);
+        assertEquals(STR_FIELD, str.field());
+        assertEquals(STR_GETTER, str.getterMethod());
+        assertEquals(STR_SETTER, str.setterMethod());
         assertTrue(str.isReadable());
         assertNull(str.getValue(testDataInstance));
         assertTrue(str.isWritable());
@@ -150,10 +156,10 @@ public class BeanTypeTest {
 
     @Test
     public void testBeanTypePropertyI() throws Exception {
-        PropertyType i = testBeanType.getProperty("i");
-        verifyPropertyBasic(i, testBeanType, "i", int.class, int.class);
-        assertEquals(i.field(), iField);
-        assertEquals(i.getterMethod(), iGetter);
+        PropertyType i = TEST_BEAN_TYPE.getProperty("i");
+        verifyPropertyBasic(i, TEST_BEAN_TYPE, "i", int.class, int.class);
+        assertEquals(I_FIELD, i.field());
+        assertEquals(I_GETTER, i.getterMethod());
         assertNull(i.setterMethod());
         assertTrue(i.isReadable());
         assertEquals(0, i.getValue(testDataInstance));
@@ -163,11 +169,11 @@ public class BeanTypeTest {
 
     @Test
     public void testBeanTypePropertyStrArray() throws Exception {
-        PropertyType strArray = testBeanType.getProperty("strArray");
-        verifyPropertyBasic(strArray, testBeanType, "strArray", String[].class, String[].class);
-        assertEquals(strArray.field(), strArrayField);
+        PropertyType strArray = TEST_BEAN_TYPE.getProperty("strArray");
+        verifyPropertyBasic(strArray, TEST_BEAN_TYPE, "strArray", String[].class, String[].class);
+        assertEquals(STR_ARRAY_FIELD, strArray.field());
         assertNull(strArray.getterMethod());
-        assertEquals(strArray.setterMethod(), strArraySetter);
+        assertEquals(STR_ARRAY_SETTER, strArray.setterMethod());
         assertFalse(strArray.isReadable());
         assertThrows(BeanException.class, () -> strArray.getValue(testDataInstance));
         assertTrue(strArray.isWritable());
@@ -177,11 +183,11 @@ public class BeanTypeTest {
 
     @Test
     public void testBeanTypePropertyT() throws Exception {
-        PropertyType t = testBeanType.getProperty("t");
-        verifyPropertyBasic(t, testBeanType, "t", CharSequence.class, CharSequence.class);
-        assertEquals(t.field(), tField);
-        assertEquals(t.getterMethod(), tGetter);
-        assertEquals(t.setterMethod(), tSetter);
+        PropertyType t = TEST_BEAN_TYPE.getProperty("t");
+        verifyPropertyBasic(t, TEST_BEAN_TYPE, "t", CharSequence.class, CharSequence.class);
+        assertEquals(T_FIELD, t.field());
+        assertEquals(T_GETTER, t.getterMethod());
+        assertEquals(T_SETTER, t.setterMethod());
         assertTrue(t.isReadable());
         assertNull(t.getValue(testDataInstance));
         assertTrue(t.isWritable());
@@ -191,11 +197,11 @@ public class BeanTypeTest {
 
     @Test
     public void testBeanTypePropertyUU() throws Exception {
-        PropertyType UU = testBeanType.getProperty("UU");
-        verifyPropertyBasic(UU, testBeanType, "UU", String.class, String.class);
+        PropertyType UU = TEST_BEAN_TYPE.getProperty("UU");
+        verifyPropertyBasic(UU, TEST_BEAN_TYPE, "UU", String.class, String.class);
         assertNull(UU.field());
-        assertEquals(UU.getterMethod(), uGetter);
-        assertEquals(UU.setterMethod(), uSetter);
+        assertEquals(U_GETTER, UU.getterMethod());
+        assertEquals(U_SETTER, UU.setterMethod());
         assertTrue(UU.isReadable());
         assertNull(UU.getValue(testDataInstance));
         assertTrue(UU.isWritable());
@@ -205,13 +211,13 @@ public class BeanTypeTest {
 
     @Test
     public void testBeanTypePropertyClass() throws Exception {
-        PropertyType classProp = testBeanType.getProperty("class");
-        assertSame(classProp.owner(), testBeanType);
+        PropertyType classProp = TEST_BEAN_TYPE.getProperty("class");
+        assertSame(TEST_BEAN_TYPE, classProp.owner());
         assertEquals("class", classProp.name());
-        assertEquals(classProp.genericType(), new TypeRef<Class<?>>() {}.type());
+        assertEquals(new TypeRef<Class<?>>() {}.type(), classProp.genericType());
         assertEquals(Class.class, classProp.rawType());
         assertNull(classProp.field());
-        assertEquals(classProp.getterMethod(), classGetter);
+        assertEquals(CLASS_GETTER, classProp.getterMethod());
         assertNull(classProp.setterMethod());
         assertTrue(classProp.isReadable());
         assertEquals(TestData.class, classProp.getValue(testDataInstance));
@@ -220,20 +226,20 @@ public class BeanTypeTest {
 
     @Test
     public void testBeanTypePropertyB() throws Exception {
-        PropertyType b = testBeanType.getProperty("b");
-        verifyBooleanProperty(b, testBeanType, "b", bField, bGetter, testDataInstance);
+        PropertyType b = TEST_BEAN_TYPE.getProperty("b");
+        verifyBooleanProperty(b, TEST_BEAN_TYPE, "b", B_FIELD, B_GETTER, testDataInstance);
     }
 
     @Test
     public void testBeanTypePropertyBb() throws Exception {
-        PropertyType bb = testBeanType.getProperty("bb");
-        verifyBooleanProperty(bb, testBeanType, "bb", bbField, bbGetter, testDataInstance);
+        PropertyType bb = TEST_BEAN_TYPE.getProperty("bb");
+        verifyBooleanProperty(bb, TEST_BEAN_TYPE, "bb", BB_FIELD, BB_GETTER, testDataInstance);
     }
 
     @Test
     public void testBeanTypePropertyBB() throws Exception {
-        PropertyType BB = testBeanType.getProperty("BB");
-        verifyBooleanProperty(BB, testBeanType, "BB", BBField, BBGetter, testDataInstance);
+        PropertyType BB = TEST_BEAN_TYPE.getProperty("BB");
+        verifyBooleanProperty(BB, TEST_BEAN_TYPE, "BB", BB_CAPITAL_FIELD, BB_CAPITAL_GETTER, testDataInstance);
     }
 
     @Test
@@ -244,8 +250,8 @@ public class BeanTypeTest {
     @Test
     public void testBeanTypeRawType() {
         BeanType raw = BeanType.of(TestData.class);
-        assertEquals(raw.getProperty("t").genericType(), TestData.class.getTypeParameters()[0]);
-        assertEquals(raw.getProperty("UU").genericType(), TestData.class.getTypeParameters()[1]);
+        assertEquals(TestData.class.getTypeParameters()[0], raw.getProperty("t").genericType());
+        assertEquals(TestData.class.getTypeParameters()[1], raw.getProperty("UU").genericType());
     }
 
     @Test
@@ -287,12 +293,12 @@ public class BeanTypeTest {
         int result = 1;
         result = 31 * result + a1.genericType().hashCode();
         result = 31 * result + a1.introspector().hashCode();
-        assertEquals(a1.hashCode(), result);
+        assertEquals(result, a1.hashCode());
 
         result = 1;
         result = 31 * result + ap1.name().hashCode();
         result = 31 * result + ap1.owner().hashCode();
-        assertEquals(ap1.hashCode(), result);
+        assertEquals(result, ap1.hashCode());
 
         {
             // Test different introspector
@@ -338,22 +344,28 @@ public class BeanTypeTest {
         );
         BeanType lastMeta = lastIntrospector.introspect(Object.class);
         assertEquals(Object.class, lastMeta.genericType());
-        assertEquals(lastMeta.properties().keySet(), SetKit.toSet("class", "test"));
+        assertEquals(SetKit.toSet("class", "test"), lastMeta.properties().keySet());
 
-        BeanIntrospector asPreIntrospector = BeanIntrospector.newIntrospector(SimpleCache.ofSoft(), preIntrospector.asHandler());
+        BeanIntrospector asPreIntrospector = BeanIntrospector.newIntrospector(
+            SimpleCache.ofSoft(), preIntrospector.asHandler()
+        );
         BeanType asPreMeta = asPreIntrospector.introspect(Object.class);
         assertEquals(Object.class, asPreMeta.genericType());
         assertEquals(0, asPreMeta.properties().size());
 
-        BeanIntrospector asLastIntrospector = BeanIntrospector.newIntrospector(SimpleCache.ofSoft(), lastIntrospector.asHandler());
+        BeanIntrospector asLastIntrospector = BeanIntrospector.newIntrospector(
+            SimpleCache.ofSoft(), lastIntrospector.asHandler()
+        );
         BeanType asLastMeta = asLastIntrospector.introspect(Object.class);
         assertEquals(Object.class, asLastMeta.genericType());
-        assertEquals(asLastMeta.properties().keySet(), SetKit.toSet("class", "test"));
+        assertEquals(SetKit.toSet("class", "test"), asLastMeta.properties().keySet());
     }
 
     @Test
     public void testBeanTypeCachedIntrospector() {
-        BeanIntrospector objectIntrospector = BeanIntrospector.newIntrospector(SimpleCache.ofStrong(), BeanIntrospector.defaultIntrospector().asHandler());
+        BeanIntrospector objectIntrospector = BeanIntrospector.newIntrospector(
+            SimpleCache.ofStrong(), BeanIntrospector.defaultIntrospector().asHandler()
+        );
         assertSame(objectIntrospector.introspect(A.class), objectIntrospector.introspect(A.class));
     }
 
@@ -441,20 +453,25 @@ public class BeanTypeTest {
         assertEquals(Collections.emptyList(), prop6.setterAnnotations().annotations());
     }
 
-    private void verifyPropertyBasic(PropertyType property, BeanType owner, String name, Type expectedType, Class<?> expectedRawType) {
+    private void verifyPropertyBasic(
+        PropertyType property, BeanType owner, String name, Type expectedType, Class<?> expectedRawType
+    ) {
         assertSame(property.owner(), owner);
         assertEquals(name, property.name());
         assertEquals(expectedType, property.genericType());
         assertEquals(expectedRawType, property.rawType());
     }
 
-    private void verifyBooleanProperty(PropertyType property, BeanType owner, String name, Field field, Method getter, TestData<CharSequence, String> instance) throws Exception {
+    private void verifyBooleanProperty(
+        PropertyType property, BeanType owner, String name, Field field, Method getter,
+        TestData<CharSequence, String> instance
+    ) throws Exception {
         verifyPropertyBasic(property, owner, name, boolean.class, boolean.class);
-        assertEquals(property.field(), field);
-        assertEquals(property.getterMethod(), getter);
+        assertEquals(field, property.field());
+        assertEquals(getter, property.getterMethod());
         assertNull(property.setterMethod());
         assertTrue(property.isReadable());
-        assertEquals(property.getValue(instance), getter.invoke(instance));
+        assertEquals(getter.invoke(instance), property.getValue(instance));
         assertFalse(property.isWritable());
     }
 
@@ -480,7 +497,7 @@ public class BeanTypeTest {
 
                     @Override
                     public @Nonnull Type genericType() {
-                        return null;
+                        return Object.class;
                     }
 
                     @Override
@@ -627,6 +644,7 @@ public class BeanTypeTest {
 
     @Ann00
     @Data
+    @EqualsAndHashCode(callSuper = false)
     @NoArgsConstructor
     public static class ForAnnotation extends ForAnnotationBase implements ForAnnotationInter {
 
@@ -691,28 +709,23 @@ public class BeanTypeTest {
 
         @Override
         public @Nonnull AnnotationGroup getterAnnotations() {
-            return null;
+            return AnnotationGroup.empty();
         }
 
         @Override
         public @Nonnull AnnotationGroup setterAnnotations() {
-            return null;
+            return AnnotationGroup.empty();
         }
 
         @Override
         public @Nonnull AnnotationGroup fieldAnnotations() {
-            return null;
+            return AnnotationGroup.empty();
         }
 
         @Override
         public @Nonnull AnnotationGroup annotations() {
-            return null;
+            return AnnotationGroup.empty();
         }
-
-        // @Override
-        // public <T extends Annotation> T getAnnotation(@Nonnull Class<T> annotationType) {
-        //     return null;
-        // }
 
         @Override
         public @Nonnull String name() {
@@ -721,7 +734,7 @@ public class BeanTypeTest {
 
         @Override
         public @Nonnull Type genericType() {
-            return null;
+            return Object.class;
         }
 
         @Override

@@ -23,6 +23,8 @@ import java.util.Map;
  * {@link CommonBeanHandler#getInstance()}.
  * <p>
  * There is a skeletal {@link Handler} implementation: {@link AbstractBeanHandler}.
+ * <p>
+ * The handlers and cache function supplied to an introspector must be safe for concurrent use.
  *
  * @author sunqian
  */
@@ -33,7 +35,7 @@ public interface BeanIntrospector {
      * Returns the default {@link BeanIntrospector}. Here are handlers in the default {@link BeanIntrospector}:
      * <ul>
      *     <li>
-     *         a {@link space.sunqian.fj.object.bean.handlers.RecordMetaHandler} handler, if the current JVM version
+     *         a {@code RecordMetaHandler} handler, if the current JVM version
      *         supports {@code record} classes ({@code >= 16});
      *     </li>
      *     <li>{@link CommonBeanHandler#getInstance()};</li>
@@ -44,7 +46,6 @@ public interface BeanIntrospector {
      *
      * @return the default {@link BeanIntrospector}
      * @see CommonBeanHandler
-     * @see space.sunqian.fj.object.bean.handlers.RecordMetaHandler
      */
     static @Nonnull BeanIntrospector defaultIntrospector() {
         return BeanTypeBack.defaultIntrospector();

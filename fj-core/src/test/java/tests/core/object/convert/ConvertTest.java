@@ -75,7 +75,7 @@ public class ConvertTest {
 
     @Test
     public void testObjectConverter() throws Exception {
-        testObjectConverter(ObjectConverter.defaultConverter());
+        verifyObjectConverter(ObjectConverter.defaultConverter());
     }
 
     @Test
@@ -138,34 +138,17 @@ public class ConvertTest {
     }
 
     @Test
-    public void testCommonHandler() {
-        A a = createA("1", "2", "3");
-        ObjectConverter converter = ObjectConverter.defaultConverter();
-
-        testToEnum(converter);
-        testToMap(converter, a);
-        testConversionErrors(converter, a);
-        testToString(converter);
-        testStringToOtherTypes(converter);
-        testToNumber(converter, a);
-        testToBoolean(converter, a);
-        testToTime(converter, a);
-        testToArray(converter);
-        testToGenericArray(converter);
-        testToCollection(converter);
-    }
-
-    @Test
     public void testComplexConvert() {
         Date now = new Date();
         CA ca = new CA("1", ArrayKit.list("1", "2", "3"), createA("1", "2", "3"), DateKit.format(now));
         assertEquals(
-            ObjectConverter.defaultConverter().convert(ca, CB.class,
+            new CB(1, ArrayKit.list(1, 2, 3), new B(1L, 2L, 3L), DateKit.parse(ca.date, LocalDateTime.class)),
+            ObjectConverter.defaultConverter().convert(
+                ca, CB.class,
                 ConvertOption.objectCopier(ObjectCopier.defaultCopier()),
                 ConvertOption.dateFormatter(DateFormatter.defaultFormatter()),
                 ConvertOption.byteIO(ByteIO.defaultIO())
-            ),
-            new CB(1, ArrayKit.list(1, 2, 3), new B(1L, 2L, 3L), DateKit.parse(ca.date, LocalDateTime.class))
+            )
         );
     }
 
@@ -194,17 +177,6 @@ public class ConvertTest {
     }
 
     @Test
-    public void testConvertToSpecific() throws Exception {
-        DataObject dataObject = new DataObject("code", "name");
-        Map<String, String> dataMap = MapKit.toMap("code", "code", "name", "name");
-
-        testToTreeMap(dataObject, dataMap);
-        testToConcurrentSkipListMap(dataObject, dataMap);
-        testToList();
-        testMapKV();
-    }
-
-    @Test
     public void testCollections() {
         assertEquals(
             ArrayKit.list(1, 2),
@@ -223,53 +195,19 @@ public class ConvertTest {
     }
 
     @Test
-    public void testNewInstance() throws Exception {
+    public void testNewInstance() {
         Object str1 = new Object();
-        Object str2 = ObjectConverter.defaultConverter().convert(str1, Object.class, ConvertOption.newInstanceMode(true));
+        Object str2 = ObjectConverter.defaultConverter().convert(
+            str1, Object.class, ConvertOption.newInstanceMode(true)
+        );
         assertNotSame(str1, str2);
         Object str3 = ObjectConverter.defaultConverter().convert(str1, Object.class);
         assertSame(str1, str3);
-        Object str4 = ObjectConverter.defaultConverter().convert(str1, Object.class, ConvertOption.newInstanceMode(false));
+        Object str4 = ObjectConverter.defaultConverter().convert(
+            str1, Object.class, ConvertOption.newInstanceMode(false)
+        );
         assertSame(str1, str4);
 
-        // DataObject src = new DataObject(new String(randomChars(16)), new String(randomChars(16)));
-        // DataObject dst = new DataObject();
-        // BeanUtils.copyProperties(dst, src);
-        // assertSame(src.getCode(), dst.getCode());
-        // assertSame(src.getName(), dst.getName());
-        //
-        // dst.setCode(null);
-        // dst.setName(null);
-        // org.springframework.beans.BeanUtils.copyProperties(src, dst);
-        // assertSame(src.getCode(), dst.getCode());
-        // assertSame(src.getName(), dst.getName());
-        //
-        // dst.setCode(null);
-        // dst.setName(null);
-        // BeanUtil.copyProperties(src, dst);
-        // assertSame(src.getCode(), dst.getCode());
-        // assertSame(src.getName(), dst.getName());
-        //
-        // dst.setCode(null);
-        // dst.setName(null);
-        // Fs.copyProperties(src, dst);
-        // assertSame(src.getCode(), dst.getCode());
-        // assertSame(src.getName(), dst.getName());
-    }
-
-    @Test
-    public void testAnnotation() {
-        testPatternAnnotation();
-        testAnnotationObjectToObject();
-        testAnnotationMapToObject();
-        testAnnotationObjectToMap();
-        testAnnotationNullSupport();
-    }
-
-    @Test
-    public void testConvertKit() throws Exception {
-        testObjectIntrospectorOptions();
-        testBuilderManagerOptions();
     }
 
     @Test
@@ -288,7 +226,7 @@ public class ConvertTest {
         });
     }
 
-    private void testObjectConverter(ObjectConverter converter) throws Exception {
+    private void verifyObjectConverter(ObjectConverter converter) throws Exception {
         A a = createA("1", "2", "3");
 
         assertEquals(new B(1L, 2L, 3L), converter.convert(a, B.class));
@@ -300,14 +238,12 @@ public class ConvertTest {
         assertEquals(new B(1L, 2L, 3L), converter2.convert(a, A.class, B.class));
         assertNull(converter2.convert(null, B.class));
 
-        testHandlerError(converter, a);
-        testHandlerBreak(converter, a);
-        testWithLastHandler(converter, a);
-        testAssignable(converter);
-        testStrictTargetType(converter);
     }
 
-    private void testHandlerError(ObjectConverter converter, A a) {
+    @Test
+    public void testHandlerError() {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
+        A a = createA("1", "2", "3");
         ObjectConverter.Handler handler = (src, srcType, target, converter1, options) -> {
             throw new UnreachableCodeException();
         };
@@ -316,20 +252,26 @@ public class ConvertTest {
         assertTrue(e.getCause() instanceof UnreachableCodeException);
     }
 
-    private void testHandlerBreak(ObjectConverter converter, A a) {
+    @Test
+    public void testHandlerBreak() {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
+        A a = createA("1", "2", "3");
         ObjectConverter.Handler handler = (src, srcType, target, converter1, options) ->
             ObjectConverter.Status.HANDLER_BREAK;
         ObjectConverter cvt = converter.withFirstHandler(handler);
         UnsupportedObjectConvertException e = assertThrows(UnsupportedObjectConvertException.class, () ->
             cvt.convert(a, B.class, ConvertOption.ignoreNull(true)));
-        assertEquals(e.sourceObject(), a);
+        assertEquals(a, e.sourceObject());
         assertEquals(A.class, e.sourceObjectType());
         assertEquals(B.class, e.targetType());
-        assertSame(e.converter(), cvt);
-        assertArrayEquals(e.options(), ArrayKit.array(ConvertOption.ignoreNull(true)));
+        assertSame(cvt, e.converter());
+        assertArrayEquals(ArrayKit.array(ConvertOption.ignoreNull(true)), e.options());
     }
 
-    private void testWithLastHandler(ObjectConverter converter, A a) {
+    @Test
+    public void testWithLastHandler() {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
+        A a = createA("1", "2", "3");
         class X<T> {}
         ObjectConverter.Handler handler = (src, srcType, target, converter1, options) -> {
             throw new UnreachableCodeException();
@@ -340,45 +282,54 @@ public class ConvertTest {
         assertTrue(e.getCause() instanceof UnreachableCodeException);
     }
 
-    private void testAssignable(ObjectConverter converter) {
+    @Test
+    public void testAssignable() {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
         String hello = "hello";
         CharSequence cs = converter.convert(hello, CharSequence.class);
         assertSame(hello, cs);
     }
 
-    private void testStrictTargetType(ObjectConverter converter) throws Exception {
+    @Test
+    public void testStrictTargetType() throws Exception {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
         Type wildLower = ((ParameterizedType) (F.class.getField("l1").getGenericType()))
             .getActualTypeArguments()[0];
         Object obj = new Object();
         assertEquals(obj.toString(), converter.convert(obj, wildLower, ConvertOption.strictTargetTypeMode(false)));
         assertThrows(UnsupportedObjectConvertException.class, () ->
             converter.convert(obj, wildLower, ConvertOption.strictTargetTypeMode(true)));
-        assertEquals(converter.convert(obj, wildLower), obj.toString());
+        assertEquals(obj.toString(), converter.convert(obj, wildLower));
 
         Type upperLower = ((ParameterizedType) (F.class.getField("l2").getGenericType()))
             .getActualTypeArguments()[0];
         assertEquals(obj.toString(), converter.convert(obj, upperLower, ConvertOption.strictTargetTypeMode(false)));
         assertThrows(UnsupportedObjectConvertException.class, () ->
             converter.convert(obj, upperLower, ConvertOption.strictTargetTypeMode(true)));
-        assertEquals(converter.convert(obj, upperLower), obj.toString());
+        assertEquals(obj.toString(), converter.convert(obj, upperLower));
 
         class X<T> {}
         assertThrows(UnsupportedObjectConvertException.class, () ->
             converter.convert(obj, X.class.getTypeParameters()[0], ConvertOption.strictTargetTypeMode(true)));
-        assertSame(converter.convert(obj, X.class.getTypeParameters()[0]), obj);
+        assertSame(obj, converter.convert(obj, X.class.getTypeParameters()[0]));
     }
 
-    private void testToEnum(ObjectConverter converter) {
+    @Test
+    public void testToEnum() {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
         assertEquals(E.A, converter.convert("A", E.class));
         assertNull(converter.convert("B", E.class));
     }
 
-    private void testToMap(ObjectConverter converter, A a) {
+    @Test
+    public void testToMap() {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
+        A a = createA("1", "2", "3");
         Map<String, String> map1 = converter.convert(a, new TypeRef<Map<String, String>>() {});
-        assertEquals(map1, MapKit.toMap("first", "1", "second", "2", "third", "3"));
+        assertEquals(MapKit.toMap("first", "1", "second", "2", "third", "3"), map1);
 
         Map<String, String> map2 = Fj.as(converter.convert(a, A.class, new TypeRef<Map<String, String>>() {}.type()));
-        assertEquals(map2, MapKit.toMap("first", "1", "second", "2", "third", "3"));
+        assertEquals(MapKit.toMap("first", "1", "second", "2", "third", "3"), map2);
 
         Map<String, String> map3 = converter.convert(a, new TypeRef<Map<String, String>>() {},
             ConvertOption.builderManager(BuilderManager.newManager(
@@ -386,25 +337,30 @@ public class ConvertTest {
                 SimpleCache.ofSoft()
             ))
         );
-        assertEquals(map3, MapKit.toMap("first", "1", "second", "2", "third", "3"));
+        assertEquals(MapKit.toMap("first", "1", "second", "2", "third", "3"), map3);
     }
 
-    private void testConversionErrors(ObjectConverter converter, A a) {
+    @Test
+    public void testConversionErrors() {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
+        A a = createA("1", "2", "3");
         class Err {}
         assertThrows(ObjectConvertException.class, () -> converter.convert(a, Err.class));
         class N {}
         assertThrows(UnsupportedObjectConvertException.class, () -> converter.convert(a, N.class));
     }
 
-    private void testToString(ObjectConverter converter) {
+    @Test
+    public void testToString() {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
         Date now = new Date();
         String nowDate = DateKit.format(now);
         Charset c8859 = StandardCharsets.ISO_8859_1;
 
         assertEquals("123", converter.convert("123".toCharArray(), String.class));
         assertEquals("123.456", converter.convert(new BigDecimal("123.456"), String.class));
-        assertEquals(converter.convert(now, String.class), nowDate);
-        assertEquals(converter.convert(now.toInstant(), String.class), nowDate);
+        assertEquals(nowDate, converter.convert(now, String.class));
+        assertEquals(nowDate, converter.convert(now.toInstant(), String.class));
         assertEquals("123", converter.convert("123".getBytes(c8859), String.class, ConvertOption.charset(c8859)));
         assertEquals("123", converter.convert(ByteBuffer.wrap("123".getBytes(c8859)), String.class));
 
@@ -419,58 +375,77 @@ public class ConvertTest {
         assertEquals("123", converter.convert(reader, String.class));
 
         Object x = new Object();
-        assertEquals(converter.convert(x, String.class), x.toString());
+        assertEquals(x.toString(), converter.convert(x, String.class));
     }
 
-    private void testStringToOtherTypes(ObjectConverter converter) {
-        assertArrayEquals(converter.convert("123", byte[].class), "123".getBytes(CharsKit.defaultCharset()));
-        assertEquals(converter.convert("123", ByteBuffer.class), ByteBuffer.wrap("123".getBytes(CharsKit.defaultCharset())));
-        assertArrayEquals(converter.convert("123", char[].class), "123".toCharArray());
-        assertEquals(converter.convert("123", CharBuffer.class), CharBuffer.wrap("123"));
+    @Test
+    public void testStringToOtherTypes() {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
+        assertArrayEquals("123".getBytes(CharsKit.defaultCharset()), converter.convert("123", byte[].class));
+        assertEquals(
+            ByteBuffer.wrap("123".getBytes(CharsKit.defaultCharset())),
+            converter.convert("123", ByteBuffer.class)
+        );
+        assertArrayEquals("123".toCharArray(), converter.convert("123", char[].class));
+        assertEquals(CharBuffer.wrap("123"), converter.convert("123", CharBuffer.class));
     }
 
-    private void testToNumber(ObjectConverter converter, A a) {
+    @Test
+    public void testToNumber() {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
+        A a = createA("1", "2", "3");
         assertEquals(123.0, converter.convert(123, double.class));
         assertEquals(123.0, converter.convert(123, int.class, Double.class));
         assertEquals(123, converter.convert("123", int.class));
         assertEquals(123L, converter.convert("123", long.class));
         assertEquals(123L, converter.convert("123", Long.class));
         assertEquals(123.123, converter.convert("123.123", double.class));
-        assertEquals("123.12", converter.convert(123.12345, String.class, ConvertOption.numberFormatter(NumberFormatter.ofPattern("#.00"))));
+        assertEquals(
+            "123.12",
+            converter.convert(123.12345, String.class, ConvertOption.numberFormatter(NumberFormatter.ofPattern("#.00")))
+        );
 
         Date now = new Date();
-        assertEquals(converter.convert(now, long.class), now.getTime());
-        assertEquals(converter.convert(now.toInstant(), Long.class), now.getTime());
+        assertEquals(now.getTime(), converter.convert(now, long.class));
+        assertEquals(now.getTime(), converter.convert(now.toInstant(), Long.class));
         assertEquals(123L, converter.convert(123, long.class));
         assertEquals(123L, converter.convert(123, Long.class));
         assertEquals(new BigDecimal("123"), converter.convert(123, BigDecimal.class));
         assertThrows(UnsupportedObjectConvertException.class, () -> converter.convert(a, long.class));
     }
 
-    private void testToBoolean(ObjectConverter converter, A a) {
-        assertEquals(true, converter.convert(true, boolean.class));
-        assertEquals(false, converter.convert(false, boolean.class));
-        assertEquals(true, converter.convert("true", Boolean.class));
-        assertEquals(false, converter.convert("true0", Boolean.class));
-        assertEquals(false, converter.convert(0, boolean.class));
-        assertEquals(true, converter.convert(1, boolean.class));
-        assertEquals(true, converter.convert(-1, boolean.class));
+    @Test
+    public void testToBoolean() {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
+        A a = createA("1", "2", "3");
+        assertTrue(converter.convert(true, boolean.class));
+        assertFalse(converter.convert(false, boolean.class));
+        assertTrue(converter.convert("true", Boolean.class));
+        assertFalse(converter.convert("true0", Boolean.class));
+        assertFalse(converter.convert(0, boolean.class));
+        assertTrue(converter.convert(1, boolean.class));
+        assertTrue(converter.convert(-1, boolean.class));
         assertThrows(UnsupportedObjectConvertException.class, () -> converter.convert(a, boolean.class));
     }
 
-    private void testToTime(ObjectConverter converter, A a) {
+    @Test
+    public void testToTime() {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
+        A a = createA("1", "2", "3");
         Date now = new Date();
-        assertEquals(converter.convert(DateKit.format(now), Date.class), now);
-        assertEquals(converter.convert(now, Date.class), now);
-        assertEquals(converter.convert(now.toInstant(), Date.class), now);
-        assertEquals(converter.convert(now, Instant.class), now.toInstant());
-        assertEquals(converter.convert(now.toInstant(), Instant.class), now.toInstant());
-        assertEquals(converter.convert(now.getTime(), Date.class), now);
-        assertEquals(converter.convert(now.getTime(), long.class, Date.class), now);
+        assertEquals(now, converter.convert(DateKit.format(now), Date.class));
+        assertEquals(now, converter.convert(now, Date.class));
+        assertEquals(now, converter.convert(now.toInstant(), Date.class));
+        assertEquals(now.toInstant(), converter.convert(now, Instant.class));
+        assertEquals(now.toInstant(), converter.convert(now.toInstant(), Instant.class));
+        assertEquals(now, converter.convert(now.getTime(), Date.class));
+        assertEquals(now, converter.convert(now.getTime(), long.class, Date.class));
         assertThrows(UnsupportedObjectConvertException.class, () -> converter.convert(a, Date.class));
     }
 
-    private void testToArray(ObjectConverter converter) {
+    @Test
+    public void testToArray() {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
         Date now = new Date();
         DateFormatter nowFormat = DateFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String nowStr = nowFormat.format(now);
@@ -485,18 +460,23 @@ public class ConvertTest {
 
         Date[] dateArray = new Date[]{now, now, now};
         assertArrayEquals(
-            converter.convert(dateArray, String[].class, ConvertOption.dateFormatter(nowFormat)),
-            new String[]{nowStr, nowStr, nowStr}
+            new String[]{nowStr, nowStr, nowStr},
+            converter.convert(dateArray, String[].class, ConvertOption.dateFormatter(nowFormat))
         );
 
         List<Date> dateList = ArrayKit.list(now, now, now);
-        assertArrayEquals(Fj.as(converter.convert(
-                dateList, new TypeRef<List<Date>>() {}.type(), String[].class, ConvertOption.dateFormatter(nowFormat))),
-            new String[]{nowStr, nowStr, nowStr}
+        assertArrayEquals(
+            new String[]{nowStr, nowStr, nowStr},
+            Fj.as(converter.convert(
+                dateList, new TypeRef<List<Date>>() {}.type(), String[].class, ConvertOption.dateFormatter(nowFormat)
+            ))
         );
-        assertArrayEquals(Fj.as(converter.convert(
-                new IterableDate(dateList), new TypeRef<Iterable<Date>>() {}.type(), String[].class, ConvertOption.dateFormatter(nowFormat))),
-            new String[]{nowStr, nowStr, nowStr}
+        assertArrayEquals(
+            new String[]{nowStr, nowStr, nowStr},
+            Fj.as(converter.convert(
+                new IterableDate(dateList), new TypeRef<Iterable<Date>>() {}.type(), String[].class,
+                ConvertOption.dateFormatter(nowFormat)
+            ))
         );
 
         assertThrows(UnsupportedObjectConvertException.class, () -> converter.convert("", int[].class));
@@ -504,7 +484,9 @@ public class ConvertTest {
             converter.convert("", new TypeRef<List<String>>() {}.type(), int[].class));
     }
 
-    private void testToGenericArray(ObjectConverter converter) {
+    @Test
+    public void testToGenericArray() {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
         Date now = new Date();
         DateFormatter nowFormat = DateFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String nowStr = nowFormat.format(now);
@@ -521,18 +503,23 @@ public class ConvertTest {
         GenericArrayType stringsType = TypeKit.arrayType(String.class);
         Date[] dateArray = new Date[]{now, now, now};
         assertArrayEquals(
-            (String[]) converter.convert(dateArray, stringsType, ConvertOption.dateFormatter(nowFormat)),
-            new String[]{nowStr, nowStr, nowStr}
+            new String[]{nowStr, nowStr, nowStr},
+            (String[]) converter.convert(dateArray, stringsType, ConvertOption.dateFormatter(nowFormat))
         );
 
         List<Date> dateList = ArrayKit.list(now, now, now);
-        assertArrayEquals((String[]) converter.convert(
-                dateList, new TypeRef<List<Date>>() {}.type(), stringsType, ConvertOption.dateFormatter(nowFormat)),
-            new String[]{nowStr, nowStr, nowStr}
+        assertArrayEquals(
+            new String[]{nowStr, nowStr, nowStr},
+            (String[]) converter.convert(
+                dateList, new TypeRef<List<Date>>() {}.type(), stringsType, ConvertOption.dateFormatter(nowFormat)
+            )
         );
-        assertArrayEquals((String[]) converter.convert(
-                new IterableDate(dateList), new TypeRef<Iterable<Date>>() {}.type(), stringsType, ConvertOption.dateFormatter(nowFormat)),
-            new String[]{nowStr, nowStr, nowStr}
+        assertArrayEquals(
+            new String[]{nowStr, nowStr, nowStr},
+            (String[]) converter.convert(
+                new IterableDate(dateList), new TypeRef<Iterable<Date>>() {}.type(), stringsType,
+                ConvertOption.dateFormatter(nowFormat)
+            )
         );
 
         assertThrows(UnsupportedObjectConvertException.class, () -> converter.convert("", intsType));
@@ -540,7 +527,9 @@ public class ConvertTest {
             converter.convert("", new TypeRef<List<String>>() {}.type(), intsType));
     }
 
-    private void testToCollection(ObjectConverter converter) {
+    @Test
+    public void testToCollection() {
+        ObjectConverter converter = ObjectConverter.defaultConverter();
         Date now = new Date();
         DateFormatter nowFormat = DateFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String nowStr = nowFormat.format(now);
@@ -548,24 +537,34 @@ public class ConvertTest {
 
         String[] strArray = new String[]{"1", "2", "3"};
         Type intsType = new TypeRef<List<Integer>>() {}.type();
-        assertEquals(converter.convert(strArray, intsType), ArrayKit.list(1, 2, 3));
-        assertEquals(converter.convert(strList, Set.class, List.class), ArrayKit.list("1", "2", "3"));
-        assertEquals(converter.convert(strList, new TypeRef<List<String>>() {}.type(), intsType), ArrayKit.list(1, 2, 3));
-        assertEquals(converter.convert(new IterableString(strList), intsType), ArrayKit.list(1, 2, 3));
+        assertEquals(ArrayKit.list(1, 2, 3), converter.convert(strArray, intsType));
+        assertEquals(ArrayKit.list("1", "2", "3"), converter.convert(strList, Set.class, List.class));
+        assertEquals(
+            ArrayKit.list(1, 2, 3),
+            converter.convert(strList, new TypeRef<List<String>>() {}.type(), intsType)
+        );
+        assertEquals(ArrayKit.list(1, 2, 3), converter.convert(new IterableString(strList), intsType));
 
         Type stringsType = new TypeRef<List<String>>() {}.type();
         Date[] dateArray = new Date[]{now, now, now};
-        assertEquals(converter.convert(dateArray, stringsType, ConvertOption.dateFormatter(nowFormat)),
-            ArrayKit.list(nowStr, nowStr, nowStr));
+        assertEquals(
+            ArrayKit.list(nowStr, nowStr, nowStr),
+            converter.convert(dateArray, stringsType, ConvertOption.dateFormatter(nowFormat))
+        );
 
         List<Date> dateList = ArrayKit.list(now, now, now);
-        assertEquals(converter.convert(
-                dateList, new TypeRef<List<Date>>() {}.type(), stringsType, ConvertOption.dateFormatter(nowFormat)),
-            ArrayKit.list(nowStr, nowStr, nowStr)
+        assertEquals(
+            ArrayKit.list(nowStr, nowStr, nowStr),
+            converter.convert(
+                dateList, new TypeRef<List<Date>>() {}.type(), stringsType, ConvertOption.dateFormatter(nowFormat)
+            )
         );
-        assertEquals(converter.convert(
-                new IterableDate(dateList), new TypeRef<Iterable<Date>>() {}.type(), stringsType, ConvertOption.dateFormatter(nowFormat)),
-            ArrayKit.list(nowStr, nowStr, nowStr)
+        assertEquals(
+            ArrayKit.list(nowStr, nowStr, nowStr),
+            converter.convert(
+                new IterableDate(dateList), new TypeRef<Iterable<Date>>() {}.type(), stringsType,
+                ConvertOption.dateFormatter(nowFormat)
+            )
         );
 
         assertThrows(UnsupportedObjectConvertException.class, () -> converter.convert("", intsType));
@@ -573,42 +572,68 @@ public class ConvertTest {
             converter.convert("", new TypeRef<List<String>>() {}.type(), intsType));
     }
 
-    private void testToTreeMap(DataObject dataObject, Map<String, String> dataMap) {
+    @Test
+    public void testToTreeMap() {
+        DataObject dataObject = new DataObject("code", "name");
+        Map<String, String> dataMap = MapKit.toMap("code", "code", "name", "name");
         Map<String, String> map = ObjectConverter.defaultConverter()
             .convert(dataObject, new TypeRef<TreeMap<String, String>>() {});
         assertEquals(dataMap, map);
     }
 
-    private void testToConcurrentSkipListMap(DataObject dataObject, Map<String, String> dataMap) {
+    @Test
+    public void testToConcurrentSkipListMap() {
+        DataObject dataObject = new DataObject("code", "name");
+        Map<String, String> dataMap = MapKit.toMap("code", "code", "name", "name");
         Map<String, String> map = ObjectConverter.defaultConverter()
             .convert(dataObject, new TypeRef<ConcurrentSkipListMap<String, String>>() {});
         assertEquals(dataMap, map);
     }
 
-    private void testToList() {
-        assertEquals(ArrayKit.list("code", "name"),
-            ObjectConverter.defaultConverter().convert(new String[]{"code", "name"}, new TypeRef<LinkedList<String>>() {}));
-        assertEquals(ArrayKit.list("code", "name"),
-            ObjectConverter.defaultConverter().convert(new String[]{"code", "name"}, new TypeRef<CopyOnWriteArrayList<String>>() {}));
-        assertEquals(SetKit.toSet("code", "name"),
-            ObjectConverter.defaultConverter().convert(new String[]{"code", "name"}, new TypeRef<TreeSet<String>>() {}));
-        assertEquals(SetKit.toSet("code", "name"),
-            ObjectConverter.defaultConverter().convert(new String[]{"code", "name"}, new TypeRef<ConcurrentSkipListSet<String>>() {}));
+    @Test
+    public void testToList() {
+        String[] array = new String[]{"code", "name"};
+        assertEquals(
+            ArrayKit.list("code", "name"),
+            ObjectConverter.defaultConverter().convert(array, new TypeRef<LinkedList<String>>() {})
+        );
+        assertEquals(
+            ArrayKit.list("code", "name"),
+            ObjectConverter.defaultConverter().convert(array, new TypeRef<CopyOnWriteArrayList<String>>() {})
+        );
+        assertEquals(
+            SetKit.toSet("code", "name"),
+            ObjectConverter.defaultConverter().convert(array, new TypeRef<TreeSet<String>>() {})
+        );
+        assertEquals(
+            SetKit.toSet("code", "name"),
+            ObjectConverter.defaultConverter().convert(array, new TypeRef<ConcurrentSkipListSet<String>>() {})
+        );
     }
 
-    private void testMapKV() {
+    @Test
+    public void testMapKV() {
         Map<String, Object> map = new HashMap<>();
         map.put("longNum", 1);
         assertEquals(1L, ObjectConverter.defaultConverter().convert(map, MapObject.class).getLongNum());
         assertEquals(1L, ObjectConverter.defaultConverter().convert(map, new TypeRef<MapObject>() {}).getLongNum());
-        assertEquals(1L, ((MapObject) ObjectConverter.defaultConverter().convert(map, (Type) MapObject.class)).getLongNum());
+        assertEquals(
+            1L,
+            ((MapObject) ObjectConverter.defaultConverter().convert(map, (Type) MapObject.class)).getLongNum()
+        );
     }
 
-    private void testPatternAnnotation() {
+    @Test
+    public void testPatternAnnotation() {
 
-        Option<?, DateFormatter> df1 = ConvertOption.dateFormatter(DateFormatter.ofPattern("yyyy-MM-dd", ZoneId.systemDefault()));
-        Option<?, DateFormatter> df2 = ConvertOption.dateFormatter(DateFormatter.ofPattern("yyyy-MM-dd", ZoneId.systemDefault()));
-        Option<?, DateFormatter> df3 = ConvertOption.dateFormatter(DateFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", ZoneId.systemDefault()));
+        DateFormatter dateFormatter = DateFormatter.ofPattern("yyyy-MM-dd", ZoneId.systemDefault());
+        Option<?, DateFormatter> df1 = ConvertOption.dateFormatter(dateFormatter);
+        Option<?, DateFormatter> df2 = ConvertOption.dateFormatter(
+            DateFormatter.ofPattern("yyyy-MM-dd", ZoneId.systemDefault())
+        );
+        Option<?, DateFormatter> df3 = ConvertOption.dateFormatter(
+            DateFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", ZoneId.systemDefault())
+        );
         assertEquals(df1, df2);
         assertNotEquals(df1, df3);
         assertNotEquals(df2, df3);
@@ -621,7 +646,8 @@ public class ConvertTest {
         assertNotEquals(nf2, nf3);
     }
 
-    private void testAnnotationObjectToObject() {
+    @Test
+    public void testAnnotationObjectToObject() {
         ZonedDateTime zdt = ZonedDateTime.now();
         Ann1 ann1 = createAnn1(zdt);
         Ann2 ann2 = ObjectConverter.defaultConverter().convert(ann1, Ann2.class);
@@ -631,7 +657,8 @@ public class ConvertTest {
             ann2.getDate1()
         );
         assertEquals(
-            DateFormatter.newFormatter("yyyy-MM-dd HH:mm:ss", ZoneId.of("UTC+2")).parse(ann1.getDate2(), LocalDateTime.class),
+            DateFormatter.newFormatter("yyyy-MM-dd HH:mm:ss", ZoneId.of("UTC+2"))
+                .parse(ann1.getDate2(), LocalDateTime.class),
             ann2.getDate2()
         );
         assertEquals(DateFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").format(ann1.getDate3()), ann2.getDate3());
@@ -662,22 +689,29 @@ public class ConvertTest {
         }
     }
 
-    private void testAnnotationMapToObject() {
+    @Test
+    public void testAnnotationMapToObject() {
         ZonedDateTime zdt = ZonedDateTime.now();
         Map<String, Object> ann1 = createAnn1Map(zdt);
         Ann2 ann2 = ObjectConverter.defaultConverter().convert(ann1, Ann2.class);
 
         assertEquals(
-            DateFormatter.ofPattern(DatePattern.DEFAULT_PATTERN).parse((CharSequence) ann1.get("date1"), LocalDateTime.class),
+            DateFormatter.ofPattern(DatePattern.DEFAULT_PATTERN)
+                .parse((CharSequence) ann1.get("date1"), LocalDateTime.class),
             ann2.getDate1()
         );
         assertEquals(
-            DateFormatter.newFormatter("yyyy-MM-dd HH:mm:ss", ZoneId.of("UTC+2")).parse((CharSequence) ann1.get("date2"), LocalDateTime.class),
+            DateFormatter.newFormatter("yyyy-MM-dd HH:mm:ss", ZoneId.of("UTC+2"))
+                .parse((CharSequence) ann1.get("date2"), LocalDateTime.class),
             ann2.getDate2()
         );
-        assertEquals(DateFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").format((LocalDateTime) ann1.get("date3")), ann2.getDate3());
         assertEquals(
-            DateFormatter.newFormatter("YYYY-MM-dd HH:mm:ss", ZoneId.of("Asia/Shanghai")).format((Date) ann1.get("date4")),
+            DateFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").format((LocalDateTime) ann1.get("date3")),
+            ann2.getDate3()
+        );
+        assertEquals(
+            DateFormatter.newFormatter("YYYY-MM-dd HH:mm:ss", ZoneId.of("Asia/Shanghai"))
+                .format((Date) ann1.get("date4")),
             ann2.getDate4()
         );
         assertEquals(((BigDecimal) ann1.get("num1")).toString(), ann2.getNum1());
@@ -703,19 +737,23 @@ public class ConvertTest {
         }
     }
 
-    private void testAnnotationObjectToMap() {
+    @Test
+    public void testAnnotationObjectToMap() {
         {
             // Test nesting
             Date now = new Date();
             ZonedDateTime zonedNow = ZonedDateTime.ofInstant(now.toInstant(), ZoneId.systemDefault());
             AnnOutSrc src = new AnnOutSrc();
             src.setDate(now);
-            Map<String, String> dst = ObjectConverter.defaultConverter().convert(src, new TypeRef<Map<String, String>>() {});
+            Map<String, String> dst = ObjectConverter.defaultConverter().convert(
+                src, new TypeRef<Map<String, String>>() {}
+            );
             assertEquals(zonedNow.format(DateTimeFormatter.ofPattern("yyyy")), dst.get("date"));
         }
     }
 
-    private void testAnnotationNullSupport() {
+    @Test
+    public void testAnnotationNullSupport() {
         Ann1 ann1 = new Ann1();
         Ann2 ann2 = ObjectConverter.defaultConverter().convert(ann1, Ann2.class);
         assertNull(ann2.getDate1());
@@ -739,14 +777,19 @@ public class ConvertTest {
         assertNull(ann22.getComplex1());
     }
 
-    private void testObjectIntrospectorOptions() {
+    @Test
+    public void testObjectIntrospectorOptions() {
         assertSame(
             BeanIntrospector.defaultIntrospector(),
             ConvertOption.getBeanIntrospector(ConvertOption.ignoreNull(true))
         );
         assertNotEquals(
             BeanIntrospector.defaultIntrospector(),
-            ConvertOption.getBeanIntrospector(ConvertOption.beanIntrospector(BeanIntrospector.newIntrospector(SimpleCache.ofSoft(), Collections.emptyList())))
+            ConvertOption.getBeanIntrospector(
+                ConvertOption.beanIntrospector(
+                    BeanIntrospector.newIntrospector(SimpleCache.ofSoft(), Collections.emptyList())
+                )
+            )
         );
         assertSame(
             BeanIntrospector.defaultIntrospector(),
@@ -754,7 +797,8 @@ public class ConvertTest {
         );
     }
 
-    private void testBuilderManagerOptions() {
+    @Test
+    public void testBuilderManagerOptions() {
         assertSame(BuilderManager.defaultManager(),
             ConvertOption.getBuilderManager(ConvertOption.ignoreNull(true)));
         assertSame(BuilderManager.defaultManager(),

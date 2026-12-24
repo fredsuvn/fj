@@ -2,6 +2,7 @@ package space.sunqian.fj.object.convert.handlers;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.date.DateFormatter;
 import space.sunqian.fj.base.lang.EnumKit;
@@ -52,11 +53,11 @@ import java.util.Set;
 import java.util.function.IntFunction;
 
 /**
- * The common implementation of {@link ObjectConverter.Handler}, also be the default last handler of
- * {@link ObjectConverter#defaultConverter()}. Using {@link #getInstance()} can get a same one instance of this
+ * The common implementation of {@link ObjectConverter.Handler}, and also the default last handler of
+ * {@link ObjectConverter#defaultConverter()}. Using {@link #getInstance()} returns the same instance of this
  * handler.
  * <p>
- * This handler providers the common conversion logic for all types. This is a table showing the conversion logic of
+ * This handler provides the common conversion logic for all types. This is a table showing the conversion logic of
  * this handler for different target types:
  * <table summary="Conversion Logic">
  * <tr>
@@ -67,8 +68,8 @@ import java.util.function.IntFunction;
  * <tr>
  *     <td rowspan="6">{@link String}, {@link CharSequence}</td>
  *     <td>{@link InputStream}, {@link ReadableByteChannel}, {@link Reader}, {@link ByteBuffer}, {@code byte[]}</td>
- *     <td>Using {@link ConvertOption#byteIO(ByteIO)} and {@link ConvertOption#charset(Charset)}
- *     to decode to string.</td>
+ *     <td>Using {@link ConvertOption#byteIO(ByteIO)}, {@link ConvertOption#charIO(CharIO)} and
+ *     {@link ConvertOption#charset(Charset)} to decode to string.</td>
  * </tr>
  * <tr>
  *     <td>{@code char[]}</td>
@@ -163,21 +164,22 @@ import java.util.function.IntFunction;
  *     </li>
  * </ul>
  *
- * @author SunQian
+ * @author sunqian
  */
+@ThreadSafe
 public class CommonConvertHandler implements ObjectConverter.Handler {
 
     private static final @Nonnull CommonConvertHandler INST = new CommonConvertHandler();
 
     /**
-     * Returns a same one instance of this handler.
+     * Returns the same instance of this handler.
      */
     public static @Nonnull CommonConvertHandler getInstance() {
         return INST;
     }
 
     @Override
-    public Object convert(
+    public @Nullable Object convert(
         @Nullable Object src,
         @Nonnull Type srcType,
         @Nonnull Type targetType,
@@ -383,7 +385,6 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
         }
         int size = srcCollection.size();
         Collection<Object> newCollection = collectionFunc.apply(size);
-        // int i = 0;
         for (Object srcElement : srcCollection) {
             Object targetElement = converter.convert(srcElement, srcComponentType, targetComponentType, options);
             newCollection.add(targetElement);
@@ -426,7 +427,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
     }
 
     private interface ClassHandler {
-        Object convert(
+        @Nullable Object convert(
             @Nonnull Object src,
             @Nonnull Type srcType,
             @Nonnull Class<?> target,
@@ -481,7 +482,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
         INST;
 
         @Override
-        public Object convert(
+        public @Nullable Object convert(
             @Nonnull Object src,
             @Nonnull Type srcType,
             @Nonnull Class<?> target,
@@ -492,7 +493,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
                 return new String((char[]) src);
             }
             if (src instanceof Number) {
-                NumberFormatter numberFormatter = ConvertOption.getNumFormatter(options);
+                NumberFormatter numberFormatter = ConvertOption.getNumberFormatter(options);
                 return numberFormatter.format((Number) src);
             }
             if (src instanceof Date) {
@@ -503,14 +504,12 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
                 DateFormatter dateFormatter = ConvertOption.getDateFormatter(options);
                 return dateFormatter.format((TemporalAccessor) src);
             }
-            // Charset charset = ConvertOption.getCharset(options);
             if (src instanceof byte[]) {
                 return new String((byte[]) src, ConvertOption.getCharset(options));
             }
             if (src instanceof ByteBuffer) {
                 return BufferKit.string((ByteBuffer) src, ConvertOption.getCharset(options));
             }
-            // ByteIO byteIO = ConvertOption.getByteIO(options);
             if (src instanceof Reader) {
                 return ConvertOption.getCharIO(options).string((Reader) src);
             }
@@ -531,7 +530,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
         INST;
 
         @Override
-        public Object convert(
+        public @Nullable Object convert(
             @Nonnull Object src,
             @Nonnull Type srcType,
             @Nonnull Class<?> target,
@@ -568,7 +567,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
         INST;
 
         @Override
-        public Object convert(
+        public @Nullable Object convert(
             @Nonnull Object src,
             @Nonnull Type srcType,
             @Nonnull Class<?> target,
@@ -593,14 +592,13 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
         INST;
 
         @Override
-        public Object convert(
+        public @Nullable Object convert(
             @Nonnull Object src,
             @Nonnull Type srcType,
             @Nonnull Class<?> target,
             @Nonnull ObjectConverter converter,
             @Nonnull Option<?, ?> @Nonnull ... options
         ) {
-            // DateFormatter dateFormatter = ConvertOption.getDateFormatter(options);
             if (src instanceof String) {
                 return ConvertOption.getDateFormatter(options).parse((String) src, target);
             }

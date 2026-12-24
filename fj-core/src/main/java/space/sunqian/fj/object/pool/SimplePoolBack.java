@@ -2,6 +2,7 @@ package space.sunqian.fj.object.pool;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.ThreadSafe;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -11,7 +12,8 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-final class SimplePoolImpl<T> implements SimplePool<T> {
+@ThreadSafe
+final class SimplePoolBack<T> implements SimplePool<T> {
 
     private final int coreSize;
     private final int maxSize;
@@ -27,7 +29,7 @@ final class SimplePoolImpl<T> implements SimplePool<T> {
     // close state
     private volatile boolean closed = false;
 
-    SimplePoolImpl(
+    SimplePoolBack(
         int coreSize, int maxSize, long idleTimeoutMillis,
         @Nonnull Supplier<? extends @Nonnull T> supplier,
         @Nonnull Predicate<? super @Nonnull T> validator,
@@ -66,9 +68,9 @@ final class SimplePoolImpl<T> implements SimplePool<T> {
                 Map.Entry<T, Status> entry = idleIt.next();
                 T obj = entry.getKey();
                 if (!validator.test(obj)) {
-                    destroyer.accept(obj);
                     idleIt.remove();
                     totalSize--;
+                    destroyer.accept(obj);
                 } else {
                     Status status = entry.getValue();
                     status.active();
@@ -130,17 +132,17 @@ final class SimplePoolImpl<T> implements SimplePool<T> {
                 Map.Entry<T, Status> entry = idleIt.next();
                 T obj = entry.getKey();
                 if (!validator.test(obj)) {
-                    destroyer.accept(obj);
                     idleIt.remove();
                     totalSize--;
+                    destroyer.accept(obj);
                     continue;
                 }
                 if (totalSize > coreSize) {
                     Status status = entry.getValue();
                     if (status.isIdleTimeout()) {
-                        destroyer.accept(obj);
                         idleIt.remove();
                         totalSize--;
+                        destroyer.accept(obj);
                     }
                 }
             }

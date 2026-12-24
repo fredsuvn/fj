@@ -13,6 +13,8 @@ import java.lang.reflect.Type;
  */
 public class BeanException extends ObjectException {
 
+    private static final long serialVersionUID = 1L;
+
     private static String toMessage(@Nonnull Type type) {
         return "Introspection data meta failed: " + type.getTypeName() + "[" + type.getClass().getName() + "].";
     }

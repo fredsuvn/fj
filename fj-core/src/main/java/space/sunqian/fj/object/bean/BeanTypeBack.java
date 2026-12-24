@@ -1,8 +1,10 @@
 package space.sunqian.fj.object.bean;
 
+import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.cache.CacheFunction;
@@ -34,6 +36,7 @@ final class BeanTypeBack {
         return new BeanIntrospectorImpl(cache, handlers);
     }
 
+    @ThreadSafe
     private static final class BeanIntrospectorImpl
         implements BeanIntrospector, BeanIntrospector.Handler {
 
@@ -100,9 +103,6 @@ final class BeanTypeBack {
         }
     }
 
-    private BeanTypeBack() {
-    }
-
     static final class MetaBuilder implements BeanIntrospector.Context {
 
         private final @Nonnull Type type;
@@ -133,6 +133,7 @@ final class BeanTypeBack {
             return new BeanTypeImpl(introspector, type, properties, annotations);
         }
 
+        @Immutable
         private static final class BeanTypeImpl implements BeanType {
 
             private final @Nonnull BeanIntrospector introspector;
@@ -165,12 +166,12 @@ final class BeanTypeBack {
             }
 
             @Override
-            public @Nonnull Map<@Nonnull String, @Nonnull PropertyType> properties() {
+            public @Nonnull @Immutable Map<@Nonnull String, @Nonnull PropertyType> properties() {
                 return properties;
             }
 
             @Override
-            public @Nonnull AnnotationGroup annotations() {
+            public @Nonnull @Immutable AnnotationGroup annotations() {
                 return annotations;
             }
 
@@ -190,6 +191,7 @@ final class BeanTypeBack {
                 return BeanKit.toString(this);
             }
 
+            @Immutable
             private final class PropertyTypeImpl implements PropertyType {
 
                 private final @Nonnull String name;
@@ -264,27 +266,22 @@ final class BeanTypeBack {
                 }
 
                 @Override
-                public @Nonnull AnnotationGroup fieldAnnotations() {
+                public @Nonnull @Immutable AnnotationGroup fieldAnnotations() {
                     return fieldAnnotations;
                 }
 
                 @Override
-                public @Nonnull AnnotationGroup annotations() {
+                public @Nonnull @Immutable AnnotationGroup annotations() {
                     return annotations;
                 }
 
-                // @Override
-                // public <T extends Annotation> @Nullable T getAnnotation(@Nonnull Class<T> annotationType) {
-                //     return Fs.as(annotations.get(annotationType));
-                // }
-
                 @Override
-                public @Nonnull AnnotationGroup getterAnnotations() {
+                public @Nonnull @Immutable AnnotationGroup getterAnnotations() {
                     return getterAnnotations;
                 }
 
                 @Override
-                public @Nonnull AnnotationGroup setterAnnotations() {
+                public @Nonnull @Immutable AnnotationGroup setterAnnotations() {
                     return setterAnnotations;
                 }
 
@@ -305,5 +302,8 @@ final class BeanTypeBack {
                 }
             }
         }
+    }
+
+    private BeanTypeBack() {
     }
 }

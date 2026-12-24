@@ -2,6 +2,7 @@ package space.sunqian.fj.object.builder.handlers;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.object.builder.BuilderManager;
 import space.sunqian.fj.object.builder.BuilderOperator;
@@ -13,19 +14,20 @@ import java.lang.reflect.Type;
 
 /**
  * This is the common implementation of {@link BuilderManager.Handler}. The {@link BuilderOperator} returned by this
- * handler using the empty constructor of the target class to create the builder instance, and returns builder instance
- * itself as the final target object.
+ * handler uses the public no-arg constructor of the target class to create the builder instance, and returns the
+ * builder instance itself as the final target object.
  * <p>
- * Using {@link #getInstance()} can get a same one instance of this handler.
+ * Using {@link #getInstance()} returns the same instance of this handler.
  *
  * @author sunqian
  */
+@ThreadSafe
 public class CommonBuilderHandler implements BuilderManager.Handler {
 
     private static final @Nonnull CommonBuilderHandler INST = new CommonBuilderHandler();
 
     /**
-     * Returns a same one instance of this handler.
+     * Returns the same instance of this handler.
      */
     public static @Nonnull CommonBuilderHandler getInstance() {
         return INST;
@@ -53,6 +55,7 @@ public class CommonBuilderHandler implements BuilderManager.Handler {
         }
     }
 
+    @ThreadSafe
     private static final class CommonBuilderOperator implements BuilderOperator {
 
         private final @Nonnull Type targetType;
