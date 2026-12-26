@@ -122,7 +122,7 @@ public final class BeanKit {
      * @return a string representation of given {@link BeanType}
      */
     public static @Nonnull String toString(@Nonnull BeanType beanType) {
-        return beanType.genericType().getTypeName() + "{" +
+        return beanType.getTypeName() + "{" +
             beanType.properties().values().stream()
                 .map(PropertyType::toString)
                 .collect(Collectors.joining(", "))
@@ -136,7 +136,7 @@ public final class BeanKit {
      * @return a string representation of given {@link PropertyType}
      */
     public static @Nonnull String toString(@Nonnull PropertyType property) {
-        return property.name() + ": " + property.genericType().getTypeName();
+        return property.name() + ": " + property.getTypeName();
     }
 
     /**
@@ -146,7 +146,7 @@ public final class BeanKit {
      * @return a string representation of given {@link MapType}
      */
     public static @Nonnull String toString(@Nonnull MapType mapType) {
-        return mapType.genericType().getTypeName();
+        return mapType.getTypeName();
     }
 
     private BeanKit() {

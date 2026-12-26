@@ -4,13 +4,13 @@ import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.Fj;
-import space.sunqian.fj.object.annotation.AnnotationGroup;
-import space.sunqian.fj.reflect.TypeKit;
+import space.sunqian.fj.reflect.AnnotationEntry;
 
 import java.beans.BeanInfo;
+import java.lang.annotation.Annotation;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -28,7 +28,7 @@ import java.util.Map;
  * @author sunqian
  */
 @Immutable
-public interface BeanType {
+public interface BeanType extends ModelType {
 
     /**
      * Introspects the given type and returns the {@link BeanType} using
@@ -54,18 +54,6 @@ public interface BeanType {
      */
     @Nonnull
     Type genericType();
-
-    /**
-     * Returns the raw type of the {@link #genericType()}. The default implementation is:
-     * <pre>{@code
-     * return Fj.nonnull(TypeKit.getRawClass(genericType()), Object.class);
-     * }</pre>
-     *
-     * @return the raw type of the {@link #genericType()}
-     */
-    default @Nonnull Class<?> rawType() {
-        return Fj.nonnull(TypeKit.getRawClass(genericType()), Object.class);
-    }
 
     /**
      * Returns the {@link BeanIntrospector} where this {@link BeanType} is introspected.
@@ -96,22 +84,42 @@ public interface BeanType {
     }
 
     /**
-     * Returns the {@link AnnotationGroup} annotated on the type described by this {@link BeanType}.
+     * Returns the annotation entries on the type described by this {@link BeanType}, ordered by priority.
+     * <p>
+     * The default introspector collects declared annotations from the type itself, then its superclasses from the
+     * nearest to the farthest, and finally its interfaces in declaration order.
      *
-     * @return the {@link AnnotationGroup} annotated on the type described by this {@link BeanType}
+     * @return the annotation entries on the type described by this {@link BeanType}
      */
     @Nonnull
     @Immutable
-    AnnotationGroup annotations();
+    List<@Nonnull AnnotationEntry<?>> annotations();
 
     /**
-     * Returns this instance as an instance of {@link MapType}.
+     * Returns the first annotation entry of the given annotation type on this {@link BeanType}, or {@code null} if not
+     * found.
      *
-     * @return this instance as an instance of {@link MapType}
-     * @throws ClassCastException if this instance is not an instance of {@link MapType}
+     * @param annotationType the annotation type to find
+     * @param <A>            the annotation type
+     * @return the first annotation entry of the given annotation type, or {@code null} if not found
      */
-    default @Nonnull MapType asMapType() throws ClassCastException {
-        return (MapType) this;
+    default <A extends Annotation> @Nullable AnnotationEntry<A> getAnnotation(
+        @Nonnull Class<A> annotationType
+    ) {
+        return AnnotationEntry.find(annotations(), annotationType);
+    }
+
+    /**
+     * Returns all annotation entries of the given annotation type on this {@link BeanType}, in priority order.
+     *
+     * @param annotationType the annotation type to find
+     * @param <A>            the annotation type
+     * @return all annotation entries of the given annotation type, in priority order
+     */
+    default <A extends Annotation> @Nonnull @Immutable List<@Nonnull AnnotationEntry<A>> getAnnotations(
+        @Nonnull Class<A> annotationType
+    ) {
+        return AnnotationEntry.findAll(annotations(), annotationType);
     }
 
     /**

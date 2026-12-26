@@ -10,8 +10,8 @@ import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.cache.CacheFunction;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.invoke.Invocable;
-import space.sunqian.fj.object.annotation.AnnotationGroup;
-import space.sunqian.fj.object.bean.handlers.CommonBeanHandler;
+import space.sunqian.fj.object.bean.steps.CommonBeanStep;
+import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.third.ThirdKit;
 
 import java.lang.reflect.Field;
@@ -31,14 +31,14 @@ final class BeanTypeBack {
 
     static @Nonnull BeanIntrospector newIntrospector(
         @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cache,
-        @Nonnull @RetainedParam List<BeanIntrospector.@Nonnull Handler> handlers
+        @Nonnull @RetainedParam List<BeanIntrospector.@Nonnull Step> steps
     ) {
-        return new BeanIntrospectorImpl(cache, handlers);
+        return new BeanIntrospectorImpl(cache, steps);
     }
 
     @ThreadSafe
     private static final class BeanIntrospectorImpl
-        implements BeanIntrospector, BeanIntrospector.Handler {
+        implements BeanIntrospector, BeanIntrospector.Step {
 
         private static final @Nonnull SimpleCache<@Nonnull Type, @Nonnull BeanType> GLOBAL_CACHE =
             SimpleCache.ofSoft();
@@ -52,24 +52,24 @@ final class BeanTypeBack {
                 GLOBAL_CACHE,
                 FjLoader.loadInstances(
                     FjLoader.tryLoadClass(
-                        ThirdKit.thirdClassName("protobuf", "ProtobufMetaHandler"),
+                        ThirdKit.thirdClassName("protobuf", "ProtobufMetaStep"),
                         "com.google.protobuf.Message"
                     ),
                     FjLoader.tryLoadClass(
-                        "space.sunqian.fj.object.bean.handlers.RecordMetaHandler", 16
+                        "space.sunqian.fj.object.bean.steps.CommonRecordStep", 16
                     ),
-                    CommonBeanHandler.getInstance()
+                    CommonBeanStep.getInstance()
                 )
             );
 
         private final @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cache;
-        private final @Nonnull List<@Nonnull Handler> handlers;
+        private final @Nonnull List<@Nonnull Step> steps;
 
         private BeanIntrospectorImpl(
             @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cache,
-            @Nonnull @RetainedParam List<@Nonnull Handler> handlers
+            @Nonnull @RetainedParam List<@Nonnull Step> steps
         ) {
-            this.handlers = handlers;
+            this.steps = steps;
             this.cache = cache;
         }
 
@@ -83,19 +83,19 @@ final class BeanTypeBack {
         }
 
         @Override
-        public @Nonnull List<@Nonnull Handler> handlers() {
-            return handlers;
+        public @Nonnull List<@Nonnull Step> steps() {
+            return steps;
         }
 
         @Override
-        public @Nonnull Handler asHandler() {
+        public @Nonnull Step asStep() {
             return this;
         }
 
         @Override
         public boolean introspect(@Nonnull Context context) throws Exception {
-            for (Handler handler : handlers) {
-                if (!handler.introspect(context)) {
+            for (Step step : steps) {
+                if (!step.introspect(context)) {
                     return false;
                 }
             }
@@ -106,8 +106,8 @@ final class BeanTypeBack {
     static final class MetaBuilder implements BeanIntrospector.Context {
 
         private final @Nonnull Type type;
-        private final @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeBase> properties = new LinkedHashMap<>();
-        private final @Nonnull List<@Nonnull AnnotationGroup> annotations = new ArrayList<>();
+        private final @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeInfo> properties = new LinkedHashMap<>();
+        private final @Nonnull List<@Nonnull AnnotationEntry<?>> annotations = new ArrayList<>();
 
         MetaBuilder(@Nonnull Type type) {
             this.type = type;
@@ -119,12 +119,12 @@ final class BeanTypeBack {
         }
 
         @Override
-        public @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeBase> propertyBaseMap() {
+        public @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeInfo> propertyTypeInfoMap() {
             return properties;
         }
 
         @Override
-        public @Nonnull List<@Nonnull AnnotationGroup> annotations() {
+        public @Nonnull List<@Nonnull AnnotationEntry<?>> annotations() {
             return annotations;
         }
 
@@ -139,20 +139,20 @@ final class BeanTypeBack {
             private final @Nonnull BeanIntrospector introspector;
             private final @Nonnull Type type;
             private final @Nonnull Map<@Nonnull String, @Nonnull PropertyType> properties;
-            private final @Nonnull AnnotationGroup annotations;
+            private final @Nonnull List<@Nonnull AnnotationEntry<?>> annotations;
 
             private BeanTypeImpl(
                 @Nonnull BeanIntrospector introspector,
                 @Nonnull Type type,
-                @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeBase> propBases,
-                @Nonnull List<@Nonnull AnnotationGroup> annotations
+                @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeInfo> propInfos,
+                @Nonnull List<@Nonnull AnnotationEntry<?>> annotations
             ) {
                 this.introspector = introspector;
                 this.type = type;
                 Map<@Nonnull String, @Nonnull PropertyType> props = new LinkedHashMap<>();
-                propBases.forEach((name, propBase) -> props.put(name, new PropertyTypeImpl(propBase)));
+                propInfos.forEach((name, propBase) -> props.put(name, new PropertyTypeImpl(propBase)));
                 this.properties = Collections.unmodifiableMap(props);
-                this.annotations = AnnotationGroup.combine(annotations);
+                this.annotations = Collections.unmodifiableList(new ArrayList<>(annotations));
             }
 
             @Override
@@ -171,7 +171,7 @@ final class BeanTypeBack {
             }
 
             @Override
-            public @Nonnull @Immutable AnnotationGroup annotations() {
+            public @Nonnull @Immutable List<@Nonnull AnnotationEntry<?>> annotations() {
                 return annotations;
             }
 
@@ -201,28 +201,17 @@ final class BeanTypeBack {
                 private final @Nullable Field field;
                 private final @Nullable Invocable getter;
                 private final @Nullable Invocable setter;
+                private final @Nonnull List<@Nonnull AnnotationEntry<?>> annotations;
 
-                // annotations:
-                private final @Nonnull AnnotationGroup getterAnnotations;
-                private final @Nonnull AnnotationGroup setterAnnotations;
-                private final @Nonnull AnnotationGroup fieldAnnotations;
-                private final @Nonnull AnnotationGroup annotations;
-
-                private PropertyTypeImpl(@Nonnull PropertyTypeBase propertyBase) {
-                    this.name = propertyBase.name();
-                    this.type = propertyBase.genericType();
-                    this.getterMethod = propertyBase.getterMethod();
-                    this.setterMethod = propertyBase.setterMethod();
-                    this.field = propertyBase.field();
-                    this.getter = propertyBase.getter();
-                    this.setter = propertyBase.setter();
-                    this.getterAnnotations = getterMethod == null ?
-                        AnnotationGroup.empty() : AnnotationGroup.from(getterMethod);
-                    this.setterAnnotations = setterMethod == null ?
-                        AnnotationGroup.empty() : AnnotationGroup.from(setterMethod);
-                    this.fieldAnnotations = field == null ?
-                        AnnotationGroup.empty() : AnnotationGroup.from(field);
-                    annotations = AnnotationGroup.combine(getterAnnotations, setterAnnotations, fieldAnnotations);
+                private PropertyTypeImpl(@Nonnull PropertyTypeInfo propertyInfo) {
+                    this.name = propertyInfo.name();
+                    this.type = propertyInfo.genericType();
+                    this.getterMethod = propertyInfo.getterMethod();
+                    this.setterMethod = propertyInfo.setterMethod();
+                    this.field = propertyInfo.field();
+                    this.getter = propertyInfo.getter();
+                    this.setter = propertyInfo.setter();
+                    this.annotations = Collections.unmodifiableList(new ArrayList<>(propertyInfo.annotations()));
                 }
 
                 @Override
@@ -266,23 +255,8 @@ final class BeanTypeBack {
                 }
 
                 @Override
-                public @Nonnull @Immutable AnnotationGroup fieldAnnotations() {
-                    return fieldAnnotations;
-                }
-
-                @Override
-                public @Nonnull @Immutable AnnotationGroup annotations() {
+                public @Nonnull @Immutable List<@Nonnull AnnotationEntry<?>> annotations() {
                     return annotations;
-                }
-
-                @Override
-                public @Nonnull @Immutable AnnotationGroup getterAnnotations() {
-                    return getterAnnotations;
-                }
-
-                @Override
-                public @Nonnull @Immutable AnnotationGroup setterAnnotations() {
-                    return setterAnnotations;
                 }
 
                 @SuppressWarnings("EqualsWhichDoesntCheckParameterClass")

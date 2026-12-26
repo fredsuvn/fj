@@ -15,15 +15,16 @@ import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.invoke.Invocable;
-import space.sunqian.fj.object.annotation.AnnotationGroup;
 import space.sunqian.fj.object.bean.BeanException;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.BeanKit;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.MapType;
+import space.sunqian.fj.object.bean.ModelType;
 import space.sunqian.fj.object.bean.PropertyType;
-import space.sunqian.fj.object.bean.PropertyTypeBase;
-import space.sunqian.fj.object.bean.handlers.CommonBeanHandler;
+import space.sunqian.fj.object.bean.PropertyTypeInfo;
+import space.sunqian.fj.object.bean.steps.CommonBeanStep;
+import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.annotation.Annotation;
@@ -33,6 +34,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.util.Collections;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import static internal.test.FjTester.printFor;
@@ -114,8 +116,10 @@ public class BeanTypeTest {
         assertEquals(new TypeRef<TestData<CharSequence, String>>() {}.type(), TEST_BEAN_TYPE.genericType());
         assertEquals(TestData.class, TEST_BEAN_TYPE.rawType());
         assertFalse(TEST_BEAN_TYPE instanceof MapType);
-        assertSame(AnnotationGroup.empty(), TEST_BEAN_TYPE.annotations());
-        assertThrows(ClassCastException.class, () -> TEST_BEAN_TYPE.asMapType());
+        assertTrue(TEST_BEAN_TYPE instanceof ModelType);
+        assertTrue(TEST_BEAN_TYPE instanceof Type);
+        assertEquals(TEST_BEAN_TYPE.genericType().getTypeName(), TEST_BEAN_TYPE.getTypeName());
+        assertTrue(TEST_BEAN_TYPE.annotations().isEmpty());
         assertEquals(
             SetKit.toSet("str", "i", "strArray", "t", "UU", "class", "b", "bb", "BB"),
             TEST_BEAN_TYPE.properties().keySet()
@@ -245,6 +249,7 @@ public class BeanTypeTest {
     @Test
     public void testBeanTypeErrorType() {
         assertThrows(BeanException.class, () -> BeanType.of(TestData.class.getTypeParameters()[0]));
+        assertThrows(BeanException.class, () -> BeanType.of(TEST_BEAN_TYPE));
     }
 
     @Test
@@ -269,7 +274,7 @@ public class BeanTypeTest {
         BeanType a2 = BeanType.of(A.class);
         BeanType b1 = BeanType.of(B.class);
         BeanIntrospector introspector2 = BeanIntrospector.newIntrospector(
-            SimpleCache.ofStrong(), new CommonBeanHandler()
+            SimpleCache.ofStrong(), new CommonBeanStep()
         );
         BeanType a3 = introspector2.introspect(A.class);
         assertEquals(a1, a1);
@@ -304,13 +309,13 @@ public class BeanTypeTest {
             // Test different introspector
             BeanIntrospector softIntrospector = BeanIntrospector.newIntrospector(
                 SimpleCache.ofSoft(),
-                BeanIntrospector.defaultIntrospector().asHandler()
+                BeanIntrospector.defaultIntrospector().asStep()
             );
             BeanType om = softIntrospector.introspect(A.class);
             assertNotEquals(a1, om);
             BeanIntrospector phantomIntrospector = BeanIntrospector.newIntrospector(
                 SimpleCache.ofPhantom(),
-                BeanIntrospector.defaultIntrospector().asHandler()
+                BeanIntrospector.defaultIntrospector().asStep()
             );
             BeanType op1 = phantomIntrospector.introspect(A.class);
             BeanType op2 = phantomIntrospector.introspect(A.class);
@@ -333,28 +338,28 @@ public class BeanTypeTest {
 
     private void testBeanTypeIntrospectorWithHandler(BeanIntrospector introspector) throws Exception {
         BeanIntrospector preIntrospector = BeanIntrospector.newIntrospector(
-            SimpleCache.ofSoft(), new PreHandler(), introspector.asHandler()
+            SimpleCache.ofSoft(), new PreStep(), introspector.asStep()
         );
         BeanType preMeta = preIntrospector.introspect(Object.class);
         assertEquals(Object.class, preMeta.genericType());
         assertEquals(0, preMeta.properties().size());
 
         BeanIntrospector lastIntrospector = BeanIntrospector.newIntrospector(
-            SimpleCache.ofSoft(), introspector.asHandler(), new LastHandler()
+            SimpleCache.ofSoft(), introspector.asStep(), new LastStep()
         );
         BeanType lastMeta = lastIntrospector.introspect(Object.class);
         assertEquals(Object.class, lastMeta.genericType());
         assertEquals(SetKit.toSet("class", "test"), lastMeta.properties().keySet());
 
         BeanIntrospector asPreIntrospector = BeanIntrospector.newIntrospector(
-            SimpleCache.ofSoft(), preIntrospector.asHandler()
+            SimpleCache.ofSoft(), preIntrospector.asStep()
         );
         BeanType asPreMeta = asPreIntrospector.introspect(Object.class);
         assertEquals(Object.class, asPreMeta.genericType());
         assertEquals(0, asPreMeta.properties().size());
 
         BeanIntrospector asLastIntrospector = BeanIntrospector.newIntrospector(
-            SimpleCache.ofSoft(), lastIntrospector.asHandler()
+            SimpleCache.ofSoft(), lastIntrospector.asStep()
         );
         BeanType asLastMeta = asLastIntrospector.introspect(Object.class);
         assertEquals(Object.class, asLastMeta.genericType());
@@ -364,93 +369,202 @@ public class BeanTypeTest {
     @Test
     public void testBeanTypeCachedIntrospector() {
         BeanIntrospector objectIntrospector = BeanIntrospector.newIntrospector(
-            SimpleCache.ofStrong(), BeanIntrospector.defaultIntrospector().asHandler()
+            SimpleCache.ofStrong(), BeanIntrospector.defaultIntrospector().asStep()
         );
         assertSame(objectIntrospector.introspect(A.class), objectIntrospector.introspect(A.class));
     }
 
     @Test
-    public void testBeanTypeAnnotation() {
+    public void testBeanTypeAnnotations() throws Exception {
         BeanType meta = BeanType.of(ForAnnotation.class);
-        testAnnotationProp1(meta);
-        testAnnotationProp2(meta);
-        testAnnotationProp3(meta);
-        testAnnotationProp4(meta);
-        testAnnotationProp5(meta);
-        testAnnotationProp6(meta);
-
         assertEquals(
-            ArrayKit.list(
-                Ann00.class, Ann02.class, Ann03.class, Ann01.class
-            ),
-            meta.annotations().annotations().stream().map(Annotation::annotationType).collect(Collectors.toList())
+            ArrayKit.list(Ann00.class, Ann01.class, Ann02.class, Ann03.class),
+            annotationTypes(meta.annotations())
+        );
+        AnnotationEntry<Ann00> ann00 = meta.getAnnotation(Ann00.class);
+        assertNotNull(ann00);
+        assertSame(ForAnnotation.class, ann00.element());
+        assertEquals(Collections.singletonList(ann00), meta.getAnnotations(Ann00.class));
+        assertNull(meta.getAnnotation(Deprecated.class));
+        assertTrue(meta.getAnnotations(Deprecated.class).isEmpty());
+    }
+
+    @Test
+    public void testPropertyAnnotations() throws Exception {
+        BeanType meta = BeanType.of(ForAnnotation.class);
+        PropertyType prop1 = meta.getProperty("prop1");
+        AnnotationEntry<Nonnull> prop1Entry = prop1.getAnnotation(Nonnull.class);
+        assertNotNull(prop1Entry);
+        assertEquals(Nonnull.class, prop1Entry.annotation().annotationType());
+        assertEquals(ForAnnotation.class.getDeclaredField("prop1"), prop1Entry.element());
+        assertEquals(Collections.singletonList(prop1Entry), prop1.getAnnotations(Nonnull.class));
+        assertNull(prop1.getAnnotation(Nullable.class));
+        assertTrue(prop1.getAnnotations(Nullable.class).isEmpty());
+
+        PropertyType prop2 = meta.getProperty("prop2");
+        AnnotationEntry<Nonnull> prop2Entry = prop2.getAnnotation(Nonnull.class);
+        assertNotNull(prop2Entry);
+        assertEquals(ForAnnotation.class.getDeclaredMethod("getProp2"), prop2Entry.element());
+        assertNull(prop2.getAnnotation(Nullable.class));
+        assertTrue(prop2.getAnnotations(Nullable.class).isEmpty());
+
+        PropertyType prop3 = meta.getProperty("prop3");
+        AnnotationEntry<Nonnull> prop3Entry = prop3.getAnnotation(Nonnull.class);
+        assertNotNull(prop3Entry);
+        assertEquals(
+            ForAnnotation.class.getDeclaredMethod("setProp3", String.class),
+            prop3Entry.element()
+        );
+        assertNull(prop3.getAnnotation(Nullable.class));
+        assertTrue(prop3.getAnnotations(Nullable.class).isEmpty());
+
+        PropertyType prop4 = meta.getProperty("prop4");
+        assertNull(prop4.getAnnotation(Nonnull.class));
+        assertNull(prop4.getAnnotation(Nullable.class));
+        assertTrue(prop4.getAnnotations(Nonnull.class).isEmpty());
+        assertTrue(prop4.annotations().isEmpty());
+
+        PropertyType prop5 = meta.getProperty("prop5");
+        assertNull(prop5.getAnnotation(Nonnull.class));
+        assertNull(prop5.getAnnotation(Nullable.class));
+        assertTrue(prop5.getAnnotations(Nonnull.class).isEmpty());
+
+        PropertyType prop6 = meta.getProperty("prop6");
+        assertNull(prop6.getAnnotation(Nonnull.class));
+        assertNull(prop6.getAnnotation(Nullable.class));
+        assertTrue(prop6.getAnnotations(Nonnull.class).isEmpty());
+    }
+
+    @Test
+    public void testPropertyAnnotationOverride() throws Exception {
+        BeanType meta = BeanType.of(MarkedChild.class);
+        PropertyType property = meta.getProperty("marked");
+        assertNotNull(property);
+        List<AnnotationEntry<?>> entries = property.annotations();
+        assertEquals(
+            ArrayKit.list("childGetter", "baseGetter", "ifaceGetter", "childSetter", "baseSetter", "ifaceSetter",
+                "baseField"),
+            markValues(entries)
+        );
+        assertEquals(
+            MarkedChild.class.getDeclaredMethod("getMarked"),
+            entries.get(0).element()
+        );
+        assertEquals(
+            MarkedBase.class.getDeclaredMethod("getMarked"),
+            entries.get(1).element()
+        );
+        assertEquals(
+            MarkedInterface.class.getDeclaredMethod("getMarked"),
+            entries.get(2).element()
+        );
+        assertEquals(
+            MarkedChild.class.getDeclaredMethod("setMarked", String.class),
+            entries.get(3).element()
+        );
+        assertEquals(
+            MarkedBase.class.getDeclaredMethod("setMarked", String.class),
+            entries.get(4).element()
+        );
+        assertEquals(
+            MarkedInterface.class.getDeclaredMethod("setMarked", String.class),
+            entries.get(5).element()
+        );
+        assertEquals(
+            MarkedBase.class.getDeclaredField("marked"),
+            entries.get(6).element()
+        );
+
+        AnnotationEntry<Mark> first = property.getAnnotation(Mark.class);
+        assertNotNull(first);
+        assertEquals("childGetter", first.annotation().value());
+        assertSame(entries.get(0), first);
+        assertEquals(7, property.getAnnotations(Mark.class).size());
+    }
+
+    @Test
+    public void testTypeAnnotationOrderAndDuplicates() {
+        BeanType meta = BeanType.of(MarkedTypeChild.class);
+        assertEquals(
+            ArrayKit.list("child", "base", "i1", "iBase", "i2"),
+            markValues(meta.annotations())
+        );
+        List<AnnotationEntry<Mark>> entries = meta.getAnnotations(Mark.class);
+        assertEquals(5, entries.size());
+        assertSame(MarkedTypeChild.class, entries.get(0).element());
+        assertSame(MarkedTypeBase.class, entries.get(1).element());
+        assertSame(MarkedInterface1.class, entries.get(2).element());
+        assertSame(MarkedInterfaceBase.class, entries.get(3).element());
+        assertSame(MarkedInterface2.class, entries.get(4).element());
+        assertNotNull(meta.getAnnotation(Mark.class));
+    }
+
+    @Test
+    public void testFieldAnnotationUsesNearestInstanceField() throws Exception {
+        BeanType meta = BeanType.of(FieldChild.class);
+        PropertyType shadowed = meta.getProperty("shadowed");
+        assertNotNull(shadowed);
+        assertEquals(FieldChild.class.getDeclaredField("shadowed"), shadowed.field());
+        assertEquals(ArrayKit.list("childPrivate"), markValues(shadowed.annotations()));
+
+        PropertyType staticField = meta.getProperty("staticField");
+        assertNotNull(staticField);
+        assertNull(staticField.field());
+        assertTrue(staticField.annotations().isEmpty());
+    }
+
+    @Test
+    public void testInterfaceAnnotationAndProperties() {
+        BeanType meta = BeanType.of(MarkedInterface.class);
+        assertEquals(ArrayKit.list("interfaceType"), markValues(meta.annotations()));
+        PropertyType property = meta.getProperty("marked");
+        assertNotNull(property);
+        assertEquals(ArrayKit.list("ifaceGetter", "ifaceSetter"), markValues(property.annotations()));
+    }
+
+    @Test
+    public void testCovariantGetterAndOverriddenMethods() throws Exception {
+        PropertyType property = BeanType.of(CovariantChild.class).getProperty("value");
+        assertNotNull(property);
+        assertEquals(ArrayKit.list("child", "base"), markValues(property.annotations()));
+        assertEquals(
+            CovariantChild.class.getDeclaredMethod("getValue"),
+            property.getAnnotation(Mark.class).element()
         );
     }
 
-    private void testAnnotationProp1(BeanType meta) {
-        PropertyType prop1 = meta.getProperty("prop1");
-        assertNotNull(prop1);
-        Nonnull a1 = prop1.annotations().annotation(Nonnull.class);
-        assertNotNull(a1);
-        assertEquals(Nonnull.class, a1.annotationType());
-        assertNull(prop1.annotations().annotation(Nullable.class));
-        assertEquals(ArrayKit.list(a1), prop1.fieldAnnotations().annotations());
-        assertEquals(Collections.emptyList(), prop1.getterAnnotations().annotations());
-        assertEquals(Collections.emptyList(), prop1.setterAnnotations().annotations());
+    @Test
+    public void testPrivateAndStaticMethodsAreNotOverriddenAnnotations() {
+        PropertyType privateValue = BeanType.of(PrivateChild.class).getProperty("privateValue");
+        assertNotNull(privateValue);
+        assertTrue(privateValue.annotations().isEmpty());
+
+        PropertyType staticValue = BeanType.of(StaticMethodChild.class).getProperty("staticValue");
+        assertNotNull(staticValue);
+        assertTrue(staticValue.annotations().isEmpty());
     }
 
-    private void testAnnotationProp2(BeanType meta) {
-        PropertyType prop2 = meta.getProperty("prop2");
-        assertNotNull(prop2);
-        Nonnull a2 = prop2.annotations().annotation(Nonnull.class);
-        assertNotNull(a2);
-        assertEquals(Nonnull.class, a2.annotationType());
-        assertNull(prop2.annotations().annotation(Nullable.class));
-        assertEquals(Collections.emptyList(), prop2.fieldAnnotations().annotations());
-        assertEquals(ArrayKit.list(a2), prop2.getterAnnotations().annotations());
-        assertEquals(Collections.emptyList(), prop2.setterAnnotations().annotations());
+    @Test
+    public void testSyntheticFieldIsIgnored() {
+        PropertyType property = BeanType.of(SyntheticFieldHost.SyntheticField.class).getProperty("this$0");
+        assertNotNull(property);
+        assertNull(property.field());
+        assertTrue(property.annotations().isEmpty());
     }
 
-    private void testAnnotationProp3(BeanType meta) {
-        PropertyType prop3 = meta.getProperty("prop3");
-        assertNotNull(prop3);
-        Nonnull a3 = prop3.annotations().annotation(Nonnull.class);
-        assertNotNull(a3);
-        assertEquals(Nonnull.class, a3.annotationType());
-        assertNull(prop3.annotations().annotation(Nullable.class));
-        assertEquals(Collections.emptyList(), prop3.fieldAnnotations().annotations());
-        assertEquals(Collections.emptyList(), prop3.getterAnnotations().annotations());
-        assertEquals(ArrayKit.list(a3), prop3.setterAnnotations().annotations());
+    private static List<String> markValues(List<? extends AnnotationEntry<?>> entries) {
+        return entries.stream()
+            .filter(entry -> entry.annotation() instanceof Mark)
+            .map(entry -> ((Mark) entry.annotation()).value())
+            .collect(Collectors.toList());
     }
 
-    private void testAnnotationProp4(BeanType meta) {
-        PropertyType prop4 = meta.getProperty("prop4");
-        assertNotNull(prop4);
-        assertNull(prop4.annotations().annotation(Nonnull.class));
-        assertNull(prop4.annotations().annotation(Nullable.class));
-        assertEquals(Collections.emptyList(), prop4.fieldAnnotations().annotations());
-        assertEquals(Collections.emptyList(), prop4.getterAnnotations().annotations());
-        assertEquals(Collections.emptyList(), prop4.setterAnnotations().annotations());
-    }
-
-    private void testAnnotationProp5(BeanType meta) {
-        PropertyType prop5 = meta.getProperty("prop5");
-        assertNotNull(prop5);
-        assertNull(prop5.annotations().annotation(Nonnull.class));
-        assertNull(prop5.annotations().annotation(Nullable.class));
-        assertEquals(Collections.emptyList(), prop5.fieldAnnotations().annotations());
-        assertEquals(Collections.emptyList(), prop5.getterAnnotations().annotations());
-        assertEquals(Collections.emptyList(), prop5.setterAnnotations().annotations());
-    }
-
-    private void testAnnotationProp6(BeanType meta) {
-        PropertyType prop6 = meta.getProperty("prop6");
-        assertNotNull(prop6);
-        assertNull(prop6.annotations().annotation(Nonnull.class));
-        assertNull(prop6.annotations().annotation(Nullable.class));
-        assertEquals(Collections.emptyList(), prop6.fieldAnnotations().annotations());
-        assertEquals(Collections.emptyList(), prop6.getterAnnotations().annotations());
-        assertEquals(Collections.emptyList(), prop6.setterAnnotations().annotations());
+    private static List<Class<? extends Annotation>> annotationTypes(
+        List<? extends AnnotationEntry<?>> entries
+    ) {
+        return entries.stream()
+            .map(entry -> entry.annotation().annotationType())
+            .collect(Collectors.toList());
     }
 
     private void verifyPropertyBasic(
@@ -458,8 +572,10 @@ public class BeanTypeTest {
     ) {
         assertSame(property.owner(), owner);
         assertEquals(name, property.name());
+        assertTrue(property instanceof ModelType);
         assertEquals(expectedType, property.genericType());
         assertEquals(expectedRawType, property.rawType());
+        assertEquals(expectedType.getTypeName(), property.getTypeName());
     }
 
     private void verifyBooleanProperty(
@@ -475,7 +591,7 @@ public class BeanTypeTest {
         assertFalse(property.isWritable());
     }
 
-    private static class PreHandler implements BeanIntrospector.Handler {
+    private static class PreStep implements BeanIntrospector.Step {
         @Override
         public boolean introspect(@Nonnull BeanIntrospector.Context context) throws Exception {
             if (context.objectType().equals(Object.class)) {
@@ -485,11 +601,11 @@ public class BeanTypeTest {
         }
     }
 
-    private static class LastHandler implements BeanIntrospector.Handler {
+    private static class LastStep implements BeanIntrospector.Step {
         @Override
         public boolean introspect(@Nonnull BeanIntrospector.Context context) throws Exception {
             if (context.objectType().equals(Object.class)) {
-                context.propertyBaseMap().put("test", new PropertyTypeBase() {
+                context.propertyTypeInfoMap().put("test", new PropertyTypeInfo() {
                     @Override
                     public @Nonnull String name() {
                         return "test";
@@ -692,6 +808,152 @@ public class BeanTypeTest {
     public @interface Ann03 {
     }
 
+    @Target({TYPE, FIELD, METHOD})
+    @Retention(RUNTIME)
+    public @interface Mark {
+        String value();
+    }
+
+    @Mark("interfaceType")
+    public interface MarkedInterface {
+        @Mark("ifaceGetter")
+        String getMarked();
+
+        @Mark("ifaceSetter")
+        void setMarked(String marked);
+    }
+
+    public static class MarkedBase {
+        @Mark("baseField")
+        private String marked;
+
+        @Mark("baseGetter")
+        public String getMarked() {
+            return marked;
+        }
+
+        @Mark("baseSetter")
+        public void setMarked(String marked) {
+            this.marked = marked;
+        }
+
+        public String getMarked(int index) {
+            return null;
+        }
+    }
+
+    public static class MarkedChild extends MarkedBase implements MarkedInterface {
+        @Mark("childGetter")
+        @Override
+        public String getMarked() {
+            return super.getMarked();
+        }
+
+        @Mark("childSetter")
+        @Override
+        public void setMarked(String marked) {
+            super.setMarked(marked);
+        }
+
+        public String getMarked(int index) {
+            return null;
+        }
+    }
+
+    @Mark("base")
+    public static class MarkedTypeBase {
+    }
+
+    @Mark("iBase")
+    public interface MarkedInterfaceBase {
+    }
+
+    @Mark("i1")
+    public interface MarkedInterface1 extends MarkedInterfaceBase {
+    }
+
+    @Mark("i2")
+    public interface MarkedInterface2 extends MarkedInterfaceBase {
+    }
+
+    @Mark("child")
+    public static class MarkedTypeChild extends MarkedTypeBase implements MarkedInterface1, MarkedInterface2 {
+    }
+
+    public static class FieldBase {
+        @Mark("basePublic")
+        public String shadowed;
+    }
+
+    public static class FieldChild extends FieldBase {
+        @Mark("childPrivate")
+        private String shadowed;
+
+        @Mark("static")
+        private static String staticField;
+
+        public String getShadowed() {
+            return shadowed;
+        }
+
+        public void setShadowed(String shadowed) {
+            this.shadowed = shadowed;
+        }
+
+        public String getStaticField() {
+            return staticField;
+        }
+    }
+
+    public static class CovariantBase {
+        @Mark("base")
+        public Object getValue() {
+            return null;
+        }
+    }
+
+    public static class CovariantChild extends CovariantBase {
+        @Mark("child")
+        @Override
+        public String getValue() {
+            return null;
+        }
+    }
+
+    public static class PrivateBase {
+        @Mark("privateBase")
+        private String getPrivateValue() {
+            return null;
+        }
+    }
+
+    public static class PrivateChild extends PrivateBase {
+        public String getPrivateValue() {
+            return null;
+        }
+    }
+
+    public interface StaticMethodInterface {
+        @Mark("staticIface")
+        static String getStaticValue() {
+            return null;
+        }
+    }
+
+    public static class StaticMethodChild implements StaticMethodInterface {
+        public String getStaticValue() {
+            return null;
+        }
+    }
+
+    public static class SyntheticFieldHost {
+        public class SyntheticField {
+            public Object getThis$0() {
+                return null;
+            }
+        }
+    }
+
     private static final class TestPropertyType implements PropertyType {
 
         private final BeanType owner;
@@ -708,23 +970,8 @@ public class BeanTypeTest {
         }
 
         @Override
-        public @Nonnull AnnotationGroup getterAnnotations() {
-            return AnnotationGroup.empty();
-        }
-
-        @Override
-        public @Nonnull AnnotationGroup setterAnnotations() {
-            return AnnotationGroup.empty();
-        }
-
-        @Override
-        public @Nonnull AnnotationGroup fieldAnnotations() {
-            return AnnotationGroup.empty();
-        }
-
-        @Override
-        public @Nonnull AnnotationGroup annotations() {
-            return AnnotationGroup.empty();
+        public @Nonnull List<@Nonnull AnnotationEntry<?>> annotations() {
+            return Collections.emptyList();
         }
 
         @Override

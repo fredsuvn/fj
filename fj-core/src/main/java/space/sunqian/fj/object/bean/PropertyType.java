@@ -4,7 +4,13 @@ import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.invoke.Invocable;
-import space.sunqian.fj.object.annotation.AnnotationGroup;
+import space.sunqian.fj.reflect.AnnotationEntry;
+
+import java.lang.annotation.Annotation;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Type;
+import java.util.List;
 
 /**
  * This interface represents the property meta info of {@link BeanType}. It is very similar to the simple property of
@@ -15,7 +21,23 @@ import space.sunqian.fj.object.annotation.AnnotationGroup;
  * @author sunqian
  */
 @Immutable
-public interface PropertyType extends PropertyTypeBase {
+public interface PropertyType extends ModelType {
+
+    /**
+     * Returns the name of this property.
+     *
+     * @return the name of this property
+     */
+    @Nonnull
+    String name();
+
+    /**
+     * Returns the type of this property.
+     *
+     * @return the type of this property
+     */
+    @Nonnull
+    Type genericType();
 
     /**
      * Returns the owner {@link BeanType} of this property.
@@ -44,44 +66,82 @@ public interface PropertyType extends PropertyTypeBase {
     }
 
     /**
-     * Returns the {@link AnnotationGroup} on the getter method of this property. If this property doesn't have a getter
-     * method, an empty {@link AnnotationGroup} will be returned.
+     * Returns the annotation entries of this property, ordered by priority.
+     * <p>
+     * For a property discovered from methods and fields, getter annotations come first, then overridden getter
+     * declarations, then setter annotations, overridden setter declarations, and finally the nearest backing field.
      *
-     * @return the {@link AnnotationGroup} on the getter method of this property
+     * @return the annotation entries of this property
      */
     @Nonnull
     @Immutable
-    AnnotationGroup getterAnnotations();
+    List<@Nonnull AnnotationEntry<?>> annotations();
 
     /**
-     * Returns the {@link AnnotationGroup} on the setter method of this property. If this property doesn't have a setter
-     * method, an empty {@link AnnotationGroup} will be returned.
+     * Returns the first annotation entry of the given annotation type on this property, or {@code null} if not found.
      *
-     * @return the {@link AnnotationGroup} on the setter method of this property
+     * @param annotationType the annotation type to find
+     * @param <A>            the annotation type
+     * @return the first annotation entry of the given annotation type, or {@code null} if not found
      */
-    @Nonnull
-    @Immutable
-    AnnotationGroup setterAnnotations();
+    default <A extends Annotation> @Nullable AnnotationEntry<A> getAnnotation(
+        @Nonnull Class<A> annotationType
+    ) {
+        return AnnotationEntry.find(annotations(), annotationType);
+    }
 
     /**
-     * Returns the {@link AnnotationGroup} on the backing field of this property. If this property doesn't have a
-     * backing field, an empty {@link AnnotationGroup} will be returned.
+     * Returns all annotation entries of the given annotation type on this property, in priority order.
      *
-     * @return the {@link AnnotationGroup} on the backing field of this property
+     * @param annotationType the annotation type to find
+     * @param <A>            the annotation type
+     * @return all annotation entries of the given annotation type, in priority order
      */
-    @Nonnull
-    @Immutable
-    AnnotationGroup fieldAnnotations();
+    default <A extends Annotation> @Nonnull @Immutable List<@Nonnull AnnotationEntry<A>> getAnnotations(
+        @Nonnull Class<A> annotationType
+    ) {
+        return AnnotationEntry.findAll(annotations(), annotationType);
+    }
 
     /**
-     * Returns the {@link AnnotationGroup} on getter method, setter method and backing field of this property, and the
-     * searching order is that order.
+     * Returns the method backing the {@link #getter()}, or {@code null} if it doesn't have a getter.
      *
-     * @return the {@link AnnotationGroup} on getter method, setter method and backing field of this property
+     * @return the method backing the {@link #getter()}, or {@code null} if it doesn't have a getter
      */
-    @Nonnull
-    @Immutable
-    AnnotationGroup annotations();
+    @Nullable
+    Method getterMethod();
+
+    /**
+     * Returns the method backing the {@link #setter()}, or {@code null} if it doesn't have a setter.
+     *
+     * @return the method backing the {@link #setter()}, or {@code null} if it doesn't have a setter
+     */
+    @Nullable
+    Method setterMethod();
+
+    /**
+     * Returns the field backing this property, or {@code null} if it doesn't exist.
+     *
+     * @return the field backing this property, or {@code null} if it doesn't exist
+     */
+    @Nullable
+    Field field();
+
+    /**
+     * Returns an invocable getter to read the value of this property, or {@code null} if it doesn't have a getter.
+     *
+     * @return an invocable getter to read the value of this property, or {@code null} if it doesn't have a getter
+     */
+    @Nullable
+    Invocable getter();
+
+    /**
+     * Returns an invocable setter to write the value of this property, or {@code null} if it doesn't have a setter.
+     *
+     * @return an invocable setter to write the value of this property, or {@code null} if it doesn't have a setter
+     */
+    @Nullable
+    Invocable setter();
 
     /**
      * Returns the property value of the specified instance.

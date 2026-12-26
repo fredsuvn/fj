@@ -1,14 +1,9 @@
 package tests.core.object.bean;
 
 import org.junit.jupiter.api.Test;
-import space.sunqian.annotation.Nonnull;
-import space.sunqian.fj.object.annotation.AnnotationGroup;
 import space.sunqian.fj.object.bean.BeanException;
-import space.sunqian.fj.object.bean.BeanIntrospector;
-import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.MapType;
-import space.sunqian.fj.object.bean.PropertyType;
-import space.sunqian.fj.object.bean.PropertyTypeBase;
+import space.sunqian.fj.object.bean.ModelType;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Type;
@@ -32,12 +27,16 @@ public class MapTypeTest {
     public void testMapTypeBasicProperties() throws Exception {
         MapType meta = MapType.of(HelloMap.class);
         verifyMapTypeBasic(meta, HelloMap.class, String.class, Long.class);
+        assertTrue(meta instanceof ModelType);
+        assertTrue(meta instanceof Type);
+        assertEquals(meta.genericType().getTypeName(), meta.getTypeName());
         printFor("MapType toString", meta);
         assertEquals(
             meta.genericType().getTypeName(),
             meta.toString()
         );
         assertThrows(BeanException.class, () -> MapType.of(String.class));
+        assertThrows(BeanException.class, () -> MapType.of(meta));
     }
 
     @Test
@@ -54,87 +53,8 @@ public class MapTypeTest {
     }
 
     @Test
-    public void testMapTypePropertyTypes() throws Exception {
-        MapType meta = MapType.of(new TypeRef<Map<String, Integer>>() {}.type());
-        Map<String, PropertyTypeBase> propertyTypes = meta.propertyTypes();
-        assertEquals(2, propertyTypes.size());
-        PropertyTypeBase keyProperty = propertyTypes.get("key");
-        assertEquals("key", keyProperty.name());
-        assertEquals(String.class, keyProperty.genericType());
-        assertEquals(String.class, keyProperty.rawType());
-        assertNull(keyProperty.getterMethod());
-        assertNull(keyProperty.setterMethod());
-        assertNull(keyProperty.field());
-        assertNull(keyProperty.getter());
-        assertNull(keyProperty.setter());
-        PropertyTypeBase valueProperty = propertyTypes.get("value");
-        assertEquals("value", valueProperty.name());
-        assertEquals(Integer.class, valueProperty.genericType());
-        assertEquals(Integer.class, valueProperty.rawType());
-        assertSame(String.class, meta.getPropertyType("key").genericType());
-        assertSame(Integer.class, meta.getPropertyType("value").genericType());
-        assertNull(meta.getPropertyType("other"));
-    }
-
-    @Test
     public void testMapTypeCached() {
         assertSame(MapType.of(Map.class), MapType.of(Map.class));
-    }
-
-    @Test
-    public void testMapTypeAsBeanType() throws Exception {
-        MapType meta = MapType.of(HelloMap.class);
-        assertThrows(ClassCastException.class, () -> meta.asBeanType());
-    }
-
-    @Test
-    public void testMapTypeAsBeanTypeForDualType() {
-        DualType dual = new DualType();
-        assertSame(dual, dual.asBeanType());
-        assertSame(dual, dual.asMapType());
-    }
-
-    private static class DualType implements BeanType, MapType {
-
-        @Override
-        public @Nonnull Type genericType() {
-            return Object.class;
-        }
-
-        @Override
-        public @Nonnull Class<?> rawType() {
-            return Object.class;
-        }
-
-        @Override
-        public @Nonnull BeanIntrospector introspector() {
-            return BeanIntrospector.defaultIntrospector();
-        }
-
-        @Override
-        public @Nonnull Map<String, PropertyType> properties() {
-            return Collections.emptyMap();
-        }
-
-        @Override
-        public @Nonnull AnnotationGroup annotations() {
-            return AnnotationGroup.empty();
-        }
-
-        @Override
-        public @Nonnull Type keyType() {
-            return Object.class;
-        }
-
-        @Override
-        public @Nonnull Type valueType() {
-            return Object.class;
-        }
-
-        @Override
-        public @Nonnull Map<String, PropertyTypeBase> propertyTypes() {
-            return Collections.emptyMap();
-        }
     }
 
     private void verifyMapTypeBasic(

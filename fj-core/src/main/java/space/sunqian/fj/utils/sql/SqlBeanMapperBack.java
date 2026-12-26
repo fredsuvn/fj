@@ -10,6 +10,7 @@ import space.sunqian.fj.base.string.StringKit;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.PropertyType;
+import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.reflect.TypeKit;
 import space.sunqian.fj.utils.sql.annotation.SqlColumn;
 import space.sunqian.fj.utils.sql.annotation.SqlTable;
@@ -246,7 +247,8 @@ final class SqlBeanMapperBack {
         }
 
         private static final @Nonnull TableResolver DEFAULT_TABLE_RESOLVER = bt -> {
-            SqlTable sqlTable = bt.annotations().annotation(SqlTable.class);
+            AnnotationEntry<SqlTable> sqlTableEntry = bt.getAnnotation(SqlTable.class);
+            SqlTable sqlTable = sqlTableEntry == null ? null : sqlTableEntry.annotation();
             String name = resolveTableName(sqlTable, bt.genericType());
             return new SqlTableInfo() {
                 @Override
@@ -257,7 +259,8 @@ final class SqlBeanMapperBack {
         };
 
         private static final @Nonnull ColumnResolver DEFAULT_COLUMN_RESOLVER = pt -> {
-            SqlColumn sqlColumn = pt.annotations().annotation(SqlColumn.class);
+            AnnotationEntry<SqlColumn> sqlColumnEntry = pt.getAnnotation(SqlColumn.class);
+            SqlColumn sqlColumn = sqlColumnEntry == null ? null : sqlColumnEntry.annotation();
             if (sqlColumn == null) {
                 return null;
             }

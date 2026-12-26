@@ -6,6 +6,7 @@
  *     <li>class utilities: {@link ClassKit};</li>
  *     <li>type utilities: {@link TypeKit};</li>
  *     <li>type references: {@link TypeRef};</li>
+ *     <li>annotation entries: {@link AnnotationEntry};</li>
  *     <li>runtime support: {@link ReflectionException}.</li>
  * </ul>
  *
@@ -15,6 +16,14 @@
  * <pre>{@code
  * Type listType = new TypeRef<List<String>>() {}.type();
  * List<Type> arguments = TypeKit.resolveActualTypeArguments(listType, List.class);
+ * }</pre>
+ *
+ * <h2>Annotation entries</h2>
+ * <p>
+ * {@link AnnotationEntry} pairs an annotation instance with the {@link AnnotatedElement} on which it is declared:
+ * <pre>{@code
+ * List<AnnotationEntry<?>> entries = AnnotationEntry.from(field);
+ * AnnotationEntry<Deprecated> entry = AnnotationEntry.find(entries, Deprecated.class);
  * }</pre>
  *
  * <h2>Type and class utilities</h2>
@@ -28,6 +37,7 @@
  */
 package space.sunqian.fj.reflect;
 
+import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;

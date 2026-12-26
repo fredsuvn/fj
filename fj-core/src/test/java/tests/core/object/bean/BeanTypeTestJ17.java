@@ -9,20 +9,22 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.object.bean.BeanException;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.MapType;
 import space.sunqian.fj.object.bean.PropertyType;
-import space.sunqian.fj.object.bean.handlers.RecordMetaHandler;
+import space.sunqian.fj.object.bean.steps.CommonRecordStep;
+import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.reflect.TypeRef;
 
+import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Method;
-import java.util.Collections;
+import java.lang.reflect.RecordComponent;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -37,9 +39,9 @@ public class BeanTypeTestJ17 {
     private static final BeanType RECORD_META = BeanType.of(new TypeRef<InfoRecord<Integer>>() {}.type());
 
     @Test
-    public void testRecordMetaHandlerInstance() {
-        RecordMetaHandler handler = RecordMetaHandler.getInstance();
-        assertSame(handler, RecordMetaHandler.getInstance());
+    public void testCommonRecordStepInstance() {
+        CommonRecordStep step = CommonRecordStep.getInstance();
+        assertSame(step, CommonRecordStep.getInstance());
     }
 
     @Test
@@ -99,6 +101,14 @@ public class BeanTypeTestJ17 {
     }
 
     @Test
+    public void testRecordTypeAnnotation() {
+        BeanType meta = BeanType.of(ForAnnotation.class);
+        AnnotationEntry<Deprecated> entry = meta.getAnnotation(Deprecated.class);
+        assertNotNull(entry);
+        assertSame(ForAnnotation.class, entry.element());
+    }
+
+    @Test
     public void testAnnotation() {
         BeanType meta = BeanType.of(ForAnnotation.class);
         testAnnotationProp1(meta);
@@ -110,47 +120,51 @@ public class BeanTypeTestJ17 {
     private void testAnnotationProp1(BeanType meta) {
         PropertyType prop1 = meta.getProperty("prop1");
         assertNotNull(prop1);
-        Nonnull a1 = prop1.annotations().annotation(Nonnull.class);
-        assertNotNull(a1);
-        assertEquals(Nonnull.class, a1.annotationType());
-        assertNull(prop1.annotations().annotation(Nullable.class));
-        assertEquals(Collections.emptyList(), prop1.fieldAnnotations().annotations());
-        assertEquals(ArrayKit.list(a1), prop1.getterAnnotations().annotations());
-        assertEquals(Collections.emptyList(), prop1.setterAnnotations().annotations());
+        AnnotationEntry<Nonnull> entry = prop1.getAnnotation(Nonnull.class);
+        assertNotNull(entry);
+        assertEquals(Nonnull.class, entry.annotation().annotationType());
+        assertRecordComponent(entry.element(), "prop1");
+        assertNull(prop1.getAnnotation(Nullable.class));
+        assertTrue(prop1.getAnnotations(Nullable.class).isEmpty());
+        assertEquals(1, prop1.getAnnotations(Nonnull.class).size());
     }
 
     private void testAnnotationProp2(BeanType meta) {
         PropertyType prop2 = meta.getProperty("prop2");
         assertNotNull(prop2);
-        Nullable a2 = prop2.annotations().annotation(Nullable.class);
-        assertNotNull(a2);
-        assertEquals(Nullable.class, a2.annotationType());
-        assertNull(prop2.annotations().annotation(Nonnull.class));
-        assertEquals(Collections.emptyList(), prop2.fieldAnnotations().annotations());
-        assertEquals(ArrayKit.list(a2), prop2.getterAnnotations().annotations());
-        assertEquals(Collections.emptyList(), prop2.setterAnnotations().annotations());
+        AnnotationEntry<Nullable> entry = prop2.getAnnotation(Nullable.class);
+        assertNotNull(entry);
+        assertEquals(Nullable.class, entry.annotation().annotationType());
+        assertRecordComponent(entry.element(), "prop2");
+        assertNull(prop2.getAnnotation(Nonnull.class));
+        assertTrue(prop2.getAnnotations(Nonnull.class).isEmpty());
     }
 
     private void testAnnotationProp3(BeanType meta) {
         PropertyType prop3 = meta.getProperty("prop3");
         assertNotNull(prop3);
-        Nonnull a3 = prop3.annotations().annotation(Nonnull.class);
-        assertNotNull(a3);
-        assertEquals(Nonnull.class, a3.annotationType());
-        assertNull(prop3.annotations().annotation(Nullable.class));
-        assertEquals(Collections.emptyList(), prop3.fieldAnnotations().annotations());
-        assertEquals(ArrayKit.list(a3), prop3.getterAnnotations().annotations());
-        assertEquals(Collections.emptyList(), prop3.setterAnnotations().annotations());
+        AnnotationEntry<Nonnull> entry = prop3.getAnnotation(Nonnull.class);
+        assertNotNull(entry);
+        assertEquals(Nonnull.class, entry.annotation().annotationType());
+        assertRecordComponent(entry.element(), "prop3");
+        assertNull(prop3.getAnnotation(Nullable.class));
+        assertTrue(prop3.getAnnotations(Nullable.class).isEmpty());
     }
 
     private void testAnnotationProp4(BeanType meta) {
         PropertyType prop4 = meta.getProperty("prop4");
         assertNotNull(prop4);
-        assertNull(prop4.annotations().annotation(Nonnull.class));
-        assertNull(prop4.annotations().annotation(Nullable.class));
-        assertEquals(Collections.emptyList(), prop4.fieldAnnotations().annotations());
-        assertEquals(Collections.emptyList(), prop4.getterAnnotations().annotations());
-        assertEquals(Collections.emptyList(), prop4.setterAnnotations().annotations());
+        assertNull(prop4.getAnnotation(Nonnull.class));
+        assertNull(prop4.getAnnotation(Nullable.class));
+        assertTrue(prop4.getAnnotations(Nonnull.class).isEmpty());
+        assertTrue(prop4.annotations().isEmpty());
+    }
+
+    private static void assertRecordComponent(AnnotatedElement element, String name) {
+        assertInstanceOf(RecordComponent.class, element);
+        RecordComponent component = (RecordComponent) element;
+        assertEquals(name, component.getName());
+        assertSame(ForAnnotation.class, component.getDeclaringRecord());
     }
 
     private void verifyRecordProperty(
@@ -170,6 +184,7 @@ public class BeanTypeTestJ17 {
     public record InfoRecord<T>(String name, int age, List<String> friends, T t) {
     }
 
+    @Deprecated
     public record ForAnnotation(
         @Nonnull String prop1,
         @Nullable String prop2,

@@ -7,24 +7,24 @@ import space.sunqian.fj.Fj;
 import space.sunqian.fj.cache.CacheFunction;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.ArrayKit;
-import space.sunqian.fj.object.annotation.AnnotationGroup;
-import space.sunqian.fj.object.bean.handlers.AbstractBeanHandler;
-import space.sunqian.fj.object.bean.handlers.CommonBeanHandler;
+import space.sunqian.fj.object.bean.steps.AbstractBeanStep;
+import space.sunqian.fj.object.bean.steps.CommonBeanStep;
+import space.sunqian.fj.reflect.AnnotationEntry;
 
 import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map;
 
 /**
- * This interface is used to introspect {@link Type} to {@link BeanType}.
+  * This interface is used to introspect {@link Type} to {@link BeanType}.
  * <p>
- * It uses a list of {@link Handler}s to execute the introspection operations, where each {@link Handler} possesses its
- * own specific introspection logic. And the default {@link BeanIntrospector} is based on
- * {@link CommonBeanHandler#getInstance()}.
+ * It uses a list of {@link Step}s to execute the introspection operations in order, where each {@link Step} possesses
+ * its own specific introspection logic. A step can return {@code false} to stop subsequent steps. The default
+ * {@link BeanIntrospector} is based on {@link CommonBeanStep#getInstance()}.
  * <p>
- * There is a skeletal {@link Handler} implementation: {@link AbstractBeanHandler}.
+ * There is a skeletal {@link Step} implementation: {@link AbstractBeanStep}.
  * <p>
- * The handlers and cache function supplied to an introspector must be safe for concurrent use.
+ * The steps and cache function supplied to an introspector must be safe for concurrent use.
  *
  * @author sunqian
  */
@@ -32,51 +32,51 @@ import java.util.Map;
 public interface BeanIntrospector {
 
     /**
-     * Returns the default {@link BeanIntrospector}. Here are handlers in the default {@link BeanIntrospector}:
+     * Returns the default {@link BeanIntrospector}. Here are steps in the default {@link BeanIntrospector}:
      * <ul>
      *     <li>
-     *         a {@code RecordMetaHandler} handler, if the current JVM version
+     *         a {@code CommonRecordStep} step, if the current JVM version
      *         supports {@code record} classes ({@code >= 16});
      *     </li>
-     *     <li>{@link CommonBeanHandler#getInstance()};</li>
+     *     <li>{@link CommonBeanStep#getInstance()};</li>
      * </ul>
      * <p>
      * Note the default {@link BeanIntrospector} is singleton, and will cache the returned {@link BeanType}
      * instances by a {@link SimpleCache} registered in {@link Fj#registerGlobalCache(SimpleCache)}.
      *
      * @return the default {@link BeanIntrospector}
-     * @see CommonBeanHandler
+     * @see CommonBeanStep
      */
     static @Nonnull BeanIntrospector defaultIntrospector() {
         return BeanTypeBack.defaultIntrospector();
     }
 
     /**
-     * Creates and returns a new {@link BeanIntrospector} with given cache function and handlers.
+     * Creates and returns a new {@link BeanIntrospector} with given cache function and steps.
      *
      * @param cacheFunction the cache function to cache the generated {@link BeanType} instances
-     * @param handlers      the given handlers
-     * @return a new {@link BeanIntrospector} with the given cache function and handlers
+     * @param steps         the given steps
+     * @return a new {@link BeanIntrospector} with the given cache function and steps
      */
     static @Nonnull BeanIntrospector newIntrospector(
         @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cacheFunction,
-        @Nonnull Handler @Nonnull @RetainedParam ... handlers
+        @Nonnull Step @Nonnull @RetainedParam ... steps
     ) {
-        return newIntrospector(cacheFunction, ArrayKit.list(handlers));
+        return newIntrospector(cacheFunction, ArrayKit.list(steps));
     }
 
     /**
-     * Creates and returns a new {@link BeanIntrospector} with given cache function and handlers.
+     * Creates and returns a new {@link BeanIntrospector} with given cache function and steps.
      *
      * @param cacheFunction the cache function to cache the generated {@link BeanType} instances
-     * @param handlers      the given handlers
-     * @return a new {@link BeanIntrospector} with the given cache function and handlers
+     * @param steps         the given steps
+     * @return a new {@link BeanIntrospector} with the given cache function and steps
      */
     static @Nonnull BeanIntrospector newIntrospector(
         @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cacheFunction,
-        @Nonnull @RetainedParam List<@Nonnull Handler> handlers
+        @Nonnull @RetainedParam List<@Nonnull Step> steps
     ) {
-        return BeanTypeBack.newIntrospector(cacheFunction, handlers);
+        return BeanTypeBack.newIntrospector(cacheFunction, steps);
     }
 
     /**
@@ -86,11 +86,11 @@ public interface BeanIntrospector {
      * @return the introspected {@link BeanType}
      * @throws BeanException if any problem occurs
      * @implNote The default implementation of this method invokes the
-     * {@link Handler#introspect(BeanIntrospector.Context)} in the order of {@link #handlers()} until one of the
-     * handlers returns {@code false}. The codes are similar to:
+     * {@link Step#introspect(BeanIntrospector.Context)} in the order of {@link #steps()} until one of the steps
+     * returns {@code false}. The codes are similar to:
      * <pre>{@code
-     * for (Handler handler : handlers()) {
-     *     if (!handler.introspect(context)) {
+     * for (Step step : steps()) {
+     *     if (!step.introspect(context)) {
      *         break;
      *     }
      * }
@@ -99,8 +99,8 @@ public interface BeanIntrospector {
     default @Nonnull BeanType introspect(@Nonnull Type type) throws BeanException {
         try {
             BeanTypeBack.MetaBuilder builder = new BeanTypeBack.MetaBuilder(type);
-            for (Handler handler : handlers()) {
-                if (!handler.introspect(builder)) {
+            for (Step step : steps()) {
+                if (!step.introspect(builder)) {
                     break;
                 }
             }
@@ -111,39 +111,39 @@ public interface BeanIntrospector {
     }
 
     /**
-     * Returns all handlers of this {@link BeanIntrospector}.
+     * Returns all steps of this {@link BeanIntrospector}.
      *
-     * @return all handlers of this {@link BeanIntrospector}
+     * @return all steps of this {@link BeanIntrospector}
      */
     @Nonnull
-    List<@Nonnull Handler> handlers();
+    List<@Nonnull Step> steps();
 
     /**
-     * Returns this {@link BeanIntrospector} as a {@link Handler}.
+     * Returns this {@link BeanIntrospector} as a {@link Step}.
      *
-     * @return this {@link BeanIntrospector} as a {@link Handler}
+     * @return this {@link BeanIntrospector} as a {@link Step}
      */
     @Nonnull
-    Handler asHandler();
+    Step asStep();
 
     /**
-     * Handler for {@link BeanIntrospector}, provides the actual introspecting logic.
+     * Step for {@link BeanIntrospector}, provides one step of the introspecting logic.
      *
      * @author sunqian
      */
     @ThreadSafe
-    interface Handler {
+    interface Step {
 
         /**
          * Introspects the given type and returns the introspected {@link BeanType} using its specified introspecting
          * logic.
          * <p>
          * The given {@link Context} instance provides the introspected type via {@link Context#objectType()}. The
-         * introspected properties and annotation sets should be stored in {@link Context#propertyBaseMap()} and
-         * {@link Context#annotations()}. Subsequent handlers can read the property base info and annotation sets placed
-         * by the previous handler and then replace or reprocess it.
+         * introspected properties and annotation entries should be stored in {@link Context#propertyTypeInfoMap()} and
+         * {@link Context#annotations()}. Subsequent steps can read the property info and annotation entries placed
+         * by the previous step and then replace or reprocess it.
          * <p>
-         * Returns {@code false} to prevent subsequent handlers from introspecting further, or {@code true} to continue
+         * Returns {@code false} to prevent subsequent steps from introspecting further, or {@code true} to continue
          * introspecting.
          *
          * @param context the context for introspection
@@ -169,25 +169,25 @@ public interface BeanIntrospector {
         Type objectType();
 
         /**
-         * Returns a mutable map for storing and reading property base info.
+         * Returns a mutable map for storing and reading property information.
          * <p>
-         * Throughout the whole introspection process, the map stores and shares property base info for all handlers.
-         * Each handler can add, remove, or reprocess that info.
+         * Throughout the whole introspection process, the map stores and shares property information for all steps.
+         * Each step can add, remove, or reprocess that info.
          *
-         * @return a mutable map for storing and reading property base info
+         * @return a mutable map for storing and reading property information
          */
         @Nonnull
-        Map<@Nonnull String, @Nonnull PropertyTypeBase> propertyBaseMap();
+        Map<@Nonnull String, @Nonnull PropertyTypeInfo> propertyTypeInfoMap();
 
         /**
-         * Returns a mutable list for storing and reading annotation sets.
+         * Returns a mutable list for storing and reading type annotation entries.
          * <p>
-         * Throughout the whole introspection process, the list stores and shares annotation sets for all handlers. Each
-         * handler can add, remove, or reprocess that annotation sets.
+         * Throughout the whole introspection process, the list stores and shares type annotation entries for all
+         * steps. Each step can add, remove, or reprocess those entries.
          *
-         * @return a mutable list for storing and reading annotation sets
+         * @return a mutable list for storing and reading type annotation entries
          */
         @Nonnull
-        List<@Nonnull AnnotationGroup> annotations();
+        List<@Nonnull AnnotationEntry<?>> annotations();
     }
 }

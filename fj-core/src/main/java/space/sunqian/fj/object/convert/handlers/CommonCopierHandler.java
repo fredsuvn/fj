@@ -6,7 +6,6 @@ import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.base.date.DatePattern;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.base.number.NumberPattern;
-import space.sunqian.fj.object.annotation.AnnotationGroup;
 import space.sunqian.fj.object.annotation.DatePatternDetail;
 import space.sunqian.fj.object.annotation.NumberPatternDetail;
 import space.sunqian.fj.object.bean.BeanType;
@@ -16,6 +15,7 @@ import space.sunqian.fj.object.convert.ConvertKit;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.convert.ObjectCopier;
+import space.sunqian.fj.reflect.AnnotationEntry;
 
 import java.lang.reflect.Type;
 import java.util.Map;
@@ -98,9 +98,8 @@ public class CommonCopierHandler implements ObjectCopier.Handler {
         if (dstProperty == null || !dstProperty.isWritable()) {
             return false;
         }
-        AnnotationGroup dstAnnotations = dstProperty.annotations();
-        DatePatternDetail datePattern = dstAnnotations.detailFor(DatePattern.class);
-        NumberPatternDetail numberPattern = dstAnnotations.detailFor(NumberPattern.class);
+        DatePatternDetail datePattern = datePatternOf(dstProperty);
+        NumberPatternDetail numberPattern = numberPatternOf(dstProperty);
         Option<?, ?>[] actualOps = ConvertKit.mergeOptions(options, datePattern, numberPattern);
         Object dstPropertyValue = converter.convert(
             srcValue, srcMeta.valueType(), dstProperty.genericType(), actualOps
@@ -136,9 +135,8 @@ public class CommonCopierHandler implements ObjectCopier.Handler {
         }
         Type dstKeyType = dstMeta.keyType();
         Object dstKey = ensureKey(actualSrcPropertyName, String.class, dstKeyType, converter, options);
-        AnnotationGroup srcAnnotations = srcProperty.annotations();
-        DatePatternDetail datePattern = srcAnnotations.detailFor(DatePattern.class);
-        NumberPatternDetail numberPattern = srcAnnotations.detailFor(NumberPattern.class);
+        DatePatternDetail datePattern = datePatternOf(srcProperty);
+        NumberPatternDetail numberPattern = numberPatternOf(srcProperty);
         Option<?, ?>[] actualOps = ConvertKit.mergeOptions(options, datePattern, numberPattern);
         Object dstValue = converter.convert(
             srcPropertyValue, srcProperty.genericType(), dstMeta.valueType(), actualOps
@@ -190,6 +188,16 @@ public class CommonCopierHandler implements ObjectCopier.Handler {
         );
         dstProperty.setValue(dst, dstPropertyValue);
         return false;
+    }
+
+    private static @Nullable DatePatternDetail datePatternOf(@Nonnull PropertyType property) {
+        AnnotationEntry<DatePattern> entry = property.getAnnotation(DatePattern.class);
+        return entry == null ? null : new DatePatternDetail(entry.annotation());
+    }
+
+    private static @Nullable NumberPatternDetail numberPatternOf(@Nonnull PropertyType property) {
+        AnnotationEntry<NumberPattern> entry = property.getAnnotation(NumberPattern.class);
+        return entry == null ? null : new NumberPatternDetail(entry.annotation());
     }
 
     private @Nonnull Object ensureKey(

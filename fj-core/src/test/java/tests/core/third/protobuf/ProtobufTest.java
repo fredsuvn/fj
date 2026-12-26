@@ -22,7 +22,7 @@ import space.sunqian.fj.reflect.TypeRef;
 import space.sunqian.fj.third.protobuf.ProtobufBuilderHandler;
 import space.sunqian.fj.third.protobuf.ProtobufConvertHandler;
 import space.sunqian.fj.third.protobuf.ProtobufKit;
-import space.sunqian.fj.third.protobuf.ProtobufMetaHandler;
+import space.sunqian.fj.third.protobuf.ProtobufMetaStep;
 import tests.core.protobuf.Data;
 import tests.core.protobuf.PbSimple;
 import tests.core.protobuf.xEnum;
@@ -48,7 +48,7 @@ public class ProtobufTest {
 
     @BeforeEach
     public void setUp() {
-        protoParser = BeanIntrospector.newIntrospector(SimpleCache.ofSoft(), ProtobufMetaHandler.getInstance());
+        protoParser = BeanIntrospector.newIntrospector(SimpleCache.ofSoft(), ProtobufMetaStep.getInstance());
         builder = Data.newBuilder()
             .setStr("str")
             .setI32(1)
@@ -493,8 +493,8 @@ public class ProtobufTest {
         );
         BeanIntrospector parser = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(),
-            new ProtobufMetaHandler(),
-            BeanIntrospector.defaultIntrospector().asHandler()
+            new ProtobufMetaStep(),
+            BeanIntrospector.defaultIntrospector().asStep()
         );
 
         // java to pb
@@ -516,8 +516,8 @@ public class ProtobufTest {
         );
         BeanIntrospector parser = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(),
-            new ProtobufMetaHandler(),
-            BeanIntrospector.defaultIntrospector().asHandler()
+            new ProtobufMetaStep(),
+            BeanIntrospector.defaultIntrospector().asStep()
         );
 
         // pb to java
@@ -542,8 +542,8 @@ public class ProtobufTest {
         );
         BeanIntrospector parser = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(),
-            new ProtobufMetaHandler(),
-            BeanIntrospector.defaultIntrospector().asHandler()
+            new ProtobufMetaStep(),
+            BeanIntrospector.defaultIntrospector().asStep()
         );
 
         // java to pb.Builder
@@ -565,8 +565,8 @@ public class ProtobufTest {
         );
         BeanIntrospector parser = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(),
-            new ProtobufMetaHandler(),
-            BeanIntrospector.defaultIntrospector().asHandler()
+            new ProtobufMetaStep(),
+            BeanIntrospector.defaultIntrospector().asStep()
         );
 
         // pb.Builder to java
@@ -590,8 +590,8 @@ public class ProtobufTest {
         );
         BeanIntrospector parser = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(),
-            new ProtobufMetaHandler(),
-            BeanIntrospector.defaultIntrospector().asHandler()
+            new ProtobufMetaStep(),
+            BeanIntrospector.defaultIntrospector().asStep()
         );
 
         // java to java

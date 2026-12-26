@@ -4,8 +4,6 @@ import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.Fj;
-import space.sunqian.fj.reflect.TypeKit;
 
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
@@ -22,7 +20,7 @@ import java.util.Map;
  * @author sunqian
  */
 @Immutable
-public interface MapType {
+public interface MapType extends ModelType {
 
     /**
      * Returns the {@link MapType} for the given type.
@@ -46,18 +44,6 @@ public interface MapType {
     Type genericType();
 
     /**
-     * Returns the raw type of the {@link #genericType()}. The default implementation is:
-     * <pre>{@code
-     * return Fj.nonnull(TypeKit.getRawClass(genericType()), Object.class);
-     * }</pre>
-     *
-     * @return the raw type of the {@link #genericType()}
-     */
-    default @Nonnull Class<?> rawType() {
-        return Fj.nonnull(TypeKit.getRawClass(genericType()), Object.class);
-    }
-
-    /**
      * Returns the key type of this map type.
      *
      * @return the key type of this map type
@@ -72,36 +58,6 @@ public interface MapType {
      */
     @Nonnull
     Type valueType();
-
-    /**
-     * Returns an immutable map containing the property types of this map type. The key type is named {@code key} and
-     * the value type is named {@code value}.
-     *
-     * @return an immutable map containing the property types of this map type
-     */
-    @Nonnull
-    @Immutable
-    Map<@Nonnull String, @Nonnull PropertyTypeBase> propertyTypes();
-
-    /**
-     * Returns the property type with the specified name in this map type. The name is {@code key} or {@code value}.
-     *
-     * @param name the name of the property type, {@code key} or {@code value}
-     * @return the property type with the specified name, or {@code null} if not found
-     */
-    default @Nullable PropertyTypeBase getPropertyType(@Nonnull String name) {
-        return propertyTypes().get(name);
-    }
-
-    /**
-     * Returns this instance as an instance of {@link BeanType}.
-     *
-     * @return this instance as an instance of {@link BeanType}
-     * @throws ClassCastException if this instance is not an instance of {@link BeanType}
-     */
-    default @Nonnull BeanType asBeanType() throws ClassCastException {
-        return (BeanType) this;
-    }
 
     /**
      * Returns whether this {@link MapType} is equal to the other {@link MapType}. They are considered equal if, and

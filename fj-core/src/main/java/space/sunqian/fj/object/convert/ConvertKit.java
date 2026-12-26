@@ -9,6 +9,7 @@ import space.sunqian.fj.object.annotation.AnnotationDetail;
 import space.sunqian.fj.object.annotation.DatePatternDetail;
 import space.sunqian.fj.object.annotation.NumberPatternDetail;
 import space.sunqian.fj.object.bean.PropertyType;
+import space.sunqian.fj.reflect.AnnotationEntry;
 
 import java.lang.annotation.Annotation;
 
@@ -70,13 +71,12 @@ public final class ConvertKit {
         @Nonnull PropertyType srcProperty,
         @Nonnull PropertyType dstProperty
     ) {
-        S srcAnnotation = srcProperty.annotations().detailFor(annotationType);
-        S dstAnnotation = dstProperty.annotations().detailFor(annotationType);
-        if (dstAnnotation == null) {
-            return srcAnnotation;
-        } else {
-            return dstAnnotation;
+        AnnotationEntry<A> dstAnnotation = dstProperty.getAnnotation(annotationType);
+        if (dstAnnotation != null) {
+            return AnnotationDetail.newDetail(dstAnnotation.annotation());
         }
+        AnnotationEntry<A> srcAnnotation = srcProperty.getAnnotation(annotationType);
+        return srcAnnotation == null ? null : AnnotationDetail.newDetail(srcAnnotation.annotation());
     }
 
     private ConvertKit() {

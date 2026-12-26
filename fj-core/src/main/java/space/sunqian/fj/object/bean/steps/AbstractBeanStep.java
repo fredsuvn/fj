@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.bean.handlers;
+package space.sunqian.fj.object.bean.steps;
 
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
@@ -7,33 +7,32 @@ import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.invoke.Invocable;
-import space.sunqian.fj.object.annotation.AnnotationGroup;
 import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.reflect.TypeKit;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * This is a skeletal implementation of {@link BeanIntrospector.Handler} to minimize the effort required to implement
- * the interface.
+ * This is a skeletal implementation of {@link BeanIntrospector.Step} to minimize the effort required to implement the
+ * interface.
  * <p>
  * This class uses {@link Class#getMethods()} to find out all accessible methods without synthetic methods, passes each
- * of them to {@link #introspectAccessor(Method, BeanIntrospector.Context)} to introspect property meta info. And, uses
- * {@link #introspectAnnotations(Class, BeanIntrospector.Context)} to introspect the annotations on the type
- * declaration. The subclasses only needs to implement the
+ * of them to {@link #introspectAccessor(Method, BeanIntrospector.Context)} to introspect property meta info. It also
+ * uses {@link #introspectAnnotations(Class, BeanIntrospector.Context)} to introspect the annotations on the type
+ * declaration. The subclasses only need to implement the
  * {@link #introspectAccessor(Method, BeanIntrospector.Context)}.
  *
  * @author sunqian
  */
 @ThreadSafe
-public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
+public abstract class AbstractBeanStep implements BeanIntrospector.Step {
 
     private static @Nonnull Type findActualType(
         @Nonnull Type type,
@@ -47,22 +46,6 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
             return result;
         }
         return type;
-    }
-
-    private static @Nullable Field findField(@Nonnull String name, @Nonnull Class<?> type) {
-        try {
-            return type.getField(name);
-        } catch (NoSuchFieldException e) {
-            Class<?> cur = type;
-            while (cur != null) {
-                try {
-                    return cur.getDeclaredField(name);
-                } catch (NoSuchFieldException ex) {
-                    cur = cur.getSuperclass();
-                }
-            }
-        }
-        return null;
     }
 
     @Override
@@ -95,7 +78,7 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
             }
         }
 
-        // Builds property base for each property info.
+        // Builds property info for each property.
         Map<TypeVariable<?>, Type> typeParameterMapping = TypeKit.typeParametersMapping(context.objectType());
         accessorsMap.forEach((propertyName, accessors) -> {
             Method getterMethod = accessors.getterMethod;
@@ -111,20 +94,24 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
             has no getter. If the getter and setter types are not equal, the getter's return type is used as the
             property type, while the setter still writes the property.
              */
-            Field field = findField(propertyName, rawType);
-            context.propertyBaseMap().put(propertyName, new PropertyTypeBase(
+            Field field = BeanAnnotationBack.findField(propertyName, rawType);
+            List<AnnotationEntry<?>> annotations = BeanAnnotationBack.propertyAnnotations(
+                rawType, getterMethod, setterMethod, field
+            );
+            context.propertyTypeInfoMap().put(propertyName, new PropertyTypeInfoImpl(
                 propertyName,
                 propertyType,
                 accessors.getterMethod,
                 accessors.getter,
                 accessors.setterMethod,
                 accessors.setter,
-                field
+                field,
+                annotations
             ));
         });
 
-        // find all annotations on the type.
-        context.annotations().add(introspectAnnotations(rawType, context));
+        // Find all annotations on the type.
+        context.annotations().addAll(introspectAnnotations(rawType, context));
 
         return true;
     }
@@ -146,39 +133,23 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
     );
 
     /**
-     * Introspects and returns the annotations on the type declaration of the object to be introspected, or empty set if
-     * the type has no annotation.
+     * Introspects and returns the annotation entries on the type declaration of the object to be introspected, or an
+     * empty list if the type has no annotation.
      * <p>
-     * By default, this method collects the annotations of the given raw type first, then recursively collects the
-     * annotations of its interfaces in declaration order, and finally recursively collects the annotations of its
-     * superclass, and returns an {@link AnnotationGroup} containing all the annotations found on those types.
+     * By default, this method collects the declared annotations of the given raw type first, then recursively collects
+     * the declared annotations of its superclasses from the nearest to the farthest, and finally recursively collects
+     * the declared annotations of its interfaces in declaration order.
      *
      * @param rawType the raw type of the object to be introspected
      * @param context the context for introspection
-     * @return the annotations on the type declaration of the object to be introspected, or empty set if the type has no
-     * annotation
+     * @return the annotation entries on the type declaration of the object to be introspected, or an empty list if the
+     * type has no annotation
      */
-    protected @Nonnull AnnotationGroup introspectAnnotations(
+    protected @Nonnull List<@Nonnull AnnotationEntry<?>> introspectAnnotations(
         Class<?> rawType,
         BeanIntrospector.@Nonnull Context context
     ) {
-        List<AnnotationGroup> annotations = new ArrayList<>();
-        searchAnnotations(rawType, annotations);
-        return AnnotationGroup.combine(annotations);
-    }
-
-    private void searchAnnotations(@Nonnull Class<?> type, @Nonnull List<@Nonnull AnnotationGroup> annotations) {
-        AnnotationGroup as = AnnotationGroup.from(type);
-        if (!as.isEmpty()) {
-            annotations.add(as);
-        }
-        for (Class<?> anInterface : type.getInterfaces()) {
-            searchAnnotations(anInterface, annotations);
-        }
-        Class<?> superClass = type.getSuperclass();
-        if (superClass != null) {
-            searchAnnotations(superClass, annotations);
-        }
+        return BeanAnnotationBack.typeAnnotations(rawType);
     }
 
     /**
@@ -213,7 +184,7 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
     }
 
     @Immutable
-    private static final class PropertyTypeBase implements space.sunqian.fj.object.bean.PropertyTypeBase {
+    private static final class PropertyTypeInfoImpl implements space.sunqian.fj.object.bean.PropertyTypeInfo {
 
         private final @Nonnull String name;
         private final @Nonnull Type type;
@@ -222,15 +193,17 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
         private final @Nullable Invocable getter;
         private final @Nullable Method setterMethod;
         private final @Nullable Invocable setter;
+        private final @Nonnull List<@Nonnull AnnotationEntry<?>> annotations;
 
-        private PropertyTypeBase(
+        private PropertyTypeInfoImpl(
             @Nonnull String name,
             @Nonnull Type type,
             @Nullable Method getterMethod,
             @Nullable Invocable getter,
             @Nullable Method setterMethod,
             @Nullable Invocable setter,
-            @Nullable Field field
+            @Nullable Field field,
+            @Nonnull List<@Nonnull AnnotationEntry<?>> annotations
         ) {
             this.name = name;
             this.type = type;
@@ -239,6 +212,7 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
             this.setterMethod = setterMethod;
             this.setter = setter;
             this.field = field;
+            this.annotations = annotations;
         }
 
         @Override
@@ -274,6 +248,11 @@ public abstract class AbstractBeanHandler implements BeanIntrospector.Handler {
         @Override
         public @Nullable Invocable setter() {
             return setter;
+        }
+
+        @Override
+        public @Nonnull @Immutable List<@Nonnull AnnotationEntry<?>> annotations() {
+            return annotations;
         }
     }
 

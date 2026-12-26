@@ -15,6 +15,7 @@ import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.object.convert.ObjectConverter;
+import space.sunqian.fj.reflect.AnnotationEntry;
 
 import java.io.InputStream;
 import java.lang.reflect.Type;
@@ -303,8 +304,9 @@ final class JsonFormatterBack {
             appender.append(':');
             if (value != null) {
                 if (value instanceof Date || value instanceof TemporalAccessor) {
-                    DatePatternDetail datePattern = property.annotations().detailFor(DatePattern.class);
-                    if (datePattern != null) {
+                    AnnotationEntry<DatePattern> datePatternEntry = property.getAnnotation(DatePattern.class);
+                    if (datePatternEntry != null) {
+                        DatePatternDetail datePattern = new DatePatternDetail(datePatternEntry.annotation());
                         String dateString = objectConverter.convert(
                             value,
                             String.class,
@@ -315,8 +317,9 @@ final class JsonFormatterBack {
                     }
                 }
                 if (value instanceof Number) {
-                    NumberPatternDetail numberPattern = property.annotations().detailFor(NumberPattern.class);
-                    if (numberPattern != null) {
+                    AnnotationEntry<NumberPattern> numberPatternEntry = property.getAnnotation(NumberPattern.class);
+                    if (numberPatternEntry != null) {
+                        NumberPatternDetail numberPattern = new NumberPatternDetail(numberPatternEntry.annotation());
                         String numString = objectConverter.convert(
                             value,
                             String.class,

@@ -8,7 +8,7 @@
  * </ul>
  * Interfaces:
  * <ul>
- *     <li>{@link ProtobufMetaHandler}</li>
+ *     <li>{@link ProtobufMetaStep}</li>
  *     <li>{@link ProtobufConvertHandler}</li>
  *     <li>{@link ProtobufBuilderHandler}</li>
  * </ul>

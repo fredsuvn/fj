@@ -3,22 +3,23 @@ package space.sunqian.fj.object.bean;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.Fj;
 import space.sunqian.fj.invoke.Invocable;
-import space.sunqian.fj.reflect.TypeKit;
+import space.sunqian.fj.reflect.AnnotationEntry;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
+import java.util.Collections;
+import java.util.List;
 
 /**
- * This interface provides the base info for {@link PropertyType}, typically used in the introspection process of
- * {@link BeanType}.
+ * Provides property information collected during bean introspection, including the property name, type, annotation
+ * entries and accessors. It is used to build a {@link PropertyType} once the owning {@link BeanType} is available.
  *
  * @author sunqian
  */
 @Immutable
-public interface PropertyTypeBase {
+public interface PropertyTypeInfo {
 
     /**
      * Returns the name of this property.
@@ -37,15 +38,12 @@ public interface PropertyTypeBase {
     Type genericType();
 
     /**
-     * Returns the raw type of this property. The default implementation is:
-     * <pre>{@code
-     * return Fj.nonnull(TypeKit.getRawClass(genericType()), Object.class);
-     * }</pre>
+     * Returns the annotation entries of this property. The default implementation returns an empty list.
      *
-     * @return the raw type of this property
+     * @return the annotation entries of this property
      */
-    default @Nonnull Class<?> rawType() {
-        return Fj.nonnull(TypeKit.getRawClass(genericType()), Object.class);
+    default @Nonnull @Immutable List<@Nonnull AnnotationEntry<?>> annotations() {
+        return Collections.emptyList();
     }
 
     /**

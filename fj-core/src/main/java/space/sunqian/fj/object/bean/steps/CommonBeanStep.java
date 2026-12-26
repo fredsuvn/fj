@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.bean.handlers;
+package space.sunqian.fj.object.bean.steps;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -11,28 +11,28 @@ import java.lang.reflect.Method;
 import java.util.Objects;
 
 /**
- * This is a common implementation of {@link BeanIntrospector.Handler} which basically follows the <a
+ * This is a common implementation of {@link BeanIntrospector.Step} which basically follows the <a
  * href="https://www.oracle.com/java/technologies/javase/javabeans-spec.html">JavaBeans</a> style, inheriting from
- * {@link AbstractBeanHandler} and overriding the
- * {@link AbstractBeanHandler#introspectAccessor(Method, BeanIntrospector.Context)} method.
+ * {@link AbstractBeanStep} and overriding the
+ * {@link AbstractBeanStep#introspectAccessor(Method, BeanIntrospector.Context)} method.
  * <p>
  * This implementation resolves {@code getXxx} or {@code isXxx} methods as getters, and {@code setXxx} methods as
  * setters, according to lower camel case naming conventions. It always creates new instance of {@link BeanType} on
- * {@link #introspect(BeanIntrospector.Context)}, and it is the default handler of {@link BeanIntrospector}.
+ * {@link #introspect(BeanIntrospector.Context)}, and it is the default step of {@link BeanIntrospector}.
  * <p>
- * Using {@link #getInstance()} can get a same one instance of this handler.
+ * Using {@link #getInstance()} returns the same instance of this step.
  *
  * @author sunqian
  */
 @ThreadSafe
-public class CommonBeanHandler extends AbstractBeanHandler {
+public class CommonBeanStep extends AbstractBeanStep {
 
-    private static final @Nonnull CommonBeanHandler INST = new CommonBeanHandler();
+    private static final @Nonnull CommonBeanStep INST = new CommonBeanStep();
 
     /**
-     * Returns a same one instance of this handler.
+     * Returns the same instance of this step.
      */
-    public static @Nonnull CommonBeanHandler getInstance() {
+    public static @Nonnull CommonBeanStep getInstance() {
         return INST;
     }
 
