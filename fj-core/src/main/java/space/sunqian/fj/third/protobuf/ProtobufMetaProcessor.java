@@ -3,8 +3,10 @@ package space.sunqian.fj.third.protobuf;
 import com.google.protobuf.Descriptors;
 import com.google.protobuf.Message;
 import com.google.protobuf.ProtocolStringList;
+import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.UnsupportedEnvException;
 import space.sunqian.fj.base.string.StringKit;
@@ -25,19 +27,18 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * {@link BeanIntrospector.Step} implementation for
- * <a href="https://github.com/protocolbuffers/protobuf">Protocol Buffers</a>, can be quickly used through similar
- * codes:
+ * {@link BeanIntrospector.Processor} implementation for
+ * <a href="https://github.com/protocolbuffers/protobuf">Protocol Buffers</a>, which can be used as follows:
  * <pre>{@code
  * BeanIntrospector introspector = ...;
- * BeanIntrospector protoIntrospector = BeanIntrospector.rewIntrospector(
+ * BeanIntrospector protoIntrospector = BeanIntrospector.newIntrospector(
  *     cache,
- *     ProtobufMetaStep.getInstance(),
- *     introspector.asStep()
+ *     ProtobufMetaProcessor.getInstance(),
+ *     introspector.asProcessor()
  * );
  * }</pre>
- * To use this class, the protobuf package {@code com.google.protobuf} must in the runtime environment. And in this
- * environment, the {@link BeanIntrospector#defaultIntrospector()} will automatically load this step.
+ * To use this class, the {@code com.google.protobuf} package must be available in the runtime environment. In this
+ * environment, the {@link BeanIntrospector#defaultIntrospector()} will automatically load this processor.
  * <p>
  * Note:
  * <ul>
@@ -48,20 +49,23 @@ import java.util.Objects;
  *     </li>
  *     <li>
  *         For a Builder, the properties of {@code repeated} and {@code map} types do not have setter methods, but the
- *         setter (which is am {@link Invocable}) is not null.
+ *         setter (which is an {@link Invocable}) is not null.
  *     </li>
  * </ul>
  *
  * @author sunqian
  */
-public class ProtobufMetaStep implements BeanIntrospector.Step {
+@ThreadSafe
+public class ProtobufMetaProcessor implements BeanIntrospector.Processor {
 
-    private static final @Nonnull ProtobufMetaStep INST = new ProtobufMetaStep();
+    private static final @Nonnull ProtobufMetaProcessor INST = new ProtobufMetaProcessor();
 
     /**
-     * Returns the same instance of this step.
+     * Returns the same instance of this processor.
+     *
+     * @return the same instance of this processor
      */
-    public static @Nonnull ProtobufMetaStep getInstance() {
+    public static @Nonnull ProtobufMetaProcessor getInstance() {
         return INST;
     }
 
@@ -70,17 +74,17 @@ public class ProtobufMetaStep implements BeanIntrospector.Step {
     }
 
     /**
-     * Constructs a new step instance. This constructor will check whether the protobuf package is available in the
+     * Constructs a new processor instance. This constructor will check whether the protobuf package is available in the
      * current environment.
      *
      * @throws UnsupportedEnvException if the protobuf package is not available in the current environment.
      */
-    public ProtobufMetaStep() throws UnsupportedEnvException {
+    public ProtobufMetaProcessor() throws UnsupportedEnvException {
         Fj.uncheck(() -> Class.forName("com.google.protobuf.Message"), UnsupportedEnvException::new);
     }
 
     @Override
-    public boolean introspect(@Nonnull BeanIntrospector.Context context) throws Exception {
+    public boolean process(@Nonnull BeanIntrospector.Context context) throws Exception {
         Class<?> rawType = TypeKit.getRawClass(context.objectType());
         if (rawType == null) {
             return true;
@@ -101,8 +105,8 @@ public class ProtobufMetaStep implements BeanIntrospector.Step {
         Method getDescriptorMethod = rawType.getMethod("getDescriptor");
         Descriptors.Descriptor descriptor = (Descriptors.Descriptor) getDescriptorMethod.invoke(null);
         for (Descriptors.FieldDescriptor field : descriptor.getFields()) {
-            PropertyTypeInfo propertyTypeBase = buildProperty(field, rawType, isBuilder);
-            context.propertyTypeInfoMap().put(propertyTypeBase.name(), propertyTypeBase);
+            PropertyTypeInfo propertyTypeInfo = buildProperty(field, rawType, isBuilder);
+            context.propertyTypeInfoMap().put(propertyTypeInfo.name(), propertyTypeInfo);
         }
         return false;
     }
@@ -187,10 +191,6 @@ public class ProtobufMetaStep implements BeanIntrospector.Step {
         private final @Nonnull MethodHandle putAllHandle;
 
         private MapSetter(@Nonnull Method clearMethod, @Nonnull Method putAllMethod) throws Exception {
-            // setter = (inst, args) -> {
-            //     clearMethod.invoke(inst);
-            //     return putAllMethod.invoke(inst, args);
-            // };
             this.clearHandle = MethodHandles.lookup().unreflect(clearMethod);
             this.putAllHandle = MethodHandles.lookup().unreflect(putAllMethod);
         }
@@ -211,10 +211,6 @@ public class ProtobufMetaStep implements BeanIntrospector.Step {
         private final @Nonnull MethodHandle addAllMethod;
 
         private ListSetter(@Nonnull Method clearMethod, @Nonnull Method addAllMethod) throws Exception {
-            // setter = (inst, args) -> {
-            //     clearMethod.invoke(inst);
-            //     return addAllMethod.invoke(inst, args);
-            // };
             this.clearHandle = MethodHandles.lookup().unreflect(clearMethod);
             this.addAllMethod = MethodHandles.lookup().unreflect(addAllMethod);
         }
@@ -229,6 +225,7 @@ public class ProtobufMetaStep implements BeanIntrospector.Step {
         }
     }
 
+    @Immutable
     private static final class PropertyTypeInfoImpl implements PropertyTypeInfo {
 
         private final @Nonnull String name;

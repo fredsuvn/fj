@@ -11,7 +11,7 @@
  * {@link AnnotatedElement}, and beans and properties expose their merged annotation entries in
  * priority order.
  * <p>
- * {@link BeanIntrospector} step implementations are in the steps subpackage.
+ * {@link BeanIntrospector} processor implementations are in the processors subpackage.
  *
  * @author sunqian
  */

@@ -13,8 +13,6 @@ import java.util.Map;
  * This interface represents the meta info of a {@link Map}: it provides the key type and the value type of the map, and
  * is created by {@link #of(Type)}.
  * <p>
- * A {@link MapType} has two property types: the key type named {@code key} and the value type named {@code value}.
- * <p>
  * Two {@link MapType}s are considered equal if, and only if their {@link #genericType()}s are equal.
  *
  * @author sunqian
@@ -82,7 +80,7 @@ public interface MapType extends ModelType {
     /**
      * Returns a string representation of this {@link MapType}. The string is generated like the following code:
      * <pre>{@code
-     * return genericType().getTypeName();
+     * return getTypeName();
      * }</pre>
      *
      * @return a string representation of this {@link MapType}

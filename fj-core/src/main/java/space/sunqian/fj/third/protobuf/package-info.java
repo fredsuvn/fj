@@ -1,14 +1,14 @@
 /**
  * Provides support for <a href="https://github.com/protocolbuffers/protobuf">Protocol Buffers</a>. To use this package,
- * the protobuf package {@code com.google.protobuf} must in the runtime environment.
+ * the protobuf package {@code com.google.protobuf} must be in the runtime environment.
  * <p>
  * Utilities:
  * <ul>
  *     <li>{@link ProtobufKit}</li>
  * </ul>
- * Interfaces:
+ * Types:
  * <ul>
- *     <li>{@link ProtobufMetaStep}</li>
+ *     <li>{@link ProtobufMetaProcessor}</li>
  *     <li>{@link ProtobufConvertHandler}</li>
  *     <li>{@link ProtobufBuilderHandler}</li>
  * </ul>

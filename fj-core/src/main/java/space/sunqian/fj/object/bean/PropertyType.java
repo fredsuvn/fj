@@ -199,7 +199,7 @@ public interface PropertyType extends ModelType {
     /**
      * Returns a string representation of this {@link PropertyType}. The string is generated like following codes:
      * <pre>{@code
-     * return name() + ": " + genericType().getTypeName();
+     * return name() + ": " + getTypeName();
      * }</pre>
      *
      * @return a string representation of this {@link PropertyType}

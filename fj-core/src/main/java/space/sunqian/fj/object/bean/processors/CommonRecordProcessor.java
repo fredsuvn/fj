@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.bean.steps;
+package space.sunqian.fj.object.bean.processors;
 
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
@@ -18,36 +18,38 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.RecordComponent;
 import java.lang.reflect.Type;
+import java.lang.reflect.TypeVariable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * This implementation of {@link BeanIntrospector.Step} is used to introspect {@code record} classes, and it is
+ * This implementation of {@link BeanIntrospector.Processor} is used to introspect {@code record} classes, and it is
  * automatically loaded if the current JVM version supports {@code record} classes (JDK 16 or higher).
  * <p>
- * Using {@link #getInstance()} method can obtain the same instance.
+ * The {@link #getInstance()} method returns the same instance.
  *
  * @author sunqian
  */
 @ThreadSafe
-public class CommonRecordStep implements BeanIntrospector.Step {
+public class CommonRecordProcessor implements BeanIntrospector.Processor {
 
-    private static final @Nonnull CommonRecordStep INST = new CommonRecordStep();
+    private static final @Nonnull CommonRecordProcessor INST = new CommonRecordProcessor();
 
     /**
-     * Returns the same instance of this step.
+     * Returns the same instance of this processor.
      *
-     * @return the same instance of this step
+     * @return the same instance of this processor
      */
-    public static @Nonnull CommonRecordStep getInstance() {
+    public static @Nonnull CommonRecordProcessor getInstance() {
         return INST;
     }
 
     @Override
-    public boolean introspect(BeanIntrospector.@Nonnull Context context) throws Exception {
+    public boolean process(BeanIntrospector.@Nonnull Context context) throws Exception {
         var type = context.objectType();
         var rawClass = TypeKit.getRawClass(type);
         if (rawClass == null) {
@@ -58,12 +60,12 @@ public class CommonRecordStep implements BeanIntrospector.Step {
             return true;
         }
         context.annotations().addAll(BeanAnnotationBack.typeAnnotations(rawClass));
+        Map<TypeVariable<?>, Type> typeParameterMapping = TypeKit.typeParametersMapping(type);
         for (RecordComponent component : components) {
             var componentName = component.getName();
-            var componentType = component.getGenericType();
+            Type componentType = AbstractBeanProcessor.resolveType(component.getGenericType(), typeParameterMapping);
             var getterMethod = component.getAccessor();
-            var getterInvocable = Invocable.of(getterMethod);
-            Invocable getter = (inst, args) -> getterInvocable.invoke(inst);
+            Invocable getter = Invocable.of(getterMethod);
             context.propertyTypeInfoMap().put(
                 componentName,
                 new RecordComponentInfo(

@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.bean.steps;
+package space.sunqian.fj.object.bean.processors;
 
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
@@ -12,16 +12,21 @@ import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.reflect.TypeKit;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.Method;
+import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
+import java.lang.reflect.WildcardType;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
- * This is a skeletal implementation of {@link BeanIntrospector.Step} to minimize the effort required to implement the
- * interface.
+ * This is a skeletal implementation of {@link BeanIntrospector.Processor} to minimize the effort required to implement
+ * the interface.
  * <p>
  * This class uses {@link Class#getMethods()} to find out all accessible methods without synthetic methods, passes each
  * of them to {@link #introspectAccessor(Method, BeanIntrospector.Context)} to introspect property meta info. It also
@@ -32,24 +37,75 @@ import java.util.Map;
  * @author sunqian
  */
 @ThreadSafe
-public abstract class AbstractBeanStep implements BeanIntrospector.Step {
+public abstract class AbstractBeanProcessor implements BeanIntrospector.Processor {
 
-    private static @Nonnull Type findActualType(
+    static @Nonnull Type resolveType(
         @Nonnull Type type,
         @Nonnull Map<@Nonnull TypeVariable<?>, @Nonnull Type> typeParameterMapping
     ) {
-        if (type instanceof Class) {
-            return type;
+        if (type instanceof TypeVariable) {
+            Type resolved = MapKit.resolveChain(typeParameterMapping, type);
+            return resolved == null ? type : resolveType(resolved, typeParameterMapping);
         }
-        Type result = MapKit.resolveChain(typeParameterMapping, type);
-        if (result != null) {
-            return result;
+        if (type instanceof ParameterizedType) {
+            ParameterizedType parameterizedType = (ParameterizedType) type;
+            Type[] actualTypeArguments = parameterizedType.getActualTypeArguments();
+            Type[] resolvedTypeArguments = new Type[actualTypeArguments.length];
+            boolean changed = false;
+            for (int i = 0; i < actualTypeArguments.length; i++) {
+                Type actualTypeArgument = actualTypeArguments[i];
+                Type resolvedTypeArgument = resolveType(actualTypeArgument, typeParameterMapping);
+                resolvedTypeArguments[i] = resolvedTypeArgument;
+                if (!Objects.equals(actualTypeArgument, resolvedTypeArgument)) {
+                    changed = true;
+                }
+            }
+            Type ownerType = parameterizedType.getOwnerType();
+            Type resolvedOwnerType = ownerType == null ? null : resolveType(ownerType, typeParameterMapping);
+            if (!Objects.equals(ownerType, resolvedOwnerType)) {
+                changed = true;
+            }
+            if (!changed) {
+                return type;
+            }
+            return TypeKit.parameterizedType(
+                (Class<?>) parameterizedType.getRawType(), resolvedTypeArguments, resolvedOwnerType);
+        }
+        if (type instanceof WildcardType) {
+            WildcardType wildcardType = (WildcardType) type;
+            Type[] upperBounds = wildcardType.getUpperBounds();
+            Type[] lowerBounds = wildcardType.getLowerBounds();
+            Type[] resolvedUpperBounds = resolveTypes(upperBounds, typeParameterMapping);
+            Type[] resolvedLowerBounds = resolveTypes(lowerBounds, typeParameterMapping);
+            if (Arrays.equals(upperBounds, resolvedUpperBounds)
+                && Arrays.equals(lowerBounds, resolvedLowerBounds)) {
+                return type;
+            }
+            return TypeKit.wildcardType(resolvedUpperBounds, resolvedLowerBounds);
+        }
+        if (type instanceof GenericArrayType) {
+            Type componentType = ((GenericArrayType) type).getGenericComponentType();
+            Type resolvedComponentType = resolveType(componentType, typeParameterMapping);
+            return Objects.equals(componentType, resolvedComponentType)
+                ? type
+                : TypeKit.arrayType(resolvedComponentType);
         }
         return type;
     }
 
+    private static @Nonnull Type[] resolveTypes(
+        @Nonnull Type[] types,
+        @Nonnull Map<@Nonnull TypeVariable<?>, @Nonnull Type> typeParameterMapping
+    ) {
+        Type[] resolved = new Type[types.length];
+        for (int i = 0; i < types.length; i++) {
+            resolved[i] = resolveType(types[i], typeParameterMapping);
+        }
+        return resolved;
+    }
+
     @Override
-    public boolean introspect(BeanIntrospector.@Nonnull Context context) throws Exception {
+    public boolean process(BeanIntrospector.@Nonnull Context context) throws Exception {
         Type type = context.objectType();
         Class<?> rawType = TypeKit.getRawClass(type);
         if (rawType == null) {
@@ -83,10 +139,10 @@ public abstract class AbstractBeanStep implements BeanIntrospector.Step {
         accessorsMap.forEach((propertyName, accessors) -> {
             Method getterMethod = accessors.getterMethod;
             Type propertyType = getterMethod == null ? null :
-                findActualType(getterMethod.getGenericReturnType(), typeParameterMapping);
+                resolveType(getterMethod.getGenericReturnType(), typeParameterMapping);
             Method setterMethod = accessors.setterMethod;
             if (propertyType == null) {
-                propertyType = findActualType(
+                propertyType = resolveType(
                     Fj.asNonnull(setterMethod).getGenericParameterTypes()[0], typeParameterMapping);
             }
             /*
@@ -120,7 +176,7 @@ public abstract class AbstractBeanStep implements BeanIntrospector.Step {
      * Introspects and returns the given method to an accessor info, or {@code null} if the given method is not a data
      * property.
      * <p>
-     * By default, this method should be implemented.
+     * Subclasses must implement this method.
      *
      * @param method  the given method
      * @param context the context for introspection

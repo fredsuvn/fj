@@ -23,7 +23,7 @@ import space.sunqian.fj.object.bean.MapType;
 import space.sunqian.fj.object.bean.ModelType;
 import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.object.bean.PropertyTypeInfo;
-import space.sunqian.fj.object.bean.steps.CommonBeanStep;
+import space.sunqian.fj.object.bean.processors.CommonBeanProcessor;
 import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.reflect.TypeRef;
 
@@ -32,7 +32,9 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -260,6 +262,44 @@ public class BeanTypeTest {
     }
 
     @Test
+    public void testGenericPropertyTypesResolved() {
+        BeanType meta = BeanType.of(new TypeRef<GenericBean<String>>() {}.type());
+        assertEquals(new TypeRef<List<String>>() {}.type(), meta.getProperty("list").genericType());
+        assertEquals(new TypeRef<List<String>>() {}.type(), meta.getProperty("fixedList").genericType());
+        assertEquals(
+            new TypeRef<List<? extends String>>() {}.type(),
+            meta.getProperty("upper").genericType()
+        );
+        assertEquals(
+            new TypeRef<List<? super String>>() {}.type(),
+            meta.getProperty("lower").genericType()
+        );
+        assertEquals(new TypeRef<List<?>>() {}.type(), meta.getProperty("any").genericType());
+        assertEquals(
+            new TypeRef<List<String>[]>() {}.type(),
+            meta.getProperty("fixedArray").genericType()
+        );
+        PropertyType array = meta.getProperty("array");
+        assertEquals(String[].class, array.rawType());
+        assertEquals(new TypeRef<String[]>() {}.type().getTypeName(), array.getTypeName());
+    }
+
+    @Test
+    public void testOwnerTypeVariableResolved() {
+        BeanType meta = BeanType.of(new TypeRef<OwnerBean<String>>() {}.type());
+        ParameterizedType innerType = (ParameterizedType) meta.getProperty("inner").genericType();
+        assertEquals(new TypeRef<OwnerBean<String>>() {}.type(), innerType.getOwnerType());
+        assertEquals(String.class, innerType.getActualTypeArguments()[0]);
+    }
+
+    @Test
+    public void testStaticMethodsAreNotProperties() {
+        BeanType meta = BeanType.of(StaticMethodBean.class);
+        assertNotNull(meta.getProperty("instanceProp"));
+        assertNull(meta.getProperty("staticProp"));
+    }
+
+    @Test
     public void testBeanTypePublicField() throws Exception {
         BeanType publicFieldMeta = BeanType.of(ForPublicFiled.class);
         assertEquals(
@@ -274,7 +314,7 @@ public class BeanTypeTest {
         BeanType a2 = BeanType.of(A.class);
         BeanType b1 = BeanType.of(B.class);
         BeanIntrospector introspector2 = BeanIntrospector.newIntrospector(
-            SimpleCache.ofStrong(), new CommonBeanStep()
+            SimpleCache.ofStrong(), new CommonBeanProcessor()
         );
         BeanType a3 = introspector2.introspect(A.class);
         assertEquals(a1, a1);
@@ -309,13 +349,13 @@ public class BeanTypeTest {
             // Test different introspector
             BeanIntrospector softIntrospector = BeanIntrospector.newIntrospector(
                 SimpleCache.ofSoft(),
-                BeanIntrospector.defaultIntrospector().asStep()
+                BeanIntrospector.defaultIntrospector().asProcessor()
             );
             BeanType om = softIntrospector.introspect(A.class);
             assertNotEquals(a1, om);
             BeanIntrospector phantomIntrospector = BeanIntrospector.newIntrospector(
                 SimpleCache.ofPhantom(),
-                BeanIntrospector.defaultIntrospector().asStep()
+                BeanIntrospector.defaultIntrospector().asProcessor()
             );
             BeanType op1 = phantomIntrospector.introspect(A.class);
             BeanType op2 = phantomIntrospector.introspect(A.class);
@@ -333,33 +373,33 @@ public class BeanTypeTest {
     @Test
     public void testBeanTypeIntrospector() throws Exception {
         assertSame(BeanIntrospector.defaultIntrospector(), BeanIntrospector.defaultIntrospector());
-        testBeanTypeIntrospectorWithHandler(BeanIntrospector.defaultIntrospector());
+        verifyBeanTypeIntrospectorWithProcessor(BeanIntrospector.defaultIntrospector());
     }
 
-    private void testBeanTypeIntrospectorWithHandler(BeanIntrospector introspector) throws Exception {
+    private void verifyBeanTypeIntrospectorWithProcessor(BeanIntrospector introspector) throws Exception {
         BeanIntrospector preIntrospector = BeanIntrospector.newIntrospector(
-            SimpleCache.ofSoft(), new PreStep(), introspector.asStep()
+            SimpleCache.ofSoft(), new PreProcessor(), introspector.asProcessor()
         );
         BeanType preMeta = preIntrospector.introspect(Object.class);
         assertEquals(Object.class, preMeta.genericType());
         assertEquals(0, preMeta.properties().size());
 
         BeanIntrospector lastIntrospector = BeanIntrospector.newIntrospector(
-            SimpleCache.ofSoft(), introspector.asStep(), new LastStep()
+            SimpleCache.ofSoft(), introspector.asProcessor(), new LastProcessor()
         );
         BeanType lastMeta = lastIntrospector.introspect(Object.class);
         assertEquals(Object.class, lastMeta.genericType());
         assertEquals(SetKit.toSet("class", "test"), lastMeta.properties().keySet());
 
         BeanIntrospector asPreIntrospector = BeanIntrospector.newIntrospector(
-            SimpleCache.ofSoft(), preIntrospector.asStep()
+            SimpleCache.ofSoft(), preIntrospector.asProcessor()
         );
         BeanType asPreMeta = asPreIntrospector.introspect(Object.class);
         assertEquals(Object.class, asPreMeta.genericType());
         assertEquals(0, asPreMeta.properties().size());
 
         BeanIntrospector asLastIntrospector = BeanIntrospector.newIntrospector(
-            SimpleCache.ofSoft(), lastIntrospector.asStep()
+            SimpleCache.ofSoft(), lastIntrospector.asProcessor()
         );
         BeanType asLastMeta = asLastIntrospector.introspect(Object.class);
         assertEquals(Object.class, asLastMeta.genericType());
@@ -369,9 +409,20 @@ public class BeanTypeTest {
     @Test
     public void testBeanTypeCachedIntrospector() {
         BeanIntrospector objectIntrospector = BeanIntrospector.newIntrospector(
-            SimpleCache.ofStrong(), BeanIntrospector.defaultIntrospector().asStep()
+            SimpleCache.ofStrong(), BeanIntrospector.defaultIntrospector().asProcessor()
         );
         assertSame(objectIntrospector.introspect(A.class), objectIntrospector.introspect(A.class));
+    }
+
+    @Test
+    public void testBeanIntrospectorProcessorsImmutable() {
+        List<BeanIntrospector.Processor> processors = new ArrayList<>();
+        processors.add(CommonBeanProcessor.getInstance());
+        BeanIntrospector introspector = BeanIntrospector.newIntrospector(SimpleCache.ofStrong(), processors);
+        assertThrows(UnsupportedOperationException.class, () -> introspector.processors().clear());
+        processors.clear();
+        assertEquals(1, introspector.processors().size());
+        assertSame(CommonBeanProcessor.getInstance(), introspector.processors().get(0));
     }
 
     @Test
@@ -570,7 +621,7 @@ public class BeanTypeTest {
     private void verifyPropertyBasic(
         PropertyType property, BeanType owner, String name, Type expectedType, Class<?> expectedRawType
     ) {
-        assertSame(property.owner(), owner);
+        assertSame(owner, property.owner());
         assertEquals(name, property.name());
         assertTrue(property instanceof ModelType);
         assertEquals(expectedType, property.genericType());
@@ -591,9 +642,9 @@ public class BeanTypeTest {
         assertFalse(property.isWritable());
     }
 
-    private static class PreStep implements BeanIntrospector.Step {
+    private static class PreProcessor implements BeanIntrospector.Processor {
         @Override
-        public boolean introspect(@Nonnull BeanIntrospector.Context context) throws Exception {
+        public boolean process(@Nonnull BeanIntrospector.Context context) throws Exception {
             if (context.objectType().equals(Object.class)) {
                 return false;
             }
@@ -601,9 +652,9 @@ public class BeanTypeTest {
         }
     }
 
-    private static class LastStep implements BeanIntrospector.Step {
+    private static class LastProcessor implements BeanIntrospector.Processor {
         @Override
-        public boolean introspect(@Nonnull BeanIntrospector.Context context) throws Exception {
+        public boolean process(@Nonnull BeanIntrospector.Context context) throws Exception {
             if (context.objectType().equals(Object.class)) {
                 context.propertyTypeInfoMap().put("test", new PropertyTypeInfo() {
                     @Override
@@ -643,6 +694,35 @@ public class BeanTypeTest {
                 });
             }
             return true;
+        }
+    }
+
+    @Getter
+    public static class GenericBean<T> {
+        private List<T> list;
+        private List<String> fixedList;
+        private List<? extends T> upper;
+        private List<? super T> lower;
+        private List<?> any;
+        private List<String>[] fixedArray;
+        private T[] array;
+    }
+
+    @Getter
+    public static class OwnerBean<T> {
+        private Inner<String> inner;
+
+        public class Inner<U> {
+        }
+    }
+
+    public static class StaticMethodBean {
+        public static String getStaticProp() {
+            return "static";
+        }
+
+        public String getInstanceProp() {
+            return "instance";
         }
     }
 

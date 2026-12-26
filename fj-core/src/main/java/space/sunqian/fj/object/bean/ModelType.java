@@ -26,13 +26,13 @@ public interface ModelType extends Type {
     /**
      * Returns the raw type of the {@link #genericType()}. The default implementation is:
      * <pre>{@code
-     * return Fj.nonnull(TypeKit.getRawClass(genericType()), Object.class);
+     * return Fj.nonnull(TypeKit.toRuntimeClass(genericType()), Object.class);
      * }</pre>
      *
      * @return the raw type of the {@link #genericType()}
      */
     default @Nonnull Class<?> rawType() {
-        return Fj.nonnull(TypeKit.getRawClass(genericType()), Object.class);
+        return Fj.nonnull(TypeKit.toRuntimeClass(genericType()), Object.class);
     }
 
     /**

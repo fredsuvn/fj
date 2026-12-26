@@ -1,38 +1,40 @@
-package space.sunqian.fj.object.bean.steps;
+package space.sunqian.fj.object.bean.processors;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.object.bean.BeanIntrospector;
-import space.sunqian.fj.object.bean.BeanType;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.Objects;
 
 /**
- * This is a common implementation of {@link BeanIntrospector.Step} which basically follows the <a
+ * This is a common implementation of {@link BeanIntrospector.Processor} which basically follows the <a
  * href="https://www.oracle.com/java/technologies/javase/javabeans-spec.html">JavaBeans</a> style, inheriting from
- * {@link AbstractBeanStep} and overriding the
- * {@link AbstractBeanStep#introspectAccessor(Method, BeanIntrospector.Context)} method.
+ * {@link AbstractBeanProcessor} and overriding the
+ * {@link AbstractBeanProcessor#introspectAccessor(Method, BeanIntrospector.Context)} method.
  * <p>
  * This implementation resolves {@code getXxx} or {@code isXxx} methods as getters, and {@code setXxx} methods as
- * setters, according to lower camel case naming conventions. It always creates new instance of {@link BeanType} on
- * {@link #introspect(BeanIntrospector.Context)}, and it is the default step of {@link BeanIntrospector}.
+ * setters, according to lower camel case naming conventions. Static methods are ignored. It is the default processor of
+ * {@link BeanIntrospector}.
  * <p>
- * Using {@link #getInstance()} returns the same instance of this step.
+ * The {@link #getInstance()} method returns the same instance of this processor.
  *
  * @author sunqian
  */
 @ThreadSafe
-public class CommonBeanStep extends AbstractBeanStep {
+public class CommonBeanProcessor extends AbstractBeanProcessor {
 
-    private static final @Nonnull CommonBeanStep INST = new CommonBeanStep();
+    private static final @Nonnull CommonBeanProcessor INST = new CommonBeanProcessor();
 
     /**
-     * Returns the same instance of this step.
+     * Returns the same instance of this processor.
+     *
+     * @return the same instance of this processor
      */
-    public static @Nonnull CommonBeanStep getInstance() {
+    public static @Nonnull CommonBeanProcessor getInstance() {
         return INST;
     }
 
@@ -41,6 +43,9 @@ public class CommonBeanStep extends AbstractBeanStep {
         @Nonnull Method method,
         BeanIntrospector.@Nonnull Context context
     ) {
+        if (Modifier.isStatic(method.getModifiers())) {
+            return null;
+        }
         int parameterCount = method.getParameterCount();
         switch (parameterCount) {
             case 0: // maybe getter
@@ -66,34 +71,8 @@ public class CommonBeanStep extends AbstractBeanStep {
     private @Nullable String propertyNameFromGetter(@Nonnull Method method) {
         // getter's name should be getXxx or isXxx
         String methodName = method.getName();
-        int methodNameLength = methodName.length();
-        if (methodNameLength > 3 && methodName.startsWith("get")) {
-            if (!Character.isUpperCase(methodName.charAt(3))) {
-                return null;
-            }
-            if (methodNameLength == 4) {
-                return String.valueOf(Character.toLowerCase(methodName.charAt(3)));
-            }
-            if (Character.isUpperCase(methodName.charAt(4))) {
-                return methodName.substring(3);
-            } else {
-                return Character.toLowerCase(methodName.charAt(3)) + methodName.substring(4);
-            }
-        }
-        if (methodNameLength > 2 && methodName.startsWith("is")) {
-            if (!Character.isUpperCase(methodName.charAt(2))) {
-                return null;
-            }
-            if (methodNameLength == 3) {
-                return String.valueOf(Character.toLowerCase(methodName.charAt(2)));
-            }
-            if (Character.isUpperCase(methodName.charAt(3))) {
-                return methodName.substring(2);
-            } else {
-                return Character.toLowerCase(methodName.charAt(2)) + methodName.substring(3);
-            }
-        }
-        return null;
+        String propertyName = propertyNameFromAccessor(methodName, "get");
+        return propertyName != null ? propertyName : propertyNameFromAccessor(methodName, "is");
     }
 
     private @Nullable AccessorInfo trySetter(@Nonnull Method method) {
@@ -106,22 +85,25 @@ public class CommonBeanStep extends AbstractBeanStep {
 
     private @Nullable String propertyNameFromSetter(@Nonnull Method method) {
         // setter's name should be setXxx
-        String methodName = method.getName();
-        int methodNameLength = methodName.length();
-        if (methodNameLength > 3 && methodName.startsWith("set")) {
-            if (!Character.isUpperCase(methodName.charAt(3))) {
-                return null;
-            }
-            if (methodNameLength == 4) {
-                return String.valueOf(Character.toLowerCase(methodName.charAt(3)));
-            }
-            if (Character.isUpperCase(methodName.charAt(4))) {
-                return methodName.substring(3);
-            } else {
-                return Character.toLowerCase(methodName.charAt(3)) + methodName.substring(4);
-            }
+        return propertyNameFromAccessor(method.getName(), "set");
+    }
+
+    private @Nullable String propertyNameFromAccessor(@Nonnull String methodName, @Nonnull String prefix) {
+        int prefixLength = prefix.length();
+        if (methodName.length() <= prefixLength || !methodName.startsWith(prefix)) {
+            return null;
         }
-        return null;
+        if (!Character.isUpperCase(methodName.charAt(prefixLength))) {
+            return null;
+        }
+        if (methodName.length() == prefixLength + 1) {
+            return String.valueOf(Character.toLowerCase(methodName.charAt(prefixLength)));
+        }
+        if (Character.isUpperCase(methodName.charAt(prefixLength + 1))) {
+            return methodName.substring(prefixLength);
+        }
+        return Character.toLowerCase(methodName.charAt(prefixLength))
+            + methodName.substring(prefixLength + 1);
     }
 
     private static final class AccessorInfoImpl implements AccessorInfo {

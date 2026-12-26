@@ -3,14 +3,13 @@ package space.sunqian.fj.object.bean;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.cache.CacheFunction;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.invoke.Invocable;
-import space.sunqian.fj.object.bean.steps.CommonBeanStep;
+import space.sunqian.fj.object.bean.processors.CommonBeanProcessor;
 import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.third.ThirdKit;
 
@@ -31,14 +30,14 @@ final class BeanTypeBack {
 
     static @Nonnull BeanIntrospector newIntrospector(
         @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cache,
-        @Nonnull @RetainedParam List<BeanIntrospector.@Nonnull Step> steps
+        @Nonnull List<BeanIntrospector.@Nonnull Processor> processors
     ) {
-        return new BeanIntrospectorImpl(cache, steps);
+        return new BeanIntrospectorImpl(cache, processors);
     }
 
     @ThreadSafe
     private static final class BeanIntrospectorImpl
-        implements BeanIntrospector, BeanIntrospector.Step {
+        implements BeanIntrospector, BeanIntrospector.Processor {
 
         private static final @Nonnull SimpleCache<@Nonnull Type, @Nonnull BeanType> GLOBAL_CACHE =
             SimpleCache.ofSoft();
@@ -52,24 +51,24 @@ final class BeanTypeBack {
                 GLOBAL_CACHE,
                 FjLoader.loadInstances(
                     FjLoader.tryLoadClass(
-                        ThirdKit.thirdClassName("protobuf", "ProtobufMetaStep"),
+                        ThirdKit.thirdClassName("protobuf", "ProtobufMetaProcessor"),
                         "com.google.protobuf.Message"
                     ),
                     FjLoader.tryLoadClass(
-                        "space.sunqian.fj.object.bean.steps.CommonRecordStep", 16
+                        "space.sunqian.fj.object.bean.processors.CommonRecordProcessor", 16
                     ),
-                    CommonBeanStep.getInstance()
+                    CommonBeanProcessor.getInstance()
                 )
             );
 
         private final @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cache;
-        private final @Nonnull List<@Nonnull Step> steps;
+        private final @Nonnull List<@Nonnull Processor> processors;
 
         private BeanIntrospectorImpl(
             @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cache,
-            @Nonnull @RetainedParam List<@Nonnull Step> steps
+            @Nonnull List<@Nonnull Processor> processors
         ) {
-            this.steps = steps;
+            this.processors = Collections.unmodifiableList(new ArrayList<>(processors));
             this.cache = cache;
         }
 
@@ -83,19 +82,19 @@ final class BeanTypeBack {
         }
 
         @Override
-        public @Nonnull List<@Nonnull Step> steps() {
-            return steps;
+        public @Nonnull @Immutable List<@Nonnull Processor> processors() {
+            return processors;
         }
 
         @Override
-        public @Nonnull Step asStep() {
+        public @Nonnull Processor asProcessor() {
             return this;
         }
 
         @Override
-        public boolean introspect(@Nonnull Context context) throws Exception {
-            for (Step step : steps) {
-                if (!step.introspect(context)) {
+        public boolean process(@Nonnull Context context) throws Exception {
+            for (Processor processor : processors) {
+                if (!processor.process(context)) {
                     return false;
                 }
             }

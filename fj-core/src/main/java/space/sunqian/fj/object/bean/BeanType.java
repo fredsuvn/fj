@@ -14,13 +14,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * This interface represents the meta info of non-map object, provides meta info about the object's properties, and
- * introspected by a {@link BeanIntrospector}.
+ * This interface represents the meta info of a non-map object, provides meta info about the object's properties, and
+ * is introspected by a {@link BeanIntrospector}.
  * <p>
  * It is very similar to the {@link BeanInfo} used to describe
  * <a href="https://www.oracle.com/java/technologies/javase/javabeans-spec.html">JavaBeans</a>, but it only includes
  * simple properties, without indexed properties, events, methods, or other more complex components. And the rules for
- * introspecting properties are defined by the implementation of {@link BeanIntrospector}, rather than a public rules.
+ * introspecting properties are defined by the implementation of {@link BeanIntrospector}, rather than public rules.
  * <p>
  * Two {@link BeanType}s are considered equal if, and only if both object types and result from {@link #introspector()}
  * are equal.
@@ -148,7 +148,7 @@ public interface BeanType extends ModelType {
     /**
      * Returns a string representation of this {@link BeanType}. The string is generated like following codes:
      * <pre>{@code
-     * return genericType().getTypeName() + "{" +
+     * return getTypeName() + "{" +
      *     properties().values().stream()
      *         .map(PropertyType::toString)
      *         .collect(Collectors.joining(", "))
