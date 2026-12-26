@@ -66,7 +66,7 @@ public class CommonRecordStep implements BeanIntrospector.Step {
             Invocable getter = (inst, args) -> getterInvocable.invoke(inst);
             context.propertyTypeInfoMap().put(
                 componentName,
-                new RecordMetaBase(
+                new RecordComponentInfo(
                     componentName,
                     componentType,
                     getterMethod,
@@ -106,7 +106,7 @@ public class CommonRecordStep implements BeanIntrospector.Step {
     }
 
     @Immutable
-    private static final class RecordMetaBase implements PropertyTypeInfo {
+    private static final class RecordComponentInfo implements PropertyTypeInfo {
 
         private final @Nonnull String name;
         private final @Nonnull Type type;
@@ -114,7 +114,7 @@ public class CommonRecordStep implements BeanIntrospector.Step {
         private final @Nonnull Invocable getter;
         private final @Nonnull List<@Nonnull AnnotationEntry<?>> annotations;
 
-        private RecordMetaBase(
+        private RecordComponentInfo(
             @Nonnull String name,
             @Nonnull Type type,
             @Nonnull Method getterMethod,
