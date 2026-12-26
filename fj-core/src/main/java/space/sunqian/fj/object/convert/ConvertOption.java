@@ -13,7 +13,7 @@ import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.CharIO;
 import space.sunqian.fj.object.bean.BeanIntrospector;
-import space.sunqian.fj.object.builder.BuilderManager;
+import space.sunqian.fj.object.builder.BuilderFactoryResolver;
 
 import java.nio.charset.Charset;
 import java.util.Map;
@@ -65,9 +65,9 @@ public enum ConvertOption {
     BEAN_INTROSPECTOR,
 
     /**
-     * Key of {@link #builderManager(BuilderManager)}.
+     * Key of {@link #builderFactoryResolver(BuilderFactoryResolver)}.
      */
-    BUILDER_MANAGER,
+    BUILDER_FACTORY_RESOLVER,
 
     /**
      * Key of {@link #objectCopier(ObjectCopier)}.
@@ -230,33 +230,35 @@ public enum ConvertOption {
     }
 
     /**
-     * Returns an option to specify the {@link BuilderManager} to generate data object during the conversion.
+     * Returns an option to specify the {@link BuilderFactoryResolver} to generate data object during the conversion.
      * <p>
-     * By default, the {@link BuilderManager#defaultManager()} is used.
+     * By default, the {@link BuilderFactoryResolver#defaultResolver()} is used.
      *
-     * @param builderManager the {@link BuilderManager} to be specified
-     * @return an option to specify the {@link BuilderManager} to generate data object during the conversion
+     * @param builderFactoryResolver the {@link BuilderFactoryResolver} to be specified
+     * @return an option to specify the {@link BuilderFactoryResolver} to generate data object during the conversion
      */
-    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull BuilderManager> builderManager(
-        @Nonnull BuilderManager builderManager
+    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull BuilderFactoryResolver> builderFactoryResolver(
+        @Nonnull BuilderFactoryResolver builderFactoryResolver
     ) {
-        return Option.of(BUILDER_MANAGER, builderManager);
+        return Option.of(BUILDER_FACTORY_RESOLVER, builderFactoryResolver);
     }
 
     /**
-     * Returns the specified {@link BuilderManager} from the given options, or {@link BuilderManager#defaultManager()}
-     * if the given options does not contain a {@link ConvertOption#BUILDER_MANAGER}.
+     * Returns the specified {@link BuilderFactoryResolver} from the given options, or
+     * {@link BuilderFactoryResolver#defaultResolver()} if the given options does not contain a
+     * {@link ConvertOption#BUILDER_FACTORY_RESOLVER}.
      *
      * @param options the given options
-     * @return the specified {@link BuilderManager} from the given options, or {@link BuilderManager#defaultManager()}
-     * if the given options does not contain a {@link ConvertOption#BUILDER_MANAGER}
+     * @return the specified {@link BuilderFactoryResolver} from the given options, or
+     * {@link BuilderFactoryResolver#defaultResolver()} if the given options does not contain a
+     * {@link ConvertOption#BUILDER_FACTORY_RESOLVER}
      */
-    public static @Nonnull BuilderManager getBuilderManager(
+    public static @Nonnull BuilderFactoryResolver getBuilderFactoryResolver(
         @Nonnull Option<?, ?> @Nonnull ... options
     ) {
         return Fj.nonnull(
-            OptionKit.findValue(ConvertOption.BUILDER_MANAGER, options),
-            BuilderManager.defaultManager()
+            OptionKit.findValue(ConvertOption.BUILDER_FACTORY_RESOLVER, options),
+            BuilderFactoryResolver.defaultResolver()
         );
     }
 

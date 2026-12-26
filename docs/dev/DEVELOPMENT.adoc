@@ -278,9 +278,9 @@ The `space.sunqian.fj.object` package contains key components:
   * `MapType`: Map metadata for type-safe map operations
   * `PropertyType`: Property metadata for individual fields
   * `BeanKit`: Utility methods for metadata operations
-* **builder**: Object building with builder patterns
-  * `BuilderManager`: Central manager for builder operations
-  * `BuilderOperator`: Builder operator interface
+* **builder**: Builder-based object creation and building
+  * `BuilderFactory`: Creates a builder and builds a target object
+  * `BuilderFactoryResolver`: Resolves a target type to a `BuilderFactory`
 * **convert**: Object conversion and property copying
   * `ObjectConverter`: Object conversion interface
   * `ObjectCopier`: Property copying interface

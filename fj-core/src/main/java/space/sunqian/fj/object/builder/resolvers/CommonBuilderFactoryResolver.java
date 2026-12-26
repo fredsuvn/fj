@@ -1,11 +1,11 @@
-package space.sunqian.fj.object.builder.handlers;
+package space.sunqian.fj.object.builder.resolvers;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.invoke.Invocable;
-import space.sunqian.fj.object.builder.BuilderManager;
-import space.sunqian.fj.object.builder.BuilderOperator;
+import space.sunqian.fj.object.builder.BuilderFactory;
+import space.sunqian.fj.object.builder.BuilderFactoryResolver;
 import space.sunqian.fj.object.builder.ObjectBuilderException;
 import space.sunqian.fj.reflect.TypeKit;
 
@@ -13,28 +13,30 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Type;
 
 /**
- * This is the common implementation of {@link BuilderManager.Handler}. The {@link BuilderOperator} returned by this
- * handler uses the public no-arg constructor of the target class to create the builder instance, and returns the
+ * This is the common implementation of {@link BuilderFactoryResolver}. The {@link BuilderFactory} returned by this
+ * resolver uses the public no-arg constructor of the target class to create the builder instance, and returns the
  * builder instance itself as the final target object.
  * <p>
- * Using {@link #getInstance()} returns the same instance of this handler.
+ * The {@link #getInstance()} method returns the same instance of this resolver.
  *
  * @author sunqian
  */
 @ThreadSafe
-public class CommonBuilderHandler implements BuilderManager.Handler {
+public class CommonBuilderFactoryResolver implements BuilderFactoryResolver {
 
-    private static final @Nonnull CommonBuilderHandler INST = new CommonBuilderHandler();
+    private static final @Nonnull CommonBuilderFactoryResolver INST = new CommonBuilderFactoryResolver();
 
     /**
-     * Returns the same instance of this handler.
+     * Returns the same instance of this resolver.
+     *
+     * @return the same instance of this resolver
      */
-    public static @Nonnull CommonBuilderHandler getInstance() {
+    public static @Nonnull CommonBuilderFactoryResolver getInstance() {
         return INST;
     }
 
     @Override
-    public @Nullable BuilderOperator newOperator(@Nonnull Type target) throws Exception {
+    public @Nullable BuilderFactory resolve(@Nonnull Type target) throws ObjectBuilderException {
         Class<?> rawTarget = TypeKit.getRawClass(target);
         if (rawTarget == null) {
             return null;
@@ -43,10 +45,10 @@ public class CommonBuilderHandler implements BuilderManager.Handler {
         if (invocable == null) {
             return null;
         }
-        return new CommonBuilderOperator(target, invocable);
+        return new CommonBuilderFactory(target, invocable);
     }
 
-    private @Nullable Invocable getInvocable(Class<?> rawTarget) {
+    private @Nullable Invocable getInvocable(@Nonnull Class<?> rawTarget) {
         try {
             Constructor<?> cst = rawTarget.getConstructor();
             return Invocable.of(cst);
@@ -56,12 +58,12 @@ public class CommonBuilderHandler implements BuilderManager.Handler {
     }
 
     @ThreadSafe
-    private static final class CommonBuilderOperator implements BuilderOperator {
+    private static final class CommonBuilderFactory implements BuilderFactory {
 
         private final @Nonnull Type targetType;
         private final @Nonnull Invocable invocable;
 
-        private CommonBuilderOperator(
+        private CommonBuilderFactory(
             @Nonnull Type targetType,
             @Nonnull Invocable invocable
         ) {

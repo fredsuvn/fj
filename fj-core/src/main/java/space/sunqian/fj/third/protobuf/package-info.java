@@ -10,7 +10,7 @@
  * <ul>
  *     <li>{@link ProtobufMetaProcessor}</li>
  *     <li>{@link ProtobufConvertHandler}</li>
- *     <li>{@link ProtobufBuilderHandler}</li>
+ *     <li>{@link ProtobufBuilderFactoryResolver}</li>
  * </ul>
  */
 package space.sunqian.fj.third.protobuf;

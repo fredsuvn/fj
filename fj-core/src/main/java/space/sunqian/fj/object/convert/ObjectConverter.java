@@ -8,7 +8,7 @@ import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.collect.ArrayKit;
-import space.sunqian.fj.object.builder.BuilderManager;
+import space.sunqian.fj.object.builder.BuilderFactoryResolver;
 import space.sunqian.fj.object.convert.handlers.AssignableConvertHandler;
 import space.sunqian.fj.object.convert.handlers.CommonConvertHandler;
 import space.sunqian.fj.reflect.TypeRef;
@@ -49,7 +49,7 @@ import java.util.List;
  * defined in {@link ConvertOption}.
  * <p>
  * The thread safety of the methods in this interface is determined by its dependent option objects, such as
- * {@link BuilderManager}, {@link ObjectCopier}, and other objects. By default, they are all thread-safe.
+ * {@link BuilderFactoryResolver}, {@link ObjectCopier}, and other objects. By default, they are all thread-safe.
  * <p>
  * The handlers and default options supplied to a converter must be safe for concurrent use.
  *
@@ -307,7 +307,7 @@ public interface ObjectConverter {
      * Handler for {@link ObjectConverter}, provides the specific conversion logic.
      * <p>
      * The thread safety of the methods in this interface is determined by its dependent {@link ObjectCopier},
-     * {@link BuilderManager}, and other objects. By default, they are all thread-safe.
+     * {@link BuilderFactoryResolver}, and other objects. By default, they are all thread-safe.
      *
      * @author sunqian
      */

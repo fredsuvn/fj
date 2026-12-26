@@ -5,22 +5,17 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.junit.jupiter.api.Test;
-import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.cache.SimpleCache;
-import space.sunqian.fj.collect.ArrayKit;
-import space.sunqian.fj.object.builder.BuilderManager;
-import space.sunqian.fj.object.builder.BuilderOperator;
+import space.sunqian.fj.object.builder.BuilderFactory;
+import space.sunqian.fj.object.builder.BuilderFactoryResolver;
 import space.sunqian.fj.object.builder.ObjectBuilderException;
+import space.sunqian.fj.object.builder.resolvers.CommonBuilderFactoryResolver;
 
-import java.lang.reflect.Type;
-import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -38,147 +33,91 @@ public class BuilderTest {
     }
 
     @Test
-    public void testDefaultManager() throws Exception {
-        // Test singleton
-        assertSame(BuilderManager.defaultManager(), BuilderManager.defaultManager());
-        assertNotEquals(
-            BuilderManager.defaultManager(),
-            BuilderManager.newManager(ArrayKit.list(BuilderManager.defaultManager().asHandler()), SimpleCache.ofSoft())
-        );
-        // Test default manager
-        BuilderOperator builder = BuilderOperator.of(Info.class);
-        testBuilderFunctionality(builder);
+    public void testDefaultResolver() {
+        assertSame(BuilderFactoryResolver.defaultResolver(), BuilderFactoryResolver.defaultResolver());
+        assertNotNull(BuilderFactory.of(Info.class));
+        assertSame(BuilderFactory.of(Info.class), BuilderFactory.of(Info.class));
+        testBuilderFunctionality(BuilderFactory.of(Info.class));
+        assertNull(BuilderFactory.of(NoDefaultConstructor.class));
     }
 
     @Test
-    public void testNewManagerWithException() {
-        // Test new manager with exception-throwing handler
-        BuilderManager.Handler exceptionHandler = new BuilderManager.Handler() {
-            @Override
-            public @Nullable BuilderOperator newOperator(@Nonnull Type target) throws Exception {
-                throw new Exception();
-            }
+    public void testCompositeResolver() {
+        BuilderFactoryResolver nullResolver = target -> null;
+        assertNull(BuilderFactoryResolver.composite(nullResolver).resolve(Info.class));
+
+        BuilderFactoryResolver[] resolvers = {
+            nullResolver,
+            CommonBuilderFactoryResolver.getInstance()
         };
-        assertThrows(ObjectBuilderException.class, () -> {
-            BuilderManager
-                .newManager(ArrayKit.list(exceptionHandler), SimpleCache.ofSoft())
-                .getOperator(Info.class);
-        });
+        BuilderFactoryResolver composite = BuilderFactoryResolver.composite(resolvers);
+        resolvers[0] = target -> {
+            throw new ObjectBuilderException();
+        };
+        testBuilderFunctionality(composite.resolve(Info.class));
+        assertNull(composite.resolve(NoDefaultConstructor.class));
     }
 
     @Test
-    public void testNewManager() throws Exception {
-        // Test new manager with null handler
-        BuilderManager.Handler nullHandler = new BuilderManager.Handler() {
-            @Override
-            public @Nullable BuilderOperator newOperator(@Nonnull Type target) throws Exception {
-                return null;
-            }
+    public void testCachingResolver() {
+        AtomicInteger count = new AtomicInteger();
+        BuilderFactoryResolver base = target -> {
+            count.incrementAndGet();
+            return CommonBuilderFactoryResolver.getInstance().resolve(target);
         };
-        BuilderOperator builder = BuilderManager
-            .newManager(ArrayKit.list(nullHandler), SimpleCache.ofSoft())
-            .getOperator(Info.class);
-        assertNull(builder);
+        BuilderFactoryResolver cached = BuilderFactoryResolver.caching(SimpleCache.ofStrong(), base);
+        BuilderFactory first = cached.resolve(Info.class);
+        BuilderFactory second = cached.resolve(Info.class);
+        assertSame(first, second);
+        assertEquals(1, count.get());
+    }
 
-        // Test cached manager
-        BuilderManager manager = BuilderManager.newManager(
-            ArrayKit.list(BuilderManager.defaultManager().asHandler()),
-            SimpleCache.ofStrong()
-        );
-
-        // Test cache functionality
-        assertSame(manager.getOperator(Info.class), manager.getOperator(Info.class));
-
-        // Test manager and handler are the same instance
+    @Test
+    public void testCommonBuilderFactoryResolver() {
         assertSame(
-            manager,
-            manager.asHandler()
+            CommonBuilderFactoryResolver.getInstance(),
+            CommonBuilderFactoryResolver.getInstance()
         );
+        assertNull(CommonBuilderFactoryResolver.getInstance().resolve(Generic.class.getTypeParameters()[0]));
+        assertNull(CommonBuilderFactoryResolver.getInstance().resolve(NoDefaultConstructor.class));
+        BuilderFactory errFactory = CommonBuilderFactoryResolver.getInstance().resolve(Err.class);
+        assertNotNull(errFactory);
+        assertThrows(ObjectBuilderException.class, errFactory::createBuilder);
+        BuilderFactory infoFactory = CommonBuilderFactoryResolver.getInstance().resolve(Info.class);
+        testBuilderFunctionality(infoFactory);
+    }
 
-        // Test handlers delegate
-        assertSame(
-            BuilderManager.defaultManager().asHandler(),
-            manager.handlers().get(0)
+    @Test
+    public void testResolverException() {
+        BuilderFactoryResolver exceptionResolver = target -> {
+            throw new ObjectBuilderException();
+        };
+        assertThrows(
+            ObjectBuilderException.class,
+            () -> BuilderFactoryResolver.composite(exceptionResolver).resolve(Info.class)
         );
-
-        // Test basic functionality
-        testOperator(manager);
+        assertThrows(
+            ObjectBuilderException.class,
+            () -> BuilderFactoryResolver.caching(SimpleCache.ofStrong(), exceptionResolver).resolve(Info.class)
+        );
     }
 
-    private void testOperator(BuilderManager manager) throws Exception {
-        testCommonBuilder(manager);
-        testWrongType(manager);
-    }
-
-    private void testCommonBuilder(BuilderManager manager) throws Exception {
-        // Test common builder functionality
-        BuilderOperator builder = manager.getOperator(Info.class);
-        testBuilderFunctionality(builder);
-    }
-
-    private void testWrongType(BuilderManager manager) {
-        // Test wrong type
-        class X<T> {}
-        BuilderOperator builder = manager.getOperator(X.class.getTypeParameters()[0]);
-        assertNull(builder);
-
-        builder = manager.getOperator(X.class);
-        assertNull(builder);
-
-        // Test error creation
-        BuilderOperator errBuilder = manager.getOperator(Err.class);
-        assertNotNull(errBuilder);
-        assertThrows(ObjectBuilderException.class, errBuilder::createBuilder);
-    }
-
-    private void testBuilderFunctionality(BuilderOperator builder) throws Exception {
-        // Test builder functionality
+    private void testBuilderFunctionality(BuilderFactory builder) {
         assertNotNull(builder);
         Info info = Fj.as(builder.createBuilder());
         info.setIntValue(6);
         info.setStringValue("str666");
-        assertEquals(
-            new Info(6, "str666"),
-            builder.buildTarget(info)
-        );
+        assertEquals(new Info(6, "str666"), builder.buildTarget(info));
         assertEquals(Info.class, builder.targetType());
         assertEquals(Info.class, builder.builderType());
     }
 
-    @Test
-    public void testNewImplementation() throws Exception {
-        class HandlerImpl implements BuilderManager.Handler {
+    private static class Generic<T> {
+    }
 
-            @Override
-            public @Nullable BuilderOperator newOperator(@Nonnull Type target) throws Exception {
-                if (target.equals(Err.class)) {
-                    throw new Exception();
-                }
-                return BuilderManager.defaultManager().asHandler().newOperator(target);
-            }
+    public static class NoDefaultConstructor {
+        public NoDefaultConstructor(int value) {
         }
-        List<BuilderManager.Handler> handlers = ArrayKit.list(new HandlerImpl());
-        class Impl implements BuilderManager, BuilderManager.Handler {
-
-            @Override
-            public @Nonnull List<@Nonnull Handler> handlers() {
-                return handlers;
-            }
-
-            @Override
-            public @Nonnull Handler asHandler() {
-                return this;
-            }
-
-            @Override
-            public @Nullable BuilderOperator newOperator(@Nonnull Type target) throws Exception {
-                return getOperator(target);
-            }
-        }
-        BuilderManager nonCached = new Impl();
-        assertSame(handlers, nonCached.handlers());
-        assertNotSame(nonCached.getOperator(Info.class), nonCached.getOperator(Info.class));
-        assertThrows(ObjectBuilderException.class, () -> nonCached.getOperator(Err.class));
     }
 
     @Data

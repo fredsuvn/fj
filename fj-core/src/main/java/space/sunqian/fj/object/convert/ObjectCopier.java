@@ -12,7 +12,7 @@ import space.sunqian.fj.base.number.NumberPattern;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.MapType;
 import space.sunqian.fj.object.bean.PropertyType;
-import space.sunqian.fj.object.builder.BuilderManager;
+import space.sunqian.fj.object.builder.BuilderFactoryResolver;
 import space.sunqian.fj.object.convert.handlers.CommonCopierHandler;
 
 import java.lang.reflect.Type;
@@ -275,7 +275,7 @@ public interface ObjectCopier {
      * target object, following the rules of the specified options defined in {@link ConvertOption}.
      * <p>
      * The thread safety of the methods in this interface is determined by its dependent {@link ObjectConverter},
-     * {@link BuilderManager}, and other objects. By default, they are all thread-safe.
+     * {@link BuilderFactoryResolver}, and other objects. By default, they are all thread-safe.
      *
      * @author sunqian
      * @implNote The default implementations of {@link Handler} support annotations defined in

@@ -18,8 +18,8 @@ import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.ByteIO;
-import space.sunqian.fj.object.builder.BuilderManager;
-import space.sunqian.fj.object.builder.BuilderOperator;
+import space.sunqian.fj.object.builder.BuilderFactoryResolver;
+import space.sunqian.fj.object.builder.BuilderFactory;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.convert.ObjectCopier;
@@ -145,7 +145,7 @@ import java.util.function.IntFunction;
  * <tr>
  *     <td>Map and Data Objects</td>
  *     <td>Any Objects</td>
- *     <td>Generating data object is based on {@link ConvertOption#builderManager(BuilderManager)} and
+ *     <td>Generating data object is based on {@link ConvertOption#builderFactoryResolver(BuilderFactoryResolver)} and
  *     {@link ConvertOption#objectCopier(ObjectCopier)}. Generating map using its constructor, and copying properties
  *     also using {@link ConvertOption#objectCopier(ObjectCopier)}. The supported map types follow the
  *     {@link MapKit#mapGenerator(Type)}.
@@ -415,14 +415,14 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
             objectCopier.copyProperties(src, srcType, targetObject, target, converter, options);
             return targetObject;
         } else {
-            BuilderManager builderManager = ConvertOption.getBuilderManager(options);
-            BuilderOperator operator = builderManager.getOperator(target);
-            if (operator == null) {
+            BuilderFactoryResolver resolver = ConvertOption.getBuilderFactoryResolver(options);
+            BuilderFactory factory = resolver.resolve(target);
+            if (factory == null) {
                 return ObjectConverter.Status.HANDLER_CONTINUE;
             }
-            Object targetBuilder = operator.createBuilder();
-            objectCopier.copyProperties(src, srcType, targetBuilder, operator.builderType(), converter, options);
-            return operator.buildTarget(targetBuilder);
+            Object targetBuilder = factory.createBuilder();
+            objectCopier.copyProperties(src, srcType, targetBuilder, factory.builderType(), converter, options);
+            return factory.buildTarget(targetBuilder);
         }
     }
 

@@ -1,5 +1,6 @@
 package space.sunqian.fj.object.builder;
 
+import space.sunqian.annotation.CachedResult;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
@@ -7,8 +8,10 @@ import space.sunqian.annotation.ThreadSafe;
 import java.lang.reflect.Type;
 
 /**
- * This interface is used to execute the process of object creation and building for the target type through the
- * following steps:
+ * This interface represents a factory that creates a builder for a target type and builds the final target object from
+ * it.
+ * <p>
+ * The process has the following stages:
  * <ol>
  *     <li>
  *         Calls {@link #createBuilder()} to create a builder for the target type.
@@ -25,19 +28,22 @@ import java.lang.reflect.Type;
  * @author sunqian
  */
 @ThreadSafe
-public interface BuilderOperator {
+public interface BuilderFactory {
 
     /**
-     * Returns an instance of {@link BuilderOperator} for the target type, or {@code null} if the target type is
-     * unsupported, using {@link BuilderManager#defaultManager()}.
+     * Returns a {@link BuilderFactory} for the target type, or {@code null} if the target type is unsupported, using
+     * {@link BuilderFactoryResolver#defaultResolver()}.
+     * <p>
+     * The returned instance may be a previously cached instance.
      *
      * @param target the target type
-     * @return a new {@link BuilderOperator}, or {@code null} if the target type is unsupported via the
-     * {@link BuilderManager#defaultManager()}
-     * @throws ObjectBuilderException if an error occurs while creating the {@link BuilderOperator}
+     * @return a {@link BuilderFactory} for the target type, or {@code null} if the target type is unsupported via
+     * {@link BuilderFactoryResolver#defaultResolver()}
+     * @throws ObjectBuilderException if an error occurs while resolving the {@link BuilderFactory}
      */
-    static @Nullable BuilderOperator of(@Nonnull Type target) throws ObjectBuilderException {
-        return BuilderManager.defaultManager().getOperator(target);
+    @CachedResult
+    static @Nullable BuilderFactory of(@Nonnull Type target) throws ObjectBuilderException {
+        return BuilderFactoryResolver.defaultResolver().resolve(target);
     }
 
     /**
@@ -49,9 +55,9 @@ public interface BuilderOperator {
     Type builderType();
 
     /**
-     * Returns the target type of this {@link BuilderOperator}.
+     * Returns the target type of this {@link BuilderFactory}.
      *
-     * @return the target type of this {@link BuilderOperator}
+     * @return the target type of this {@link BuilderFactory}
      */
     @Nonnull
     Type targetType();
