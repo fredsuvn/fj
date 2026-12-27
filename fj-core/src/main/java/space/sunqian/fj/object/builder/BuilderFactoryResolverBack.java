@@ -65,7 +65,7 @@ final class BuilderFactoryResolverBack {
         }
 
         @Override
-        public @Nullable BuilderFactory resolve(@Nonnull Type target) throws ObjectBuilderException {
+        public @Nullable BuilderFactory resolve(@Nonnull Type target) throws BuilderException {
             for (BuilderFactoryResolver resolver : resolvers) {
                 BuilderFactory factory = resolver.resolve(target);
                 if (factory != null) {
@@ -91,7 +91,7 @@ final class BuilderFactoryResolverBack {
         }
 
         @Override
-        public @Nullable BuilderFactory resolve(@Nonnull Type target) throws ObjectBuilderException {
+        public @Nullable BuilderFactory resolve(@Nonnull Type target) throws BuilderException {
             return cacheFunction.get(target, resolver::resolve);
         }
     }

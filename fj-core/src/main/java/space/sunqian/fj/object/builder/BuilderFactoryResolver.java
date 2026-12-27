@@ -67,8 +67,8 @@ public interface BuilderFactoryResolver {
      *
      * @param target the target type
      * @return the {@link BuilderFactory} for the target type, or {@code null} if the target type is unsupported
-     * @throws ObjectBuilderException if an error occurs while resolving the {@link BuilderFactory}
+     * @throws BuilderException if an error occurs while resolving the {@link BuilderFactory}
      */
     @Nullable
-    BuilderFactory resolve(@Nonnull Type target) throws ObjectBuilderException;
+    BuilderFactory resolve(@Nonnull Type target) throws BuilderException;
 }

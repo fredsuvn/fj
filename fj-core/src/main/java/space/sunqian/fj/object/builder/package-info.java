@@ -3,7 +3,7 @@
  * <p>
  * {@link BuilderFactory} creates a builder and builds the final target object from it. {@link BuilderFactoryResolver}
  * resolves a target type to a {@link BuilderFactory}, or returns {@code null} if the target type is unsupported.
- * {@link BuilderFactory#of(Type)} uses the default resolver, and {@link ObjectBuilderException} reports resolution,
+ * {@link BuilderFactory#of(Type)} uses the default resolver, and {@link BuilderException} reports resolution,
  * creation and building failures.
  * <p>
  * The default resolver is a cached composite of {@link CommonBuilderFactoryResolver} and, when protobuf is available,

@@ -9,7 +9,7 @@ import space.sunqian.fj.Fj;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.object.builder.BuilderFactory;
 import space.sunqian.fj.object.builder.BuilderFactoryResolver;
-import space.sunqian.fj.object.builder.ObjectBuilderException;
+import space.sunqian.fj.object.builder.BuilderException;
 import space.sunqian.fj.object.builder.resolvers.CommonBuilderFactoryResolver;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -24,12 +24,12 @@ public class BuilderTest {
 
     @Test
     public void testException() {
-        assertThrows(ObjectBuilderException.class, () -> {throw new ObjectBuilderException();});
-        assertThrows(ObjectBuilderException.class, () -> {throw new ObjectBuilderException("");});
-        assertThrows(ObjectBuilderException.class, () -> {
-            throw new ObjectBuilderException("", new RuntimeException());
+        assertThrows(BuilderException.class, () -> {throw new BuilderException();});
+        assertThrows(BuilderException.class, () -> {throw new BuilderException("");});
+        assertThrows(BuilderException.class, () -> {
+            throw new BuilderException("", new RuntimeException());
         });
-        assertThrows(ObjectBuilderException.class, () -> {throw new ObjectBuilderException(new RuntimeException());});
+        assertThrows(BuilderException.class, () -> {throw new BuilderException(new RuntimeException());});
     }
 
     @Test
@@ -52,7 +52,7 @@ public class BuilderTest {
         };
         BuilderFactoryResolver composite = BuilderFactoryResolver.composite(resolvers);
         resolvers[0] = target -> {
-            throw new ObjectBuilderException();
+            throw new BuilderException();
         };
         testBuilderFunctionality(composite.resolve(Info.class));
         assertNull(composite.resolve(NoDefaultConstructor.class));
@@ -82,7 +82,7 @@ public class BuilderTest {
         assertNull(CommonBuilderFactoryResolver.getInstance().resolve(NoDefaultConstructor.class));
         BuilderFactory errFactory = CommonBuilderFactoryResolver.getInstance().resolve(Err.class);
         assertNotNull(errFactory);
-        assertThrows(ObjectBuilderException.class, errFactory::createBuilder);
+        assertThrows(BuilderException.class, errFactory::createBuilder);
         BuilderFactory infoFactory = CommonBuilderFactoryResolver.getInstance().resolve(Info.class);
         testBuilderFunctionality(infoFactory);
     }
@@ -90,14 +90,14 @@ public class BuilderTest {
     @Test
     public void testResolverException() {
         BuilderFactoryResolver exceptionResolver = target -> {
-            throw new ObjectBuilderException();
+            throw new BuilderException();
         };
         assertThrows(
-            ObjectBuilderException.class,
+            BuilderException.class,
             () -> BuilderFactoryResolver.composite(exceptionResolver).resolve(Info.class)
         );
         assertThrows(
-            ObjectBuilderException.class,
+            BuilderException.class,
             () -> BuilderFactoryResolver.caching(SimpleCache.ofStrong(), exceptionResolver).resolve(Info.class)
         );
     }

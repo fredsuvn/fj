@@ -9,7 +9,7 @@ import space.sunqian.fj.base.exception.UnsupportedEnvException;
 import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.object.builder.BuilderFactory;
 import space.sunqian.fj.object.builder.BuilderFactoryResolver;
-import space.sunqian.fj.object.builder.ObjectBuilderException;
+import space.sunqian.fj.object.builder.BuilderException;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
@@ -54,7 +54,7 @@ public class ProtobufBuilderFactoryResolver implements BuilderFactoryResolver {
     }
 
     @Override
-    public @Nullable BuilderFactory resolve(@Nonnull Type target) throws ObjectBuilderException {
+    public @Nullable BuilderFactory resolve(@Nonnull Type target) throws BuilderException {
         // Check whether it is a protobuf object
         if (!(target instanceof Class<?>)) {
             return null;
@@ -78,7 +78,7 @@ public class ProtobufBuilderFactoryResolver implements BuilderFactoryResolver {
                 Method buildMethod = builderType.getMethod("build");
                 return new ImplForMessage(builderMethod, buildMethod, builderType);
             }
-        }, ObjectBuilderException::new);
+        }, BuilderException::new);
     }
 
     @ThreadSafe
@@ -103,12 +103,12 @@ public class ProtobufBuilderFactoryResolver implements BuilderFactoryResolver {
         }
 
         @Override
-        public @Nonnull Object createBuilder() throws ObjectBuilderException {
-            return Fj.uncheck(() -> builder.invoke(null), ObjectBuilderException::new);
+        public @Nonnull Object createBuilder() throws BuilderException {
+            return Fj.uncheck(() -> builder.invoke(null), BuilderException::new);
         }
 
         @Override
-        public @Nonnull Object buildTarget(@Nonnull Object builder) throws ObjectBuilderException {
+        public @Nonnull Object buildTarget(@Nonnull Object builder) throws BuilderException {
             return builder;
         }
     }
@@ -141,13 +141,13 @@ public class ProtobufBuilderFactoryResolver implements BuilderFactoryResolver {
         }
 
         @Override
-        public @Nonnull Object createBuilder() throws ObjectBuilderException {
-            return Fj.uncheck(() -> builder.invoke(null), ObjectBuilderException::new);
+        public @Nonnull Object createBuilder() throws BuilderException {
+            return Fj.uncheck(() -> builder.invoke(null), BuilderException::new);
         }
 
         @Override
-        public @Nonnull Object buildTarget(@Nonnull Object builder) throws ObjectBuilderException {
-            return Fj.uncheck(() -> build.invoke(builder), ObjectBuilderException::new);
+        public @Nonnull Object buildTarget(@Nonnull Object builder) throws BuilderException {
+            return Fj.uncheck(() -> build.invoke(builder), BuilderException::new);
         }
     }
 }

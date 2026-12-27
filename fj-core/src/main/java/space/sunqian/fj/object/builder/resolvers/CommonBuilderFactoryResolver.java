@@ -6,7 +6,7 @@ import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.object.builder.BuilderFactory;
 import space.sunqian.fj.object.builder.BuilderFactoryResolver;
-import space.sunqian.fj.object.builder.ObjectBuilderException;
+import space.sunqian.fj.object.builder.BuilderException;
 import space.sunqian.fj.reflect.TypeKit;
 
 import java.lang.reflect.Constructor;
@@ -36,7 +36,7 @@ public class CommonBuilderFactoryResolver implements BuilderFactoryResolver {
     }
 
     @Override
-    public @Nullable BuilderFactory resolve(@Nonnull Type target) throws ObjectBuilderException {
+    public @Nullable BuilderFactory resolve(@Nonnull Type target) throws BuilderException {
         Class<?> rawTarget = TypeKit.getRawClass(target);
         if (rawTarget == null) {
             return null;
@@ -82,16 +82,16 @@ public class CommonBuilderFactoryResolver implements BuilderFactoryResolver {
         }
 
         @Override
-        public @Nonnull Object createBuilder() throws ObjectBuilderException {
+        public @Nonnull Object createBuilder() throws BuilderException {
             try {
                 return invocable.invoke(null);
             } catch (Exception e) {
-                throw new ObjectBuilderException(e);
+                throw new BuilderException(e);
             }
         }
 
         @Override
-        public @Nonnull Object buildTarget(@Nonnull Object builder) throws ObjectBuilderException {
+        public @Nonnull Object buildTarget(@Nonnull Object builder) throws BuilderException {
             return builder;
         }
     }

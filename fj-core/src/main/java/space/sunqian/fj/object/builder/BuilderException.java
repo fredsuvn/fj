@@ -8,14 +8,14 @@ import space.sunqian.fj.object.ObjectException;
  *
  * @author sunqian
  */
-public class ObjectBuilderException extends ObjectException {
+public class BuilderException extends ObjectException {
 
     private static final long serialVersionUID = 1L;
 
     /**
      * Empty constructor.
      */
-    public ObjectBuilderException() {
+    public BuilderException() {
         super();
     }
 
@@ -24,7 +24,7 @@ public class ObjectBuilderException extends ObjectException {
      *
      * @param message the message
      */
-    public ObjectBuilderException(@Nullable String message) {
+    public BuilderException(@Nullable String message) {
         super(message);
     }
 
@@ -34,7 +34,7 @@ public class ObjectBuilderException extends ObjectException {
      * @param message the message
      * @param cause   the cause
      */
-    public ObjectBuilderException(@Nullable String message, @Nullable Throwable cause) {
+    public BuilderException(@Nullable String message, @Nullable Throwable cause) {
         super(message, cause);
     }
 
@@ -43,7 +43,7 @@ public class ObjectBuilderException extends ObjectException {
      *
      * @param cause the cause
      */
-    public ObjectBuilderException(@Nullable Throwable cause) {
+    public BuilderException(@Nullable Throwable cause) {
         super(cause);
     }
 }

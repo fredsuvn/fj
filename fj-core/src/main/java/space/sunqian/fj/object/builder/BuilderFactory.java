@@ -39,10 +39,10 @@ public interface BuilderFactory {
      * @param target the target type
      * @return a {@link BuilderFactory} for the target type, or {@code null} if the target type is unsupported via
      * {@link BuilderFactoryResolver#defaultResolver()}
-     * @throws ObjectBuilderException if an error occurs while resolving the {@link BuilderFactory}
+     * @throws BuilderException if an error occurs while resolving the {@link BuilderFactory}
      */
     @CachedResult
-    static @Nullable BuilderFactory of(@Nonnull Type target) throws ObjectBuilderException {
+    static @Nullable BuilderFactory of(@Nonnull Type target) throws BuilderException {
         return BuilderFactoryResolver.defaultResolver().resolve(target);
     }
 
@@ -66,18 +66,18 @@ public interface BuilderFactory {
      * Creates and returns a builder for the target type.
      *
      * @return a builder for the target type
-     * @throws ObjectBuilderException if an error occurs during the creation of the builder
+     * @throws BuilderException if an error occurs during the creation of the builder
      */
     @Nonnull
-    Object createBuilder() throws ObjectBuilderException;
+    Object createBuilder() throws BuilderException;
 
     /**
      * Builds a target object from the given builder, maybe the final object is the same one as the given builder.
      *
      * @param builder the given builder
      * @return a target object from the given builder
-     * @throws ObjectBuilderException if an error occurs during the creation of the target object
+     * @throws BuilderException if an error occurs during the creation of the target object
      */
     @Nonnull
-    Object buildTarget(@Nonnull Object builder) throws ObjectBuilderException;
+    Object buildTarget(@Nonnull Object builder) throws BuilderException;
 }
