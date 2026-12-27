@@ -20,7 +20,7 @@ import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.convert.UnsupportedObjectConvertException;
 import space.sunqian.fj.reflect.TypeRef;
 import space.sunqian.fj.third.protobuf.ProtobufBuilderFactoryResolver;
-import space.sunqian.fj.third.protobuf.ProtobufConvertHandler;
+import space.sunqian.fj.third.protobuf.ProtobufConverter;
 import space.sunqian.fj.third.protobuf.ProtobufKit;
 import space.sunqian.fj.third.protobuf.ProtobufMetaProcessor;
 import tests.core.protobuf.Data;
@@ -596,10 +596,10 @@ public class ProtobufTest {
     }
 
     @Test
-    public void testConvertHandlerWithStringToByteString() {
+    public void testProtobufConverterWithStringToByteString() {
         ObjectConverter defaultConverter = ObjectConverter.defaultConverter();
         ObjectConverter converter = ObjectConverter
-            .newConverter(ProtobufConvertHandler.getInstance(), defaultConverter.asHandler());
+            .newConverter(ProtobufConverter.getInstance(), defaultConverter);
 
         String str = "12313213213";
         ByteString byteString = converter.convert(str, ByteString.class);
@@ -607,10 +607,10 @@ public class ProtobufTest {
     }
 
     @Test
-    public void testConvertHandlerWithByteStringToString() {
+    public void testProtobufConverterWithByteStringToString() {
         ObjectConverter defaultConverter = ObjectConverter.defaultConverter();
         ObjectConverter converter = ObjectConverter
-            .newConverter(ProtobufConvertHandler.getInstance(), defaultConverter.asHandler());
+            .newConverter(ProtobufConverter.getInstance(), defaultConverter);
 
         String str = "12313213213";
         ByteString byteString = converter.convert(str, ByteString.class);
@@ -618,38 +618,38 @@ public class ProtobufTest {
     }
 
     @Test
-    public void testConvertHandlerWithListToProtocolStringList() {
+    public void testProtobufConverterWithListToProtocolStringList() {
         ObjectConverter defaultConverter = ObjectConverter.defaultConverter();
         ObjectConverter converter = ObjectConverter
-            .newConverter(ProtobufConvertHandler.getInstance(), defaultConverter.asHandler());
+            .newConverter(ProtobufConverter.getInstance(), defaultConverter);
 
         ProtocolStringList psList = converter.convert(ArrayKit.list("1", "2", "3"), ProtocolStringList.class);
         assertEquals(psList, ArrayKit.list("1", "2", "3"));
     }
 
     @Test
-    public void testConvertHandlerWithSameType() {
+    public void testProtobufConverterWithSameType() {
         ObjectConverter defaultConverter = ObjectConverter.defaultConverter();
         ObjectConverter converter = ObjectConverter
-            .newConverter(ProtobufConvertHandler.getInstance(), defaultConverter.asHandler());
+            .newConverter(ProtobufConverter.getInstance(), defaultConverter);
 
         String str = "12313213213";
         assertSame(str, converter.convert(str, String.class));
     }
 
     @Test
-    public void testConvertHandlerWithNull() {
+    public void testProtobufConverterWithNull() {
         ObjectConverter defaultConverter = ObjectConverter.defaultConverter();
         ObjectConverter converter = ObjectConverter
-            .newConverter(ProtobufConvertHandler.getInstance(), defaultConverter.asHandler());
+            .newConverter(ProtobufConverter.getInstance(), defaultConverter);
 
         assertNull(converter.convert(null, List.class));
     }
 
     @Test
-    public void testConvertHandlerWithUnsupportedConversion() {
+    public void testProtobufConverterWithUnsupportedConversion() {
         ObjectConverter cvt2 = ObjectConverter
-            .newConverter(new ProtobufConvertHandler());
+            .newConverter(new ProtobufConverter());
 
         String str = "12313213213";
         assertThrows(UnsupportedObjectConvertException.class, () ->

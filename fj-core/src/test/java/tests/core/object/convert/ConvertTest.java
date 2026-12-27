@@ -79,24 +79,24 @@ public class ConvertTest {
     }
 
     @Test
-    public void testAsHandler() throws Exception {
+    public void testWithFirstConverter() throws Exception {
         class X {}
         assertThrows(ObjectConvertException.class, () ->
             ObjectConverter.defaultConverter().convert(new X(), int.class));
         ObjectConverter cvt = ObjectConverter.newConverter(
-            ObjectConverter.defaultConverter().asHandler(),
+            ObjectConverter.defaultConverter(),
             (src, srcType, targetType, converter, options) -> {
                 if (src instanceof X) {
                     return 666;
                 }
-                return null;
+                return ObjectConverter.UNSUPPORTED;
             }
         );
         assertEquals(666, cvt.convert(new X(), int.class));
     }
 
     @Test
-    public void testAssignableConvertHandler() {
+    public void testAssignableConverter() {
         ObjectConverter converter = ObjectConverter.defaultConverter();
 
         Map<String, ?> map = MapKit.toMap(
@@ -233,7 +233,7 @@ public class ConvertTest {
         assertEquals(new B(1L, 2L, 3L), converter.convert(a, A.class, B.class));
         assertNull(converter.convert(null, B.class));
 
-        ObjectConverter converter2 = ObjectConverter.newConverter(converter.asHandler());
+        ObjectConverter converter2 = ObjectConverter.newConverter(converter);
         assertEquals(new B(1L, 2L, 3L), converter2.convert(a, B.class));
         assertEquals(new B(1L, 2L, 3L), converter2.convert(a, A.class, B.class));
         assertNull(converter2.convert(null, B.class));
@@ -241,24 +241,23 @@ public class ConvertTest {
     }
 
     @Test
-    public void testHandlerError() {
+    public void testConverterError() {
         ObjectConverter converter = ObjectConverter.defaultConverter();
         A a = createA("1", "2", "3");
-        ObjectConverter.Handler handler = (src, srcType, target, converter1, options) -> {
+        ObjectConverter handler = (src, srcType, target, converter1, options) -> {
             throw new UnreachableCodeException();
         };
-        ObjectConverter cvt = converter.withFirstHandler(handler);
+        ObjectConverter cvt = converter.withFirstConverter(handler);
         ObjectConvertException e = assertThrows(ObjectConvertException.class, () -> cvt.convert(a, B.class));
         assertTrue(e.getCause() instanceof UnreachableCodeException);
     }
 
     @Test
-    public void testHandlerBreak() {
-        ObjectConverter converter = ObjectConverter.defaultConverter();
+    public void testUnsupportedConverter() {
         A a = createA("1", "2", "3");
-        ObjectConverter.Handler handler = (src, srcType, target, converter1, options) ->
-            ObjectConverter.Status.HANDLER_BREAK;
-        ObjectConverter cvt = converter.withFirstHandler(handler);
+        ObjectConverter unsupported = (src, srcType, target, converter1, options) ->
+            ObjectConverter.UNSUPPORTED;
+        ObjectConverter cvt = ObjectConverter.newConverter(unsupported);
         UnsupportedObjectConvertException e = assertThrows(UnsupportedObjectConvertException.class, () ->
             cvt.convert(a, B.class, ConvertOption.ignoreNull(true)));
         assertEquals(a, e.sourceObject());
@@ -269,14 +268,14 @@ public class ConvertTest {
     }
 
     @Test
-    public void testWithLastHandler() {
+    public void testWithFirstConverterError() {
         ObjectConverter converter = ObjectConverter.defaultConverter();
         A a = createA("1", "2", "3");
         class X<T> {}
-        ObjectConverter.Handler handler = (src, srcType, target, converter1, options) -> {
+        ObjectConverter handler = (src, srcType, target, converter1, options) -> {
             throw new UnreachableCodeException();
         };
-        ObjectConverter cvt = converter.withFirstHandler(handler);
+        ObjectConverter cvt = converter.withFirstConverter(handler);
         ObjectConvertException e = assertThrows(ObjectConvertException.class, () ->
             cvt.convert(a, X.class.getTypeParameters()[0], ConvertOption.strictTargetTypeMode(true)));
         assertTrue(e.getCause() instanceof UnreachableCodeException);

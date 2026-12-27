@@ -9,7 +9,7 @@
  * Types:
  * <ul>
  *     <li>{@link ProtobufMetaProcessor}</li>
- *     <li>{@link ProtobufConvertHandler}</li>
+ *     <li>{@link ProtobufConverter}</li>
  *     <li>{@link ProtobufBuilderFactoryResolver}</li>
  * </ul>
  */

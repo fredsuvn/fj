@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.convert.handlers;
+package space.sunqian.fj.object.convert.converters;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -14,9 +14,9 @@ import java.lang.reflect.WildcardType;
 import java.util.Objects;
 
 /**
- * The default first {@link ObjectConverter.Handler} of {@link ObjectConverter#defaultConverter()}, mainly used to
+ * The default first {@link ObjectConverter} of {@link ObjectConverter#defaultConverter()}, mainly used to
  * determine whether it is possible to return the source object directly without creating a new object. Using
- * {@link #getInstance()} can get a same one instance of this handler.
+ * {@link #getInstance()} can get a same one instance of this converter.
  * <p>
  * Its conversion logic is:
  * <ol>
@@ -26,21 +26,21 @@ import java.util.Objects;
  *     </li>
  *     <li>
  *         If the specified source type is a {@link WildcardType} or {@link TypeVariable}, and it represents {@code ?}
- *         or {@code ? extends Object} or raw {@code T} or {@code T extends Object}, this handler will use
+ *         or {@code ? extends Object} or raw {@code T} or {@code T extends Object}, this converter will use
  *         {@link Object#getClass()} as the actual source type (or {@code Object.class} if the source object is
  *         {@code null}) to convert, the codes are simplified as:
  *         {@code return converter.convert(src, src == null ? Object.class : src.getClass(), targetType, options)};
  *     </li>
  *     <li>
  *         If the conversion enables {@link ConvertOption#NEW_INSTANCE_MODE}, returns
- *         {@link ObjectConverter.Status#HANDLER_CONTINUE} for any source type;
+ *         {@link ObjectConverter#UNSUPPORTED} for any source type;
  *     </li>
  *     <li>
  *         If the specified source type equals to the target type, returns the source object itself;
  *     </li>
  *     <li>
  *         If the conversion enables {@link ConvertOption#STRICT_TARGET_TYPE_MODE}, returns
- *         {@link ObjectConverter.Status#HANDLER_CONTINUE} for target type of {@link WildcardType};
+ *         {@link ObjectConverter#UNSUPPORTED} for target type of {@link WildcardType};
  *         Otherwise, recursively convert their lower/upper bounds type via the {@code converter} parameter;
  *     </li>
  *     <li>
@@ -48,21 +48,21 @@ import java.util.Objects;
  *         source type, and returns the source object itself if it is compatible;
  *     </li>
  *     <li>
- *         Otherwise, returns {@link ObjectConverter.Status#HANDLER_CONTINUE}.
+ *         Otherwise, returns {@link ObjectConverter#UNSUPPORTED}.
  *     </li>
  * </ol>
  *
  * @author sunqian
  */
 @ThreadSafe
-public class AssignableConvertHandler implements ObjectConverter.Handler {
+public class AssignableConverter implements ObjectConverter {
 
-    private static final @Nonnull AssignableConvertHandler INST = new AssignableConvertHandler();
+    private static final @Nonnull AssignableConverter INST = new AssignableConverter();
 
     /**
-     * Returns the same instance of this handler.
+     * Returns the same instance of this converter.
      */
-    public static @Nonnull AssignableConvertHandler getInstance() {
+    public static @Nonnull AssignableConverter getInstance() {
         return INST;
     }
 
@@ -91,12 +91,12 @@ public class AssignableConvertHandler implements ObjectConverter.Handler {
             }
         }
         if (isNewInstanceMode) {
-            return ObjectConverter.Status.HANDLER_CONTINUE;
+            return ObjectConverter.UNSUPPORTED;
         }
         if (ConvertOption.isStrictTargetTypeMode(options)) {
             // strict mode, wildcard is unsupported
             if (targetType instanceof WildcardType) {
-                return ObjectConverter.Status.HANDLER_CONTINUE;
+                return ObjectConverter.UNSUPPORTED;
             }
         } else {
             // non-strict mode, wildcard and type variable will be considered as their bounds type
@@ -114,7 +114,7 @@ public class AssignableConvertHandler implements ObjectConverter.Handler {
         if (TypeKit.isCompatible(targetType, srcType)) {
             return src;
         }
-        return ObjectConverter.Status.HANDLER_CONTINUE;
+        return ObjectConverter.UNSUPPORTED;
     }
 
     private boolean isUndefined(WildcardType type) {

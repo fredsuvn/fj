@@ -1,14 +1,15 @@
 /**
  * Provides object conversion and property copying.
  * <p>
- * {@link ObjectConverter} converts an object from one type to another using a chain of
- * {@link ObjectConverter.Handler}s. {@link ObjectCopier} copies matching properties between beans and maps using a
- * chain of {@link ObjectCopier.Handler}s. Both accept options defined by {@link ConvertOption}; {@link ConvertKit}
+ * {@link ObjectConverter} converts an object from one type to another using a chain of converters.
+ * {@link ObjectCopier} copies matching properties between beans and maps using a chain of
+ * {@link ObjectCopier.Handler}s. Both accept options defined by {@link ConvertOption}; {@link ConvertKit}
  * provides small helpers for conversion options and annotation details.
  * <p>
  * Failures are reported as {@link ObjectConvertException}, {@link UnsupportedObjectConvertException} or
- * {@link ObjectCopyException}. Handler implementations are in the handlers subpackage:
- * {@link AssignableConvertHandler}, {@link CommonConvertHandler} and {@link CommonCopierHandler}.
+ * {@link ObjectCopyException}. Converter implementations are in the converters subpackage:
+ * {@link AssignableConverter} and {@link CommonConverter}; copier handlers are in the handlers subpackage:
+ * {@link CommonCopierHandler}.
  *
  * <h2>Converting an object</h2>
  * <pre>{@code
@@ -19,6 +20,6 @@
  */
 package space.sunqian.fj.object.convert;
 
-import space.sunqian.fj.object.convert.handlers.AssignableConvertHandler;
-import space.sunqian.fj.object.convert.handlers.CommonConvertHandler;
+import space.sunqian.fj.object.convert.converters.AssignableConverter;
+import space.sunqian.fj.object.convert.converters.CommonConverter;
 import space.sunqian.fj.object.convert.handlers.CommonCopierHandler;

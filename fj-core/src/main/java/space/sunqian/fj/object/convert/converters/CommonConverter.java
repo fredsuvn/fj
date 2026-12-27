@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.convert.handlers;
+package space.sunqian.fj.object.convert.converters;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -53,12 +53,12 @@ import java.util.Set;
 import java.util.function.IntFunction;
 
 /**
- * The common implementation of {@link ObjectConverter.Handler}, and also the default last handler of
+ * The common implementation of {@link ObjectConverter}, and also the default last converter of
  * {@link ObjectConverter#defaultConverter()}. Using {@link #getInstance()} returns the same instance of this
- * handler.
+ * converter.
  * <p>
- * This handler provides the common conversion logic for all types. This is a table showing the conversion logic of
- * this handler for different target types:
+ * This converter provides the common conversion logic for all types. This is a table showing the conversion logic of
+ * this converter for different target types:
  * <table summary="Conversion Logic">
  * <tr>
  *     <th>Target</th>
@@ -156,25 +156,25 @@ import java.util.function.IntFunction;
  * Note:
  * <ul>
  *     <li>
- *         This handler typically creates new objects for each conversion, and does not perform the same handing as
- *         {@link AssignableConvertHandler};
+ *         This converter typically creates new objects for each conversion, and does not perform the same handing as
+ *         {@link AssignableConverter};
  *     </li>
  *     <li>
- *         This handler directly returns {@code null} when the source is {@code null};
+ *         This converter directly returns {@code null} when the source is {@code null};
  *     </li>
  * </ul>
  *
  * @author sunqian
  */
 @ThreadSafe
-public class CommonConvertHandler implements ObjectConverter.Handler {
+public class CommonConverter implements ObjectConverter {
 
-    private static final @Nonnull CommonConvertHandler INST = new CommonConvertHandler();
+    private static final @Nonnull CommonConverter INST = new CommonConverter();
 
     /**
-     * Returns the same instance of this handler.
+     * Returns the same instance of this converter.
      */
-    public static @Nonnull CommonConvertHandler getInstance() {
+    public static @Nonnull CommonConverter getInstance() {
         return INST;
     }
 
@@ -215,10 +215,10 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
             if (targetClass.isArray()) {
                 return toArray(src, srcType, targetClass, converter, options);
             }
-            ClassHandler targetClassHandler = TargetClasses.get(targetClass);
+            ClassConverter targetClassConverter = TargetClasses.get(targetClass);
             // to target class:
-            if (targetClassHandler != null) {
-                return targetClassHandler.convert(src, srcType, targetClass, converter, options);
+            if (targetClassConverter != null) {
+                return targetClassConverter.convert(src, srcType, targetClass, converter, options);
             }
             IntFunction<Collection<Object>> collectionFactory = collectionFunction(targetClass);
             // to collection:
@@ -246,7 +246,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
             // to map or data object:
             return toDataObject(src, srcType, rawTarget, targetType, converter, options);
         }
-        return ObjectConverter.Status.HANDLER_CONTINUE;
+        return ObjectConverter.UNSUPPORTED;
     }
 
     private @Nullable IntFunction<Collection<Object>> collectionFunction(@Nonnull Class<?> collectionType) {
@@ -320,7 +320,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
         }
         Type srcComponentType = resolveComponentType(srcType);
         if (srcComponentType == null) {
-            return ObjectConverter.Status.HANDLER_CONTINUE;
+            return ObjectConverter.UNSUPPORTED;
         }
         Collection<?> srcCollection;
         if (src instanceof Collection<?>) {
@@ -330,7 +330,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
             Iterable<?> iter = (Iterable<?>) src;
             srcCollection = CollectKit.addAll(new ArrayList<>(), iter);
         } else {
-            return ObjectConverter.Status.HANDLER_CONTINUE;
+            return ObjectConverter.UNSUPPORTED;
         }
         int size = srcCollection.size();
         Object newArray = ArrayKit.newArray(target.getComponentType(), size);
@@ -371,7 +371,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
         }
         Type srcComponentType = resolveComponentType(srcType);
         if (srcComponentType == null) {
-            return ObjectConverter.Status.HANDLER_CONTINUE;
+            return ObjectConverter.UNSUPPORTED;
         }
         Collection<?> srcCollection;
         if (src instanceof Collection<?>) {
@@ -381,7 +381,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
             Iterable<?> iter = (Iterable<?>) src;
             srcCollection = CollectKit.addAll(new ArrayList<>(), iter);
         } else {
-            return ObjectConverter.Status.HANDLER_CONTINUE;
+            return ObjectConverter.UNSUPPORTED;
         }
         int size = srcCollection.size();
         Collection<Object> newCollection = collectionFunc.apply(size);
@@ -418,7 +418,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
             BuilderFactoryResolver resolver = ConvertOption.getBuilderFactoryResolver(options);
             BuilderFactory factory = resolver.resolve(target);
             if (factory == null) {
-                return ObjectConverter.Status.HANDLER_CONTINUE;
+                return ObjectConverter.UNSUPPORTED;
             }
             Object targetBuilder = factory.createBuilder();
             objectCopier.copyProperties(src, srcType, targetBuilder, factory.builderType(), converter, options);
@@ -426,7 +426,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
         }
     }
 
-    private interface ClassHandler {
+    private interface ClassConverter {
         @Nullable Object convert(
             @Nonnull Object src,
             @Nonnull Type srcType,
@@ -438,46 +438,46 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
 
     private static final class TargetClasses {
 
-        private static final @Nonnull Map<@Nonnull Type, @Nonnull ClassHandler> HANDLER_MAP;
+        private static final @Nonnull Map<@Nonnull Type, @Nonnull ClassConverter> TARGET_CONVERTERS;
 
         static {
-            HANDLER_MAP = new HashMap<>();
-            HANDLER_MAP.put(String.class, StringClassHandler.INST);
-            HANDLER_MAP.put(CharSequence.class, StringClassHandler.INST);
-            HANDLER_MAP.put(boolean.class, BooleanClassHandler.INST);
-            HANDLER_MAP.put(byte.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(short.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(char.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(int.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(long.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(float.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(double.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(Boolean.class, BooleanClassHandler.INST);
-            HANDLER_MAP.put(Byte.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(Short.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(Character.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(Integer.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(Long.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(Float.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(Double.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(BigInteger.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(BigDecimal.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(Number.class, NumberClassHandler.INST);
-            HANDLER_MAP.put(Date.class, DateClassHandler.INST);
-            HANDLER_MAP.put(Instant.class, DateClassHandler.INST);
-            HANDLER_MAP.put(LocalDateTime.class, DateClassHandler.INST);
-            HANDLER_MAP.put(ZonedDateTime.class, DateClassHandler.INST);
-            HANDLER_MAP.put(OffsetDateTime.class, DateClassHandler.INST);
-            HANDLER_MAP.put(LocalDate.class, DateClassHandler.INST);
-            HANDLER_MAP.put(LocalTime.class, DateClassHandler.INST);
+            TARGET_CONVERTERS = new HashMap<>();
+            TARGET_CONVERTERS.put(String.class, StringClassConverter.INST);
+            TARGET_CONVERTERS.put(CharSequence.class, StringClassConverter.INST);
+            TARGET_CONVERTERS.put(boolean.class, BooleanClassConverter.INST);
+            TARGET_CONVERTERS.put(byte.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(short.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(char.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(int.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(long.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(float.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(double.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(Boolean.class, BooleanClassConverter.INST);
+            TARGET_CONVERTERS.put(Byte.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(Short.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(Character.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(Integer.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(Long.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(Float.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(Double.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(BigInteger.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(BigDecimal.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(Number.class, NumberClassConverter.INST);
+            TARGET_CONVERTERS.put(Date.class, DateClassConverter.INST);
+            TARGET_CONVERTERS.put(Instant.class, DateClassConverter.INST);
+            TARGET_CONVERTERS.put(LocalDateTime.class, DateClassConverter.INST);
+            TARGET_CONVERTERS.put(ZonedDateTime.class, DateClassConverter.INST);
+            TARGET_CONVERTERS.put(OffsetDateTime.class, DateClassConverter.INST);
+            TARGET_CONVERTERS.put(LocalDate.class, DateClassConverter.INST);
+            TARGET_CONVERTERS.put(LocalTime.class, DateClassConverter.INST);
         }
 
-        public static @Nullable CommonConvertHandler.ClassHandler get(@Nonnull Class<?> target) {
-            return HANDLER_MAP.get(target);
+        public static @Nullable CommonConverter.ClassConverter get(@Nonnull Class<?> target) {
+            return TARGET_CONVERTERS.get(target);
         }
     }
 
-    private enum StringClassHandler implements ClassHandler {
+    private enum StringClassConverter implements ClassConverter {
 
         INST;
 
@@ -525,7 +525,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
         }
     }
 
-    private enum NumberClassHandler implements ClassHandler {
+    private enum NumberClassConverter implements ClassConverter {
 
         INST;
 
@@ -558,11 +558,11 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
                 Number srcNum = (Number) src;
                 return NumberKit.toNumber(srcNum, target);
             }
-            return ObjectConverter.Status.HANDLER_CONTINUE;
+            return ObjectConverter.UNSUPPORTED;
         }
     }
 
-    private enum BooleanClassHandler implements ClassHandler {
+    private enum BooleanClassConverter implements ClassConverter {
 
         INST;
 
@@ -583,11 +583,11 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
             if (src instanceof String) {
                 return "true".equalsIgnoreCase((String) src);
             }
-            return ObjectConverter.Status.HANDLER_CONTINUE;
+            return ObjectConverter.UNSUPPORTED;
         }
     }
 
-    private enum DateClassHandler implements ClassHandler {
+    private enum DateClassConverter implements ClassConverter {
 
         INST;
 
@@ -612,7 +612,7 @@ public class CommonConvertHandler implements ObjectConverter.Handler {
             if (src instanceof TemporalAccessor) {
                 return ConvertOption.getDateFormatter(options).toDate((TemporalAccessor) src, target);
             }
-            return ObjectConverter.Status.HANDLER_CONTINUE;
+            return ObjectConverter.UNSUPPORTED;
         }
     }
 }

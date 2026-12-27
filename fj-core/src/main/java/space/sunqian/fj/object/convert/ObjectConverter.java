@@ -3,14 +3,14 @@ package space.sunqian.fj.object.convert;
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.annotation.RetainedParam;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.lang.Option;
+import space.sunqian.fj.base.lang.OptionKit;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.object.builder.BuilderFactoryResolver;
-import space.sunqian.fj.object.convert.handlers.AssignableConvertHandler;
-import space.sunqian.fj.object.convert.handlers.CommonConvertHandler;
+import space.sunqian.fj.object.convert.converters.AssignableConverter;
+import space.sunqian.fj.object.convert.converters.CommonConverter;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.reflect.Type;
@@ -20,28 +20,11 @@ import java.util.List;
 /**
  * This interface is used to convert an object from the specified type to the target type.
  * <p>
- * A {@link ObjectConverter} contains a list of {@link Handler}s to sequentially attempt conversion. The conversion
- * logic iterates over each handler in the {@link #handlers()} and, based on its return value, decides whether to
- * complete the conversion. A {@link Handler} can return {@link Status#HANDLER_CONTINUE}, {@link Status#HANDLER_BREAK}
- * or a normal value as the final result. The conversion logic is as follows:
- * <pre>{@code
- * for (Handler handler : handlers()) {
- *     Object ret;
- *     try {
- *         ret = handler.convert(src, srcType, target, this, options);
- *     } catch (Exception e) {
- *         throw new ObjectConvertException(e);
- *     }
- *     if (ret == Status.HANDLER_CONTINUE) {
- *         continue;
- *     }
- *     if (ret == Status.HANDLER_BREAK) {
- *         throw new UnsupportedObjectConvertException(src, srcType, target, this, options);
- *     }
- *     return ret;
- * }
- * throw new UnsupportedObjectConvertException(src, srcType, target, this, options);
- * }</pre>
+ * An {@link ObjectConverter} is a conversion node that can also be a composite of other converters. The basic method
+ * {@link #convert(Object, Type, Type, ObjectConverter, Option...)} returns {@link #UNSUPPORTED} when it cannot handle
+ * the conversion so that a composite converter can try the next converter. The high-level conversion methods merge the
+ * default options and throw {@link UnsupportedObjectConvertException} when every converter returns
+ * {@link #UNSUPPORTED}.
  * <p>
  * A {@link ObjectConverter} can have a list of default options. The parameter options of a conversion method (such as
  * {@link #convert(Object, Type, Type, Option...)}) will be merged with the default options when the method is called,
@@ -51,7 +34,7 @@ import java.util.List;
  * The thread safety of the methods in this interface is determined by its dependent option objects, such as
  * {@link BuilderFactoryResolver}, {@link ObjectCopier}, and other objects. By default, they are all thread-safe.
  * <p>
- * The handlers and default options supplied to a converter must be safe for concurrent use.
+ * The converters and default options supplied to a converter must be safe for concurrent use.
  *
  * @author sunqian
  * @implNote The default implementations of {@link ObjectConverter} support annotations defined in
@@ -61,52 +44,59 @@ import java.util.List;
 public interface ObjectConverter {
 
     /**
-     * Returns the default {@link ObjectConverter}. Here are handlers in the default converter:
+     * A sentinel returned by the basic conversion method to indicate that the converter does not support the
+     * conversion. It must not be returned as a valid conversion result.
+     */
+    @Nonnull
+    Object UNSUPPORTED = new Object();
+
+    /**
+     * Returns the default {@link ObjectConverter}. Here are converters in the default converter:
      * <ul>
-     *     <li>{@link AssignableConvertHandler#getInstance()};</li>
-     *     <li>{@link CommonConvertHandler#getInstance()};</li>
+     *     <li>{@link AssignableConverter#getInstance()};</li>
+     *     <li>{@link CommonConverter#getInstance()};</li>
      * </ul>
      *
      * @return the default converter
-     * @see AssignableConvertHandler
-     * @see CommonConvertHandler
+     * @see AssignableConverter
+     * @see CommonConverter
      */
     static @Nonnull ObjectConverter defaultConverter() {
         return ObjectConverterBack.DEFAULT;
     }
 
     /**
-     * Creates and returns a new {@link ObjectConverter} with the given handlers.
+     * Creates and returns a new {@link ObjectConverter} with the given converters.
      *
-     * @param handlers the given handlers
-     * @return a new {@link ObjectConverter} with the given handlers
+     * @param converters the given converters
+     * @return a new {@link ObjectConverter} with the given converters
      */
-    static @Nonnull ObjectConverter newConverter(@Nonnull @RetainedParam Handler @Nonnull ... handlers) {
-        return newConverter(ArrayKit.list(handlers));
+    static @Nonnull ObjectConverter newConverter(@Nonnull ObjectConverter @Nonnull ... converters) {
+        return newConverter(ArrayKit.list(converters));
     }
 
     /**
-     * Creates and returns a new {@link ObjectConverter} with given handlers.
+     * Creates and returns a new {@link ObjectConverter} with given converters.
      *
-     * @param handlers given handlers
-     * @return a new {@link ObjectConverter} with given handlers
+     * @param converters given converters
+     * @return a new {@link ObjectConverter} with given converters
      */
-    static @Nonnull ObjectConverter newConverter(@Nonnull @RetainedParam List<@Nonnull Handler> handlers) {
-        return newConverter(handlers, Collections.emptyList());
+    static @Nonnull ObjectConverter newConverter(@Nonnull List<@Nonnull ObjectConverter> converters) {
+        return newConverter(converters, Collections.emptyList());
     }
 
     /**
-     * Creates and returns a new {@link ObjectConverter} with given handlers and default options.
+     * Creates and returns a new {@link ObjectConverter} with given converters and default options.
      *
-     * @param handlers       given handlers
+     * @param converters     given converters
      * @param defaultOptions given default options
-     * @return a new {@link ObjectConverter} with given handlers and default options
+     * @return a new {@link ObjectConverter} with given converters and default options
      */
     static @Nonnull ObjectConverter newConverter(
-        @Nonnull @RetainedParam List<@Nonnull Handler> handlers,
-        @Nonnull @RetainedParam List<@Nonnull Option<?, ?>> defaultOptions
+        @Nonnull List<@Nonnull ObjectConverter> converters,
+        @Nonnull List<@Nonnull Option<?, ?>> defaultOptions
     ) {
-        return new ObjectConverterBack(handlers, defaultOptions);
+        return new ObjectConverterBack(converters, defaultOptions);
     }
 
     /**
@@ -245,21 +235,58 @@ public interface ObjectConverter {
      *                                           unsupported
      * @throws ObjectConvertException            if the conversion failed
      */
-    @Nullable Object convert(
+    default @Nullable Object convert(
         @Nullable Object src,
         @Nonnull Type srcType,
         @Nonnull Type targetType,
         @Nonnull Option<?, ?> @Nonnull ... options
-    ) throws UnsupportedObjectConvertException, ObjectConvertException;
+    ) throws UnsupportedObjectConvertException, ObjectConvertException {
+        @Nonnull Option<?, ?> @Nonnull [] defaultOptions = defaultOptions().toArray(new Option[0]);
+        @Nonnull Option<?, ?> @Nonnull [] actualOptions = OptionKit.mergeOptions(defaultOptions, options);
+        Object result;
+        try {
+            result = convert(src, srcType, targetType, this, actualOptions);
+        } catch (Exception e) {
+            throw new ObjectConvertException(e);
+        }
+        if (result == UNSUPPORTED) {
+            throw new UnsupportedObjectConvertException(src, srcType, targetType, this, actualOptions);
+        }
+        return result;
+    }
 
     /**
-     * Returns all handlers of this {@link ObjectConverter}.
+     * Converts the given source object to the given target type using the given top-level converter for recursive
+     * conversions. Returns {@link #UNSUPPORTED} if this converter does not support the conversion, so that a composite
+     * converter can try the next converter.
      *
-     * @return all handlers of this {@link ObjectConverter}
+     * @param src        the given source object
+     * @param srcType    the specified type of the given source object
+     * @param targetType the specified type of the target object
+     * @param converter  the top-level converter used for recursive conversions
+     * @param options    the conversion options
+     * @return the converted object, {@code null} is permitted, or {@link #UNSUPPORTED} if the conversion is unsupported
+     * @throws Exception any exception can be thrown here
+     */
+    @Nullable Object convert(
+        @Nullable Object src,
+        @Nonnull Type srcType,
+        @Nonnull Type targetType,
+        @Nonnull ObjectConverter converter,
+        @Nonnull Option<?, ?> @Nonnull ... options
+    ) throws Exception;
+
+    /**
+     * Returns all child converters of this {@link ObjectConverter}. A leaf converter returns a singleton list
+     * containing itself.
+     *
+     * @return all child converters of this {@link ObjectConverter}
      */
     @Nonnull
     @Immutable
-    List<@Nonnull Handler> handlers();
+    default List<@Nonnull ObjectConverter> converters() {
+        return Collections.singletonList(this);
+    }
 
     /**
      * Returns the default options of this {@link ObjectConverter}.
@@ -268,89 +295,29 @@ public interface ObjectConverter {
      */
     @Nonnull
     @Immutable
-    List<@Nonnull Option<?, ?>> defaultOptions();
-
-    /**
-     * Returns a new {@link ObjectConverter} of which first handler is the given handler and the next handler is this
-     * {@link ObjectConverter} as a {@link Handler}. This method is equivalent:
-     * <pre>{@code
-     * newConverter(firstHandler, this.asHandler())
-     * }</pre>
-     *
-     * @param firstHandler the first handler
-     * @return a new {@link ObjectConverter} of which first handler is the given handler and the next handler is this
-     * {@link ObjectConverter} as a {@link Handler}
-     */
-    default @Nonnull ObjectConverter withFirstHandler(@Nonnull Handler firstHandler) {
-        return newConverter(firstHandler, this.asHandler());
+    default List<@Nonnull Option<?, ?>> defaultOptions() {
+        return Collections.emptyList();
     }
 
     /**
-     * Returns a new {@link ObjectConverter} of which default options are the given options.
+     * Returns a new {@link ObjectConverter} whose first converter is the given converter and whose remaining
+     * converters are this {@link ObjectConverter}.
+     *
+     * @param firstConverter the first converter
+     * @return a new {@link ObjectConverter} whose first converter is the given converter and whose remaining
+     * converters are this {@link ObjectConverter}
+     */
+    default @Nonnull ObjectConverter withFirstConverter(@Nonnull ObjectConverter firstConverter) {
+        return newConverter(ArrayKit.list(firstConverter, this), defaultOptions());
+    }
+
+    /**
+     * Returns a new {@link ObjectConverter} whose default options are the given options.
      *
      * @param defaultOptions the default options
-     * @return a new {@link ObjectConverter} of which default options are the given options
+     * @return a new {@link ObjectConverter} whose default options are the given options
      */
     default @Nonnull ObjectConverter withDefaultOptions(@Nonnull Option<?, ?> @Nonnull ... defaultOptions) {
-        return newConverter(handlers(), ArrayKit.list(defaultOptions));
-    }
-
-    /**
-     * Returns this {@link ObjectConverter} as a {@link Handler}.
-     *
-     * @return this {@link ObjectConverter} as a {@link Handler}
-     */
-    @Nonnull
-    Handler asHandler();
-
-    /**
-     * Handler for {@link ObjectConverter}, provides the specific conversion logic.
-     * <p>
-     * The thread safety of the methods in this interface is determined by its dependent {@link ObjectCopier},
-     * {@link BuilderFactoryResolver}, and other objects. By default, they are all thread-safe.
-     *
-     * @author sunqian
-     */
-    interface Handler {
-
-        /**
-         * Converts the given source object to the given target type.
-         *
-         * @param src        the given source object
-         * @param srcType    the specified type of the given source object
-         * @param targetType the specified type of the target object
-         * @param converter  the converter where this handler in
-         * @param options    the other conversion options
-         * @return the converted object, {@code null} is permitted, or {@link Status#HANDLER_CONTINUE} /
-         * {@link Status#HANDLER_BREAK} if conversion failed
-         * @throws Exception any exception can be thrown here
-         */
-        @Nullable Object convert(
-            @Nullable Object src,
-            @Nonnull Type srcType,
-            @Nonnull Type targetType,
-            @Nonnull ObjectConverter converter,
-            @Nonnull Option<?, ?> @Nonnull ... options
-        ) throws Exception;
-    }
-
-    /**
-     * Represents the status of conversion.
-     *
-     * @author sunqian
-     */
-    enum Status {
-
-        /**
-         * This status is returned by a {@link Handler} in a conversion process, to indicate that the current handler
-         * cannot convert but can continue to convert by the next handler.
-         */
-        HANDLER_CONTINUE,
-
-        /**
-         * This status is returned by a {@link Handler} in a conversion process, to indicate that the current handler
-         * cannot convert and the conversion process needs to end in failure.
-         */
-        HANDLER_BREAK
+        return newConverter(converters(), ArrayKit.list(defaultOptions));
     }
 }

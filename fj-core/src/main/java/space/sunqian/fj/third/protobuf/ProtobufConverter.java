@@ -14,40 +14,40 @@ import java.lang.reflect.Type;
 import java.util.List;
 
 /**
- * {@link ObjectConverter.Handler} implementation for
+ * {@link ObjectConverter} implementation for
  * <a href="https://github.com/protocolbuffers/protobuf">Protocol Buffers</a>, can be quickly used through similar
  * codes:
  * <pre>{@code
  * ObjectConverter converter = ...;
  * ObjectConverter protoConverter = converter
- *     .withFirstHandler(ProtobufConvertHandler.getInstance());
+ *     .withFirstConverter(ProtobufConverter.getInstance());
  * }</pre>
  * <p>
- * This handler provides support for {@link ProtocolStringList} and {@link ByteString}.
+ * This converter provides support for {@link ProtocolStringList} and {@link ByteString}.
  * <p>
  * To use this class, the protobuf package {@code com.google.protobuf} must in the runtime environment. And in this
- * environment, the {@link ObjectConverter#defaultConverter()} will automatically load this handler.
+ * environment, the {@link ObjectConverter#defaultConverter()} will automatically load this converter.
  *
  * @author sunqian
  */
-public class ProtobufConvertHandler implements ObjectConverter.Handler {
+public class ProtobufConverter implements ObjectConverter {
 
-    private static final @Nonnull ProtobufConvertHandler INST = new ProtobufConvertHandler();
+    private static final @Nonnull ProtobufConverter INST = new ProtobufConverter();
 
     /**
-     * Returns a same one instance of this handler.
+     * Returns a same one instance of this converter.
      */
-    public static @Nonnull ProtobufConvertHandler getInstance() {
+    public static @Nonnull ProtobufConverter getInstance() {
         return INST;
     }
 
     /**
-     * Constructs a new handler instance. This constructor will check whether the protobuf package is available in the
+     * Constructs a new converter instance. This constructor will check whether the protobuf package is available in the
      * current environment.
      *
      * @throws UnsupportedEnvException if the protobuf package is not available in the current environment.
      */
-    public ProtobufConvertHandler() throws UnsupportedEnvException {
+    public ProtobufConverter() throws UnsupportedEnvException {
         Fj.uncheck(() -> Class.forName("com.google.protobuf.Message"), UnsupportedEnvException::new);
     }
 
@@ -60,19 +60,19 @@ public class ProtobufConvertHandler implements ObjectConverter.Handler {
         @Nonnull Option<?, ?> @Nonnull ... options
     ) throws Exception {
         if (src == null) {
-            return ObjectConverter.Status.HANDLER_CONTINUE;
+            return ObjectConverter.UNSUPPORTED;
         }
         if (src instanceof ByteString) {
             @SuppressWarnings("PatternVariableCanBeUsed")
             ByteString bs = (ByteString) src;
-            return converter.asHandler().convert(bs.asReadOnlyByteBuffer(), srcType, targetType, converter, options);
+            return converter.convert(bs.asReadOnlyByteBuffer(), srcType, targetType, converter, options);
         } else if (targetType.equals(ByteString.class)) {
-            Object ret = converter.asHandler().convert(src, srcType, byte[].class, converter, options);
+            Object ret = converter.convert(src, srcType, byte[].class, converter, options);
             if (ret instanceof byte[]) {
                 return ByteString.copyFrom((byte[]) ret);
             }
         } else if (targetType.equals(ProtocolStringList.class)) {
-            Object ret = converter.asHandler().convert(
+            Object ret = converter.convert(
                 src, srcType, ProtobufMetaProcessor.StringListTypeRef.SINGLETON.type(), converter, options
             );
             if (ret instanceof List) {
@@ -80,6 +80,6 @@ public class ProtobufConvertHandler implements ObjectConverter.Handler {
                 return new LazyStringArrayList(list);
             }
         }
-        return ObjectConverter.Status.HANDLER_CONTINUE;
+        return ObjectConverter.UNSUPPORTED;
     }
 }
