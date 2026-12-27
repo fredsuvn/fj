@@ -32,18 +32,18 @@ public interface BuilderFactory {
 
     /**
      * Returns a {@link BuilderFactory} for the target type, or {@code null} if the target type is unsupported, using
-     * {@link BuilderFactoryResolver#defaultResolver()}.
+     * {@link BuilderProvider#defaultProvider()}.
      * <p>
      * The returned instance may be a previously cached instance.
      *
      * @param target the target type
      * @return a {@link BuilderFactory} for the target type, or {@code null} if the target type is unsupported via
-     * {@link BuilderFactoryResolver#defaultResolver()}
-     * @throws BuilderException if an error occurs while resolving the {@link BuilderFactory}
+     * {@link BuilderProvider#defaultProvider()}
+     * @throws BuilderException if an error occurs while providing the {@link BuilderFactory}
      */
     @CachedResult
     static @Nullable BuilderFactory of(@Nonnull Type target) throws BuilderException {
-        return BuilderFactoryResolver.defaultResolver().resolve(target);
+        return BuilderProvider.defaultProvider().getFactory(target);
     }
 
     /**

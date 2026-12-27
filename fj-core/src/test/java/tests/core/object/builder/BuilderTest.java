@@ -8,9 +8,9 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.object.builder.BuilderFactory;
-import space.sunqian.fj.object.builder.BuilderFactoryResolver;
+import space.sunqian.fj.object.builder.BuilderProvider;
 import space.sunqian.fj.object.builder.BuilderException;
-import space.sunqian.fj.object.builder.resolvers.CommonBuilderFactoryResolver;
+import space.sunqian.fj.object.builder.providers.CommonBuilderProvider;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -33,8 +33,8 @@ public class BuilderTest {
     }
 
     @Test
-    public void testDefaultResolver() {
-        assertSame(BuilderFactoryResolver.defaultResolver(), BuilderFactoryResolver.defaultResolver());
+    public void testDefaultProvider() {
+        assertSame(BuilderProvider.defaultProvider(), BuilderProvider.defaultProvider());
         assertNotNull(BuilderFactory.of(Info.class));
         assertSame(BuilderFactory.of(Info.class), BuilderFactory.of(Info.class));
         testBuilderFunctionality(BuilderFactory.of(Info.class));
@@ -42,63 +42,63 @@ public class BuilderTest {
     }
 
     @Test
-    public void testCompositeResolver() {
-        BuilderFactoryResolver nullResolver = target -> null;
-        assertNull(BuilderFactoryResolver.composite(nullResolver).resolve(Info.class));
+    public void testCompositeProvider() {
+        BuilderProvider nullProvider = target -> null;
+        assertNull(BuilderProvider.composite(nullProvider).getFactory(Info.class));
 
-        BuilderFactoryResolver[] resolvers = {
-            nullResolver,
-            CommonBuilderFactoryResolver.getInstance()
+        BuilderProvider[] providers = {
+            nullProvider,
+            CommonBuilderProvider.getInstance()
         };
-        BuilderFactoryResolver composite = BuilderFactoryResolver.composite(resolvers);
-        resolvers[0] = target -> {
+        BuilderProvider composite = BuilderProvider.composite(providers);
+        providers[0] = target -> {
             throw new BuilderException();
         };
-        testBuilderFunctionality(composite.resolve(Info.class));
-        assertNull(composite.resolve(NoDefaultConstructor.class));
+        testBuilderFunctionality(composite.getFactory(Info.class));
+        assertNull(composite.getFactory(NoDefaultConstructor.class));
     }
 
     @Test
-    public void testCachingResolver() {
+    public void testCachingProvider() {
         AtomicInteger count = new AtomicInteger();
-        BuilderFactoryResolver base = target -> {
+        BuilderProvider base = target -> {
             count.incrementAndGet();
-            return CommonBuilderFactoryResolver.getInstance().resolve(target);
+            return CommonBuilderProvider.getInstance().getFactory(target);
         };
-        BuilderFactoryResolver cached = BuilderFactoryResolver.caching(SimpleCache.ofStrong(), base);
-        BuilderFactory first = cached.resolve(Info.class);
-        BuilderFactory second = cached.resolve(Info.class);
+        BuilderProvider cached = BuilderProvider.caching(SimpleCache.ofStrong(), base);
+        BuilderFactory first = cached.getFactory(Info.class);
+        BuilderFactory second = cached.getFactory(Info.class);
         assertSame(first, second);
         assertEquals(1, count.get());
     }
 
     @Test
-    public void testCommonBuilderFactoryResolver() {
+    public void testCommonBuilderProvider() {
         assertSame(
-            CommonBuilderFactoryResolver.getInstance(),
-            CommonBuilderFactoryResolver.getInstance()
+            CommonBuilderProvider.getInstance(),
+            CommonBuilderProvider.getInstance()
         );
-        assertNull(CommonBuilderFactoryResolver.getInstance().resolve(Generic.class.getTypeParameters()[0]));
-        assertNull(CommonBuilderFactoryResolver.getInstance().resolve(NoDefaultConstructor.class));
-        BuilderFactory errFactory = CommonBuilderFactoryResolver.getInstance().resolve(Err.class);
+        assertNull(CommonBuilderProvider.getInstance().getFactory(Generic.class.getTypeParameters()[0]));
+        assertNull(CommonBuilderProvider.getInstance().getFactory(NoDefaultConstructor.class));
+        BuilderFactory errFactory = CommonBuilderProvider.getInstance().getFactory(Err.class);
         assertNotNull(errFactory);
         assertThrows(BuilderException.class, errFactory::createBuilder);
-        BuilderFactory infoFactory = CommonBuilderFactoryResolver.getInstance().resolve(Info.class);
+        BuilderFactory infoFactory = CommonBuilderProvider.getInstance().getFactory(Info.class);
         testBuilderFunctionality(infoFactory);
     }
 
     @Test
-    public void testResolverException() {
-        BuilderFactoryResolver exceptionResolver = target -> {
+    public void testProviderException() {
+        BuilderProvider exceptionProvider = target -> {
             throw new BuilderException();
         };
         assertThrows(
             BuilderException.class,
-            () -> BuilderFactoryResolver.composite(exceptionResolver).resolve(Info.class)
+            () -> BuilderProvider.composite(exceptionProvider).getFactory(Info.class)
         );
         assertThrows(
             BuilderException.class,
-            () -> BuilderFactoryResolver.caching(SimpleCache.ofStrong(), exceptionResolver).resolve(Info.class)
+            () -> BuilderProvider.caching(SimpleCache.ofStrong(), exceptionProvider).getFactory(Info.class)
         );
     }
 

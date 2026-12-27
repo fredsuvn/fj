@@ -8,53 +8,53 @@ import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.UnsupportedEnvException;
 import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.object.builder.BuilderFactory;
-import space.sunqian.fj.object.builder.BuilderFactoryResolver;
+import space.sunqian.fj.object.builder.BuilderProvider;
 import space.sunqian.fj.object.builder.BuilderException;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 
 /**
- * {@link BuilderFactoryResolver} implementation for
+ * {@link BuilderProvider} implementation for
  * <a href="https://github.com/protocolbuffers/protobuf">Protocol Buffers</a>, which can be used as follows:
  * <pre>{@code
- * BuilderFactoryResolver baseResolver = ...;
- * BuilderFactoryResolver protoResolver = BuilderFactoryResolver.composite(
- *     ProtobufBuilderFactoryResolver.getInstance(),
- *     baseResolver
+ * BuilderProvider baseProvider = ...;
+ * BuilderProvider protoProvider = BuilderProvider.composite(
+ *     ProtobufBuilderProvider.getInstance(),
+ *     baseProvider
  * );
  * }</pre>
  * To use this class, the {@code com.google.protobuf} package must be available in the runtime environment. In this
- * environment, the {@link BuilderFactoryResolver#defaultResolver()} will automatically load this resolver.
+ * environment, the {@link BuilderProvider#defaultProvider()} will automatically load this provider.
  *
  * @author sunqian
  */
 @ThreadSafe
-public class ProtobufBuilderFactoryResolver implements BuilderFactoryResolver {
+public class ProtobufBuilderProvider implements BuilderProvider {
 
-    private static final @Nonnull ProtobufBuilderFactoryResolver INST = new ProtobufBuilderFactoryResolver();
+    private static final @Nonnull ProtobufBuilderProvider INST = new ProtobufBuilderProvider();
 
     /**
-     * Returns the same instance of this resolver.
+     * Returns the same instance of this provider.
      *
-     * @return the same instance of this resolver
+     * @return the same instance of this provider
      */
-    public static @Nonnull ProtobufBuilderFactoryResolver getInstance() {
+    public static @Nonnull ProtobufBuilderProvider getInstance() {
         return INST;
     }
 
     /**
-     * Constructs a new resolver instance. This constructor will check whether the protobuf package is available in the
+     * Constructs a new provider instance. This constructor will check whether the protobuf package is available in the
      * current environment.
      *
      * @throws UnsupportedEnvException if the protobuf package is not available in the current environment.
      */
-    public ProtobufBuilderFactoryResolver() throws UnsupportedEnvException {
+    public ProtobufBuilderProvider() throws UnsupportedEnvException {
         Fj.uncheck(() -> Class.forName("com.google.protobuf.Message"), UnsupportedEnvException::new);
     }
 
     @Override
-    public @Nullable BuilderFactory resolve(@Nonnull Type target) throws BuilderException {
+    public @Nullable BuilderFactory getFactory(@Nonnull Type target) throws BuilderException {
         // Check whether it is a protobuf object
         if (!(target instanceof Class<?>)) {
             return null;

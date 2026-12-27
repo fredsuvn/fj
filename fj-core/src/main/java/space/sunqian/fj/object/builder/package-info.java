@@ -1,13 +1,13 @@
 /**
  * Provides builder-based creation and building abstractions.
  * <p>
- * {@link BuilderFactory} creates a builder and builds the final target object from it. {@link BuilderFactoryResolver}
- * resolves a target type to a {@link BuilderFactory}, or returns {@code null} if the target type is unsupported.
- * {@link BuilderFactory#of(Type)} uses the default resolver, and {@link BuilderException} reports resolution,
+ * {@link BuilderFactory} creates a builder and builds the final target object from it. {@link BuilderProvider}
+ * provides a {@link BuilderFactory} for a target type, or returns {@code null} if the target type is unsupported.
+ * {@link BuilderFactory#of(Type)} uses the default provider, and {@link BuilderException} reports providing,
  * creation and building failures.
  * <p>
- * The default resolver is a cached composite of {@link CommonBuilderFactoryResolver} and, when protobuf is available,
- * the protobuf builder factory resolver. Other resolver implementations are in the resolvers subpackage.
+ * The default provider is a cached composite of {@link CommonBuilderProvider} and, when protobuf is available,
+ * the protobuf builder factory provider. Other provider implementations are in the providers subpackage.
  *
  * <h2>Creating and building an object</h2>
  * <pre>{@code
@@ -21,6 +21,6 @@
  */
 package space.sunqian.fj.object.builder;
 
-import space.sunqian.fj.object.builder.resolvers.CommonBuilderFactoryResolver;
+import space.sunqian.fj.object.builder.providers.CommonBuilderProvider;
 
 import java.lang.reflect.Type;

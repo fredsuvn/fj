@@ -280,7 +280,7 @@ The `space.sunqian.fj.object` package contains key components:
   * `BeanKit`: Utility methods for metadata operations
 * **builder**: Builder-based object creation and building
   * `BuilderFactory`: Creates a builder and builds a target object
-  * `BuilderFactoryResolver`: Resolves a target type to a `BuilderFactory`
+  * `BuilderProvider`: Provides a `BuilderFactory` for a target type
 * **convert**: Object conversion and property copying
   * `ObjectConverter`: Object conversion interface
   * `ObjectCopier`: Property copying interface

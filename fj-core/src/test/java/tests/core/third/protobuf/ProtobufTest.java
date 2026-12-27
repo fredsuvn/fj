@@ -13,13 +13,13 @@ import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.PropertyType;
-import space.sunqian.fj.object.builder.BuilderFactoryResolver;
+import space.sunqian.fj.object.builder.BuilderProvider;
 import space.sunqian.fj.object.builder.BuilderFactory;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.convert.UnsupportedObjectConvertException;
 import space.sunqian.fj.reflect.TypeRef;
-import space.sunqian.fj.third.protobuf.ProtobufBuilderFactoryResolver;
+import space.sunqian.fj.third.protobuf.ProtobufBuilderProvider;
 import space.sunqian.fj.third.protobuf.ProtobufConverter;
 import space.sunqian.fj.third.protobuf.ProtobufKit;
 import space.sunqian.fj.third.protobuf.ProtobufMetaProcessor;
@@ -460,31 +460,31 @@ public class ProtobufTest {
     }
 
     @Test
-    public void testBuilderFactoryResolverForType() {
-        assertNotNull(BuilderFactoryResolver.defaultResolver().resolve(PbSimple.class));
-        assertNotNull(BuilderFactoryResolver.defaultResolver().resolve(PbSimple.Builder.class));
+    public void testBuilderProviderForType() {
+        assertNotNull(BuilderProvider.defaultProvider().getFactory(PbSimple.class));
+        assertNotNull(BuilderProvider.defaultProvider().getFactory(PbSimple.Builder.class));
 
-        BuilderFactoryResolver protoResolver = BuilderFactoryResolver.composite(
-            ProtobufBuilderFactoryResolver.getInstance(),
-            BuilderFactoryResolver.defaultResolver()
+        BuilderProvider protoProvider = BuilderProvider.composite(
+            ProtobufBuilderProvider.getInstance(),
+            BuilderProvider.defaultProvider()
         );
 
         // test message creator
-        BuilderFactory messageCreator = protoResolver.resolve(PbSimple.class);
+        BuilderFactory messageCreator = protoProvider.getFactory(PbSimple.class);
         assertEquals(PbSimple.class, messageCreator.targetType());
         assertEquals(PbSimple.Builder.class, messageCreator.builderType());
 
         // test builder creator
-        BuilderFactory builderCreator = protoResolver.resolve(PbSimple.Builder.class);
+        BuilderFactory builderCreator = protoProvider.getFactory(PbSimple.Builder.class);
         assertEquals(PbSimple.Builder.class, builderCreator.targetType());
         assertEquals(PbSimple.Builder.class, builderCreator.builderType());
     }
 
     @Test
-    public void testBuilderFactoryResolverWithJavaToPb() {
-        BuilderFactoryResolver protoResolver = BuilderFactoryResolver.composite(
-            ProtobufBuilderFactoryResolver.getInstance(),
-            BuilderFactoryResolver.defaultResolver()
+    public void testBuilderProviderWithJavaToPb() {
+        BuilderProvider protoProvider = BuilderProvider.composite(
+            ProtobufBuilderProvider.getInstance(),
+            BuilderProvider.defaultProvider()
         );
         BeanIntrospector parser = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(),
@@ -495,7 +495,7 @@ public class ProtobufTest {
         // java to pb
         JvSimple jvSimple = new JvSimple("123", 456);
         PbSimple pbSimple = ObjectConverter.defaultConverter().convert(jvSimple, PbSimple.class,
-            ConvertOption.builderFactoryResolver(protoResolver),
+            ConvertOption.builderProvider(protoProvider),
             ConvertOption.beanIntrospector(parser)
         );
         assertEquals(pbSimple.getP1(), jvSimple.getP1());
@@ -503,10 +503,10 @@ public class ProtobufTest {
     }
 
     @Test
-    public void testBuilderFactoryResolverWithPbToJava() {
-        BuilderFactoryResolver protoResolver = BuilderFactoryResolver.composite(
-            ProtobufBuilderFactoryResolver.getInstance(),
-            BuilderFactoryResolver.defaultResolver()
+    public void testBuilderProviderWithPbToJava() {
+        BuilderProvider protoProvider = BuilderProvider.composite(
+            ProtobufBuilderProvider.getInstance(),
+            BuilderProvider.defaultProvider()
         );
         BeanIntrospector parser = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(),
@@ -520,7 +520,7 @@ public class ProtobufTest {
             .setP2(456)
             .build();
         JvSimple jvSimple = ObjectConverter.defaultConverter().convert(pbSimple, JvSimple.class,
-            ConvertOption.builderFactoryResolver(protoResolver),
+            ConvertOption.builderProvider(protoProvider),
             ConvertOption.beanIntrospector(parser)
         );
         assertEquals(pbSimple.getP1(), jvSimple.getP1());
@@ -528,10 +528,10 @@ public class ProtobufTest {
     }
 
     @Test
-    public void testBuilderFactoryResolverWithJavaToPbBuilder() {
-        BuilderFactoryResolver protoResolver = BuilderFactoryResolver.composite(
-            ProtobufBuilderFactoryResolver.getInstance(),
-            BuilderFactoryResolver.defaultResolver()
+    public void testBuilderProviderWithJavaToPbBuilder() {
+        BuilderProvider protoProvider = BuilderProvider.composite(
+            ProtobufBuilderProvider.getInstance(),
+            BuilderProvider.defaultProvider()
         );
         BeanIntrospector parser = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(),
@@ -542,7 +542,7 @@ public class ProtobufTest {
         // java to pb.Builder
         JvSimple jvSimple = new JvSimple("123", 456);
         PbSimple.Builder pbSimpleBuilder = ObjectConverter.defaultConverter().convert(jvSimple, PbSimple.Builder.class,
-            ConvertOption.builderFactoryResolver(protoResolver),
+            ConvertOption.builderProvider(protoProvider),
             ConvertOption.beanIntrospector(parser)
         );
         assertEquals(pbSimpleBuilder.getP1(), jvSimple.getP1());
@@ -550,10 +550,10 @@ public class ProtobufTest {
     }
 
     @Test
-    public void testBuilderFactoryResolverWithPbBuilderToJava() {
-        BuilderFactoryResolver protoResolver = BuilderFactoryResolver.composite(
-            ProtobufBuilderFactoryResolver.getInstance(),
-            BuilderFactoryResolver.defaultResolver()
+    public void testBuilderProviderWithPbBuilderToJava() {
+        BuilderProvider protoProvider = BuilderProvider.composite(
+            ProtobufBuilderProvider.getInstance(),
+            BuilderProvider.defaultProvider()
         );
         BeanIntrospector parser = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(),
@@ -566,7 +566,7 @@ public class ProtobufTest {
             .setP1("123")
             .setP2(456);
         JvSimple jvSimple = ObjectConverter.defaultConverter().convert(pbSimpleBuilder, JvSimple.class,
-            ConvertOption.builderFactoryResolver(protoResolver),
+            ConvertOption.builderProvider(protoProvider),
             ConvertOption.beanIntrospector(parser)
         );
         assertEquals(pbSimpleBuilder.getP1(), jvSimple.getP1());
@@ -574,10 +574,10 @@ public class ProtobufTest {
     }
 
     @Test
-    public void testBuilderFactoryResolverWithJavaToJava() {
-        BuilderFactoryResolver protoResolver = BuilderFactoryResolver.composite(
-            ProtobufBuilderFactoryResolver.getInstance(),
-            BuilderFactoryResolver.defaultResolver()
+    public void testBuilderProviderWithJavaToJava() {
+        BuilderProvider protoProvider = BuilderProvider.composite(
+            ProtobufBuilderProvider.getInstance(),
+            BuilderProvider.defaultProvider()
         );
         BeanIntrospector parser = BeanIntrospector.newIntrospector(
             SimpleCache.ofSoft(),
@@ -588,7 +588,7 @@ public class ProtobufTest {
         // java to java
         JvSimple jvSimple = new JvSimple("123", 456);
         JvT<String> jvT = ObjectConverter.defaultConverter().convert(jvSimple, new TypeRef<JvT<String>>() {},
-            ConvertOption.builderFactoryResolver(protoResolver),
+            ConvertOption.builderProvider(protoProvider),
             ConvertOption.beanIntrospector(parser)
         );
         assertEquals(jvT.getP1(), jvSimple.getP1());
