@@ -18,7 +18,7 @@ import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.ByteIO;
-import space.sunqian.fj.object.builder.BuilderFactoryResolver;
+import space.sunqian.fj.object.builder.BuilderProvider;
 import space.sunqian.fj.object.builder.BuilderFactory;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConverter;
@@ -145,7 +145,7 @@ import java.util.function.IntFunction;
  * <tr>
  *     <td>Map and Data Objects</td>
  *     <td>Any Objects</td>
- *     <td>Generating data object is based on {@link ConvertOption#builderFactoryResolver(BuilderFactoryResolver)} and
+ *     <td>Generating data object is based on {@link ConvertOption#builderProvider(BuilderProvider)} and
  *     {@link ConvertOption#objectCopier(ObjectCopier)}. Generating map using its constructor, and copying properties
  *     also using {@link ConvertOption#objectCopier(ObjectCopier)}. The supported map types follow the
  *     {@link MapKit#mapGenerator(Type)}.
@@ -415,8 +415,8 @@ public class CommonConverter implements ObjectConverter {
             objectCopier.copyProperties(src, srcType, targetObject, target, converter, options);
             return targetObject;
         } else {
-            BuilderFactoryResolver resolver = ConvertOption.getBuilderFactoryResolver(options);
-            BuilderFactory factory = resolver.resolve(target);
+            BuilderProvider provider = ConvertOption.getBuilderProvider(options);
+            BuilderFactory factory = provider.getFactory(target);
             if (factory == null) {
                 return ObjectConverter.UNSUPPORTED;
             }

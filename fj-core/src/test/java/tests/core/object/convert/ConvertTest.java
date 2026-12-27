@@ -22,7 +22,7 @@ import space.sunqian.fj.io.CharIO;
 import space.sunqian.fj.base.date.DatePattern;
 import space.sunqian.fj.base.number.NumberPattern;
 import space.sunqian.fj.object.bean.BeanIntrospector;
-import space.sunqian.fj.object.builder.BuilderFactoryResolver;
+import space.sunqian.fj.object.builder.BuilderProvider;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConvertException;
 import space.sunqian.fj.object.convert.ObjectConverter;
@@ -331,7 +331,7 @@ public class ConvertTest {
         assertEquals(MapKit.toMap("first", "1", "second", "2", "third", "3"), map2);
 
         Map<String, String> map3 = converter.convert(a, new TypeRef<Map<String, String>>() {},
-            ConvertOption.builderFactoryResolver(BuilderFactoryResolver.defaultResolver())
+            ConvertOption.builderProvider(BuilderProvider.defaultProvider())
         );
         assertEquals(MapKit.toMap("first", "1", "second", "2", "third", "3"), map3);
     }
@@ -794,12 +794,12 @@ public class ConvertTest {
     }
 
     @Test
-    public void testBuilderFactoryResolverOptions() {
-        assertSame(BuilderFactoryResolver.defaultResolver(),
-            ConvertOption.getBuilderFactoryResolver(ConvertOption.ignoreNull(true)));
-        assertSame(BuilderFactoryResolver.defaultResolver(),
-            ConvertOption.getBuilderFactoryResolver(
-                ConvertOption.builderFactoryResolver(BuilderFactoryResolver.defaultResolver())
+    public void testBuilderProviderOptions() {
+        assertSame(BuilderProvider.defaultProvider(),
+            ConvertOption.getBuilderProvider(ConvertOption.ignoreNull(true)));
+        assertSame(BuilderProvider.defaultProvider(),
+            ConvertOption.getBuilderProvider(
+                ConvertOption.builderProvider(BuilderProvider.defaultProvider())
             ));
     }
 

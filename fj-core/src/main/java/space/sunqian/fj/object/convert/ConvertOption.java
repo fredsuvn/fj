@@ -13,7 +13,7 @@ import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.CharIO;
 import space.sunqian.fj.object.bean.BeanIntrospector;
-import space.sunqian.fj.object.builder.BuilderFactoryResolver;
+import space.sunqian.fj.object.builder.BuilderProvider;
 
 import java.nio.charset.Charset;
 import java.util.Map;
@@ -65,9 +65,9 @@ public enum ConvertOption {
     BEAN_INTROSPECTOR,
 
     /**
-     * Key of {@link #builderFactoryResolver(BuilderFactoryResolver)}.
+     * Key of {@link #builderProvider(BuilderProvider)}.
      */
-    BUILDER_FACTORY_RESOLVER,
+    BUILDER_PROVIDER,
 
     /**
      * Key of {@link #objectCopier(ObjectCopier)}.
@@ -230,35 +230,35 @@ public enum ConvertOption {
     }
 
     /**
-     * Returns an option to specify the {@link BuilderFactoryResolver} to generate data object during the conversion.
+     * Returns an option to specify the {@link BuilderProvider} to generate data object during the conversion.
      * <p>
-     * By default, the {@link BuilderFactoryResolver#defaultResolver()} is used.
+     * By default, the {@link BuilderProvider#defaultProvider()} is used.
      *
-     * @param builderFactoryResolver the {@link BuilderFactoryResolver} to be specified
-     * @return an option to specify the {@link BuilderFactoryResolver} to generate data object during the conversion
+     * @param builderProvider the {@link BuilderProvider} to be specified
+     * @return an option to specify the {@link BuilderProvider} to generate data object during the conversion
      */
-    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull BuilderFactoryResolver> builderFactoryResolver(
-        @Nonnull BuilderFactoryResolver builderFactoryResolver
+    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull BuilderProvider> builderProvider(
+        @Nonnull BuilderProvider builderProvider
     ) {
-        return Option.of(BUILDER_FACTORY_RESOLVER, builderFactoryResolver);
+        return Option.of(BUILDER_PROVIDER, builderProvider);
     }
 
     /**
-     * Returns the specified {@link BuilderFactoryResolver} from the given options, or
-     * {@link BuilderFactoryResolver#defaultResolver()} if the given options does not contain a
-     * {@link ConvertOption#BUILDER_FACTORY_RESOLVER}.
+     * Returns the specified {@link BuilderProvider} from the given options, or
+     * {@link BuilderProvider#defaultProvider()} if the given options does not contain a
+     * {@link ConvertOption#BUILDER_PROVIDER}.
      *
      * @param options the given options
-     * @return the specified {@link BuilderFactoryResolver} from the given options, or
-     * {@link BuilderFactoryResolver#defaultResolver()} if the given options does not contain a
-     * {@link ConvertOption#BUILDER_FACTORY_RESOLVER}
+     * @return the specified {@link BuilderProvider} from the given options, or
+     * {@link BuilderProvider#defaultProvider()} if the given options does not contain a
+     * {@link ConvertOption#BUILDER_PROVIDER}
      */
-    public static @Nonnull BuilderFactoryResolver getBuilderFactoryResolver(
+    public static @Nonnull BuilderProvider getBuilderProvider(
         @Nonnull Option<?, ?> @Nonnull ... options
     ) {
         return Fj.nonnull(
-            OptionKit.findValue(ConvertOption.BUILDER_FACTORY_RESOLVER, options),
-            BuilderFactoryResolver.defaultResolver()
+            OptionKit.findValue(ConvertOption.BUILDER_PROVIDER, options),
+            BuilderProvider.defaultProvider()
         );
     }
 
