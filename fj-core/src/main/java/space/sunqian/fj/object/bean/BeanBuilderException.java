@@ -1,21 +1,20 @@
 package space.sunqian.fj.object.bean;
 
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.object.ObjectException;
 
 /**
- * Exception for object creation and building.
+ * Exception for bean building.
  *
  * @author sunqian
  */
-public class BuilderException extends ObjectException {
+public class BeanBuilderException extends BeanException {
 
     private static final long serialVersionUID = 1L;
 
     /**
      * Empty constructor.
      */
-    public BuilderException() {
+    public BeanBuilderException() {
         super();
     }
 
@@ -24,7 +23,7 @@ public class BuilderException extends ObjectException {
      *
      * @param message the message
      */
-    public BuilderException(@Nullable String message) {
+    public BeanBuilderException(@Nullable String message) {
         super(message);
     }
 
@@ -34,7 +33,7 @@ public class BuilderException extends ObjectException {
      * @param message the message
      * @param cause   the cause
      */
-    public BuilderException(@Nullable String message, @Nullable Throwable cause) {
+    public BeanBuilderException(@Nullable String message, @Nullable Throwable cause) {
         super(message, cause);
     }
 
@@ -43,7 +42,7 @@ public class BuilderException extends ObjectException {
      *
      * @param cause the cause
      */
-    public BuilderException(@Nullable Throwable cause) {
+    public BeanBuilderException(@Nullable Throwable cause) {
         super(cause);
     }
 }

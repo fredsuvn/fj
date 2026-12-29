@@ -14,8 +14,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * This interface represents the meta info of a non-map object, provides meta info about the object's properties, and
- * is introspected by a {@link BeanIntrospector}.
+ * This interface represents the meta info of a non-map object, provides meta info about the object's properties, and is
+ * introspected by a {@link BeanIntrospector}.
  * <p>
  * It is very similar to the {@link BeanInfo} used to describe
  * <a href="https://www.oracle.com/java/technologies/javase/javabeans-spec.html">JavaBeans</a>, but it only includes
@@ -88,16 +88,6 @@ public interface BeanType extends ModelType {
     }
 
     /**
-     * Creates and returns a new {@link BeanBuilder} for building an instance of this type, or returns {@code null} if
-     * this type does not support building.
-     *
-     * @return a new {@link BeanBuilder} for building an instance of this type, or {@code null} if this type does not
-     * support building
-     */
-    @Nullable
-    BeanBuilder newBuilder();
-
-    /**
      * Returns the annotation entries on the type described by this {@link BeanType}, ordered by priority.
      * <p>
      * The default introspector collects declared annotations from the type itself, then its superclasses from the
@@ -135,6 +125,16 @@ public interface BeanType extends ModelType {
     ) {
         return AnnotationEntry.findAll(annotations(), annotationType);
     }
+
+    /**
+     * Creates and returns a new {@link BeanBuilder} for building an instance of this type, or returns {@code null} if
+     * this type does not support building.
+     *
+     * @return a new {@link BeanBuilder} for building an instance of this type, or {@code null} if this type does not
+     * support building
+     */
+    @Nullable
+    BeanBuilder newBuilder();
 
     /**
      * Returns whether this {@link BeanType} is equal to the other {@link BeanType}. They are considered equal if, and

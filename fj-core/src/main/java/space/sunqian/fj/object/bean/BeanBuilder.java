@@ -3,6 +3,8 @@ package space.sunqian.fj.object.bean;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 
+import java.util.Map;
+
 /**
  * A single-use session for setting bean properties and building the target object.
  * <p>
@@ -14,28 +16,36 @@ import space.sunqian.annotation.Nullable;
 public interface BeanBuilder {
 
     /**
-     * Returns whether the property with the given name can be set in this builder.
-     *
-     * @param propertyName the given property name
-     * @return whether the property with the given name can be set in this builder
-     */
-    boolean isWritable(@Nonnull String propertyName);
-
-    /**
      * Sets the property with the given name to the given value.
      *
      * @param propertyName the given property name
      * @param value        the given property value
-     * @throws BuilderException if the property is not writable or an error occurs during setting
+     * @return this builder
+     * @throws BeanBuilderException if the property is not writable or an error occurs during setting
      */
-    void set(@Nonnull String propertyName, @Nullable Object value) throws BuilderException;
+    @Nonnull
+    BeanBuilder set(@Nonnull String propertyName, @Nullable Object value) throws BeanBuilderException;
+
+    /**
+     * Sets all properties from the given map in iteration order.
+     *
+     * @param properties the given properties
+     * @return this builder
+     * @throws BeanBuilderException if any property is not writable or an error occurs during setting
+     */
+    default @Nonnull BeanBuilder set(@Nonnull Map<@Nonnull String, ?> properties) throws BeanBuilderException {
+        for (Map.Entry<@Nonnull String, ?> entry : properties.entrySet()) {
+            set(entry.getKey(), entry.getValue());
+        }
+        return this;
+    }
 
     /**
      * Builds and returns the target object.
      *
      * @return the target object
-     * @throws BuilderException if an error occurs during building
+     * @throws BeanBuilderException if an error occurs during building
      */
     @Nonnull
-    Object build() throws BuilderException;
+    Object build() throws BeanBuilderException;
 }

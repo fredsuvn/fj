@@ -3,7 +3,6 @@ package space.sunqian.fj.third.protobuf;
 import com.google.protobuf.Descriptors;
 import com.google.protobuf.Message;
 import com.google.protobuf.ProtocolStringList;
-import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
@@ -16,14 +15,12 @@ import space.sunqian.fj.object.bean.BeanException;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.BeanTypeBuilder;
-import space.sunqian.fj.object.bean.BuilderException;
-import space.sunqian.fj.object.bean.PropertyTypeInfo;
+import space.sunqian.fj.object.bean.BeanBuilderException;
 import space.sunqian.fj.reflect.TypeKit;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.util.Collections;
@@ -38,7 +35,7 @@ import java.util.Objects;
  * <pre>{@code
  * BeanIntrospector baseIntrospector = ...;
  * BeanIntrospector protoIntrospector = BeanIntrospector.composite(
- *     ProtobufIntrospector.getInstance(),
+ *     ProtobufBeanIntrospector.getInstance(),
  *     baseIntrospector
  * );
  * }</pre>
@@ -61,16 +58,16 @@ import java.util.Objects;
  * @author sunqian
  */
 @ThreadSafe
-public class ProtobufIntrospector implements BeanIntrospector {
+public class ProtobufBeanIntrospector implements BeanIntrospector {
 
-    private static final @Nonnull ProtobufIntrospector INST = new ProtobufIntrospector();
+    private static final @Nonnull ProtobufBeanIntrospector INST = new ProtobufBeanIntrospector();
 
     /**
      * Returns the same instance of this introspector.
      *
      * @return the same instance of this introspector
      */
-    public static @Nonnull ProtobufIntrospector getInstance() {
+    public static @Nonnull ProtobufBeanIntrospector getInstance() {
         return INST;
     }
 
@@ -84,7 +81,7 @@ public class ProtobufIntrospector implements BeanIntrospector {
      *
      * @throws UnsupportedEnvException if the protobuf package is not available in the current environment.
      */
-    public ProtobufIntrospector() throws UnsupportedEnvException {
+    public ProtobufBeanIntrospector() throws UnsupportedEnvException {
         Fj.uncheck(() -> Class.forName("com.google.protobuf.Message"), UnsupportedEnvException::new);
     }
 
@@ -116,11 +113,7 @@ public class ProtobufIntrospector implements BeanIntrospector {
         BeanTypeBuilder typeBuilder = BeanTypeBuilder.of(type);
         Map<String, Invocable> setters = new LinkedHashMap<>();
         for (Descriptors.FieldDescriptor field : descriptor.getFields()) {
-            PropertyTypeInfo propertyInfo = buildProperty(field, rawType, isBuilder);
-            typeBuilder.property(propertyInfo);
-            if (propertyInfo.setter() != null) {
-                setters.put(propertyInfo.name(), propertyInfo.setter());
-            }
+            addProperty(typeBuilder, setters, field, rawType, isBuilder);
         }
         if (isBuilder) {
             Method buildMethod = rawType.getMethod("build");
@@ -137,8 +130,7 @@ public class ProtobufIntrospector implements BeanIntrospector {
             Invocable buildInvoker = Invocable.of(builderType.getMethod("build"));
             Map<String, Invocable> builderSetters = new LinkedHashMap<>();
             for (Descriptors.FieldDescriptor field : descriptor.getFields()) {
-                PropertyTypeInfo builderInfo = buildProperty(field, builderType, true);
-                builderSetters.put(builderInfo.name(), Fj.asNonnull(builderInfo.setter()));
+                addProperty(null, builderSetters, field, builderType, true);
             }
             Map<String, Invocable> immutableBuilderSetters = Collections.unmodifiableMap(builderSetters);
             typeBuilder.builder(
@@ -148,7 +140,9 @@ public class ProtobufIntrospector implements BeanIntrospector {
         return typeBuilder.build(this);
     }
 
-    private @Nonnull PropertyTypeInfo buildProperty(
+    private void addProperty(
+        @Nullable BeanTypeBuilder typeBuilder,
+        @Nonnull Map<@Nonnull String, @Nonnull Invocable> setters,
         @Nonnull Descriptors.FieldDescriptor field,
         @Nonnull Class<?> rawClass,
         boolean isBuilder
@@ -167,14 +161,11 @@ public class ProtobufIntrospector implements BeanIntrospector {
                 Method putAllMethod = rawClass.getMethod("putAll" + StringKit.capitalize(rawName), Map.class);
                 setter = new MapSetter(clearMethod, putAllMethod);
             }
-            return new PropertyTypeInfoImpl(
-                rawName,
-                getterMethod.getGenericReturnType(),
-                getterMethod,
-                null,
-                getter,
-                setter
+            addProperty(
+                typeBuilder, setters, rawName, getterMethod.getGenericReturnType(),
+                getterMethod, getter, null, setter
             );
+            return;
         }
 
         // repeated
@@ -192,14 +183,11 @@ public class ProtobufIntrospector implements BeanIntrospector {
                 Method addAllMethod = rawClass.getMethod("addAll" + StringKit.capitalize(rawName), Iterable.class);
                 setter = new ListSetter(clearMethod, addAllMethod);
             }
-            return new PropertyTypeInfoImpl(
-                rawName,
-                type,
-                getterMethod,
-                null,
-                getter,
-                setter
+            addProperty(
+                typeBuilder, setters, rawName, type,
+                getterMethod, getter, null, setter
             );
+            return;
         }
 
         // Simple object
@@ -212,14 +200,30 @@ public class ProtobufIntrospector implements BeanIntrospector {
             setterMethod = rawClass.getMethod("set" + StringKit.capitalize(rawName), TypeKit.getRawClass(type));
             setter = Invocable.of(setterMethod);
         }
-        return new PropertyTypeInfoImpl(
-            rawName,
-            type,
-            getterMethod,
-            setterMethod,
-            getter,
-            setter
+        addProperty(
+            typeBuilder, setters, rawName, type,
+            getterMethod, getter, setterMethod, setter
         );
+    }
+
+    private void addProperty(
+        @Nullable BeanTypeBuilder typeBuilder,
+        @Nonnull Map<@Nonnull String, @Nonnull Invocable> setters,
+        @Nonnull String name,
+        @Nonnull Type type,
+        @Nonnull Method getterMethod,
+        @Nonnull Invocable getter,
+        @Nullable Method setterMethod,
+        @Nullable Invocable setter
+    ) {
+        if (typeBuilder != null) {
+            typeBuilder.property(name, type)
+                .getter(getterMethod, getter)
+                .setter(setterMethod, setter);
+        }
+        if (setter != null) {
+            setters.put(name, setter);
+        }
     }
 
     private static final class MapSetter implements Invocable {
@@ -275,97 +279,34 @@ public class ProtobufIntrospector implements BeanIntrospector {
         ) {
             this.builder = Fj.uncheck(
                 () -> newBuilderInvoker.invoke(null),
-                BuilderException::new
+                BeanBuilderException::new
             );
             this.setters = setters;
             this.buildInvoker = buildInvoker;
         }
 
         @Override
-        public boolean isWritable(@Nonnull String propertyName) {
-            return setters.containsKey(propertyName);
-        }
-
-        @Override
-        public void set(@Nonnull String propertyName, @Nullable Object value) throws BuilderException {
+        public @Nonnull BeanBuilder set(
+            @Nonnull String propertyName, @Nullable Object value
+        ) throws BeanBuilderException {
             Invocable setter = setters.get(propertyName);
             if (setter == null) {
-                throw new BuilderException("The property is not writable: " + propertyName + ".");
+                throw new BeanBuilderException("The property is not writable: " + propertyName + ".");
             }
             Fj.uncheck(() -> {
                 setter.invoke(builder, value);
                 return null;
-            }, BuilderException::new);
+            }, BeanBuilderException::new);
+            return this;
         }
 
         @Override
-        public @Nonnull Object build() throws BuilderException {
+        public @Nonnull Object build() throws BeanBuilderException {
             if (buildInvoker == null) {
                 return builder;
             }
-            return Fj.uncheck(() -> buildInvoker.invoke(builder), BuilderException::new);
+            return Fj.uncheck(() -> buildInvoker.invoke(builder), BeanBuilderException::new);
         }
     }
 
-    @Immutable
-    private static final class PropertyTypeInfoImpl implements PropertyTypeInfo {
-
-        private final @Nonnull String name;
-        private final @Nonnull Type type;
-        private final @Nullable Method getterMethod;
-        private final @Nullable Method setterMethod;
-        private final @Nonnull Invocable getter;
-        private final @Nullable Invocable setter;
-
-        private PropertyTypeInfoImpl(
-            @Nonnull String name,
-            @Nonnull Type type,
-            @Nullable Method getterMethod,
-            @Nullable Method setterMethod,
-            @Nonnull Invocable getter,
-            @Nullable Invocable setter
-        ) {
-            this.name = name;
-            this.type = type;
-            this.getterMethod = getterMethod;
-            this.setterMethod = setterMethod;
-            this.getter = getter;
-            this.setter = setter;
-        }
-
-        @Override
-        public @Nonnull String name() {
-            return name;
-        }
-
-        @Override
-        public @Nonnull Type genericType() {
-            return type;
-        }
-
-        @Override
-        public @Nullable Method getterMethod() {
-            return getterMethod;
-        }
-
-        @Override
-        public @Nullable Method setterMethod() {
-            return setterMethod;
-        }
-
-        @Override
-        public @Nullable Field field() {
-            return null;
-        }
-
-        @Override
-        public @Nonnull Invocable getter() {
-            return getter;
-        }
-
-        @Override
-        public @Nullable Invocable setter() {
-            return setter;
-        }
-    }
 }

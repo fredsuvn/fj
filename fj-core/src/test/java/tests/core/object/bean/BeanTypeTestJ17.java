@@ -13,9 +13,9 @@ import space.sunqian.fj.object.bean.BeanException;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.MapType;
 import space.sunqian.fj.object.bean.BeanBuilder;
-import space.sunqian.fj.object.bean.BuilderException;
+import space.sunqian.fj.object.bean.BeanBuilderException;
 import space.sunqian.fj.object.bean.PropertyType;
-import space.sunqian.fj.object.bean.introspectors.CommonRecordIntrospector;
+import space.sunqian.fj.object.bean.introspectors.RecordBeanIntrospector;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.reflect.AnnotationEntry;
@@ -43,9 +43,9 @@ public class BeanTypeTestJ17 {
     private static final BeanType RECORD_BEAN_TYPE = BeanType.of(new TypeRef<InfoRecord<Integer>>() {}.type());
 
     @Test
-    public void testCommonRecordIntrospectorInstance() {
-        CommonRecordIntrospector introspector = CommonRecordIntrospector.getInstance();
-        assertSame(introspector, CommonRecordIntrospector.getInstance());
+    public void testRecordBeanIntrospectorInstance() {
+        RecordBeanIntrospector introspector = RecordBeanIntrospector.getInstance();
+        assertSame(introspector, RecordBeanIntrospector.getInstance());
         assertNull(introspector.introspect(InfoRecord.class.getTypeParameters()[0]));
         assertNull(introspector.introspect(InfoObject.class));
     }
@@ -54,17 +54,13 @@ public class BeanTypeTestJ17 {
     public void testRecordBuilder() {
         BeanBuilder builder = RECORD_BEAN_TYPE.newBuilder();
         assertNotNull(builder);
-        assertTrue(builder.isWritable("name"));
-        assertTrue(builder.isWritable("age"));
-        assertTrue(builder.isWritable("friends"));
-        assertTrue(builder.isWritable("t"));
-        assertFalse(builder.isWritable("missing"));
-        builder.set("name", "hello");
-        builder.set("age", 18);
-        builder.set("friends", List.of("friend1", "friend2"));
-        builder.set("t", 6);
+        BeanBuilder chained = builder.set("name", "hello")
+            .set("age", 18)
+            .set("friends", List.of("friend1", "friend2"))
+            .set("t", 6);
+        assertSame(builder, chained);
         assertEquals(INFO_RECORD, builder.build());
-        assertThrows(BuilderException.class, () -> builder.set("missing", "value"));
+        assertThrows(BeanBuilderException.class, () -> builder.set("missing", "value"));
 
         BeanBuilder defaultBuilder = RECORD_BEAN_TYPE.newBuilder();
         assertNotNull(defaultBuilder);
@@ -81,7 +77,7 @@ public class BeanTypeTestJ17 {
         BeanBuilder failingBuilder = BeanType.of(FailingRecord.class).newBuilder();
         assertNotNull(failingBuilder);
         failingBuilder.set("value", -1);
-        assertThrows(BuilderException.class, failingBuilder::build);
+        assertThrows(BeanBuilderException.class, failingBuilder::build);
     }
 
     @Test

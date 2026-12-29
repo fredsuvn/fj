@@ -13,13 +13,13 @@ import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.object.bean.BeanBuilder;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.BeanType;
-import space.sunqian.fj.object.bean.BuilderException;
+import space.sunqian.fj.object.bean.BeanBuilderException;
 import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.object.convert.UnsupportedObjectConvertException;
 import space.sunqian.fj.reflect.TypeRef;
 import space.sunqian.fj.third.protobuf.ProtobufConverter;
-import space.sunqian.fj.third.protobuf.ProtobufIntrospector;
+import space.sunqian.fj.third.protobuf.ProtobufBeanIntrospector;
 import space.sunqian.fj.third.protobuf.ProtobufKit;
 import tests.core.protobuf.Data;
 import tests.core.protobuf.PbSimple;
@@ -49,7 +49,7 @@ public class ProtobufTest {
     @BeforeEach
     public void setUp() {
         protoParser = BeanIntrospector.newIntrospector(
-            SimpleCache.ofSoft(), ProtobufIntrospector.getInstance()
+            SimpleCache.ofSoft(), ProtobufBeanIntrospector.getInstance()
         );
         builder = Data.newBuilder()
             .setStr("str")
@@ -464,17 +464,13 @@ public class ProtobufTest {
         BeanType messageType = BeanType.of(PbSimple.class);
         BeanBuilder messageBuilder = messageType.newBuilder();
         assertNotNull(messageBuilder);
-        assertTrue(messageBuilder.isWritable("p1"));
-        assertTrue(messageBuilder.isWritable("p2"));
-        assertFalse(messageBuilder.isWritable("missing"));
-        messageBuilder.set("p1", "123");
-        messageBuilder.set("p2", 456);
+        assertSame(messageBuilder, messageBuilder.set("p1", "123").set("p2", 456));
         Object message = messageBuilder.build();
         assertInstanceOf(PbSimple.class, message);
         assertEquals("123", ((PbSimple) message).getP1());
         assertEquals(456, ((PbSimple) message).getP2());
-        assertThrows(BuilderException.class, () -> messageBuilder.set("missing", "value"));
-        assertThrows(BuilderException.class, () -> {
+        assertThrows(BeanBuilderException.class, () -> messageBuilder.set("missing", "value"));
+        assertThrows(BeanBuilderException.class, () -> {
             BeanBuilder invalidBuilder = messageType.newBuilder();
             assertNotNull(invalidBuilder);
             invalidBuilder.set("p2", "not-a-number");
@@ -483,15 +479,13 @@ public class ProtobufTest {
         BeanType builderType = BeanType.of(PbSimple.Builder.class);
         BeanBuilder pbBuilder = builderType.newBuilder();
         assertNotNull(pbBuilder);
-        assertTrue(pbBuilder.isWritable("p1"));
-        pbBuilder.set("p1", "abc");
-        pbBuilder.set("p2", 789);
+        assertSame(pbBuilder, pbBuilder.set("p1", "abc").set("p2", 789));
         Object built = pbBuilder.build();
         assertInstanceOf(PbSimple.Builder.class, built);
         PbSimple.Builder resultBuilder = (PbSimple.Builder) built;
         assertEquals("abc", resultBuilder.getP1());
         assertEquals(789, resultBuilder.getP2());
-        assertThrows(BuilderException.class, () -> pbBuilder.set("missing", "value"));
+        assertThrows(BeanBuilderException.class, () -> pbBuilder.set("missing", "value"));
     }
 
     @Test

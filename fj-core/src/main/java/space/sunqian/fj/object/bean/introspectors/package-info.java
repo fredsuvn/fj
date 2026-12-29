@@ -3,7 +3,7 @@
  * <p>
  * {@link AbstractBeanIntrospector} is the skeleton that discovers accessible methods and collects type and property
  * annotations. {@link CommonBeanIntrospector} resolves JavaBeans style {@code getXxx}, {@code isXxx} and
- * {@code setXxx} accessors. {@link CommonRecordIntrospector} exposes record components as read-only properties using
+ * {@code setXxx} accessors. {@link RecordBeanIntrospector} exposes record components as read-only properties using
  * record APIs; it is loaded on JDK 16 and later.
  *
  * @author sunqian

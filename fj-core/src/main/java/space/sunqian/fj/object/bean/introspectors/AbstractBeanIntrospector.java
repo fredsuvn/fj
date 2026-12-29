@@ -1,36 +1,30 @@
 package space.sunqian.fj.object.bean.introspectors;
 
-import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.invoke.Invocable;
 import space.sunqian.fj.object.bean.BeanBuilder;
+import space.sunqian.fj.object.bean.BeanBuilderException;
 import space.sunqian.fj.object.bean.BeanException;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.BeanTypeBuilder;
-import space.sunqian.fj.object.bean.BuilderException;
-import space.sunqian.fj.object.bean.PropertyTypeInfo;
 import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.reflect.TypeKit;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
-import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.Method;
-import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
-import java.lang.reflect.WildcardType;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.Set;
 
 /**
  * This is a skeletal implementation of {@link BeanIntrospector} to minimize the effort required to implement the
@@ -38,8 +32,8 @@ import java.util.Objects;
  * <p>
  * This class uses {@link Class#getMethods()} to find out all accessible methods without synthetic methods, passes each
  * of them to {@link #introspectAccessor(Method, Type)} to introspect property meta info. It also uses
- * {@link #introspectAnnotations(Class)} to introspect the annotations on the type declaration. The subclasses only
- * need to implement {@link #introspectAccessor(Method, Type)}.
+ * {@link #introspectAnnotations(Class)} to introspect the annotations on the type declaration. The subclasses only need
+ * to implement {@link #introspectAccessor(Method, Type)}.
  * <p>
  * The returned {@link BeanType} supports building with a public no-arg constructor and the setters of the collected
  * properties.
@@ -48,71 +42,6 @@ import java.util.Objects;
  */
 @ThreadSafe
 public abstract class AbstractBeanIntrospector implements BeanIntrospector {
-
-    static @Nullable Type resolveType(
-        @Nonnull Type type,
-        @Nonnull Map<@Nonnull TypeVariable<?>, @Nonnull Type> typeParameterMapping
-    ) {
-        if (type instanceof TypeVariable) {
-            Type resolved = MapKit.resolveChain(typeParameterMapping, type);
-            return resolved == null ? type : resolveType(resolved, typeParameterMapping);
-        }
-        if (type instanceof ParameterizedType) {
-            ParameterizedType parameterizedType = (ParameterizedType) type;
-            Type[] actualTypeArguments = parameterizedType.getActualTypeArguments();
-            Type[] resolvedTypeArguments = new Type[actualTypeArguments.length];
-            boolean changed = false;
-            for (int i = 0; i < actualTypeArguments.length; i++) {
-                Type actualTypeArgument = actualTypeArguments[i];
-                Type resolvedTypeArgument = resolveType(actualTypeArgument, typeParameterMapping);
-                resolvedTypeArguments[i] = resolvedTypeArgument;
-                if (!Objects.equals(actualTypeArgument, resolvedTypeArgument)) {
-                    changed = true;
-                }
-            }
-            Type ownerType = parameterizedType.getOwnerType();
-            Type resolvedOwnerType = ownerType == null ? null : resolveType(ownerType, typeParameterMapping);
-            if (!Objects.equals(ownerType, resolvedOwnerType)) {
-                changed = true;
-            }
-            if (!changed) {
-                return type;
-            }
-            return TypeKit.parameterizedType(
-                (Class<?>) parameterizedType.getRawType(), resolvedTypeArguments, resolvedOwnerType);
-        }
-        if (type instanceof WildcardType) {
-            WildcardType wildcardType = (WildcardType) type;
-            Type[] upperBounds = wildcardType.getUpperBounds();
-            Type[] lowerBounds = wildcardType.getLowerBounds();
-            Type[] resolvedUpperBounds = resolveTypes(upperBounds, typeParameterMapping);
-            Type[] resolvedLowerBounds = resolveTypes(lowerBounds, typeParameterMapping);
-            if (Arrays.equals(upperBounds, resolvedUpperBounds)
-                && Arrays.equals(lowerBounds, resolvedLowerBounds)) {
-                return type;
-            }
-            return TypeKit.wildcardType(resolvedUpperBounds, resolvedLowerBounds);
-        }
-        if (type instanceof GenericArrayType) {
-            Type componentType = ((GenericArrayType) type).getGenericComponentType();
-            Type resolvedComponentType = resolveType(componentType, typeParameterMapping);
-            return Objects.equals(componentType, resolvedComponentType)
-                ? type
-                : TypeKit.arrayType(resolvedComponentType);
-        }
-        return type;
-    }
-
-    private static @Nonnull Type[] resolveTypes(
-        @Nonnull Type[] types,
-        @Nonnull Map<@Nonnull TypeVariable<?>, @Nonnull Type> typeParameterMapping
-    ) {
-        Type[] resolvedTypes = new Type[types.length];
-        for (int i = 0; i < types.length; i++) {
-            resolvedTypes[i] = resolveType(types[i], typeParameterMapping);
-        }
-        return resolvedTypes;
-    }
 
     @Override
     public @Nullable BeanType introspect(@Nonnull Type type) throws BeanException {
@@ -152,10 +81,10 @@ public abstract class AbstractBeanIntrospector implements BeanIntrospector {
             accessorsMap.forEach((propertyName, accessors) -> {
                 Method getterMethod = accessors.getterMethod;
                 Type propertyType = getterMethod == null ? null :
-                    resolveType(getterMethod.getGenericReturnType(), typeParameterMapping);
+                    TypeKit.resolveType(getterMethod.getGenericReturnType(), typeParameterMapping);
                 Method setterMethod = accessors.setterMethod;
                 if (propertyType == null) {
-                    propertyType = resolveType(
+                    propertyType = TypeKit.resolveType(
                         Fj.asNonnull(setterMethod).getGenericParameterTypes()[0], typeParameterMapping);
                 }
                 /*
@@ -167,16 +96,11 @@ public abstract class AbstractBeanIntrospector implements BeanIntrospector {
                 List<AnnotationEntry<?>> annotations = BeanAnnotationBack.propertyAnnotations(
                     rawType, getterMethod, setterMethod, field
                 );
-                builder.property(new PropertyTypeInfoImpl(
-                    propertyName,
-                    propertyType,
-                    accessors.getterMethod,
-                    accessors.getter,
-                    accessors.setterMethod,
-                    accessors.setter,
-                    field,
-                    annotations
-                ));
+                builder.property(propertyName, propertyType)
+                    .getter(accessors.getterMethod, accessors.getter)
+                    .setter(accessors.setterMethod, accessors.setter)
+                    .field(field)
+                    .annotations(annotations);
                 if (accessors.setter != null) {
                     setters.put(propertyName, accessors.setter);
                 }
@@ -191,9 +115,13 @@ public abstract class AbstractBeanIntrospector implements BeanIntrospector {
                 Map<String, Invocable> immutableSetters = Collections.unmodifiableMap(
                     new LinkedHashMap<>(setters)
                 );
+                Set<String> allProperties = Collections.unmodifiableSet(
+                    new LinkedHashSet<>(accessorsMap.keySet())
+                );
                 builder.builder(() -> new SetterBeanBuilder(
-                    Fj.uncheck(() -> constructor.invoke(null), BuilderException::new),
-                    immutableSetters
+                    Fj.uncheck(() -> constructor.invoke(null), BeanBuilderException::new),
+                    immutableSetters,
+                    allProperties
                 ));
             }
             return builder.build(this);
@@ -274,80 +202,6 @@ public abstract class AbstractBeanIntrospector implements BeanIntrospector {
          */
         boolean isGetter();
     }
-
-    @Immutable
-    private static final class PropertyTypeInfoImpl implements PropertyTypeInfo {
-
-        private final @Nonnull String name;
-        private final @Nonnull Type type;
-        private final @Nullable Field field;
-        private final @Nullable Method getterMethod;
-        private final @Nullable Invocable getter;
-        private final @Nullable Method setterMethod;
-        private final @Nullable Invocable setter;
-        private final @Nonnull List<@Nonnull AnnotationEntry<?>> annotations;
-
-        private PropertyTypeInfoImpl(
-            @Nonnull String name,
-            @Nonnull Type type,
-            @Nullable Method getterMethod,
-            @Nullable Invocable getter,
-            @Nullable Method setterMethod,
-            @Nullable Invocable setter,
-            @Nullable Field field,
-            @Nonnull List<@Nonnull AnnotationEntry<?>> annotations
-        ) {
-            this.name = name;
-            this.type = type;
-            this.getterMethod = getterMethod;
-            this.getter = getter;
-            this.setterMethod = setterMethod;
-            this.setter = setter;
-            this.field = field;
-            this.annotations = annotations;
-        }
-
-        @Override
-        public @Nonnull String name() {
-            return name;
-        }
-
-        @Override
-        public @Nonnull Type genericType() {
-            return type;
-        }
-
-        @Override
-        public @Nullable Method getterMethod() {
-            return getterMethod;
-        }
-
-        @Override
-        public @Nullable Method setterMethod() {
-            return setterMethod;
-        }
-
-        @Override
-        public @Nullable Field field() {
-            return field;
-        }
-
-        @Override
-        public @Nullable Invocable getter() {
-            return getter;
-        }
-
-        @Override
-        public @Nullable Invocable setter() {
-            return setter;
-        }
-
-        @Override
-        public @Nonnull @Immutable List<@Nonnull AnnotationEntry<?>> annotations() {
-            return annotations;
-        }
-    }
-
     private static final class PropertyAccessors {
 
         private @Nullable Method getterMethod;
@@ -360,30 +214,34 @@ public abstract class AbstractBeanIntrospector implements BeanIntrospector {
 
         private final @Nonnull Object target;
         private final @Nonnull Map<@Nonnull String, @Nonnull Invocable> setters;
+        private final @Nonnull Set<@Nonnull String> properties;
 
         private SetterBeanBuilder(
             @Nonnull Object target,
-            @Nonnull Map<@Nonnull String, @Nonnull Invocable> setters
+            @Nonnull Map<@Nonnull String, @Nonnull Invocable> setters,
+            @Nonnull Set<@Nonnull String> properties
         ) {
             this.target = target;
             this.setters = setters;
+            this.properties = properties;
         }
 
         @Override
-        public boolean isWritable(@Nonnull String propertyName) {
-            return setters.containsKey(propertyName);
-        }
-
-        @Override
-        public void set(@Nonnull String propertyName, @Nullable Object value) throws BuilderException {
+        public @Nonnull BeanBuilder set(
+            @Nonnull String propertyName, @Nullable Object value
+        ) throws BeanBuilderException {
             Invocable setter = setters.get(propertyName);
             if (setter == null) {
-                throw new BuilderException("The property is not writable: " + propertyName + ".");
+                if (properties.contains(propertyName)) {
+                    return this;
+                }
+                throw new BeanBuilderException("The property is not writable: " + propertyName + ".");
             }
             Fj.uncheck(() -> {
                 setter.invoke(target, value);
                 return null;
-            }, BuilderException::new);
+            }, BeanBuilderException::new);
+            return this;
         }
 
         @Override

@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 public final class BeanTypeBuilder {
 
     private final @Nonnull Type type;
-    private final @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeInfo> properties = new LinkedHashMap<>();
+    private final @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeBuilder> properties = new LinkedHashMap<>();
     private final @Nonnull List<@Nonnull AnnotationEntry<?>> annotations = new ArrayList<>();
     private @Nullable Supplier<? extends BeanBuilder> builderSupplier;
 
@@ -38,14 +38,17 @@ public final class BeanTypeBuilder {
     }
 
     /**
-     * Adds the given property information. A property with the same name will be replaced.
+     * Adds a property with the given name and generic type, and returns its builder. A property with the same name
+     * will be replaced.
      *
-     * @param property the given property information
-     * @return this builder
+     * @param name        the property name
+     * @param genericType the generic type of the property
+     * @return the builder for the added property
      */
-    public @Nonnull BeanTypeBuilder property(@Nonnull PropertyTypeInfo property) {
-        properties.put(property.name(), property);
-        return this;
+    public @Nonnull PropertyTypeBuilder property(@Nonnull String name, @Nonnull Type genericType) {
+        PropertyTypeBuilder property = new PropertyTypeBuilder(name, genericType);
+        properties.put(name, property);
+        return property;
     }
 
     /**

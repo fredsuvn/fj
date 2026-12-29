@@ -1,6 +1,5 @@
 package space.sunqian.fj.object.bean.introspectors;
 
-import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
@@ -11,8 +10,7 @@ import space.sunqian.fj.object.bean.BeanException;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.BeanTypeBuilder;
-import space.sunqian.fj.object.bean.BuilderException;
-import space.sunqian.fj.object.bean.PropertyTypeInfo;
+import space.sunqian.fj.object.bean.BeanBuilderException;
 import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.reflect.TypeKit;
 
@@ -41,16 +39,16 @@ import java.util.Set;
  * @author sunqian
  */
 @ThreadSafe
-public class CommonRecordIntrospector implements BeanIntrospector {
+public class RecordBeanIntrospector implements BeanIntrospector {
 
-    private static final @Nonnull CommonRecordIntrospector INST = new CommonRecordIntrospector();
+    private static final @Nonnull RecordBeanIntrospector INST = new RecordBeanIntrospector();
 
     /**
      * Returns the same instance of this introspector.
      *
      * @return the same instance of this introspector
      */
-    public static @Nonnull CommonRecordIntrospector getInstance() {
+    public static @Nonnull RecordBeanIntrospector getInstance() {
         return INST;
     }
 
@@ -81,7 +79,7 @@ public class CommonRecordIntrospector implements BeanIntrospector {
         for (int i = 0; i < components.length; i++) {
             RecordComponent component = components[i];
             String componentName = component.getName();
-            Type componentType = AbstractBeanIntrospector.resolveType(
+            Type componentType = TypeKit.resolveType(
                 component.getGenericType(), typeParameterMapping
             );
             indexes.put(componentName, i);
@@ -89,13 +87,9 @@ public class CommonRecordIntrospector implements BeanIntrospector {
             defaultValues[i] = defaultValue(component.getType());
             Method getterMethod = component.getAccessor();
             Invocable getter = Invocable.of(getterMethod);
-            builder.property(new RecordComponentInfo(
-                componentName,
-                componentType,
-                getterMethod,
-                getter,
-                recordAnnotations(component)
-            ));
+            builder.property(componentName, componentType)
+                .getter(getterMethod, getter)
+                .annotations(recordAnnotations(component));
         }
         Constructor<?> constructor = rawClass.getDeclaredConstructor(parameterTypes);
         constructor.setAccessible(true);
@@ -159,71 +153,6 @@ public class CommonRecordIntrospector implements BeanIntrospector {
             }
         }
     }
-
-    @Immutable
-    private static final class RecordComponentInfo implements PropertyTypeInfo {
-
-        private final @Nonnull String name;
-        private final @Nonnull Type type;
-        private final @Nonnull Method getterMethod;
-        private final @Nonnull Invocable getter;
-        private final @Nonnull List<@Nonnull AnnotationEntry<?>> annotations;
-
-        private RecordComponentInfo(
-            @Nonnull String name,
-            @Nonnull Type type,
-            @Nonnull Method getterMethod,
-            @Nonnull Invocable getter,
-            @Nonnull List<@Nonnull AnnotationEntry<?>> annotations
-        ) {
-            this.name = name;
-            this.type = type;
-            this.getterMethod = getterMethod;
-            this.getter = getter;
-            this.annotations = annotations;
-        }
-
-        @Override
-        public @Nonnull String name() {
-            return name;
-        }
-
-        @Override
-        public @Nonnull Type genericType() {
-            return type;
-        }
-
-        @Override
-        public @Nullable Method getterMethod() {
-            return getterMethod;
-        }
-
-        @Override
-        public @Nullable Method setterMethod() {
-            return null;
-        }
-
-        @Override
-        public @Nullable Field field() {
-            return null;
-        }
-
-        @Override
-        public @Nonnull Invocable getter() {
-            return getter;
-        }
-
-        @Override
-        public @Nullable Invocable setter() {
-            return null;
-        }
-
-        @Override
-        public @Nonnull @Immutable List<@Nonnull AnnotationEntry<?>> annotations() {
-            return annotations;
-        }
-    }
-
     private static final class RecordBeanBuilder implements BeanBuilder {
 
         private final @Nonnull Invocable constructor;
@@ -241,22 +170,20 @@ public class CommonRecordIntrospector implements BeanIntrospector {
         }
 
         @Override
-        public boolean isWritable(@Nonnull String propertyName) {
-            return indexes.containsKey(propertyName);
-        }
-
-        @Override
-        public void set(@Nonnull String propertyName, @Nullable Object value) throws BuilderException {
+        public @Nonnull BeanBuilder set(
+            @Nonnull String propertyName, @Nullable Object value
+        ) throws BeanBuilderException {
             Integer index = indexes.get(propertyName);
             if (index == null) {
-                throw new BuilderException("The property is not writable: " + propertyName + ".");
+                throw new BeanBuilderException("The property is not writable: " + propertyName + ".");
             }
             args[index] = value;
+            return this;
         }
 
         @Override
-        public @Nonnull Object build() throws BuilderException {
-            return Fj.uncheck(() -> constructor.invoke(null, args), BuilderException::new);
+        public @Nonnull Object build() throws BeanBuilderException {
+            return Fj.uncheck(() -> constructor.invoke(null, args), BeanBuilderException::new);
         }
     }
 }

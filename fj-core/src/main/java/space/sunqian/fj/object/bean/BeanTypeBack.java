@@ -35,11 +35,11 @@ final class BeanTypeBack {
     private static final @Nonnull List<@Nonnull BeanIntrospector> DEFAULT_INTROSPECTORS =
         FjLoader.loadInstances(
             FjLoader.tryLoadClass(
-                ThirdKit.thirdClassName("protobuf", "ProtobufIntrospector"),
+                ThirdKit.thirdClassName("protobuf", "ProtobufBeanIntrospector"),
                 "com.google.protobuf.Message"
             ),
             FjLoader.tryLoadClass(
-                "space.sunqian.fj.object.bean.introspectors.CommonRecordIntrospector", 16
+                "space.sunqian.fj.object.bean.introspectors.RecordBeanIntrospector", 16
             ),
             CommonBeanIntrospector.getInstance()
         );
@@ -69,7 +69,7 @@ final class BeanTypeBack {
     static @Nonnull BeanType newBeanType(
         @Nonnull BeanIntrospector introspector,
         @Nonnull Type type,
-        @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeInfo> properties,
+        @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeBuilder> properties,
         @Nonnull List<@Nonnull AnnotationEntry<?>> annotations,
         @Nullable Supplier<? extends BeanBuilder> builderSupplier
     ) {
@@ -129,7 +129,7 @@ final class BeanTypeBack {
         private BeanTypeImpl(
             @Nonnull BeanIntrospector introspector,
             @Nonnull Type type,
-            @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeInfo> propInfos,
+            @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeBuilder> propInfos,
             @Nonnull List<@Nonnull AnnotationEntry<?>> annotations,
             @Nullable Supplier<? extends BeanBuilder> builderSupplier
         ) {
@@ -195,7 +195,7 @@ final class BeanTypeBack {
             private final @Nullable Invocable setter;
             private final @Nonnull List<@Nonnull AnnotationEntry<?>> annotations;
 
-            private PropertyTypeImpl(@Nonnull PropertyTypeInfo propertyInfo) {
+            private PropertyTypeImpl(@Nonnull PropertyTypeBuilder propertyInfo) {
                 this.name = propertyInfo.name();
                 this.type = propertyInfo.genericType();
                 this.getterMethod = propertyInfo.getterMethod();

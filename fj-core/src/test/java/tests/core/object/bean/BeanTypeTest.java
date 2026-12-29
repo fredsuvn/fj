@@ -23,7 +23,6 @@ import space.sunqian.fj.object.bean.BeanTypeBuilder;
 import space.sunqian.fj.object.bean.MapType;
 import space.sunqian.fj.object.bean.ModelType;
 import space.sunqian.fj.object.bean.PropertyType;
-import space.sunqian.fj.object.bean.PropertyTypeInfo;
 import space.sunqian.fj.object.bean.introspectors.CommonBeanIntrospector;
 import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.reflect.TypeRef;
@@ -667,44 +666,9 @@ public class BeanTypeTest {
     private static class LastIntrospector implements BeanIntrospector {
         @Override
         public @Nullable BeanType introspect(@Nonnull Type type) {
-            return BeanTypeBuilder.of(type)
-                .property(new PropertyTypeInfo() {
-                    @Override
-                    public @Nonnull String name() {
-                        return "test";
-                    }
-
-                    @Override
-                    public @Nonnull Type genericType() {
-                        return Object.class;
-                    }
-
-                    @Override
-                    public @Nullable Method getterMethod() {
-                        return null;
-                    }
-
-                    @Override
-                    public @Nullable Method setterMethod() {
-                        return null;
-                    }
-
-                    @Override
-                    public @Nullable Field field() {
-                        return null;
-                    }
-
-                    @Override
-                    public @Nullable Invocable getter() {
-                        return null;
-                    }
-
-                    @Override
-                    public @Nullable Invocable setter() {
-                        return null;
-                    }
-                })
-                .build(this);
+            BeanTypeBuilder builder = BeanTypeBuilder.of(type);
+            builder.property("test", Object.class);
+            return builder.build(this);
         }
     }
 

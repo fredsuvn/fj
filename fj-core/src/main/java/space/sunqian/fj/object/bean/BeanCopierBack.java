@@ -214,7 +214,7 @@ final class BeanCopierBack implements BeanCopier {
                 continue;
             }
             PropertyType dstProperty = dstMeta.getProperty(dstPropertyName);
-            if (dstProperty == null || !isWritable(dstProperty, dstBuilder)) {
+            if (dstProperty == null || (dstBuilder == null && !dstProperty.isWritable())) {
                 continue;
             }
             Object dstValue = valueConverter.convert(
@@ -304,7 +304,7 @@ final class BeanCopierBack implements BeanCopier {
                 continue;
             }
             PropertyType dstProperty = dstMeta.getProperty(dstPropertyName);
-            if (dstProperty == null || !isWritable(dstProperty, dstBuilder)) {
+            if (dstProperty == null || (dstBuilder == null && !dstProperty.isWritable())) {
                 continue;
             }
             Object dstValue = valueConverter.convert(
@@ -315,13 +315,6 @@ final class BeanCopierBack implements BeanCopier {
             );
             setValue(dstProperty, dst, dstBuilder, dstValue);
         }
-    }
-
-    private static boolean isWritable(
-        @Nonnull PropertyType property,
-        @Nullable BeanBuilder builder
-    ) {
-        return builder == null ? property.isWritable() : builder.isWritable(property.name());
     }
 
     private static void setValue(

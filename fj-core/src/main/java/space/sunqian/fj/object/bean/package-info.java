@@ -16,7 +16,7 @@
  * {@link BeanType} instances.
  * <p>
  * {@link BeanCopier} copies properties between beans and maps using an {@link ObjectConverter}, with copy options
- * defined by {@link BeanOption}, and {@link BeanCopyException} reports copy failures. {@link BuilderException}
+ * defined by {@link BeanOption}, and {@link BeanCopyException} reports copy failures. {@link BeanBuilderException}
  * reports object creation and building failures.
  *
  * @author sunqian

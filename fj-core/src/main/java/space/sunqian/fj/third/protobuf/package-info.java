@@ -8,7 +8,7 @@
  * </ul>
  * Types:
  * <ul>
- *     <li>{@link ProtobufIntrospector}</li>
+ *     <li>{@link ProtobufBeanIntrospector}</li>
  *     <li>{@link ProtobufConverter}</li>
  * </ul>
  */
