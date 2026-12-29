@@ -15,6 +15,7 @@ import space.sunqian.fj.base.number.NumberFormatter;
 import space.sunqian.fj.base.number.NumberPattern;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.MapKit;
+import space.sunqian.fj.object.bean.BeanBuilder;
 import space.sunqian.fj.object.bean.BeanCopier;
 import space.sunqian.fj.object.bean.BeanCopyException;
 import space.sunqian.fj.object.bean.BeanException;
@@ -39,6 +40,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -462,6 +464,77 @@ public class BeanCopierTest {
     }
 
     @Test
+    public void testBeanBuilderDestination() {
+        BeanType beanType = BeanType.of(ClsA.class);
+        ClsA src = new ClsA("1", "2", "3");
+        BeanCopier copier = BeanCopier.defaultCopier();
+        BeanCopier copierOps = copier.withDefaultOptions(BeanOption.ignoreNull(true));
+
+        BeanBuilder builder1 = beanType.newBuilder();
+        assertNotNull(builder1);
+        copier.copyProperties(src, builder1);
+        assertSame(beanType, builder1.beanType());
+        assertEquals(src, builder1.build());
+
+        BeanBuilder builder2 = beanType.newBuilder();
+        assertNotNull(builder2);
+        copier.copyProperties(src, ClsA.class, builder2, BeanOption.ignoreNull(true));
+        assertEquals(src, builder2.build());
+
+        BeanBuilder builder3 = beanType.newBuilder();
+        assertNotNull(builder3);
+        copier.copyProperties(
+            src, builder3,
+            ObjectConverter.defaultConverter(), ObjectConverter.defaultConverter()
+        );
+        assertEquals(src, builder3.build());
+
+        BeanBuilder builder4 = beanType.newBuilder();
+        assertNotNull(builder4);
+        copier.copyProperties(
+            src, ClsA.class, builder4,
+            ObjectConverter.defaultConverter(), ObjectConverter.defaultConverter(),
+            BeanOption.ignoreNull(true)
+        );
+        assertEquals(src, builder4.build());
+
+        BeanBuilder builder5 = beanType.newBuilder();
+        assertNotNull(builder5);
+        copierOps.copyProperties(src, builder5);
+        assertEquals(src, builder5.build());
+
+        BeanBuilder objectDestination = beanType.newBuilder();
+        assertNotNull(objectDestination);
+        assertThrows(BeanCopyException.class, () ->
+            copier.copyProperties(src, ClsA.class, (Object) objectDestination, ClsA.class));
+        assertEquals(new ClsA(), objectDestination.build());
+
+        AtomicBoolean customCalled = new AtomicBoolean();
+        BeanCopier custom = new BeanCopier() {
+
+            @Override
+            public void copyProperties(
+                Object srcObj, Type srcType, Object dstObj, Type dstType,
+                ObjectConverter keyConv, ObjectConverter valConv, Option<?, ?>... opts
+            ) {
+                throw new AssertionError("Object overload should not be called.");
+            }
+
+            @Override
+            public void copyProperties(
+                Object srcObj, Type srcType, BeanBuilder dstObj,
+                ObjectConverter keyConv, ObjectConverter valConv, Option<?, ?>... opts
+            ) {
+                customCalled.set(true);
+            }
+        };
+        BeanBuilder customDestination = beanType.newBuilder();
+        assertNotNull(customDestination);
+        custom.copyProperties(src, ClsA.class, customDestination);
+        assertTrue(customCalled.get());
+    }
+
+    @Test
     public void testToRawMap() {
         BeanCopier copier = BeanCopier.defaultCopier();
         ClsB clsB = new ClsB(1, 2, 3);
@@ -634,7 +707,21 @@ public class BeanCopierTest {
         );
         assertEquals(src, dst);
 
-        BeanCopier custom = (srcObj, srcType, dstObj, dstType, keyConverter, valueConverter, options) -> {
+        BeanCopier custom = new BeanCopier() {
+
+            @Override
+            public void copyProperties(
+                Object srcObj, Type srcType, Object dstObj, Type dstType,
+                ObjectConverter keyConverter, ObjectConverter valueConverter, Option<?, ?>... options
+            ) {
+            }
+
+            @Override
+            public void copyProperties(
+                Object srcObj, Type srcType, BeanBuilder dstObj,
+                ObjectConverter keyConverter, ObjectConverter valueConverter, Option<?, ?>... options
+            ) {
+            }
         };
         assertTrue(custom.defaultOptions().isEmpty());
         assertEquals(
@@ -660,8 +747,23 @@ public class BeanCopierTest {
     @Test
     public void testCustomBeanCopierOption() {
         AtomicBoolean called = new AtomicBoolean();
-        BeanCopier custom = (src, srcType, dst, dstType, keyConverter, valueConverter, options) -> {
-            called.set(true);
+        BeanCopier custom = new BeanCopier() {
+
+            @Override
+            public void copyProperties(
+                Object src, Type srcType, Object dst, Type dstType,
+                ObjectConverter keyConverter, ObjectConverter valueConverter, Option<?, ?>... options
+            ) {
+                called.set(true);
+            }
+
+            @Override
+            public void copyProperties(
+                Object src, Type srcType, BeanBuilder dst,
+                ObjectConverter keyConverter, ObjectConverter valueConverter, Option<?, ?>... options
+            ) {
+                called.set(true);
+            }
         };
         ClsA src = new ClsA("1", "2", "3");
         ClsA dst = new ClsA();

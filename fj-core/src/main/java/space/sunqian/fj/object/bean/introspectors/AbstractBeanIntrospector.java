@@ -118,7 +118,8 @@ public abstract class AbstractBeanIntrospector implements BeanIntrospector {
                 Set<String> allProperties = Collections.unmodifiableSet(
                     new LinkedHashSet<>(accessorsMap.keySet())
                 );
-                builder.builder(() -> new SetterBeanBuilder(
+                builder.builder(beanType -> new SetterBeanBuilder(
+                    beanType,
                     Fj.uncheck(() -> constructor.invoke(null), BeanBuilderException::new),
                     immutableSetters,
                     allProperties
@@ -212,18 +213,26 @@ public abstract class AbstractBeanIntrospector implements BeanIntrospector {
 
     private static final class SetterBeanBuilder implements BeanBuilder {
 
+        private final @Nonnull BeanType beanType;
         private final @Nonnull Object target;
         private final @Nonnull Map<@Nonnull String, @Nonnull Invocable> setters;
         private final @Nonnull Set<@Nonnull String> properties;
 
         private SetterBeanBuilder(
+            @Nonnull BeanType beanType,
             @Nonnull Object target,
             @Nonnull Map<@Nonnull String, @Nonnull Invocable> setters,
             @Nonnull Set<@Nonnull String> properties
         ) {
+            this.beanType = beanType;
             this.target = target;
             this.setters = setters;
             this.properties = properties;
+        }
+
+        @Override
+        public @Nonnull BeanType beanType() {
+            return beanType;
         }
 
         @Override

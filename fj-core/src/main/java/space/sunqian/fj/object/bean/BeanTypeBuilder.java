@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 /**
  * A builder for custom {@link BeanIntrospector} implementations to construct a {@link BeanType}.
@@ -21,7 +21,7 @@ public final class BeanTypeBuilder {
     private final @Nonnull Type type;
     private final @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeBuilder> properties = new LinkedHashMap<>();
     private final @Nonnull List<@Nonnull AnnotationEntry<?>> annotations = new ArrayList<>();
-    private @Nullable Supplier<? extends BeanBuilder> builderSupplier;
+    private @Nullable Function<@Nonnull BeanType, ? extends BeanBuilder> builderFactory;
 
     private BeanTypeBuilder(@Nonnull Type type) {
         this.type = type;
@@ -74,13 +74,15 @@ public final class BeanTypeBuilder {
     }
 
     /**
-     * Sets the supplier to create {@link BeanBuilder} sessions for the built {@link BeanType}.
+     * Sets the factory to create {@link BeanBuilder} sessions for the built {@link BeanType}.
      *
-     * @param builderSupplier the supplier to create {@link BeanBuilder} sessions
+     * @param builderFactory the factory to create {@link BeanBuilder} sessions
      * @return this builder
      */
-    public @Nonnull BeanTypeBuilder builder(@Nonnull Supplier<? extends BeanBuilder> builderSupplier) {
-        this.builderSupplier = builderSupplier;
+    public @Nonnull BeanTypeBuilder builder(
+        @Nonnull Function<@Nonnull BeanType, ? extends BeanBuilder> builderFactory
+    ) {
+        this.builderFactory = builderFactory;
         return this;
     }
 
@@ -91,6 +93,6 @@ public final class BeanTypeBuilder {
      * @return the {@link BeanType} with the given introspector
      */
     public @Nonnull BeanType build(@Nonnull BeanIntrospector introspector) {
-        return BeanTypeBack.newBeanType(introspector, type, properties, annotations, builderSupplier);
+        return BeanTypeBack.newBeanType(introspector, type, properties, annotations, builderFactory);
     }
 }

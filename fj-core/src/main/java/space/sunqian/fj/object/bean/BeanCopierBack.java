@@ -51,20 +51,53 @@ final class BeanCopierBack implements BeanCopier {
         @Nonnull ObjectConverter valueConverter,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) throws BeanCopyException {
+        copyProperties0(
+            src, srcType, dst, null, dstType, keyConverter, valueConverter, options
+        );
+    }
+
+    @Override
+    public void copyProperties(
+        @Nonnull Object src,
+        @Nonnull Type srcType,
+        @Nonnull BeanBuilder dst,
+        @Nonnull ObjectConverter keyConverter,
+        @Nonnull ObjectConverter valueConverter,
+        @Nonnull Option<?, ?> @Nonnull ... options
+    ) throws BeanCopyException {
+        BeanType dstMeta = dst.beanType();
+        copyProperties0(
+            src, srcType, dst, dstMeta, dstMeta.genericType(), keyConverter, valueConverter, options
+        );
+    }
+
+    private void copyProperties0(
+        @Nonnull Object src,
+        @Nonnull Type srcType,
+        @Nonnull Object dst,
+        @Nullable BeanType dstMetaOverride,
+        @Nonnull Type dstType,
+        @Nonnull ObjectConverter keyConverter,
+        @Nonnull ObjectConverter valueConverter,
+        @Nonnull Option<?, ?> @Nonnull ... options
+    ) throws BeanCopyException {
         try {
             @Nonnull Option<?, ?> @Nonnull [] actualOptions = OptionKit.mergeOptions(defaultOptionsArray, options);
             @Nonnull Option<?, ?> @Nonnull [] baseOptions = withoutMetadataOptions(actualOptions);
+            boolean builderTarget = dstMetaOverride != null;
             if (src instanceof Map) {
                 MapType srcMeta = introspectMap((Map<?, ?>) src, srcType, actualOptions);
-                if (dst instanceof Map) {
+                if (!builderTarget && dst instanceof Map) {
                     MapType dstMeta = introspectMap((Map<?, ?>) dst, dstType, actualOptions);
                     mapToMap(
                         Fj.as(src), srcMeta, Fj.as(dst), dstMeta, keyConverter, valueConverter, baseOptions
                     );
                 } else {
                     BeanIntrospector dstIntrospector = ConvertOption.getBeanIntrospector(actualOptions);
-                    BeanBuilder dstBuilder = dst instanceof BeanBuilder ? (BeanBuilder) dst : null;
-                    BeanType dstMeta = introspectTarget(dst, dstIntrospector, dstType, actualOptions);
+                    BeanType dstMeta = builderTarget
+                        ? Fj.asNonnull(dstMetaOverride)
+                        : introspectObject(dst, dstIntrospector, dstType, actualOptions);
+                    BeanBuilder dstBuilder = builderTarget ? (BeanBuilder) dst : null;
                     mapToObject(
                         Fj.as(src), srcMeta, dst, dstMeta, dstBuilder,
                         keyConverter, valueConverter, baseOptions
@@ -73,14 +106,16 @@ final class BeanCopierBack implements BeanCopier {
             } else {
                 BeanIntrospector srcIntrospector = ConvertOption.getBeanIntrospector(actualOptions);
                 BeanType srcMeta = introspectObject(src, srcIntrospector, srcType, actualOptions);
-                if (dst instanceof Map) {
+                if (!builderTarget && dst instanceof Map) {
                     MapType dstMeta = introspectMap((Map<?, ?>) dst, dstType, actualOptions);
                     objectToMap(
                         src, srcMeta, Fj.as(dst), dstMeta, keyConverter, valueConverter, baseOptions
                     );
                 } else {
-                    BeanBuilder dstBuilder = dst instanceof BeanBuilder ? (BeanBuilder) dst : null;
-                    BeanType dstMeta = introspectTarget(dst, srcIntrospector, dstType, actualOptions);
+                    BeanType dstMeta = builderTarget
+                        ? Fj.asNonnull(dstMetaOverride)
+                        : introspectObject(dst, srcIntrospector, dstType, actualOptions);
+                    BeanBuilder dstBuilder = builderTarget ? (BeanBuilder) dst : null;
                     objectToObject(
                         src, srcMeta, dst, dstMeta, dstBuilder, keyConverter, valueConverter, baseOptions
                     );
@@ -111,18 +146,6 @@ final class BeanCopierBack implements BeanCopier {
             }
             return requireBeanType(introspector, objType);
         }
-    }
-
-    private @Nonnull BeanType introspectTarget(
-        @Nonnull Object object,
-        @Nonnull BeanIntrospector introspector,
-        @Nonnull Type type,
-        @Nonnull Option<?, ?> @Nonnull ... options
-    ) {
-        if (object instanceof BeanBuilder) {
-            return requireBeanType(introspector, type);
-        }
-        return introspectObject(object, introspector, type, options);
     }
 
     private static @Nonnull BeanType requireBeanType(
@@ -425,6 +448,19 @@ final class BeanCopierBack implements BeanCopier {
         ) throws BeanCopyException {
             @Nonnull Option<?, ?> @Nonnull [] actualOptions = OptionKit.mergeOptions(defaultOptionsArray, options);
             copier.copyProperties(src, srcType, dst, dstType, keyConverter, valueConverter, actualOptions);
+        }
+
+        @Override
+        public void copyProperties(
+            @Nonnull Object src,
+            @Nonnull Type srcType,
+            @Nonnull BeanBuilder dst,
+            @Nonnull ObjectConverter keyConverter,
+            @Nonnull ObjectConverter valueConverter,
+            @Nonnull Option<?, ?> @Nonnull ... options
+        ) throws BeanCopyException {
+            @Nonnull Option<?, ?> @Nonnull [] actualOptions = OptionKit.mergeOptions(defaultOptionsArray, options);
+            copier.copyProperties(src, srcType, dst, keyConverter, valueConverter, actualOptions);
         }
 
         @Override

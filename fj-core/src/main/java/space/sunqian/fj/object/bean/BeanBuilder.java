@@ -16,6 +16,14 @@ import java.util.Map;
 public interface BeanBuilder {
 
     /**
+     * Returns the target {@link BeanType} built by this builder.
+     *
+     * @return the target {@link BeanType} built by this builder
+     */
+    @Nonnull
+    BeanType beanType();
+
+    /**
      * Sets the property with the given name to the given value.
      *
      * @param propertyName the given property name

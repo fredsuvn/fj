@@ -433,7 +433,9 @@ public class CommonConverter implements ObjectConverter {
             if (targetBuilder == null) {
                 return ObjectConverter.UNSUPPORTED;
             }
-            beanCopier.copyProperties(src, srcType, targetBuilder, target, converter, converter, options);
+            beanCopier.copyProperties(
+                src, srcType, targetBuilder, converter, converter, options
+            );
             return targetBuilder.build();
         }
     }

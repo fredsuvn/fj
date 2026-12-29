@@ -21,7 +21,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 final class BeanTypeBack {
 
@@ -71,9 +71,9 @@ final class BeanTypeBack {
         @Nonnull Type type,
         @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeBuilder> properties,
         @Nonnull List<@Nonnull AnnotationEntry<?>> annotations,
-        @Nullable Supplier<? extends BeanBuilder> builderSupplier
+        @Nullable Function<@Nonnull BeanType, ? extends BeanBuilder> builderFactory
     ) {
-        return new BeanTypeImpl(introspector, type, properties, annotations, builderSupplier);
+        return new BeanTypeImpl(introspector, type, properties, annotations, builderFactory);
     }
 
     @ThreadSafe
@@ -124,14 +124,14 @@ final class BeanTypeBack {
         private final @Nonnull Type type;
         private final @Nonnull Map<@Nonnull String, @Nonnull PropertyType> properties;
         private final @Nonnull List<@Nonnull AnnotationEntry<?>> annotations;
-        private final @Nullable Supplier<? extends BeanBuilder> builderSupplier;
+        private final @Nullable Function<@Nonnull BeanType, ? extends BeanBuilder> builderFactory;
 
         private BeanTypeImpl(
             @Nonnull BeanIntrospector introspector,
             @Nonnull Type type,
             @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeBuilder> propInfos,
             @Nonnull List<@Nonnull AnnotationEntry<?>> annotations,
-            @Nullable Supplier<? extends BeanBuilder> builderSupplier
+            @Nullable Function<@Nonnull BeanType, ? extends BeanBuilder> builderFactory
         ) {
             this.introspector = introspector;
             this.type = type;
@@ -139,7 +139,7 @@ final class BeanTypeBack {
             propInfos.forEach((name, propBase) -> props.put(name, new PropertyTypeImpl(propBase)));
             this.properties = Collections.unmodifiableMap(props);
             this.annotations = Collections.unmodifiableList(new ArrayList<>(annotations));
-            this.builderSupplier = builderSupplier;
+            this.builderFactory = builderFactory;
         }
 
         @Override
@@ -159,7 +159,7 @@ final class BeanTypeBack {
 
         @Override
         public @Nullable BeanBuilder newBuilder() {
-            return builderSupplier == null ? null : builderSupplier.get();
+            return builderFactory == null ? null : builderFactory.apply(this);
         }
 
         @Override

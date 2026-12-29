@@ -96,7 +96,7 @@ public class BeanBuilderTest {
                 typeBuilder
                     .annotation(annotation)
                     .annotations(Collections.singletonList(annotation))
-                    .builder(() -> new CustomBeanBuilder());
+                    .builder(CustomBeanBuilder::new);
                 return typeBuilder.build(this);
             }
         };
@@ -124,7 +124,17 @@ public class BeanBuilderTest {
 
     private static class CustomBeanBuilder implements BeanBuilder {
 
+        private final @Nonnull BeanType beanType;
         private String value;
+
+        private CustomBeanBuilder(@Nonnull BeanType beanType) {
+            this.beanType = beanType;
+        }
+
+        @Override
+        public @Nonnull BeanType beanType() {
+            return beanType;
+        }
 
         @Override
         public @Nonnull BeanBuilder set(@Nonnull String propertyName, @Nullable Object value) {

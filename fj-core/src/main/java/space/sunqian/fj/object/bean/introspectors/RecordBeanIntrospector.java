@@ -95,7 +95,9 @@ public class RecordBeanIntrospector implements BeanIntrospector {
         constructor.setAccessible(true);
         Invocable constructorInvoker = Invocable.of(constructor);
         Map<String, Integer> immutableIndexes = Collections.unmodifiableMap(indexes);
-        builder.builder(() -> new RecordBeanBuilder(constructorInvoker, immutableIndexes, defaultValues));
+        builder.builder(
+            beanType -> new RecordBeanBuilder(beanType, constructorInvoker, immutableIndexes, defaultValues)
+        );
         return builder.build(this);
     }
 
@@ -155,18 +157,26 @@ public class RecordBeanIntrospector implements BeanIntrospector {
     }
     private static final class RecordBeanBuilder implements BeanBuilder {
 
+        private final @Nonnull BeanType beanType;
         private final @Nonnull Invocable constructor;
         private final @Nonnull Map<@Nonnull String, @Nonnull Integer> indexes;
         private final @Nullable Object @Nonnull [] args;
 
         private RecordBeanBuilder(
+            @Nonnull BeanType beanType,
             @Nonnull Invocable constructor,
             @Nonnull Map<@Nonnull String, @Nonnull Integer> indexes,
             @Nullable Object @Nonnull [] defaultValues
         ) {
+            this.beanType = beanType;
             this.constructor = constructor;
             this.indexes = indexes;
             this.args = defaultValues.clone();
+        }
+
+        @Override
+        public @Nonnull BeanType beanType() {
+            return beanType;
         }
 
         @Override

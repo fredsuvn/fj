@@ -121,7 +121,7 @@ public class ProtobufBeanIntrospector implements BeanIntrospector {
             Invocable newBuilderInvoker = Invocable.of(messageType.getMethod("newBuilder"));
             Map<String, Invocable> immutableSetters = Collections.unmodifiableMap(setters);
             typeBuilder.builder(
-                () -> new ProtobufBeanBuilder(newBuilderInvoker, immutableSetters, null)
+                beanType -> new ProtobufBeanBuilder(beanType, newBuilderInvoker, immutableSetters, null)
             );
         } else {
             Method newBuilderMethod = rawType.getMethod("newBuilder");
@@ -134,7 +134,9 @@ public class ProtobufBeanIntrospector implements BeanIntrospector {
             }
             Map<String, Invocable> immutableBuilderSetters = Collections.unmodifiableMap(builderSetters);
             typeBuilder.builder(
-                () -> new ProtobufBeanBuilder(newBuilderInvoker, immutableBuilderSetters, buildInvoker)
+                beanType -> new ProtobufBeanBuilder(
+                    beanType, newBuilderInvoker, immutableBuilderSetters, buildInvoker
+                )
             );
         }
         return typeBuilder.build(this);
@@ -268,21 +270,29 @@ public class ProtobufBeanIntrospector implements BeanIntrospector {
 
     private static final class ProtobufBeanBuilder implements BeanBuilder {
 
+        private final @Nonnull BeanType beanType;
         private final @Nonnull Object builder;
         private final @Nonnull Map<@Nonnull String, @Nonnull Invocable> setters;
         private final @Nullable Invocable buildInvoker;
 
         private ProtobufBeanBuilder(
+            @Nonnull BeanType beanType,
             @Nonnull Invocable newBuilderInvoker,
             @Nonnull Map<@Nonnull String, @Nonnull Invocable> setters,
             @Nullable Invocable buildInvoker
         ) {
+            this.beanType = beanType;
             this.builder = Fj.uncheck(
                 () -> newBuilderInvoker.invoke(null),
                 BeanBuilderException::new
             );
             this.setters = setters;
             this.buildInvoker = buildInvoker;
+        }
+
+        @Override
+        public @Nonnull BeanType beanType() {
+            return beanType;
         }
 
         @Override
