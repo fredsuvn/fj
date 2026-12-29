@@ -8,6 +8,7 @@ import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.base.lang.OptionKit;
 import space.sunqian.fj.collect.ArrayKit;
+import space.sunqian.fj.object.bean.BeanCopier;
 import space.sunqian.fj.object.builder.BuilderProvider;
 import space.sunqian.fj.object.convert.converters.AssignableConverter;
 import space.sunqian.fj.object.convert.converters.CommonConverter;
@@ -32,7 +33,7 @@ import java.util.List;
  * defined in {@link ConvertOption}.
  * <p>
  * The thread safety of the methods in this interface is determined by its dependent option objects, such as
- * {@link BuilderProvider}, {@link ObjectCopier}, and other objects. By default, they are all thread-safe.
+ * {@link BuilderProvider}, {@link BeanCopier}, and other objects. By default, they are all thread-safe.
  * <p>
  * The converters and default options supplied to a converter must be safe for concurrent use.
  *

@@ -278,13 +278,12 @@ The `space.sunqian.fj.object` package contains key components:
   * `MapType`: Map metadata for type-safe map operations
   * `PropertyType`: Property metadata for individual fields
   * `BeanKit`: Utility methods for metadata operations
+  * `BeanCopier`: Property copying between beans and maps
 * **builder**: Builder-based object creation and building
   * `BuilderFactory`: Creates a builder and builds a target object
   * `BuilderProvider`: Provides a `BuilderFactory` for a target type
-* **convert**: Object conversion and property copying
+* **convert**: Object conversion
   * `ObjectConverter`: Object conversion interface
-  * `ObjectCopier`: Property copying interface
-  * `ConvertKit`: Conversion utilities
 * **annotation**: Annotations for object-related operations
 * **pool**: Object pooling interfaces
 
@@ -402,11 +401,11 @@ org.gradle.java.installations.paths=\
 3. Add tests for the new version
 4. Update build configuration
 
-=== How to add new object conversion handlers?
+=== How to add a new object converter?
 
-1. Implement handler in `space.sunqian.fj.object.convert.handlers`
-2. Register handler in appropriate converter/copier
-3. Add tests for the new handler
+1. Implement the converter in `space.sunqian.fj.object.convert.converters`
+2. Register the converter in the appropriate converter chain
+3. Add tests for the new converter
 4. Update documentation if needed
 
 === Why is fj-asm excluded from test coverage?

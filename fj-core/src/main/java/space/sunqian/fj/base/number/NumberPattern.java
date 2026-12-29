@@ -20,6 +20,7 @@ import java.lang.annotation.Target;
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target({
+    ElementType.TYPE,
     ElementType.METHOD,
     ElementType.FIELD,
     ElementType.PARAMETER,

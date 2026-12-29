@@ -1,20 +1,20 @@
-package space.sunqian.fj.object.convert;
+package space.sunqian.fj.object.bean;
 
 import space.sunqian.annotation.Nullable;
 
 /**
- * Exception for object copy operations.
+ * Exception for bean property copy operations.
  *
  * @author sunqian
  */
-public class ObjectCopyException extends ObjectConvertException {
+public class BeanCopyException extends BeanException {
 
     private static final long serialVersionUID = 1L;
 
     /**
      * Empty constructor.
      */
-    public ObjectCopyException() {
+    public BeanCopyException() {
         super();
     }
 
@@ -23,7 +23,7 @@ public class ObjectCopyException extends ObjectConvertException {
      *
      * @param message the message
      */
-    public ObjectCopyException(@Nullable String message) {
+    public BeanCopyException(@Nullable String message) {
         super(message);
     }
 
@@ -33,7 +33,7 @@ public class ObjectCopyException extends ObjectConvertException {
      * @param message the message
      * @param cause   the cause
      */
-    public ObjectCopyException(@Nullable String message, @Nullable Throwable cause) {
+    public BeanCopyException(@Nullable String message, @Nullable Throwable cause) {
         super(message, cause);
     }
 
@@ -42,7 +42,7 @@ public class ObjectCopyException extends ObjectConvertException {
      *
      * @param cause the cause
      */
-    public ObjectCopyException(@Nullable Throwable cause) {
+    public BeanCopyException(@Nullable Throwable cause) {
         super(cause);
     }
 }

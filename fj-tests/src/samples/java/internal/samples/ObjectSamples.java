@@ -2,7 +2,7 @@ package internal.samples;
 
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.object.convert.ObjectConverter;
-import space.sunqian.fj.object.convert.ObjectCopier;
+import space.sunqian.fj.object.bean.BeanCopier;
 import space.sunqian.fj.object.bean.BeanType;
 
 import java.util.HashMap;
@@ -39,7 +39,7 @@ import java.util.Map;
  *     {@link ObjectConverter}: Main class for object conversion
  *   </li>
  *   <li>
- *     {@link ObjectCopier}: Main class for object property copying
+ *     {@link BeanCopier}: Main class for object property copying
  *   </li>
  *   <li>
  *     {@link BeanType}: Object meta for type information
@@ -94,7 +94,7 @@ public class ObjectSamples {
 
         // Copy properties
         try {
-            ObjectCopier.defaultCopier().copyProperties(source, target);
+            BeanCopier.defaultCopier().copyProperties(source, target);
             System.out.println("Target object after copy: " + target);
         } catch (Exception e) {
             e.printStackTrace();

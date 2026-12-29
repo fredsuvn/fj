@@ -57,9 +57,9 @@ dependencies {
 ```java
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.collect.MapKit;
-import space.sunqian.fj.object.convert.ObjectConverter;
-import space.sunqian.fj.object.convert.ObjectCopier;
+import space.sunqian.fj.object.bean.BeanCopier;
 import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.convert.ObjectConverter;
 
 public class App {
     public static void main(String[] args) {
@@ -121,7 +121,7 @@ DataTo dataTo = ObjectConverter.defaultConverter()
     .convert(dataFrom, DataTo.class);
 
 // Property copying
-ObjectCopier.defaultCopier().copyProperties(source, target);
+BeanCopier.defaultCopier().copyProperties(source, target);
 
 // Object bean introspection
 BeanType beanType = BeanType.of(Person.class);

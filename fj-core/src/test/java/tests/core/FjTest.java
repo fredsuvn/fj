@@ -15,7 +15,6 @@ import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.object.bean.BeanIntrospector;
-import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.reflect.TypeRef;
 
 import java.io.InputStream;
@@ -375,10 +374,10 @@ public class FjTest {
         Fj.copyProperties(sp, sp.getClass(), ip2, ip2.getClass());
         assertEquals(new IntProps(1, 2, 3), ip2);
         IntProps ip3 = new IntProps();
-        Fj.copyProperties(sp, sp.getClass(), ip3, ip3.getClass(), ObjectConverter.defaultConverter());
+        Fj.copyProperties(sp, sp.getClass(), ip3, ip3.getClass());
         assertEquals(new IntProps(1, 2, 3), ip3);
         IntProps ip4 = new IntProps();
-        Fj.copyProperties(sp, ip4, ObjectConverter.defaultConverter());
+        Fj.copyProperties(sp, ip4);
         assertEquals(new IntProps(1, 2, 3), ip4);
     }
 

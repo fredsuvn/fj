@@ -5,10 +5,16 @@ import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.date.DateFormatter;
+import space.sunqian.fj.base.date.DatePattern;
 import space.sunqian.fj.base.lang.EnumKit;
 import space.sunqian.fj.base.lang.Option;
+import space.sunqian.fj.base.lang.OptionKit;
 import space.sunqian.fj.base.number.NumberFormatter;
 import space.sunqian.fj.base.number.NumberKit;
+import space.sunqian.fj.base.number.NumberPattern;
+import space.sunqian.fj.object.bean.BeanCopier;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.ArrayOps;
 import space.sunqian.fj.collect.CollectKit;
@@ -22,12 +28,13 @@ import space.sunqian.fj.object.builder.BuilderProvider;
 import space.sunqian.fj.object.builder.BuilderFactory;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConverter;
-import space.sunqian.fj.object.convert.ObjectCopier;
+import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.reflect.ReflectionException;
 import space.sunqian.fj.reflect.TypeKit;
 
 import java.io.InputStream;
 import java.io.Reader;
+import java.lang.annotation.Annotation;
 import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
@@ -42,12 +49,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.TemporalAccessor;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.IntFunction;
@@ -146,8 +155,8 @@ import java.util.function.IntFunction;
  *     <td>Map and Data Objects</td>
  *     <td>Any Objects</td>
  *     <td>Generating data object is based on {@link ConvertOption#builderProvider(BuilderProvider)} and
- *     {@link ConvertOption#objectCopier(ObjectCopier)}. Generating map using its constructor, and copying properties
- *     also using {@link ConvertOption#objectCopier(ObjectCopier)}. The supported map types follow the
+ *     {@link ConvertOption#beanCopier(BeanCopier)}. Generating map using its constructor, and copying properties
+ *     also using {@link ConvertOption#beanCopier(BeanCopier)}. The supported map types follow the
  *     {@link MapKit#mapGenerator(Type)}.
  *     </td>
  * </tr>
@@ -409,10 +418,10 @@ public class CommonConverter implements ObjectConverter {
         @Nonnull Option<?, ?> @Nonnull ... options
     ) throws Exception {
         MapGenerator<Object, Object> mapGenerator = MapKit.mapGenerator(rawTarget);
-        ObjectCopier objectCopier = ConvertOption.getObjectCopier(options);
+        BeanCopier beanCopier = ConvertOption.getBeanCopier(options);
         if (mapGenerator != null) {
             Object targetObject = mapGenerator.generate(0);
-            objectCopier.copyProperties(src, srcType, targetObject, target, converter, options);
+            beanCopier.copyProperties(src, srcType, targetObject, target, converter, converter, options);
             return targetObject;
         } else {
             BuilderProvider provider = ConvertOption.getBuilderProvider(options);
@@ -421,7 +430,9 @@ public class CommonConverter implements ObjectConverter {
                 return ObjectConverter.UNSUPPORTED;
             }
             Object targetBuilder = factory.createBuilder();
-            objectCopier.copyProperties(src, srcType, targetBuilder, factory.builderType(), converter, options);
+            beanCopier.copyProperties(
+                src, srcType, targetBuilder, factory.builderType(), converter, converter, options
+            );
             return factory.buildTarget(targetBuilder);
         }
     }
@@ -493,16 +504,16 @@ public class CommonConverter implements ObjectConverter {
                 return new String((char[]) src);
             }
             if (src instanceof Number) {
-                NumberFormatter numberFormatter = ConvertOption.getNumberFormatter(options);
-                return numberFormatter.format((Number) src);
+                NumberFormatter formatter = numberFormatter(options);
+                return formatter.format((Number) src);
             }
             if (src instanceof Date) {
-                DateFormatter dateFormatter = ConvertOption.getDateFormatter(options);
-                return dateFormatter.format((Date) src);
+                DateFormatter formatter = dateFormatter(options);
+                return formatter.format((Date) src);
             }
             if (src instanceof TemporalAccessor) {
-                DateFormatter dateFormatter = ConvertOption.getDateFormatter(options);
-                return dateFormatter.format((TemporalAccessor) src);
+                DateFormatter formatter = dateFormatter(options);
+                return formatter.format((TemporalAccessor) src);
             }
             if (src instanceof byte[]) {
                 return new String((byte[]) src, ConvertOption.getCharset(options));
@@ -548,8 +559,8 @@ public class CommonConverter implements ObjectConverter {
                 if (src instanceof TemporalAccessor) {
                     @SuppressWarnings("PatternVariableCanBeUsed")
                     TemporalAccessor ta = (TemporalAccessor) src;
-                    DateFormatter dateFormatter = ConvertOption.getDateFormatter(options);
-                    Date date = dateFormatter.toDate(ta);
+                    DateFormatter formatter = dateFormatter(options);
+                    Date date = formatter.toDate(ta);
                     return date.getTime();
                 }
             }
@@ -600,19 +611,102 @@ public class CommonConverter implements ObjectConverter {
             @Nonnull Option<?, ?> @Nonnull ... options
         ) {
             if (src instanceof String) {
-                return ConvertOption.getDateFormatter(options).parse((String) src, target);
+                return dateFormatter(options).parse((String) src, target);
             }
             if (src instanceof Date) {
-                return ConvertOption.getDateFormatter(options).toDate((Date) src, target);
+                return dateFormatter(options).toDate((Date) src, target);
             }
             if (src instanceof Long) {
                 Date date = new Date((Long) src);
-                return ConvertOption.getDateFormatter(options).toDate(date, target);
+                return dateFormatter(options).toDate(date, target);
             }
             if (src instanceof TemporalAccessor) {
-                return ConvertOption.getDateFormatter(options).toDate((TemporalAccessor) src, target);
+                return dateFormatter(options).toDate((TemporalAccessor) src, target);
             }
             return ObjectConverter.UNSUPPORTED;
         }
+    }
+
+    private static @Nonnull DateFormatter dateFormatter(@Nonnull Option<?, ?> @Nonnull [] options) {
+        DateFormatter formatter = OptionKit.findValue(ConvertOption.DATE_FORMATTER, options);
+        if (formatter != null) {
+            return formatter;
+        }
+        DatePattern pattern = findDatePattern(options);
+        if (pattern == null) {
+            return DateFormatter.defaultFormatter();
+        }
+        ZoneId zoneId = pattern.zoneId().isEmpty() ? ZoneId.systemDefault() : ZoneId.of(pattern.zoneId());
+        return pattern.locale().isEmpty()
+            ? DateFormatter.ofPattern(pattern.value(), zoneId)
+            : DateFormatter.ofPattern(pattern.value(), zoneId, Locale.forLanguageTag(pattern.locale()));
+    }
+
+    private static @Nullable DatePattern findDatePattern(@Nonnull Option<?, ?> @Nonnull [] options) {
+        DatePattern pattern = annotationOf(ConvertOption.getTargetPropertyType(options), DatePattern.class);
+        if (pattern != null) {
+            return pattern;
+        }
+        pattern = annotationOf(ConvertOption.getSourcePropertyType(options), DatePattern.class);
+        if (pattern != null) {
+            return pattern;
+        }
+        pattern = annotationOf(ConvertOption.getTargetBeanType(options), DatePattern.class);
+        if (pattern != null) {
+            return pattern;
+        }
+        return annotationOf(ConvertOption.getSourceBeanType(options), DatePattern.class);
+    }
+
+    private static @Nonnull NumberFormatter numberFormatter(@Nonnull Option<?, ?> @Nonnull [] options) {
+        NumberFormatter formatter = OptionKit.findValue(ConvertOption.NUMBER_FORMATTER, options);
+        if (formatter != null) {
+            return formatter;
+        }
+        NumberPattern pattern = findNumberPattern(options);
+        if (pattern == null) {
+            return NumberFormatter.common();
+        }
+        return pattern.locale().isEmpty()
+            ? NumberFormatter.ofPattern(pattern.value())
+            : NumberFormatter.ofPattern(pattern.value(), Locale.forLanguageTag(pattern.locale()));
+    }
+
+    private static @Nullable NumberPattern findNumberPattern(@Nonnull Option<?, ?> @Nonnull [] options) {
+        NumberPattern pattern = annotationOf(ConvertOption.getTargetPropertyType(options), NumberPattern.class);
+        if (pattern != null) {
+            return pattern;
+        }
+        pattern = annotationOf(ConvertOption.getSourcePropertyType(options), NumberPattern.class);
+        if (pattern != null) {
+            return pattern;
+        }
+        pattern = annotationOf(ConvertOption.getTargetBeanType(options), NumberPattern.class);
+        if (pattern != null) {
+            return pattern;
+        }
+        return annotationOf(ConvertOption.getSourceBeanType(options), NumberPattern.class);
+    }
+
+    private static <A extends Annotation> @Nullable A annotationOf(
+        @Nullable PropertyType property,
+        @Nonnull Class<A> annotationType
+    ) {
+        if (property == null) {
+            return null;
+        }
+        AnnotationEntry<A> entry = property.getAnnotation(annotationType);
+        return entry == null ? null : entry.annotation();
+    }
+
+    private static <A extends Annotation> @Nullable A annotationOf(
+        @Nullable BeanType beanType,
+        @Nonnull Class<A> annotationType
+    ) {
+        if (beanType == null) {
+            return null;
+        }
+        AnnotationEntry<A> entry = beanType.getAnnotation(annotationType);
+        return entry == null ? null : entry.annotation();
     }
 }

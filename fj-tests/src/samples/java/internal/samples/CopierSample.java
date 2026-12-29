@@ -1,6 +1,6 @@
 package internal.samples;
 
-import space.sunqian.fj.object.convert.ObjectCopier;
+import space.sunqian.fj.object.bean.BeanCopier;
 
 /**
  * Sample: Object Copier Usage
@@ -23,7 +23,7 @@ import space.sunqian.fj.object.convert.ObjectCopier;
  * Key Classes:
  * <ul>
  *   <li>
- *     {@link ObjectCopier}: Copies properties between objects
+ *     {@link BeanCopier}: Copies properties between objects
  *   </li>
  * </ul>
  */
@@ -49,12 +49,12 @@ public class CopierSample {
 
             // Copy to same type
             SourceObject targetSameType = new SourceObject();
-            ObjectCopier.defaultCopier().copyProperties(source, targetSameType);
+            BeanCopier.defaultCopier().copyProperties(source, targetSameType);
             System.out.println("Copied to same type: " + targetSameType);
 
             // Copy to different type
             TargetObject targetDifferentType = new TargetObject();
-            ObjectCopier.defaultCopier().copyProperties(source, targetDifferentType);
+            BeanCopier.defaultCopier().copyProperties(source, targetDifferentType);
             System.out.println("Copied to different type: " + targetDifferentType);
 
         } catch (Exception e) {

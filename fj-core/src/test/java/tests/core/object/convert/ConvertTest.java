@@ -26,7 +26,7 @@ import space.sunqian.fj.object.builder.BuilderProvider;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConvertException;
 import space.sunqian.fj.object.convert.ObjectConverter;
-import space.sunqian.fj.object.convert.ObjectCopier;
+import space.sunqian.fj.object.bean.BeanCopier;
 import space.sunqian.fj.object.convert.UnsupportedObjectConvertException;
 import space.sunqian.fj.reflect.TypeKit;
 import space.sunqian.fj.reflect.TypeRef;
@@ -145,7 +145,7 @@ public class ConvertTest {
             new CB(1, ArrayKit.list(1, 2, 3), new B(1L, 2L, 3L), DateKit.parse(ca.date, LocalDateTime.class)),
             ObjectConverter.defaultConverter().convert(
                 ca, CB.class,
-                ConvertOption.objectCopier(ObjectCopier.defaultCopier()),
+                ConvertOption.beanCopier(BeanCopier.defaultCopier()),
                 ConvertOption.dateFormatter(DateFormatter.defaultFormatter()),
                 ConvertOption.byteIO(ByteIO.defaultIO())
             )

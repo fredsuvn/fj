@@ -23,11 +23,13 @@ import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.collect.StreamKit;
 import space.sunqian.fj.io.IORuntimeException;
 import space.sunqian.fj.object.ObjectKit;
+import space.sunqian.fj.object.bean.BeanCopyException;
+import space.sunqian.fj.object.bean.BeanCopier;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConvertException;
 import space.sunqian.fj.object.convert.ObjectConverter;
-import space.sunqian.fj.object.convert.ObjectCopier;
 import space.sunqian.fj.object.convert.UnsupportedObjectConvertException;
 import space.sunqian.fj.reflect.TypeRef;
 
@@ -681,18 +683,18 @@ public final class Fj {
      * operation uses the options merged from the default and copy options, where copy options override defaults for the
      * same key.
      * <p>
-     * This method is a shortcut to the {@link ObjectCopier#copyProperties(Object, Object, Option[])}.
+     * This method is a shortcut to the {@link BeanCopier#copyProperties(Object, Object, Option[])}.
      *
      * @param src     the given source object
      * @param dst     the given destination object
      * @param options the copy options
-     * @throws ObjectConvertException if an error occurs during copying properties
-     * @see ObjectCopier
+     * @throws BeanCopyException if an error occurs during copying properties
+     * @see BeanCopier
      */
     public static void copyProperties(
         @Nonnull Object src, @Nonnull Object dst, @Nonnull Option<?, ?> @Nonnull ... options
-    ) throws ObjectConvertException {
-        ObjectCopier.defaultCopier().copyProperties(src, dst, options);
+    ) throws BeanCopyException {
+        ConvertOption.getBeanCopier(options).copyProperties(src, dst, options);
     }
 
     /**
@@ -703,41 +705,15 @@ public final class Fj {
      * operation uses the options merged from the default and copy options, where copy options override defaults for the
      * same key.
      * <p>
-     * This method is a shortcut to the {@link ObjectCopier#copyProperties(Object, Object, ObjectConverter, Option[])}.
-     *
-     * @param src       the given source object
-     * @param dst       the given destination object
-     * @param converter the converter for converting values of the properties if needed
-     * @param options   the copy options
-     * @throws ObjectConvertException if an error occurs during copying properties
-     * @see ObjectCopier
-     */
-    public static void copyProperties(
-        @Nonnull Object src,
-        @Nonnull Object dst,
-        @Nonnull ObjectConverter converter,
-        @Nonnull Option<?, ?> @Nonnull ... options
-    ) throws ObjectConvertException {
-        ObjectCopier.defaultCopier().copyProperties(src, dst, converter, options);
-    }
-
-    /**
-     * Copy properties from the given source object to the given destination object. The object can be a {@link Map} or
-     * a non-map object which can be introspected to {@link BeanType}.
-     * <p>
-     * The copy options parameter can be empty, in which case the default options will be used. Otherwise, the copy
-     * operation uses the options merged from the default and copy options, where copy options override defaults for the
-     * same key.
-     * <p>
-     * This method is a shortcut to the {@link ObjectCopier#copyProperties(Object, Type, Object, Type, Option[])}.
+     * This method is a shortcut to the {@link BeanCopier#copyProperties(Object, Type, Object, Type, Option[])}.
      *
      * @param src     the given source object
      * @param srcType specifies the type of the given source object
      * @param dst     the given destination object
      * @param dstType specifies the type of the given destination object
      * @param options the copy options
-     * @throws ObjectConvertException if an error occurs during copying properties
-     * @see ObjectCopier
+     * @throws BeanCopyException if an error occurs during copying properties
+     * @see BeanCopier
      */
     public static void copyProperties(
         @Nonnull Object src,
@@ -745,50 +721,12 @@ public final class Fj {
         @Nonnull Object dst,
         @Nonnull Type dstType,
         @Nonnull Option<?, ?> @Nonnull ... options
-    ) throws ObjectConvertException {
-        ObjectCopier.defaultCopier().copyProperties(
+    ) throws BeanCopyException {
+        ConvertOption.getBeanCopier(options).copyProperties(
             src,
             srcType,
             dst,
             dstType,
-            options
-        );
-    }
-
-    /**
-     * Copy properties from the given source object to the given destination object. The object can be a {@link Map} or
-     * a non-map object which can be introspected to {@link BeanType}.
-     * <p>
-     * The copy options parameter can be empty, in which case the default options will be used. Otherwise, the copy
-     * operation uses the options merged from the default and copy options, where copy options override defaults for the
-     * same key.
-     * <p>
-     * This method is a shortcut to the
-     * {@link ObjectCopier#copyProperties(Object, Type, Object, Type, ObjectConverter, Option[])}.
-     *
-     * @param src       the given source object
-     * @param srcType   specifies the type of the given source object
-     * @param dst       the given destination object
-     * @param dstType   specifies the type of the given destination object
-     * @param converter the converter for converting values of the properties if needed
-     * @param options   the copy options
-     * @throws ObjectConvertException if an error occurs during copying properties
-     * @see ObjectCopier
-     */
-    public static void copyProperties(
-        @Nonnull Object src,
-        @Nonnull Type srcType,
-        @Nonnull Object dst,
-        @Nonnull Type dstType,
-        @Nonnull ObjectConverter converter,
-        @Nonnull Option<?, ?> @Nonnull ... options
-    ) throws ObjectConvertException {
-        ObjectCopier.defaultCopier().copyProperties(
-            src,
-            srcType,
-            dst,
-            dstType,
-            converter,
             options
         );
     }

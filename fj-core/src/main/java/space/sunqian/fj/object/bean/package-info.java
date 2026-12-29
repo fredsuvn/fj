@@ -12,11 +12,15 @@
  * priority order.
  * <p>
  * {@link BeanIntrospector} processor implementations are in the processors subpackage.
+ * <p>
+ * {@link BeanCopier} copies properties between beans and maps using an {@link ObjectConverter}, and
+ * {@link BeanCopyException} reports copy failures.
  *
  * @author sunqian
  */
 package space.sunqian.fj.object.bean;
 
+import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.reflect.AnnotationEntry;
 
 import java.lang.reflect.AnnotatedElement;

@@ -1,6 +1,7 @@
 package space.sunqian.fj.object.convert;
 
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.chars.CharsKit;
@@ -8,11 +9,13 @@ import space.sunqian.fj.base.date.DateFormatter;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.base.lang.OptionKit;
 import space.sunqian.fj.base.number.NumberFormatter;
-import space.sunqian.fj.base.string.NameMapper;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.CharIO;
+import space.sunqian.fj.object.bean.BeanCopier;
 import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.object.builder.BuilderProvider;
 
 import java.nio.charset.Charset;
@@ -70,14 +73,29 @@ public enum ConvertOption {
     BUILDER_PROVIDER,
 
     /**
-     * Key of {@link #objectCopier(ObjectCopier)}.
+     * Key of {@link #beanCopier(BeanCopier)}.
      */
-    OBJECT_COPIER,
+    BEAN_COPIER,
 
     /**
-     * Key of {@link #nameMapper(NameMapper)}.
+     * Key of {@link #sourceBeanType(BeanType)}.
      */
-    NAME_MAPPER,
+    SOURCE_BEAN_TYPE,
+
+    /**
+     * Key of {@link #targetBeanType(BeanType)}.
+     */
+    TARGET_BEAN_TYPE,
+
+    /**
+     * Key of {@link #sourcePropertyType(PropertyType)}.
+     */
+    SOURCE_PROPERTY_TYPE,
+
+    /**
+     * Key of {@link #targetPropertyType(PropertyType)}.
+     */
+    TARGET_PROPERTY_TYPE,
 
     /**
      * Key of {@link #ignoreProperties(Object...)}.
@@ -263,63 +281,120 @@ public enum ConvertOption {
     }
 
     /**
-     * Returns an option to specify the {@link ObjectCopier}.
+     * Returns an option to specify the {@link BeanCopier}.
      * <p>
-     * By default, the {@link ObjectCopier#defaultCopier()} is used.
+     * By default, the {@link BeanCopier#defaultCopier()} is used.
      *
-     * @param objectCopier the {@link ObjectCopier} to be specified
-     * @return an option to specify the {@link ObjectCopier}
+     * @param beanCopier the {@link BeanCopier} to be specified
+     * @return an option to specify the {@link BeanCopier}
      */
-    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull ObjectCopier> objectCopier(
-        @Nonnull ObjectCopier objectCopier
+    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull BeanCopier> beanCopier(
+        @Nonnull BeanCopier beanCopier
     ) {
-        return Option.of(OBJECT_COPIER, objectCopier);
+        return Option.of(BEAN_COPIER, beanCopier);
     }
 
     /**
-     * Returns the specified {@link ObjectCopier} from the given options, or {@link ObjectCopier#defaultCopier()} if the
-     * given options does not contain a {@link ConvertOption#OBJECT_COPIER}.
+     * Returns the specified {@link BeanCopier} from the given options, or {@link BeanCopier#defaultCopier()} if the
+     * given options does not contain a {@link ConvertOption#BEAN_COPIER}.
      *
      * @param options the given options
-     * @return the specified {@link ObjectCopier} from the given options, or {@link ObjectCopier#defaultCopier()} if the
-     * given options does not contain a {@link ConvertOption#OBJECT_COPIER}
+     * @return the specified {@link BeanCopier} from the given options, or {@link BeanCopier#defaultCopier()} if the
+     * given options does not contain a {@link ConvertOption#BEAN_COPIER}
      */
-    public static @Nonnull ObjectCopier getObjectCopier(@Nonnull Option<?, ?> @Nonnull ... options) {
+    public static @Nonnull BeanCopier getBeanCopier(@Nonnull Option<?, ?> @Nonnull ... options) {
         return Fj.nonnull(
-            OptionKit.findValue(ConvertOption.OBJECT_COPIER, options),
-            ObjectCopier.defaultCopier()
+            OptionKit.findValue(ConvertOption.BEAN_COPIER, options),
+            BeanCopier.defaultCopier()
         );
     }
 
     /**
-     * Returns an option to specify the {@link NameMapper}.
-     * <p>
-     * Note that this configuration is only valid for the {@link String} type names (or keys of map), mainly for the
-     * property names (both source and target), and executed before the configured {@link ObjectCopier.Handler} (if any,
-     * and it means the property name received by the property mapper will be mapped by the name mapper first). For the
-     * property names whose type is not {@link String}, such as non-{@link String} keys of a {@link Map}, this
-     * configuration will not take effect.
-     * <p>
-     * By default, this option is disabled.
+     * Returns an option to specify the source {@link BeanType}.
      *
-     * @param nameMapper the {@link NameMapper} to be specified
-     * @return an option to specify the {@link NameMapper}
+     * @param beanType the source {@link BeanType}
+     * @return an option to specify the source {@link BeanType}
      */
-    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull NameMapper> nameMapper(
-        @Nonnull NameMapper nameMapper
+    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull BeanType> sourceBeanType(
+        @Nonnull BeanType beanType
     ) {
-        return Option.of(NAME_MAPPER, nameMapper);
+        return Option.of(SOURCE_BEAN_TYPE, beanType);
     }
 
     /**
-     * Returns the {@link NameMapper} specified by the options. The related option {@link #nameMapper(NameMapper)}.
+     * Returns the specified source {@link BeanType} from the given options, or {@code null} if not present.
      *
-     * @param options the options to check
-     * @return the {@link NameMapper} specified by the options, or {@link NameMapper#keep()} if not specified
+     * @param options the given options
+     * @return the specified source {@link BeanType} from the given options, or {@code null} if not present
      */
-    public static @Nonnull NameMapper getNameMapper(@Nonnull Option<?, ?> @Nonnull [] options) {
-        NameMapper mapper = OptionKit.findValue(ConvertOption.NAME_MAPPER, options);
-        return mapper != null ? mapper : NameMapper.keep();
+    public static @Nullable BeanType getSourceBeanType(@Nonnull Option<?, ?> @Nonnull ... options) {
+        return OptionKit.findValue(ConvertOption.SOURCE_BEAN_TYPE, options);
+    }
+
+    /**
+     * Returns an option to specify the target {@link BeanType}.
+     *
+     * @param beanType the target {@link BeanType}
+     * @return an option to specify the target {@link BeanType}
+     */
+    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull BeanType> targetBeanType(
+        @Nonnull BeanType beanType
+    ) {
+        return Option.of(TARGET_BEAN_TYPE, beanType);
+    }
+
+    /**
+     * Returns the specified target {@link BeanType} from the given options, or {@code null} if not present.
+     *
+     * @param options the given options
+     * @return the specified target {@link BeanType} from the given options, or {@code null} if not present
+     */
+    public static @Nullable BeanType getTargetBeanType(@Nonnull Option<?, ?> @Nonnull ... options) {
+        return OptionKit.findValue(ConvertOption.TARGET_BEAN_TYPE, options);
+    }
+
+    /**
+     * Returns an option to specify the source {@link PropertyType}.
+     *
+     * @param propertyType the source {@link PropertyType}
+     * @return an option to specify the source {@link PropertyType}
+     */
+    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull PropertyType> sourcePropertyType(
+        @Nonnull PropertyType propertyType
+    ) {
+        return Option.of(SOURCE_PROPERTY_TYPE, propertyType);
+    }
+
+    /**
+     * Returns the specified source {@link PropertyType} from the given options, or {@code null} if not present.
+     *
+     * @param options the given options
+     * @return the specified source {@link PropertyType} from the given options, or {@code null} if not present
+     */
+    public static @Nullable PropertyType getSourcePropertyType(@Nonnull Option<?, ?> @Nonnull ... options) {
+        return OptionKit.findValue(ConvertOption.SOURCE_PROPERTY_TYPE, options);
+    }
+
+    /**
+     * Returns an option to specify the target {@link PropertyType}.
+     *
+     * @param propertyType the target {@link PropertyType}
+     * @return an option to specify the target {@link PropertyType}
+     */
+    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull PropertyType> targetPropertyType(
+        @Nonnull PropertyType propertyType
+    ) {
+        return Option.of(TARGET_PROPERTY_TYPE, propertyType);
+    }
+
+    /**
+     * Returns the specified target {@link PropertyType} from the given options, or {@code null} if not present.
+     *
+     * @param options the given options
+     * @return the specified target {@link PropertyType} from the given options, or {@code null} if not present
+     */
+    public static @Nullable PropertyType getTargetPropertyType(@Nonnull Option<?, ?> @Nonnull ... options) {
+        return OptionKit.findValue(ConvertOption.TARGET_PROPERTY_TYPE, options);
     }
 
     /**
