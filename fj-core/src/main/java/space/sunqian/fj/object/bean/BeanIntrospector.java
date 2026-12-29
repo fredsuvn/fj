@@ -1,198 +1,102 @@
 package space.sunqian.fj.object.bean;
 
-import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
+import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.cache.CacheFunction;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.collect.ArrayKit;
-import space.sunqian.fj.object.bean.processors.AbstractBeanProcessor;
-import space.sunqian.fj.object.bean.processors.CommonBeanProcessor;
-import space.sunqian.fj.reflect.AnnotationEntry;
+import space.sunqian.fj.object.bean.introspectors.CommonBeanIntrospector;
 
 import java.lang.reflect.Type;
-import java.util.List;
-import java.util.Map;
 
 /**
  * This interface is used to introspect a {@link Type} into a {@link BeanType}.
  * <p>
- * It uses a list of {@link Processor}s to execute the introspection operations in order, where each {@link Processor}
- * possesses its own specific introspection logic. A processor can return {@code false} to stop subsequent processors.
- * The default {@link BeanIntrospector} uses the processors listed in {@link #defaultIntrospector()}, ending with
- * {@link CommonBeanProcessor#getInstance()}.
+ * Each introspector is responsible for the types it supports. The {@link #introspect(Type)} method returns {@code null}
+ * if this introspector does not support the given type, and returns the introspected {@link BeanType} if it supports
+ * the type. An introspector that supports a type must build the complete {@link BeanType}, including its properties,
+ * annotations and optional {@link BeanBuilder} creation strategy.
  * <p>
- * There is a skeletal {@link Processor} implementation: {@link AbstractBeanProcessor}.
+ * The default {@link BeanIntrospector} is a cached composite introspector. Its internal chain contains a protobuf
+ * introspector if protobuf is available, a record introspector if the current JVM supports record classes, and
+ * {@link CommonBeanIntrospector#getInstance()} as the last fallback. A composite introspector tries its child
+ * introspectors in order and returns the first non-{@code null} result.
  * <p>
- * The processors and cache function supplied to an introspector must be safe for concurrent use.
+ * The child introspectors and cache function supplied to an introspector must be safe for concurrent use.
  *
  * @author sunqian
+ * @see BeanType
+ * @see BeanTypeBuilder
  */
 @ThreadSafe
 public interface BeanIntrospector {
 
     /**
-     * Returns the default {@link BeanIntrospector}. Here are the processors in the default {@link BeanIntrospector}:
-     * <ul>
-     *     <li>
-     *         a {@code ProtobufMetaProcessor}, if a protobuf message class is available;
-     *     </li>
-     *     <li>
-     *         a {@code CommonRecordProcessor}, if the current JVM version supports {@code record} classes
-     *         ({@code >= 16});
-     *     </li>
-     *     <li>{@link CommonBeanProcessor#getInstance()};</li>
-     * </ul>
+     * Returns the default {@link BeanIntrospector}.
      * <p>
-     * Note the default {@link BeanIntrospector} is a singleton, and will cache the returned {@link BeanType}
-     * instances by a {@link SimpleCache} registered in {@link Fj#registerGlobalCache(SimpleCache)}.
+     * Note the default {@link BeanIntrospector} is a singleton, and will cache the returned {@link BeanType} instances
+     * by a {@link SimpleCache} registered in {@link Fj#registerGlobalCache(SimpleCache)}.
      *
      * @return the default {@link BeanIntrospector}
-     * @see CommonBeanProcessor
      */
     static @Nonnull BeanIntrospector defaultIntrospector() {
         return BeanTypeBack.defaultIntrospector();
     }
 
     /**
-     * Creates and returns a new {@link BeanIntrospector} with given cache function and processors.
+     * Creates and returns a new composite {@link BeanIntrospector} with the given child introspectors.
      *
-     * @param cacheFunction the cache function to cache the generated {@link BeanType} instances
-     * @param processors    the given processors
-     * @return a new {@link BeanIntrospector} with the given cache function and processors
+     * @param introspectors the given child introspectors
+     * @return a new composite {@link BeanIntrospector} with the given child introspectors
      */
-    static @Nonnull BeanIntrospector newIntrospector(
-        @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cacheFunction,
-        @Nonnull Processor @Nonnull ... processors
-    ) {
-        return newIntrospector(cacheFunction, ArrayKit.list(processors));
+    static @Nonnull BeanIntrospector composite(@Nonnull BeanIntrospector @Nonnull ... introspectors) {
+        return BeanTypeBack.composite(ArrayKit.list(introspectors));
     }
 
     /**
-     * Creates and returns a new {@link BeanIntrospector} with given cache function and processors.
+     * Creates and returns a new {@link BeanIntrospector} that caches the results returned by the given introspector
+     * using the given cache function.
      *
-     * @param cacheFunction the cache function to cache the generated {@link BeanType} instances
-     * @param processors    the given processors
-     * @return a new {@link BeanIntrospector} with the given cache function and processors
+     * @param cacheFunction the cache function
+     * @param introspector  the introspector whose results are cached
+     * @return a new {@link BeanIntrospector} that caches the results returned by the given introspector
      */
-    static @Nonnull BeanIntrospector newIntrospector(
-        @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cacheFunction,
-        @Nonnull List<@Nonnull Processor> processors
+    static @Nonnull BeanIntrospector caching(
+        @Nonnull CacheFunction<@Nonnull Type, @Nullable BeanType> cacheFunction,
+        @Nonnull BeanIntrospector introspector
     ) {
-        return BeanTypeBack.newIntrospector(cacheFunction, processors);
+        return BeanTypeBack.caching(cacheFunction, introspector);
     }
 
     /**
-     * Introspects the given type and returns the introspected {@link BeanType}.
+     * Creates and returns a new cached composite {@link BeanIntrospector} with the given cache function and child
+     * introspectors.
+     *
+     * @param cacheFunction the cache function
+     * @param introspectors the given child introspectors
+     * @return a new cached composite {@link BeanIntrospector} with the given cache function and child introspectors
+     */
+    static @Nonnull BeanIntrospector newIntrospector(
+        @Nonnull CacheFunction<@Nonnull Type, @Nullable BeanType> cacheFunction,
+        @Nonnull BeanIntrospector @Nonnull ... introspectors
+    ) {
+        return BeanTypeBack.caching(cacheFunction, BeanTypeBack.composite(ArrayKit.list(introspectors)));
+    }
+
+    /**
+     * Introspects the given type and returns the {@link BeanType}, or returns {@code null} if this introspector does
+     * not support the given type.
+     * <p>
+     * Returning {@code null} means this introspector declines the type so that a composite introspector can try the
+     * next one. If this introspector supports the type but fails during introspection, it throws
+     * {@link BeanException}; a composite introspector does not catch this exception.
      *
      * @param type the given type
-     * @return the introspected {@link BeanType}
-     * @throws BeanException if any problem occurs
-     * @implNote The default implementation of this method invokes
-     * {@link Processor#process(BeanIntrospector.Context)} in the order of {@link #processors()} until one of the
-     * processors returns {@code false}. The code is similar to:
-     * <pre>{@code
-     * for (Processor processor : processors()) {
-     *     if (!processor.process(context)) {
-     *         break;
-     *     }
-     * }
-     * }</pre>
+     * @return the introspected {@link BeanType}, or {@code null} if this introspector does not support the type
+     * @throws BeanException if introspection fails
      */
-    default @Nonnull BeanType introspect(@Nonnull Type type) throws BeanException {
-        try {
-            BeanTypeBack.MetaBuilder builder = new BeanTypeBack.MetaBuilder(type);
-            for (Processor processor : processors()) {
-                if (!processor.process(builder)) {
-                    break;
-                }
-            }
-            return builder.build(this);
-        } catch (Exception e) {
-            throw new BeanException(type, e);
-        }
-    }
-
-    /**
-     * Returns an immutable list of all processors of this {@link BeanIntrospector}.
-     *
-     * @return an immutable list of all processors of this {@link BeanIntrospector}
-     */
-    @Nonnull
-    @Immutable
-    List<@Nonnull Processor> processors();
-
-    /**
-     * Returns this {@link BeanIntrospector} as a {@link Processor}.
-     *
-     * @return this {@link BeanIntrospector} as a {@link Processor}
-     */
-    @Nonnull
-    Processor asProcessor();
-
-    /**
-     * A processor of {@link BeanIntrospector} that provides one part of the introspecting logic.
-     *
-     * @author sunqian
-     */
-    @ThreadSafe
-    interface Processor {
-
-        /**
-         * Processes the given type using its specific introspection logic and writes the resulting metadata into the
-         * given context.
-         * <p>
-         * The given {@link Context} instance provides the type via {@link Context#objectType()}. The properties and
-         * annotation entries should be stored in {@link Context#propertyTypeInfoMap()} and
-         * {@link Context#annotations()}. Subsequent processors can read the property info and annotation entries placed
-         * by the previous processor and then replace or reprocess them.
-         * <p>
-         * Returns {@code false} to prevent subsequent processors from processing further, or {@code true} to continue
-         * processing.
-         *
-         * @param context the context for processing
-         * @return whether to continue processing further
-         * @throws Exception for any error during processing
-         */
-        boolean process(@Nonnull Context context) throws Exception;
-    }
-
-    /**
-     * Context for introspecting the specified type.
-     *
-     * @author sunqian
-     */
-    interface Context {
-
-        /**
-         * Returns the type of the object to be introspected.
-         *
-         * @return the type of the object to be introspected
-         */
-        @Nonnull
-        Type objectType();
-
-        /**
-         * Returns a mutable map for storing and reading property information.
-         * <p>
-         * Throughout the whole introspection process, the map stores and shares property information for all
-         * processors. Each processor can add, remove, or reprocess that info.
-         *
-         * @return a mutable map for storing and reading property information
-         */
-        @Nonnull
-        Map<@Nonnull String, @Nonnull PropertyTypeInfo> propertyTypeInfoMap();
-
-        /**
-         * Returns a mutable list for storing and reading type annotation entries.
-         * <p>
-         * Throughout the whole introspection process, the list stores and shares type annotation entries for all
-         * processors. Each processor can add, remove, or reprocess those entries.
-         *
-         * @return a mutable list for storing and reading type annotation entries
-         */
-        @Nonnull
-        List<@Nonnull AnnotationEntry<?>> annotations();
-    }
+    @Nullable
+    BeanType introspect(@Nonnull Type type) throws BeanException;
 }

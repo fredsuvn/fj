@@ -11,8 +11,12 @@ import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.exception.UnsupportedEnvException;
 import space.sunqian.fj.base.string.StringKit;
 import space.sunqian.fj.invoke.Invocable;
+import space.sunqian.fj.object.bean.BeanBuilder;
+import space.sunqian.fj.object.bean.BeanException;
 import space.sunqian.fj.object.bean.BeanIntrospector;
-import space.sunqian.fj.object.bean.PropertyType;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.BeanTypeBuilder;
+import space.sunqian.fj.object.bean.BuilderException;
 import space.sunqian.fj.object.bean.PropertyTypeInfo;
 import space.sunqian.fj.reflect.TypeKit;
 import space.sunqian.fj.reflect.TypeRef;
@@ -22,29 +26,30 @@ import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 /**
- * {@link BeanIntrospector.Processor} implementation for
+ * {@link BeanIntrospector} implementation for
  * <a href="https://github.com/protocolbuffers/protobuf">Protocol Buffers</a>, which can be used as follows:
  * <pre>{@code
- * BeanIntrospector introspector = ...;
- * BeanIntrospector protoIntrospector = BeanIntrospector.newIntrospector(
- *     cache,
- *     ProtobufMetaProcessor.getInstance(),
- *     introspector.asProcessor()
+ * BeanIntrospector baseIntrospector = ...;
+ * BeanIntrospector protoIntrospector = BeanIntrospector.composite(
+ *     ProtobufIntrospector.getInstance(),
+ *     baseIntrospector
  * );
  * }</pre>
  * To use this class, the {@code com.google.protobuf} package must be available in the runtime environment. In this
- * environment, the {@link BeanIntrospector#defaultIntrospector()} will automatically load this processor.
+ * environment, the {@link BeanIntrospector#defaultIntrospector()} will automatically load this introspector.
  * <p>
  * Note:
  * <ul>
  *     <li>
  *         When {@link ProtocolStringList} is used as a property type, it will be mapped to {@code List<String>}, but
- *         the type of the instance returned by {@link PropertyType#getValue(Object)} is still
+ *         the type of the instance returned by {@code PropertyType#getValue(Object)} is still
  *         {@link ProtocolStringList};
  *     </li>
  *     <li>
@@ -56,16 +61,16 @@ import java.util.Objects;
  * @author sunqian
  */
 @ThreadSafe
-public class ProtobufMetaProcessor implements BeanIntrospector.Processor {
+public class ProtobufIntrospector implements BeanIntrospector {
 
-    private static final @Nonnull ProtobufMetaProcessor INST = new ProtobufMetaProcessor();
+    private static final @Nonnull ProtobufIntrospector INST = new ProtobufIntrospector();
 
     /**
-     * Returns the same instance of this processor.
+     * Returns the same instance of this introspector.
      *
-     * @return the same instance of this processor
+     * @return the same instance of this introspector
      */
-    public static @Nonnull ProtobufMetaProcessor getInstance() {
+    public static @Nonnull ProtobufIntrospector getInstance() {
         return INST;
     }
 
@@ -74,41 +79,73 @@ public class ProtobufMetaProcessor implements BeanIntrospector.Processor {
     }
 
     /**
-     * Constructs a new processor instance. This constructor will check whether the protobuf package is available in the
-     * current environment.
+     * Constructs a new introspector instance. This constructor will check whether the protobuf package is available in
+     * the current environment.
      *
      * @throws UnsupportedEnvException if the protobuf package is not available in the current environment.
      */
-    public ProtobufMetaProcessor() throws UnsupportedEnvException {
+    public ProtobufIntrospector() throws UnsupportedEnvException {
         Fj.uncheck(() -> Class.forName("com.google.protobuf.Message"), UnsupportedEnvException::new);
     }
 
     @Override
-    public boolean process(@Nonnull BeanIntrospector.Context context) throws Exception {
-        Class<?> rawType = TypeKit.getRawClass(context.objectType());
+    public @Nullable BeanType introspect(@Nonnull Type type) throws BeanException {
+        Class<?> rawType = TypeKit.getRawClass(type);
         if (rawType == null) {
-            return true;
+            return null;
         }
-        // Check whether it is a protobuf object
-        boolean isProtobuf = false;
-        boolean isBuilder = false;
-        if (Message.class.isAssignableFrom(rawType)) {
-            isProtobuf = true;
+        boolean isBuilder = Message.Builder.class.isAssignableFrom(rawType);
+        boolean isMessage = Message.class.isAssignableFrom(rawType);
+        if (!isBuilder && !isMessage) {
+            return null;
         }
-        if (Message.Builder.class.isAssignableFrom(rawType)) {
-            isProtobuf = true;
-            isBuilder = true;
-        }
-        if (!isProtobuf) {
-            return true;
-        }
+        return Fj.uncheck(
+            () -> introspect0(type, rawType, isBuilder, isMessage),
+            BeanException::new
+        );
+    }
+
+    private @Nonnull BeanType introspect0(
+        @Nonnull Type type,
+        @Nonnull Class<?> rawType,
+        boolean isBuilder,
+        boolean isMessage
+    ) throws Exception {
         Method getDescriptorMethod = rawType.getMethod("getDescriptor");
         Descriptors.Descriptor descriptor = (Descriptors.Descriptor) getDescriptorMethod.invoke(null);
+        BeanTypeBuilder typeBuilder = BeanTypeBuilder.of(type);
+        Map<String, Invocable> setters = new LinkedHashMap<>();
         for (Descriptors.FieldDescriptor field : descriptor.getFields()) {
-            PropertyTypeInfo propertyTypeInfo = buildProperty(field, rawType, isBuilder);
-            context.propertyTypeInfoMap().put(propertyTypeInfo.name(), propertyTypeInfo);
+            PropertyTypeInfo propertyInfo = buildProperty(field, rawType, isBuilder);
+            typeBuilder.property(propertyInfo);
+            if (propertyInfo.setter() != null) {
+                setters.put(propertyInfo.name(), propertyInfo.setter());
+            }
         }
-        return false;
+        if (isBuilder) {
+            Method buildMethod = rawType.getMethod("build");
+            Class<?> messageType = buildMethod.getReturnType();
+            Invocable newBuilderInvoker = Invocable.of(messageType.getMethod("newBuilder"));
+            Map<String, Invocable> immutableSetters = Collections.unmodifiableMap(setters);
+            typeBuilder.builder(
+                () -> new ProtobufBeanBuilder(newBuilderInvoker, immutableSetters, null)
+            );
+        } else {
+            Method newBuilderMethod = rawType.getMethod("newBuilder");
+            Class<?> builderType = newBuilderMethod.getReturnType();
+            Invocable newBuilderInvoker = Invocable.of(newBuilderMethod);
+            Invocable buildInvoker = Invocable.of(builderType.getMethod("build"));
+            Map<String, Invocable> builderSetters = new LinkedHashMap<>();
+            for (Descriptors.FieldDescriptor field : descriptor.getFields()) {
+                PropertyTypeInfo builderInfo = buildProperty(field, builderType, true);
+                builderSetters.put(builderInfo.name(), Fj.asNonnull(builderInfo.setter()));
+            }
+            Map<String, Invocable> immutableBuilderSetters = Collections.unmodifiableMap(builderSetters);
+            typeBuilder.builder(
+                () -> new ProtobufBeanBuilder(newBuilderInvoker, immutableBuilderSetters, buildInvoker)
+            );
+        }
+        return typeBuilder.build(this);
     }
 
     private @Nonnull PropertyTypeInfo buildProperty(
@@ -208,11 +245,11 @@ public class ProtobufMetaProcessor implements BeanIntrospector.Processor {
     private static final class ListSetter implements Invocable {
 
         private final @Nonnull MethodHandle clearHandle;
-        private final @Nonnull MethodHandle addAllMethod;
+        private final @Nonnull MethodHandle addAllHandle;
 
         private ListSetter(@Nonnull Method clearMethod, @Nonnull Method addAllMethod) throws Exception {
             this.clearHandle = MethodHandles.lookup().unreflect(clearMethod);
-            this.addAllMethod = MethodHandles.lookup().unreflect(addAllMethod);
+            this.addAllHandle = MethodHandles.lookup().unreflect(addAllMethod);
         }
 
         @Override
@@ -220,8 +257,53 @@ public class ProtobufMetaProcessor implements BeanIntrospector.Processor {
             @Nullable Object inst, @Nullable Object @Nonnull ... args
         ) throws Throwable {
             clearHandle.invoke(inst);
-            addAllMethod.invoke(inst, args[0]);
+            addAllHandle.invoke(inst, args[0]);
             return null;
+        }
+    }
+
+    private static final class ProtobufBeanBuilder implements BeanBuilder {
+
+        private final @Nonnull Object builder;
+        private final @Nonnull Map<@Nonnull String, @Nonnull Invocable> setters;
+        private final @Nullable Invocable buildInvoker;
+
+        private ProtobufBeanBuilder(
+            @Nonnull Invocable newBuilderInvoker,
+            @Nonnull Map<@Nonnull String, @Nonnull Invocable> setters,
+            @Nullable Invocable buildInvoker
+        ) {
+            this.builder = Fj.uncheck(
+                () -> newBuilderInvoker.invoke(null),
+                BuilderException::new
+            );
+            this.setters = setters;
+            this.buildInvoker = buildInvoker;
+        }
+
+        @Override
+        public boolean isWritable(@Nonnull String propertyName) {
+            return setters.containsKey(propertyName);
+        }
+
+        @Override
+        public void set(@Nonnull String propertyName, @Nullable Object value) throws BuilderException {
+            Invocable setter = setters.get(propertyName);
+            if (setter == null) {
+                throw new BuilderException("The property is not writable: " + propertyName + ".");
+            }
+            Fj.uncheck(() -> {
+                setter.invoke(builder, value);
+                return null;
+            }, BuilderException::new);
+        }
+
+        @Override
+        public @Nonnull Object build() throws BuilderException {
+            if (buildInvoker == null) {
+                return builder;
+            }
+            return Fj.uncheck(() -> buildInvoker.invoke(builder), BuilderException::new);
         }
     }
 

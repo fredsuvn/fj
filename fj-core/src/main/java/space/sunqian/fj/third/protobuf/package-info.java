@@ -8,9 +8,8 @@
  * </ul>
  * Types:
  * <ul>
- *     <li>{@link ProtobufMetaProcessor}</li>
+ *     <li>{@link ProtobufIntrospector}</li>
  *     <li>{@link ProtobufConverter}</li>
- *     <li>{@link ProtobufBuilderProvider}</li>
  * </ul>
  */
 package space.sunqian.fj.third.protobuf;

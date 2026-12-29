@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.bean.processors;
+package space.sunqian.fj.object.bean.introspectors;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
@@ -8,40 +8,41 @@ import space.sunqian.fj.object.bean.BeanIntrospector;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.Type;
 import java.util.Objects;
 
 /**
- * This is a common implementation of {@link BeanIntrospector.Processor} which basically follows the <a
+ * This is a common implementation of {@link BeanIntrospector} which basically follows the <a
  * href="https://www.oracle.com/java/technologies/javase/javabeans-spec.html">JavaBeans</a> style, inheriting from
- * {@link AbstractBeanProcessor} and overriding the
- * {@link AbstractBeanProcessor#introspectAccessor(Method, BeanIntrospector.Context)} method.
+ * {@link AbstractBeanIntrospector} and overriding the
+ * {@link AbstractBeanIntrospector#introspectAccessor(Method, Type)} method.
  * <p>
  * This implementation resolves {@code getXxx} or {@code isXxx} methods as getters, and {@code setXxx} methods as
- * setters, according to lower camel case naming conventions. Static methods are ignored. It is the default processor of
- * {@link BeanIntrospector}.
+ * setters, according to lower camel case naming conventions. Static methods are ignored. It is the last fallback of
+ * {@link BeanIntrospector#defaultIntrospector()}.
  * <p>
- * The {@link #getInstance()} method returns the same instance of this processor.
+ * The {@link #getInstance()} method returns the same instance of this introspector.
  *
  * @author sunqian
  */
 @ThreadSafe
-public class CommonBeanProcessor extends AbstractBeanProcessor {
+public class CommonBeanIntrospector extends AbstractBeanIntrospector {
 
-    private static final @Nonnull CommonBeanProcessor INST = new CommonBeanProcessor();
+    private static final @Nonnull CommonBeanIntrospector INST = new CommonBeanIntrospector();
 
     /**
-     * Returns the same instance of this processor.
+     * Returns the same instance of this introspector.
      *
-     * @return the same instance of this processor
+     * @return the same instance of this introspector
      */
-    public static @Nonnull CommonBeanProcessor getInstance() {
+    public static @Nonnull CommonBeanIntrospector getInstance() {
         return INST;
     }
 
     @Override
     protected @Nullable AccessorInfo introspectAccessor(
         @Nonnull Method method,
-        BeanIntrospector.@Nonnull Context context
+        @Nonnull Type type
     ) {
         if (Modifier.isStatic(method.getModifiers())) {
             return null;

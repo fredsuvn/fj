@@ -73,7 +73,7 @@ public class ProtobufConverter implements ObjectConverter {
             }
         } else if (targetType.equals(ProtocolStringList.class)) {
             Object ret = converter.convert(
-                src, srcType, ProtobufMetaProcessor.StringListTypeRef.SINGLETON.type(), converter, options
+                src, srcType, ProtobufIntrospector.StringListTypeRef.SINGLETON.type(), converter, options
             );
             if (ret instanceof List) {
                 List<String> list = Fj.as(ret);

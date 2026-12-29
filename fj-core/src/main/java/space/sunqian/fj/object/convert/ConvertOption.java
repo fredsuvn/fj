@@ -14,7 +14,6 @@ import space.sunqian.fj.object.bean.BeanCopier;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.PropertyType;
-import space.sunqian.fj.object.builder.BuilderProvider;
 
 import java.nio.charset.Charset;
 import java.util.Map;
@@ -64,11 +63,6 @@ public enum ConvertOption {
      * Key of {@link #beanIntrospector(BeanIntrospector)}.
      */
     BEAN_INTROSPECTOR,
-
-    /**
-     * Key of {@link #builderProvider(BuilderProvider)}.
-     */
-    BUILDER_PROVIDER,
 
     /**
      * Key of {@link #beanCopier(BeanCopier)}.
@@ -227,39 +221,6 @@ public enum ConvertOption {
         return Fj.nonnull(
             OptionKit.findValue(ConvertOption.BEAN_INTROSPECTOR, options),
             BeanIntrospector.defaultIntrospector()
-        );
-    }
-
-    /**
-     * Returns an option to specify the {@link BuilderProvider} to generate data object during the conversion.
-     * <p>
-     * By default, the {@link BuilderProvider#defaultProvider()} is used.
-     *
-     * @param builderProvider the {@link BuilderProvider} to be specified
-     * @return an option to specify the {@link BuilderProvider} to generate data object during the conversion
-     */
-    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull BuilderProvider> builderProvider(
-        @Nonnull BuilderProvider builderProvider
-    ) {
-        return Option.of(BUILDER_PROVIDER, builderProvider);
-    }
-
-    /**
-     * Returns the specified {@link BuilderProvider} from the given options, or
-     * {@link BuilderProvider#defaultProvider()} if the given options does not contain a
-     * {@link ConvertOption#BUILDER_PROVIDER}.
-     *
-     * @param options the given options
-     * @return the specified {@link BuilderProvider} from the given options, or
-     * {@link BuilderProvider#defaultProvider()} if the given options does not contain a
-     * {@link ConvertOption#BUILDER_PROVIDER}
-     */
-    public static @Nonnull BuilderProvider getBuilderProvider(
-        @Nonnull Option<?, ?> @Nonnull ... options
-    ) {
-        return Fj.nonnull(
-            OptionKit.findValue(ConvertOption.BUILDER_PROVIDER, options),
-            BuilderProvider.defaultProvider()
         );
     }
 

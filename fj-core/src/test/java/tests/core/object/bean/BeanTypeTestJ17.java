@@ -12,8 +12,12 @@ import space.sunqian.fj.Fj;
 import space.sunqian.fj.object.bean.BeanException;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.MapType;
+import space.sunqian.fj.object.bean.BeanBuilder;
+import space.sunqian.fj.object.bean.BuilderException;
 import space.sunqian.fj.object.bean.PropertyType;
-import space.sunqian.fj.object.bean.processors.CommonRecordProcessor;
+import space.sunqian.fj.object.bean.introspectors.CommonRecordIntrospector;
+import space.sunqian.fj.object.convert.ObjectConverter;
+import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.reflect.TypeRef;
 
@@ -39,9 +43,59 @@ public class BeanTypeTestJ17 {
     private static final BeanType RECORD_BEAN_TYPE = BeanType.of(new TypeRef<InfoRecord<Integer>>() {}.type());
 
     @Test
-    public void testCommonRecordProcessorInstance() {
-        CommonRecordProcessor processor = CommonRecordProcessor.getInstance();
-        assertSame(processor, CommonRecordProcessor.getInstance());
+    public void testCommonRecordIntrospectorInstance() {
+        CommonRecordIntrospector introspector = CommonRecordIntrospector.getInstance();
+        assertSame(introspector, CommonRecordIntrospector.getInstance());
+        assertNull(introspector.introspect(InfoRecord.class.getTypeParameters()[0]));
+        assertNull(introspector.introspect(InfoObject.class));
+    }
+
+    @Test
+    public void testRecordBuilder() {
+        BeanBuilder builder = RECORD_BEAN_TYPE.newBuilder();
+        assertNotNull(builder);
+        assertTrue(builder.isWritable("name"));
+        assertTrue(builder.isWritable("age"));
+        assertTrue(builder.isWritable("friends"));
+        assertTrue(builder.isWritable("t"));
+        assertFalse(builder.isWritable("missing"));
+        builder.set("name", "hello");
+        builder.set("age", 18);
+        builder.set("friends", List.of("friend1", "friend2"));
+        builder.set("t", 6);
+        assertEquals(INFO_RECORD, builder.build());
+        assertThrows(BuilderException.class, () -> builder.set("missing", "value"));
+
+        BeanBuilder defaultBuilder = RECORD_BEAN_TYPE.newBuilder();
+        assertNotNull(defaultBuilder);
+        assertEquals(new InfoRecord<>(null, 0, null, null), defaultBuilder.build());
+
+        BeanType primitiveType = BeanType.of(PrimitiveRecord.class);
+        BeanBuilder primitiveBuilder = primitiveType.newBuilder();
+        assertNotNull(primitiveBuilder);
+        assertEquals(
+            new PrimitiveRecord(false, (byte) 0, (short) 0, '\0', 0, 0L, 0F, 0D),
+            primitiveBuilder.build()
+        );
+
+        BeanBuilder failingBuilder = BeanType.of(FailingRecord.class).newBuilder();
+        assertNotNull(failingBuilder);
+        failingBuilder.set("value", -1);
+        assertThrows(BuilderException.class, failingBuilder::build);
+    }
+
+    @Test
+    public void testConvertToRecord() {
+        java.util.Map<String, Object> map = MapKit.toMap(
+            "name", "hello",
+            "age", 18,
+            "friends", List.of("friend1", "friend2"),
+            "t", 6
+        );
+        InfoRecord<Integer> record = ObjectConverter.defaultConverter().convert(
+            map, new TypeRef<InfoRecord<Integer>>() {}
+        );
+        assertEquals(INFO_RECORD, record);
     }
 
     @Test
@@ -182,6 +236,19 @@ public class BeanTypeTestJ17 {
     }
 
     public record InfoRecord<T>(String name, int age, List<String> friends, T t) {
+    }
+
+    public record PrimitiveRecord(
+        boolean bool, byte b, short s, char c, int i, long l, float f, double d
+    ) {
+    }
+
+    public record FailingRecord(int value) {
+        public FailingRecord {
+            if (value < 0) {
+                throw new IllegalArgumentException("negative");
+            }
+        }
     }
 
     @Deprecated

@@ -14,7 +14,9 @@ import java.util.List;
 
 /**
  * This interface is used to copy properties from one object to another. The source and destination can be a
- * {@link java.util.Map} or a non-map object that can be introspected to a {@link BeanType}.
+ * {@link java.util.Map} or a non-map object that can be introspected to a {@link BeanType}. The destination can also be
+ * a {@link BeanBuilder} created by {@link BeanType#newBuilder()}; in that case the destination type must be provided
+ * by the caller.
  * <p>
  * The copy operation uses the given key converter for map keys and property names, and the given value converter for
  * property values and map values. Both converters receive the copy options; copy-specific options are defined by

@@ -43,7 +43,11 @@ public interface BeanType extends ModelType {
      */
     @CachedResult
     static @Nonnull BeanType of(@Nonnull Type type) throws BeanException {
-        return BeanIntrospector.defaultIntrospector().introspect(type);
+        BeanType beanType = BeanIntrospector.defaultIntrospector().introspect(type);
+        if (beanType == null) {
+            throw new BeanException(type);
+        }
+        return beanType;
     }
 
     /**
@@ -82,6 +86,16 @@ public interface BeanType extends ModelType {
     default @Nullable PropertyType getProperty(@Nonnull String name) {
         return properties().get(name);
     }
+
+    /**
+     * Creates and returns a new {@link BeanBuilder} for building an instance of this type, or returns {@code null} if
+     * this type does not support building.
+     *
+     * @return a new {@link BeanBuilder} for building an instance of this type, or {@code null} if this type does not
+     * support building
+     */
+    @Nullable
+    BeanBuilder newBuilder();
 
     /**
      * Returns the annotation entries on the type described by this {@link BeanType}, ordered by priority.

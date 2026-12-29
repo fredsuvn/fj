@@ -9,7 +9,7 @@ import space.sunqian.fj.base.FjLoader;
 import space.sunqian.fj.cache.CacheFunction;
 import space.sunqian.fj.cache.SimpleCache;
 import space.sunqian.fj.invoke.Invocable;
-import space.sunqian.fj.object.bean.processors.CommonBeanProcessor;
+import space.sunqian.fj.object.bean.introspectors.CommonBeanIntrospector;
 import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.third.ThirdKit;
 
@@ -21,142 +21,199 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 final class BeanTypeBack {
 
-    static @Nonnull BeanIntrospector defaultIntrospector() {
-        return BeanIntrospectorImpl.DEFAULT;
+    private static final @Nonnull SimpleCache<@Nonnull Type, @Nullable BeanType> GLOBAL_CACHE =
+        SimpleCache.ofSoft();
+
+    static {
+        Fj.registerGlobalCache(GLOBAL_CACHE);
     }
 
-    static @Nonnull BeanIntrospector newIntrospector(
-        @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cache,
-        @Nonnull List<BeanIntrospector.@Nonnull Processor> processors
+    private static final @Nonnull List<@Nonnull BeanIntrospector> DEFAULT_INTROSPECTORS =
+        FjLoader.loadInstances(
+            FjLoader.tryLoadClass(
+                ThirdKit.thirdClassName("protobuf", "ProtobufIntrospector"),
+                "com.google.protobuf.Message"
+            ),
+            FjLoader.tryLoadClass(
+                "space.sunqian.fj.object.bean.introspectors.CommonRecordIntrospector", 16
+            ),
+            CommonBeanIntrospector.getInstance()
+        );
+
+    private static final @Nonnull BeanIntrospector DEFAULT = new CachingIntrospector(
+        GLOBAL_CACHE,
+        new CompositeIntrospector(DEFAULT_INTROSPECTORS)
+    );
+
+    static @Nonnull BeanIntrospector defaultIntrospector() {
+        return DEFAULT;
+    }
+
+    static @Nonnull BeanIntrospector composite(
+        @Nonnull List<@Nonnull BeanIntrospector> introspectors
     ) {
-        return new BeanIntrospectorImpl(cache, processors);
+        return new CompositeIntrospector(introspectors);
+    }
+
+    static @Nonnull BeanIntrospector caching(
+        @Nonnull CacheFunction<@Nonnull Type, @Nullable BeanType> cacheFunction,
+        @Nonnull BeanIntrospector introspector
+    ) {
+        return new CachingIntrospector(cacheFunction, introspector);
+    }
+
+    static @Nonnull BeanType newBeanType(
+        @Nonnull BeanIntrospector introspector,
+        @Nonnull Type type,
+        @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeInfo> properties,
+        @Nonnull List<@Nonnull AnnotationEntry<?>> annotations,
+        @Nullable Supplier<? extends BeanBuilder> builderSupplier
+    ) {
+        return new BeanTypeImpl(introspector, type, properties, annotations, builderSupplier);
     }
 
     @ThreadSafe
-    private static final class BeanIntrospectorImpl
-        implements BeanIntrospector, BeanIntrospector.Processor {
+    private static final class CompositeIntrospector implements BeanIntrospector {
 
-        private static final @Nonnull SimpleCache<@Nonnull Type, @Nonnull BeanType> GLOBAL_CACHE =
-            SimpleCache.ofSoft();
+        private final @Nonnull List<@Nonnull BeanIntrospector> introspectors;
 
-        static {
-            Fj.registerGlobalCache(GLOBAL_CACHE);
-        }
-
-        private static final @Nonnull BeanTypeBack.BeanIntrospectorImpl DEFAULT =
-            new BeanIntrospectorImpl(
-                GLOBAL_CACHE,
-                FjLoader.loadInstances(
-                    FjLoader.tryLoadClass(
-                        ThirdKit.thirdClassName("protobuf", "ProtobufMetaProcessor"),
-                        "com.google.protobuf.Message"
-                    ),
-                    FjLoader.tryLoadClass(
-                        "space.sunqian.fj.object.bean.processors.CommonRecordProcessor", 16
-                    ),
-                    CommonBeanProcessor.getInstance()
-                )
-            );
-
-        private final @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cache;
-        private final @Nonnull List<@Nonnull Processor> processors;
-
-        private BeanIntrospectorImpl(
-            @Nonnull CacheFunction<@Nonnull Type, @Nonnull BeanType> cache,
-            @Nonnull List<@Nonnull Processor> processors
-        ) {
-            this.processors = Collections.unmodifiableList(new ArrayList<>(processors));
-            this.cache = cache;
+        private CompositeIntrospector(@Nonnull List<@Nonnull BeanIntrospector> introspectors) {
+            this.introspectors = Collections.unmodifiableList(new ArrayList<>(introspectors));
         }
 
         @Override
-        public @Nonnull BeanType introspect(@Nonnull Type type) throws BeanException {
-            return cache.get(type, this::introspect0);
-        }
-
-        private @Nonnull BeanType introspect0(@Nonnull Type type) throws BeanException {
-            return BeanIntrospector.super.introspect(type);
-        }
-
-        @Override
-        public @Nonnull @Immutable List<@Nonnull Processor> processors() {
-            return processors;
-        }
-
-        @Override
-        public @Nonnull Processor asProcessor() {
-            return this;
-        }
-
-        @Override
-        public boolean process(@Nonnull Context context) throws Exception {
-            for (Processor processor : processors) {
-                if (!processor.process(context)) {
-                    return false;
+        public @Nullable BeanType introspect(@Nonnull Type type) throws BeanException {
+            for (BeanIntrospector introspector : introspectors) {
+                BeanType beanType = introspector.introspect(type);
+                if (beanType != null) {
+                    return beanType;
                 }
             }
-            return true;
+            return null;
         }
     }
 
-    static final class MetaBuilder implements BeanIntrospector.Context {
+    @ThreadSafe
+    private static final class CachingIntrospector implements BeanIntrospector {
 
-        private final @Nonnull Type type;
-        private final @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeInfo> properties = new LinkedHashMap<>();
-        private final @Nonnull List<@Nonnull AnnotationEntry<?>> annotations = new ArrayList<>();
+        private final @Nonnull CacheFunction<@Nonnull Type, @Nullable BeanType> cacheFunction;
+        private final @Nonnull BeanIntrospector introspector;
 
-        MetaBuilder(@Nonnull Type type) {
-            this.type = type;
+        private CachingIntrospector(
+            @Nonnull CacheFunction<@Nonnull Type, @Nullable BeanType> cacheFunction,
+            @Nonnull BeanIntrospector introspector
+        ) {
+            this.cacheFunction = cacheFunction;
+            this.introspector = introspector;
         }
 
         @Override
-        public @Nonnull Type objectType() {
+        public @Nullable BeanType introspect(@Nonnull Type type) throws BeanException {
+            return cacheFunction.get(type, introspector::introspect);
+        }
+    }
+
+    @Immutable
+    private static final class BeanTypeImpl implements BeanType {
+
+        private final @Nonnull BeanIntrospector introspector;
+        private final @Nonnull Type type;
+        private final @Nonnull Map<@Nonnull String, @Nonnull PropertyType> properties;
+        private final @Nonnull List<@Nonnull AnnotationEntry<?>> annotations;
+        private final @Nullable Supplier<? extends BeanBuilder> builderSupplier;
+
+        private BeanTypeImpl(
+            @Nonnull BeanIntrospector introspector,
+            @Nonnull Type type,
+            @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeInfo> propInfos,
+            @Nonnull List<@Nonnull AnnotationEntry<?>> annotations,
+            @Nullable Supplier<? extends BeanBuilder> builderSupplier
+        ) {
+            this.introspector = introspector;
+            this.type = type;
+            Map<@Nonnull String, @Nonnull PropertyType> props = new LinkedHashMap<>();
+            propInfos.forEach((name, propBase) -> props.put(name, new PropertyTypeImpl(propBase)));
+            this.properties = Collections.unmodifiableMap(props);
+            this.annotations = Collections.unmodifiableList(new ArrayList<>(annotations));
+            this.builderSupplier = builderSupplier;
+        }
+
+        @Override
+        public @Nonnull BeanIntrospector introspector() {
+            return introspector;
+        }
+
+        @Override
+        public @Nonnull Type genericType() {
             return type;
         }
 
         @Override
-        public @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeInfo> propertyTypeInfoMap() {
+        public @Nonnull @Immutable Map<@Nonnull String, @Nonnull PropertyType> properties() {
             return properties;
         }
 
         @Override
-        public @Nonnull List<@Nonnull AnnotationEntry<?>> annotations() {
+        public @Nullable BeanBuilder newBuilder() {
+            return builderSupplier == null ? null : builderSupplier.get();
+        }
+
+        @Override
+        public @Nonnull @Immutable List<@Nonnull AnnotationEntry<?>> annotations() {
             return annotations;
         }
 
-        @Nonnull
-        BeanType build(@Nonnull BeanIntrospector introspector) {
-            return new BeanTypeImpl(introspector, type, properties, annotations);
+        @SuppressWarnings("EqualsWhichDoesntCheckParameterClass")
+        @Override
+        public boolean equals(Object o) {
+            return BeanKit.equals(this, o);
+        }
+
+        @Override
+        public int hashCode() {
+            return BeanKit.hashCode(this);
+        }
+
+        @Override
+        public @Nonnull String toString() {
+            return BeanKit.toString(this);
         }
 
         @Immutable
-        private static final class BeanTypeImpl implements BeanType {
+        private final class PropertyTypeImpl implements PropertyType {
 
-            private final @Nonnull BeanIntrospector introspector;
+            private final @Nonnull String name;
             private final @Nonnull Type type;
-            private final @Nonnull Map<@Nonnull String, @Nonnull PropertyType> properties;
+            private final @Nullable Method getterMethod;
+            private final @Nullable Method setterMethod;
+            private final @Nullable Field field;
+            private final @Nullable Invocable getter;
+            private final @Nullable Invocable setter;
             private final @Nonnull List<@Nonnull AnnotationEntry<?>> annotations;
 
-            private BeanTypeImpl(
-                @Nonnull BeanIntrospector introspector,
-                @Nonnull Type type,
-                @Nonnull Map<@Nonnull String, @Nonnull PropertyTypeInfo> propInfos,
-                @Nonnull List<@Nonnull AnnotationEntry<?>> annotations
-            ) {
-                this.introspector = introspector;
-                this.type = type;
-                Map<@Nonnull String, @Nonnull PropertyType> props = new LinkedHashMap<>();
-                propInfos.forEach((name, propBase) -> props.put(name, new PropertyTypeImpl(propBase)));
-                this.properties = Collections.unmodifiableMap(props);
-                this.annotations = Collections.unmodifiableList(new ArrayList<>(annotations));
+            private PropertyTypeImpl(@Nonnull PropertyTypeInfo propertyInfo) {
+                this.name = propertyInfo.name();
+                this.type = propertyInfo.genericType();
+                this.getterMethod = propertyInfo.getterMethod();
+                this.setterMethod = propertyInfo.setterMethod();
+                this.field = propertyInfo.field();
+                this.getter = propertyInfo.getter();
+                this.setter = propertyInfo.setter();
+                this.annotations = Collections.unmodifiableList(new ArrayList<>(propertyInfo.annotations()));
             }
 
             @Override
-            public @Nonnull BeanIntrospector introspector() {
-                return introspector;
+            public @Nonnull BeanType owner() {
+                return BeanTypeImpl.this;
+            }
+
+            @Override
+            public @Nonnull String name() {
+                return name;
             }
 
             @Override
@@ -165,8 +222,28 @@ final class BeanTypeBack {
             }
 
             @Override
-            public @Nonnull @Immutable Map<@Nonnull String, @Nonnull PropertyType> properties() {
-                return properties;
+            public @Nullable Method getterMethod() {
+                return getterMethod;
+            }
+
+            @Override
+            public @Nullable Method setterMethod() {
+                return setterMethod;
+            }
+
+            @Override
+            public @Nullable Field field() {
+                return field;
+            }
+
+            @Override
+            public @Nullable Invocable getter() {
+                return getter;
+            }
+
+            @Override
+            public @Nullable Invocable setter() {
+                return setter;
             }
 
             @Override
@@ -188,91 +265,6 @@ final class BeanTypeBack {
             @Override
             public @Nonnull String toString() {
                 return BeanKit.toString(this);
-            }
-
-            @Immutable
-            private final class PropertyTypeImpl implements PropertyType {
-
-                private final @Nonnull String name;
-                private final @Nonnull Type type;
-                private final @Nullable Method getterMethod;
-                private final @Nullable Method setterMethod;
-                private final @Nullable Field field;
-                private final @Nullable Invocable getter;
-                private final @Nullable Invocable setter;
-                private final @Nonnull List<@Nonnull AnnotationEntry<?>> annotations;
-
-                private PropertyTypeImpl(@Nonnull PropertyTypeInfo propertyInfo) {
-                    this.name = propertyInfo.name();
-                    this.type = propertyInfo.genericType();
-                    this.getterMethod = propertyInfo.getterMethod();
-                    this.setterMethod = propertyInfo.setterMethod();
-                    this.field = propertyInfo.field();
-                    this.getter = propertyInfo.getter();
-                    this.setter = propertyInfo.setter();
-                    this.annotations = Collections.unmodifiableList(new ArrayList<>(propertyInfo.annotations()));
-                }
-
-                @Override
-                public @Nonnull BeanType owner() {
-                    return BeanTypeImpl.this;
-                }
-
-                @Override
-                public @Nonnull String name() {
-                    return name;
-                }
-
-                @Override
-                public @Nonnull Type genericType() {
-                    return type;
-                }
-
-                @Override
-                public @Nullable Method getterMethod() {
-                    return getterMethod;
-                }
-
-                @Override
-                public @Nullable Method setterMethod() {
-                    return setterMethod;
-                }
-
-                @Override
-                public @Nullable Field field() {
-                    return field;
-                }
-
-                @Override
-                public @Nullable Invocable getter() {
-                    return getter;
-                }
-
-                @Override
-                public @Nullable Invocable setter() {
-                    return setter;
-                }
-
-                @Override
-                public @Nonnull @Immutable List<@Nonnull AnnotationEntry<?>> annotations() {
-                    return annotations;
-                }
-
-                @SuppressWarnings("EqualsWhichDoesntCheckParameterClass")
-                @Override
-                public boolean equals(Object o) {
-                    return BeanKit.equals(this, o);
-                }
-
-                @Override
-                public int hashCode() {
-                    return BeanKit.hashCode(this);
-                }
-
-                @Override
-                public @Nonnull String toString() {
-                    return BeanKit.toString(this);
-                }
             }
         }
     }

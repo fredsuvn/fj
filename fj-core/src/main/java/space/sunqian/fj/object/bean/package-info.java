@@ -11,10 +11,13 @@
  * {@link AnnotatedElement}, and beans and properties expose their merged annotation entries in
  * priority order.
  * <p>
- * {@link BeanIntrospector} processor implementations are in the processors subpackage.
+ * {@link BeanIntrospector} implementations are in the introspectors subpackage. {@link BeanType#newBuilder()} creates
+ * a {@link BeanBuilder} session to build target objects; {@link BeanTypeBuilder} helps custom introspectors build
+ * {@link BeanType} instances.
  * <p>
  * {@link BeanCopier} copies properties between beans and maps using an {@link ObjectConverter}, with copy options
- * defined by {@link BeanOption}, and {@link BeanCopyException} reports copy failures.
+ * defined by {@link BeanOption}, and {@link BeanCopyException} reports copy failures. {@link BuilderException}
+ * reports object creation and building failures.
  *
  * @author sunqian
  */

@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.bean.processors;
+package space.sunqian.fj.object.bean.introspectors;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;

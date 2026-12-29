@@ -283,6 +283,9 @@ public final class ObjectKit {
             return ((Map<?, ?>) object).get(propertyName);
         }
         BeanType meta = introspector.introspect(object.getClass());
+        if (meta == null) {
+            return null;
+        }
         PropertyType property = meta.getProperty(propertyName);
         if (property == null) {
             return null;

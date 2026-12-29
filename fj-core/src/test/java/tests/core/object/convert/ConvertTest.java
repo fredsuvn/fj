@@ -23,7 +23,6 @@ import space.sunqian.fj.base.date.DatePattern;
 import space.sunqian.fj.base.number.NumberPattern;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.BeanOption;
-import space.sunqian.fj.object.builder.BuilderProvider;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConvertException;
 import space.sunqian.fj.object.convert.ObjectConverter;
@@ -331,9 +330,7 @@ public class ConvertTest {
         Map<String, String> map2 = Fj.as(converter.convert(a, A.class, new TypeRef<Map<String, String>>() {}.type()));
         assertEquals(MapKit.toMap("first", "1", "second", "2", "third", "3"), map2);
 
-        Map<String, String> map3 = converter.convert(a, new TypeRef<Map<String, String>>() {},
-            ConvertOption.builderProvider(BuilderProvider.defaultProvider())
-        );
+        Map<String, String> map3 = converter.convert(a, new TypeRef<Map<String, String>>() {});
         assertEquals(MapKit.toMap("first", "1", "second", "2", "third", "3"), map3);
     }
 
@@ -344,6 +341,10 @@ public class ConvertTest {
         class Err {}
         assertThrows(ObjectConvertException.class, () -> converter.convert(a, Err.class));
         class N {}
+        assertThrows(
+            UnsupportedObjectConvertException.class,
+            () -> converter.convert(a, N.class, ConvertOption.beanIntrospector(type -> null))
+        );
         assertThrows(UnsupportedObjectConvertException.class, () -> converter.convert(a, N.class));
     }
 
@@ -784,7 +785,7 @@ public class ConvertTest {
             BeanIntrospector.defaultIntrospector(),
             ConvertOption.getBeanIntrospector(
                 ConvertOption.beanIntrospector(
-                    BeanIntrospector.newIntrospector(SimpleCache.ofSoft(), Collections.emptyList())
+                    BeanIntrospector.newIntrospector(SimpleCache.ofSoft())
                 )
             )
         );
@@ -792,16 +793,6 @@ public class ConvertTest {
             BeanIntrospector.defaultIntrospector(),
             ConvertOption.getBeanIntrospector(ConvertOption.beanIntrospector(BeanIntrospector.defaultIntrospector()))
         );
-    }
-
-    @Test
-    public void testBuilderProviderOptions() {
-        assertSame(BuilderProvider.defaultProvider(),
-            ConvertOption.getBuilderProvider(BeanOption.ignoreNull(true)));
-        assertSame(BuilderProvider.defaultProvider(),
-            ConvertOption.getBuilderProvider(
-                ConvertOption.builderProvider(BuilderProvider.defaultProvider())
-            ));
     }
 
     private A createA(String first, String second, String third) {

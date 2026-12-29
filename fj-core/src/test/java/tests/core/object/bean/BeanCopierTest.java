@@ -136,6 +136,13 @@ public class BeanCopierTest {
         assertThrows(ObjectConvertException.class, () ->
             ObjectConverter.defaultConverter().convert(new ClsB(1, 2, 3), XObject.class, ClsA.class,
                 ConvertOption.strictSourceTypeMode(true)));
+
+        assertThrows(BeanCopyException.class, () ->
+            BeanCopier.defaultCopier().copyProperties(
+                new ClsA("1", "2", "3"), ClsA.class, new ClsB(), ClsB.class,
+                ConvertOption.beanIntrospector(type -> null),
+                ConvertOption.strictSourceTypeMode(true)
+            ));
     }
 
     @Test

@@ -273,16 +273,16 @@ _fj-core_ is organized into functional packages:
 
 The `space.sunqian.fj.object` package contains key components:
 
-* **bean**: Object metadata definition and introspection
+* **bean**: Object metadata definition, introspection, construction and copying
   * `BeanType`: Object metadata for class introspection
+  * `BeanIntrospector`: Introspects types into `BeanType`
+  * `BeanTypeBuilder`: Builds `BeanType` for custom introspectors
+  * `BeanBuilder`: Builds target objects from `BeanType#newBuilder()`
   * `MapType`: Map metadata for type-safe map operations
   * `PropertyType`: Property metadata for individual fields
   * `BeanKit`: Utility methods for metadata operations
   * `BeanCopier`: Property copying between beans and maps
   * `BeanOption`: Options for property copying
-* **builder**: Builder-based object creation and building
-  * `BuilderFactory`: Creates a builder and builds a target object
-  * `BuilderProvider`: Provides a `BuilderFactory` for a target type
 * **convert**: Object conversion
   * `ObjectConverter`: Object conversion interface
 * **annotation**: Annotations for object-related operations

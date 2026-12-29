@@ -11,6 +11,7 @@ import space.sunqian.fj.base.date.DatePattern;
 import space.sunqian.fj.object.annotation.DatePatternDetail;
 import space.sunqian.fj.base.number.NumberPattern;
 import space.sunqian.fj.object.annotation.NumberPatternDetail;
+import space.sunqian.fj.object.bean.BeanException;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.PropertyType;
@@ -237,6 +238,9 @@ final class JsonFormatterBack {
 
         private void writeObject(@Nonnull Object object, @Nonnull Appendable appender) throws Exception {
             BeanType meta = objectIntrospector.introspect(object.getClass());
+            if (meta == null) {
+                throw new BeanException(object.getClass());
+            }
             appender.append('{');
             boolean[] isFirst = {true};
             meta.properties().forEach((key, property) -> {

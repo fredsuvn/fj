@@ -19,11 +19,12 @@ import space.sunqian.fj.object.bean.BeanException;
 import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.BeanKit;
 import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.BeanTypeBuilder;
 import space.sunqian.fj.object.bean.MapType;
 import space.sunqian.fj.object.bean.ModelType;
 import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.object.bean.PropertyTypeInfo;
-import space.sunqian.fj.object.bean.processors.CommonBeanProcessor;
+import space.sunqian.fj.object.bean.introspectors.CommonBeanIntrospector;
 import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.reflect.TypeRef;
 
@@ -34,9 +35,9 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import static internal.test.FjTester.printFor;
@@ -114,7 +115,7 @@ public class BeanTypeTest {
 
     @Test
     public void testBeanTypeBasicProperties() throws Exception {
-        assertSame(BeanIntrospector.defaultIntrospector(), TEST_BEAN_TYPE.introspector());
+        assertSame(CommonBeanIntrospector.getInstance(), TEST_BEAN_TYPE.introspector());
         assertEquals(new TypeRef<TestData<CharSequence, String>>() {}.type(), TEST_BEAN_TYPE.genericType());
         assertEquals(TestData.class, TEST_BEAN_TYPE.rawType());
         assertFalse(TEST_BEAN_TYPE instanceof MapType);
@@ -314,7 +315,7 @@ public class BeanTypeTest {
         BeanType a2 = BeanType.of(A.class);
         BeanType b1 = BeanType.of(B.class);
         BeanIntrospector introspector2 = BeanIntrospector.newIntrospector(
-            SimpleCache.ofStrong(), new CommonBeanProcessor()
+            SimpleCache.ofStrong(), new CommonBeanIntrospector()
         );
         BeanType a3 = introspector2.introspect(A.class);
         assertEquals(a1, a1);
@@ -349,13 +350,14 @@ public class BeanTypeTest {
             // Test different introspector
             BeanIntrospector softIntrospector = BeanIntrospector.newIntrospector(
                 SimpleCache.ofSoft(),
-                BeanIntrospector.defaultIntrospector().asProcessor()
+                BeanIntrospector.defaultIntrospector()
             );
             BeanType om = softIntrospector.introspect(A.class);
-            assertNotEquals(a1, om);
+            assertNotNull(om);
+            assertEquals(a1, om);
             BeanIntrospector phantomIntrospector = BeanIntrospector.newIntrospector(
                 SimpleCache.ofPhantom(),
-                BeanIntrospector.defaultIntrospector().asProcessor()
+                BeanIntrospector.defaultIntrospector()
             );
             BeanType op1 = phantomIntrospector.introspect(A.class);
             BeanType op2 = phantomIntrospector.introspect(A.class);
@@ -373,56 +375,66 @@ public class BeanTypeTest {
     @Test
     public void testBeanTypeIntrospector() throws Exception {
         assertSame(BeanIntrospector.defaultIntrospector(), BeanIntrospector.defaultIntrospector());
-        verifyBeanTypeIntrospectorWithProcessor(BeanIntrospector.defaultIntrospector());
-    }
+        BeanIntrospector introspector = BeanIntrospector.defaultIntrospector();
 
-    private void verifyBeanTypeIntrospectorWithProcessor(BeanIntrospector introspector) throws Exception {
-        BeanIntrospector preIntrospector = BeanIntrospector.newIntrospector(
-            SimpleCache.ofSoft(), new PreProcessor(), introspector.asProcessor()
-        );
+        BeanIntrospector preIntrospector = BeanIntrospector.composite(new PreIntrospector(), introspector);
         BeanType preMeta = preIntrospector.introspect(Object.class);
+        assertNotNull(preMeta);
         assertEquals(Object.class, preMeta.genericType());
         assertEquals(0, preMeta.properties().size());
 
-        BeanIntrospector lastIntrospector = BeanIntrospector.newIntrospector(
-            SimpleCache.ofSoft(), introspector.asProcessor(), new LastProcessor()
-        );
+        BeanIntrospector lastIntrospector = BeanIntrospector.composite(introspector, new LastIntrospector());
         BeanType lastMeta = lastIntrospector.introspect(Object.class);
+        assertNotNull(lastMeta);
         assertEquals(Object.class, lastMeta.genericType());
-        assertEquals(SetKit.toSet("class", "test"), lastMeta.properties().keySet());
+        assertEquals(SetKit.toSet("class"), lastMeta.properties().keySet());
 
-        BeanIntrospector asPreIntrospector = BeanIntrospector.newIntrospector(
-            SimpleCache.ofSoft(), preIntrospector.asProcessor()
+        BeanIntrospector declineIntrospector = BeanIntrospector.composite(
+            type -> null,
+            introspector
         );
-        BeanType asPreMeta = asPreIntrospector.introspect(Object.class);
-        assertEquals(Object.class, asPreMeta.genericType());
-        assertEquals(0, asPreMeta.properties().size());
+        BeanType declineMeta = declineIntrospector.introspect(Object.class);
+        assertNotNull(declineMeta);
+        assertEquals(SetKit.toSet("class"), declineMeta.properties().keySet());
 
-        BeanIntrospector asLastIntrospector = BeanIntrospector.newIntrospector(
-            SimpleCache.ofSoft(), lastIntrospector.asProcessor()
+        assertNull(BeanIntrospector.composite().introspect(Object.class));
+        assertNull(BeanIntrospector.composite(type -> null).introspect(Object.class));
+        assertThrows(
+            BeanException.class,
+            () -> BeanIntrospector.composite(type -> {
+                throw new BeanException(type);
+            }).introspect(Object.class)
         );
-        BeanType asLastMeta = asLastIntrospector.introspect(Object.class);
-        assertEquals(Object.class, asLastMeta.genericType());
-        assertEquals(SetKit.toSet("class", "test"), asLastMeta.properties().keySet());
     }
 
     @Test
     public void testBeanTypeCachedIntrospector() {
         BeanIntrospector objectIntrospector = BeanIntrospector.newIntrospector(
-            SimpleCache.ofStrong(), BeanIntrospector.defaultIntrospector().asProcessor()
+            SimpleCache.ofStrong(), BeanIntrospector.defaultIntrospector()
         );
         assertSame(objectIntrospector.introspect(A.class), objectIntrospector.introspect(A.class));
+
+        AtomicInteger count = new AtomicInteger();
+        BeanIntrospector caching = BeanIntrospector.caching(
+            SimpleCache.ofStrong(),
+            type -> {
+                count.incrementAndGet();
+                return BeanIntrospector.defaultIntrospector().introspect(type);
+            }
+        );
+        BeanType first = caching.introspect(A.class);
+        BeanType second = caching.introspect(A.class);
+        assertSame(first, second);
+        assertEquals(1, count.get());
     }
 
     @Test
-    public void testBeanIntrospectorProcessorsImmutable() {
-        List<BeanIntrospector.Processor> processors = new ArrayList<>();
-        processors.add(CommonBeanProcessor.getInstance());
-        BeanIntrospector introspector = BeanIntrospector.newIntrospector(SimpleCache.ofStrong(), processors);
-        assertThrows(UnsupportedOperationException.class, () -> introspector.processors().clear());
-        processors.clear();
-        assertEquals(1, introspector.processors().size());
-        assertSame(CommonBeanProcessor.getInstance(), introspector.processors().get(0));
+    public void testUnsupportedType() {
+        assertNull(new CommonBeanIntrospector().introspect(GenericBean.class.getTypeParameters()[0]));
+        assertThrows(
+            BeanException.class,
+            () -> BeanType.of(GenericBean.class.getTypeParameters()[0])
+        );
     }
 
     @Test
@@ -642,21 +654,21 @@ public class BeanTypeTest {
         assertFalse(property.isWritable());
     }
 
-    private static class PreProcessor implements BeanIntrospector.Processor {
+    private static class PreIntrospector implements BeanIntrospector {
         @Override
-        public boolean process(@Nonnull BeanIntrospector.Context context) throws Exception {
-            if (context.objectType().equals(Object.class)) {
-                return false;
+        public @Nullable BeanType introspect(@Nonnull Type type) {
+            if (type.equals(Object.class)) {
+                return BeanTypeBuilder.of(type).build(this);
             }
-            return true;
+            return null;
         }
     }
 
-    private static class LastProcessor implements BeanIntrospector.Processor {
+    private static class LastIntrospector implements BeanIntrospector {
         @Override
-        public boolean process(@Nonnull BeanIntrospector.Context context) throws Exception {
-            if (context.objectType().equals(Object.class)) {
-                context.propertyTypeInfoMap().put("test", new PropertyTypeInfo() {
+        public @Nullable BeanType introspect(@Nonnull Type type) {
+            return BeanTypeBuilder.of(type)
+                .property(new PropertyTypeInfo() {
                     @Override
                     public @Nonnull String name() {
                         return "test";
@@ -691,9 +703,8 @@ public class BeanTypeTest {
                     public @Nullable Invocable setter() {
                         return null;
                     }
-                });
-            }
-            return true;
+                })
+                .build(this);
         }
     }
 

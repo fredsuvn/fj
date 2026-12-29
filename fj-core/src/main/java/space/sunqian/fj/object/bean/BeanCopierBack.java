@@ -63,9 +63,11 @@ final class BeanCopierBack implements BeanCopier {
                     );
                 } else {
                     BeanIntrospector dstIntrospector = ConvertOption.getBeanIntrospector(actualOptions);
-                    BeanType dstMeta = introspectObject(dst, dstIntrospector, dstType, actualOptions);
+                    BeanBuilder dstBuilder = dst instanceof BeanBuilder ? (BeanBuilder) dst : null;
+                    BeanType dstMeta = introspectTarget(dst, dstIntrospector, dstType, actualOptions);
                     mapToObject(
-                        Fj.as(src), srcMeta, dst, dstMeta, keyConverter, valueConverter, baseOptions
+                        Fj.as(src), srcMeta, dst, dstMeta, dstBuilder,
+                        keyConverter, valueConverter, baseOptions
                     );
                 }
             } else {
@@ -77,9 +79,10 @@ final class BeanCopierBack implements BeanCopier {
                         src, srcMeta, Fj.as(dst), dstMeta, keyConverter, valueConverter, baseOptions
                     );
                 } else {
-                    BeanType dstMeta = introspectObject(dst, srcIntrospector, dstType, actualOptions);
+                    BeanBuilder dstBuilder = dst instanceof BeanBuilder ? (BeanBuilder) dst : null;
+                    BeanType dstMeta = introspectTarget(dst, srcIntrospector, dstType, actualOptions);
                     objectToObject(
-                        src, srcMeta, dst, dstMeta, keyConverter, valueConverter, baseOptions
+                        src, srcMeta, dst, dstMeta, dstBuilder, keyConverter, valueConverter, baseOptions
                     );
                 }
             }
@@ -97,7 +100,7 @@ final class BeanCopierBack implements BeanCopier {
         @Nonnull Option<?, ?> @Nonnull ... options
     ) {
         try {
-            return introspector.introspect(type);
+            return requireBeanType(introspector, type);
         } catch (BeanException e) {
             if (ConvertOption.isStrictSourceTypeMode(options)) {
                 throw e;
@@ -106,8 +109,31 @@ final class BeanCopierBack implements BeanCopier {
             if (Objects.equals(objType, type)) {
                 throw e;
             }
-            return introspector.introspect(objType);
+            return requireBeanType(introspector, objType);
         }
+    }
+
+    private @Nonnull BeanType introspectTarget(
+        @Nonnull Object object,
+        @Nonnull BeanIntrospector introspector,
+        @Nonnull Type type,
+        @Nonnull Option<?, ?> @Nonnull ... options
+    ) {
+        if (object instanceof BeanBuilder) {
+            return requireBeanType(introspector, type);
+        }
+        return introspectObject(object, introspector, type, options);
+    }
+
+    private static @Nonnull BeanType requireBeanType(
+        @Nonnull BeanIntrospector introspector,
+        @Nonnull Type type
+    ) {
+        BeanType meta = introspector.introspect(type);
+        if (meta == null) {
+            throw new BeanException(type);
+        }
+        return meta;
     }
 
     private @Nonnull MapType introspectMap(
@@ -164,6 +190,7 @@ final class BeanCopierBack implements BeanCopier {
         @Nonnull MapType srcMeta,
         @Nonnull Object dst,
         @Nonnull BeanType dstMeta,
+        @Nullable BeanBuilder dstBuilder,
         @Nonnull ObjectConverter keyConverter,
         @Nonnull ObjectConverter valueConverter,
         @Nonnull Option<?, ?> @Nonnull [] baseOptions
@@ -187,7 +214,7 @@ final class BeanCopierBack implements BeanCopier {
                 continue;
             }
             PropertyType dstProperty = dstMeta.getProperty(dstPropertyName);
-            if (dstProperty == null || !dstProperty.isWritable()) {
+            if (dstProperty == null || !isWritable(dstProperty, dstBuilder)) {
                 continue;
             }
             Object dstValue = valueConverter.convert(
@@ -196,7 +223,7 @@ final class BeanCopierBack implements BeanCopier {
                 dstProperty.genericType(),
                 metadataOptions(baseOptions, null, null, dstMeta, dstProperty)
             );
-            dstProperty.setValue(dst, dstValue);
+            setValue(dstProperty, dst, dstBuilder, dstValue);
         }
     }
 
@@ -246,6 +273,7 @@ final class BeanCopierBack implements BeanCopier {
         @Nonnull BeanType srcMeta,
         @Nonnull Object dst,
         @Nonnull BeanType dstMeta,
+        @Nullable BeanBuilder dstBuilder,
         @Nonnull ObjectConverter keyConverter,
         @Nonnull ObjectConverter valueConverter,
         @Nonnull Option<?, ?> @Nonnull [] baseOptions
@@ -276,7 +304,7 @@ final class BeanCopierBack implements BeanCopier {
                 continue;
             }
             PropertyType dstProperty = dstMeta.getProperty(dstPropertyName);
-            if (dstProperty == null || !dstProperty.isWritable()) {
+            if (dstProperty == null || !isWritable(dstProperty, dstBuilder)) {
                 continue;
             }
             Object dstValue = valueConverter.convert(
@@ -285,7 +313,27 @@ final class BeanCopierBack implements BeanCopier {
                 dstProperty.genericType(),
                 metadataOptions(baseOptions, srcMeta, srcProperty, dstMeta, dstProperty)
             );
-            dstProperty.setValue(dst, dstValue);
+            setValue(dstProperty, dst, dstBuilder, dstValue);
+        }
+    }
+
+    private static boolean isWritable(
+        @Nonnull PropertyType property,
+        @Nullable BeanBuilder builder
+    ) {
+        return builder == null ? property.isWritable() : builder.isWritable(property.name());
+    }
+
+    private static void setValue(
+        @Nonnull PropertyType property,
+        @Nonnull Object dst,
+        @Nullable BeanBuilder builder,
+        @Nullable Object value
+    ) {
+        if (builder == null) {
+            property.setValue(dst, value);
+        } else {
+            builder.set(property.name(), value);
         }
     }
 

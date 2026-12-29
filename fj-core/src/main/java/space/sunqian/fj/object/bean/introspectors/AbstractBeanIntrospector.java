@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.bean.processors;
+package space.sunqian.fj.object.bean.introspectors;
 
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
@@ -7,10 +7,17 @@ import space.sunqian.annotation.ThreadSafe;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.invoke.Invocable;
+import space.sunqian.fj.object.bean.BeanBuilder;
+import space.sunqian.fj.object.bean.BeanException;
 import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.bean.BeanType;
+import space.sunqian.fj.object.bean.BeanTypeBuilder;
+import space.sunqian.fj.object.bean.BuilderException;
+import space.sunqian.fj.object.bean.PropertyTypeInfo;
 import space.sunqian.fj.reflect.AnnotationEntry;
 import space.sunqian.fj.reflect.TypeKit;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.Method;
@@ -19,27 +26,30 @@ import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
 import java.lang.reflect.WildcardType;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 /**
- * This is a skeletal implementation of {@link BeanIntrospector.Processor} to minimize the effort required to implement
- * the interface.
+ * This is a skeletal implementation of {@link BeanIntrospector} to minimize the effort required to implement the
+ * interface.
  * <p>
  * This class uses {@link Class#getMethods()} to find out all accessible methods without synthetic methods, passes each
- * of them to {@link #introspectAccessor(Method, BeanIntrospector.Context)} to introspect property meta info. It also
- * uses {@link #introspectAnnotations(Class, BeanIntrospector.Context)} to introspect the annotations on the type
- * declaration. The subclasses only need to implement the
- * {@link #introspectAccessor(Method, BeanIntrospector.Context)}.
+ * of them to {@link #introspectAccessor(Method, Type)} to introspect property meta info. It also uses
+ * {@link #introspectAnnotations(Class)} to introspect the annotations on the type declaration. The subclasses only
+ * need to implement {@link #introspectAccessor(Method, Type)}.
+ * <p>
+ * The returned {@link BeanType} supports building with a public no-arg constructor and the setters of the collected
+ * properties.
  *
  * @author sunqian
  */
 @ThreadSafe
-public abstract class AbstractBeanProcessor implements BeanIntrospector.Processor {
+public abstract class AbstractBeanIntrospector implements BeanIntrospector {
 
-    static @Nonnull Type resolveType(
+    static @Nullable Type resolveType(
         @Nonnull Type type,
         @Nonnull Map<@Nonnull TypeVariable<?>, @Nonnull Type> typeParameterMapping
     ) {
@@ -97,79 +107,108 @@ public abstract class AbstractBeanProcessor implements BeanIntrospector.Processo
         @Nonnull Type[] types,
         @Nonnull Map<@Nonnull TypeVariable<?>, @Nonnull Type> typeParameterMapping
     ) {
-        Type[] resolved = new Type[types.length];
+        Type[] resolvedTypes = new Type[types.length];
         for (int i = 0; i < types.length; i++) {
-            resolved[i] = resolveType(types[i], typeParameterMapping);
+            resolvedTypes[i] = resolveType(types[i], typeParameterMapping);
         }
-        return resolved;
+        return resolvedTypes;
     }
 
     @Override
-    public boolean process(BeanIntrospector.@Nonnull Context context) throws Exception {
-        Type type = context.objectType();
+    public @Nullable BeanType introspect(@Nonnull Type type) throws BeanException {
         Class<?> rawType = TypeKit.getRawClass(type);
         if (rawType == null) {
-            throw new UnsupportedOperationException("Not a Class or ParameterizedType: " + type + ".");
+            return null;
         }
-        Method[] methods = rawType.getMethods();
-        Map<String, PropertyAccessors> accessorsMap = new LinkedHashMap<>();
+        try {
+            Method[] methods = rawType.getMethods();
+            Map<String, PropertyAccessors> accessorsMap = new LinkedHashMap<>();
 
-        // Builds property info for each method.
-        for (Method method : methods) {
-            if (method.isSynthetic()) {
-                continue;
+            // Builds property info for each method.
+            for (Method method : methods) {
+                if (method.isSynthetic()) {
+                    continue;
+                }
+                AccessorInfo accessorInfo = introspectAccessor(method, type);
+                if (accessorInfo == null) {
+                    continue;
+                }
+                String propertyName = accessorInfo.propertyName();
+                PropertyAccessors accessors =
+                    accessorsMap.computeIfAbsent(propertyName, name -> new PropertyAccessors());
+                if (accessorInfo.isGetter()) {
+                    accessors.getterMethod = method;
+                    accessors.getter = accessorInfo.accessor();
+                } else {
+                    accessors.setterMethod = method;
+                    accessors.setter = accessorInfo.accessor();
+                }
             }
-            AccessorInfo accessorInfo = introspectAccessor(method, context);
-            if (accessorInfo == null) {
-                continue;
+
+            // Builds property info for each property.
+            Map<TypeVariable<?>, Type> typeParameterMapping = TypeKit.typeParametersMapping(type);
+            BeanTypeBuilder builder = BeanTypeBuilder.of(type);
+            Map<String, Invocable> setters = new LinkedHashMap<>();
+            accessorsMap.forEach((propertyName, accessors) -> {
+                Method getterMethod = accessors.getterMethod;
+                Type propertyType = getterMethod == null ? null :
+                    resolveType(getterMethod.getGenericReturnType(), typeParameterMapping);
+                Method setterMethod = accessors.setterMethod;
+                if (propertyType == null) {
+                    propertyType = resolveType(
+                        Fj.asNonnull(setterMethod).getGenericParameterTypes()[0], typeParameterMapping);
+                }
+                /*
+                The property's type is the return type of the getter, or the parameter type of the setter when the
+                property has no getter. If the getter and setter types are not equal, the getter's return type is used
+                as the property type, while the setter still writes the property.
+                 */
+                Field field = BeanAnnotationBack.findField(propertyName, rawType);
+                List<AnnotationEntry<?>> annotations = BeanAnnotationBack.propertyAnnotations(
+                    rawType, getterMethod, setterMethod, field
+                );
+                builder.property(new PropertyTypeInfoImpl(
+                    propertyName,
+                    propertyType,
+                    accessors.getterMethod,
+                    accessors.getter,
+                    accessors.setterMethod,
+                    accessors.setter,
+                    field,
+                    annotations
+                ));
+                if (accessors.setter != null) {
+                    setters.put(propertyName, accessors.setter);
+                }
+            });
+
+            // Finds all annotations on the type.
+            builder.annotations(introspectAnnotations(rawType));
+
+            // Adds creation strategy based on public no-arg constructor and setters.
+            Invocable constructor = noArgConstructor(rawType);
+            if (constructor != null) {
+                Map<String, Invocable> immutableSetters = Collections.unmodifiableMap(
+                    new LinkedHashMap<>(setters)
+                );
+                builder.builder(() -> new SetterBeanBuilder(
+                    Fj.uncheck(() -> constructor.invoke(null), BuilderException::new),
+                    immutableSetters
+                ));
             }
-            String propertyName = accessorInfo.propertyName();
-            PropertyAccessors accessors = accessorsMap.computeIfAbsent(propertyName, name -> new PropertyAccessors());
-            if (accessorInfo.isGetter()) {
-                accessors.getterMethod = method;
-                accessors.getter = accessorInfo.accessor();
-            } else {
-                accessors.setterMethod = method;
-                accessors.setter = accessorInfo.accessor();
-            }
+            return builder.build(this);
+        } catch (Exception e) {
+            throw new BeanException(type, e);
         }
+    }
 
-        // Builds property info for each property.
-        Map<TypeVariable<?>, Type> typeParameterMapping = TypeKit.typeParametersMapping(context.objectType());
-        accessorsMap.forEach((propertyName, accessors) -> {
-            Method getterMethod = accessors.getterMethod;
-            Type propertyType = getterMethod == null ? null :
-                resolveType(getterMethod.getGenericReturnType(), typeParameterMapping);
-            Method setterMethod = accessors.setterMethod;
-            if (propertyType == null) {
-                propertyType = resolveType(
-                    Fj.asNonnull(setterMethod).getGenericParameterTypes()[0], typeParameterMapping);
-            }
-            /*
-            The property's type is the return type of the getter, or the parameter type of the setter when the property
-            has no getter. If the getter and setter types are not equal, the getter's return type is used as the
-            property type, while the setter still writes the property.
-             */
-            Field field = BeanAnnotationBack.findField(propertyName, rawType);
-            List<AnnotationEntry<?>> annotations = BeanAnnotationBack.propertyAnnotations(
-                rawType, getterMethod, setterMethod, field
-            );
-            context.propertyTypeInfoMap().put(propertyName, new PropertyTypeInfoImpl(
-                propertyName,
-                propertyType,
-                accessors.getterMethod,
-                accessors.getter,
-                accessors.setterMethod,
-                accessors.setter,
-                field,
-                annotations
-            ));
-        });
-
-        // Find all annotations on the type.
-        context.annotations().addAll(introspectAnnotations(rawType, context));
-
-        return true;
+    private static @Nullable Invocable noArgConstructor(@Nonnull Class<?> rawType) {
+        try {
+            Constructor<?> constructor = rawType.getConstructor();
+            return Invocable.of(constructor);
+        } catch (NoSuchMethodException e) {
+            return null;
+        }
     }
 
     /**
@@ -178,14 +217,14 @@ public abstract class AbstractBeanProcessor implements BeanIntrospector.Processo
      * <p>
      * Subclasses must implement this method.
      *
-     * @param method  the given method
-     * @param context the context for introspection
+     * @param method the given method
+     * @param type   the type being introspected
      * @return the accessor info introspected from the given method, or {@code null} if the given method is not a data
      * property
      */
     protected abstract @Nullable AccessorInfo introspectAccessor(
         @Nonnull Method method,
-        BeanIntrospector.@Nonnull Context context
+        @Nonnull Type type
     );
 
     /**
@@ -197,13 +236,10 @@ public abstract class AbstractBeanProcessor implements BeanIntrospector.Processo
      * the declared annotations of its interfaces in declaration order.
      *
      * @param rawType the raw type of the object to be introspected
-     * @param context the context for introspection
-     * @return the annotation entries on the type declaration of the object to be introspected, or an empty list if the
-     * type has no annotation
+     * @return the annotation entries on the type declaration of the object to be introspected
      */
     protected @Nonnull List<@Nonnull AnnotationEntry<?>> introspectAnnotations(
-        Class<?> rawType,
-        BeanIntrospector.@Nonnull Context context
+        @Nonnull Class<?> rawType
     ) {
         return BeanAnnotationBack.typeAnnotations(rawType);
     }
@@ -240,7 +276,7 @@ public abstract class AbstractBeanProcessor implements BeanIntrospector.Processo
     }
 
     @Immutable
-    private static final class PropertyTypeInfoImpl implements space.sunqian.fj.object.bean.PropertyTypeInfo {
+    private static final class PropertyTypeInfoImpl implements PropertyTypeInfo {
 
         private final @Nonnull String name;
         private final @Nonnull Type type;
@@ -318,5 +354,41 @@ public abstract class AbstractBeanProcessor implements BeanIntrospector.Processo
         private @Nullable Invocable getter;
         private @Nullable Method setterMethod;
         private @Nullable Invocable setter;
+    }
+
+    private static final class SetterBeanBuilder implements BeanBuilder {
+
+        private final @Nonnull Object target;
+        private final @Nonnull Map<@Nonnull String, @Nonnull Invocable> setters;
+
+        private SetterBeanBuilder(
+            @Nonnull Object target,
+            @Nonnull Map<@Nonnull String, @Nonnull Invocable> setters
+        ) {
+            this.target = target;
+            this.setters = setters;
+        }
+
+        @Override
+        public boolean isWritable(@Nonnull String propertyName) {
+            return setters.containsKey(propertyName);
+        }
+
+        @Override
+        public void set(@Nonnull String propertyName, @Nullable Object value) throws BuilderException {
+            Invocable setter = setters.get(propertyName);
+            if (setter == null) {
+                throw new BuilderException("The property is not writable: " + propertyName + ".");
+            }
+            Fj.uncheck(() -> {
+                setter.invoke(target, value);
+                return null;
+            }, BuilderException::new);
+        }
+
+        @Override
+        public @Nonnull Object build() {
+            return target;
+        }
     }
 }

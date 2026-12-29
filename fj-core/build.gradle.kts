@@ -92,7 +92,7 @@ tasks.register("compileJava${javaVerFrom}", JavaCompile::class) {
   dependsOn(fjVersion)
   source = sourceSets.main.get().allJava
   classpath = sourceSets.main.get().compileClasspath
-  exclude("**/*${implByJvm}*.java", "**/CommonRecordProcessor.java")
+  exclude("**/*${implByJvm}*.java", "**/CommonRecordIntrospector.java")
   //destinationDirectory = layout.buildDirectory.dir("classes/java/main").get().asFile
   destinationDirectory = mainBuildDir.map { it.dir("java$javaVerFrom") }.get().asFile
   javaCompiler = javaToolchains.compilerFor {
@@ -115,9 +115,9 @@ tasks.register("compileJava${javaVerFrom}", JavaCompile::class) {
     }
     classpath = sourceSets.main.get().compileClasspath + files(previousOutputs)
     include("**/*${implByJvm + javaVersion}.java")
-    // CommonRecordProcessor directly uses the JDK 16 record API.
+    // CommonRecordIntrospector directly uses the JDK 16 record API.
     if (javaVersion == 16) {
-      include("**/CommonRecordProcessor.java")
+      include("**/CommonRecordIntrospector.java")
     }
     //destinationDirectory = layout.buildDirectory.dir("classes/java/main").get().asFile
     destinationDirectory = mainBuildDir.map { it.dir("java$javaVersion") }.get().asFile

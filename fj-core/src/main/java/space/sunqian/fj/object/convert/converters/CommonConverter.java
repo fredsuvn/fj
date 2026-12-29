@@ -12,7 +12,9 @@ import space.sunqian.fj.base.lang.OptionKit;
 import space.sunqian.fj.base.number.NumberFormatter;
 import space.sunqian.fj.base.number.NumberKit;
 import space.sunqian.fj.base.number.NumberPattern;
+import space.sunqian.fj.object.bean.BeanBuilder;
 import space.sunqian.fj.object.bean.BeanCopier;
+import space.sunqian.fj.object.bean.BeanIntrospector;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.collect.ArrayKit;
@@ -24,8 +26,6 @@ import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.collect.SetKit;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.ByteIO;
-import space.sunqian.fj.object.builder.BuilderProvider;
-import space.sunqian.fj.object.builder.BuilderFactory;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConverter;
 import space.sunqian.fj.reflect.AnnotationEntry;
@@ -154,10 +154,10 @@ import java.util.function.IntFunction;
  * <tr>
  *     <td>Map and Data Objects</td>
  *     <td>Any Objects</td>
- *     <td>Generating data object is based on {@link ConvertOption#builderProvider(BuilderProvider)} and
- *     {@link ConvertOption#beanCopier(BeanCopier)}. Generating map using its constructor, and copying properties
- *     also using {@link ConvertOption#beanCopier(BeanCopier)}. The supported map types follow the
- *     {@link MapKit#mapGenerator(Type)}.
+ *     <td>Generating data object is based on {@link ConvertOption#beanIntrospector(BeanIntrospector)},
+ *     {@link BeanType#newBuilder()} and {@link ConvertOption#beanCopier(BeanCopier)}. Generating map using its
+ *     constructor, and copying properties also using {@link ConvertOption#beanCopier(BeanCopier)}. The supported map
+ *     types follow the {@link MapKit#mapGenerator(Type)}.
  *     </td>
  * </tr>
  * </table>
@@ -424,16 +424,17 @@ public class CommonConverter implements ObjectConverter {
             beanCopier.copyProperties(src, srcType, targetObject, target, converter, converter, options);
             return targetObject;
         } else {
-            BuilderProvider provider = ConvertOption.getBuilderProvider(options);
-            BuilderFactory factory = provider.getFactory(target);
-            if (factory == null) {
+            BeanIntrospector introspector = ConvertOption.getBeanIntrospector(options);
+            BeanType targetBeanType = introspector.introspect(target);
+            if (targetBeanType == null) {
                 return ObjectConverter.UNSUPPORTED;
             }
-            Object targetBuilder = factory.createBuilder();
-            beanCopier.copyProperties(
-                src, srcType, targetBuilder, factory.builderType(), converter, converter, options
-            );
-            return factory.buildTarget(targetBuilder);
+            BeanBuilder targetBuilder = targetBeanType.newBuilder();
+            if (targetBuilder == null) {
+                return ObjectConverter.UNSUPPORTED;
+            }
+            beanCopier.copyProperties(src, srcType, targetBuilder, target, converter, converter, options);
+            return targetBuilder.build();
         }
     }
 

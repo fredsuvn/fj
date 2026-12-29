@@ -1,4 +1,4 @@
-package space.sunqian.fj.object.builder;
+package space.sunqian.fj.object.bean;
 
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.object.ObjectException;
