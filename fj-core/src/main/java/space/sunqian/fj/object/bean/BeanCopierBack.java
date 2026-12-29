@@ -137,10 +137,10 @@ final class BeanCopierBack implements BeanCopier {
         for (Map.Entry<Object, Object> entry : src.entrySet()) {
             Object srcKey = entry.getKey();
             Object srcValue = entry.getValue();
-            if (ConvertOption.isIgnoreProperty(srcKey, baseOptions)) {
+            if (BeanOption.isIgnoreProperty(srcKey, baseOptions)) {
                 continue;
             }
-            if (srcValue == null && ConvertOption.isIgnoreNull(baseOptions)) {
+            if (srcValue == null && BeanOption.isIgnoreNull(baseOptions)) {
                 continue;
             }
             Object dstKey = keyConverter.convert(
@@ -171,10 +171,10 @@ final class BeanCopierBack implements BeanCopier {
         for (Map.Entry<Object, Object> entry : src.entrySet()) {
             Object srcKey = entry.getKey();
             Object srcValue = entry.getValue();
-            if (ConvertOption.isIgnoreProperty(srcKey, baseOptions)) {
+            if (BeanOption.isIgnoreProperty(srcKey, baseOptions)) {
                 continue;
             }
-            if (srcValue == null && ConvertOption.isIgnoreNull(baseOptions)) {
+            if (srcValue == null && BeanOption.isIgnoreNull(baseOptions)) {
                 continue;
             }
             String dstPropertyName = propertyNameOf(keyConverter.convert(
@@ -212,17 +212,17 @@ final class BeanCopierBack implements BeanCopier {
         for (Map.Entry<String, PropertyType> entry : srcMeta.properties().entrySet()) {
             String srcPropertyName = entry.getKey();
             PropertyType srcProperty = entry.getValue();
-            if (ConvertOption.isIgnoreProperty(srcProperty.name(), baseOptions)) {
+            if (BeanOption.isIgnoreProperty(srcProperty.name(), baseOptions)) {
                 continue;
             }
             if (!srcProperty.isReadable()) {
                 continue;
             }
-            if ("class".equals(srcPropertyName) && !ConvertOption.isIncludeClass(baseOptions)) {
+            if ("class".equals(srcPropertyName) && !BeanOption.isIncludeClass(baseOptions)) {
                 continue;
             }
             Object srcValue = srcProperty.getValue(src);
-            if (srcValue == null && ConvertOption.isIgnoreNull(baseOptions)) {
+            if (srcValue == null && BeanOption.isIgnoreNull(baseOptions)) {
                 continue;
             }
             Object dstKey = keyConverter.convert(
@@ -253,17 +253,17 @@ final class BeanCopierBack implements BeanCopier {
         for (Map.Entry<String, PropertyType> entry : srcMeta.properties().entrySet()) {
             String srcPropertyName = entry.getKey();
             PropertyType srcProperty = entry.getValue();
-            if (ConvertOption.isIgnoreProperty(srcProperty.name(), baseOptions)) {
+            if (BeanOption.isIgnoreProperty(srcProperty.name(), baseOptions)) {
                 continue;
             }
             if (!srcProperty.isReadable()) {
                 continue;
             }
-            if ("class".equals(srcPropertyName) && !ConvertOption.isIncludeClass(baseOptions)) {
+            if ("class".equals(srcPropertyName) && !BeanOption.isIncludeClass(baseOptions)) {
                 continue;
             }
             Object srcValue = srcProperty.getValue(src);
-            if (srcValue == null && ConvertOption.isIgnoreNull(baseOptions)) {
+            if (srcValue == null && BeanOption.isIgnoreNull(baseOptions)) {
                 continue;
             }
             String dstPropertyName = propertyNameOf(keyConverter.convert(

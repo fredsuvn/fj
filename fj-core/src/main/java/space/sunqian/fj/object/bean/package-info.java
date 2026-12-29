@@ -13,8 +13,8 @@
  * <p>
  * {@link BeanIntrospector} processor implementations are in the processors subpackage.
  * <p>
- * {@link BeanCopier} copies properties between beans and maps using an {@link ObjectConverter}, and
- * {@link BeanCopyException} reports copy failures.
+ * {@link BeanCopier} copies properties between beans and maps using an {@link ObjectConverter}, with copy options
+ * defined by {@link BeanOption}, and {@link BeanCopyException} reports copy failures.
  *
  * @author sunqian
  */

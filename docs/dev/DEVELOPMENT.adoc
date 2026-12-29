@@ -279,6 +279,7 @@ The `space.sunqian.fj.object` package contains key components:
   * `PropertyType`: Property metadata for individual fields
   * `BeanKit`: Utility methods for metadata operations
   * `BeanCopier`: Property copying between beans and maps
+  * `BeanOption`: Options for property copying
 * **builder**: Builder-based object creation and building
   * `BuilderFactory`: Creates a builder and builds a target object
   * `BuilderProvider`: Provides a `BuilderFactory` for a target type

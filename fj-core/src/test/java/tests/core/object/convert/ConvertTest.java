@@ -22,6 +22,7 @@ import space.sunqian.fj.io.CharIO;
 import space.sunqian.fj.base.date.DatePattern;
 import space.sunqian.fj.base.number.NumberPattern;
 import space.sunqian.fj.object.bean.BeanIntrospector;
+import space.sunqian.fj.object.bean.BeanOption;
 import space.sunqian.fj.object.builder.BuilderProvider;
 import space.sunqian.fj.object.convert.ConvertOption;
 import space.sunqian.fj.object.convert.ObjectConvertException;
@@ -163,10 +164,10 @@ public class ConvertTest {
     @Test
     public void testDefaultOptions() {
         ObjectConverter converter = ObjectConverter.defaultConverter();
-        ObjectConverter converterOps = converter.withDefaultOptions(ConvertOption.ignoreNull(true));
+        ObjectConverter converterOps = converter.withDefaultOptions(BeanOption.ignoreNull(true));
 
         assertEquals(Collections.emptyList(), converter.defaultOptions());
-        assertEquals(ArrayKit.list(ConvertOption.ignoreNull(true)), converterOps.defaultOptions());
+        assertEquals(ArrayKit.list(BeanOption.ignoreNull(true)), converterOps.defaultOptions());
 
         DataObject source = new DataObject("code", null);
         Map<String, Object> dst1 = converter.convert(source, new TypeRef<Map<String, Object>>() {});
@@ -259,12 +260,12 @@ public class ConvertTest {
             ObjectConverter.UNSUPPORTED;
         ObjectConverter cvt = ObjectConverter.newConverter(unsupported);
         UnsupportedObjectConvertException e = assertThrows(UnsupportedObjectConvertException.class, () ->
-            cvt.convert(a, B.class, ConvertOption.ignoreNull(true)));
+            cvt.convert(a, B.class, BeanOption.ignoreNull(true)));
         assertEquals(a, e.sourceObject());
         assertEquals(A.class, e.sourceObjectType());
         assertEquals(B.class, e.targetType());
         assertSame(cvt, e.converter());
-        assertArrayEquals(ArrayKit.array(ConvertOption.ignoreNull(true)), e.options());
+        assertArrayEquals(ArrayKit.array(BeanOption.ignoreNull(true)), e.options());
     }
 
     @Test
@@ -777,7 +778,7 @@ public class ConvertTest {
     public void testObjectIntrospectorOptions() {
         assertSame(
             BeanIntrospector.defaultIntrospector(),
-            ConvertOption.getBeanIntrospector(ConvertOption.ignoreNull(true))
+            ConvertOption.getBeanIntrospector(BeanOption.ignoreNull(true))
         );
         assertNotEquals(
             BeanIntrospector.defaultIntrospector(),
@@ -796,7 +797,7 @@ public class ConvertTest {
     @Test
     public void testBuilderProviderOptions() {
         assertSame(BuilderProvider.defaultProvider(),
-            ConvertOption.getBuilderProvider(ConvertOption.ignoreNull(true)));
+            ConvertOption.getBuilderProvider(BeanOption.ignoreNull(true)));
         assertSame(BuilderProvider.defaultProvider(),
             ConvertOption.getBuilderProvider(
                 ConvertOption.builderProvider(BuilderProvider.defaultProvider())

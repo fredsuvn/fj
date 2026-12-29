@@ -2,14 +2,12 @@ package space.sunqian.fj.object.convert;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.date.DateFormatter;
 import space.sunqian.fj.base.lang.Option;
 import space.sunqian.fj.base.lang.OptionKit;
 import space.sunqian.fj.base.number.NumberFormatter;
-import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.io.CharIO;
 import space.sunqian.fj.object.bean.BeanCopier;
@@ -22,7 +20,7 @@ import java.nio.charset.Charset;
 import java.util.Map;
 
 /**
- * Option for object conversion and data mapping.
+ * Option for object conversion.
  *
  * @author sunqian
  */
@@ -96,21 +94,6 @@ public enum ConvertOption {
      * Key of {@link #targetPropertyType(PropertyType)}.
      */
     TARGET_PROPERTY_TYPE,
-
-    /**
-     * Key of {@link #ignoreProperties(Object...)}.
-     */
-    IGNORE_PROPERTIES,
-
-    /**
-     * Key of {@link #ignoreNull(boolean)}.
-     */
-    IGNORE_NULL,
-
-    /**
-     * Key of {@link #includeClass(boolean)}.
-     */
-    INCLUDE_CLASS,
 
     /**
      * Key of {@link #byteIO(ByteIO)}.
@@ -395,87 +378,6 @@ public enum ConvertOption {
      */
     public static @Nullable PropertyType getTargetPropertyType(@Nonnull Option<?, ?> @Nonnull ... options) {
         return OptionKit.findValue(ConvertOption.TARGET_PROPERTY_TYPE, options);
-    }
-
-    /**
-     * Returns an option to ignore copy properties with the specified property names (or key for map).
-     * <p>
-     * By default, all readable properties will be attempted to be copied.
-     *
-     * @param ignoredProperties the names (or key) of ignored properties
-     * @return an option to ignore copy properties with the specified property names (or key for map)
-     */
-    public static @Nonnull Option<@Nonnull ConvertOption, @Nonnull Object @Nonnull []> ignoreProperties(
-        @Nonnull @RetainedParam Object @Nonnull ... ignoredProperties
-    ) {
-        return Option.of(IGNORE_PROPERTIES, ignoredProperties);
-    }
-
-    /**
-     * Check whether the property is specified to ignore by the given options. The related option
-     * {@link #ignoreProperties(Object...)}.
-     *
-     * @param propertyName the property name to check
-     * @param options      the given options
-     * @return {@code true} if the property is specified to ignore, {@code false} otherwise
-     */
-    public static boolean isIgnoreProperty(@Nonnull Object propertyName, @Nonnull Option<?, ?> @Nonnull [] options) {
-        Object[] ignoredProperties = OptionKit.findValue(ConvertOption.IGNORE_PROPERTIES, options);
-        if (ignoredProperties == null) {
-            return false;
-        }
-        return ArrayKit.indexOf(ignoredProperties, propertyName) >= 0;
-    }
-
-    /**
-     * Returns an option to specify whether ignores {@code null} properties from the source object in the conversion.
-     * <p>
-     * By default, this option is disabled.
-     *
-     * @param ignoreNull whether ignores {@code null} properties from the source object
-     * @return an option to specify to ignore null properties from the source object in the conversion
-     */
-    public static @Nonnull Option<@Nonnull ConvertOption, ?> ignoreNull(boolean ignoreNull) {
-        return Option.of(IGNORE_NULL, ignoreNull);
-    }
-
-    /**
-     * Check whether the given option specifies to enable to ignore null values. The related option
-     * {@link #ignoreNull(boolean)}.
-     *
-     * @param options the given options to check
-     * @return {@code true} if the option specifies to enable to ignore null values, {@code false} otherwise
-     */
-    public static boolean isIgnoreNull(@Nonnull Option<?, ?> @Nonnull [] options) {
-        return OptionKit.isEnabled(ConvertOption.IGNORE_NULL, options);
-    }
-
-    /**
-     * Returns an option to specify whether includes {@code class} properties, which from {@link Object#getClass()}, for
-     * the source object in the conversion.
-     * <p>
-     * By default, this option is disabled.
-     *
-     * @param includeClass whether includes {@code class} properties, which from {@link Object#getClass()}, for the
-     *                     source object
-     * @return an option to specify to include {@code class} properties, which from {@link Object#getClass()}, for the
-     * source object in the conversion
-     */
-    public static @Nonnull Option<@Nonnull ConvertOption, ?> includeClass(boolean includeClass) {
-        return Option.of(INCLUDE_CLASS, includeClass);
-    }
-
-    /**
-     * Check whether the given option specifies to enable to include {@code class} properties, which from
-     * {@link Object#getClass()}. The related option configuration method is {@link #includeClass(boolean)}.
-     *
-     * @param options the given options to check
-     * @return {@code true} if the option specifies to enable to include {@code class} properties, {@code false}
-     * otherwise
-     */
-    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    public static boolean isIncludeClass(@Nonnull Option<?, ?> @Nonnull [] options) {
-        return OptionKit.isEnabled(ConvertOption.INCLUDE_CLASS, options);
     }
 
     /**

@@ -17,7 +17,8 @@ import java.util.List;
  * {@link java.util.Map} or a non-map object that can be introspected to a {@link BeanType}.
  * <p>
  * The copy operation uses the given key converter for map keys and property names, and the given value converter for
- * property values and map values. Both converters receive the copy options; each converter merges its own
+ * property values and map values. Both converters receive the copy options; copy-specific options are defined by
+ * {@link BeanOption}, and converter options are defined by {@link ConvertOption}. Each converter merges its own
  * {@link ObjectConverter#defaultOptions()} with the received options. The current source and destination metadata is
  * also passed to the converters through {@link ConvertOption} options.
  * <p>

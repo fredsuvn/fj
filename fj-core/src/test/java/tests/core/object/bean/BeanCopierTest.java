@@ -18,6 +18,7 @@ import space.sunqian.fj.collect.MapKit;
 import space.sunqian.fj.object.bean.BeanCopier;
 import space.sunqian.fj.object.bean.BeanCopyException;
 import space.sunqian.fj.object.bean.BeanException;
+import space.sunqian.fj.object.bean.BeanOption;
 import space.sunqian.fj.object.bean.BeanType;
 import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.object.convert.ConvertOption;
@@ -63,11 +64,11 @@ public class BeanCopierTest {
     @Test
     public void testDefaultOptions() {
         BeanCopier copier = BeanCopier.defaultCopier();
-        BeanCopier copierOps = copier.withDefaultOptions(ConvertOption.ignoreNull(true));
+        BeanCopier copierOps = copier.withDefaultOptions(BeanOption.ignoreNull(true));
 
         assertTrue(copier.defaultOptions().isEmpty());
         assertEquals(
-            Collections.singletonList(ConvertOption.ignoreNull(true)),
+            Collections.singletonList(BeanOption.ignoreNull(true)),
             copierOps.defaultOptions()
         );
 
@@ -143,7 +144,7 @@ public class BeanCopierTest {
         ClsA clsA = new ClsA("1", "2", "3");
         Map<String, Object> map = new HashMap<>();
 
-        copier.copyProperties(clsA, map, ConvertOption.includeClass(true));
+        copier.copyProperties(clsA, map, BeanOption.includeClass(true));
         assertEquals(
             MapKit.toMap("first", "1", "second", "2", "third", "3", "class", ClsA.class),
             map
@@ -151,7 +152,7 @@ public class BeanCopierTest {
 
         map.clear();
         ClsB clsB = new ClsB();
-        copier.copyProperties(clsA, clsB, ConvertOption.includeClass(true));
+        copier.copyProperties(clsA, clsB, BeanOption.includeClass(true));
         assertEquals(new ClsB(1, 2, 3), clsB);
     }
 
@@ -340,11 +341,11 @@ public class BeanCopierTest {
         assertEquals(MapKit.toMap("first", 1, "second", null, "third", 3), mapB);
 
         mapB.clear();
-        copier.copyProperties(mapA, typeA, mapB, typeB, ConvertOption.ignoreNull(true));
+        copier.copyProperties(mapA, typeA, mapB, typeB, BeanOption.ignoreNull(true));
         assertEquals(MapKit.toMap("first", 1, "third", 3), mapB);
 
         mapB.clear();
-        copier.copyProperties(mapA, typeA, mapB, typeB, ConvertOption.ignoreProperties("first"));
+        copier.copyProperties(mapA, typeA, mapB, typeB, BeanOption.ignoreProperties("first"));
         assertEquals(MapKit.toMap("second", null, "third", 3), mapB);
     }
 
@@ -358,7 +359,7 @@ public class BeanCopierTest {
         assertEquals(new ClsB(1, null, 3), clsB);
 
         ClsA1 clsA1 = new ClsA1();
-        copier.copyProperties(mapA, typeA, clsA1, ClsA1.class, ConvertOption.ignoreNull(true));
+        copier.copyProperties(mapA, typeA, clsA1, ClsA1.class, BeanOption.ignoreNull(true));
         assertEquals(new ClsA1("1", null), clsA1);
 
         ClsA1 readOnly = new ClsA1();
@@ -368,7 +369,7 @@ public class BeanCopierTest {
         assertNull(readOnly.getSecond());
 
         ClsA clsA = new ClsA();
-        copier.copyProperties(mapA, typeA, clsA, ClsA.class, ConvertOption.ignoreProperties("first"));
+        copier.copyProperties(mapA, typeA, clsA, ClsA.class, BeanOption.ignoreProperties("first"));
         assertEquals(new ClsA(null, null, "3"), clsA);
 
         ClsA2 clsA2 = new ClsA2();
@@ -398,12 +399,12 @@ public class BeanCopierTest {
         ClsA nullFrom = new ClsA("1", null, "3");
         Map<String, String> map = new HashMap<>();
         copier.copyProperties(nullFrom, ClsA.class, map, new TypeRef<Map<String, String>>() {}.type(),
-            ConvertOption.ignoreNull(true));
+            BeanOption.ignoreNull(true));
         assertEquals(MapKit.toMap("first", "1", "third", "3"), map);
 
         map.clear();
         copier.copyProperties(nullFrom, ClsA.class, map, new TypeRef<Map<String, String>>() {}.type(),
-            ConvertOption.ignoreProperties("first"));
+            BeanOption.ignoreProperties("first"));
         assertEquals(MapKit.toMap("second", null, "third", "3"), map);
     }
 
@@ -421,11 +422,11 @@ public class BeanCopierTest {
 
         ClsA nullFrom = new ClsA("1", null, "3");
         ClsA nullTo = new ClsA();
-        copier.copyProperties(nullFrom, ClsA.class, nullTo, ClsA.class, ConvertOption.ignoreNull(true));
+        copier.copyProperties(nullFrom, ClsA.class, nullTo, ClsA.class, BeanOption.ignoreNull(true));
         assertEquals(new ClsA("1", null, "3"), nullTo);
 
         nullTo.clear();
-        copier.copyProperties(nullFrom, ClsA.class, nullTo, ClsA.class, ConvertOption.ignoreProperties("first"));
+        copier.copyProperties(nullFrom, ClsA.class, nullTo, ClsA.class, BeanOption.ignoreProperties("first"));
         assertEquals(new ClsA(null, null, "3"), nullTo);
     }
 

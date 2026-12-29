@@ -1,8 +1,8 @@
 /**
  * Provides object conversion.
  * <p>
- * {@link ObjectConverter} converts an object from one type to another using a chain of converters. Both conversion
- * and property copying accept options defined by {@link ConvertOption}.
+ * {@link ObjectConverter} converts an object from one type to another using a chain of converters, with options
+ * defined by {@link ConvertOption}.
  * <p>
  * Failures are reported as {@link ObjectConvertException} or
  * {@link UnsupportedObjectConvertException}. Converter implementations are in the converters subpackage:
