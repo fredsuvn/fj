@@ -326,7 +326,7 @@ public class TypeTest {
     }
 
     @Test
-    public void testReplaceType() throws Exception {
+    public void testResolveType() throws Exception {
         class X {
             // String:
             List<String> f1;
@@ -356,47 +356,100 @@ public class TypeTest {
                 ? extends List<? extends List<? extends Hashtable>[]>
                 > r6;
         }
-        assertEquals(Object.class, TypeKit.replaceType(X.class, X.class, Object.class));
+        Map<Type, Type> stringToInteger = Collections.singletonMap(String.class, Integer.class);
+        assertEquals(
+            Object.class,
+            TypeKit.resolveType(X.class, Collections.singletonMap(X.class, Object.class))
+        );
         Type t1 = X.class.getDeclaredField("f1").getGenericType();
         Type r1 = X.class.getDeclaredField("r1").getGenericType();
-        Type rp1 = TypeKit.replaceType(t1, String.class, Integer.class);
-        assertEquals(rp1, r1);
+        assertEquals(r1, TypeKit.resolveType(t1, stringToInteger));
         Type t2 = X.class.getDeclaredField("f2").getGenericType();
         Type r2 = X.class.getDeclaredField("r2").getGenericType();
-        Type rp2 = TypeKit.replaceType(t2, String.class, Integer.class);
-        assertEquals(rp2, r2);
+        assertEquals(r2, TypeKit.resolveType(t2, stringToInteger));
         Type t3 = X.class.getDeclaredField("f3").getGenericType();
         Type r3 = X.class.getDeclaredField("r3").getGenericType();
-        Type rp3 = TypeKit.replaceType(t3, String.class, Integer.class);
-        assertEquals(rp3, r3);
+        assertEquals(r3, TypeKit.resolveType(t3, stringToInteger));
         Type t4 = X.class.getDeclaredField("f4").getGenericType();
         Type r4 = X.class.getDeclaredField("r4").getGenericType();
-        Type rp4 = TypeKit.replaceType(t4, String.class, Integer.class);
-        assertEquals(rp4, r4);
+        assertEquals(r4, TypeKit.resolveType(t4, stringToInteger));
         Type t5 = X.class.getDeclaredField("f5").getGenericType();
         Type r5 = X.class.getDeclaredField("r5").getGenericType();
-        Type rp5 = TypeKit.replaceType(t5, String.class, Integer.class);
-        assertEquals(rp5, r5);
+        assertEquals(r5, TypeKit.resolveType(t5, stringToInteger));
         Type t6 = X.class.getDeclaredField("f6").getGenericType();
         Type r6 = X.class.getDeclaredField("r6").getGenericType();
-        Type rp6 = TypeKit.replaceType(t6, HashMap.class, Hashtable.class);
-        assertEquals(rp6, r6);
+        assertEquals(
+            r6,
+            TypeKit.resolveType(t6, Collections.singletonMap(HashMap.class, Hashtable.class))
+        );
 
         // same:
-        assertSame(TypeKit.replaceType(t1, Integer.class, String.class), t1);
-        assertSame(TypeKit.replaceType(t2, Integer.class, String.class), t2);
-        assertSame(TypeKit.replaceType(t3, Integer.class, String.class), t3);
-        assertSame(TypeKit.replaceType(t4, Integer.class, String.class), t4);
-        assertSame(TypeKit.replaceType(t5, Integer.class, String.class), t5);
+        Map<Type, Type> integerToString = Collections.singletonMap(Integer.class, String.class);
+        assertSame(t1, TypeKit.resolveType(t1, integerToString));
+        assertSame(t2, TypeKit.resolveType(t2, integerToString));
+        assertSame(t3, TypeKit.resolveType(t3, integerToString));
+        assertSame(t4, TypeKit.resolveType(t4, integerToString));
+        assertSame(t5, TypeKit.resolveType(t5, integerToString));
+        assertSame(t2, TypeKit.resolveType(t2, type -> null));
+        assertEquals(
+            r1,
+            TypeKit.resolveType(
+                t1, type -> type.equals(String.class) ? Integer.class : type
+            )
+        );
+
+        // chained mapping:
+        Map<Type, Type> chain = new HashMap<>();
+        chain.put(String.class, Integer.class);
+        chain.put(Integer.class, Long.class);
+        assertEquals(Long.class, TypeKit.resolveType(String.class, chain));
+
+        // type variable full resolution:
+        class G<T, U> {
+            T value;
+            List<U> items;
+        }
+        @SuppressWarnings("unchecked")
+        TypeVariable<Class<G>> t = (TypeVariable<Class<G>>) G.class.getTypeParameters()[0];
+        @SuppressWarnings("unchecked")
+        TypeVariable<Class<G>> u = (TypeVariable<Class<G>>) G.class.getTypeParameters()[1];
+        Map<Type, Type> variables = new HashMap<>();
+        variables.put(t, TypeKit.parameterizedType(List.class, Fj.array(u)));
+        variables.put(u, String.class);
+        assertEquals(new TypeRef<List<String>>() {}.type(), TypeKit.resolveType(t, variables));
+        Map<Type, Type> chainVariables = new HashMap<>();
+        chainVariables.put(t, u);
+        chainVariables.put(u, String.class);
+        assertEquals(String.class, TypeKit.resolveType(t, chainVariables));
+        Map<Type, Type> cycle = new HashMap<>();
+        cycle.put(t, u);
+        cycle.put(u, t);
+        assertSame(t, TypeKit.resolveType(t, cycle));
+        Map<Type, Type> selfCycle = new HashMap<>();
+        selfCycle.put(t, TypeKit.parameterizedType(List.class, Fj.array(t)));
+        assertEquals(
+            TypeKit.parameterizedType(List.class, Fj.array(t)),
+            TypeKit.resolveType(t, selfCycle)
+        );
+
+        // owner type resolution:
+        class Owner<T> {
+            class Inner<U> {
+            }
+        }
+        Type ownerType = new TypeRef<Owner<String>.Inner<Integer>>() {}.type();
+        Type expectedOwnerType = new TypeRef<Owner<Integer>.Inner<Integer>>() {}.type();
+        assertEquals(expectedOwnerType, TypeKit.resolveType(ownerType, stringToInteger));
 
         // special:
         assertThrows(ReflectionException.class, () ->
-            TypeKit.replaceType(TypeFixtures.errorParameterizedType(), String.class, Integer.class));
+            TypeKit.resolveType(TypeFixtures.errorParameterizedType(), stringToInteger));
         Type p1 = TypeKit.parameterizedType(List.class, Fj.array(), Integer.class);
         Type p2 = TypeKit.parameterizedType(List.class, Fj.array(), Long.class);
-        assertEquals(TypeKit.replaceType(p1, Integer.class, Long.class), p2);
-        assertSame(TypeKit.replaceType(p1, Integer.class, Integer.class), p1);
+        assertEquals(p2, TypeKit.resolveType(p1, Collections.singletonMap(Integer.class, Long.class)));
+        assertSame(p1, TypeKit.resolveType(p1, Collections.singletonMap(Integer.class, Integer.class)));
     }
+
 
     @Test
     public void testParameterized() throws Exception {

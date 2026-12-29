@@ -18,9 +18,11 @@ import java.lang.reflect.TypeVariable;
 import java.lang.reflect.WildcardType;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -562,79 +564,87 @@ public final class TypeKit {
     }
 
     /**
-     * Resolves the given type and replaces the resolved {@link Class} types, which equal to the specified matching
-     * type, with the specified replacement. Returns the fully replaced type (or the original type itself if no
-     * replacement were made).
+     * Resolves the given type using the given mapping. A type found in the mapping is replaced by its mapped type, and
+     * the mapped type is resolved recursively; a type not found in the mapping is resolved recursively through its
+     * structure. If nothing is replaced, the original type is returned.
      * <p>
-     * For example, for a type: {@code Map<String, Integer>}, the result of
-     * {@code replaceType(type, Integer.class, Long.class)} is: {@code Map<String, Long>}. Note the given type itself
-     * can also be replaced.
-     * <p>
-     * This method supports resolving {@link Class}, {@link ParameterizedType}, {@link WildcardType} and
-     * {@link GenericArrayType}.
+     * This method supports resolving {@link Class}, {@link TypeVariable}, {@link ParameterizedType},
+     * {@link WildcardType} and {@link GenericArrayType}.
      *
-     * @param type        the given type to be resolved
-     * @param matching    the specified matching type
-     * @param replacement the specified replacement
-     * @return the type after the replacing
-     * @throws ReflectionException if an error occurs during the replacing
+     * @param type    the given type to be resolved
+     * @param mapping the mapping from types to replacement types
+     * @return the resolved type
+     * @throws ReflectionException if an error occurs during resolving
      */
-    public static @Nonnull Type replaceType(
+    public static @Nonnull Type resolveType(
         @Nonnull Type type,
-        @Nonnull Class<?> matching,
-        @Nonnull Type replacement
+        @Nonnull Map<? extends @Nonnull Type, ? extends @Nonnull Type> mapping
     ) throws ReflectionException {
-        return replaceType(type, t -> Objects.equals(t, matching) ? replacement : t);
+        return resolveType(type, mapping::get);
     }
 
     /**
-     * Resolves the given type, passes resolved {@link Class} types to the given mapper, and replaces them with the
-     * mapper's results which are not equal to the original passed {@link Class} types (via
-     * {@link Objects#equals(Object, Object)}). Returns the fully replaced type (or the original type itself if no
-     * replacement were made).
+     * Resolves the given type using the given mapper. The mapper is applied to each type; a non-{@code null} result
+     * which is not equal to the original type is used as the replacement and is resolved recursively. If the mapper
+     * returns {@code null} or an equal type, the type is resolved recursively through its structure. If nothing is
+     * replaced, the original type is returned.
      * <p>
-     * For example, for a type: {@code Map<String, Integer>}, the result of
-     * {@code replaceType(type, t -> Objects.equals(t, Integer.class) ? Long.class : t)} is: {@code Map<String, Long>}.
-     * Note the given type itself can also be replaced if it is a {@link Class} and the mapper's result is not equals to
-     * it.
+     * For example, for a type: {@code Map<String, Integer>}, with a mapper mapping {@code Integer.class} to
+     * {@code Long.class}, the result is: {@code Map<String, Long>}. For a mapping {@code T -> List<U>} and
+     * {@code U -> String}, the type {@code T} is resolved to {@code List<String>}. Cycles in the mapping are detected
+     * and the unresolved type is preserved.
      * <p>
-     * This method supports resolving {@link Class}, {@link ParameterizedType}, {@link WildcardType} and
-     * {@link GenericArrayType}.
+     * This method supports resolving {@link Class}, {@link TypeVariable}, {@link ParameterizedType},
+     * {@link WildcardType} and {@link GenericArrayType}.
      *
      * @param type   the given type to be resolved
-     * @param mapper the given mapper
-     * @return the type after the replacing
-     * @throws ReflectionException if an error occurs during the replacing
+     * @param mapper the mapper to provide replacement types
+     * @return the resolved type
+     * @throws ReflectionException if an error occurs during resolving
      */
-    public static @Nonnull Type replaceType(
+    public static @Nonnull Type resolveType(
         @Nonnull Type type,
-        @Nonnull Function<? super @Nonnull Class<?>, ? extends @Nonnull Type> mapper
+        @Nonnull Function<? super @Nonnull Type, ? extends @Nullable Type> mapper
     ) throws ReflectionException {
-        if (TypeKit.isClass(type)) {
-            Type newType = mapper.apply((Class<?>) type);
-            if (!Objects.equals(type, newType)) {
-                return newType;
+        return resolveType(type, mapper, new HashSet<>());
+    }
+
+    private static @Nonnull Type resolveType(
+        @Nonnull Type type,
+        @Nonnull Function<? super @Nonnull Type, ? extends @Nullable Type> mapper,
+        @Nonnull Set<@Nonnull Type> resolving
+    ) throws ReflectionException {
+        @Nullable Type mapped = mapper.apply(type);
+        if (mapped != null && !Objects.equals(type, mapped)) {
+            if (!resolving.add(type)) {
+                return type;
+            }
+            try {
+                return resolveType(mapped, mapper, resolving);
+            } finally {
+                resolving.remove(type);
             }
         }
         if (TypeKit.isParameterized(type)) {
-            return replaceType((ParameterizedType) type, mapper);
+            return resolveType((ParameterizedType) type, mapper, resolving);
         }
         if (TypeKit.isWildcard(type)) {
-            return replaceType((WildcardType) type, mapper);
+            return resolveType((WildcardType) type, mapper, resolving);
         }
         if (TypeKit.isGenericArray(type)) {
-            return replaceType((GenericArrayType) type, mapper);
+            return resolveType((GenericArrayType) type, mapper, resolving);
         }
         return type;
     }
 
-    private static @Nonnull Type replaceType(
+    private static @Nonnull Type resolveType(
         @Nonnull ParameterizedType type,
-        @Nonnull Function<? super @Nonnull Class<?>, ? extends @Nonnull Type> mapper
+        @Nonnull Function<? super @Nonnull Type, ? extends @Nullable Type> mapper,
+        @Nonnull Set<@Nonnull Type> resolving
     ) throws ReflectionException {
         boolean matched = false;
         Type rawType = type.getRawType();
-        Type newRawType = replaceType(rawType, mapper);
+        Type newRawType = resolveType(rawType, mapper, resolving);
         if (!TypeKit.isClass(newRawType)) {
             throw new ReflectionException("Unsupported raw type: " + newRawType + ".");
         }
@@ -644,64 +654,69 @@ public final class TypeKit {
         @Nullable Type ownerType = type.getOwnerType();
         Type newOwnerType = null;
         if (ownerType != null) {
-            newOwnerType = replaceType(ownerType, mapper);
+            newOwnerType = resolveType(ownerType, mapper, resolving);
             if (!Objects.equals(ownerType, newOwnerType)) {
                 matched = true;
             }
         }
         Type[] actualTypeArguments = type.getActualTypeArguments();
+        Type[] resolvedTypeArguments = new Type[actualTypeArguments.length];
         for (int i = 0; i < actualTypeArguments.length; i++) {
             Type actualTypeArgument = actualTypeArguments[i];
-            Type newActualTypeArgument = replaceType(actualTypeArgument, mapper);
+            Type newActualTypeArgument = resolveType(actualTypeArgument, mapper, resolving);
+            resolvedTypeArguments[i] = newActualTypeArgument;
             if (!Objects.equals(actualTypeArgument, newActualTypeArgument)) {
                 matched = true;
-                actualTypeArguments[i] = newActualTypeArgument;
             }
         }
         if (matched) {
-            return TypeKit.parameterizedType((Class<?>) newRawType, actualTypeArguments, newOwnerType);
+            return TypeKit.parameterizedType((Class<?>) newRawType, resolvedTypeArguments, newOwnerType);
         } else {
             return type;
         }
     }
 
-    private static @Nonnull Type replaceType(
+    private static @Nonnull Type resolveType(
         @Nonnull WildcardType type,
-        @Nonnull Function<? super @Nonnull Class<?>, ? extends @Nonnull Type> mapper
+        @Nonnull Function<? super @Nonnull Type, ? extends @Nullable Type> mapper,
+        @Nonnull Set<@Nonnull Type> resolving
     ) throws ReflectionException {
         boolean matched = false;
         Type[] upperBounds = type.getUpperBounds();
+        Type[] resolvedUpperBounds = new Type[upperBounds.length];
         for (int i = 0; i < upperBounds.length; i++) {
             Type upperBound = upperBounds[i];
-            Type newUpperBound = replaceType(upperBound, mapper);
+            Type newUpperBound = resolveType(upperBound, mapper, resolving);
+            resolvedUpperBounds[i] = newUpperBound;
             if (!Objects.equals(upperBound, newUpperBound)) {
                 matched = true;
-                upperBounds[i] = newUpperBound;
             }
         }
         Type[] lowerBounds = type.getLowerBounds();
+        Type[] resolvedLowerBounds = new Type[lowerBounds.length];
         for (int i = 0; i < lowerBounds.length; i++) {
             Type lowerBound = lowerBounds[i];
-            Type newLowerBound = replaceType(lowerBound, mapper);
+            Type newLowerBound = resolveType(lowerBound, mapper, resolving);
+            resolvedLowerBounds[i] = newLowerBound;
             if (!Objects.equals(lowerBound, newLowerBound)) {
                 matched = true;
-                lowerBounds[i] = newLowerBound;
             }
         }
         if (matched) {
-            return TypeKit.wildcardType(upperBounds, lowerBounds);
+            return TypeKit.wildcardType(resolvedUpperBounds, resolvedLowerBounds);
         } else {
             return type;
         }
     }
 
-    private static @Nonnull Type replaceType(
+    private static @Nonnull Type resolveType(
         @Nonnull GenericArrayType type,
-        @Nonnull Function<? super @Nonnull Class<?>, ? extends @Nonnull Type> mapper
+        @Nonnull Function<? super @Nonnull Type, ? extends @Nullable Type> mapper,
+        @Nonnull Set<@Nonnull Type> resolving
     ) throws ReflectionException {
         boolean matched = false;
         Type componentType = type.getGenericComponentType();
-        Type newComponentType = replaceType(componentType, mapper);
+        Type newComponentType = resolveType(componentType, mapper, resolving);
         if (!Objects.equals(componentType, newComponentType)) {
             matched = true;
         }
