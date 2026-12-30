@@ -61,6 +61,12 @@ Internal implementation groups that are not the backing implementation of an int
 `Back` suffix. Name them after what they are, such as `XxxImpls` for a group of implementations or `XxxAdapters` for
 a group of adapters.
 
+Shared package-private utility methods and constants are placed in a related `XxxKit` when that Kit owns the same
+domain. When no related Kit exists, place them in a package-private `XxxHelper` class with only static members and a
+private constructor. `XxxHelper` holds shared internal helpers only: `XxxBack` remains for interface backing,
+`XxxImpls` and `XxxAdapters` remain for implementation groups, and a helper used by only one class stays private in
+that class or its backing class.
+
 ```java
 public interface Foo {
 
@@ -76,7 +82,7 @@ public interface Foo {
 final class FooBack {
 
     static @Nonnull Foo of(@Nonnull String name) {
-        return new NamedFoo(name);
+        return new NamedFoo(FooHelper.normalize(name));
     }
 
     private static final class NamedFoo implements Foo {
@@ -95,10 +101,32 @@ final class FooBack {
 }
 ```
 
-`AbstractFoo` is used when several implementations share code:
+`AbstractFoo` is used when several implementations share code. Both `FooBack` and `AbstractFoo` use the shared
+package-private `FooHelper`:
 
 ```java
 public abstract class AbstractFoo implements Foo {
+
+    private final @Nonnull String name;
+
+    protected AbstractFoo(@Nonnull String name) {
+        this.name = FooHelper.normalize(name);
+    }
+
+    @Override
+    public @Nonnull String name() {
+        return name;
+    }
+}
+
+final class FooHelper {
+
+    static @Nonnull String normalize(@Nonnull String value) {
+        return value.trim();
+    }
+
+    private FooHelper() {
+    }
 }
 ```
 
