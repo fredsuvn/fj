@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
- * Simple object pool interface, provides methods for pooling objects.
+ * Simplified object pool interface, provides methods for pooling objects.
  * <p>
  * The pooling objects has 2 states:
  * <ul>
