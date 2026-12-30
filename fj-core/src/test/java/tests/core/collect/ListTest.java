@@ -4,12 +4,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import space.sunqian.fj.collect.ListGenerator;
 import space.sunqian.fj.collect.ListKit;
 
 import java.io.Serializable;
-import java.lang.reflect.Type;
-import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -17,14 +14,11 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.RandomAccess;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -186,35 +180,6 @@ public class ListTest {
         assertThrows(IndexOutOfBoundsException.class, () -> listsView.get(0));
     }
 
-    @ParameterizedTest
-    @MethodSource("supportedListTypes")
-    public void testNewListSupportedTypes(Type listType, Class<?> expectedClass) {
-        List<?> list = ListKit.newList(listType, 10);
-        assertInstanceOf(expectedClass, list);
-        assertTrue(list.isEmpty());
-    }
-
-    @ParameterizedTest
-    @MethodSource("unsupportedListTypes")
-    public void testUnsupportedListType(Type listType) {
-        assertNull(ListKit.newList(listType, 10));
-        assertNull(ListKit.listGenerator(listType));
-    }
-
-    @Test
-    public void testNewListRejectsNegativeCapacity() {
-        assertThrows(IllegalArgumentException.class, () -> ListKit.newList(ArrayList.class, -1));
-    }
-
-    @ParameterizedTest
-    @MethodSource("supportedListTypes")
-    public void testListGenerator(Type listType, Class<?> expectedClass) {
-        ListGenerator<?> generator = ListKit.listGenerator(listType);
-        assertNotNull(generator);
-        assertInstanceOf(expectedClass, generator.generate(10));
-        assertInstanceOf(expectedClass, generator.apply(10));
-    }
-
     private static Stream<Arguments> varargsCases() {
         return Stream.of(
             Arguments.of(new Object[]{1, 2, 3}, Arrays.asList(1, 2, 3)),
@@ -265,23 +230,5 @@ public class ListTest {
             Arguments.of(factory, -1),
             Arguments.of(factory, 100)
         ));
-    }
-
-    private static Stream<Arguments> supportedListTypes() {
-        Type arrayListType = CollectTypeFixtures.parameterizedType(ArrayList.class);
-        return Stream.of(
-            Arguments.of(Iterable.class, ArrayList.class),
-            Arguments.of(Collection.class, ArrayList.class),
-            Arguments.of(List.class, ArrayList.class),
-            Arguments.of(AbstractList.class, ArrayList.class),
-            Arguments.of(ArrayList.class, ArrayList.class),
-            Arguments.of(arrayListType, ArrayList.class),
-            Arguments.of(LinkedList.class, LinkedList.class),
-            Arguments.of(CopyOnWriteArrayList.class, CopyOnWriteArrayList.class)
-        );
-    }
-
-    private static Stream<Type> unsupportedListTypes() {
-        return Stream.of(Object.class, new Type() {});
     }
 }

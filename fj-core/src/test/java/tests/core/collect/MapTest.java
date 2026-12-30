@@ -4,28 +4,19 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import space.sunqian.fj.collect.MapGenerator;
 import space.sunqian.fj.collect.MapKit;
 
-import java.lang.reflect.Type;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Hashtable;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.TreeMap;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -122,35 +113,6 @@ public class MapTest {
     @MethodSource("resolveChainNullCases")
     public void testResolveChainReturnsNull(Map<Integer, Integer> map, int key) {
         assertNull(MapKit.resolveChain(map, key));
-    }
-
-    @ParameterizedTest
-    @MethodSource("supportedMapTypes")
-    public void testNewMapSupportedTypes(Type mapType, Class<?> expectedClass) {
-        Map<?, ?> map = MapKit.newMap(mapType, 10);
-        assertInstanceOf(expectedClass, map);
-        assertTrue(map.isEmpty());
-    }
-
-    @ParameterizedTest
-    @MethodSource("unsupportedMapTypes")
-    public void testUnsupportedMapType(Type mapType) {
-        assertNull(MapKit.newMap(mapType, 10));
-        assertNull(MapKit.mapGenerator(mapType));
-    }
-
-    @Test
-    public void testNewMapRejectsNegativeCapacity() {
-        assertThrows(IllegalArgumentException.class, () -> MapKit.newMap(HashMap.class, -1));
-    }
-
-    @ParameterizedTest
-    @MethodSource("supportedMapTypes")
-    public void testMapGenerator(Type mapType, Class<?> expectedClass) {
-        MapGenerator<?, ?> generator = MapKit.mapGenerator(mapType);
-        assertNotNull(generator);
-        assertInstanceOf(expectedClass, generator.generate(10));
-        assertInstanceOf(expectedClass, generator.apply(10));
     }
 
     @ParameterizedTest
@@ -310,26 +272,6 @@ public class MapTest {
             Arguments.of(map, 30),
             Arguments.of(Collections.emptyMap(), 1)
         );
-    }
-
-    private static Stream<Arguments> supportedMapTypes() {
-        Type hashMapType = CollectTypeFixtures.parameterizedType(HashMap.class);
-        return Stream.of(
-            Arguments.of(Map.class, HashMap.class),
-            Arguments.of(AbstractMap.class, HashMap.class),
-            Arguments.of(LinkedHashMap.class, LinkedHashMap.class),
-            Arguments.of(HashMap.class, HashMap.class),
-            Arguments.of(hashMapType, HashMap.class),
-            Arguments.of(TreeMap.class, TreeMap.class),
-            Arguments.of(ConcurrentMap.class, ConcurrentHashMap.class),
-            Arguments.of(ConcurrentHashMap.class, ConcurrentHashMap.class),
-            Arguments.of(Hashtable.class, Hashtable.class),
-            Arguments.of(ConcurrentSkipListMap.class, ConcurrentSkipListMap.class)
-        );
-    }
-
-    private static Stream<Type> unsupportedMapTypes() {
-        return Stream.of(Object.class, new Type() {});
     }
 
     private static Stream<Arguments> entryCases() {

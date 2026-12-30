@@ -2,23 +2,17 @@ package space.sunqian.fj.collect;
 
 import space.sunqian.annotation.Immutable;
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.reflect.TypeKit;
 
-import java.lang.reflect.Type;
-import java.util.AbstractList;
 import java.io.Serializable;
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Map;
 import java.util.RandomAccess;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Utilities for {@link List}.
@@ -139,73 +133,6 @@ public final class ListKit {
         return compositeList(lists);
     }
 
-    /**
-     * Returns a new list instance with the given list type and initial capacity. If the given list type is unsupported,
-     * returns {@code null}. The supported list types are described by {@link #listGenerator(Type)}. The capacity is
-     * used when the list type supports an initial capacity; {@link LinkedList} and {@link CopyOnWriteArrayList} ignore
-     * it.
-     *
-     * @param listType        the given list type
-     * @param initialCapacity the initial capacity
-     * @param <T>             the type of the list elements
-     * @return a new list instance, or {@code null} if the given list type is unsupported
-     * @throws IllegalArgumentException if the initial capacity is negative
-     */
-    public static <T> @Nullable List<T> newList(
-        @Nonnull Type listType, int initialCapacity
-    ) throws IllegalArgumentException {
-        if (initialCapacity < 0) {
-            throw new IllegalArgumentException("initialCapacity must not be negative");
-        }
-        ListGenerator<T> generator = listGenerator(listType);
-        if (generator == null) {
-            return null;
-        }
-        return generator.generate(initialCapacity);
-    }
-
-    /**
-     * Returns an instance of {@link ListGenerator} that creates a new list instance with the given list type. If the
-     * given list type is unsupported, returns {@code null}. The supported list types are:
-     * <ul>
-     *     <li>{@link Iterable}</li>
-     *     <li>{@link Collection}</li>
-     *     <li>{@link List}</li>
-     *     <li>{@link AbstractList}</li>
-     *     <li>{@link ArrayList}</li>
-     *     <li>{@link LinkedList}</li>
-     *     <li>{@link CopyOnWriteArrayList}</li>
-     * </ul>
-     * The capacity passed to the generator is used when the list type supports an initial capacity.
-     *
-     * @param listType the given list type
-     * @param <T>      the type of the list elements
-     * @return an instance of {@link ListGenerator} that creates a new list instance with the given list type, or
-     * {@code null} if the given list type is unsupported
-     */
-    public static <T> @Nullable ListGenerator<T> listGenerator(@Nonnull Type listType) {
-        Class<?> rawClass = TypeKit.getRawClass(listType);
-        if (rawClass == null) {
-            return null;
-        }
-        return Fj.as(LIST_GENERATORS.get(rawClass));
-    }
-
-    private static final @Nonnull Map<@Nonnull Type, @Nonnull ListGenerator<?>> LIST_GENERATORS =
-        listGenerators();
-
-    private static @Nonnull Map<@Nonnull Type, @Nonnull ListGenerator<?>> listGenerators() {
-        Map<Type, ListGenerator<?>> map = new HashMap<>();
-        map.put(Iterable.class, ArrayList::new);
-        map.put(Collection.class, ArrayList::new);
-        map.put(List.class, ArrayList::new);
-        map.put(AbstractList.class, ArrayList::new);
-        map.put(ArrayList.class, ArrayList::new);
-        map.put(LinkedList.class, size -> new LinkedList<>());
-        map.put(CopyOnWriteArrayList.class, size -> new CopyOnWriteArrayList<>());
-        return map;
-    }
-
     @SafeVarargs
     private static <T> @Nonnull List<T> compositeList(@Nonnull List<T> @Nonnull @RetainedParam ... lists) {
         return new CompositeListOfArray<>(lists);
@@ -311,6 +238,7 @@ public final class ListKit {
             return size;
         }
     }
+
     private ListKit() {
     }
 }

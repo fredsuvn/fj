@@ -5,22 +5,15 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.OutParam;
 import space.sunqian.fj.Fj;
-import space.sunqian.fj.reflect.TypeKit;
 
-import java.lang.reflect.Type;
 import java.util.AbstractMap;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Hashtable;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.function.Function;
 
 /**
@@ -279,78 +272,6 @@ public final class MapKit {
      */
     public static <K, V> @Immutable Map.@Nonnull Entry<K, V> newEntry(K key, V value) {
         return new AbstractMap.SimpleImmutableEntry<>(key, value);
-    }
-
-    /**
-     * Returns a new map instance with the given map type and initial capacity. If the given map type is unsupported,
-     * returns {@code null}. The supported map types are described by {@link #mapGenerator(Type)}. The capacity is used
-     * when the map type supports an initial capacity; {@link TreeMap} and {@link ConcurrentSkipListMap} ignore it.
-     *
-     * @param mapType         the given map type
-     * @param initialCapacity the initial capacity
-     * @param <K>             the type of the map keys
-     * @param <V>             the type of the map values
-     * @return a new map instance, or {@code null} if the given map type is unsupported
-     * @throws IllegalArgumentException if the initial capacity is negative
-     */
-    public static <K, V> @Nullable Map<K, V> newMap(
-        @Nonnull Type mapType, int initialCapacity
-    ) throws IllegalArgumentException {
-        if (initialCapacity < 0) {
-            throw new IllegalArgumentException("initialCapacity must not be negative");
-        }
-        MapGenerator<K, V> generator = mapGenerator(mapType);
-        if (generator == null) {
-            return null;
-        }
-        return generator.generate(initialCapacity);
-    }
-
-    /**
-     * Returns an instance of {@link MapGenerator} that creates a new map instance with the given map type. If the given
-     * map type is unsupported, returns {@code null}. The supported map types are:
-     * <ul>
-     *     <li>{@link Map}</li>
-     *     <li>{@link AbstractMap}</li>
-     *     <li>{@link LinkedHashMap}</li>
-     *     <li>{@link HashMap}</li>
-     *     <li>{@link TreeMap}</li>
-     *     <li>{@link ConcurrentMap}</li>
-     *     <li>{@link ConcurrentHashMap}</li>
-     *     <li>{@link Hashtable}</li>
-     *     <li>{@link ConcurrentSkipListMap}</li>
-     * </ul>
-     * The capacity passed to the generator is used when the map type supports an initial capacity.
-     *
-     * @param mapType the given map type
-     * @param <K>     the type of the map keys
-     * @param <V>     the type of the map values
-     * @return an instance of {@link MapGenerator} that creates a new map instance with the given map type, or
-     * {@code null} if the given map type is unsupported
-     */
-    public static <K, V> @Nullable MapGenerator<K, V> mapGenerator(@Nonnull Type mapType) {
-        Class<?> rawClass = TypeKit.getRawClass(mapType);
-        if (rawClass == null) {
-            return null;
-        }
-        return Fj.as(MAP_GENERATORS.get(rawClass));
-    }
-
-    private static final @Nonnull Map<@Nonnull Type, @Nonnull MapGenerator<?, ?>> MAP_GENERATORS =
-        mapGenerators();
-
-    private static @Nonnull Map<@Nonnull Type, @Nonnull MapGenerator<?, ?>> mapGenerators() {
-        Map<Type, MapGenerator<?, ?>> map = new HashMap<>();
-        map.put(Map.class, HashMap::new);
-        map.put(AbstractMap.class, HashMap::new);
-        map.put(HashMap.class, HashMap::new);
-        map.put(LinkedHashMap.class, LinkedHashMap::new);
-        map.put(TreeMap.class, size -> new TreeMap<>());
-        map.put(ConcurrentMap.class, ConcurrentHashMap::new);
-        map.put(ConcurrentHashMap.class, ConcurrentHashMap::new);
-        map.put(Hashtable.class, Hashtable::new);
-        map.put(ConcurrentSkipListMap.class, size -> new ConcurrentSkipListMap<>());
-        return map;
     }
 
     private MapKit() {

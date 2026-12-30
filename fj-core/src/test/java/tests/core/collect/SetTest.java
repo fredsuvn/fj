@@ -4,11 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import space.sunqian.fj.collect.SetGenerator;
 import space.sunqian.fj.collect.SetKit;
 
-import java.lang.reflect.Type;
-import java.util.AbstractSet;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -17,15 +14,9 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.TreeSet;
-import java.util.concurrent.ConcurrentSkipListSet;
-import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -72,35 +63,6 @@ public class SetTest {
         assertEquals(LinkedHashSet.class, set.getClass());
         assertEquals(expectedOrder, new ArrayList<>(set));
         assertEquals(new LinkedHashSet<>(expectedOrder), set);
-    }
-
-    @ParameterizedTest
-    @MethodSource("supportedSetTypes")
-    public void testNewSetSupportedTypes(Type setType, Class<?> expectedClass) {
-        Set<?> set = SetKit.newSet(setType, 10);
-        assertInstanceOf(expectedClass, set);
-        assertTrue(set.isEmpty());
-    }
-
-    @ParameterizedTest
-    @MethodSource("unsupportedSetTypes")
-    public void testUnsupportedSetType(Type setType) {
-        assertNull(SetKit.newSet(setType, 10));
-        assertNull(SetKit.setGenerator(setType));
-    }
-
-    @Test
-    public void testNewSetRejectsNegativeCapacity() {
-        assertThrows(IllegalArgumentException.class, () -> SetKit.newSet(HashSet.class, -1));
-    }
-
-    @ParameterizedTest
-    @MethodSource("supportedSetTypes")
-    public void testSetGenerator(Type setType, Class<?> expectedClass) {
-        SetGenerator<?> generator = SetKit.setGenerator(setType);
-        assertNotNull(generator);
-        assertInstanceOf(expectedClass, generator.generate(10));
-        assertInstanceOf(expectedClass, generator.apply(10));
     }
 
     private static Stream<Arguments> toSetArrayCases() {
@@ -158,25 +120,5 @@ public class SetTest {
             Arguments.of((SetFactory) input -> SetKit.toLinkedHashSet((Iterable<Object>) input),
                 emptyIterable, Collections.emptyList())
         );
-    }
-
-    private static Stream<Arguments> supportedSetTypes() {
-        Type hashSetType = CollectTypeFixtures.parameterizedType(HashSet.class);
-        return Stream.of(
-            Arguments.of(Iterable.class, HashSet.class),
-            Arguments.of(Collection.class, HashSet.class),
-            Arguments.of(Set.class, HashSet.class),
-            Arguments.of(AbstractSet.class, HashSet.class),
-            Arguments.of(HashSet.class, HashSet.class),
-            Arguments.of(hashSetType, HashSet.class),
-            Arguments.of(LinkedHashSet.class, LinkedHashSet.class),
-            Arguments.of(TreeSet.class, TreeSet.class),
-            Arguments.of(CopyOnWriteArraySet.class, CopyOnWriteArraySet.class),
-            Arguments.of(ConcurrentSkipListSet.class, ConcurrentSkipListSet.class)
-        );
-    }
-
-    private static Stream<Type> unsupportedSetTypes() {
-        return Stream.of(Object.class, new Type() {});
     }
 }

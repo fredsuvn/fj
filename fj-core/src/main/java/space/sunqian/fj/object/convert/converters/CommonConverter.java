@@ -20,10 +20,9 @@ import space.sunqian.fj.object.bean.PropertyType;
 import space.sunqian.fj.collect.ArrayKit;
 import space.sunqian.fj.collect.ArrayOps;
 import space.sunqian.fj.collect.CollectKit;
-import space.sunqian.fj.collect.ListKit;
-import space.sunqian.fj.collect.MapGenerator;
-import space.sunqian.fj.collect.MapKit;
-import space.sunqian.fj.collect.SetKit;
+import space.sunqian.fj.collect.generators.ListGenerator;
+import space.sunqian.fj.collect.generators.MapGenerator;
+import space.sunqian.fj.collect.generators.SetGenerator;
 import space.sunqian.fj.io.BufferKit;
 import space.sunqian.fj.io.ByteIO;
 import space.sunqian.fj.object.convert.ConvertOption;
@@ -146,9 +145,8 @@ import java.util.function.IntFunction;
  * <tr>
  *     <td>Array and Collection Objects</td>
  *     <td>Array or Iterable Objects</td>
- *     <td>Array created using reflection. Collection created using its constructor, the supported collection types
- *     follow the {@link SetKit#setGenerator(Type)} and {@link ListKit#listGenerator(Type)}. After creating the
- *     container, uses the {@code converter} parameter to handle component types.
+ *     <td>Array created using reflection. Collection created using {@link SetGenerator} or {@link ListGenerator}.
+ *     After creating the container, uses the {@code converter} parameter to handle component types.
  *     </td>
  * </tr>
  * <tr>
@@ -156,8 +154,8 @@ import java.util.function.IntFunction;
  *     <td>Any Objects</td>
  *     <td>Generating data object is based on {@link ConvertOption#beanIntrospector(BeanIntrospector)},
  *     {@link BeanType#newBuilder()} and {@link ConvertOption#beanCopier(BeanCopier)}. Generating map using its
- *     constructor, and copying properties also using {@link ConvertOption#beanCopier(BeanCopier)}. The supported map
- *     types follow the {@link MapKit#mapGenerator(Type)}.
+ *     constructor, and copying properties also using {@link ConvertOption#beanCopier(BeanCopier)}. Maps are created
+ *     using {@link MapGenerator}.
  *     </td>
  * </tr>
  * </table>
@@ -229,11 +227,11 @@ public class CommonConverter implements ObjectConverter {
             if (targetClassConverter != null) {
                 return targetClassConverter.convert(src, srcType, targetClass, converter, options);
             }
-            IntFunction<Collection<Object>> collectionFactory = collectionFunction(targetClass);
+            IntFunction<Collection<Object>> collectionFactory = collectionFunction(targetType, targetClass);
             // to collection:
             if (collectionFactory != null) {
                 return toCollection(
-                    src, srcType, collectionFactory, targetClass.getTypeParameters()[0], converter, options
+                    src, srcType, collectionFactory, collectionElementType(targetType), converter, options
                 );
             }
             // to map or data object:
@@ -245,11 +243,11 @@ public class CommonConverter implements ObjectConverter {
             @SuppressWarnings("PatternVariableCanBeUsed")
             ParameterizedType paramType = (ParameterizedType) targetType;
             Class<?> rawTarget = (Class<?>) paramType.getRawType();
-            IntFunction<Collection<Object>> collectionFactory = collectionFunction(rawTarget);
+            IntFunction<Collection<Object>> collectionFactory = collectionFunction(targetType, rawTarget);
             // to collection:
             if (collectionFactory != null) {
                 return toCollection(
-                    src, srcType, collectionFactory, paramType.getActualTypeArguments()[0], converter, options
+                    src, srcType, collectionFactory, collectionElementType(targetType), converter, options
                 );
             }
             // to map or data object:
@@ -258,11 +256,20 @@ public class CommonConverter implements ObjectConverter {
         return ObjectConverter.UNSUPPORTED;
     }
 
-    private @Nullable IntFunction<Collection<Object>> collectionFunction(@Nonnull Class<?> collectionType) {
-        if (Set.class.isAssignableFrom(collectionType)) {
-            return Fj.as(SetKit.setGenerator(collectionType));
+    private @Nullable IntFunction<Collection<Object>> collectionFunction(
+        @Nonnull Type collectionType, @Nonnull Class<?> rawClass
+    ) {
+        if (Set.class.isAssignableFrom(rawClass)) {
+            return capacity -> Fj.as(SetGenerator.defaultGenerator().generate(collectionType, capacity));
         }
-        return Fj.as(ListKit.listGenerator(collectionType));
+        if (Iterable.class.isAssignableFrom(rawClass)) {
+            return capacity -> Fj.as(ListGenerator.defaultGenerator().generate(collectionType, capacity));
+        }
+        return null;
+    }
+
+    private @Nonnull Type collectionElementType(@Nonnull Type collectionType) throws ReflectionException {
+        return TypeKit.resolveActualTypeArguments(collectionType, Iterable.class).get(0);
     }
 
     private Object toArray(
@@ -367,6 +374,9 @@ public class CommonConverter implements ObjectConverter {
                 ArrayOps srcOperator = ArrayOps.of(srcClass);
                 int size = srcOperator.length(src);
                 Collection<Object> newCollection = collectionFunc.apply(size);
+                if (newCollection == null) {
+                    return ObjectConverter.UNSUPPORTED;
+                }
                 Class<?> srcComponentType = srcClass.getComponentType();
                 for (int i = 0; i < size; i++) {
                     Object srcElement = srcOperator.get(src, i);
@@ -394,6 +404,9 @@ public class CommonConverter implements ObjectConverter {
         }
         int size = srcCollection.size();
         Collection<Object> newCollection = collectionFunc.apply(size);
+        if (newCollection == null) {
+            return ObjectConverter.UNSUPPORTED;
+        }
         for (Object srcElement : srcCollection) {
             Object targetElement = converter.convert(srcElement, srcComponentType, targetComponentType, options);
             newCollection.add(targetElement);
@@ -417,27 +430,28 @@ public class CommonConverter implements ObjectConverter {
         @Nonnull ObjectConverter converter,
         @Nonnull Option<?, ?> @Nonnull ... options
     ) throws Exception {
-        MapGenerator<Object, Object> mapGenerator = MapKit.mapGenerator(rawTarget);
         BeanCopier beanCopier = ConvertOption.getBeanCopier(options);
-        if (mapGenerator != null) {
-            Object targetObject = mapGenerator.generate(0);
+        if (Map.class.isAssignableFrom(rawTarget)) {
+            Object targetObject = MapGenerator.defaultGenerator().generate(rawTarget, 0);
+            if (targetObject == null) {
+                return ObjectConverter.UNSUPPORTED;
+            }
             beanCopier.copyProperties(src, srcType, targetObject, target, converter, converter, options);
             return targetObject;
-        } else {
-            BeanIntrospector introspector = ConvertOption.getBeanIntrospector(options);
-            BeanType targetBeanType = introspector.introspect(target);
-            if (targetBeanType == null) {
-                return ObjectConverter.UNSUPPORTED;
-            }
-            BeanBuilder targetBuilder = targetBeanType.newBuilder();
-            if (targetBuilder == null) {
-                return ObjectConverter.UNSUPPORTED;
-            }
-            beanCopier.copyProperties(
-                src, srcType, targetBuilder, converter, converter, options
-            );
-            return targetBuilder.build();
         }
+        BeanIntrospector introspector = ConvertOption.getBeanIntrospector(options);
+        BeanType targetBeanType = introspector.introspect(target);
+        if (targetBeanType == null) {
+            return ObjectConverter.UNSUPPORTED;
+        }
+        BeanBuilder targetBuilder = targetBeanType.newBuilder();
+        if (targetBuilder == null) {
+            return ObjectConverter.UNSUPPORTED;
+        }
+        beanCopier.copyProperties(
+            src, srcType, targetBuilder, converter, converter, options
+        );
+        return targetBuilder.build();
     }
 
     private interface ClassConverter {
