@@ -10,7 +10,7 @@ import java.io.Reader;
  * @param <T> the type of the parsed data object
  * @author sunqian
  */
-public interface CharDataParser<T> {
+public interface CharParser<T> {
 
     /**
      * Parses and returns the data from the given char array to a data object.

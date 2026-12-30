@@ -26,7 +26,6 @@ import space.sunqian.fj.data.json.JsonKit;
 import space.sunqian.fj.data.json.JsonParser;
 import space.sunqian.fj.data.json.JsonType;
 import space.sunqian.fj.io.IOKit;
-import space.sunqian.fj.io.IORuntimeException;
 import space.sunqian.fj.base.date.DatePattern;
 import space.sunqian.fj.base.number.NumberPattern;
 import space.sunqian.fj.object.bean.BeanIntrospector;
@@ -37,7 +36,6 @@ import tests.core.object.convert.ConvertTest;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
@@ -725,7 +723,7 @@ public class JsonTest {
         JsonData stringData = JsonData.ofString("a\"b");
         assertEquals("\"a\\\"b\"", stringData.toString());
         StringBuilder appender = new StringBuilder();
-        stringData.writeTo(appender);
+        JsonFormatter.defaultFormatter().formatTo(stringData, appender);
         assertEquals("\"a\\\"b\"", appender.toString());
         assertEquals(stringData, JsonKit.parse(stringData.toString()));
         String json = "{\"a\":\"x\\\"y\",\"b\":[1,true,null]}";
@@ -777,7 +775,7 @@ public class JsonTest {
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         WritableByteChannel channel = Channels.newChannel(out);
-        data.writeTo(channel);
+        JsonFormatter.defaultFormatter().formatTo(data, channel);
         assertEquals("null", out.toString(CharsKit.defaultCharset().name()));
 
         assertTrue(data.isNull());
@@ -805,7 +803,7 @@ public class JsonTest {
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         WritableByteChannel channel = Channels.newChannel(out);
-        tData.writeTo(channel);
+        JsonFormatter.defaultFormatter().formatTo(tData, channel);
         assertEquals("true", out.toString(CharsKit.defaultCharset().name()));
 
         assertFalse(tData.isNull());
@@ -829,7 +827,7 @@ public class JsonTest {
         assertEquals("false", fData.toObject(String.class));
 
         out.reset();
-        fData.writeTo(channel);
+        JsonFormatter.defaultFormatter().formatTo(fData, channel);
         assertEquals("false", out.toString(CharsKit.defaultCharset().name()));
 
         assertFalse(fData.isNull());
@@ -854,7 +852,7 @@ public class JsonTest {
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         WritableByteChannel channel = Channels.newChannel(out);
-        data.writeTo(channel);
+        JsonFormatter.defaultFormatter().formatTo(data, channel);
         assertEquals(jsonMapper.writeValueAsString(value), out.toString(CharsKit.defaultCharset().name()));
 
         assertFalse(data.isNull());
@@ -879,7 +877,7 @@ public class JsonTest {
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         WritableByteChannel channel = Channels.newChannel(out);
-        data.writeTo(channel);
+        JsonFormatter.defaultFormatter().formatTo(data, channel);
         assertEquals(jsonMapper.writeValueAsString(value), out.toString(CharsKit.defaultCharset().name()));
 
         assertFalse(data.isNull());
@@ -908,7 +906,7 @@ public class JsonTest {
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         WritableByteChannel channel = Channels.newChannel(out);
-        data.writeTo(channel);
+        JsonFormatter.defaultFormatter().formatTo(data, channel);
         assertEquals(jsonMapper.writeValueAsString(value), out.toString(CharsKit.defaultCharset().name()));
 
         assertFalse(data.isNull());
@@ -935,7 +933,7 @@ public class JsonTest {
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         WritableByteChannel channel = Channels.newChannel(out);
-        lData.writeTo(channel);
+        JsonFormatter.defaultFormatter().formatTo(lData, channel);
         assertEquals(jsonMapper.writeValueAsString(list), out.toString(CharsKit.defaultCharset().name()));
 
         assertFalse(lData.isNull());
@@ -959,7 +957,7 @@ public class JsonTest {
         assertEquals(jsonMapper.writeValueAsString(array), aData.toString());
 
         out.reset();
-        aData.writeTo(channel);
+        JsonFormatter.defaultFormatter().formatTo(aData, channel);
         assertEquals(jsonMapper.writeValueAsString(array), out.toString(CharsKit.defaultCharset().name()));
 
         assertFalse(aData.isNull());
@@ -976,7 +974,10 @@ public class JsonTest {
     }
 
     private void testJsonDataError() throws Exception {
-        assertThrows(IORuntimeException.class, () -> JsonData.ofString("123456").writeTo(new ThrowingAppender()));
+        assertThrows(
+            DataFormattingException.class,
+            () -> JsonFormatter.defaultFormatter().formatTo(JsonData.ofString("123456"), new ThrowingAppender())
+        );
     }
 
     @Test
@@ -1025,16 +1026,16 @@ public class JsonTest {
     }
 
     @Test
-    public void testJsonDataFrom() throws Exception {
+    public void testJsonDataParse() throws Exception {
         DataPack pack = new DataPack("1qaz!QAZ", "2wsx@!WSX");
         String json = jsonMapper.writeValueAsString(pack);
         byte[] bytes = jsonMapper.writeValueAsBytes(pack);
-        assertEquals(pack, JsonData.from(bytes).toObject(DataPack.class));
-        assertEquals(pack, JsonData.from(new ByteArrayInputStream(bytes)).toObject(DataPack.class));
-        assertEquals(pack, JsonData.from(Channels.newChannel(new ByteArrayInputStream(bytes))).toObject(DataPack.class));
-        assertEquals(pack, JsonData.from(json.toCharArray()).toObject(DataPack.class));
-        assertEquals(pack, JsonData.from(json).toObject(DataPack.class));
-        assertEquals(pack, JsonData.from(new StringReader(json)).toObject(DataPack.class));
+        assertEquals(pack, JsonParser.defaultParser().parse(bytes).toObject(DataPack.class));
+        assertEquals(pack, JsonParser.defaultParser().parse(new ByteArrayInputStream(bytes)).toObject(DataPack.class));
+        assertEquals(pack, JsonParser.defaultParser().parse(Channels.newChannel(new ByteArrayInputStream(bytes))).toObject(DataPack.class));
+        assertEquals(pack, JsonParser.defaultParser().parse(json.toCharArray()).toObject(DataPack.class));
+        assertEquals(pack, JsonParser.defaultParser().parse(json).toObject(DataPack.class));
+        assertEquals(pack, JsonParser.defaultParser().parse(new StringReader(json)).toObject(DataPack.class));
     }
 
     @Test
@@ -1096,17 +1097,6 @@ public class JsonTest {
                 return true;
             }
 
-            @Override
-            public void writeTo(@Nonnull OutputStream out) throws IORuntimeException {
-            }
-
-            @Override
-            public void writeTo(@Nonnull WritableByteChannel channel) throws IORuntimeException {
-            }
-
-            @Override
-            public void writeTo(@Nonnull Appendable appender) throws IORuntimeException {
-            }
         });
     }
 

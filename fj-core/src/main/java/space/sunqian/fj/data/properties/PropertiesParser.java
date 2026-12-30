@@ -2,8 +2,8 @@ package space.sunqian.fj.data.properties;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.data.ByteDataParser;
-import space.sunqian.fj.data.CharDataParser;
+import space.sunqian.fj.data.ByteParser;
+import space.sunqian.fj.data.CharParser;
 import space.sunqian.fj.data.DataParsingException;
 
 import java.io.InputStream;
@@ -15,7 +15,7 @@ import java.nio.channels.ReadableByteChannel;
  *
  * @author sunqian
  */
-public interface PropertiesParser extends ByteDataParser<PropertiesData>, CharDataParser<PropertiesData> {
+public interface PropertiesParser extends ByteParser<PropertiesData>, CharParser<PropertiesData> {
 
     /**
      * Returns the default {@link PropertiesParser}.

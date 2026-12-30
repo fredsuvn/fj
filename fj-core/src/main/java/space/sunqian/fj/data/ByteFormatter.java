@@ -12,7 +12,7 @@ import java.nio.channels.WritableByteChannel;
  * @param <T> the type of the data to be formatted
  * @author sunqian
  */
-public interface ByteDataFormatter<T> {
+public interface ByteFormatter<T> {
 
     /**
      * Formates and writes the given data to the given output stream.

@@ -8,7 +8,7 @@ import space.sunqian.annotation.Nonnull;
  * @param <T> the type of the data to be formatted
  * @author sunqian
  */
-public interface CharDataFormatter<T> {
+public interface CharFormatter<T> {
 
     /**
      * Formates and writes the given data to the given appender.

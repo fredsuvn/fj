@@ -11,7 +11,7 @@ import java.nio.channels.ReadableByteChannel;
  * @param <T> the type of the parsed data object
  * @author sunqian
  */
-public interface ByteDataParser<T> {
+public interface ByteParser<T> {
 
     /**
      * Parses and returns the data from the given byte array to a data object.

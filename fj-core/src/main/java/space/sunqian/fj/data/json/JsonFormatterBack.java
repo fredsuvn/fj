@@ -72,19 +72,12 @@ final class JsonFormatterBack {
         static {
             FORMAT_MAP = new HashMap<>();
             FORMAT_MAP.put(String.class, (impl, obj, appender) -> impl.writeString((String) obj, appender));
-            // FORMAT_MAP.put(boolean.class, (impl, obj, appender) -> appender.append(obj.toString()));
             FORMAT_MAP.put(Boolean.class, (impl, obj, appender) -> appender.append(obj.toString()));
             FORMAT_MAP.put(Byte.class, (impl, obj, appender) -> appender.append(obj.toString()));
-            // FORMAT_MAP.put(short.class, (impl, obj, appender) -> appender.append(obj.toString()));
             FORMAT_MAP.put(Short.class, (impl, obj, appender) -> appender.append(obj.toString()));
-            // FORMAT_MAP.put(char.class, (impl, obj, appender) -> appender.append(obj.toString()));
-            // FORMAT_MAP.put(int.class, (impl, obj, appender) -> appender.append(obj.toString()));
             FORMAT_MAP.put(Integer.class, (impl, obj, appender) -> appender.append(obj.toString()));
-            // FORMAT_MAP.put(long.class, (impl, obj, appender) -> appender.append(obj.toString()));
             FORMAT_MAP.put(Long.class, (impl, obj, appender) -> appender.append(obj.toString()));
-            // FORMAT_MAP.put(float.class, (impl, obj, appender) -> appender.append(obj.toString()));
             FORMAT_MAP.put(Float.class, (impl, obj, appender) -> appender.append(obj.toString()));
-            // FORMAT_MAP.put(double.class, (impl, obj, appender) -> appender.append(obj.toString()));
             FORMAT_MAP.put(Double.class, (impl, obj, appender) -> appender.append(obj.toString()));
             FORMAT_MAP.put(BigInteger.class, (impl, obj, appender) -> appender.append(obj.toString()));
             FORMAT_MAP.put(BigDecimal.class, (impl, obj, appender) -> appender.append(obj.toString()));
@@ -94,9 +87,6 @@ final class JsonFormatterBack {
             FORMAT_MAP.put(long[].class, (impl, data, appender) -> impl.writeArray((long[]) data, appender));
             FORMAT_MAP.put(float[].class, (impl, data, appender) -> impl.writeArray((float[]) data, appender));
             FORMAT_MAP.put(double[].class, (impl, data, appender) -> impl.writeArray((double[]) data, appender));
-            // as base64
-            // FORMAT_MAP.put(byte[].class, (impl, data, appender) ->
-            //     impl.writeString(Base64Kit.encoder().encodeToString((byte[]) data), appender));
             // as string
             FORMAT_MAP.put(char[].class, (impl, data, appender) ->
                 impl.writeString(new String((char[]) data), appender));
@@ -143,10 +133,10 @@ final class JsonFormatterBack {
                 appender.append(Fj.NULL_STRING);
                 return;
             }
-            // if (any instanceof JsonData) {
-            //     ((JsonData) any).writeTo(appender);
-            //     return;
-            // }
+            if (actualValue instanceof JsonData) {
+                writeJsonData((JsonData) actualValue, appender);
+                return;
+            }
             Formatter formatter = FORMAT_MAP.get(actualValue.getClass());
             if (formatter != null) {
                 formatter.formatTo(this, actualValue, appender);
@@ -181,6 +171,31 @@ final class JsonFormatterBack {
                 return;
             }
             writeObject(actualValue, appender);
+        }
+
+        private void writeJsonData(@Nonnull JsonData data, @Nonnull Appendable appender) throws Exception {
+            switch (data.type()) {
+                case NULL:
+                    appender.append(Fj.NULL_STRING);
+                    return;
+                case BOOLEAN:
+                    appender.append(Boolean.toString(data.asBoolean()));
+                    return;
+                case STRING:
+                    writeString(data.asString(), appender);
+                    return;
+                case NUMBER:
+                    writeAny(data.asNumber(), appender);
+                    return;
+                case OBJECT:
+                    writeMap(data.asMap(), appender);
+                    return;
+                case ARRAY:
+                    writeArray(data.asList(), appender);
+                    return;
+                default:
+                    throw new JsonDataException("Unsupported JSON type: " + data.type() + ".");
+            }
         }
 
         private void writeString(@Nonnull String string, @Nonnull Appendable appender) throws Exception {

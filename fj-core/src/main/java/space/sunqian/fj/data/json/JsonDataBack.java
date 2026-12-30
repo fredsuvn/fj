@@ -3,12 +3,7 @@ package space.sunqian.fj.data.json;
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.annotation.RetainedParam;
-import space.sunqian.fj.io.IOKit;
-import space.sunqian.fj.io.IORuntimeException;
 
-import java.io.OutputStream;
-import java.nio.channels.Channels;
-import java.nio.channels.WritableByteChannel;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -72,36 +67,14 @@ final class JsonDataBack {
             throw new JsonDataException("Current JSON data is not a JSON boolean.");
         }
 
-        @Override
-        default void writeTo(@Nonnull OutputStream out) throws IORuntimeException {
-            writeTo(IOKit.wrapWriter(out));
-        }
-
-        @Override
-        default void writeTo(@Nonnull WritableByteChannel channel) throws IORuntimeException {
-            writeTo(Channels.newOutputStream(channel));
-        }
     }
 
     abstract static class AbsData implements DefaultData {
 
         @Override
-        public void writeTo(@Nonnull Appendable appender) throws IORuntimeException {
-            try {
-                doWrite(appender);
-            } catch (Exception e) {
-                throw new IORuntimeException(e);
-            }
-        }
-
-        @Override
         public @Nonnull String toString() {
-            StringBuilder sb = new StringBuilder();
-            writeTo(sb);
-            return sb.toString();
+            return JsonFormatter.defaultFormatter().format(this);
         }
-
-        protected abstract void doWrite(@Nonnull Appendable appender) throws Exception;
     }
 
     private static final class JsonNull extends AbsData {
@@ -113,10 +86,6 @@ final class JsonDataBack {
             return JsonType.NULL;
         }
 
-        @Override
-        public void doWrite(@Nonnull Appendable appender) {
-            JsonKit.toJsonString(null, appender);
-        }
 
         @Override
         public boolean equals(Object o) {
@@ -158,10 +127,6 @@ final class JsonDataBack {
             return bool;
         }
 
-        @Override
-        public void doWrite(@Nonnull Appendable appender) {
-            JsonKit.toJsonString(bool, appender);
-        }
 
         @Override
         public boolean equals(Object o) {
@@ -200,10 +165,6 @@ final class JsonDataBack {
             return string;
         }
 
-        @Override
-        public void doWrite(@Nonnull Appendable appender) throws Exception {
-            JsonKit.toJsonString(string, appender);
-        }
 
         @Override
         public boolean equals(Object o) {
@@ -242,10 +203,6 @@ final class JsonDataBack {
             return number;
         }
 
-        @Override
-        public void doWrite(@Nonnull Appendable appender) throws Exception {
-            JsonKit.toJsonString(number, appender);
-        }
 
         @Override
         public boolean equals(Object o) {
@@ -284,10 +241,6 @@ final class JsonDataBack {
             return Collections.unmodifiableMap(dataMap);
         }
 
-        @Override
-        public void doWrite(@Nonnull Appendable appender) {
-            JsonKit.toJsonString(dataMap, appender);
-        }
 
         @Override
         public boolean equals(Object o) {
@@ -330,10 +283,6 @@ final class JsonDataBack {
             return Collections.unmodifiableList(dataList);
         }
 
-        @Override
-        public void doWrite(@Nonnull Appendable appender) {
-            JsonKit.toJsonString(dataList, appender);
-        }
 
         @Override
         public boolean equals(Object o) {

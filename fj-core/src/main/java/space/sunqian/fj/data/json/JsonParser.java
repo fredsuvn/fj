@@ -2,8 +2,8 @@ package space.sunqian.fj.data.json;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.data.ByteDataParser;
-import space.sunqian.fj.data.CharDataParser;
+import space.sunqian.fj.data.ByteParser;
+import space.sunqian.fj.data.CharParser;
 
 import java.io.InputStream;
 import java.io.Reader;
@@ -15,7 +15,7 @@ import java.nio.channels.ReadableByteChannel;
  *
  * @author sunqian
  */
-public interface JsonParser extends ByteDataParser<JsonData>, CharDataParser<JsonData> {
+public interface JsonParser extends ByteParser<JsonData>, CharParser<JsonData> {
 
     /**
      * Returns the default {@link JsonParser}.

@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.system.ResourceKit;
 import space.sunqian.fj.data.properties.PropertiesData;
+import space.sunqian.fj.data.properties.PropertiesFormatter;
+import space.sunqian.fj.data.properties.PropertiesKit;
 import space.sunqian.fj.io.IOKit;
 
 import java.io.ByteArrayInputStream;
@@ -34,8 +36,8 @@ public class PropertiesTest {
     @Test
     public void testEqualsHashCode() throws Exception {
         // Test equals
-        PropertiesData properties1 = PropertiesData.from(ResourceKit.findStream("data/x.properties"));
-        PropertiesData properties2 = PropertiesData.from(ResourceKit.findStream("data/x.properties"));
+        PropertiesData properties1 = PropertiesKit.load(ResourceKit.findStream("data/x.properties"));
+        PropertiesData properties2 = PropertiesKit.load(ResourceKit.findStream("data/x.properties"));
         assertEquals(properties1, properties2);
         assertTrue(properties1.equals(properties1));
         assertFalse(properties1.equals(null));
@@ -46,7 +48,7 @@ public class PropertiesTest {
 
     private void testCommonLoading() throws Exception {
         // common loading
-        PropertiesData properties = PropertiesData.from(ResourceKit.findStream("data/x.properties"));
+        PropertiesData properties = PropertiesKit.load(ResourceKit.findStream("data/x.properties"));
         printFor("x.properties", properties);
         checkProperties(properties);
         verifyMapConversion(properties);
@@ -60,7 +62,7 @@ public class PropertiesTest {
 
     private void testBytesLoading() throws Exception {
         // with channel
-        PropertiesData properties = PropertiesData.from(
+        PropertiesData properties = PropertiesKit.load(
             IOKit.read(ResourceKit.findStream("data/x.properties"))
         );
         checkProperties(properties);
@@ -68,7 +70,7 @@ public class PropertiesTest {
 
     private void testChannelLoading() throws Exception {
         // with channel
-        PropertiesData properties = PropertiesData.from(
+        PropertiesData properties = PropertiesKit.load(
             Channels.newChannel(ResourceKit.findStream("data/x.properties"))
         );
         checkProperties(properties);
@@ -76,7 +78,7 @@ public class PropertiesTest {
 
     private void testCharsLoading() throws Exception {
         // with reader
-        PropertiesData properties = PropertiesData.from(
+        PropertiesData properties = PropertiesKit.load(
             IOKit.string(ResourceKit.findStream("data/x.properties"), CharsKit.defaultCharset()).toCharArray()
         );
         checkProperties(properties);
@@ -84,7 +86,7 @@ public class PropertiesTest {
 
     private void testCharSequenceLoading() throws Exception {
         // with reader
-        PropertiesData properties = PropertiesData.from(
+        PropertiesData properties = PropertiesKit.load(
             IOKit.string(ResourceKit.findStream("data/x.properties"), CharsKit.defaultCharset())
         );
         checkProperties(properties);
@@ -92,7 +94,7 @@ public class PropertiesTest {
 
     private void testReaderLoading() throws Exception {
         // with reader
-        PropertiesData properties = PropertiesData.from(
+        PropertiesData properties = PropertiesKit.load(
             IOKit.wrapReader(ResourceKit.findStream("data/x.properties"), CharsKit.defaultCharset())
         );
         checkProperties(properties);
@@ -100,7 +102,7 @@ public class PropertiesTest {
 
     private void testWrapperLoading() throws Exception {
         // wrapper
-        PropertiesData properties = PropertiesData.from(ResourceKit.findStream("data/x.properties"));
+        PropertiesData properties = PropertiesKit.load(ResourceKit.findStream("data/x.properties"));
         checkProperties(PropertiesData.wrap(properties.asProperties()));
     }
 
@@ -125,12 +127,12 @@ public class PropertiesTest {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
 
         // write to output stream
-        properties.writeTo(output);
+        PropertiesFormatter.defaultFormatter().formatTo(properties, output);
         checkOutput(output);
 
         // write to channel
         output.reset();
-        properties.writeTo(Channels.newChannel(output));
+        PropertiesFormatter.defaultFormatter().formatTo(properties, Channels.newChannel(output));
         checkOutput(output);
     }
 

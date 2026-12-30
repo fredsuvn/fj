@@ -4,8 +4,8 @@ import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
 import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
-import space.sunqian.fj.data.ByteDataFormatter;
-import space.sunqian.fj.data.CharDataFormatter;
+import space.sunqian.fj.data.ByteFormatter;
+import space.sunqian.fj.data.CharFormatter;
 import space.sunqian.fj.data.DataFormattingException;
 import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.object.bean.BeanIntrospector;
@@ -21,13 +21,11 @@ import java.nio.channels.WritableByteChannel;
  * Represents JSON data formatter that formats a given JSON data. By default, it uses {@link CharsKit#defaultCharset()}
  * to formats the data in bytes.
  * <p>
- * Note the JsonFormatter does not support {@link JsonData}, using {@link JsonData}'s own methods (such as
- * {@link JsonData#writeTo(Appendable)}) or converting the  {@link JsonData} (such as {@link JsonData#asMap()}) to
- * format.
+ * The formatter supports {@link JsonData} values as well as common Java values.
  *
  * @author sunqian
  */
-public interface JsonFormatter extends ByteDataFormatter<Object>, CharDataFormatter<Object> {
+public interface JsonFormatter extends ByteFormatter<Object>, CharFormatter<Object> {
 
     /**
      * Returns the default {@link JsonFormatter}, which uses {@link BeanIntrospector#defaultIntrospector()} and
@@ -111,7 +109,7 @@ public interface JsonFormatter extends ByteDataFormatter<Object>, CharDataFormat
     @SuppressWarnings("DataFlowIssue")
     @Override
     default void formatTo(@Nullable Object data, @Nonnull WritableByteChannel channel) throws DataFormattingException {
-        ByteDataFormatter.super.formatTo(data, channel);
+        ByteFormatter.super.formatTo(data, channel);
     }
 
     /**
