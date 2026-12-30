@@ -460,13 +460,14 @@ public final class FooLoader {
 These annotations state an additional property of their target, which would otherwise need a sentence in the Javadoc.
 They are contracts like the annotations above; see 2.6.
 
-`@RetainedParam` marks a parameter whose referenced object the method retains after the call, so the caller must not
-modify it afterwards. `@OutParam` marks a parameter whose referenced object the method may modify. `@CachedResult` marks
-a return value that may be a previously returned cached instance rather than a new instance, so the caller need not
-cache it again. It does not apply to a method that always returns the same singleton or always returns a new instance.
+`@RetainedParam` marks a parameter whose referenced object the method retains after the call; the caller must not
+assume the method copied it, and modifying it afterwards may change the method's behavior. `@OutParam` marks a
+parameter whose referenced object the method may modify. `@CachedResult` marks a return value that may be a previously
+returned cached instance rather than a new instance, so the caller need not cache it again. It does not apply to a
+method that always returns the same singleton or always returns a new instance.
 
 ```java
-// The method keeps the array, so the caller must not modify it afterwards.
+// The method keeps the array, so modifying it afterwards may change its behavior.
 public void register(@Nonnull @RetainedParam Object[] elements) {
     this.elements = elements;
 }
