@@ -53,6 +53,14 @@ final class IOChecker {
         CheckKit.checkArgument(capacity >= 0, "capacity must >= 0");
     }
 
+    static void checkRemaining(long remaining, long required) throws IORuntimeException {
+        if (required > remaining) {
+            throw new IORuntimeException(
+                "Insufficient remaining space: required " + required + ", remaining " + remaining + "."
+            );
+        }
+    }
+
     static @Nonnull EndChecker endChecker() {
         return EndChecker.INST;
     }
