@@ -196,9 +196,15 @@ public interface CharReader extends RuntimeCloseable {
      * source
      * and no data is read.
      * <p>
-     * The content of the returned buffer may be shared with the data source, depending on the implementation, such as
-     * the instances obtained from {@link #from(char[])}, {@link #from(char[], int, int)} and
-     * {@link #from(CharBuffer)}.
+     * The returned buffer's position is {@code 0} and its limit is the number of remaining chars. Its position and
+     * limit are independent of this reader and of the original data source; advancing either later does not change
+     * them.
+     * <p>
+     * The content of the returned buffer may be shared with the data source, depending on the implementation: such as
+     * the instances obtained from {@link #from(char[])}, {@link #from(char[], int, int)}, {@link #from(CharSequence)},
+     * {@link #from(CharSequence, int, int)} and {@link #from(CharBuffer)} may share content, while readers obtained
+     * from {@link #from(Reader)} allocate a new buffer. Where the content is shared, changes to the source content may
+     * be reflected in the returned buffer.
      *
      * @return all remaining data as a buffer, or {@code null} if no data is read
      * @throws IORuntimeException if an I/O error occurs
@@ -371,7 +377,7 @@ public interface CharReader extends RuntimeCloseable {
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
-    long drainTo(@Nonnull Appendable dst) throws IORuntimeException;
+    long availableTo(@Nonnull Appendable dst) throws IORuntimeException;
 
     /**
      * Reads a specified length of data into the specified appender, until the read number reaches the specified length
@@ -391,7 +397,7 @@ public interface CharReader extends RuntimeCloseable {
      * @throws IllegalArgumentException if the specified length is illegal
      * @throws IORuntimeException       if an I/O error occurs
      */
-    long drainTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException;
+    long availableTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException;
 
     /**
      * Reads available data from this reader into the destination array, until the read number reaches the array's
@@ -408,7 +414,7 @@ public interface CharReader extends RuntimeCloseable {
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
-    int drainTo(char @Nonnull [] dst) throws IORuntimeException;
+    int availableTo(char @Nonnull [] dst) throws IORuntimeException;
 
     /**
      * Reads a specified length of data from this reader into the destination array, starting at the specified offset,
@@ -428,7 +434,7 @@ public interface CharReader extends RuntimeCloseable {
      * @throws IndexOutOfBoundsException if the arguments are out of bounds
      * @throws IORuntimeException        if an I/O error occurs
      */
-    int drainTo(char @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException, IORuntimeException;
+    int availableTo(char @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException, IORuntimeException;
 
     /**
      * Reads available data from this reader into the destination buffer, until it reaches the end of the buffer or no
@@ -447,7 +453,7 @@ public interface CharReader extends RuntimeCloseable {
      * and no data is read
      * @throws IORuntimeException if an I/O error occurs
      */
-    int drainTo(@Nonnull CharBuffer dst) throws IORuntimeException;
+    int availableTo(@Nonnull CharBuffer dst) throws IORuntimeException;
 
     /**
      * Reads a specified length of data from this reader into the destination buffer, until the read number reaches the
@@ -467,7 +473,7 @@ public interface CharReader extends RuntimeCloseable {
      * @throws IllegalArgumentException if the specified read length is illegal
      * @throws IORuntimeException       if an I/O error occurs
      */
-    int drainTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException;
+    int availableTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException;
 
     /**
      * Returns whether this reader supports the {@link #mark()} and {@link #reset()} methods.
@@ -502,7 +508,8 @@ public interface CharReader extends RuntimeCloseable {
 
     /**
      * Wraps this reader as a new {@link CharReader} of which readable number is limited to the specified limit. The
-     * shareability of the content of the returned chunk inherits this reader.
+     * returned reader has the same read and content-sharing behavior as this reader, except that it reads at most the
+     * specified number of chars.
      * <p>
      * The result's support is as follows:
      * <ul>

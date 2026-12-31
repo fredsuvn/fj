@@ -23,6 +23,7 @@ import java.io.Reader;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.util.Arrays;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static internal.test.FjTester.randomChars;
@@ -376,14 +377,14 @@ public class CharReaderTest {
 
     @ParameterizedTest
     @MethodSource("availableArgs")
-    public void testDrainToAppendable(int size, AvailableSource source) {
+    public void testAvailableToAppendable(int size, AvailableSource source) {
         char[] src = randomChars(size);
         char[] expected = source.expected(src);
         CharArrayWriter builder = new CharArrayWriter();
         CharReader reader = source.create(src);
-        assertEquals(source.preKnown() ? expected.length : 0, reader.drainTo(builder));
+        assertEquals(source.preKnown() ? expected.length : 0, reader.availableTo(builder));
         while (true) {
-            long readSize = reader.drainTo(builder);
+            long readSize = reader.availableTo(builder);
             if (readSize < 0) {
                 break;
             }
@@ -393,15 +394,15 @@ public class CharReaderTest {
 
     @ParameterizedTest
     @MethodSource("availableArgs")
-    public void testDrainToAppendableWithLen(int size, AvailableSource source) {
+    public void testAvailableToAppendableWithLen(int size, AvailableSource source) {
         char[] src = randomChars(size);
         char[] expected = source.expected(src);
         CharArrayWriter builder = new CharArrayWriter();
         CharReader reader = source.create(src);
         long limit = expected.length;
-        assertEquals(source.preKnown() ? expected.length : 0, reader.drainTo(builder, limit));
+        assertEquals(source.preKnown() ? expected.length : 0, reader.availableTo(builder, limit));
         while (true) {
-            long readSize = reader.drainTo(builder, limit);
+            long readSize = reader.availableTo(builder, limit);
             if (readSize < 0) {
                 break;
             }
@@ -411,30 +412,30 @@ public class CharReaderTest {
 
     @ParameterizedTest
     @MethodSource("availableArgs")
-    public void testDrainToCharArray(int size, AvailableSource source) {
+    public void testAvailableToCharArray(int size, AvailableSource source) {
         char[] src = randomChars(size);
         char[] expected = source.expected(src);
         char[] dst = new char[expected.length * 2];
         CharReader reader = source.create(src);
         if (source.preKnown()) {
-            assertEquals(expected.length, reader.drainTo(dst));
+            assertEquals(expected.length, reader.availableTo(dst));
             assertArrayEquals(expected, Arrays.copyOf(dst, expected.length));
-            assertEquals(-1, reader.drainTo(dst));
+            assertEquals(-1, reader.availableTo(dst));
         } else {
-            assertEquals(0, reader.drainTo(dst));
+            assertEquals(0, reader.availableTo(dst));
         }
     }
 
     @ParameterizedTest
     @MethodSource("availableArgs")
-    public void testDrainToCharArrayWithOffset(int size, AvailableSource source) {
+    public void testAvailableToCharArrayWithOffset(int size, AvailableSource source) {
         char[] src = randomChars(size);
         char[] expected = source.expected(src);
         char[] dst = new char[expected.length * 2];
         CharReader reader = source.create(src);
         int c = 0;
         while (c < expected.length) {
-            long readSize = reader.drainTo(dst, c, expected.length - c);
+            long readSize = reader.availableTo(dst, c, expected.length - c);
             if (readSize < 0) {
                 break;
             }
@@ -445,30 +446,30 @@ public class CharReaderTest {
 
     @ParameterizedTest
     @MethodSource("availableArgs")
-    public void testDrainToCharBuffer(int size, AvailableSource source) {
+    public void testAvailableToCharBuffer(int size, AvailableSource source) {
         char[] src = randomChars(size);
         char[] expected = source.expected(src);
         CharBuffer dst = CharBuffer.allocate(expected.length * 2);
         CharReader reader = source.create(src);
         if (source.preKnown()) {
-            assertEquals(expected.length, reader.drainTo(dst));
+            assertEquals(expected.length, reader.availableTo(dst));
             dst.flip();
             assertArrayEquals(expected, BufferKit.copyContent(dst));
         } else {
-            assertEquals(0, reader.drainTo(dst));
+            assertEquals(0, reader.availableTo(dst));
         }
     }
 
     @ParameterizedTest
     @MethodSource("availableArgs")
-    public void testDrainToCharBufferWithLen(int size, AvailableSource source) {
+    public void testAvailableToCharBufferWithLen(int size, AvailableSource source) {
         char[] src = randomChars(size);
         char[] expected = source.expected(src);
         CharBuffer dst = CharBuffer.allocate(expected.length * 2);
         CharReader reader = source.create(src);
         int c = 0;
         while (c < expected.length) {
-            long readSize = reader.drainTo(dst, expected.length);
+            long readSize = reader.availableTo(dst, expected.length);
             if (readSize < 0) {
                 break;
             }
@@ -479,46 +480,46 @@ public class CharReaderTest {
     }
 
     @ParameterizedTest
-    @MethodSource("drainToStopsAtLengthCalls")
-    public void testDrainToStopsAtRequestedLength(Executable call) throws Throwable {
+    @MethodSource("availableToStopsAtLengthCalls")
+    public void testAvailableToStopsAtRequestedLength(Executable call) throws Throwable {
         call.execute();
     }
 
     @ParameterizedTest
-    @MethodSource("zeroAvailableDrainCalls")
-    public void testDrainToWhenNoDataAvailable(Executable call) throws Throwable {
+    @MethodSource("zeroAvailableToCalls")
+    public void testAvailableToWhenNoDataAvailable(Executable call) throws Throwable {
         call.execute();
     }
 
     @ParameterizedTest
-    @MethodSource("drainAtEndCalls")
-    public void testDrainToAtEnd(Executable call) throws Throwable {
+    @MethodSource("availableToAtEndCalls")
+    public void testAvailableToAtEnd(Executable call) throws Throwable {
         call.execute();
     }
 
     @ParameterizedTest
-    @MethodSource("drainZeroLengthCalls")
-    public void testDrainToZeroLength(Executable call) throws Throwable {
+    @MethodSource("availableToZeroLengthCalls")
+    public void testAvailableToZeroLength(Executable call) throws Throwable {
         call.execute();
     }
 
     @ParameterizedTest
-    @MethodSource("drainReadOnlyBufferCalls")
-    public void testDrainToReadOnlyBufferError(Executable call) throws Throwable {
+    @MethodSource("availableToReadOnlyBufferCalls")
+    public void testAvailableToReadOnlyBufferError(Executable call) throws Throwable {
         call.execute();
     }
 
     @Test
-    public void testDrainToCharArrayPartialEnd() {
+    public void testAvailableToCharArrayPartialEnd() {
         Reader src = partialEndReader();
-        assertEquals(2, CharReader.from(src).drainTo(new char[10]));
+        assertEquals(2, CharReader.from(src).availableTo(new char[10]));
     }
 
     @Test
-    public void testDrainToCharBufferPartialEnd() {
+    public void testAvailableToCharBufferPartialEnd() {
         Reader src = partialEndReader();
         CharBuffer dst = CharBuffer.allocate(10);
-        assertEquals(2, CharReader.from(src).drainTo(dst));
+        assertEquals(2, CharReader.from(src).availableTo(dst));
         dst.flip();
         assertArrayEquals(new char[]{'a', 'b'}, BufferKit.copyContent(dst));
     }
@@ -556,9 +557,116 @@ public class CharReaderTest {
             assertNull(buffer);
         } else {
             assertNotNull(buffer);
+            assertEquals(0, buffer.position());
+            assertEquals(expected.length, buffer.limit());
             assertArrayEquals(expected, BufferKit.copyContent(buffer));
         }
         assertNull(reader.readAll());
+    }
+
+    @Test
+    public void testReadAllReturnsSharedSliceWithZeroPosition() {
+        char[] data = {'a', 'b', 'c', 'd', 'e', 'f'};
+        CharReader reader = CharReader.from(data, 1, 4);
+        reader.read(1);
+        CharBuffer buffer = reader.readAll();
+        assertNotNull(buffer);
+        assertEquals(0, buffer.position());
+        assertEquals(3, buffer.limit());
+        assertArrayEquals(new char[]{'c', 'd', 'e'}, BufferKit.copyContent(buffer));
+        data[2] = 'x';
+        assertEquals('x', buffer.get(0));
+        assertNull(reader.readAll());
+        assertEquals(0, buffer.position());
+        assertEquals(3, buffer.limit());
+
+        char[] limitedData = {'a', 'b', 'c'};
+        CharBuffer limitedBuffer = CharReader.from(limitedData).limited(2).readAll();
+        assertNotNull(limitedBuffer);
+        assertEquals(0, limitedBuffer.position());
+        assertEquals(2, limitedBuffer.limit());
+        limitedData[0] = 'x';
+        assertEquals('x', limitedBuffer.get(0));
+    }
+
+    @Test
+    public void testReadAllFromBufferHasIndependentPosition() {
+        char[] data = {'a', 'b', 'c', 'd', 'e'};
+        CharBuffer source = CharBuffer.wrap(data);
+        CharReader reader = CharReader.from(source);
+        reader.skip(1);
+        CharBuffer buffer = reader.readAll();
+        assertNotNull(buffer);
+        assertEquals(0, buffer.position());
+        assertEquals(4, buffer.limit());
+        assertEquals(5, source.position());
+        source.position(0);
+        assertEquals(0, buffer.position());
+        assertEquals(4, buffer.limit());
+        source.put(1, 'x');
+        assertEquals('x', buffer.get(0));
+    }
+
+    @Test
+    public void testReadAllFromCharSequenceReturnsSliceWithZeroPosition() {
+        StringBuilder source = new StringBuilder("abcdef");
+        CharReader reader = CharReader.from(source, 1, 5);
+        reader.read(1);
+        CharBuffer buffer = reader.readAll();
+        assertNotNull(buffer);
+        assertEquals(0, buffer.position());
+        assertEquals(3, buffer.limit());
+        assertArrayEquals(new char[]{'c', 'd', 'e'}, BufferKit.copyContent(buffer));
+        source.setCharAt(2, 'x');
+        assertEquals('x', buffer.get(0));
+        assertNull(reader.readAll());
+    }
+
+    @ParameterizedTest
+    @MethodSource("copyingReadAllSourceFactories")
+    public void testReadAllDoesNotShareSourceContent(Function<char[], CharReader> factory) {
+        char[] data = {'a', 'b', 'c'};
+        CharBuffer buffer = factory.apply(data).readAll();
+        assertNotNull(buffer);
+        assertEquals(0, buffer.position());
+        assertEquals(3, buffer.limit());
+        data[0] = 'x';
+        assertEquals('a', buffer.get(0));
+    }
+
+    @Test
+    public void testReadAvailableWithoutLenSharing() {
+        char[] data = {'a', 'b', 'c'};
+        CharChunk chunk = CharReader.from(data).readAvailable();
+        data[0] = 'x';
+        assertEquals('x', chunk.data().get(chunk.data().position()));
+
+        char[] limitedData = {'a', 'b', 'c'};
+        CharChunk limitedChunk = CharReader.from(limitedData).limited(limitedData.length).readAvailable();
+        limitedData[0] = 'x';
+        assertEquals('x', limitedChunk.data().get(limitedChunk.data().position()));
+    }
+
+    @Test
+    public void testReadAndAvailableToDoNotFlushDestination() {
+        boolean[] flushed = {false};
+        CharArrayWriter out = new CharArrayWriter() {
+            @Override
+            public void flush() {
+                flushed[0] = true;
+            }
+        };
+        CharReader.from(new char[]{'a', 'b'}).readTo(out);
+        assertFalse(flushed[0]);
+        CharReader.from(new char[]{'a', 'b'}).availableTo(out);
+        assertFalse(flushed[0]);
+    }
+
+    private static Stream<Function<char[], CharReader>> copyingReadAllSourceFactories() {
+        return Stream.of(
+            data -> CharReader.from(new CharArrayReader(data)),
+            data -> CharReader.from(new CharArrayReader(data)).limited(data.length)
+        );
     }
 
     @ParameterizedTest
@@ -572,6 +680,32 @@ public class CharReaderTest {
         CharBuffer readBuf = segment.data();
         assertEquals(setup.expected, readBuf);
         assertTrue(segment.end());
+        if (kind.sharedReaderToData) {
+            int readPos = readBuf.position();
+            for (int i = 0; i < readBuf.remaining(); i++) {
+                readBuf.put(readPos + i, (char) (readBuf.get(readPos + i) + 1));
+            }
+            assertEquals(readBuf, setup.expected);
+        }
+        if (kind.sharedDataToReader) {
+            int dataPos = setup.expected.position();
+            for (int i = 0; i < setup.expected.remaining(); i++) {
+                setup.expected.put(dataPos + i, (char) (setup.expected.get(dataPos + i) + 100));
+            }
+            assertEquals(setup.expected, readBuf);
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("shareArgs")
+    public void testShareCharsOnReadAvailable(ShareKind kind, boolean limited) {
+        int dataSize = 1024;
+        int limit = limited ? dataSize / 2 : dataSize;
+        char[] data = randomChars(dataSize);
+        ShareSetup setup = kind.create(data, limited, limit);
+        CharChunk segment = setup.reader.readAvailable(setup.expected.remaining() * 2);
+        CharBuffer readBuf = segment.data();
+        assertEquals(setup.expected, readBuf);
         if (kind.sharedReaderToData) {
             int readPos = readBuf.position();
             for (int i = 0; i < readBuf.remaining(); i++) {
@@ -1220,67 +1354,67 @@ public class CharReaderTest {
         );
     }
 
-    private static Stream<Executable> drainToStopsAtLengthCalls() {
+    private static Stream<Executable> availableToStopsAtLengthCalls() {
         return Stream.of(
             () -> {
                 CharArrayWriter out = new CharArrayWriter();
-                assertEquals(4, CharReader.from(new char[16]).drainTo(out, 4));
+                assertEquals(4, CharReader.from(new char[16]).availableTo(out, 4));
                 assertEquals(4, out.size());
             },
-            () -> assertEquals(4, CharReader.from(new char[16]).drainTo(new char[4])),
-            () -> assertEquals(4, CharReader.from(new char[16]).drainTo(new char[4], 0, 4)),
+            () -> assertEquals(4, CharReader.from(new char[16]).availableTo(new char[4])),
+            () -> assertEquals(4, CharReader.from(new char[16]).availableTo(new char[4], 0, 4)),
             () -> {
                 CharBuffer buf = CharBuffer.allocate(4);
-                assertEquals(4, CharReader.from(new char[16]).drainTo(buf));
+                assertEquals(4, CharReader.from(new char[16]).availableTo(buf));
                 assertEquals(4, buf.position());
             },
             () -> {
                 CharBuffer buf = CharBuffer.allocate(4);
-                assertEquals(4, CharReader.from(new char[16]).drainTo(buf, 4));
+                assertEquals(4, CharReader.from(new char[16]).availableTo(buf, 4));
                 assertEquals(4, buf.position());
             }
         );
     }
 
-    private static Stream<Executable> zeroAvailableDrainCalls() {
+    private static Stream<Executable> zeroAvailableToCalls() {
         return Stream.of(
-            () -> assertEquals(0, noAvailableReader().drainTo(IOKit.nullWriter())),
-            () -> assertEquals(0, noAvailableReader().drainTo(IOKit.nullWriter(), 100)),
-            () -> assertEquals(0, noAvailableReader().drainTo(new char[1])),
-            () -> assertEquals(0, noAvailableReader().drainTo(new char[1], 0, 1)),
-            () -> assertEquals(0, noAvailableReader().drainTo(CharBuffer.allocate(1))),
-            () -> assertEquals(0, noAvailableReader().drainTo(CharBuffer.allocate(1), 1))
+            () -> assertEquals(0, noAvailableReader().availableTo(IOKit.nullWriter())),
+            () -> assertEquals(0, noAvailableReader().availableTo(IOKit.nullWriter(), 100)),
+            () -> assertEquals(0, noAvailableReader().availableTo(new char[1])),
+            () -> assertEquals(0, noAvailableReader().availableTo(new char[1], 0, 1)),
+            () -> assertEquals(0, noAvailableReader().availableTo(CharBuffer.allocate(1))),
+            () -> assertEquals(0, noAvailableReader().availableTo(CharBuffer.allocate(1), 1))
         );
     }
 
-    private static Stream<Executable> drainAtEndCalls() {
+    private static Stream<Executable> availableToAtEndCalls() {
         return Stream.of(
-            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(IOKit.nullWriter())),
-            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(IOKit.nullWriter(), 1)),
-            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(new char[1])),
-            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(new char[1], 0, 1)),
-            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(CharBuffer.allocate(1))),
-            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(CharBuffer.allocate(1), 1))
+            () -> assertEquals(-1, exhaustedLimitedReader().availableTo(IOKit.nullWriter())),
+            () -> assertEquals(-1, exhaustedLimitedReader().availableTo(IOKit.nullWriter(), 1)),
+            () -> assertEquals(-1, exhaustedLimitedReader().availableTo(new char[1])),
+            () -> assertEquals(-1, exhaustedLimitedReader().availableTo(new char[1], 0, 1)),
+            () -> assertEquals(-1, exhaustedLimitedReader().availableTo(CharBuffer.allocate(1))),
+            () -> assertEquals(-1, exhaustedLimitedReader().availableTo(CharBuffer.allocate(1), 1))
         );
     }
 
-    private static Stream<Executable> drainZeroLengthCalls() {
+    private static Stream<Executable> availableToZeroLengthCalls() {
         return Stream.of(
-            () -> assertEquals(0, exhaustedLimitedReader().drainTo(IOKit.nullWriter(), 0)),
-            () -> assertEquals(0, exhaustedLimitedReader().drainTo(new char[0])),
-            () -> assertEquals(0, exhaustedLimitedReader().drainTo(new char[1], 0, 0)),
-            () -> assertEquals(0, exhaustedLimitedReader().drainTo(CharBuffer.allocate(0))),
-            () -> assertEquals(0, exhaustedLimitedReader().drainTo(CharBuffer.allocate(0), 1)),
-            () -> assertEquals(0, exhaustedLimitedReader().drainTo(CharBuffer.allocate(1), 0))
+            () -> assertEquals(0, exhaustedLimitedReader().availableTo(IOKit.nullWriter(), 0)),
+            () -> assertEquals(0, exhaustedLimitedReader().availableTo(new char[0])),
+            () -> assertEquals(0, exhaustedLimitedReader().availableTo(new char[1], 0, 0)),
+            () -> assertEquals(0, exhaustedLimitedReader().availableTo(CharBuffer.allocate(0))),
+            () -> assertEquals(0, exhaustedLimitedReader().availableTo(CharBuffer.allocate(0), 1)),
+            () -> assertEquals(0, exhaustedLimitedReader().availableTo(CharBuffer.allocate(1), 0))
         );
     }
 
-    private static Stream<Executable> drainReadOnlyBufferCalls() {
+    private static Stream<Executable> availableToReadOnlyBufferCalls() {
         return Stream.of(
             () -> assertThrows(IORuntimeException.class, () ->
-                CharReader.from(new char[16]).drainTo(CharBuffer.allocate(1).asReadOnlyBuffer())),
+                CharReader.from(new char[16]).availableTo(CharBuffer.allocate(1).asReadOnlyBuffer())),
             () -> assertThrows(IORuntimeException.class, () ->
-                CharReader.from(new char[16]).drainTo(CharBuffer.allocate(1).asReadOnlyBuffer(), 1))
+                CharReader.from(new char[16]).availableTo(CharBuffer.allocate(1).asReadOnlyBuffer(), 1))
         );
     }
 

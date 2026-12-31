@@ -2,7 +2,6 @@ package space.sunqian.fj.io;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.bytes.BytesBuilder;
 import space.sunqian.fj.base.bytes.BytesKit;
 import space.sunqian.fj.base.math.MathKit;
 
@@ -381,7 +380,7 @@ final class ByteReaderBack {
             if (pos >= end) {
                 return null;
             }
-            ByteBuffer ret = ByteBuffer.wrap(src, pos, end - pos);
+            ByteBuffer ret = ByteBuffer.wrap(src, pos, end - pos).slice();
             pos = end;
             return ret;
         }
@@ -548,19 +547,10 @@ final class ByteReaderBack {
             if (pos >= limit) {
                 return null;
             }
-            BytesBuilder builder = new BytesBuilder();
-            while (true) {
-                int len = MathKit.safeInt(Math.min(limit - pos, IOKit.bufferSize()));
-                ByteChunk chunk = read(len);
-                if (chunk.data().hasRemaining()) {
-                    builder.append(chunk.data());
-                }
-                if (chunk.end()) {
-                    break;
-                }
-            }
-            ByteBuffer data = builder.toByteBuffer();
-            return data.hasRemaining() ? data : null;
+            long remaining = limit - pos;
+            ByteChunk chunk = read((int) Math.min(remaining, Integer.MAX_VALUE));
+            ByteBuffer data = chunk.data();
+            return data.hasRemaining() ? data.slice() : null;
         }
 
         @Override
@@ -588,24 +578,8 @@ final class ByteReaderBack {
             if (pos >= limit) {
                 return ByteChunk.empty(true);
             }
-            BytesBuilder builder = new BytesBuilder();
-            boolean end = false;
-            while (true) {
-                int len = MathKit.safeInt(Math.min(limit - pos, IOKit.bufferSize()));
-                ByteChunk chunk = readAvailable(len);
-                boolean hasData = chunk.data().hasRemaining();
-                if (hasData) {
-                    builder.append(chunk.data());
-                }
-                if (chunk.end()) {
-                    end = true;
-                    break;
-                }
-                if (!hasData) {
-                    break;
-                }
-            }
-            return newSeg(builder.toByteBuffer(), end);
+            long remaining = limit - pos;
+            return readAvailable((int) Math.min(remaining, Integer.MAX_VALUE));
         }
 
         private @Nonnull ByteChunk read(

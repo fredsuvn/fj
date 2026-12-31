@@ -5,8 +5,8 @@ import space.sunqian.annotation.Nonnull;
 import java.nio.CharBuffer;
 
 /**
- * Skeletal implementation of {@link CharReader}. It provides the {@code readTo} and {@code drainTo} operation matrix
- * based on {@link #read(int)} and {@link #readAvailable(int)}, and the {@link #limited(long)} operation.
+ * Skeletal implementation of {@link CharReader}. It provides the {@code readTo} and {@code availableTo} operation
+ * matrix based on {@link #read(int)} and {@link #readAvailable(int)}, and the {@link #limited(long)} operation.
  * <p>
  * Subclasses only need to implement the core read operations.
  *
@@ -185,8 +185,8 @@ public abstract class AbstractCharReader implements CharReader {
      * @throws IORuntimeException if an I/O error occurs
      */
     @Override
-    public long drainTo(@Nonnull Appendable dst) throws IORuntimeException {
-        return drainTo(dst, Long.MAX_VALUE);
+    public long availableTo(@Nonnull Appendable dst) throws IORuntimeException {
+        return availableTo(dst, Long.MAX_VALUE);
     }
 
     /**
@@ -200,7 +200,7 @@ public abstract class AbstractCharReader implements CharReader {
      * @throws IORuntimeException if an I/O error occurs
      */
     @Override
-    public long drainTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException {
+    public long availableTo(@Nonnull Appendable dst, long len) throws IllegalArgumentException, IORuntimeException {
         IOChecker.checkLen(len);
         if (len == 0) {
             return 0;
@@ -235,8 +235,8 @@ public abstract class AbstractCharReader implements CharReader {
      * @throws IORuntimeException if an I/O error occurs
      */
     @Override
-    public int drainTo(char @Nonnull [] dst) throws IORuntimeException {
-        return drainTo(dst, 0, dst.length);
+    public int availableTo(char @Nonnull [] dst) throws IORuntimeException {
+        return availableTo(dst, 0, dst.length);
     }
 
     /**
@@ -251,7 +251,9 @@ public abstract class AbstractCharReader implements CharReader {
      * @throws IORuntimeException if an I/O error occurs
      */
     @Override
-    public int drainTo(char @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException, IORuntimeException {
+    public int availableTo(
+        char @Nonnull [] dst, int off, int len
+    ) throws IndexOutOfBoundsException, IORuntimeException {
         IOChecker.checkOffLen(off, len, dst.length);
         if (len == 0) {
             return 0;
@@ -286,11 +288,11 @@ public abstract class AbstractCharReader implements CharReader {
      * @throws IORuntimeException if an I/O error occurs
      */
     @Override
-    public int drainTo(@Nonnull CharBuffer dst) throws IORuntimeException {
+    public int availableTo(@Nonnull CharBuffer dst) throws IORuntimeException {
         if (!dst.hasRemaining()) {
             return 0;
         }
-        return drainTo(dst, dst.remaining());
+        return availableTo(dst, dst.remaining());
     }
 
     /**
@@ -304,7 +306,7 @@ public abstract class AbstractCharReader implements CharReader {
      * @throws IORuntimeException if an I/O error occurs
      */
     @Override
-    public int drainTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
+    public int availableTo(@Nonnull CharBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
         IOChecker.checkLen(len);
         if (len == 0) {
             return 0;

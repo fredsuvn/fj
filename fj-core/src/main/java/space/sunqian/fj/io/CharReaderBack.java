@@ -2,7 +2,6 @@ package space.sunqian.fj.io;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.fj.base.chars.CharsBuilder;
 import space.sunqian.fj.base.chars.CharsKit;
 import space.sunqian.fj.base.math.MathKit;
 
@@ -271,7 +270,7 @@ final class CharReaderBack {
             if (pos >= end) {
                 return null;
             }
-            CharBuffer ret = CharBuffer.wrap(src, pos, end - pos);
+            CharBuffer ret = CharBuffer.wrap(src, pos, end - pos).slice();
             pos = end;
             return ret;
         }
@@ -356,7 +355,7 @@ final class CharReaderBack {
             if (pos >= endPos) {
                 return null;
             }
-            CharBuffer ret = CharBuffer.wrap(src, pos, endPos);
+            CharBuffer ret = CharBuffer.wrap(src, pos, endPos).slice();
             pos = endPos;
             return ret;
         }
@@ -515,19 +514,10 @@ final class CharReaderBack {
             if (pos >= limit) {
                 return null;
             }
-            CharsBuilder builder = new CharsBuilder();
-            while (true) {
-                int len = MathKit.safeInt(Math.min(limit - pos, IOKit.bufferSize()));
-                CharChunk chunk = read(len);
-                if (chunk.data().hasRemaining()) {
-                    builder.append(chunk.data());
-                }
-                if (chunk.end()) {
-                    break;
-                }
-            }
-            CharBuffer data = builder.toCharBuffer();
-            return data.hasRemaining() ? data : null;
+            long remaining = limit - pos;
+            CharChunk chunk = read((int) Math.min(remaining, Integer.MAX_VALUE));
+            CharBuffer data = chunk.data();
+            return data.hasRemaining() ? data.slice() : null;
         }
 
         @Override
@@ -555,24 +545,8 @@ final class CharReaderBack {
             if (pos >= limit) {
                 return CharChunk.empty(true);
             }
-            CharsBuilder builder = new CharsBuilder();
-            boolean end = false;
-            while (true) {
-                int len = MathKit.safeInt(Math.min(limit - pos, IOKit.bufferSize()));
-                CharChunk chunk = readAvailable(len);
-                boolean hasData = chunk.data().hasRemaining();
-                if (hasData) {
-                    builder.append(chunk.data());
-                }
-                if (chunk.end()) {
-                    end = true;
-                    break;
-                }
-                if (!hasData) {
-                    break;
-                }
-            }
-            return newSeg(builder.toCharBuffer(), end);
+            long remaining = limit - pos;
+            return readAvailable((int) Math.min(remaining, Integer.MAX_VALUE));
         }
 
         private @Nonnull CharChunk read(

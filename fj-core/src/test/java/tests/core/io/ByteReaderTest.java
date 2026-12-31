@@ -18,6 +18,7 @@ import space.sunqian.fj.io.IOKit;
 import space.sunqian.fj.io.IORuntimeException;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -25,6 +26,7 @@ import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.WritableByteChannel;
 import java.util.Arrays;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -437,14 +439,14 @@ public class ByteReaderTest {
 
     @ParameterizedTest
     @MethodSource("availableArgs")
-    public void testDrainToOutputStream(int size, AvailableSource source) {
+    public void testAvailableToOutputStream(int size, AvailableSource source) {
         byte[] src = randomBytes(size);
         byte[] expected = source.expected(src);
         BytesBuilder builder = new BytesBuilder();
         ByteReader reader = source.create(src);
-        assertEquals(source.preKnown() ? expected.length : 0, reader.drainTo(builder));
+        assertEquals(source.preKnown() ? expected.length : 0, reader.availableTo(builder));
         while (true) {
-            long readSize = reader.drainTo(builder);
+            long readSize = reader.availableTo(builder);
             if (readSize < 0) {
                 break;
             }
@@ -454,15 +456,15 @@ public class ByteReaderTest {
 
     @ParameterizedTest
     @MethodSource("availableArgs")
-    public void testDrainToOutputStreamWithLen(int size, AvailableSource source) {
+    public void testAvailableToOutputStreamWithLen(int size, AvailableSource source) {
         byte[] src = randomBytes(size);
         byte[] expected = source.expected(src);
         BytesBuilder builder = new BytesBuilder();
         ByteReader reader = source.create(src);
         long limit = expected.length;
-        assertEquals(source.preKnown() ? expected.length : 0, reader.drainTo(builder, limit));
+        assertEquals(source.preKnown() ? expected.length : 0, reader.availableTo(builder, limit));
         while (true) {
-            long readSize = reader.drainTo(builder, limit);
+            long readSize = reader.availableTo(builder, limit);
             if (readSize < 0) {
                 break;
             }
@@ -472,15 +474,15 @@ public class ByteReaderTest {
 
     @ParameterizedTest
     @MethodSource("availableArgs")
-    public void testDrainToChannel(int size, AvailableSource source) {
+    public void testAvailableToChannel(int size, AvailableSource source) {
         byte[] src = randomBytes(size);
         byte[] expected = source.expected(src);
         BytesBuilder builder = new BytesBuilder();
         WritableByteChannel channel = Channels.newChannel(builder);
         ByteReader reader = source.create(src);
-        assertEquals(source.preKnown() ? expected.length : 0, reader.drainTo(channel));
+        assertEquals(source.preKnown() ? expected.length : 0, reader.availableTo(channel));
         while (true) {
-            long readSize = reader.drainTo(channel);
+            long readSize = reader.availableTo(channel);
             if (readSize < 0) {
                 break;
             }
@@ -490,16 +492,16 @@ public class ByteReaderTest {
 
     @ParameterizedTest
     @MethodSource("availableArgs")
-    public void testDrainToChannelWithLen(int size, AvailableSource source) {
+    public void testAvailableToChannelWithLen(int size, AvailableSource source) {
         byte[] src = randomBytes(size);
         byte[] expected = source.expected(src);
         BytesBuilder builder = new BytesBuilder();
         WritableByteChannel channel = Channels.newChannel(builder);
         ByteReader reader = source.create(src);
         long limit = expected.length;
-        assertEquals(source.preKnown() ? expected.length : 0, reader.drainTo(channel, limit));
+        assertEquals(source.preKnown() ? expected.length : 0, reader.availableTo(channel, limit));
         while (true) {
-            long readSize = reader.drainTo(channel, limit);
+            long readSize = reader.availableTo(channel, limit);
             if (readSize < 0) {
                 break;
             }
@@ -509,30 +511,30 @@ public class ByteReaderTest {
 
     @ParameterizedTest
     @MethodSource("availableArgs")
-    public void testDrainToByteArray(int size, AvailableSource source) {
+    public void testAvailableToByteArray(int size, AvailableSource source) {
         byte[] src = randomBytes(size);
         byte[] expected = source.expected(src);
         byte[] dst = new byte[expected.length * 2];
         ByteReader reader = source.create(src);
         if (source.preKnown()) {
-            assertEquals(expected.length, reader.drainTo(dst));
+            assertEquals(expected.length, reader.availableTo(dst));
             assertArrayEquals(expected, Arrays.copyOf(dst, expected.length));
-            assertEquals(-1, reader.drainTo(dst));
+            assertEquals(-1, reader.availableTo(dst));
         } else {
-            assertEquals(0, reader.drainTo(dst));
+            assertEquals(0, reader.availableTo(dst));
         }
     }
 
     @ParameterizedTest
     @MethodSource("availableArgs")
-    public void testDrainToByteArrayWithOffset(int size, AvailableSource source) {
+    public void testAvailableToByteArrayWithOffset(int size, AvailableSource source) {
         byte[] src = randomBytes(size);
         byte[] expected = source.expected(src);
         byte[] dst = new byte[expected.length * 2];
         ByteReader reader = source.create(src);
         int c = 0;
         while (c < expected.length) {
-            long readSize = reader.drainTo(dst, c, expected.length - c);
+            long readSize = reader.availableTo(dst, c, expected.length - c);
             if (readSize < 0) {
                 break;
             }
@@ -543,30 +545,30 @@ public class ByteReaderTest {
 
     @ParameterizedTest
     @MethodSource("availableArgs")
-    public void testDrainToByteBuffer(int size, AvailableSource source) {
+    public void testAvailableToByteBuffer(int size, AvailableSource source) {
         byte[] src = randomBytes(size);
         byte[] expected = source.expected(src);
         ByteBuffer dst = ByteBuffer.allocate(expected.length * 2);
         ByteReader reader = source.create(src);
         if (source.preKnown()) {
-            assertEquals(expected.length, reader.drainTo(dst));
+            assertEquals(expected.length, reader.availableTo(dst));
             dst.flip();
             assertArrayEquals(expected, BufferKit.copyContent(dst));
         } else {
-            assertEquals(0, reader.drainTo(dst));
+            assertEquals(0, reader.availableTo(dst));
         }
     }
 
     @ParameterizedTest
     @MethodSource("availableArgs")
-    public void testDrainToByteBufferWithLen(int size, AvailableSource source) {
+    public void testAvailableToByteBufferWithLen(int size, AvailableSource source) {
         byte[] src = randomBytes(size);
         byte[] expected = source.expected(src);
         ByteBuffer dst = ByteBuffer.allocate(expected.length * 2);
         ByteReader reader = source.create(src);
         int c = 0;
         while (c < expected.length) {
-            long readSize = reader.drainTo(dst, expected.length);
+            long readSize = reader.availableTo(dst, expected.length);
             if (readSize < 0) {
                 break;
             }
@@ -577,46 +579,46 @@ public class ByteReaderTest {
     }
 
     @ParameterizedTest
-    @MethodSource("drainToStopsAtLengthCalls")
-    public void testDrainToStopsAtRequestedLength(Executable call) throws Throwable {
+    @MethodSource("availableToStopsAtLengthCalls")
+    public void testAvailableToStopsAtRequestedLength(Executable call) throws Throwable {
         call.execute();
     }
 
     @ParameterizedTest
-    @MethodSource("zeroAvailableDrainCalls")
-    public void testDrainToWhenNoDataAvailable(Executable call) throws Throwable {
+    @MethodSource("zeroAvailableToCalls")
+    public void testAvailableToWhenNoDataAvailable(Executable call) throws Throwable {
         call.execute();
     }
 
     @ParameterizedTest
-    @MethodSource("drainAtEndCalls")
-    public void testDrainToAtEnd(Executable call) throws Throwable {
+    @MethodSource("availableToAtEndCalls")
+    public void testAvailableToAtEnd(Executable call) throws Throwable {
         call.execute();
     }
 
     @ParameterizedTest
-    @MethodSource("drainZeroLengthCalls")
-    public void testDrainToZeroLength(Executable call) throws Throwable {
+    @MethodSource("availableToZeroLengthCalls")
+    public void testAvailableToZeroLength(Executable call) throws Throwable {
         call.execute();
     }
 
     @ParameterizedTest
-    @MethodSource("drainReadOnlyBufferCalls")
-    public void testDrainToReadOnlyBufferError(Executable call) throws Throwable {
+    @MethodSource("availableToReadOnlyBufferCalls")
+    public void testAvailableToReadOnlyBufferError(Executable call) throws Throwable {
         call.execute();
     }
 
     @Test
-    public void testDrainToByteArrayPartialEnd() {
+    public void testAvailableToByteArrayPartialEnd() {
         InputStream src = partialEndInputStream();
-        assertEquals(2, ByteReader.from(src).drainTo(new byte[10]));
+        assertEquals(2, ByteReader.from(src).availableTo(new byte[10]));
     }
 
     @Test
-    public void testDrainToByteBufferPartialEnd() {
+    public void testAvailableToByteBufferPartialEnd() {
         InputStream src = partialEndInputStream();
         ByteBuffer dst = ByteBuffer.allocate(10);
-        assertEquals(2, ByteReader.from(src).drainTo(dst));
+        assertEquals(2, ByteReader.from(src).availableTo(dst));
         dst.flip();
         assertArrayEquals(new byte[]{1, 2}, BufferKit.copyContent(dst));
     }
@@ -660,9 +662,103 @@ public class ByteReaderTest {
             assertNull(buffer);
         } else {
             assertNotNull(buffer);
+            assertEquals(0, buffer.position());
+            assertEquals(expected.length, buffer.limit());
             assertArrayEquals(expected, BufferKit.copyContent(buffer));
         }
         assertNull(reader.readAll());
+    }
+
+    @Test
+    public void testReadAllReturnsSharedSliceWithZeroPosition() {
+        byte[] data = {1, 2, 3, 4, 5, 6};
+        ByteReader reader = ByteReader.from(data, 1, 4);
+        reader.read(1);
+        ByteBuffer buffer = reader.readAll();
+        assertNotNull(buffer);
+        assertEquals(0, buffer.position());
+        assertEquals(3, buffer.limit());
+        assertArrayEquals(new byte[]{3, 4, 5}, BufferKit.copyContent(buffer));
+        data[2] = 9;
+        assertEquals((byte) 9, buffer.get(0));
+        assertNull(reader.readAll());
+        assertEquals(0, buffer.position());
+        assertEquals(3, buffer.limit());
+
+        byte[] limitedData = {1, 2, 3};
+        ByteBuffer limitedBuffer = ByteReader.from(limitedData).limited(2).readAll();
+        assertNotNull(limitedBuffer);
+        assertEquals(0, limitedBuffer.position());
+        assertEquals(2, limitedBuffer.limit());
+        limitedData[0] = 9;
+        assertEquals((byte) 9, limitedBuffer.get(0));
+    }
+
+    @Test
+    public void testReadAllFromBufferHasIndependentPosition() {
+        byte[] data = {1, 2, 3, 4, 5};
+        ByteBuffer source = ByteBuffer.wrap(data);
+        ByteReader reader = ByteReader.from(source);
+        reader.skip(1);
+        ByteBuffer buffer = reader.readAll();
+        assertNotNull(buffer);
+        assertEquals(0, buffer.position());
+        assertEquals(4, buffer.limit());
+        assertEquals(5, source.position());
+        source.position(0);
+        assertEquals(0, buffer.position());
+        assertEquals(4, buffer.limit());
+        source.put(1, (byte) 9);
+        assertEquals((byte) 9, buffer.get(0));
+    }
+
+    @ParameterizedTest
+    @MethodSource("copyingReadAllSourceFactories")
+    public void testReadAllDoesNotShareSourceContent(Function<byte[], ByteReader> factory) {
+        byte[] data = {1, 2, 3};
+        ByteBuffer buffer = factory.apply(data).readAll();
+        assertNotNull(buffer);
+        assertEquals(0, buffer.position());
+        assertEquals(3, buffer.limit());
+        data[0] = 9;
+        assertEquals((byte) 1, buffer.get(0));
+    }
+
+    @Test
+    public void testReadAvailableWithoutLenSharing() {
+        byte[] data = {1, 2, 3};
+        ByteChunk chunk = ByteReader.from(data).readAvailable();
+        data[0] = 9;
+        assertEquals((byte) 9, chunk.data().get(chunk.data().position()));
+
+        byte[] limitedData = {1, 2, 3};
+        ByteChunk limitedChunk = ByteReader.from(limitedData).limited(limitedData.length).readAvailable();
+        limitedData[0] = 9;
+        assertEquals((byte) 9, limitedChunk.data().get(limitedChunk.data().position()));
+    }
+
+    @Test
+    public void testReadAndAvailableToDoNotFlushDestination() {
+        boolean[] flushed = {false};
+        ByteArrayOutputStream out = new ByteArrayOutputStream() {
+            @Override
+            public void flush() {
+                flushed[0] = true;
+            }
+        };
+        ByteReader.from(new byte[]{1, 2}).readTo(out);
+        assertFalse(flushed[0]);
+        ByteReader.from(new byte[]{1, 2}).availableTo(out);
+        assertFalse(flushed[0]);
+    }
+
+    private static Stream<Function<byte[], ByteReader>> copyingReadAllSourceFactories() {
+        return Stream.of(
+            data -> ByteReader.from(new ByteArrayInputStream(data)),
+            data -> ByteReader.from(Channels.newChannel(new ByteArrayInputStream(data))),
+            data -> ByteReader.from(new ByteArrayInputStream(data)).limited(data.length),
+            data -> ByteReader.from(Channels.newChannel(new ByteArrayInputStream(data))).limited(data.length)
+        );
     }
 
     @ParameterizedTest
@@ -676,6 +772,32 @@ public class ByteReaderTest {
         ByteBuffer readBuf = segment.data();
         assertEquals(setup.expected, readBuf);
         assertTrue(segment.end());
+        if (kind.sharedReaderToData) {
+            int readPos = readBuf.position();
+            for (int i = 0; i < readBuf.remaining(); i++) {
+                readBuf.put(readPos + i, (byte) (readBuf.get(readPos + i) + 1));
+            }
+            assertEquals(readBuf, setup.expected);
+        }
+        if (kind.sharedDataToReader) {
+            int dataPos = setup.expected.position();
+            for (int i = 0; i < setup.expected.remaining(); i++) {
+                setup.expected.put(dataPos + i, (byte) (setup.expected.get(dataPos + i) + 100));
+            }
+            assertEquals(setup.expected, readBuf);
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("shareArgs")
+    public void testShareBytesOnReadAvailable(ShareKind kind, boolean limited) {
+        int dataSize = 1024;
+        int limit = limited ? dataSize / 2 : dataSize;
+        byte[] data = randomBytes(dataSize);
+        ShareSetup setup = kind.create(data, limited, limit);
+        ByteChunk segment = setup.reader.readAvailable(setup.expected.remaining() * 2);
+        ByteBuffer readBuf = segment.data();
+        assertEquals(setup.expected, readBuf);
         if (kind.sharedReaderToData) {
             int readPos = readBuf.position();
             for (int i = 0; i < readBuf.remaining(); i++) {
@@ -1346,82 +1468,82 @@ public class ByteReaderTest {
         );
     }
 
-    private static Stream<Executable> drainToStopsAtLengthCalls() {
+    private static Stream<Executable> availableToStopsAtLengthCalls() {
         return Stream.of(
             () -> {
                 BytesBuilder out = new BytesBuilder();
-                assertEquals(4, ByteReader.from(new byte[16]).drainTo(out, 4));
+                assertEquals(4, ByteReader.from(new byte[16]).availableTo(out, 4));
                 assertEquals(4, out.length());
             },
             () -> {
                 BytesBuilder out = new BytesBuilder();
-                assertEquals(4, ByteReader.from(new byte[16]).drainTo(Channels.newChannel(out), 4));
+                assertEquals(4, ByteReader.from(new byte[16]).availableTo(Channels.newChannel(out), 4));
                 assertEquals(4, out.length());
             },
-            () -> assertEquals(4, ByteReader.from(new byte[16]).drainTo(new byte[4])),
-            () -> assertEquals(4, ByteReader.from(new byte[16]).drainTo(new byte[4], 0, 4)),
+            () -> assertEquals(4, ByteReader.from(new byte[16]).availableTo(new byte[4])),
+            () -> assertEquals(4, ByteReader.from(new byte[16]).availableTo(new byte[4], 0, 4)),
             () -> {
                 ByteBuffer buf = ByteBuffer.allocate(4);
-                assertEquals(4, ByteReader.from(new byte[16]).drainTo(buf));
+                assertEquals(4, ByteReader.from(new byte[16]).availableTo(buf));
                 assertEquals(4, buf.position());
             },
             () -> {
                 ByteBuffer buf = ByteBuffer.allocate(4);
-                assertEquals(4, ByteReader.from(new byte[16]).drainTo(buf, 4));
+                assertEquals(4, ByteReader.from(new byte[16]).availableTo(buf, 4));
                 assertEquals(4, buf.position());
             }
         );
     }
 
-    private static Stream<Executable> zeroAvailableDrainCalls() {
+    private static Stream<Executable> zeroAvailableToCalls() {
         return Stream.of(
-            () -> assertEquals(0, noAvailableReader().drainTo(IOKit.nullOutputStream())),
-            () -> assertEquals(0, noAvailableReader().drainTo(IOKit.nullOutputStream(), 100)),
-            () -> assertEquals(0, noAvailableReader().drainTo(
+            () -> assertEquals(0, noAvailableReader().availableTo(IOKit.nullOutputStream())),
+            () -> assertEquals(0, noAvailableReader().availableTo(IOKit.nullOutputStream(), 100)),
+            () -> assertEquals(0, noAvailableReader().availableTo(
                 Channels.newChannel(IOKit.nullOutputStream()))),
-            () -> assertEquals(0, noAvailableReader().drainTo(
+            () -> assertEquals(0, noAvailableReader().availableTo(
                 Channels.newChannel(IOKit.nullOutputStream()), 100)),
-            () -> assertEquals(0, noAvailableReader().drainTo(new byte[1])),
-            () -> assertEquals(0, noAvailableReader().drainTo(new byte[1], 0, 1)),
-            () -> assertEquals(0, noAvailableReader().drainTo(ByteBuffer.allocate(1))),
-            () -> assertEquals(0, noAvailableReader().drainTo(ByteBuffer.allocate(1), 1))
+            () -> assertEquals(0, noAvailableReader().availableTo(new byte[1])),
+            () -> assertEquals(0, noAvailableReader().availableTo(new byte[1], 0, 1)),
+            () -> assertEquals(0, noAvailableReader().availableTo(ByteBuffer.allocate(1))),
+            () -> assertEquals(0, noAvailableReader().availableTo(ByteBuffer.allocate(1), 1))
         );
     }
 
-    private static Stream<Executable> drainAtEndCalls() {
+    private static Stream<Executable> availableToAtEndCalls() {
         return Stream.of(
-            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(IOKit.nullOutputStream())),
-            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(IOKit.nullOutputStream(), 1)),
-            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(
+            () -> assertEquals(-1, exhaustedLimitedReader().availableTo(IOKit.nullOutputStream())),
+            () -> assertEquals(-1, exhaustedLimitedReader().availableTo(IOKit.nullOutputStream(), 1)),
+            () -> assertEquals(-1, exhaustedLimitedReader().availableTo(
                 Channels.newChannel(IOKit.nullOutputStream()))),
-            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(
+            () -> assertEquals(-1, exhaustedLimitedReader().availableTo(
                 Channels.newChannel(IOKit.nullOutputStream()), 1)),
-            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(new byte[1])),
-            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(new byte[1], 0, 1)),
-            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(ByteBuffer.allocate(1))),
-            () -> assertEquals(-1, exhaustedLimitedReader().drainTo(ByteBuffer.allocate(1), 1))
+            () -> assertEquals(-1, exhaustedLimitedReader().availableTo(new byte[1])),
+            () -> assertEquals(-1, exhaustedLimitedReader().availableTo(new byte[1], 0, 1)),
+            () -> assertEquals(-1, exhaustedLimitedReader().availableTo(ByteBuffer.allocate(1))),
+            () -> assertEquals(-1, exhaustedLimitedReader().availableTo(ByteBuffer.allocate(1), 1))
         );
     }
 
-    private static Stream<Executable> drainZeroLengthCalls() {
+    private static Stream<Executable> availableToZeroLengthCalls() {
         return Stream.of(
-            () -> assertEquals(0, exhaustedLimitedReader().drainTo(IOKit.nullOutputStream(), 0)),
-            () -> assertEquals(0, exhaustedLimitedReader().drainTo(
+            () -> assertEquals(0, exhaustedLimitedReader().availableTo(IOKit.nullOutputStream(), 0)),
+            () -> assertEquals(0, exhaustedLimitedReader().availableTo(
                 Channels.newChannel(IOKit.nullOutputStream()), 0)),
-            () -> assertEquals(0, exhaustedLimitedReader().drainTo(new byte[0])),
-            () -> assertEquals(0, exhaustedLimitedReader().drainTo(new byte[1], 0, 0)),
-            () -> assertEquals(0, exhaustedLimitedReader().drainTo(ByteBuffer.allocate(0))),
-            () -> assertEquals(0, exhaustedLimitedReader().drainTo(ByteBuffer.allocate(0), 1)),
-            () -> assertEquals(0, exhaustedLimitedReader().drainTo(ByteBuffer.allocate(1), 0))
+            () -> assertEquals(0, exhaustedLimitedReader().availableTo(new byte[0])),
+            () -> assertEquals(0, exhaustedLimitedReader().availableTo(new byte[1], 0, 0)),
+            () -> assertEquals(0, exhaustedLimitedReader().availableTo(ByteBuffer.allocate(0))),
+            () -> assertEquals(0, exhaustedLimitedReader().availableTo(ByteBuffer.allocate(0), 1)),
+            () -> assertEquals(0, exhaustedLimitedReader().availableTo(ByteBuffer.allocate(1), 0))
         );
     }
 
-    private static Stream<Executable> drainReadOnlyBufferCalls() {
+    private static Stream<Executable> availableToReadOnlyBufferCalls() {
         return Stream.of(
             () -> assertThrows(IORuntimeException.class, () ->
-                ByteReader.from(new byte[16]).drainTo(ByteBuffer.allocate(1).asReadOnlyBuffer())),
+                ByteReader.from(new byte[16]).availableTo(ByteBuffer.allocate(1).asReadOnlyBuffer())),
             () -> assertThrows(IORuntimeException.class, () ->
-                ByteReader.from(new byte[16]).drainTo(ByteBuffer.allocate(1).asReadOnlyBuffer(), 1))
+                ByteReader.from(new byte[16]).availableTo(ByteBuffer.allocate(1).asReadOnlyBuffer(), 1))
         );
     }
 

@@ -7,8 +7,8 @@ import java.nio.ByteBuffer;
 import java.nio.channels.WritableByteChannel;
 
 /**
- * Skeletal implementation of {@link ByteReader}. It provides the {@code readTo} and {@code drainTo} operation matrix
- * based on {@link #read(int)} and {@link #readAvailable(int)}, and the {@link #limited(long)} operation.
+ * Skeletal implementation of {@link ByteReader}. It provides the {@code readTo} and {@code availableTo} operation
+ * matrix based on {@link #read(int)} and {@link #readAvailable(int)}, and the {@link #limited(long)} operation.
  * <p>
  * Subclasses only need to implement the core read operations.
  *
@@ -233,8 +233,8 @@ public abstract class AbstractByteReader implements ByteReader {
      * @throws IORuntimeException if an I/O error occurs
      */
     @Override
-    public long drainTo(@Nonnull OutputStream dst) throws IORuntimeException {
-        return drainTo(dst, Long.MAX_VALUE);
+    public long availableTo(@Nonnull OutputStream dst) throws IORuntimeException {
+        return availableTo(dst, Long.MAX_VALUE);
     }
 
     /**
@@ -248,7 +248,7 @@ public abstract class AbstractByteReader implements ByteReader {
      * @throws IORuntimeException if an I/O error occurs
      */
     @Override
-    public long drainTo(@Nonnull OutputStream dst, long len) throws IllegalArgumentException, IORuntimeException {
+    public long availableTo(@Nonnull OutputStream dst, long len) throws IllegalArgumentException, IORuntimeException {
         IOChecker.checkLen(len);
         if (len == 0) {
             return 0;
@@ -283,8 +283,8 @@ public abstract class AbstractByteReader implements ByteReader {
      * @throws IORuntimeException if an I/O error occurs
      */
     @Override
-    public long drainTo(@Nonnull WritableByteChannel dst) throws IORuntimeException {
-        return drainTo(dst, Long.MAX_VALUE);
+    public long availableTo(@Nonnull WritableByteChannel dst) throws IORuntimeException {
+        return availableTo(dst, Long.MAX_VALUE);
     }
 
     /**
@@ -298,7 +298,7 @@ public abstract class AbstractByteReader implements ByteReader {
      * @throws IORuntimeException if an I/O error occurs
      */
     @Override
-    public long drainTo(
+    public long availableTo(
         @Nonnull WritableByteChannel dst, long len
     ) throws IllegalArgumentException, IORuntimeException {
         IOChecker.checkLen(len);
@@ -335,8 +335,8 @@ public abstract class AbstractByteReader implements ByteReader {
      * @throws IORuntimeException if an I/O error occurs
      */
     @Override
-    public int drainTo(byte @Nonnull [] dst) throws IORuntimeException {
-        return drainTo(dst, 0, dst.length);
+    public int availableTo(byte @Nonnull [] dst) throws IORuntimeException {
+        return availableTo(dst, 0, dst.length);
     }
 
     /**
@@ -351,7 +351,9 @@ public abstract class AbstractByteReader implements ByteReader {
      * @throws IORuntimeException if an I/O error occurs
      */
     @Override
-    public int drainTo(byte @Nonnull [] dst, int off, int len) throws IndexOutOfBoundsException, IORuntimeException {
+    public int availableTo(
+        byte @Nonnull [] dst, int off, int len
+    ) throws IndexOutOfBoundsException, IORuntimeException {
         IOChecker.checkOffLen(off, len, dst.length);
         if (len == 0) {
             return 0;
@@ -386,11 +388,11 @@ public abstract class AbstractByteReader implements ByteReader {
      * @throws IORuntimeException if an I/O error occurs
      */
     @Override
-    public int drainTo(@Nonnull ByteBuffer dst) throws IORuntimeException {
+    public int availableTo(@Nonnull ByteBuffer dst) throws IORuntimeException {
         if (!dst.hasRemaining()) {
             return 0;
         }
-        return drainTo(dst, dst.remaining());
+        return availableTo(dst, dst.remaining());
     }
 
     /**
@@ -404,7 +406,7 @@ public abstract class AbstractByteReader implements ByteReader {
      * @throws IORuntimeException if an I/O error occurs
      */
     @Override
-    public int drainTo(@Nonnull ByteBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
+    public int availableTo(@Nonnull ByteBuffer dst, int len) throws IllegalArgumentException, IORuntimeException {
         IOChecker.checkLen(len);
         if (len == 0) {
             return 0;
