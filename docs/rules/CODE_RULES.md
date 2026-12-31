@@ -671,9 +671,43 @@ public static List<Foo> merge(List<Foo> defaults, Foo... additional) {
 }
 ```
 
-## 5. Javadoc
+## 5. Comments and Javadoc
 
-### 5.1 Javadoc content
+### 5.1 Comments and Javadoc describe actual behavior
+
+Every comment and Javadoc must accurately describe the implementation it accompanies. When a method or type has
+behavior that is not obvious from its name or signature, or has effects beyond returning a value — such as mutating
+the receiver or arguments, retaining references, performing I/O, changing state, blocking, sharing returned content,
+or imposing ordering or preconditions — the comment states that behavior explicitly. Do not describe behavior that is
+not implemented, and do not omit behavior callers must rely on.
+
+```java
+// Wrong: the comment promises a new list, but the implementation mutates target and returns it.
+/**
+ * Returns a new list with the given value appended.
+ */
+public @Nonnull List<String> append(@Nonnull List<String> target, @Nonnull String value) {
+    target.add(value);
+    return target;
+}
+
+// Right: the comment states the mutation, the returned reference and the parameter roles.
+/**
+ * Appends the given value to the given list and returns the same list.
+ * <p>
+ * The given list is modified in place.
+ *
+ * @param target the list to modify
+ * @param value  the value to append
+ * @return the given list itself
+ */
+public @Nonnull List<String> append(@Nonnull List<String> target, @Nonnull String value) {
+    target.add(value);
+    return target;
+}
+```
+
+### 5.2 Javadoc content
 
 Public Javadoc is concise and clear. It may span several paragraphs and follows the Java API documentation style.
 Describe what a type or member is, not one particular use of it. A `XxxKit` describes itself as utilities for `Xxx`,
@@ -706,7 +740,7 @@ public void copyTo(@Nonnull Path source, @Nonnull Path target) {
 }
 ```
 
-### 5.2 Document every public and protected member
+### 5.3 Document every public and protected member
 
 Every public and protected member has Javadoc, either written directly or inherited from an overridden declaration;
 only the depth varies. An obvious method needs one sentence, a non-obvious contract needs all the details. An
@@ -730,7 +764,7 @@ public @Nonnull String name();
 public @Nullable String get(@Nonnull String key);
 ```
 
-### 5.3 Javadoc format
+### 5.4 Javadoc format
 
 Javadoc comments are always multiline: the opening `/**` and the closing `*/` each occupy their own line. Do not write
 a one-line `/** ... */` comment.
@@ -790,7 +824,7 @@ by a blank Javadoc line. Public types carry `@author sunqian`.
 public @Nonnull String get(@Nonnull String key) throws IllegalArgumentException;
 ```
 
-### 5.4 Package documentation
+### 5.5 Package documentation
 
 Every package has a `package-info.java` that briefly states the package's purpose and scope, lists or groups its main
 types, and explains the groups that need it in short sections, typically introduced by an `<h2>` heading. It
@@ -799,7 +833,7 @@ describes the package as a whole rather than repeating the Javadoc of each membe
 When a group provides functionality that is uncommon in the community or whose use is not self-explanatory, include a
 short code example in that group's section. A package whose purpose and usage are obvious needs no forced example.
 
-Package documentation follows 5.5: adding, removing or renaming a type, changing the package's purpose, or changing
+Package documentation follows 5.6: adding, removing or renaming a type, changing the package's purpose, or changing
 behavior illustrated by an example updates its `package-info.java` in the same change.
 
 ```java
@@ -834,7 +868,7 @@ behavior illustrated by an example updates its `package-info.java` in the same c
 package space.sunqian.fj.text;
 ```
 
-### 5.5 Keep documentation current
+### 5.6 Keep documentation current
 
 Every comment, Javadoc sentence, example and document describes the code that actually exists. When a change
 invalidates any of them — an old name, a removed behavior, a changed precondition, or an example that no longer
