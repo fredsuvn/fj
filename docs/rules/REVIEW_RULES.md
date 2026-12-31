@@ -2,17 +2,15 @@
 
 Rules for reviewing and accepting code and documentation in this project.
 
-## 1. Conformance
-
-### 1.1 Standards
+## 1. Standards
 
 Every reviewed file conforms to the standards of this project. A new standard joins this list when the project adopts
-it.
+it:
 
-```text
-CODE_RULES production code
-TEST_RULES tests
-```
+- `CODE_RULES`: production code;
+- `TEST_RULES`: tests.
+
+`REVIEW_RULES` governs how these standards are applied; it is not a conformance standard for reviewed files.
 
 ## 2. Review scope
 
@@ -25,28 +23,29 @@ package, and verify that comments, documentation and tests remain consistent wit
 
 Acceptance reviews a package or module in two ordered steps. Step 2 starts only after Step 1 is completely finished.
 
-### 3.1 Step 1: design, structure and naming
+### 3.1 Before starting
 
-Review whether the design, package structure, abstractions and naming are reasonable against `CODE_RULES`. Present every
-unreasonable finding to the user for a decision before changing it. Do not begin Step 2 while Step 1 has unresolved
-items.
+Read all project rules before each review or acceptance run: `CODE_RULES`, `TEST_RULES` and `REVIEW_RULES`. Every step
+follows them. When asked to review or accept a package or module, set the goal and execute the review steps in order
+automatically.
 
-### 3.2 Step 2: detailed review
+### 3.2 Step 1: design, structure and naming
 
-After Step 1 is completely finished, review every detail against `CODE_RULES`, `TEST_RULES` and `REVIEW_RULES`,
-especially comments, Javadoc, documentation contracts, annotation contracts, unit tests and their validity, and
-`package-info.java`. Trivial comment or annotation issues may be fixed directly. Any other issue requires a user decision
-before changing, especially any logic change.
+Review whether the design, package structure, abstractions and naming are reasonable against `CODE_RULES`. Present
+every unreasonable finding to the user for a decision before changing it. Do not begin Step 2 while Step 1 has
+unresolved items.
 
-### 3.3 Repeat after changes
+### 3.3 Step 2: detailed review
+
+After Step 1 is completely finished, review every detail against `CODE_RULES` and `TEST_RULES`, following
+`REVIEW_RULES`, especially comments, Javadoc, documentation contracts, annotation contracts, unit tests and their
+validity, and `package-info.java`. Trivial editorial issues that do not change meaning — typos, comment formatting or
+annotation formatting — may be fixed directly. Any other issue requires a user decision before changing, especially
+any logic change.
+
+### 3.4 Repeat after changes
 
 Whenever a step produces any change, execute that step again until no item remains to change.
-
-### 3.4 Compliance and execution
-
-Every step follows `CODE_RULES`, `TEST_RULES` and `REVIEW_RULES`. Before each review or acceptance run, review all
-project rules: `CODE_RULES`, `TEST_RULES` and `REVIEW_RULES`. When asked to review or accept a package or module, set the
-goal and execute the review steps in order automatically.
 
 ## 4. Review results
 
