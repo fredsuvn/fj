@@ -41,6 +41,17 @@ public final class FooKit {
 }
 ```
 
+Shared package-private utility methods and constants normally go in a related `XxxKit` when that Kit owns the same
+domain. When no related Kit exists, the default holder is a package-private `final` `XxxHelper` class with only static
+members and a private constructor.
+
+The name `XxxHelper` is a default, not a requirement. When the methods and constants are closely related and clearly
+form a cohesive role of their own, they may be grouped under a name that states that role, such as `IOChecker` for IO
+checks, even when a related Kit exists. This exception affects only the choice and name of the helper class: it remains
+package-private and `final`, has only static members and a private constructor, and holds shared internal helpers only.
+Such a class does not replace `XxxBack`, `XxxImpls` or `XxxAdapters` (see §1.2), and a helper used by only one class
+stays private in that class or its backing class.
+
 ### 1.2 Interfaces and implementations
 
 When an abstraction needs polymorphic or replaceable implementations, expose an interface. An interface may offer
@@ -59,12 +70,6 @@ group, such as `XxxImpls` for a group of implementations or `XxxAdapters` for a 
 `XxxBack` is not a requirement for every implementation of the interface. Put shared skeleton code in an
 `AbstractXxx` class. A non-public `AbstractXxx` class used for internal implementation does not need to be declared
 in a separate file; it may be declared inside `XxxBack`.
-
-Shared package-private utility methods and constants are placed in a related `XxxKit` when that Kit owns the same
-domain. When no related Kit exists, place them in a package-private `final` `XxxHelper` class with only static members
-and a private constructor. `XxxHelper` holds shared internal helpers only: `XxxBack` remains for interface backing,
-`XxxImpls` and `XxxAdapters` remain for implementation groups, and a helper used by only one class stays private in
-that class or its backing class.
 
 ```java
 public interface Foo {
@@ -556,14 +561,34 @@ public static <T> @Nonnull List<T> asList(T @Nonnull [] array) {
 
 ### 2.6 Modified parameters
 
-`@OutParam` marks a parameter whose referenced object the method may modify. Every declaration whose contract allows
-such a modification carries the annotation; unlike `@RetainedParam`, it is not omitted because the method name or
-Javadoc makes the modification clear. Reassigning the parameter variable itself does not modify the referenced object.
+`@OutParam` marks a parameter whose referenced object the method may modify. When the modification is an expected
+consequence of the operation the method performs on that object — for example, consuming a `ByteBuffer`, advancing a
+`Random`, or setting values on a builder — prefer letting the method name, operation and Javadoc convey that effect
+without the annotation. When the method may modify a parameter in a way its stated operation does not imply, such as
+`resolve(map)` replacing the map's values, prefer the annotation. Avoid redundant annotation and prose. Because
+obviousness is a judgment, this preference guides reviewers rather than imposing a mechanical check. Do not annotate a
+parameter the contract promises not to modify. The annotation states only that modification is possible; when the
+conditions or consequences are not implied by the operation, the Javadoc still explains them. The absence of the
+annotation does not promise that the parameter is not modified. Reassigning the parameter variable itself does not
+modify the referenced object.
 
 ```java
-// The method modifies the caller's list.
-public void fill(@Nonnull @OutParam List<@Nonnull String> target) {
-    target.add("value");
+// The name does not imply that resolve replaces the map's values, so the annotation flags that modification.
+/**
+ * Resolves each value in the given map, replacing it with the resolved value.
+ */
+public static void resolve(@Nonnull @OutParam Map<@Nonnull String, Object> map) {
+    ...
+}
+```
+
+```java
+// The method consumes the buffer and advances its position; the Javadoc states that effect.
+/**
+ * Writes the remaining bytes of the given buffer, advancing it to its limit.
+ */
+public void writeBuffer(@Nonnull ByteBuffer src) {
+    ...
 }
 ```
 
@@ -677,7 +702,7 @@ its validation contract is part of the contract and is declared and documented a
  * @param buffer the buffer to fill; must be writable and have enough remaining space
  * @param data   the bytes to write
  */
-public static void fill(@Nonnull @OutParam ByteBuffer buffer, byte @Nonnull [] data) {
+public static void fill(@Nonnull ByteBuffer buffer, byte @Nonnull [] data) {
     buffer.put(data);
 }
 ```
@@ -766,7 +791,7 @@ implemented, and do not omit behavior callers must rely on.
 /**
  * Returns a new list with the given value appended.
  */
-public @Nonnull List<String> append(@Nonnull @OutParam List<String> target, @Nonnull String value) {
+public @Nonnull List<String> append(@Nonnull List<String> target, @Nonnull String value) {
     target.add(value);
     return target;
 }
@@ -781,7 +806,7 @@ public @Nonnull List<String> append(@Nonnull @OutParam List<String> target, @Non
  * @param value  the value to append
  * @return the given list itself
  */
-public @Nonnull List<String> append(@Nonnull @OutParam List<String> target, @Nonnull String value) {
+public @Nonnull List<String> append(@Nonnull List<String> target, @Nonnull String value) {
     target.add(value);
     return target;
 }

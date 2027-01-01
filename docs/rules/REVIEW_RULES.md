@@ -45,8 +45,9 @@ After Step 1 is completely finished, review every detail against `CODE_RULES` an
 - comments and Javadoc: they accurately describe the actual behavior, including the consequences of annotations that
   the annotations themselves do not convey, and stay current with the code;
 - annotation contracts: annotations are accurate and cover the declarations required by their rules. For
-  `@RetainedParam`, follow `CODE_RULES` §2.5: prefer documentation to the annotation when retention is obvious, which
-  keeps the code simpler and reserves the annotation for cases where it adds information;
+  `@RetainedParam` and `@OutParam`, follow `CODE_RULES` §2.5 and §2.6: prefer documentation to the annotation when
+  retention or modification is obvious, which keeps the code simpler and reserves the annotation for cases where it
+  adds information;
 - unit tests: they verify behaviors from the contract, their assertions can fail, expected-exception checks and
   coverage measurements are valid, and every coverage exclusion is recorded in `COVERAGE_EXCEPTIONS`;
 - package documentation: `package-info.java` states the current purpose and scope, lists the main types, and is
