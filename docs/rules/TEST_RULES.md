@@ -2,6 +2,9 @@
 
 Rules for writing tests in this project.
 
+Each test example illustrates only the rule it accompanies and omits other required details. The examples are not
+complete test classes or templates; the other rules still apply to real tests.
+
 ## 1. Test structure
 
 ### 1.1 Test class naming
@@ -220,7 +223,7 @@ assertEquals("", TextKit.join(Collections.emptyList()));
 assertEquals("a,b", TextKit.join(Arrays.asList("a", "b")));
 ```
 
-### 3.2 Assertions that can fail
+### 3.2 Effective assertions
 
 An assertion must be capable of failing when the behavior is wrong. The expected value comes from the specification
 or an external fact, never from the code under test, and the input exercises the behavior instead of avoiding the
@@ -256,7 +259,7 @@ assertThrows(AssertionFailedError.class, () -> IOTester.testOutputStream(permiss
 ### 4.1 Version-dependent tests
 
 Use `@RequireJdk` with the minimum JDK feature version. The test runs on that version and later, and is skipped on
-an older JDK. Tests without a version requirement need no annotation: the JDK 8 and JDK 17 test tasks run all tests.
+an older JDK. Tests without a version requirement need no annotation and run in both the JDK 8 and JDK 17 test tasks.
 
 ```java
 @RequireJdk(17)
@@ -268,13 +271,17 @@ public class FooTestJ17 {
 
 All project-owned production code must reach 100% for every metric in the coverage report, not just one of them, and
 the result is checked against the report rather than assumed. The requirement covers generated code such as
-Lombok-generated methods. The only permitted exclusions are imported code, such as the `fj-asm` module, and explicitly
-unfinished code, such as the SQL utilities. The reporting tool is not prescribed — currently JaCoCo — and the
+Lombok-generated methods. Imported code, such as the `fj-asm` module, is not project-owned and is outside the
+requirement. Project-owned code is excluded only when `COVERAGE_EXCEPTIONS` records its module and exact package or
+type with a reason; unlisted code is not excluded. The reporting tool is not prescribed — currently JaCoCo — and the
 requirement is independent of it.
 
-A public member exists because a caller needs it, never to raise the coverage figure. A member without a real caller is
-deleted. A class that only holds constants and has no executable code is outside coverage measurement, not an exclusion.
-If it contains executable code, such as a constructor, that code remains subject to the 100% requirement.
+Coverage follows the production code, not the reverse: a coverage shortfall never justifies deleting production code
+or changing it merely to make it easier to test. Code that is not reachable through ordinary inputs may be exercised
+using reflection, specially constructed objects, or similar means.
+
+A class that only holds constants and has no executable code is outside coverage measurement, not an exclusion. If it
+contains executable code, such as a constructor, that code remains subject to the 100% requirement.
 
 ### 4.3 Test isolation
 

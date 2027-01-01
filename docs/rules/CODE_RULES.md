@@ -2,7 +2,7 @@
 
 Rules for writing production code in this project.
 
-## 1. Types, names and format
+## 1. API design and naming
 
 These rules govern project-owned code. Imported code, such as the `fj-asm` module, is not governed by these rules; it
 belongs to its originating library.
@@ -11,31 +11,26 @@ The rules apply to all project-owned code, not only the public API. Non-public t
 description from public-facing Javadoc because they are not part of the documented API; all other requirements —
 naming, nullness, annotations, exceptions, formatting and concurrency — apply to them as they do to public code.
 
-### 1.1 Package and suffix naming
+Each code example illustrates only the rule it accompanies and omits other required details. The examples are not
+complete declarations or templates; the other rules still apply to real code.
+
+### 1.1 Packages and utility classes
 
 Library API packages are `space.sunqian.fj.<package>`. Project-internal code lives under `internal.<package>` and is
-not library API. Public utility classes of the library API use the `XxxKit` suffix. `Fj` is the library facade and
-`FjLoader` is its loader; `FjInternal` is the entry facade of the `internal` module and `FjTester` is the entry
-facade of its `test` package. These are entry, facade or loader types, not `Kit` utilities; `FjLoader` carries
-`@Internal`.
-
-```java
-package space.sunqian.fj.foo;
-
-public final class FooKit {
-}
-```
-
-### 1.2 Utility classes
+not library API.
 
 A utility class is `final`, exposes only static methods and constants, and has a private constructor. The private
 constructor is declared last. A class that only holds constants is a constants class, not a utility class.
 
-Utility classes in the library API are public only as `XxxKit` types. Other library utility classes are
-package-private or public with `@Internal`. Utility classes in the `internal` module are project-internal: they may
-be public without the `Kit` suffix or `@Internal`, such as `IOTester`.
+Public utility classes in the library API carry the `XxxKit` suffix. Other library utility classes are package-private
+or public with `@Internal`. Utility classes in the `internal` module are project-internal: they may be public without
+the `Kit` suffix or `@Internal`, such as `IOTester`. `Fj` is the library facade and `FjLoader` is its loader;
+`FjInternal` is the entry facade of the `internal` module and `FjTester` is the entry facade of its `test` package.
+These are entry, facade or loader types, not `Kit` utilities; `FjLoader` carries `@Internal`.
 
 ```java
+package space.sunqian.fj.foo;
+
 public final class FooKit {
 
     public static void run() {
@@ -46,27 +41,24 @@ public final class FooKit {
 }
 ```
 
-### 1.3 Interfaces and implementations
+### 1.2 Interfaces and implementations
 
-When an abstraction needs polymorphic or replaceable implementations, expose an interface. When an interface `Xxx` has
-static factory methods that create implementations, the standard placement is a package-private `XxxBack` class with
-private implementation classes, also holding non-public code that backs the interface. This placement keeps
-implementation classes out of the public interface, because a Java 8 interface cannot contain private members or
-implementation classes; the `Back` suffix is used consistently for these interface-backing classes so they are easy
-to identify and manage. Static factory methods on the interface delegate directly to `XxxBack`; the interface carries
-no creation logic of its own. A very simple implementation, such as a method reference or a single lambda expression,
-may be returned directly from the factory without a `XxxBack` class. Other package-private placement is acceptable when
-it keeps implementation details out of the public API.
+When an abstraction needs polymorphic or replaceable implementations, expose an interface. An interface may offer
+default implementations through its own static factory methods. In Java 8 an interface cannot hide those
+implementations: it has no private members, and its nested types are implicitly public. When the default
+implementations must stay out of the public API, the standard placement is a package-private `XxxBack` class holding
+private implementation classes and any other non-public code that backs the interface. Static factory methods on the
+interface delegate directly to `XxxBack`; the interface carries no creation logic of its own. The `Back` suffix marks
+this interface-backing role. Other package-private placement is acceptable when it keeps implementation details out
+of the public API.
 
-An interface that is implemented by other classes does not require a `XxxBack` class; those classes implement the
-interface directly. `XxxBack` is only the backing implementation of an interface's own factories and non-public
-supporting code, not a requirement for every implementation of the interface. Put shared skeleton code in an
+An `XxxBack` is needed only when an interface's own default implementations or non-public supporting code need a
+package-private home. An interface without such code, or whose implementations are better placed elsewhere, needs no
+`XxxBack`. An implementation may instead live in another suitable `XxxBack` or in a package-private implementation
+group, such as `XxxImpls` for a group of implementations or `XxxAdapters` for a group of adapters, named after its role.
+`XxxBack` is not a requirement for every implementation of the interface. Put shared skeleton code in an
 `AbstractXxx` class. A non-public `AbstractXxx` class used for internal implementation does not need to be declared
 in a separate file; it may be declared inside `XxxBack`.
-
-Internal implementation groups that are not the backing implementation of an interface are not required to use the
-`Back` suffix. Name them after what they are, such as `XxxImpls` for a group of implementations or `XxxAdapters` for
-a group of adapters.
 
 Shared package-private utility methods and constants are placed in a related `XxxKit` when that Kit owns the same
 domain. When no related Kit exists, place them in a package-private `final` `XxxHelper` class with only static members
@@ -137,7 +129,8 @@ final class FooHelper {
 }
 ```
 
-A very simple implementation may be returned directly from a factory without an `XxxBack` class:
+A very simple implementation, such as a method reference or a single lambda expression, may be returned directly from
+a factory without an `XxxBack` class:
 
 ```java
 public interface Foo<K, V> {
@@ -151,8 +144,8 @@ public interface Foo<K, V> {
 ```
 
 An interface returned by another interface's factory needs no `XxxBack` of its own; its implementation may live in
-the backing class of the interface that owns or creates it. In this example, `FooBack` implements both `Foo` and
-`SubFoo`, and no `SubFooBack` is needed:
+the backing class of the interface that owns or creates it. In this example, `FooBack` holds the implementations of
+both `Foo` and `SubFoo`, and no `SubFooBack` is needed:
 
 ```java
 public interface Foo {
@@ -207,7 +200,7 @@ final class FooBack {
 }
 ```
 
-A standalone internal implementation group is named after its role rather than with the `Back` suffix:
+For example, an implementation group that holds implementations directly:
 
 ```java
 final class FooImpls {
@@ -221,7 +214,7 @@ final class FooImpls {
 }
 ```
 
-### 1.4 Names describe behavior
+### 1.3 Behavioral naming
 
 A name states what the type, method or variable actually does. It follows the role the element plays: not a role the
 element was once planned for, not the way it currently happens to be implemented, and not the single caller that uses
@@ -255,7 +248,7 @@ public static @Nullable Foo findByName(@Nonnull Collection<Foo> values, @Nonnull
 public @Nonnull String name();
 ```
 
-### 1.5 Avoid hard-coding
+### 1.4 Hard-coded names and values
 
 Avoid writing in the code a value that the code can derive from an object it already has. A class or method name is
 the common case: when the corresponding `Class` or `Method` object is available, use `Foo.class.getName()` or
@@ -283,7 +276,7 @@ private static final @Nonnull String NAME = "com/example/Foo";
 A reflective lookup such as `Foo.class.getMethod("bar")` needs the name as a key; keep that literal next to the
 declaration it refers to.
 
-### 1.6 Factory names and toString format
+### 1.5 Factory names and toString format
 
 A factory name states where the value comes from and how it relates to the arguments. The relation chooses the word,
 not a fixed suffix:
@@ -323,7 +316,7 @@ A `toString` with a defined format contract writes a value container as `[a, b]`
 key-value pair as `[k: v]`, and a result as `[v]` for a value or `[err: e]` for an error. Its Javadoc states the exact
 format. A diagnostic `toString` without a stable format contract need not specify its exact output.
 
-### 1.7 Versioned implementations
+### 1.6 Versioned implementations
 
 A provider whose implementation differs per JDK feature version selects it on the interface:
 
@@ -531,14 +524,15 @@ not assume the method copied the object, and modifying the object afterwards may
 result. Returning the parameter itself does not by itself retain it, and objects merely reachable through the parameter
 are not retained with it.
 
-`@RetainedParam` is a concise supplement to the Javadoc. Omit it when the method name, established API semantics or
-Javadoc already make the retention clear; add it when the contract retains the parameter but those do not make that
-clear. Do not annotate a method whose Javadoc states that it copies the parameter. The annotation states only that a
-reference is retained; when the consequences of that retention are not implied by the fact, the Javadoc still describes
-them. The absence of the annotation does not promise that the parameter is not retained.
-
-Names such as `wrap` and `as...` for a backed view, or `HashMap.put` for a stored entry, make retention clear by their
-established meanings.
+`@RetainedParam` is a concise supplement to the Javadoc. When retention is obvious to a caller from the method name or
+established API semantics — for example, `wrap` or `as...` for a backed view, or `HashMap.put` for a stored entry —
+prefer letting the name and Javadoc state the contract without the annotation; this keeps the code simpler and
+reserves the annotation for cases where it adds information. When retention is not obvious, as for `buildList`, prefer
+the annotation. Avoid redundant annotation and prose. Because obviousness is a judgment, this preference guides
+reviewers rather than imposing a mechanical check. Do not annotate a method whose Javadoc states that it copies the
+parameter. The annotation states only that a reference is retained; when the consequences of that retention are not
+implied by the fact, the Javadoc still describes them. The absence of the annotation does not promise that the
+parameter is not retained.
 
 ```java
 // The brief Javadoc does not say whether the array is copied or retained, so the annotation supplies that fact.
@@ -630,7 +624,7 @@ public static void run() {
 }
 ```
 
-### 3.2 SimpleLocker
+### 3.2 Lock selection
 
 Higher-level library code, such as business logic, services and public APIs, should use `SimpleLocker` for mutual
 exclusion and read/write protection when its capabilities fit. Prefer the capability-appropriate `SimpleLocker`
@@ -648,7 +642,7 @@ String value = locker.callRead(() -> readState());
 
 ## 4. Exceptions
 
-### 4.1 Exceptions
+### 4.1 Exception types and declarations
 
 Custom exceptions extend `FjRuntimeException` (or a domain base such as `IORuntimeException`, which extends it) or
 `FjException`. Prefer the runtime one. A module that cannot depend on `fj-core`, such as `fj-internal`, extends
@@ -683,7 +677,7 @@ its validation contract is part of the contract and is declared and documented a
  * @param buffer the buffer to fill; must be writable and have enough remaining space
  * @param data   the bytes to write
  */
-public static void fill(@Nonnull ByteBuffer buffer, byte @Nonnull [] data) {
+public static void fill(@Nonnull @OutParam ByteBuffer buffer, byte @Nonnull [] data) {
     buffer.put(data);
 }
 ```
@@ -727,7 +721,7 @@ public static void copy(
 }
 ```
 
-### 5.3 Group and segment code with comments
+### 5.3 Comment-delimited code groups
 
 A run of related statements that should not be extracted into a method may go into a `{ ... }` block labeled by a
 comment when a separate scope or phase improves readability; it is not required for every statement group. A long
@@ -757,15 +751,15 @@ public static List<Foo> merge(List<Foo> defaults, Foo... additional) {
 
 ## 6. Comments and Javadoc
 
-### 6.1 Comments and Javadoc describe actual behavior
+### 6.1 Comment and Javadoc accuracy
 
 Every comment and Javadoc must accurately describe the implementation it accompanies. When a method or type has
 behavior that is not obvious from its name or signature, or has effects beyond returning a value — such as mutating
 the receiver or arguments, retaining references, performing I/O, changing state, blocking, sharing returned content,
 or imposing ordering or preconditions — the behavior is stated explicitly in the Javadoc or by a semantic annotation
-whose contract expresses it. For example, `@RetainedParam` can state retention in place of a sentence; details the
-annotation does not convey, including consequences callers must know, still belong in the Javadoc. Do not describe
-behavior that is not implemented, and do not omit behavior callers must rely on.
+whose contract expresses it. For example, `@RetainedParam` can state retention in place of a sentence; §2.5 defines
+when to use the annotation and what the Javadoc must still explain. Do not describe behavior that is not
+implemented, and do not omit behavior callers must rely on.
 
 ```java
 // Wrong: the comment promises a new list, but the implementation mutates target and returns it.
@@ -826,12 +820,12 @@ public void copyTo(@Nonnull Path source, @Nonnull Path target) {
 }
 ```
 
-### 6.3 Document every public and protected member
+### 6.3 Public and protected documentation
 
-Every public and protected member has Javadoc, either written directly or inherited from an overridden declaration;
-only the depth varies. An obvious method needs one sentence, a non-obvious contract needs all the details. An
-overriding method whose contract is unchanged may rely on the inherited Javadoc or use `{@inheritDoc}` instead of
-repeating the description.
+Every public and protected type and member has Javadoc, either written directly or inherited from an overridden
+declaration; only the depth varies. An obvious method needs one sentence, a non-obvious contract needs all the
+details. An overriding method whose contract is unchanged may rely on the inherited Javadoc or use `{@inheritDoc}`
+instead of repeating the description.
 
 ```java
 /**
@@ -954,7 +948,7 @@ updates the package documentation in the same change.
 package space.sunqian.fj.text;
 ```
 
-### 6.6 Keep documentation current
+### 6.6 Current documentation
 
 Every comment, Javadoc sentence, example and document describes the code that actually exists. When a change
 invalidates any of them — an old name, a removed behavior, a changed precondition, or an example that no longer

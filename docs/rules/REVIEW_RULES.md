@@ -2,7 +2,7 @@
 
 Rules for reviewing and accepting code and documentation in this project.
 
-## 1. Standards
+## 1. Standards and records
 
 Every reviewed file conforms to the standards of this project. A new standard joins this list when the project adopts
 it:
@@ -10,7 +10,9 @@ it:
 - `CODE_RULES`: production code;
 - `TEST_RULES`: tests.
 
-`REVIEW_RULES` governs how these standards are applied; it is not a conformance standard for reviewed files.
+`COVERAGE_EXCEPTIONS` records approved exceptions to the coverage requirement in `TEST_RULES`; it is an exception list,
+not a conformance standard. `REVIEW_RULES` governs how these standards are applied; it is not a conformance standard
+for reviewed files.
 
 ## 2. Review scope
 
@@ -23,11 +25,11 @@ package, and verify that comments, documentation and tests remain consistent wit
 
 Acceptance reviews a package or module in two ordered steps. Step 2 starts only after Step 1 is completely finished.
 
-### 3.1 Before starting
+### 3.1 Preparation
 
-Read all project rules before each review or acceptance run: `CODE_RULES`, `TEST_RULES` and `REVIEW_RULES`. Every step
-follows them. When asked to review or accept a package or module, set the goal and execute the review steps in order
-automatically.
+Before each review or acceptance run, read `CODE_RULES`, `TEST_RULES`, `REVIEW_RULES` and `COVERAGE_EXCEPTIONS`. Every
+step follows the rule sets; coverage exclusions are limited to those recorded in the exception list. When asked to
+review or accept a package or module, set the goal and execute the review steps in order automatically.
 
 ### 3.2 Step 1: design, structure and naming
 
@@ -38,14 +40,26 @@ unresolved items.
 ### 3.3 Step 2: detailed review
 
 After Step 1 is completely finished, review every detail against `CODE_RULES` and `TEST_RULES`, following
-`REVIEW_RULES`, especially comments, Javadoc, documentation contracts, annotation contracts, unit tests and their
-validity, and `package-info.java`. Trivial editorial issues that do not change meaning — typos, comment formatting or
-annotation formatting — may be fixed directly. Any other issue requires a user decision before changing, especially
-any logic change.
+`REVIEW_RULES`. Every applicable rule remains in scope. Give particular attention to these areas:
 
-### 3.4 Repeat after changes
+- comments and Javadoc: they accurately describe the actual behavior, including the consequences of annotations that
+  the annotations themselves do not convey, and stay current with the code;
+- annotation contracts: annotations are accurate and cover the declarations required by their rules. For
+  `@RetainedParam`, follow `CODE_RULES` §2.5: prefer documentation to the annotation when retention is obvious, which
+  keeps the code simpler and reserves the annotation for cases where it adds information;
+- unit tests: they verify behaviors from the contract, their assertions can fail, expected-exception checks and
+  coverage measurements are valid, and every coverage exclusion is recorded in `COVERAGE_EXCEPTIONS`;
+- package documentation: `package-info.java` states the current purpose and scope, lists the main types, and is
+  updated in the same change whenever a type, the package's purpose or illustrated behavior changes.
 
-Whenever a step produces any change, execute that step again until no item remains to change.
+Trivial editorial issues that do not change meaning — typos, comment formatting or annotation formatting — may be
+fixed directly. Any other issue requires a user decision before changing, especially any logic change.
+
+### 3.4 Rechecks after changes
+
+After a step produces any change, recheck the affected step. If a Step 2 change affects design, package structure,
+abstractions or naming, return to Step 1 and complete it again before continuing Step 2. Repeat until no known finding
+remains to resolve and no user decision is pending.
 
 ## 4. Review results
 
