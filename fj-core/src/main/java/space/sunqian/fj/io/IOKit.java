@@ -2944,6 +2944,9 @@ public final class IOKit {
     /**
      * Wraps the given buffer as a new {@link InputStream}.
      * <p>
+     * The stream reads from the buffer's current position and advances the buffer's position as data is read or
+     * skipped. Its mark/reset operations use the buffer's mark/reset.
+     * <p>
      * The result's support is as follows:
      * <ul>
      *     <li>mark/reset: supported and size-unlimited;</li>
@@ -2960,6 +2963,10 @@ public final class IOKit {
 
     /**
      * Wraps the given random access file, starting at the specified file pointer offset, as a new {@link InputStream}.
+     * <p>
+     * This method moves the file pointer of the given random access file to the specified offset. The returned stream
+     * shares the file pointer with the given random access file: reading, skipping and resetting the stream move the
+     * same file pointer, and changes to the file pointer of the given file affect the stream.
      * <p>
      * The result's support is as follows:
      * <ul>
@@ -3143,6 +3150,9 @@ public final class IOKit {
     /**
      * Wraps the given buffer as a new {@link Reader}.
      * <p>
+     * The reader reads from the buffer's current position and advances the buffer's position as data is read or
+     * skipped. Its mark/reset operations use the buffer's mark/reset.
+     * <p>
      * The result's support is as follows:
      * <ul>
      *     <li>mark/reset: supported and size-unlimited;</li>
@@ -3280,6 +3290,8 @@ public final class IOKit {
     /**
      * Wraps the given buffer as a new {@link OutputStream}.
      * <p>
+     * The stream writes into the buffer's remaining space and advances the buffer's position as data is written.
+     * <p>
      * The result's support is as follows:
      * <ul>
      *     <li>capacity: in bounds of the buffer;</li>
@@ -3298,6 +3310,10 @@ public final class IOKit {
     /**
      * Wraps the given random access file, starting at the specified file pointer offset, as a new
      * {@link OutputStream}.
+     * <p>
+     * This method moves the file pointer of the given random access file to the specified offset. The returned stream
+     * shares the file pointer with the given random access file: writing moves the same file pointer, and changes to
+     * the file pointer of the given file affect the stream.
      * <p>
      * The result's support is as follows:
      * <ul>
@@ -3446,6 +3462,8 @@ public final class IOKit {
 
     /**
      * Wraps the given buffer as a new {@link Writer}.
+     * <p>
+     * The writer writes into the buffer's remaining space and advances the buffer's position as data is written.
      * <p>
      * The result's support is as follows:
      * <ul>

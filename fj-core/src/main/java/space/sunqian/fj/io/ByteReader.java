@@ -2,12 +2,14 @@ package space.sunqian.fj.io;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
+import space.sunqian.annotation.Unmodifiable;
 
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.WritableByteChannel;
+import java.util.List;
 
 /**
  * This interface represents a byte reader that reads byte data as {@link ByteChunk} from the data source, which may be
@@ -139,6 +141,10 @@ public interface ByteReader extends RuntimeCloseable {
      * The content of the chunk returned from the {@link ByteReader#read(int)} is shared with the buffer. Any changes to
      * the chunk's content will be reflected in the buffer (if it is writable), and vice versa.
      * <p>
+     * The reader reads and skips from the buffer's current position and advances the buffer's position accordingly.
+     * Marking and resetting the reader use the buffer's mark and reset. The buffer's limit and capacity are not
+     * changed.
+     * <p>
      * The result's support is as follows:
      * <ul>
      *     <li>mark/reset: supported;</li>
@@ -212,6 +218,9 @@ public interface ByteReader extends RuntimeCloseable {
      * the specified length or reaches the end of this reader.
      * <p>
      * If the specified length is {@code 0}, returns {@code 0} immediately without skipping.
+     * <p>
+     * If a bound {@link ByteRecorder} is recording skipped data, this method consumes and copies the skipped data
+     * through this reader; this can be slower or block where a plain skip does not.
      *
      * @param len the specified length to skip, must {@code >= 0}
      * @return the actual skipped length
@@ -536,6 +545,31 @@ public interface ByteReader extends RuntimeCloseable {
     int availableTo(@Nonnull ByteBuffer dst, int len) throws IllegalArgumentException, IORuntimeException;
 
     /**
+     * Creates and binds a new {@link ByteRecorder} to this reader, and returns it. The recorder records data consumed
+     * by subsequent read and skip operations on this reader until it is closed or this reader is closed. Each call
+     * creates an independent recorder, and a reader can have multiple bound recorders at the same time.
+     * <p>
+     * By default, the recorder records data returned by read operations, does not record skipped data, and has its
+     * global recording switch enabled. Recording copies the consumed data and does not change the data returned to
+     * callers.
+     *
+     * @return a new recorder bound to this reader
+     */
+    @Nonnull
+    ByteRecorder record();
+
+    /**
+     * Returns an unmodifiable snapshot of the recorders currently bound to this reader, in the order they were created.
+     * Recorders that were closed, or were closed because this reader was closed, are not included. Later binding or
+     * closing of recorders does not affect the returned snapshot.
+     *
+     * @return an unmodifiable snapshot of the recorders currently bound to this reader
+     */
+    @Nonnull
+    @Unmodifiable
+    List<@Nonnull ByteRecorder> recorders();
+
+    /**
      * Returns whether this reader supports the {@link #mark()} and {@link #reset()} methods.
      *
      * @return whether this reader supports the {@link #mark()} and {@link #reset()} methods
@@ -558,8 +592,9 @@ public interface ByteReader extends RuntimeCloseable {
     void reset() throws IORuntimeException;
 
     /**
-     * Closes this reader and the data source if the data source is closable. If this reader is already closed, this
-     * method has no effect.
+     * Closes this reader and the data source if the data source is closable, and closes all recorders currently bound
+     * to this reader. The bound recorders are closed even if closing the data source fails. If this reader is already
+     * closed, this method has no effect.
      *
      * @throws IORuntimeException if an I/O error occurs
      */

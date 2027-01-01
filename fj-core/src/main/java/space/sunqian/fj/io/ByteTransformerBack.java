@@ -13,31 +13,31 @@ final class ByteTransformerBack {
         @Nonnull ByteTransformer transformer, int size
     ) throws IllegalArgumentException {
         IOChecker.checkSize(size);
-        return new FixedSizeHandler(transformer, size);
+        return new FixedSizeTransformer(transformer, size);
     }
 
     static @Nonnull ByteTransformer withMultipleOfBlockSize(
         @Nonnull ByteTransformer transformer, int size
     ) throws IllegalArgumentException {
         IOChecker.checkSize(size);
-        return new MultipleSizeHandler(transformer, size);
+        return new MultipleBlockSizeTransformer(transformer, size);
     }
 
     static @Nonnull ByteTransformer withRemainingBuffered(@Nonnull ByteTransformer transformer) {
-        return new BufferedHandler(transformer);
+        return new BufferedTransformer(transformer);
     }
 
     static @Nonnull ByteTransformer identity() {
-        return IdentityHandler.INST;
+        return IdentityTransformer.INST;
     }
 
-    private static abstract class ResidualSizeHandler implements ByteTransformer {
+    private static abstract class ResidualSizeTransformer implements ByteTransformer {
 
         protected final @Nonnull ByteTransformer transformer;
         protected final int size;
         protected @Nullable ByteBuffer residual;
 
-        protected ResidualSizeHandler(@Nonnull ByteTransformer transformer, int size) {
+        protected ResidualSizeTransformer(@Nonnull ByteTransformer transformer, int size) {
             this.transformer = transformer;
             this.size = size;
         }
@@ -71,9 +71,9 @@ final class ByteTransformerBack {
         }
     }
 
-    private static final class FixedSizeHandler extends ResidualSizeHandler {
+    private static final class FixedSizeTransformer extends ResidualSizeTransformer {
 
-        private FixedSizeHandler(@Nonnull ByteTransformer transformer, int size) {
+        private FixedSizeTransformer(@Nonnull ByteTransformer transformer, int size) {
             super(transformer, size);
         }
 
@@ -119,9 +119,9 @@ final class ByteTransformerBack {
         }
     }
 
-    private static final class MultipleSizeHandler extends ResidualSizeHandler {
+    private static final class MultipleBlockSizeTransformer extends ResidualSizeTransformer {
 
-        private MultipleSizeHandler(@Nonnull ByteTransformer transformer, int size) {
+        private MultipleBlockSizeTransformer(@Nonnull ByteTransformer transformer, int size) {
             super(transformer, size);
         }
 
@@ -177,12 +177,12 @@ final class ByteTransformerBack {
         }
     }
 
-    private static final class BufferedHandler implements ByteTransformer {
+    private static final class BufferedTransformer implements ByteTransformer {
 
         private final @Nonnull ByteTransformer transformer;
         private byte @Nullable [] buffer = null;
 
-        private BufferedHandler(@Nonnull ByteTransformer transformer) {
+        private BufferedTransformer(@Nonnull ByteTransformer transformer) {
             this.transformer = transformer;
         }
 
@@ -208,7 +208,7 @@ final class ByteTransformerBack {
         }
     }
 
-    private enum IdentityHandler implements ByteTransformer {
+    private enum IdentityTransformer implements ByteTransformer {
 
         INST;
 

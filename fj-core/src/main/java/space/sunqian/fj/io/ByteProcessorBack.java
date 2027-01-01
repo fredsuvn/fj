@@ -12,179 +12,209 @@ import java.nio.channels.WritableByteChannel;
 import java.util.ArrayList;
 import java.util.List;
 
-final class ByteProcessorBack implements ByteProcessor {
+/**
+ * Factory and implementation backing {@link ByteProcessor}.
+ */
+final class ByteProcessorBack {
 
-    private final @Nonnull ByteReader src;
-    private long readLimit = -1;
-    private int readBlockSize = IOKit.bufferSize();
-    private @Nullable List<@Nonnull ByteTransformer> transformers = null;
-
-    ByteProcessorBack(@Nonnull ByteReader src) {
-        this.src = src;
+    static @Nonnull ByteProcessor from(@Nonnull InputStream src) {
+        return from(ByteReader.from(src));
     }
 
-    @Override
-    public @Nonnull ByteProcessor readLimit(long readLimit) throws IllegalArgumentException {
-        IOChecker.checkReadLimit(readLimit);
-        this.readLimit = readLimit;
-        return this;
+    static @Nonnull ByteProcessor from(byte @Nonnull [] src) {
+        return from(ByteReader.from(src));
     }
 
-    @Override
-    public @Nonnull ByteProcessor readBlockSize(int readBlockSize) throws IllegalArgumentException {
-        IOChecker.checkReadBlockSize(readBlockSize);
-        this.readBlockSize = readBlockSize;
-        return this;
+    static @Nonnull ByteProcessor from(
+        byte @Nonnull [] src, int off, int len
+    ) throws IndexOutOfBoundsException {
+        return from(ByteReader.from(src, off, len));
     }
 
-    @Override
-    public @Nonnull ByteProcessor transformer(@Nonnull ByteTransformer transformer) {
-        if (transformers == null) {
-            transformers = new ArrayList<>();
+    static @Nonnull ByteProcessor from(@Nonnull ByteBuffer src) {
+        return from(ByteReader.from(src));
+    }
+
+    static @Nonnull ByteProcessor from(@Nonnull ByteReader src) {
+        return new Processor(src);
+    }
+
+    private static final class Processor implements ByteProcessor {
+
+        private final @Nonnull ByteReader src;
+        private long readLimit = -1;
+        private int readBlockSize = IOKit.bufferSize();
+        private @Nullable List<@Nonnull ByteTransformer> transformers = null;
+
+        private Processor(@Nonnull ByteReader src) {
+            this.src = src;
         }
-        transformers.add(transformer);
-        return this;
-    }
 
-    @Override
-    public long processTo(@Nonnull OutputStream dst) throws IORuntimeException {
-        try {
+        @Override
+        public @Nonnull ByteProcessor readLimit(long readLimit) throws IllegalArgumentException {
+            IOChecker.checkReadLimit(readLimit);
+            this.readLimit = readLimit;
+            return this;
+        }
+
+        @Override
+        public @Nonnull ByteProcessor readBlockSize(int readBlockSize) throws IllegalArgumentException {
+            IOChecker.checkReadBlockSize(readBlockSize);
+            this.readBlockSize = readBlockSize;
+            return this;
+        }
+
+        @Override
+        public @Nonnull ByteProcessor transformer(@Nonnull ByteTransformer transformer) {
             if (transformers == null) {
-                ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
-                return reader.readTo(dst);
+                transformers = new ArrayList<>();
             }
-            return process(dst, transformers);
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new IORuntimeException(e);
+            transformers.add(transformer);
+            return this;
         }
-    }
 
-    @Override
-    public long processTo(@Nonnull WritableByteChannel dst) throws IORuntimeException {
-        try {
+        @Override
+        public long processTo(@Nonnull OutputStream dst) throws IORuntimeException {
+            try {
+                if (transformers == null) {
+                    ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
+                    return reader.readTo(dst);
+                }
+                return process(dst, transformers);
+            } catch (RuntimeException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new IORuntimeException(e);
+            }
+        }
+
+        @Override
+        public long processTo(@Nonnull WritableByteChannel dst) throws IORuntimeException {
+            try {
+                if (transformers == null) {
+                    ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
+                    return reader.readTo(dst);
+                }
+                return process(dst, transformers);
+            } catch (RuntimeException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new IORuntimeException(e);
+            }
+        }
+
+        @Override
+        public long processTo(byte @Nonnull [] dst) throws IORuntimeException {
+            try {
+                OutputStream out = IOKit.wrapOutputStream(dst);
+                if (transformers == null) {
+                    ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
+                    return reader.readTo(out);
+                }
+                return process(out, transformers);
+            } catch (RuntimeException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new IORuntimeException(e);
+            }
+        }
+
+        @Override
+        public long processTo(byte @Nonnull [] dst, int off) throws IndexOutOfBoundsException, IORuntimeException {
+            OutputStream out = IOKit.wrapOutputStream(dst, off, dst.length - off);
+            try {
+                if (transformers == null) {
+                    ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
+                    return reader.readTo(out);
+                }
+                return process(out, transformers);
+            } catch (RuntimeException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new IORuntimeException(e);
+            }
+        }
+
+        @Override
+        public long processTo(@Nonnull ByteBuffer dst) throws IORuntimeException {
+            try {
+                OutputStream out = IOKit.wrapOutputStream(dst);
+                if (transformers == null) {
+                    ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
+                    return reader.readTo(out);
+                }
+                return process(out, transformers);
+            } catch (RuntimeException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new IORuntimeException(e);
+            }
+        }
+
+        @Override
+        public @Nonnull String asString() {
+            return new String(toByteArray(), CharsKit.defaultCharset());
+        }
+
+        @Override
+        public @Nonnull String toString() {
+            return "ByteProcessor{readLimit=" + readLimit + ", readBlockSize=" + readBlockSize + "}";
+        }
+
+        private long process(
+            @Nonnull Object dst, @Nonnull List<@Nonnull ByteTransformer> transformers
+        ) throws Exception {
+            ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
+            long sourceCount = 0;
+            long writtenCount = 0;
+            while (true) {
+                ByteChunk block = reader.read(readBlockSize);
+                ByteBuffer data = block.data();
+                sourceCount += data.remaining();
+                boolean end = block.end();
+                for (ByteTransformer transformer : transformers) {
+                    data = transformer.transform(data, end);
+                }
+                writtenCount += writeTo(data, dst);
+                if (end) {
+                    break;
+                }
+            }
+            return sourceCount == 0L && writtenCount == 0L ? -1L : writtenCount;
+        }
+
+        private int writeTo(@Nonnull ByteBuffer data, @Nonnull Object dst) {
+            if (!data.hasRemaining()) {
+                return 0;
+            }
+            if (dst instanceof OutputStream) {
+                return BufferKit.readTo(data, (OutputStream) dst);
+            } else if (dst instanceof WritableByteChannel) {
+                return BufferKit.readTo(data, (WritableByteChannel) dst);
+            } else {
+                throw new UnsupportedOperationException("Unsupported destination: " + dst.getClass() + ".");
+            }
+        }
+
+        @Override
+        public @Nonnull InputStream asInputStream() {
+            ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
             if (transformers == null) {
-                ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
-                return reader.readTo(dst);
+                return reader.asInputStream();
             }
-            return process(dst, transformers);
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new IORuntimeException(e);
+            return new ProcessorInputStream(reader, readBlockSize, transformers);
         }
-    }
 
-    @Override
-    public long processTo(byte @Nonnull [] dst) throws IORuntimeException {
-        try {
-            OutputStream out = IOKit.wrapOutputStream(dst);
+        @Override
+        public @Nonnull ByteReader asByteReader() {
             if (transformers == null) {
-                ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
-                return reader.readTo(out);
+                return readLimit < 0 ? src : src.limited(readLimit);
             }
-            return process(out, transformers);
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new IORuntimeException(e);
+            return ByteReader.from(asInputStream());
         }
     }
 
-    @Override
-    public long processTo(byte @Nonnull [] dst, int off) throws IndexOutOfBoundsException, IORuntimeException {
-        OutputStream out = IOKit.wrapOutputStream(dst, off, dst.length - off);
-        try {
-            if (transformers == null) {
-                ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
-                return reader.readTo(out);
-            }
-            return process(out, transformers);
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new IORuntimeException(e);
-        }
-    }
-
-    @Override
-    public long processTo(@Nonnull ByteBuffer dst) throws IORuntimeException {
-        try {
-            OutputStream out = IOKit.wrapOutputStream(dst);
-            if (transformers == null) {
-                ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
-                return reader.readTo(out);
-            }
-            return process(out, transformers);
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new IORuntimeException(e);
-        }
-    }
-
-    @Override
-    public @Nonnull String asString() {
-        return new String(toByteArray(), CharsKit.defaultCharset());
-    }
-
-    @Override
-    public @Nonnull String toString() {
-        return "ByteProcessor{readLimit=" + readLimit + ", readBlockSize=" + readBlockSize + "}";
-    }
-
-    private long process(@Nonnull Object dst, @Nonnull List<@Nonnull ByteTransformer> transformers) throws Exception {
-        ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
-        long sourceCount = 0;
-        long writtenCount = 0;
-        while (true) {
-            ByteChunk block = reader.read(readBlockSize);
-            ByteBuffer data = block.data();
-            sourceCount += data.remaining();
-            boolean end = block.end();
-            for (ByteTransformer transformer : transformers) {
-                data = transformer.transform(data, end);
-            }
-            writtenCount += writeTo(data, dst);
-            if (end) {
-                break;
-            }
-        }
-        return sourceCount == 0L && writtenCount == 0L ? -1L : writtenCount;
-    }
-
-    private int writeTo(@Nonnull ByteBuffer data, @Nonnull Object dst) {
-        if (!data.hasRemaining()) {
-            return 0;
-        }
-        if (dst instanceof OutputStream) {
-            return BufferKit.readTo(data, (OutputStream) dst);
-        } else if (dst instanceof WritableByteChannel) {
-            return BufferKit.readTo(data, (WritableByteChannel) dst);
-        } else {
-            throw new UnsupportedOperationException("Unsupported destination: " + dst.getClass() + ".");
-        }
-    }
-
-    @Override
-    public @Nonnull InputStream asInputStream() {
-        ByteReader reader = readLimit < 0 ? src : src.limited(readLimit);
-        if (transformers == null) {
-            return reader.asInputStream();
-        }
-        return new EncoderInputStream(reader, readBlockSize, transformers);
-    }
-
-    @Override
-    public @Nonnull ByteReader asByteReader() {
-        if (transformers == null) {
-            return readLimit < 0 ? src : src.limited(readLimit);
-        }
-        return ByteReader.from(asInputStream());
-    }
-
-    private static final class EncoderInputStream extends InputStream {
+    private static final class ProcessorInputStream extends InputStream {
 
         private final @Nonnull ByteReader reader;
         private final int readBlockSize;
@@ -193,7 +223,7 @@ final class ByteProcessorBack implements ByteProcessor {
         private @Nullable ByteChunk nextSeg = null;
         private boolean closed = false;
 
-        private EncoderInputStream(
+        private ProcessorInputStream(
             @Nonnull ByteReader reader, int readBlockSize, @Nonnull List<@Nonnull ByteTransformer> transformers
         ) {
             this.reader = reader;
@@ -322,5 +352,8 @@ final class ByteProcessorBack implements ByteProcessor {
                 throw new IOException("Stream closed.");
             }
         }
+    }
+
+    private ByteProcessorBack() {
     }
 }

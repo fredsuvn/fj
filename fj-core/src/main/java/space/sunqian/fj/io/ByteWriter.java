@@ -1,7 +1,6 @@
 package space.sunqian.fj.io;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.RetainedParam;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -31,7 +30,7 @@ public interface ByteWriter extends RuntimeCloseable {
      * @param dst the destination stream
      * @return the destination stream as a new {@link ByteWriter}
      */
-    static @Nonnull ByteWriter from(@Nonnull @RetainedParam OutputStream dst) {
+    static @Nonnull ByteWriter from(@Nonnull OutputStream dst) {
         return ByteWriterBack.from(dst);
     }
 
@@ -49,7 +48,7 @@ public interface ByteWriter extends RuntimeCloseable {
      * @param dst the destination channel
      * @return the destination channel as a new {@link ByteWriter}
      */
-    static @Nonnull ByteWriter from(@Nonnull @RetainedParam WritableByteChannel dst) {
+    static @Nonnull ByteWriter from(@Nonnull WritableByteChannel dst) {
         return ByteWriterBack.from(dst);
     }
 
@@ -68,7 +67,7 @@ public interface ByteWriter extends RuntimeCloseable {
      * @param dst the destination buffer
      * @return the destination buffer as a new {@link ByteWriter}
      */
-    static @Nonnull ByteWriter from(@Nonnull @RetainedParam ByteBuffer dst) {
+    static @Nonnull ByteWriter from(@Nonnull ByteBuffer dst) {
         return ByteWriterBack.from(dst);
     }
 
@@ -86,7 +85,7 @@ public interface ByteWriter extends RuntimeCloseable {
      * @param dst the destination array
      * @return the destination array as a new {@link ByteWriter}
      */
-    static @Nonnull ByteWriter from(byte @Nonnull @RetainedParam [] dst) {
+    static @Nonnull ByteWriter from(byte @Nonnull [] dst) {
         return from(dst, 0, dst.length);
     }
 
@@ -109,7 +108,7 @@ public interface ByteWriter extends RuntimeCloseable {
      * @throws IndexOutOfBoundsException if the range is out of bounds
      */
     static @Nonnull ByteWriter from(
-        byte @Nonnull @RetainedParam [] dst, int off, int len
+        byte @Nonnull [] dst, int off, int len
     ) throws IndexOutOfBoundsException {
         return ByteWriterBack.from(dst, off, len);
     }

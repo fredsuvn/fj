@@ -13,31 +13,31 @@ final class CharTransformerBack {
         @Nonnull CharTransformer transformer, int size
     ) throws IllegalArgumentException {
         IOChecker.checkSize(size);
-        return new FixedSizeHandler(transformer, size);
+        return new FixedSizeTransformer(transformer, size);
     }
 
     static @Nonnull CharTransformer withMultipleOfBlockSize(
         @Nonnull CharTransformer transformer, int size
     ) throws IllegalArgumentException {
         IOChecker.checkSize(size);
-        return new MultipleSizeHandler(transformer, size);
+        return new MultipleBlockSizeTransformer(transformer, size);
     }
 
     static @Nonnull CharTransformer withRemainingBuffered(@Nonnull CharTransformer transformer) {
-        return new BufferedHandler(transformer);
+        return new BufferedTransformer(transformer);
     }
 
     static @Nonnull CharTransformer identity() {
-        return IdentityHandler.INST;
+        return IdentityTransformer.INST;
     }
 
-    private static abstract class ResidualSizeHandler implements CharTransformer {
+    private static abstract class ResidualSizeTransformer implements CharTransformer {
 
         protected final @Nonnull CharTransformer transformer;
         protected final int size;
         protected @Nullable CharBuffer residual;
 
-        protected ResidualSizeHandler(@Nonnull CharTransformer transformer, int size) {
+        protected ResidualSizeTransformer(@Nonnull CharTransformer transformer, int size) {
             this.transformer = transformer;
             this.size = size;
         }
@@ -71,9 +71,9 @@ final class CharTransformerBack {
         }
     }
 
-    private static final class FixedSizeHandler extends ResidualSizeHandler {
+    private static final class FixedSizeTransformer extends ResidualSizeTransformer {
 
-        private FixedSizeHandler(@Nonnull CharTransformer transformer, int size) {
+        private FixedSizeTransformer(@Nonnull CharTransformer transformer, int size) {
             super(transformer, size);
         }
 
@@ -119,9 +119,9 @@ final class CharTransformerBack {
         }
     }
 
-    private static final class MultipleSizeHandler extends ResidualSizeHandler {
+    private static final class MultipleBlockSizeTransformer extends ResidualSizeTransformer {
 
-        private MultipleSizeHandler(@Nonnull CharTransformer transformer, int size) {
+        private MultipleBlockSizeTransformer(@Nonnull CharTransformer transformer, int size) {
             super(transformer, size);
         }
 
@@ -177,12 +177,12 @@ final class CharTransformerBack {
         }
     }
 
-    private static final class BufferedHandler implements CharTransformer {
+    private static final class BufferedTransformer implements CharTransformer {
 
         private final @Nonnull CharTransformer transformer;
         private char @Nullable [] buffer = null;
 
-        private BufferedHandler(@Nonnull CharTransformer transformer) {
+        private BufferedTransformer(@Nonnull CharTransformer transformer) {
             this.transformer = transformer;
         }
 
@@ -208,7 +208,7 @@ final class CharTransformerBack {
         }
     }
 
-    private enum IdentityHandler implements CharTransformer {
+    private enum IdentityTransformer implements CharTransformer {
 
         INST;
 

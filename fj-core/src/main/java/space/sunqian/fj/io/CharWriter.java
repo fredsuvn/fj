@@ -1,7 +1,6 @@
 package space.sunqian.fj.io;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.RetainedParam;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -30,7 +29,7 @@ public interface CharWriter extends RuntimeCloseable {
      * @param dst the destination writer
      * @return the destination writer as a new {@link CharWriter}
      */
-    static @Nonnull CharWriter from(@Nonnull @RetainedParam Writer dst) {
+    static @Nonnull CharWriter from(@Nonnull Writer dst) {
         return CharWriterBack.from(dst);
     }
 
@@ -48,7 +47,7 @@ public interface CharWriter extends RuntimeCloseable {
      * @param dst the destination appendable
      * @return the destination appendable as a new {@link CharWriter}
      */
-    static @Nonnull CharWriter from(@Nonnull @RetainedParam Appendable dst) {
+    static @Nonnull CharWriter from(@Nonnull Appendable dst) {
         return CharWriterBack.from(dst);
     }
 
@@ -67,7 +66,7 @@ public interface CharWriter extends RuntimeCloseable {
      * @param dst the destination buffer
      * @return the destination buffer as a new {@link CharWriter}
      */
-    static @Nonnull CharWriter from(@Nonnull @RetainedParam CharBuffer dst) {
+    static @Nonnull CharWriter from(@Nonnull CharBuffer dst) {
         return CharWriterBack.from(dst);
     }
 
@@ -85,7 +84,7 @@ public interface CharWriter extends RuntimeCloseable {
      * @param dst the destination array
      * @return the destination array as a new {@link CharWriter}
      */
-    static @Nonnull CharWriter from(char @Nonnull @RetainedParam [] dst) {
+    static @Nonnull CharWriter from(char @Nonnull [] dst) {
         return from(dst, 0, dst.length);
     }
 
@@ -108,7 +107,7 @@ public interface CharWriter extends RuntimeCloseable {
      * @throws IndexOutOfBoundsException if the range is out of bounds
      */
     static @Nonnull CharWriter from(
-        char @Nonnull @RetainedParam [] dst, int off, int len
+        char @Nonnull [] dst, int off, int len
     ) throws IndexOutOfBoundsException {
         return CharWriterBack.from(dst, off, len);
     }

@@ -44,7 +44,7 @@ public interface CharProcessor {
      * @return a new {@link CharProcessor} whose data source is the specified reader
      */
     static @Nonnull CharProcessor from(@Nonnull Reader src) {
-        return new CharProcessorBack(CharReader.from(src));
+        return CharProcessorBack.from(src);
     }
 
     /**
@@ -54,7 +54,7 @@ public interface CharProcessor {
      * @return a new {@link CharProcessor} whose data source is the specified array
      */
     static @Nonnull CharProcessor from(char @Nonnull [] src) {
-        return new CharProcessorBack(CharReader.from(src));
+        return CharProcessorBack.from(src);
     }
 
     /**
@@ -69,7 +69,7 @@ public interface CharProcessor {
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      */
     static @Nonnull CharProcessor from(char @Nonnull [] src, int off, int len) throws IndexOutOfBoundsException {
-        return new CharProcessorBack(CharReader.from(src, off, len));
+        return CharProcessorBack.from(src, off, len);
     }
 
     /**
@@ -79,7 +79,7 @@ public interface CharProcessor {
      * @return a new {@link CharProcessor} whose data source is the specified char sequence
      */
     static @Nonnull CharProcessor from(@Nonnull CharSequence src) {
-        return new CharProcessorBack(CharReader.from(src));
+        return CharProcessorBack.from(src);
     }
 
     /**
@@ -94,7 +94,7 @@ public interface CharProcessor {
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      */
     static @Nonnull CharProcessor from(@Nonnull CharSequence src, int start, int end) throws IndexOutOfBoundsException {
-        return new CharProcessorBack(CharReader.from(src, start, end));
+        return CharProcessorBack.from(src, start, end);
     }
 
     /**
@@ -104,7 +104,7 @@ public interface CharProcessor {
      * @return a new {@link CharProcessor} whose data source is the specified buffer
      */
     static @Nonnull CharProcessor from(@Nonnull CharBuffer src) {
-        return new CharProcessorBack(CharReader.from(src));
+        return CharProcessorBack.from(src);
     }
 
     /**
@@ -114,7 +114,7 @@ public interface CharProcessor {
      * @return a new {@link CharProcessor} whose data source is the specified input
      */
     static @Nonnull CharProcessor from(@Nonnull CharReader src) {
-        return new CharProcessorBack(src);
+        return CharProcessorBack.from(src);
     }
 
     /**

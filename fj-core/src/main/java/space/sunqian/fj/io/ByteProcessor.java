@@ -47,7 +47,7 @@ public interface ByteProcessor {
      * @return a new {@link ByteProcessor} whose data source is the specified input stream
      */
     static @Nonnull ByteProcessor from(@Nonnull InputStream src) {
-        return new ByteProcessorBack(ByteReader.from(src));
+        return ByteProcessorBack.from(src);
     }
 
     /**
@@ -57,7 +57,7 @@ public interface ByteProcessor {
      * @return a new {@link ByteProcessor} whose data source is the specified array
      */
     static @Nonnull ByteProcessor from(byte @Nonnull [] src) {
-        return new ByteProcessorBack(ByteReader.from(src));
+        return ByteProcessorBack.from(src);
     }
 
     /**
@@ -72,7 +72,7 @@ public interface ByteProcessor {
      * @throws IndexOutOfBoundsException if the bounds arguments are out of bounds
      */
     static @Nonnull ByteProcessor from(byte @Nonnull [] src, int off, int len) throws IndexOutOfBoundsException {
-        return new ByteProcessorBack(ByteReader.from(src, off, len));
+        return ByteProcessorBack.from(src, off, len);
     }
 
     /**
@@ -82,7 +82,7 @@ public interface ByteProcessor {
      * @return a new {@link ByteProcessor} whose data source is the specified buffer
      */
     static @Nonnull ByteProcessor from(@Nonnull ByteBuffer src) {
-        return new ByteProcessorBack(ByteReader.from(src));
+        return ByteProcessorBack.from(src);
     }
 
     /**
@@ -92,7 +92,7 @@ public interface ByteProcessor {
      * @return a new {@link ByteProcessor} whose data source is the specified input
      */
     static @Nonnull ByteProcessor from(@Nonnull ByteReader src) {
-        return new ByteProcessorBack(src);
+        return ByteProcessorBack.from(src);
     }
 
     /**

@@ -8,7 +8,6 @@ import space.sunqian.fj.base.math.MathKit;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
-import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 
 final class ByteReaderBack {
@@ -123,8 +122,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteChunk read(int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
+        protected @Nonnull ByteChunk doRead(int len) throws IORuntimeException {
             byte[] data = IOKit.read0(src, len, bufSize, IOChecker.endChecker());
             if (data == null) {
                 return ByteChunk.empty(true);
@@ -133,7 +131,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nullable ByteBuffer readAll() throws IORuntimeException {
+        protected @Nullable ByteBuffer doReadAll() throws IORuntimeException {
             byte[] buf = IOKit.read0(src, bufSize, IOChecker.endChecker());
             if (buf == null) {
                 return null;
@@ -142,11 +140,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public long skip(long len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkSkip(len);
-            if (len == 0) {
-                return 0;
-            }
+        protected long doSkip(long len) throws IORuntimeException {
             try {
                 return skip0(len);
             } catch (Exception e) {
@@ -171,8 +165,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
+        protected @Nonnull ByteChunk doReadAvailable(int len) throws IORuntimeException {
             byte[] data = IOKit.read0(src, len, bufSize, IOChecker.availableChecker());
             if (data == null) {
                 return ByteChunk.empty(true);
@@ -181,7 +174,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteChunk readAvailable() throws IORuntimeException {
+        protected @Nonnull ByteChunk doReadAvailable() throws IORuntimeException {
             byte[] data = IOKit.read0(src, bufSize, IOChecker.availableChecker());
             if (data == null) {
                 return ByteChunk.empty(true);
@@ -213,17 +206,12 @@ final class ByteReaderBack {
         }
 
         @Override
-        public void close() throws IORuntimeException {
+        protected void doClose() throws IORuntimeException {
             try {
                 src.close();
             } catch (Exception e) {
                 throw new IORuntimeException(e);
             }
-        }
-
-        @Override
-        public @Nonnull InputStream asInputStream() {
-            return src;
         }
     }
 
@@ -243,8 +231,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteChunk read(int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
+        protected @Nonnull ByteChunk doRead(int len) throws IORuntimeException {
             ByteBuffer data = IOKit.read0(src, len, bufSize, IOChecker.endChecker());
             if (data == null) {
                 return ByteChunk.empty(true);
@@ -253,20 +240,12 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nullable ByteBuffer readAll() throws IORuntimeException {
+        protected @Nullable ByteBuffer doReadAll() throws IORuntimeException {
             return IOKit.read0(src, bufSize, IOChecker.endChecker());
         }
 
         @Override
-        public long skip(long len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkSkip(len);
-            if (len == 0) {
-                return 0;
-            }
-            return skip0(len);
-        }
-
-        private long skip0(long len) {
+        protected long doSkip(long len) throws IORuntimeException {
             long hasRead = 0;
             int onceBufSize = (int) Math.min(len, bufSize);
             ByteBuffer buf = ByteBuffer.allocate(onceBufSize);
@@ -283,8 +262,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
+        protected @Nonnull ByteChunk doReadAvailable(int len) throws IORuntimeException {
             ByteBuffer data = IOKit.read0(src, len, bufSize, IOChecker.availableChecker());
             if (data == null) {
                 return ByteChunk.empty(true);
@@ -293,7 +271,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteChunk readAvailable() throws IORuntimeException {
+        protected @Nonnull ByteChunk doReadAvailable() throws IORuntimeException {
             ByteBuffer data = IOKit.read0(src, bufSize, IOChecker.availableChecker());
             if (data == null) {
                 return ByteChunk.empty(true);
@@ -317,25 +295,20 @@ final class ByteReaderBack {
         }
 
         @Override
-        public void close() throws IORuntimeException {
+        protected void doClose() throws IORuntimeException {
             try {
                 src.close();
             } catch (Exception e) {
                 throw new IORuntimeException(e);
             }
         }
-
-        @Override
-        public @Nonnull InputStream asInputStream() {
-            return Channels.newInputStream(src);
-        }
     }
 
     private static abstract class InMemoryReader extends AbstractByteReader {
 
         @Override
-        public @Nonnull ByteChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
-            return read(len);
+        protected @Nonnull ByteChunk doReadAvailable(int len) throws IORuntimeException {
+            return doRead(len);
         }
 
     }
@@ -360,8 +333,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteChunk read(int len) throws IllegalArgumentException {
-            IOChecker.checkLen(len);
+        protected @Nonnull ByteChunk doRead(int len) throws IORuntimeException {
             if (len == 0) {
                 return ByteChunk.empty(false);
             }
@@ -376,7 +348,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nullable ByteBuffer readAll() throws IORuntimeException {
+        protected @Nullable ByteBuffer doReadAll() throws IORuntimeException {
             if (pos >= end) {
                 return null;
             }
@@ -386,15 +358,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public long skip(long len) throws IllegalArgumentException {
-            IOChecker.checkSkip(len);
-            return skip0(len);
-        }
-
-        private long skip0(long len) {
-            if (len == 0) {
-                return 0;
-            }
+        protected long doSkip(long len) throws IORuntimeException {
             if (pos == end) {
                 return 0;
             }
@@ -405,8 +369,8 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteChunk readAvailable() throws IORuntimeException {
-            return read(end - pos);
+        protected @Nonnull ByteChunk doReadAvailable() throws IORuntimeException {
+            return doRead(end - pos);
         }
 
         @Override
@@ -425,7 +389,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public void close() {
+        protected void doClose() {
         }
     }
 
@@ -443,8 +407,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteChunk read(int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
+        protected @Nonnull ByteChunk doRead(int len) throws IORuntimeException {
             if (len == 0) {
                 return ByteChunk.empty(false);
             }
@@ -462,7 +425,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nullable ByteBuffer readAll() throws IORuntimeException {
+        protected @Nullable ByteBuffer doReadAll() throws IORuntimeException {
             if (!src.hasRemaining()) {
                 return null;
             }
@@ -472,15 +435,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public long skip(long len) throws IllegalArgumentException {
-            IOChecker.checkSkip(len);
-            return skip0(len);
-        }
-
-        private long skip0(long len) {
-            if (len == 0) {
-                return 0;
-            }
+        protected long doSkip(long len) throws IORuntimeException {
             if (!src.hasRemaining()) {
                 return 0;
             }
@@ -491,8 +446,8 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteChunk readAvailable() throws IORuntimeException {
-            return read(src.remaining());
+        protected @Nonnull ByteChunk doReadAvailable() throws IORuntimeException {
+            return doRead(src.remaining());
         }
 
         @Override
@@ -515,7 +470,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public void close() {
+        protected void doClose() {
         }
     }
 
@@ -538,27 +493,23 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteChunk read(int len) throws IllegalArgumentException, IORuntimeException {
-            return read(len, false);
+        protected @Nonnull ByteChunk doRead(int len) throws IORuntimeException {
+            return read0(len, false);
         }
 
         @Override
-        public @Nullable ByteBuffer readAll() throws IORuntimeException {
+        protected @Nullable ByteBuffer doReadAll() throws IORuntimeException {
             if (pos >= limit) {
                 return null;
             }
             long remaining = limit - pos;
-            ByteChunk chunk = read((int) Math.min(remaining, Integer.MAX_VALUE));
+            ByteChunk chunk = read0((int) Math.min(remaining, Integer.MAX_VALUE), false);
             ByteBuffer data = chunk.data();
             return data.hasRemaining() ? data.slice() : null;
         }
 
         @Override
-        public long skip(long len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkSkip(len);
-            if (len == 0) {
-                return 0;
-            }
+        protected long doSkip(long len) throws IORuntimeException {
             if (pos >= limit) {
                 return 0;
             }
@@ -569,23 +520,22 @@ final class ByteReaderBack {
         }
 
         @Override
-        public @Nonnull ByteChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
-            return read(len, true);
+        protected @Nonnull ByteChunk doReadAvailable(int len) throws IORuntimeException {
+            return read0(len, true);
         }
 
         @Override
-        public @Nonnull ByteChunk readAvailable() throws IORuntimeException {
+        protected @Nonnull ByteChunk doReadAvailable() throws IORuntimeException {
             if (pos >= limit) {
                 return ByteChunk.empty(true);
             }
             long remaining = limit - pos;
-            return readAvailable((int) Math.min(remaining, Integer.MAX_VALUE));
+            return read0((int) Math.min(remaining, Integer.MAX_VALUE), true);
         }
 
-        private @Nonnull ByteChunk read(
+        private @Nonnull ByteChunk read0(
             int len, boolean available
-        ) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
+        ) throws IORuntimeException {
             if (len == 0) {
                 return ByteChunk.empty(false);
             }
@@ -621,7 +571,7 @@ final class ByteReaderBack {
         }
 
         @Override
-        public void close() throws IORuntimeException {
+        protected void doClose() throws IORuntimeException {
             src.close();
         }
     }
@@ -676,7 +626,9 @@ final class ByteReaderBack {
 
         @Override
         public void mark(int readAheadLimit) {
-            in.mark();
+            if (in.markSupported()) {
+                in.mark();
+            }
         }
 
         @Override

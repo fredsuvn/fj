@@ -15,6 +15,13 @@
  *     <li>{@link CharReader}</li>
  *     <li>{@link ByteChunk}</li>
  *     <li>{@link CharChunk}</li>
+ *     <li>{@link ByteRecorder}</li>
+ *     <li>{@link CharRecorder}</li>
+ * </ul>
+ * Data writing interfaces:
+ * <ul>
+ *     <li>{@link ByteWriter}</li>
+ *     <li>{@link CharWriter}</li>
  * </ul>
  * This package also provides data transformation interfaces that can be used for complex data transformations:
  * <ul>
@@ -48,6 +55,31 @@
  * ByteReader reader = ByteReader.from(new byte[]{1, 2, 3});
  * ByteChunk chunk = reader.read(2);
  * byte[] copy = chunk.copyArray();
+ * }</pre>
+ *
+ * <h2>Recording data</h2>
+ * <p>
+ * {@link ByteReader#record()} and {@link CharReader#record()} return recorders that copy the data consumed by
+ * subsequent read and skip operations on the reader until they are closed or the reader is closed.
+ *
+ * <pre>{@code
+ * ByteReader reader = ByteReader.from(new byte[]{1, 2, 3, 4});
+ * ByteRecorder recorder = reader.record().skipRecording(true);
+ * reader.read(1);
+ * reader.skip(1);
+ * reader.read(2);
+ * byte[] recorded = recorder.toByteArray();
+ * }</pre>
+ *
+ * <h2>Writing data</h2>
+ * <p>
+ * {@link ByteWriter} and {@link CharWriter} write complete data to arrays, buffers, streams, channels, writers or
+ * appendables without flushing or closing the destination automatically.
+ *
+ * <pre>{@code
+ * ByteBuffer dst = ByteBuffer.allocate(2);
+ * ByteWriter writer = ByteWriter.from(dst);
+ * writer.write(new byte[]{1, 2});
  * }</pre>
  *
  * <h2>Processing data</h2>

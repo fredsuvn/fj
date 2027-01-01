@@ -44,7 +44,11 @@ final class CharReaderBack {
     }
 
     static @Nonnull Reader asReader(@Nonnull CharReader reader) {
-        return new AsReader(reader);
+        return new AsReader(reader, null);
+    }
+
+    static @Nonnull Reader asReader(@Nonnull CharReader reader, @Nonnull Reader readySource) {
+        return new AsReader(reader, readySource);
     }
 
     private static final class CharChunkImpl implements CharChunk {
@@ -117,8 +121,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public @Nonnull CharChunk read(int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
+        protected @Nonnull CharChunk doRead(int len) throws IORuntimeException {
             char[] data = IOKit.read0(src, len, bufSize, IOChecker.endChecker());
             if (data == null) {
                 return CharChunk.empty(true);
@@ -127,7 +130,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public @Nullable CharBuffer readAll() throws IORuntimeException {
+        protected @Nullable CharBuffer doReadAll() throws IORuntimeException {
             char[] buf = IOKit.read0(src, bufSize, IOChecker.endChecker());
             if (buf == null) {
                 return null;
@@ -136,11 +139,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public long skip(long len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkSkip(len);
-            if (len == 0) {
-                return 0;
-            }
+        protected long doSkip(long len) throws IORuntimeException {
             try {
                 return skip0(len);
             } catch (Exception e) {
@@ -165,8 +164,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public @Nonnull CharChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
+        protected @Nonnull CharChunk doReadAvailable(int len) throws IORuntimeException {
             char[] data = IOKit.read0(src, len, bufSize, IOChecker.availableChecker());
             if (data == null) {
                 return CharChunk.empty(true);
@@ -175,7 +173,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public @Nonnull CharChunk readAvailable() throws IORuntimeException {
+        protected @Nonnull CharChunk doReadAvailable() throws IORuntimeException {
             char[] data = IOKit.read0(src, bufSize, IOChecker.availableChecker());
             if (data == null) {
                 return CharChunk.empty(true);
@@ -207,7 +205,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public void close() throws IORuntimeException {
+        protected void doClose() throws IORuntimeException {
             try {
                 src.close();
             } catch (Exception e) {
@@ -217,15 +215,15 @@ final class CharReaderBack {
 
         @Override
         public @Nonnull Reader asReader() {
-            return src;
+            return CharReaderBack.asReader(this, src);
         }
     }
 
     private static abstract class InMemoryReader extends AbstractCharReader {
 
         @Override
-        public @Nonnull CharChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
-            return read(len);
+        protected @Nonnull CharChunk doReadAvailable(int len) throws IORuntimeException {
+            return doRead(len);
         }
 
     }
@@ -250,8 +248,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public @Nonnull CharChunk read(int len) throws IllegalArgumentException {
-            IOChecker.checkLen(len);
+        protected @Nonnull CharChunk doRead(int len) throws IORuntimeException {
             if (len == 0) {
                 return CharChunk.empty(false);
             }
@@ -266,7 +263,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public @Nullable CharBuffer readAll() throws IORuntimeException {
+        protected @Nullable CharBuffer doReadAll() throws IORuntimeException {
             if (pos >= end) {
                 return null;
             }
@@ -276,11 +273,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public long skip(long len) throws IllegalArgumentException {
-            IOChecker.checkSkip(len);
-            if (len == 0) {
-                return 0;
-            }
+        protected long doSkip(long len) throws IORuntimeException {
             if (pos == end) {
                 return 0;
             }
@@ -291,8 +284,8 @@ final class CharReaderBack {
         }
 
         @Override
-        public @Nonnull CharChunk readAvailable() throws IORuntimeException {
-            return read(end - pos);
+        protected @Nonnull CharChunk doReadAvailable() throws IORuntimeException {
+            return doRead(end - pos);
         }
 
         @Override
@@ -311,7 +304,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public void close() {
+        protected void doClose() {
         }
     }
 
@@ -335,8 +328,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public @Nonnull CharChunk read(int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
+        protected @Nonnull CharChunk doRead(int len) throws IORuntimeException {
             if (len == 0) {
                 return CharChunk.empty(false);
             }
@@ -351,7 +343,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public @Nullable CharBuffer readAll() throws IORuntimeException {
+        protected @Nullable CharBuffer doReadAll() throws IORuntimeException {
             if (pos >= endPos) {
                 return null;
             }
@@ -361,11 +353,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public long skip(long len) throws IllegalArgumentException {
-            IOChecker.checkSkip(len);
-            if (len == 0) {
-                return 0;
-            }
+        protected long doSkip(long len) throws IORuntimeException {
             if (pos == endPos) {
                 return 0;
             }
@@ -376,8 +364,8 @@ final class CharReaderBack {
         }
 
         @Override
-        public @Nonnull CharChunk readAvailable() throws IORuntimeException {
-            return read(endPos - pos);
+        protected @Nonnull CharChunk doReadAvailable() throws IORuntimeException {
+            return doRead(endPos - pos);
         }
 
         @Override
@@ -396,7 +384,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public void close() {
+        protected void doClose() {
         }
     }
 
@@ -414,8 +402,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public @Nonnull CharChunk read(int len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
+        protected @Nonnull CharChunk doRead(int len) throws IORuntimeException {
             if (len == 0) {
                 return CharChunk.empty(false);
             }
@@ -433,7 +420,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public @Nullable CharBuffer readAll() throws IORuntimeException {
+        protected @Nullable CharBuffer doReadAll() throws IORuntimeException {
             if (!src.hasRemaining()) {
                 return null;
             }
@@ -443,11 +430,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public long skip(long len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkSkip(len);
-            if (len == 0) {
-                return 0;
-            }
+        protected long doSkip(long len) throws IORuntimeException {
             if (!src.hasRemaining()) {
                 return 0;
             }
@@ -458,8 +441,8 @@ final class CharReaderBack {
         }
 
         @Override
-        public @Nonnull CharChunk readAvailable() throws IORuntimeException {
-            return read(src.remaining());
+        protected @Nonnull CharChunk doReadAvailable() throws IORuntimeException {
+            return doRead(src.remaining());
         }
 
         @Override
@@ -482,7 +465,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public void close() throws IORuntimeException {
+        protected void doClose() {
         }
     }
 
@@ -505,27 +488,23 @@ final class CharReaderBack {
         }
 
         @Override
-        public @Nonnull CharChunk read(int len) throws IllegalArgumentException, IORuntimeException {
-            return read(len, false);
+        protected @Nonnull CharChunk doRead(int len) throws IORuntimeException {
+            return read0(len, false);
         }
 
         @Override
-        public @Nullable CharBuffer readAll() throws IORuntimeException {
+        protected @Nullable CharBuffer doReadAll() throws IORuntimeException {
             if (pos >= limit) {
                 return null;
             }
             long remaining = limit - pos;
-            CharChunk chunk = read((int) Math.min(remaining, Integer.MAX_VALUE));
+            CharChunk chunk = read0((int) Math.min(remaining, Integer.MAX_VALUE), false);
             CharBuffer data = chunk.data();
             return data.hasRemaining() ? data.slice() : null;
         }
 
         @Override
-        public long skip(long len) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkSkip(len);
-            if (len == 0) {
-                return 0;
-            }
+        protected long doSkip(long len) throws IORuntimeException {
             if (pos >= limit) {
                 return 0;
             }
@@ -536,23 +515,22 @@ final class CharReaderBack {
         }
 
         @Override
-        public @Nonnull CharChunk readAvailable(int len) throws IllegalArgumentException, IORuntimeException {
-            return read(len, true);
+        protected @Nonnull CharChunk doReadAvailable(int len) throws IORuntimeException {
+            return read0(len, true);
         }
 
         @Override
-        public @Nonnull CharChunk readAvailable() throws IORuntimeException {
+        protected @Nonnull CharChunk doReadAvailable() throws IORuntimeException {
             if (pos >= limit) {
                 return CharChunk.empty(true);
             }
             long remaining = limit - pos;
-            return readAvailable((int) Math.min(remaining, Integer.MAX_VALUE));
+            return read0((int) Math.min(remaining, Integer.MAX_VALUE), true);
         }
 
-        private @Nonnull CharChunk read(
+        private @Nonnull CharChunk read0(
             int len, boolean available
-        ) throws IllegalArgumentException, IORuntimeException {
-            IOChecker.checkLen(len);
+        ) throws IORuntimeException {
             if (len == 0) {
                 return CharChunk.empty(false);
             }
@@ -588,7 +566,7 @@ final class CharReaderBack {
         }
 
         @Override
-        public void close() throws IORuntimeException {
+        protected void doClose() throws IORuntimeException {
             src.close();
         }
     }
@@ -596,10 +574,17 @@ final class CharReaderBack {
     private static final class AsReader extends AbstractReader {
 
         private final @Nonnull CharReader in;
+        private final @Nullable Reader readySource;
         private char @Nullable [] oneChar;
 
-        private AsReader(@Nonnull CharReader in) {
+        private AsReader(@Nonnull CharReader in, @Nullable Reader readySource) {
             this.in = in;
+            this.readySource = readySource;
+        }
+
+        @Override
+        public boolean ready() throws IOException {
+            return readySource != null ? readySource.ready() : super.ready();
         }
 
         @Override

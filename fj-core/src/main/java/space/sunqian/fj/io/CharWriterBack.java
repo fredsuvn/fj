@@ -2,7 +2,6 @@ package space.sunqian.fj.io;
 
 import space.sunqian.annotation.Nonnull;
 import space.sunqian.annotation.Nullable;
-import space.sunqian.annotation.RetainedParam;
 import space.sunqian.fj.Fj;
 
 import java.io.IOException;
@@ -14,33 +13,33 @@ final class CharWriterBack {
     private CharWriterBack() {
     }
 
-    static @Nonnull CharWriter from(@Nonnull @RetainedParam Writer dst) {
+    static @Nonnull CharWriter from(@Nonnull Writer dst) {
         return new WriterCharWriter(dst);
     }
 
-    static @Nonnull CharWriter from(@Nonnull @RetainedParam Appendable dst) {
+    static @Nonnull CharWriter from(@Nonnull Appendable dst) {
         return new AppendableCharWriter(dst);
     }
 
-    static @Nonnull CharWriter from(@Nonnull @RetainedParam CharBuffer dst) {
+    static @Nonnull CharWriter from(@Nonnull CharBuffer dst) {
         return new BufferCharWriter(dst);
     }
 
     static @Nonnull CharWriter from(
-        char @Nonnull @RetainedParam [] dst, int off, int len
+        char @Nonnull [] dst, int off, int len
     ) throws IndexOutOfBoundsException {
         IOChecker.checkOffLen(off, len, dst.length);
         return new ArrayCharWriter(dst, off, len);
     }
 
     static @Nonnull CharWriter limited(
-        @Nonnull @RetainedParam CharWriter writer, long limit
+        @Nonnull CharWriter writer, long limit
     ) throws IllegalArgumentException {
         IOChecker.checkLimit(limit);
         return new LimitedCharWriter(writer, limit);
     }
 
-    static @Nonnull Writer asWriter(@Nonnull @RetainedParam CharWriter writer) {
+    static @Nonnull Writer asWriter(@Nonnull CharWriter writer) {
         return new AsWriter(writer);
     }
 
@@ -48,7 +47,7 @@ final class CharWriterBack {
 
         protected final @Nonnull Appendable dst;
 
-        private AppendableCharWriter(@Nonnull @RetainedParam Appendable dst) {
+        private AppendableCharWriter(@Nonnull Appendable dst) {
             this.dst = dst;
         }
 
@@ -120,7 +119,7 @@ final class CharWriterBack {
 
         private final @Nonnull Writer writer;
 
-        private WriterCharWriter(@Nonnull @RetainedParam Writer dst) {
+        private WriterCharWriter(@Nonnull Writer dst) {
             super(dst);
             this.writer = dst;
         }
@@ -148,7 +147,7 @@ final class CharWriterBack {
 
         private final @Nonnull CharBuffer dst;
 
-        private BufferCharWriter(@Nonnull @RetainedParam CharBuffer dst) {
+        private BufferCharWriter(@Nonnull CharBuffer dst) {
             this.dst = dst;
         }
 
@@ -221,7 +220,7 @@ final class CharWriterBack {
         private final int endPos;
         private int pos;
 
-        private ArrayCharWriter(char @Nonnull @RetainedParam [] dst, int off, int len) {
+        private ArrayCharWriter(char @Nonnull [] dst, int off, int len) {
             this.dst = dst;
             this.pos = off;
             this.endPos = off + len;
@@ -285,7 +284,7 @@ final class CharWriterBack {
         private final long limit;
         private long pos;
 
-        private LimitedCharWriter(@Nonnull @RetainedParam CharWriter delegate, long limit) {
+        private LimitedCharWriter(@Nonnull CharWriter delegate, long limit) {
             this.delegate = delegate;
             this.limit = limit;
         }
@@ -348,7 +347,7 @@ final class CharWriterBack {
 
         private final @Nonnull CharWriter writer;
 
-        private AsWriter(@Nonnull @RetainedParam CharWriter writer) {
+        private AsWriter(@Nonnull CharWriter writer) {
             this.writer = writer;
         }
 

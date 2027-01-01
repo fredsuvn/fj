@@ -1,7 +1,6 @@
 package space.sunqian.fj.io;
 
 import space.sunqian.annotation.Nonnull;
-import space.sunqian.annotation.RetainedParam;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -13,33 +12,33 @@ final class ByteWriterBack {
     private ByteWriterBack() {
     }
 
-    static @Nonnull ByteWriter from(@Nonnull @RetainedParam OutputStream dst) {
+    static @Nonnull ByteWriter from(@Nonnull OutputStream dst) {
         return new OutputStreamByteWriter(dst);
     }
 
-    static @Nonnull ByteWriter from(@Nonnull @RetainedParam WritableByteChannel dst) {
+    static @Nonnull ByteWriter from(@Nonnull WritableByteChannel dst) {
         return new ChannelByteWriter(dst);
     }
 
-    static @Nonnull ByteWriter from(@Nonnull @RetainedParam ByteBuffer dst) {
+    static @Nonnull ByteWriter from(@Nonnull ByteBuffer dst) {
         return new BufferByteWriter(dst);
     }
 
     static @Nonnull ByteWriter from(
-        byte @Nonnull @RetainedParam [] dst, int off, int len
+        byte @Nonnull [] dst, int off, int len
     ) throws IndexOutOfBoundsException {
         IOChecker.checkOffLen(off, len, dst.length);
         return new ArrayByteWriter(dst, off, len);
     }
 
     static @Nonnull ByteWriter limited(
-        @Nonnull @RetainedParam ByteWriter writer, long limit
+        @Nonnull ByteWriter writer, long limit
     ) throws IllegalArgumentException {
         IOChecker.checkLimit(limit);
         return new LimitedByteWriter(writer, limit);
     }
 
-    static @Nonnull OutputStream asOutputStream(@Nonnull @RetainedParam ByteWriter writer) {
+    static @Nonnull OutputStream asOutputStream(@Nonnull ByteWriter writer) {
         return new AsOutputStream(writer);
     }
 
@@ -47,7 +46,7 @@ final class ByteWriterBack {
 
         private final @Nonnull OutputStream dst;
 
-        private OutputStreamByteWriter(@Nonnull @RetainedParam OutputStream dst) {
+        private OutputStreamByteWriter(@Nonnull OutputStream dst) {
             this.dst = dst;
         }
 
@@ -106,7 +105,7 @@ final class ByteWriterBack {
         private final @Nonnull WritableByteChannel dst;
         private final byte @Nonnull [] one = new byte[1];
 
-        private ChannelByteWriter(@Nonnull @RetainedParam WritableByteChannel dst) {
+        private ChannelByteWriter(@Nonnull WritableByteChannel dst) {
             this.dst = dst;
         }
 
@@ -152,7 +151,7 @@ final class ByteWriterBack {
 
         private final @Nonnull ByteBuffer dst;
 
-        private BufferByteWriter(@Nonnull @RetainedParam ByteBuffer dst) {
+        private BufferByteWriter(@Nonnull ByteBuffer dst) {
             this.dst = dst;
         }
 
@@ -209,7 +208,7 @@ final class ByteWriterBack {
         private final int end;
         private int pos;
 
-        private ArrayByteWriter(byte @Nonnull @RetainedParam [] dst, int off, int len) {
+        private ArrayByteWriter(byte @Nonnull [] dst, int off, int len) {
             this.dst = dst;
             this.pos = off;
             this.end = off + len;
@@ -259,7 +258,7 @@ final class ByteWriterBack {
         private final long limit;
         private long pos;
 
-        private LimitedByteWriter(@Nonnull @RetainedParam ByteWriter delegate, long limit) {
+        private LimitedByteWriter(@Nonnull ByteWriter delegate, long limit) {
             this.delegate = delegate;
             this.limit = limit;
         }
@@ -309,7 +308,7 @@ final class ByteWriterBack {
 
         private final @Nonnull ByteWriter writer;
 
-        private AsOutputStream(@Nonnull @RetainedParam ByteWriter writer) {
+        private AsOutputStream(@Nonnull ByteWriter writer) {
             this.writer = writer;
         }
 
