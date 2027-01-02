@@ -432,6 +432,11 @@ public final class Foo implements Runnable {
 
 ### 2.3 Nullness
 
+Nullness is determined separately for each type position. There are three cases: the value must not be null
+(`@Nonnull`), null is legal (`@Nullable`), or the member does not determine nullness and the position is left
+unannotated. This applies to parameters, return values and type arguments: `@Nonnull List<@Nonnull String>` declares
+both the list and its elements non-null.
+
 `@Nonnull` declares that the annotated value must not be null. Passing null to a parameter annotated `@Nonnull` violates
 the parameter's precondition, and a method whose return type is annotated `@Nonnull` must not return null. A value
 annotated as non-null needs no null check.
@@ -453,16 +458,9 @@ public @Nullable String find(@Nonnull String key) {
 }
 ```
 
-Every parameter and return value whose nullness the member determines carries `@Nonnull` or `@Nullable`. Type arguments
-carry the annotation too: `List<@Nonnull String>`, `Function<? super @Nonnull K, ? extends V>`.
-
-```java
-public static void fill(@Nonnull List<@Nonnull String> values);
-```
-
-No annotation means the nullness depends on the context: on the caller, or on a parameter. The element type of `List<T>`
-and the result type `R` of `Function<T, R>` are the typical cases. Handle it per use case and document what the nullness
-depends on.
+When the member does not determine a position's nullness, no annotation is used. The nullness depends on the context:
+on the caller, or on a parameter. The element type of `List<T>` and the result type `R` of `Function<T, R>` are the
+typical cases. Handle it per use case and document what the nullness depends on.
 
 ```java
 // The element nullness is intentionally unspecified: the caller decides.
