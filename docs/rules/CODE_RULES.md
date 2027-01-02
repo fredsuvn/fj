@@ -321,7 +321,30 @@ A `toString` with a defined format contract writes a value container as `[a, b]`
 key-value pair as `[k: v]`, and a result as `[v]` for a value or `[err: e]` for an error. Its Javadoc states the exact
 format. A diagnostic `toString` without a stable format contract need not specify its exact output.
 
-### 1.6 Versioned implementations
+### 1.6 Typed result APIs
+
+When an API produces a value according to a type specified by the caller — whether it converts, parses, deserializes,
+looks up or creates the value — express that type with `Class<T>` for a non-generic type or `TypeRef<T>` when generic
+information matters. Keep `T` in the result type, directly or as a type argument of a typed result such as `List<T>`.
+Do not expose a raw `Type` overload for the same typed operation: `Type` carries no compile-time type argument, so an
+overload that promises `T` must rely on an unchecked cast.
+
+Raw `Type` is appropriate for low-level operations that inherently inspect, resolve or handle arbitrary runtime type
+information, such as converter SPIs, backing classes and reflection utilities. Those operations may return `Object` or
+type metadata instead of a claimed compile-time `T`.
+
+```java
+// T is List<String>; the generic result is preserved
+List<String> names = parser.parse(json, new TypeRef<List<String>>() {});
+
+// T is User; Class<T> is sufficient for a non-generic type
+User user = parser.parse(json, User.class);
+
+// Low-level: sourceType and targetType are Type values; the result is Object
+Object value = converter.convert(source, sourceType, targetType);
+```
+
+### 1.7 Versioned implementations
 
 A provider whose implementation differs per JDK feature version selects it on the interface:
 
@@ -519,7 +542,30 @@ public @Unmodifiable List<@Nonnull String> names() {
 }
 ```
 
-### 2.5 Retained parameters
+### 2.5 Thread safety
+
+`@ThreadSafe` on a type declares that concurrent calls need no synchronization by the caller; on an interface it
+requires every implementation to be thread-safe. An implementation of an annotated interface inherits that contract
+and need not repeat the annotation. A type that does not inherit the contract annotates itself when it claims thread
+safety, describing its own state.
+
+```java
+@ThreadSafe
+public interface Foo {
+
+    void put(@Nonnull String key, @Nonnull String value);
+}
+```
+
+A static method that is stateless, or accesses only thread-safe state, needs no `@ThreadSafe` annotation. A static
+method backed by mutable static state must carry the annotation when it is safe for concurrent use.
+
+```java
+public static void run() {
+}
+```
+
+### 2.6 Retained parameters
 
 `@RetainedParam` marks a parameter whose referenced object the method retains after the call: the method stores a
 reference to the parameter object in state that outlives the call, such as a field or returned wrapper. The caller must
@@ -557,7 +603,7 @@ public static <T> @Nonnull List<T> asList(T @Nonnull [] array) {
 }
 ```
 
-### 2.6 Modified parameters
+### 2.7 Modified parameters
 
 `@OutParam` marks a parameter whose referenced object the method may modify. When the modification is an expected
 consequence of the operation the method performs on that object — for example, consuming a `ByteBuffer`, advancing a
@@ -590,7 +636,7 @@ public void writeBuffer(@Nonnull ByteBuffer src) {
 }
 ```
 
-### 2.7 Cached return values
+### 2.8 Cached return values
 
 `@CachedResult` marks a method whose return value may be a previously returned cached instance rather than a new
 instance, so the caller need not cache it again. It does not apply to a method that always returns the same singleton or
@@ -609,7 +655,7 @@ public @Nonnull String name() {
 }
 ```
 
-### 2.8 Internal API
+### 2.9 Internal API
 
 Mark public or protected library API outside the public contract with `@Internal`: it may change or disappear without
 notice. A Javadoc sentence does not replace the annotation. Package-private and private declarations need no
@@ -622,165 +668,15 @@ public final class FooLoader {
 }
 ```
 
-## 3. Concurrency
+## 3. Comments and Javadoc
 
-### 3.1 Thread safety
-
-`@ThreadSafe` on a type declares that concurrent calls need no synchronization by the caller; on an interface it
-requires every implementation to be thread-safe. An implementation of an annotated interface inherits that contract
-and need not repeat the annotation. A type that does not inherit the contract annotates itself when it claims thread
-safety, describing its own state.
-
-```java
-@ThreadSafe
-public interface Foo {
-
-    void put(@Nonnull String key, @Nonnull String value);
-}
-```
-
-A static method that is stateless, or accesses only thread-safe state, needs no `@ThreadSafe` annotation. A static
-method backed by mutable static state must carry the annotation when it is safe for concurrent use.
-
-```java
-public static void run() {
-}
-```
-
-### 3.2 Lock selection
-
-Higher-level library code, such as business logic, services and public APIs, should use `SimpleLocker` for mutual
-exclusion and read/write protection when its capabilities fit. Prefer the capability-appropriate `SimpleLocker`
-operation over scattering `synchronized`, `ReentrantLock`, `ReadWriteLock` or manual lock/unlock code through that
-code.
-
-Low-level code may use JDK locks and monitors directly. This includes `ThreadGate`, the implementations in `base.lock`,
-and other primitives that exist to build synchronization.
-
-```java
-SimpleLocker locker = SimpleLocker.newReadWrite();
-locker.run(() -> updateState());
-String value = locker.callRead(() -> readState());
-```
-
-## 4. Exceptions
-
-### 4.1 Exception types and declarations
-
-Custom exceptions extend `FjRuntimeException` (or a domain base such as `IORuntimeException`, which extends it) or
-`FjException`. Prefer the runtime one. A module that cannot depend on `fj-core`, such as `fj-internal`, extends
-`RuntimeException` instead and still declares `serialVersionUID`.
-
-Concrete runtime exceptions are named `XxxException`; add the `Runtime` suffix only to avoid a name clash with a JDK
-exception, as in `IORuntimeException`. Every exception declares `serialVersionUID`.
-
-Every exception a method defines as its contract, checked or unchecked, appears in the `throws` clause and in an
-`@throws` tag that states the condition; the signature and the tags list the same types.
-
-```java
-public class FooException extends FjRuntimeException {
-
-    private static final long serialVersionUID = 1L;
-}
-```
-
-### 4.2 Precondition violations
-
-A caller violating a documented parameter precondition — passing {@code null} where `@Nonnull` is required, a
-read-only buffer where a writable one is required, or an out-of-range value — may trigger an unexpected unchecked
-exception. Such an exception is not part of the method contract: do not declare it in the `throws` clause or in an
-`@throws` tag. Document the precondition instead; the caller owns it. An exception the method deliberately defines as
-its validation contract is part of the contract and is declared and documented as an exception.
-
-```java
-/**
- * Fills the given byte buffer with the given bytes. The buffer must be writable and have at least
- * {@code data.length} bytes remaining.
- *
- * @param buffer the buffer to fill; must be writable and have enough remaining space
- * @param data   the bytes to write
- */
-public static void fill(@Nonnull ByteBuffer buffer, byte @Nonnull [] data) {
-    buffer.put(data);
-}
-```
-
-Passing a read-only buffer raises `ReadOnlyBufferException`, which is not listed because the writable precondition is
-documented instead. Likewise, passing {@code null} to a {@code @Nonnull} parameter may raise
-{@link NullPointerException}; the method does not declare it because the caller has violated the nullness precondition.
-
-## 5. Code style
-
-### 5.1 Override and suppression
-
-An overriding method carries `@Override`, including methods that implement an interface. Use `@SuppressWarnings` only
-where it is needed, on the narrowest scope, and add a comment when the reason is not obvious.
-
-```java
-@Override
-public @Nonnull String name() {
-    ...
-}
-
-@SuppressWarnings("unchecked")
-private static <T> @Nonnull T cast(@Nonnull Object value) {
-    return (T) value;
-}
-```
-
-### 5.2 Formatting
-
-Indent with 4 spaces and keep lines within 120 columns. Parameter annotations may stand on their own line or sit
-inline with the type.
-
-Generated code is exempt from the line limit. A generated file carries the marker `// GENERATED:` on its first line,
-before the `package` declaration, and the generator owns its formatting.
-
-```java
-public static void copy(
-    @Nonnull Foo src,
-    @Nonnull Bar dst
-) {
-}
-```
-
-### 5.3 Comment-delimited code groups
-
-A run of related statements that should not be extracted into a method may go into a `{ ... }` block labeled by a
-comment when a separate scope or phase improves readability; it is not required for every statement group. A long
-method is split into phases separated by blank lines, each introduced by a one-line comment that states its intent
-rather than restating the code. The comment may be a line comment or a `/* ... */` block when one line is not enough.
-
-```java
-public static List<Foo> merge(List<Foo> defaults, Foo... additional) {
-
-    // Nothing to merge
-    if (additional.length == 0) {
-        return defaults;
-    }
-
-    // Count the new elements
-    ...
-
-    {
-        /*
-         * Write the result in chunks and flush after each chunk,
-         * so that a failure keeps the chunks already written.
-         */
-        ...
-    }
-}
-```
-
-## 6. Comments and Javadoc
-
-### 6.1 Comment and Javadoc accuracy
+### 3.1 Comment and Javadoc accuracy
 
 Every comment and Javadoc must accurately describe the implementation it accompanies. When a method or type has
 behavior that is not obvious from its name or signature, or has effects beyond returning a value — such as mutating
 the receiver or arguments, retaining references, performing I/O, changing state, blocking, sharing returned content,
 or imposing ordering or preconditions — the behavior is stated explicitly in the Javadoc or by a semantic annotation
-whose contract expresses it. For example, `@RetainedParam` can state retention in place of a sentence; §2.5 defines
+whose contract expresses it. For example, `@RetainedParam` can state retention in place of a sentence; §2.6 defines
 when to use the annotation and what the Javadoc must still explain. Do not describe behavior that is not
 implemented, and do not omit behavior callers must rely on.
 
@@ -810,7 +706,7 @@ public @Nonnull List<String> append(@Nonnull List<String> target, @Nonnull Strin
 }
 ```
 
-### 6.2 Javadoc content
+### 3.2 Javadoc content
 
 Public Javadoc is concise and clear. It may span several paragraphs and follows the Java API documentation style.
 Describe what a type or member is, not one particular use of it. A `XxxKit` describes itself as utilities for `Xxx`,
@@ -843,7 +739,7 @@ public void copyTo(@Nonnull Path source, @Nonnull Path target) {
 }
 ```
 
-### 6.3 Public and protected documentation
+### 3.3 Public and protected documentation
 
 Every public and protected type and member has Javadoc, either written directly or inherited from an overridden
 declaration; only the depth varies. An obvious method needs one sentence, a non-obvious contract needs all the
@@ -867,7 +763,7 @@ public @Nonnull String name();
 public @Nullable String get(@Nonnull String key);
 ```
 
-### 6.4 Javadoc format
+### 3.4 Javadoc format
 
 Javadoc comments are always multiline: the opening `/**` and the closing `*/` each occupy their own line. Do not write
 a one-line `/** ... */` comment.
@@ -927,7 +823,7 @@ by a blank Javadoc line. Public types carry `@author sunqian`.
 public @Nonnull String get(@Nonnull String key) throws IllegalArgumentException;
 ```
 
-### 6.5 Package documentation
+### 3.5 Package documentation
 
 Every package has a `package-info.java` that briefly states the package's purpose and scope, lists or groups its main
 types, and explains the groups that need it in short sections, typically introduced by an `<h2>` heading. It
@@ -971,9 +867,136 @@ updates the package documentation in the same change.
 package space.sunqian.fj.text;
 ```
 
-### 6.6 Current documentation
+### 3.6 Current documentation
 
 Every comment, Javadoc sentence, example and document describes the code that actually exists. When a change
 invalidates any of them — an old name, a removed behavior, a changed precondition, or an example that no longer
 compiles or produces the shown result — update it in the same change. A stale comment or example is a defect, not a
 follow-up item.
+
+## 4. Use of library low-level interfaces
+
+### 4.1 Lock selection
+
+Higher-level library code, such as business logic, services and public APIs, should use `SimpleLocker` for mutual
+exclusion and read/write protection when its capabilities fit. Prefer the capability-appropriate `SimpleLocker`
+operation over scattering `synchronized`, `ReentrantLock`, `ReadWriteLock` or manual lock/unlock code through that
+code.
+
+Low-level code may use JDK locks and monitors directly. This includes `ThreadGate`, the implementations in `base.lock`,
+and other primitives that exist to build synchronization.
+
+```java
+SimpleLocker locker = SimpleLocker.newReadWrite();
+locker.run(() -> updateState());
+String value = locker.callRead(() -> readState());
+```
+
+## 5. Exceptions
+
+### 5.1 Exception types and declarations
+
+Custom exceptions extend `FjRuntimeException` (or a domain base such as `IORuntimeException`, which extends it) or
+`FjException`. Prefer the runtime one. A module that cannot depend on `fj-core`, such as `fj-internal`, extends
+`RuntimeException` instead and still declares `serialVersionUID`.
+
+Concrete runtime exceptions are named `XxxException`; add the `Runtime` suffix only to avoid a name clash with a JDK
+exception, as in `IORuntimeException`. Every exception declares `serialVersionUID`.
+
+Every exception a method defines as its contract, checked or unchecked, appears in the `throws` clause and in an
+`@throws` tag that states the condition; the signature and the tags list the same types.
+
+```java
+public class FooException extends FjRuntimeException {
+
+    private static final long serialVersionUID = 1L;
+}
+```
+
+### 5.2 Precondition violations
+
+A caller violating a documented parameter precondition — passing {@code null} where `@Nonnull` is required, a
+read-only buffer where a writable one is required, or an out-of-range value — may trigger an unexpected unchecked
+exception. Such an exception is not part of the method contract: do not declare it in the `throws` clause or in an
+`@throws` tag. Document the precondition instead; the caller owns it. An exception the method deliberately defines as
+its validation contract is part of the contract and is declared and documented as an exception.
+
+```java
+/**
+ * Fills the given byte buffer with the given bytes. The buffer must be writable and have at least
+ * {@code data.length} bytes remaining.
+ *
+ * @param buffer the buffer to fill; must be writable and have enough remaining space
+ * @param data   the bytes to write
+ */
+public static void fill(@Nonnull ByteBuffer buffer, byte @Nonnull [] data) {
+    buffer.put(data);
+}
+```
+
+Passing a read-only buffer raises `ReadOnlyBufferException`, which is not listed because the writable precondition is
+documented instead. Likewise, passing {@code null} to a {@code @Nonnull} parameter may raise
+{@link NullPointerException}; the method does not declare it because the caller has violated the nullness precondition.
+
+## 6. Code style
+
+### 6.1 Override and suppression
+
+An overriding method carries `@Override`, including methods that implement an interface. Use `@SuppressWarnings` only
+where it is needed, on the narrowest scope, and add a comment when the reason is not obvious.
+
+```java
+@Override
+public @Nonnull String name() {
+    ...
+}
+
+@SuppressWarnings("unchecked")
+private static <T> @Nonnull T cast(@Nonnull Object value) {
+    return (T) value;
+}
+```
+
+### 6.2 Formatting
+
+Indent with 4 spaces and keep lines within 120 columns. Parameter annotations may stand on their own line or sit
+inline with the type.
+
+Generated code is exempt from the line limit. A generated file carries the marker `// GENERATED:` on its first line,
+before the `package` declaration, and the generator owns its formatting.
+
+```java
+public static void copy(
+    @Nonnull Foo src,
+    @Nonnull Bar dst
+) {
+}
+```
+
+### 6.3 Comment-delimited code groups
+
+A run of related statements that should not be extracted into a method may go into a `{ ... }` block labeled by a
+comment when a separate scope or phase improves readability; it is not required for every statement group. A long
+method is split into phases separated by blank lines, each introduced by a one-line comment that states its intent
+rather than restating the code. The comment may be a line comment or a `/* ... */` block when one line is not enough.
+
+```java
+public static List<Foo> merge(List<Foo> defaults, Foo... additional) {
+
+    // Nothing to merge
+    if (additional.length == 0) {
+        return defaults;
+    }
+
+    // Count the new elements
+    ...
+
+    {
+        /*
+         * Write the result in chunks and flush after each chunk,
+         * so that a failure keeps the chunks already written.
+         */
+        ...
+    }
+}
+```
